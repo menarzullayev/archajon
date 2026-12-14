@@ -82,6 +82,7 @@ describe('response contract', () => {
 
     // reports and moderation
     await hit('post', '/v1/reports', { token: owner, body: { targetKind: 'letter', targetId: String(w1.json.id), reason: 'abuse', details: 'rude' } });
+    await hit('post', '/v1/content-reports', { token: owner, body: { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo', comment: 'a typo' } });
     await hit('get', '/v1/admin/reports', { token: staff });
     const act = await hit('post', '/v1/admin/moderation', { token: staff, body: { kind: 'remove', targetKind: 'letter', targetId: String(w1.json.id), reason: 'insult in a letter' } });
     await hit('get', '/v1/me/moderation', { token: guest });

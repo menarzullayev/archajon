@@ -31,6 +31,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },
   'post /v1/trees/:id/letters': { body: 'happy new year' },
   'post /v1/reports': { targetKind: 'letter', targetId: '1', reason: 'abuse' },
+  'post /v1/content-reports': { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo' },
   'post /v1/admin/moderation': { kind: 'warn', targetKind: 'user', targetId: '2', reason: 'testing reason' },
   'post /v1/admin/appeals/:id/decision': { accept: true },
   'post /v1/moderation/:id/appeal': { body: 'this decision was a mistake' },

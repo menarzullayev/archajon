@@ -679,6 +679,54 @@
         "test/lifecycle.test.ts"
       ],
       "why": "the deletion status would show another user's request"
+    },
+    {
+      "id": "AP24-rate-limit-off",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": "if (!lim!.ok) {",
+      "replace": "if (false) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "a user could flood the reports table: the own hourly budget would not apply"
+    },
+    {
+      "id": "AP24-question-check-off",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": "if (!q) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "if (false) throw new ApiError(404, \"NOT_FOUND\");",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "an unknown question id would reach the foreign key and answer 500 instead of 404"
+    },
+    {
+      "id": "AP24-kind-shape-unchecked",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": ".refine((b) => (b.targetKind === 'bot_text'",
+      "replace": ".refine((b) => true || (b.targetKind === 'bot_text'",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "a report without its target (question without questionId) would reach the database check and answer 500"
+    },
+    {
+      "id": "AP24-created-always-true",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": "created: r!.created",
+      "replace": "created: true",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "a repeated report would claim to be new: clients could not tell a duplicate"
     }
   ]
 }
