@@ -12,7 +12,7 @@
         "test/auth.test.ts > initData validation > rejects a tampered hash",
         "test/auth.test.ts > initData validation > rejects modified user data (id swapped after signing)"
       ],
-      "seconds": 8.4
+      "seconds": 10.3
     },
     {
       "id": "AP01-expiry-unchecked",
@@ -24,7 +24,7 @@
         "test/auth.test.ts > initData validation > rejects expired auth_date (24 h default) and accepts just inside the window",
         "test/auth.test.ts > initData validation > honours a configured max age"
       ],
-      "seconds": 7.3
+      "seconds": 19
     },
     {
       "id": "AP01-future-unchecked",
@@ -34,7 +34,7 @@
         "rejects auth_date more than 60 s in the future, tolerates small skew",
         "test/auth.test.ts > initData validation > rejects auth_date more than 60 s in the future, tolerates small skew"
       ],
-      "seconds": 7
+      "seconds": 20.6
     },
     {
       "id": "AP01-banned-login",
@@ -44,7 +44,7 @@
         "refuses banned users",
         "test/auth.test.ts > initData validation > refuses banned users"
       ],
-      "seconds": 8.7
+      "seconds": 13.5
     },
     {
       "id": "AP01-referrer-overwrite",
@@ -54,7 +54,7 @@
         "cannot be overwritten: an existing user logging in with another tree link keeps referrer",
         "test/auth.test.ts > referral > cannot be overwritten: an existing user logging in with another tree link keeps referrer"
       ],
-      "seconds": 7.8
+      "seconds": 13
     },
     {
       "id": "AP01-self-referral",
@@ -64,7 +64,7 @@
         "never self-refers and does not credit existing users",
         "test/auth.test.ts > referral > never self-refers and does not credit existing users"
       ],
-      "seconds": 8.2
+      "seconds": 10.1
     },
     {
       "id": "AP02-token-signature",
@@ -76,7 +76,7 @@
         "test/auth.test.ts > session tokens > rejects malformed, forged, wrong-key and expired tokens",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 9.4
+      "seconds": 10.1
     },
     {
       "id": "AP02-token-expiry",
@@ -88,7 +88,7 @@
         "test/auth.test.ts > session tokens > rejects malformed, forged, wrong-key and expired tokens",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 8.9
+      "seconds": 11.6
     },
     {
       "id": "AP02-ban-not-enforced",
@@ -100,7 +100,7 @@
         "test/auth.test.ts > session tokens > rejects a valid token whose user no longer exists, and banned users",
         "test/security.test.ts > session security on every operation > a banned user is refused everywhere except the data-rights and appeal routes"
       ],
-      "seconds": 9.3
+      "seconds": 13.5
     },
     {
       "id": "AP02-banned-allow-all",
@@ -110,7 +110,7 @@
         "a banned user is refused everywhere except the data-rights and appeal routes",
         "test/security.test.ts > session security on every operation > a banned user is refused everywhere except the data-rights and appeal routes"
       ],
-      "seconds": 5.4
+      "seconds": 7.3
     },
     {
       "id": "AP02-missing-user",
@@ -122,7 +122,7 @@
         "test/auth.test.ts > session tokens > rejects a valid token whose user no longer exists, and banned users",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 9.2
+      "seconds": 12.8
     },
     {
       "id": "AP02-user-limit-off",
@@ -134,7 +134,7 @@
         "test/limits.test.ts > API rate limits > a user is limited per window, and the refusal says when to come back",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 10.8
+      "seconds": 14.5
     },
     {
       "id": "AP02-write-limit-off",
@@ -146,7 +146,7 @@
         "test/limits.test.ts > API rate limits > writes have a stricter limit than reads",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 12.3
+      "seconds": 15.4
     },
     {
       "id": "AP02-ip-limit-off",
@@ -158,7 +158,7 @@
         "test/limits.test.ts > API rate limits > login is limited per client address (cf-connecting-ip); calls without an address are not keyed",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 13
+      "seconds": 19.2
     },
     {
       "id": "AP06-score-forged",
@@ -171,7 +171,7 @@
         "a second guess by the same user is 409 and keeps the first result",
         "orders ornaments by score desc then created_at and caps the limit"
       ],
-      "seconds": 20.2
+      "seconds": 15
     },
     {
       "id": "AP06-own-tree-guess",
@@ -181,7 +181,7 @@
         "the owner cannot guess their own tree",
         "test/guess.test.ts > guess > the owner cannot guess their own tree"
       ],
-      "seconds": 11.9
+      "seconds": 9.9
     },
     {
       "id": "AP06-quiz-leaks-correct",
@@ -193,7 +193,7 @@
         "test/guess.test.ts > quiz > serves 10 questions with options and never the correct option",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > operations open to any signed-in user on purpose leak no private data"
       ],
-      "seconds": 12.2
+      "seconds": 11.2
     },
     {
       "id": "AP06-duplicate-guess",
@@ -206,7 +206,7 @@
         "scenario 11: 150 users run the whole flow in parallel and the data stays consistent",
         "test/guess.test.ts > guess > a second guess by the same user is 409 and keeps the first result"
       ],
-      "seconds": 14.2
+      "seconds": 22.8
     },
     {
       "id": "AP06-level-threshold",
@@ -216,7 +216,7 @@
         "level follows the distinct-guesser thresholds 3 / 10 / 25",
         "test/guess.test.ts > guess > level follows the distinct-guesser thresholds 3 / 10 / 25"
       ],
-      "seconds": 9.4
+      "seconds": 9.1
     },
     {
       "id": "AP08-letters-owner-scope",
@@ -229,7 +229,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > operations open to any signed-in user on purpose leak no private data",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 8.4
+      "seconds": 8.9
     },
     {
       "id": "AP08-open-early",
@@ -239,7 +239,7 @@
         "before opens_at the owner sees only id, hint and created_at",
         "test/letters.test.ts > wishes box > before opens_at the owner sees only id, hint and created_at"
       ],
-      "seconds": 7.3
+      "seconds": 6.9
     },
     {
       "id": "AP08-own-tree-letter",
@@ -249,7 +249,7 @@
         "the owner cannot write to their own box; unknown trees 404; opens_at cannot be chosen by the client",
         "test/letters.test.ts > wishes box > the owner cannot write to their own box; unknown trees 404; opens_at cannot be chosen by the client"
       ],
-      "seconds": 7.1
+      "seconds": 6.8
     },
     {
       "id": "AP09-unlock-owner-check",
@@ -261,7 +261,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge"
       ],
-      "seconds": 8.4
+      "seconds": 8.7
     },
     {
       "id": "AP09-unlock-key",
@@ -273,7 +273,7 @@
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > the owner pays at the ledger, the letter opens and its text appears; paying again is free",
         "test/load-race.test.ts > money paths around the ledger > scenario 4: parallel unlocks of one letter use one idempotency key and leave one unlock row"
       ],
-      "seconds": 12.8
+      "seconds": 13.2
     },
     {
       "id": "AP09-unlock-free",
@@ -285,7 +285,7 @@
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > the owner pays at the ledger, the letter opens and its text appears; paying again is free",
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > not enough points leaves the letter closed; a ledger outage is a generic 502"
       ],
-      "seconds": 6.3
+      "seconds": 5.7
     },
     {
       "id": "AP10-delete-uid",
@@ -308,7 +308,7 @@
         "another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 7.2
+      "seconds": 8
     },
     {
       "id": "AP12-staff-check",
@@ -333,7 +333,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/lifecycle.test.ts > reports and moderation > only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores"
       ],
-      "seconds": 8.3
+      "seconds": 8
     },
     {
       "id": "AP13-request-uid",
@@ -345,7 +345,7 @@
         "test/lifecycle.test.ts > account deletion and export > deletion: request once, status, cancel, cancel again is 404",
         "test/load-race.test.ts > state changes that must happen once > scenario 9: parallel deletion requests and exports by one user leave one active request"
       ],
-      "seconds": 12.5
+      "seconds": 12.6
     },
     {
       "id": "AP13-cancel-uid",
@@ -355,7 +355,7 @@
         "deletion: request once, status, cancel, cancel again is 404",
         "test/lifecycle.test.ts > account deletion and export > deletion: request once, status, cancel, cancel again is 404"
       ],
-      "seconds": 6.5
+      "seconds": 6.6
     },
     {
       "id": "AP14-download-owner",
@@ -367,7 +367,7 @@
         "test/cache-internal.test.ts > export download > the owner gets the file as a private attachment; other users get 404",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 8.2
+      "seconds": 8.4
     },
     {
       "id": "AP14-download-path",
@@ -377,7 +377,7 @@
         "not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503",
         "test/cache-internal.test.ts > export download > not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503"
       ],
-      "seconds": 6.9
+      "seconds": 7
     },
     {
       "id": "AP15-member-gate",
@@ -389,7 +389,7 @@
         "test/cache-internal.test.ts > anonymous group secrets > only members the bot confirmed can write or read; leaving closes access; the author is never in the answer",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 8.5
+      "seconds": 10
     },
     {
       "id": "AP15-feature-off",
@@ -399,7 +399,7 @@
         "answers 404 FEATURE_OFF when the keys are not configured",
         "test/cache-internal.test.ts > anonymous group secrets > answers 404 FEATURE_OFF when the keys are not configured"
       ],
-      "seconds": 6.8
+      "seconds": 9.5
     },
     {
       "id": "AP16-gift-self",
@@ -409,7 +409,7 @@
         "a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called",
         "test/invoices.test.ts > POST /v1/invoices > a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called"
       ],
-      "seconds": 6.3
+      "seconds": 7.5
     },
     {
       "id": "AP16-gift-owner",
@@ -419,7 +419,7 @@
         "a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called",
         "test/invoices.test.ts > POST /v1/invoices > a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called"
       ],
-      "seconds": 6.6
+      "seconds": 7.8
     },
     {
       "id": "AP17-balance-user",
@@ -439,7 +439,7 @@
         "DELETE /v1/me/subscription cancels renewal; \"no subscription\" is 404",
         "test/invoices.test.ts > Pro and ownership > DELETE /v1/me/subscription cancels renewal; \"no subscription\" is 404"
       ],
-      "seconds": 6.2
+      "seconds": 5.7
     },
     {
       "id": "AP18-transfer-self",
@@ -449,7 +449,7 @@
         "POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer"
       ],
-      "seconds": 5.6
+      "seconds": 6.4
     },
     {
       "id": "AP18-transfer-key-scope",
@@ -461,7 +461,7 @@
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/load-race.test.ts > money paths around the ledger > scenario 10: twenty parallel transfers with one key all reach the ledger with the same sender-scoped key"
       ],
-      "seconds": 12.2
+      "seconds": 11.7
     },
     {
       "id": "AP18-transfer-banned",
@@ -471,7 +471,7 @@
         "POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer"
       ],
-      "seconds": 6.3
+      "seconds": 6.1
     },
     {
       "id": "AP18-promo-country",
@@ -481,7 +481,7 @@
         "POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning"
       ],
-      "seconds": 6.1
+      "seconds": 6.3
     },
     {
       "id": "AP19-refund-user",
@@ -493,7 +493,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > money operations act on the session user only: the caller id sent to the ledger is the session user, never a body field",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
       ],
-      "seconds": 7.6
+      "seconds": 8
     },
     {
       "id": "AP20-hmac-compare",
@@ -518,7 +518,7 @@
         "test/cache-internal.test.ts > internal endpoints for the bot > tree summaries need a valid signature inside the 30 s window; unknown and deleted trees are 404",
         "test/security.test.ts > internal (bot) routes > internal routes refuse missing, forged, stale and body-mismatched signatures, and a session token"
       ],
-      "seconds": 8.1
+      "seconds": 7.9
     },
     {
       "id": "AP20-hmac-body",
@@ -531,7 +531,7 @@
         "internal routes refuse missing, forged, stale and body-mismatched signatures, and a session token",
         "test/cache-internal.test.ts > internal endpoints for the bot > group membership: confirm, leave, validation; the signature covers the body"
       ],
-      "seconds": 8.1
+      "seconds": 8.2
     },
     {
       "id": "AP21-body-limit",
@@ -541,7 +541,7 @@
         "rejects bodies over 64 KB with 413, both by content-length and when streamed",
         "test/misc.test.ts > health, errors, limits > rejects bodies over 64 KB with 413, both by content-length and when streamed"
       ],
-      "seconds": 6.2
+      "seconds": 6.4
     },
     {
       "id": "AP21-headers",
@@ -551,7 +551,7 @@
         "every answer carries the security headers, errors included",
         "test/limits.test.ts > API rate limits > every answer carries the security headers, errors included"
       ],
-      "seconds": 5.1
+      "seconds": 5.5
     },
     {
       "id": "AP21-500-leak",
@@ -561,7 +561,7 @@
         "turns internal failures into a bare 500 without stack traces or messages",
         "test/misc.test.ts > health, errors, limits > turns internal failures into a bare 500 without stack traces or messages"
       ],
-      "seconds": 5.9
+      "seconds": 6.1
     },
     {
       "id": "AP22-patch-owner",
@@ -573,7 +573,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/trees.test.ts > tree views and editing > only the owner can edit; others get 403 and the title is unchanged"
       ],
-      "seconds": 7.2
+      "seconds": 7.1
     },
     {
       "id": "AP22-trees-me-scope",
@@ -583,7 +583,7 @@
         "user-scoped reads never contain data of another user",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 6.8
+      "seconds": 7.2
     },
     {
       "id": "AP22-export-list-scope",
@@ -595,7 +595,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user",
         "test/lifecycle.test.ts > account deletion and export > export: one per 24 hours, listed with status"
       ],
-      "seconds": 6.7
+      "seconds": 8.8
     },
     {
       "id": "AP22-deletion-scope",
@@ -605,7 +605,7 @@
         "user-scoped reads never contain data of another user",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 8.1
+      "seconds": 10.2
     }
   ]
 }
