@@ -101,3 +101,45 @@ describe('wishes box', () => {
     expect(row?.closed).toBe(true);
   });
 });
+
+describe('POST /v1/letters/:id/unlock (paid early opening)', () => {
+  let env2: Env;
+  beforeAll(async () => { env2 = await makeEnv(); });
+  afterAll(async () => { await env2.close(); });
+  beforeEach(async () => { await reset(env2); await seedQuestions(env2, 30); });
+  const setup = async () => {
+    const owner = await mkUser(env2, 1); const friend = await mkUser(env2, 2);
+    const tree = await mkTree(env2, owner);
+    const w = await call(env2, 'POST', `/v1/trees/${tree}/letters`, { token: friend, body: { body: 'a wish for you' } });
+    return { owner, friend, tree, letter: w.json.id as number };
+  };
+
+  it('the owner pays at the ledger, the letter opens and its text appears; paying again is free', async () => {
+    const { owner, letter } = await setup();
+    expect((await call(env2, 'GET', '/v1/trees/me/letters', { token: owner })).json.letters[0]).toMatchObject({ opened: false });
+    const r = await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: owner });
+    expect([r.status, r.json]).toEqual([200, { opened: true, charged: 3, balance: 17 }]);
+    expect(env2.ledger.spends).toEqual([{ userId: 1, itemId: 'letter_unlock', idempotencyKey: `unlock:1:${letter}`, ref: `letter:${letter}` }]);
+    expect((await call(env2, 'GET', '/v1/trees/me/letters', { token: owner })).json.letters[0]).toMatchObject({ opened: true, body: 'a wish for you' });
+    expect((await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: owner })).json).toEqual({ opened: true, charged: 0 });
+    expect(env2.ledger.spends).toHaveLength(1);   // no second charge
+  });
+  it('only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge', async () => {
+    const { owner, friend, letter } = await setup();
+    expect((await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: friend })).json).toEqual({ error: 'NOT_OWNER' });
+    expect((await call(env2, 'POST', '/v1/letters/999999/unlock', { token: owner })).status).toBe(404);
+    expect((await call(env2, 'POST', '/v1/letters/abc/unlock', { token: owner })).status).toBe(400);
+    await env2.admin`update core.letters set deleted_at = now()`;
+    expect((await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: owner })).status).toBe(404);
+    expect(env2.ledger.spends).toHaveLength(0);
+  });
+  it('not enough points leaves the letter closed; a ledger outage is a generic 502', async () => {
+    const { owner, letter } = await setup();
+    env2.ledger.spendError = { status: 409, code: 'INSUFFICIENT_POINTS' };
+    expect((await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: owner })).json).toEqual({ error: 'INSUFFICIENT_POINTS' });
+    env2.ledger.spendError = null; env2.ledger.fail = true;
+    const down = await call(env2, 'POST', `/v1/letters/${letter}/unlock`, { token: owner });
+    expect([down.status, down.json, down.text.includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
+    expect((await call(env2, 'GET', '/v1/trees/me/letters', { token: owner })).json.letters[0]).toMatchObject({ opened: false });
+  });
+});

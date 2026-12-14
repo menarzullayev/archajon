@@ -3,10 +3,11 @@ import { Hono, type Context } from 'hono';
 import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
-  ApplyEntryRequest, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  type EventTopic,
+  ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
+  SpendRefundRequest, SpendRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
+import { refundSpend, spend } from './spend.js';
 import type { TelegramPort } from './telegram.js';
 
 export interface Deps {
@@ -81,6 +82,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     const code = pgCode(e);
     if (code === LEDGER_ERRORS.INSUFFICIENT_POINTS) return c.json({ error: 'INSUFFICIENT_POINTS' }, 409);
     if (code === LEDGER_ERRORS.ZERO_DELTA) return c.json({ error: 'ZERO_DELTA' }, 422);
+    if (code === LEDGER_ERRORS.EARN_LIMIT) return c.json({ error: 'EARN_LIMIT' }, 429);
     // Log the error class and SQLSTATE only: messages may carry user data or connection details.
     console.error('ledger internal error', e instanceof Error ? e.name : 'unknown', code ?? '');
     return c.json({ error: 'INTERNAL' }, 500);
@@ -120,12 +122,18 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     }
     const p = ApplyEntryRequest.safeParse(raw);
     if (!p.success) return bad(c);
-    // Pack credits come only from a verified Stars payment.
-    if (p.data.reason === 'purchase_pack') return c.json({ error: 'RESERVED_REASON' }, 422);
+    // Policy (ARCHA.22 L02): this endpoint books only a few reasons. Spends have /v1/spend (priced by the ledger), packs come from verified
+    // payments, refunds/referrals/promo/transfers have their own endpoints. Credits-only reasons cannot take points away.
     const { userId, delta, reason, ref, idempotencyKey } = p.data;
+    if (!(ENTRY_REASONS as readonly string[]).includes(reason)) return c.json({ error: 'RESERVED_REASON' }, 422);
+    if ((CREDIT_ONLY_ENTRY_REASONS as readonly string[]).includes(reason) && delta < 0) return c.json({ error: 'CREDIT_ONLY_REASON' }, 422);
     const res = await sql.begin(async (tx) => {
       const r = await applyEntry(tx, userId, delta, reason, ref ?? null, idempotencyKey);
-      if (!r.duplicate) await emitPoints(tx, userId, delta, r.balance, reason);
+      if (!r.duplicate) {
+        await emitPoints(tx, userId, delta, r.balance, reason);
+        // a manual correction always leaves a trace of who/what/why
+        if (reason === 'admin_adjust') await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('admin_adjust', 'user', ${String(userId)}, ${tx.json({ delta, ref: ref ?? null, key: idempotencyKey, balance: r.balance } as never)})`;
+      }
       return r;
     });
     return c.json(res);
@@ -194,6 +202,26 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     });
     if ('invalid' in res) return c.json({ error: 'INVALID_PAYMENT', detail: res.invalid }, 422);
     return c.json(res);
+  });
+
+  const spendDeps = { applyEntry, onCharged: emitPoints };
+  app.post('/v1/spend', async (c) => {
+    let raw: unknown; try { raw = JSON.parse(c.get('raw')); } catch { return bad(c); }
+    const p = SpendRequest.safeParse(raw);
+    if (!p.success) return bad(c);
+    const r = await spend(sql, spendDeps, p.data);
+    if (!r.ok) return c.json({ error: r.error }, r.code);
+    const { ok: _ok, ...out } = r;
+    return c.json(out);
+  });
+  app.post('/v1/spend/refund', async (c) => {
+    let raw: unknown; try { raw = JSON.parse(c.get('raw')); } catch { return bad(c); }
+    const p = SpendRefundRequest.safeParse(raw);
+    if (!p.success) return bad(c);
+    const r = await refundSpend(sql, spendDeps, p.data);
+    if (!r.ok) return c.json({ error: r.error }, r.code);
+    const { ok: _ok, ...out } = r;
+    return c.json(out);
   });
 
   app.post('/v1/invoices', async (c) => {

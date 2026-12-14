@@ -16,3 +16,20 @@ begin
   assert (select meta->>'points' from ledger.invoices where payload = 'inv:v7-ok') = '5', 'meta stored';
   raise notice 'V7 LEDGER TESTS PASS';
 end $$;
+do $$
+declare e bigint;
+begin
+  select entry_id into e from ledger.apply_entry(9711, 5, 'admin_adjust', null, 'v7-spend-seed');
+  insert into ledger.spend_log(key, user_id, item_id, points, entry_id) values ('v7-spend-key-1', 9711, 'retry', 2, e);
+  insert into ledger.spend_log(key, user_id, item_id, points) values ('v7-spend-key-2', 9711, 'video_greeting', 0);
+  begin insert into ledger.spend_log(key, user_id, item_id, points) values ('v7-spend-key-3', 9711, 'retry', 2); raise exception 'paid spend without an entry'; exception when check_violation then null; end;
+  begin insert into ledger.spend_log(key, user_id, item_id, points, entry_id) values ('v7-spend-key-4', 9711, 'retry', 0, e); raise exception 'free spend with an entry'; exception when check_violation then null; end;
+  begin insert into ledger.spend_log(key, user_id, item_id, points, entry_id) values ('v7-spend-key-1', 9711, 'retry', 2, e); raise exception 'duplicate key'; exception when unique_violation then null; end;
+  begin insert into ledger.spend_log(key, user_id, item_id, points) values ('short', 9711, 'retry', 0); raise exception 'short key'; exception when check_violation then null; end;
+  set local role archajon_ledger;
+  update ledger.spend_log set refunded_at = now() where key = 'v7-spend-key-1';
+  begin update ledger.spend_log set points = 0 where key = 'v7-spend-key-1'; raise exception 'points rewritten'; exception when insufficient_privilege then null; end;
+  begin delete from ledger.spend_log; raise exception 'log deleted'; exception when insufficient_privilege then null; end;
+  reset role;
+  raise notice 'V7 SPEND LOG TESTS PASS';
+end $$;

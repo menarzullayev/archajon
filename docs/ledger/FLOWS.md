@@ -14,3 +14,11 @@ Bu hujjat faqat **kodda bor va testlangan** oqimlarni tasvirlaydi. Reja: `PLAN.m
 
 ## Sovg'a ko'rinishi
 `gift.paid.v1` (ledger outbox) -> worker -> `core.record_gift` -> daraxtda bezak + egasiga bildirishnoma.
+
+## Ball sarfi (F2)
+- `POST /v1/spend {userId, itemId, idempotencyKey, ref?}`: narx **ledger katalogidan** (`price_catalog`, hozir amaldagi qator); sabab mahsulotga qarab belgilanadi (`design` -> `spend_design`, `video_greeting` -> `spend_video`, `ai_image`, `ai_video`, `retry`, `letter_unlock`). Bir foydalanuvchining sarflari ketma-ket (advisory lock), shuning uchun egalik, bepul tabrik va balans bitta suratda hal qilinadi.
+- Dizayn mahsulotlari egalik beradi (`ledger.entitlements`: `design:<ref>`, `design3d:<ref>`, `all_tree_designs`, `all_card_designs`); ikkinchi marta sotib olish `409 ALREADY_OWNED`, pul olinmaydi. Foydalanuvchining **birinchi** video tabrigi bepul (`video_greeting_free_used`).
+- Har sarf `ledger.spend_log` da bitta qator (kalit PRIMARY KEY): takror = `duplicate: true`, boshqa foydalanuvchi/mahsulot bilan bir xil kalit = `409 KEY_REUSED`. Balans yetmasa `409 INSUFFICIENT_POINTS`, hech narsa yozilmaydi.
+- `POST /v1/spend/refund {userId, idempotencyKey}`: ish bajarilmasa kompensatsiya (kalit bilan idempotent); egalik va bepul tabrik ham qaytariladi.
+- `POST /v1/entries` endi faqat `admin_adjust` (ikki yo'nalishda, har biri `audit_log` ga yoziladi) va kreditli `signup_bonus`, `daily_marathon`, `achievement` ni qabul qiladi; qolgan sabablar `422 RESERVED_REASON`; daromad limiti oshsa `429 EARN_LIMIT`.
+- API: `POST /v1/letters/:id/unlock` (daraxt egasi, 3 ball): ledger'da yechadi, so'ng `core.letter_unlocks` ga yozadi. Ish (AI buyurtma) uchun kompensatsiya chaqiruvi `LedgerClient.refundSpend` tayyor; ishni yaratadigan yo'l hali qaror qilinmagani uchun worker'ga ulanmagan.

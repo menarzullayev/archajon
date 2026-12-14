@@ -79,36 +79,49 @@
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.price_catalog"
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.price_catalog",
+      "grep:packages/db/migrations/0018_ledger_spend.sql::create table ledger.spend_log"
      ]
     },
     "dbfn": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "done in the service transaction"
     },
     "service": {
-     "status": "gap",
-     "note": "/v1/entries accepts any reason and amount"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::charges the catalogue price (not what the caller thinks), books the right reason, replays safely",
+      "test:services/ledger/test/spend.test.ts::spend, refund, transfer, promo, referral and pack reasons are not accepted here"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/letters.ts::letter_unlock"
+     ]
     },
     "test": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::unknown items are 404, items that need a reference are 422 without one, bad bodies are 400, a reused key is 409",
+      "test:services/ledger/test/spend.test.ts::a price change in the catalogue applies to the next spend"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::50 parallel spends of 2 points from a balance of 60 -> exactly 30 succeed, balance is exactly 0, never negative"
+     ]
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Ball sarfi"
+     ]
     },
     "ops": {
      "status": "na",
@@ -186,11 +199,11 @@
      ]
     },
     "service": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::caps credits per referrer per UTC day at 50"
-     ],
-     "note": "only referral is wired"
+      "test:services/ledger/test/ledger.test.ts::caps credits per referrer per UTC day at 50",
+      "test:services/ledger/test/spend.test.ts::the per-event cap of an earning reason answers 429 EARN_LIMIT instead of a 500"
+     ]
     },
     "caller": {
      "status": "partial",
@@ -564,39 +577,49 @@
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0016_events_retention_gifts.sql::spend_ai_video"
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::spend_ai_video",
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.entitlements"
      ]
     },
     "dbfn": {
-     "status": "partial",
-     "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.apply_entry"
-     ],
-     "note": "apply_entry only; no entitlement grant"
+     "status": "na",
+     "why": "done in the service transaction"
     },
     "service": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::a design is paid once: ownership is kept, a second purchase is 409 ALREADY_OWNED and costs nothing; \"all designs\" is separate",
+      "test:services/ledger/test/spend.test.ts::the first video greeting of a user is free (and replays stay free); the second costs 5"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "partial",
+     "evidence": [
+      "grep:services/api/src/routes/letters.ts::letter_unlock"
+     ],
+     "note": "only letter unlock has an API route; designs and AI orders arrive with their features"
     },
     "test": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::a refunded design is no longer owned (it can be bought again); a refunded free greeting is free again"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::the same spend sent 30 times at once is charged once"
+     ]
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Ball sarfi"
+     ]
     },
     "ops": {
      "status": "na",
@@ -886,8 +909,11 @@
      "note": "reason and limits only"
     },
     "service": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "partial",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::CREDIT_ONLY_ENTRY_REASONS"
+     ],
+     "note": "/v1/entries books the credits; no dedicated endpoint"
     },
     "caller": {
      "status": "gap",
@@ -1141,8 +1167,11 @@
      "note": "only the deletion note writes to it"
     },
     "service": {
-     "status": "gap",
-     "note": "the service writes nothing"
+     "status": "partial",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::insert into ledger.audit_log"
+     ],
+     "note": "only admin_adjust is audited"
     },
     "caller": {
      "status": "na",
@@ -1184,23 +1213,24 @@
      ]
     },
     "dbfn": {
-     "status": "partial",
-     "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.apply_entry"
-     ],
-     "note": "apply_entry accepts the reason"
+     "status": "na",
+     "why": "done in the service transaction"
     },
     "service": {
-     "status": "gap",
-     "note": "no audited admin path"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::credit-only reasons cannot take points away; admin_adjust can, and every adjustment is audited exactly once"
+     ]
     },
     "caller": {
      "status": "gap",
-     "note": "not yet"
+     "note": "no admin tool calls it yet"
     },
     "test": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/spend.test.ts::credit-only reasons cannot take points away; admin_adjust can, and every adjustment is audited exactly once"
+     ]
     },
     "race": {
      "status": "gap",
@@ -1211,8 +1241,10 @@
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::admin_adjust"
+     ]
     },
     "ops": {
      "status": "na",

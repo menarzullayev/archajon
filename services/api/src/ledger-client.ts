@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto';
-import { InvoiceResponse, type InvoiceRequest } from '@archajon/shared';
+import { z } from 'zod';
+import { InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -15,6 +16,10 @@ export interface LedgerClient {
   creditReferral(args: { referrerId: number; newUserId: number }): Promise<void>;
   /** Asks the ledger for a Stars invoice. The ledger decides the price; throws LedgerError for 4xx answers. */
   createInvoice(req: InvoiceRequest): Promise<InvoiceResponse>;
+  /** Charges points for an item at the ledger's price; `idempotencyKey` identifies this purchase (replays are free). Throws LedgerError (INSUFFICIENT_POINTS 409, ALREADY_OWNED 409, UNKNOWN_ITEM 404 ...). */
+  spend(req: SpendRequest): Promise<SpendResponse>;
+  /** Gives a spend back when the paid work failed. Idempotent. */
+  refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
 }
 
 /** HMAC over `${timestamp}.${rawBody}` (see ARCHITECTURE.md rule 1). timestamp = unix seconds. */
@@ -46,20 +51,26 @@ export class HttpLedgerClient implements LedgerClient {
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
   }
 
-  async createInvoice(req: InvoiceRequest): Promise<InvoiceResponse> {
-    const rawBody = JSON.stringify(req);
+  private async post<T>(path: string, body: unknown, schema: { parse(x: unknown): T }, timeoutMs: number): Promise<T> {
+    const rawBody = JSON.stringify(body);
     const timestamp = String(Math.floor(this.now() / 1000));
-    const res = await this.fetchImpl(`${this.baseUrl}/v1/invoices`, {
+    const res = await this.fetchImpl(`${this.baseUrl}${path}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, rawBody) },
       body: rawBody,
-      signal: AbortSignal.timeout(12_000),   // Telegram is called inside
+      signal: AbortSignal.timeout(timeoutMs),
     });
     const json = (await res.json().catch(() => ({}))) as { error?: unknown };
     if (!res.ok) {
       if (res.status >= 400 && res.status < 500 && typeof json.error === 'string') throw new LedgerError(res.status, json.error);
       throw new Error(`ledger responded ${res.status}`);
     }
-    return InvoiceResponse.parse(json);
+    return schema.parse(json);
+  }
+
+  createInvoice(req: InvoiceRequest): Promise<InvoiceResponse> { return this.post('/v1/invoices', req, InvoiceResponse, 12_000); }   // Telegram is called inside
+  spend(req: SpendRequest): Promise<SpendResponse> { return this.post('/v1/spend', req, SpendResponse, 5_000); }
+  refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }> {
+    return this.post('/v1/spend/refund', req, z.object({ credited: z.number().int().min(0), balance: z.number().int().min(0), duplicate: z.boolean() }), 5_000);
   }
 }

@@ -49,7 +49,7 @@ describe('POST /v1/entries', () => {
   it('overspend -> 409 INSUFFICIENT_POINTS and balance unchanged', async () => {
     const u = uid();
     await post('/v1/entries', { userId: u, delta: 3, reason: 'admin_adjust', idempotencyKey: `e-${u}-seed1` });
-    const r = await post('/v1/entries', { userId: u, delta: -4, reason: 'spend_video', idempotencyKey: `e-${u}-spend` });
+    const r = await post('/v1/entries', { userId: u, delta: -4, reason: 'admin_adjust', idempotencyKey: `e-${u}-spend` });
     expect(r).toEqual({ status: 409, json: { error: 'INSUFFICIENT_POINTS' } });
     expect(await balanceOf(u)).toBe(3);
     expect(await count(sql`select count(*) n from ledger.entries where idempotency_key = ${`e-${u}-spend`}`)).toBe(0);
@@ -181,7 +181,7 @@ describe('subscriptions', () => {
 
 describe('POST /v1/stars/refund', () => {
   const buy = async (u: number, ch: string) => post('/v1/stars/paid', paidBody(u, ch));
-  const spend = (u: number, n: number, k: string) => post('/v1/entries', { userId: u, delta: -n, reason: 'spend_design', idempotencyKey: `${k}-${u}` });
+  const spend = (u: number, n: number, k: string) => post('/v1/entries', { userId: u, delta: -n, reason: 'admin_adjust', idempotencyKey: `${k}-${u}` });
 
   it('unspent pack: claws everything back, marks refunded, calls Telegram once', async () => {
     const u = uid();

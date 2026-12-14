@@ -18,6 +18,18 @@ export class FakeLedger implements LedgerClient {
   invoices: import('@archajon/shared').InvoiceRequest[] = [];
   invoiceError: { status: number; code: string } | null = null;
   fail = false;
+  spends: import('@archajon/shared').SpendRequest[] = [];
+  refunds: import('@archajon/shared').SpendRefundRequest[] = [];
+  spendError: { status: number; code: string } | null = null;
+  balance = 20;
+  async spend(req: import('@archajon/shared').SpendRequest) {
+    this.spends.push(req);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    this.balance -= 3;
+    return { charged: 3, balance: this.balance, duplicate: false };
+  }
+  async refundSpend(req: import('@archajon/shared').SpendRefundRequest) { this.refunds.push(req); return { credited: 3, balance: this.balance += 3, duplicate: false }; }
   async createInvoice(req: import('@archajon/shared').InvoiceRequest) {
     this.invoices.push(req);
     if (this.invoiceError) throw new LedgerError(this.invoiceError.status, this.invoiceError.code);
@@ -57,6 +69,10 @@ export async function reset(env: Env): Promise<void> {
   env.ledger.calls = [];
   env.ledger.fail = false;
   env.ledger.invoices = [];
+  env.ledger.spends = [];
+  env.ledger.refunds = [];
+  env.ledger.spendError = null;
+  env.ledger.balance = 20;
   env.ledger.invoiceError = null;
   env.clock.ms = Date.now();
 }
