@@ -1,6 +1,7 @@
 import { GrammyError, type Api } from 'grammy';
 import type { InlineKeyboardMarkup } from 'grammy/types';
 import { z } from 'zod';
+import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import {
   BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PreCheckoutInput,
@@ -56,16 +57,22 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
   };
 }
 
-function markup(rows: Button[][], withStyle: boolean) {
+/** `rich` = coloured buttons and (when `emoji`) custom-emoji icons; the plain form is the retry when Telegram rejects them. */
+function markup(rows: Button[][], rich: boolean, emoji: boolean) {
   return {
-    inline_keyboard: rows.map((row) => row.map((b) => ({
-      text: b.text,
-      ...('url' in b ? { url: b.url } : 'webApp' in b ? { web_app: { url: b.webApp } } : 'callbackData' in b ? { callback_data: b.callbackData } : { switch_inline_query: b.switchInline }),
-      ...(withStyle && b.style ? { style: b.style } : {}),
-    }))),
+    inline_keyboard: rows.map((row) => row.map((b) => {
+      const icon = rich && emoji ? splitLeadingEmoji(b.text) : null;
+      return {
+        text: icon ? icon.rest : b.text,
+        ...('url' in b ? { url: b.url } : 'webApp' in b ? { web_app: { url: b.webApp } } : 'callbackData' in b ? { callback_data: b.callbackData } : { switch_inline_query: b.switchInline }),
+        ...(rich && b.style ? { style: b.style } : {}),
+        ...(icon ? { icon_custom_emoji_id: icon.id } : {}),
+      };
+    })),
   };
 }
-const hasStyle = (rows: Button[][]) => rows.some((r) => r.some((b) => b.style));
+const hasRich = (rows: Button[][] | undefined, emoji: boolean) => !!rows?.some((r) => r.some((b) => b.style || (emoji && splitLeadingEmoji(b.text))));
+const entitiesOf = (text: string, emoji: boolean) => (emoji ? customEmojiEntities(text) : []);
 
 /** 403 means the user blocked the bot or deactivated. */
 function mapError(e: unknown): never {
@@ -75,16 +82,23 @@ function mapError(e: unknown): never {
 
 type ApiSubset = Pick<Api, 'sendMessage' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery'>;
 
-export function grammyTelegram(api: ApiSubset): TelegramPort {
-  // `style` is newer than grammY's types; cast, and retry without it if Telegram rejects the markup.
+/** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
+export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
+  const emoji = opts.customEmoji === true;
+  // `style` is newer than grammY's types; cast, and retry without style/custom emoji if Telegram rejects the request.
   return {
     async sendMessage(chatId, text, buttons) {
-      const send = (withStyle: boolean) =>
-        api.sendMessage(chatId, text, buttons ? { reply_markup: markup(buttons, withStyle) as InlineKeyboardMarkup } : {});
+      const send = (rich: boolean) => {
+        const entities = rich ? entitiesOf(text, emoji) : [];
+        return api.sendMessage(chatId, text, {
+          ...(entities.length ? { entities } : {}),
+          ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
+        });
+      };
       try {
         await send(true);
       } catch (e) {
-        if (e instanceof GrammyError && e.error_code === 400 && buttons && hasStyle(buttons)) {
+        if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {
           try {
             await send(false);
             return;
@@ -107,18 +121,18 @@ export function grammyTelegram(api: ApiSubset): TelegramPort {
       await (ok ? api.answerPreCheckoutQuery(id, true) : api.answerPreCheckoutQuery(id, false, { error_message: errorMessage ?? 'Error' }));
     },
     async answerInlineQuery(id, results: InlineResult[], cacheTime) {
-      const build = (withStyle: boolean) => results.map((r) => ({
+      const build = (rich: boolean) => results.map((r) => ({
         type: 'article' as const,
         id: r.id,
         title: r.title,
         ...(r.description ? { description: r.description } : {}),
-        input_message_content: { message_text: r.text },
-        ...(r.buttons ? { reply_markup: markup(r.buttons, withStyle) } : {}),
+        input_message_content: { message_text: r.text, ...(rich && entitiesOf(r.text, emoji).length ? { entities: entitiesOf(r.text, emoji) } : {}) },
+        ...(r.buttons ? { reply_markup: markup(r.buttons, rich, emoji) } : {}),
       }));
       try {
         await api.answerInlineQuery(id, build(true) as never, { cache_time: cacheTime, is_personal: true });
       } catch (e) {
-        if (e instanceof GrammyError && e.error_code === 400 && results.some((r) => r.buttons && hasStyle(r.buttons))) {
+        if (e instanceof GrammyError && e.error_code === 400 && results.some((r) => hasRich(r.buttons, emoji) || entitiesOf(r.text, emoji).length > 0)) {
           await api.answerInlineQuery(id, build(false) as never, { cache_time: cacheTime, is_personal: true });
           return;
         }

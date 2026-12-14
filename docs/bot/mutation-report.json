@@ -11,7 +11,7 @@
         "test/validation.test.ts > input validation > /start payload tree_------------------------------------ is a plain start: no tree param, API not asked",
         "test/validation.test.ts > input validation > /start payload tree_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA is a plain start: no tree param, API not asked"
       ],
-      "seconds": 8.4
+      "seconds": 5.7
     },
     {
       "id": "B01-tree-api-down",
@@ -21,7 +21,7 @@
         "/start tree_<uuid> still works when the API is down",
         "test/bot.test.ts > commands > /start tree_<uuid> still works when the API is down"
       ],
-      "seconds": 7.3
+      "seconds": 5.6
     },
     {
       "id": "B02-group-webapp",
@@ -31,7 +31,7 @@
         "a group /archa never uses a web_app button",
         "test/bot.test.ts > commands > a group /archa never uses a web_app button"
       ],
-      "seconds": 9.7
+      "seconds": 4.9
     },
     {
       "id": "B03-callback-unanswered",
@@ -43,7 +43,7 @@
         "test/bot.test.ts > commands > /lang buttons: choosing a language answers the callback and switches replies",
         "test/bot.test.ts > commands > stale / unknown callback data is still answered"
       ],
-      "seconds": 9.4
+      "seconds": 3.8
     },
     {
       "id": "B03-lang-whitelist",
@@ -56,7 +56,7 @@
         "successful_payment -> ledger.paid with charge id, then thanks",
         "same update replayed -> paid once; same charge in a new update -> harmless duplicate"
       ],
-      "seconds": 7.1
+      "seconds": 4.1
     },
     {
       "id": "B04-unknown-private-only",
@@ -69,7 +69,7 @@
         "test/bot.test.ts > commands > unknown command in private chat -> hint; in a group -> silence",
         "test/permissions.test.ts > who may do what (permissions) > text sent in a group is never captured by a pending support step of the same user"
       ],
-      "seconds": 8.7
+      "seconds": 6.1
     },
     {
       "id": "B05-support-aad",
@@ -79,7 +79,7 @@
         "the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
         "test/support.test.ts > payment support intake > the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database"
       ],
-      "seconds": 8.3
+      "seconds": 6.3
     },
     {
       "id": "B05-support-private-only",
@@ -89,7 +89,7 @@
         "20 parallel /paysupport in a group never create state or tickets",
         "test/permissions.test.ts > who may do what (permissions) > 20 parallel /paysupport in a group never create state or tickets"
       ],
-      "seconds": 8.5
+      "seconds": 6.2
     },
     {
       "id": "B05-support-stale-step",
@@ -99,7 +99,7 @@
         "a stale step (older than 30 minutes) does not capture a message",
         "test/support.test.ts > payment support intake > a stale step (older than 30 minutes) does not capture a message"
       ],
-      "seconds": 7.3
+      "seconds": 5.2
     },
     {
       "id": "B05-support-too-long",
@@ -109,7 +109,7 @@
         "at most 5 messages per hour; too long messages are refused before storage; groups never start intake",
         "test/support.test.ts > payment support intake > at most 5 messages per hour; too long messages are refused before storage; groups never start intake"
       ],
-      "seconds": 8.1
+      "seconds": 8.7
     },
     {
       "id": "B05-support-step-kept",
@@ -119,7 +119,7 @@
         "the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
         "test/support.test.ts > payment support intake > the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database"
       ],
-      "seconds": 6.8
+      "seconds": 12.3
     },
     {
       "id": "B06-accept-all",
@@ -132,7 +132,7 @@
         "pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused",
         "test/bot.test.ts > payments > pre_checkout rejected by the ledger -> ok:false with the ledger message"
       ],
-      "seconds": 10.1
+      "seconds": 9.4
     },
     {
       "id": "B06-fail-open",
@@ -144,7 +144,7 @@
         "test/bot.test.ts > payments > ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working",
         "test/race.test.ts > pre_checkout under parallel load > a ledger outage during 30 parallel queries refuses all of them safely (none left hanging, none accepted)"
       ],
-      "seconds": 8.9
+      "seconds": 10.5
     },
     {
       "id": "B06-amount-dropped",
@@ -157,7 +157,7 @@
         "pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused",
         "pre_checkout_query.json: the sample is understood and reaches the expected port call"
       ],
-      "seconds": 9.6
+      "seconds": 8.7
     },
     {
       "id": "B06-payload-dropped",
@@ -193,7 +193,7 @@
         "successful_payment -> ledger.paid with charge id, then thanks",
         "successful_payment credits the pack once; the same charge in a new update credits nothing more"
       ],
-      "seconds": 9.1
+      "seconds": 9.3
     },
     {
       "id": "B07-wrong-user",
@@ -203,10 +203,10 @@
         "the same charge in 25 different updates at once is credited exactly once by the real ledger",
         "20 different charges of one user at once are each credited exactly once",
         "a delivery that races with a ledger outage is retried and still credited once",
-        "successful_payment -> ledger.paid with charge id, then thanks",
-        "successful_payment credits the pack once; the same charge in a new update credits nothing more"
+        "successful_payment credits the pack once; the same charge in a new update credits nothing more",
+        "a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 6.9
+      "seconds": 10.3
     },
     {
       "id": "B07-charge-id",
@@ -219,7 +219,7 @@
         "successful_payment credits the invoice item once and marks the invoice paid; a replay is a duplicate",
         "successful_payment -> ledger.paid with charge id, then thanks"
       ],
-      "seconds": 6.1
+      "seconds": 7.5
     },
     {
       "id": "B07-no-retry",
@@ -229,7 +229,7 @@
         "ledger failing once is retried; failing always -> user told it is delayed, no crash",
         "test/bot.test.ts > payments > ledger failing once is retried; failing always -> user told it is delayed, no crash"
       ],
-      "seconds": 6.3
+      "seconds": 5.4
     },
     {
       "id": "B07-silent-failure",
@@ -239,7 +239,7 @@
         "ledger failing once is retried; failing always -> user told it is delayed, no crash",
         "test/bot.test.ts > payments > ledger failing once is retried; failing always -> user told it is delayed, no crash"
       ],
-      "seconds": 5.6
+      "seconds": 4.8
     },
     {
       "id": "B07-subscription-dropped",
@@ -251,7 +251,7 @@
         "test/fixtures.test.ts > recorded Telegram update samples (test/fixtures/telegram) > successful_payment-subscription.json: the sample is understood and reaches the expected port call",
         "test/ledger-contract.test.ts > legacy JSON payload (kind/item/user), through the whole bot > a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 7.3
+      "seconds": 8
     },
     {
       "id": "B08-finish-sent",
@@ -261,7 +261,7 @@
         "claims what is due, sends it in the stored language with an open-app button, and marks it sent",
         "test/notifier.test.ts > notification sender > claims what is due, sends it in the stored language with an open-app button, and marks it sent"
       ],
-      "seconds": 12.8
+      "seconds": 6.5
     },
     {
       "id": "B08-blocked-not-marked",
@@ -271,7 +271,7 @@
         "a user who blocked the bot is marked blocked and never retried; other failures are retried later and give up after 5 tries",
         "test/notifier.test.ts > notification sender > a user who blocked the bot is marked blocked and never retried; other failures are retried later and give up after 5 tries"
       ],
-      "seconds": 8
+      "seconds": 7
     },
     {
       "id": "B09-refund-notice-wrong-text",
@@ -281,7 +281,7 @@
         "a refund notice exists in every language and carries no button",
         "test/notifier.test.ts > render > a refund notice exists in every language and carries no button"
       ],
-      "seconds": 7.1
+      "seconds": 6.5
     },
     {
       "id": "B09-unknown-kind-sent",
@@ -293,7 +293,7 @@
         "test/notifier.test.ts > notification sender > notifications that are not due yet wait (quiet hours / retry delay); unknown kinds are failed, not sent",
         "test/notifier.test.ts > render > relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so"
       ],
-      "seconds": 6.9
+      "seconds": 6.7
     },
     {
       "id": "B10-other-users-tree",
@@ -303,7 +303,7 @@
         "user with a tree -> share result with links.tree, small cache",
         "test/bot.test.ts > inline mode > user with a tree -> share result with links.tree, small cache"
       ],
-      "seconds": 6.9
+      "seconds": 7
     },
     {
       "id": "B10-cache-time",
@@ -313,7 +313,7 @@
         "user with a tree -> share result with links.tree, small cache",
         "test/bot.test.ts > inline mode > user with a tree -> share result with links.tree, small cache"
       ],
-      "seconds": 6.4
+      "seconds": 8.9
     },
     {
       "id": "B11-sir-private",
@@ -323,7 +323,7 @@
         "in a private chat it only explains; nothing is recorded",
         "test/members.test.ts > /sir (membership confirmation) > in a private chat it only explains; nothing is recorded"
       ],
-      "seconds": 5.8
+      "seconds": 7.3
     },
     {
       "id": "B11-present-wrong",
@@ -333,7 +333,7 @@
         "status left (is_member=undefined) -> present=false",
         "test/members.test.ts > chat_member updates > status left (is_member=undefined) -> present=false"
       ],
-      "seconds": 5.8
+      "seconds": 3.9
     },
     {
       "id": "B11-member-user",
@@ -346,7 +346,7 @@
         "status restricted (is_member=true) -> present=true",
         "status restricted (is_member=false) -> present=false"
       ],
-      "seconds": 6.5
+      "seconds": 6.9
     },
     {
       "id": "B12-limit-off",
@@ -358,7 +358,7 @@
         "test/race.test.ts > rate limit of support intake under parallel load > 20 parallel submissions of one user store exactly 5; a different user is not affected",
         "test/support.test.ts > payment support intake > at most 5 messages per hour; too long messages are refused before storage; groups never start intake"
       ],
-      "seconds": 6.9
+      "seconds": 7.5
     },
     {
       "id": "B12-limit-key-shared",
@@ -380,7 +380,7 @@
         "test/bot.test.ts > POST /internal/notify > bad HMAC -> 401 and nothing sent",
         "test/bot.test.ts > POST /internal/notify > signature over a different body, and a stale timestamp, are rejected"
       ],
-      "seconds": 13
+      "seconds": 7.2
     },
     {
       "id": "B13-hmac-window",
@@ -390,7 +390,7 @@
         "signature over a different body, and a stale timestamp, are rejected",
         "test/bot.test.ts > POST /internal/notify > signature over a different body, and a stale timestamp, are rejected"
       ],
-      "seconds": 7.7
+      "seconds": 6.7
     },
     {
       "id": "B13-hmac-format",
@@ -403,7 +403,7 @@
         "successful_payment credits the pack once; the same charge in a new update credits nothing more",
         "a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 7.3
+      "seconds": 7.2
     },
     {
       "id": "B13-notify-https",
@@ -416,7 +416,7 @@
         "test/bot.test.ts > POST /internal/notify > invalid body -> 400 (after a valid signature)",
         "test/validation.test.ts > input validation > POST /internal/notify body > non-https button -> 400 and nothing sent"
       ],
-      "seconds": 6.4
+      "seconds": 6.9
     },
     {
       "id": "B13-notify-blocked",
@@ -426,7 +426,7 @@
         "blocked user -> {sent:false, reason:\"blocked\"}",
         "test/bot.test.ts > POST /internal/notify > blocked user -> {sent:false, reason:\"blocked\"}"
       ],
-      "seconds": 5.9
+      "seconds": 8
     },
     {
       "id": "B14-dedupe-off",
@@ -439,7 +439,7 @@
         "same update replayed -> paid once; same charge in a new update -> harmless duplicate",
         "test/bot.test.ts > dedupe > replayed update_id is processed once"
       ],
-      "seconds": 7.4
+      "seconds": 9.1
     },
     {
       "id": "B14-header-skipped",
@@ -452,7 +452,7 @@
         "test/bot.test.ts > webhook security > wrong secret header -> 401, nothing processed",
         "test/bot.test.ts > webhook security > missing secret header -> 401"
       ],
-      "seconds": 5.9
+      "seconds": 7.7
     },
     {
       "id": "B14-path-skipped",
@@ -462,7 +462,7 @@
         "wrong path secret -> 404",
         "test/bot.test.ts > webhook security > wrong path secret -> 404"
       ],
-      "seconds": 5.9
+      "seconds": 6.7
     },
     {
       "id": "B14-oversize",
@@ -472,7 +472,7 @@
         "a body over 1 MB is acknowledged but not processed",
         "test/validation.test.ts > input validation > webhook body > a body over 1 MB is acknowledged but not processed"
       ],
-      "seconds": 6.6
+      "seconds": 7
     },
     {
       "id": "B15-drop-chat-member",
@@ -484,7 +484,7 @@
         "test/allowed-updates.test.ts > allowed_updates > every update type a handler listens for is in ALLOWED_UPDATES",
         "test/allowed-updates.test.ts > allowed_updates > chat_member is requested from Telegram (it is not delivered by default)"
       ],
-      "seconds": 8
+      "seconds": 7.7
     },
     {
       "id": "B15-no-secret-token",
@@ -494,7 +494,7 @@
         "setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL",
         "test/allowed-updates.test.ts > allowed_updates > setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL"
       ],
-      "seconds": 6.1
+      "seconds": 6.8
     },
     {
       "id": "B16-health-always-ok",
@@ -504,7 +504,7 @@
         "database down -> 503 {ok:false, db:\"down\"}",
         "test/validation.test.ts > GET /health > database down -> 503 {ok:false, db:\"down\"}"
       ],
-      "seconds": 6.2
+      "seconds": 7.1
     },
     {
       "id": "B17-start-param",
@@ -514,7 +514,7 @@
         "/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains",
         "test/bot.test.ts > commands > /qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
       ],
-      "seconds": 6.6
+      "seconds": 8
     },
     {
       "id": "B18-blocked-mapping",
@@ -524,7 +524,7 @@
         "grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
         "test/bot.test.ts > HTTP port implementations (no network: fakes only) > grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
       ],
-      "seconds": 7.4
+      "seconds": 8.6
     },
     {
       "id": "B18-no-style-retry",
@@ -534,7 +534,44 @@
         "grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
         "test/bot.test.ts > HTTP port implementations (no network: fakes only) > grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
       ],
-      "seconds": 7.2
+      "seconds": 7
+    },
+    {
+      "id": "B21-utf16-offset",
+      "cap": "B21",
+      "caught": true,
+      "failedTests": [
+        "surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
+        "unknown emoji and plain text are left alone; entities never overlap and stay in order",
+        "test/custom-emoji.test.ts > custom emoji entities > surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
+        "test/custom-emoji.test.ts > custom emoji entities > unknown emoji and plain text are left alone; entities never overlap and stay in order"
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "B21-icon-label-kept",
+      "cap": "B21",
+      "caught": true,
+      "failedTests": [
+        "a leading pack emoji becomes the icon and is removed from the label",
+        "no icon when the emoji is not first, unknown, or would leave an empty label",
+        "on: text entities, button icon with the emoji stripped from the label, plain buttons unchanged",
+        "test/custom-emoji.test.ts > button icons > a leading pack emoji becomes the icon and is removed from the label",
+        "test/custom-emoji.test.ts > button icons > no icon when the emoji is not first, unknown, or would leave an empty label"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "B21-flag-default-on",
+      "cap": "B21",
+      "caught": true,
+      "failedTests": [
+        "off (default): no entities, no icons, labels untouched",
+        "inline results: entities in message_text content and icons in buttons; plain when off",
+        "test/custom-emoji.test.ts > grammyTelegram with CUSTOM_EMOJI > off (default): no entities, no icons, labels untouched",
+        "test/custom-emoji.test.ts > grammyTelegram with CUSTOM_EMOJI > inline results: entities in message_text content and icons in buttons; plain when off"
+      ],
+      "seconds": 6.4
     }
   ]
 }
