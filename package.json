@@ -11,6 +11,8 @@
     "api:coverage": "node packages/db/scripts/api-coverage.mjs",
     "api:mutate": "node packages/db/scripts/mutate-ledger.mjs --dir docs/api",
     "bot:coverage": "node packages/db/scripts/bot-coverage.mjs",
+    "shared:coverage": "node packages/db/scripts/shared-coverage.mjs",
+    "shared:mutate": "node packages/db/scripts/mutate-shared.mjs",
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm test"
   },
