@@ -1,0 +1,684 @@
+{
+  "note": "Each mutation breaks one rule in services/api/src. packages/db/scripts/mutate-ledger.mjs --dir docs/api applies it, runs the listed tests and demands that they fail.",
+  "mutations": [
+    {
+      "id": "AP01-hash-unchecked",
+      "cap": "AP01",
+      "file": "services/api/src/auth.ts",
+      "find": "if (!safeEqual(expected, hash)) return { ok: false, reason: 'BAD_HASH' };",
+      "replace": "if (false) return { ok: false, reason: 'BAD_HASH' };",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "initData with a wrong hash would be accepted: anyone could log in as anyone"
+    },
+    {
+      "id": "AP01-expiry-unchecked",
+      "cap": "AP01",
+      "file": "services/api/src/auth.ts",
+      "find": "if (age > o.maxAgeSeconds) return { ok: false, reason: 'EXPIRED' };",
+      "replace": "if (false) return { ok: false, reason: 'EXPIRED' };",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a stolen old initData would work forever"
+    },
+    {
+      "id": "AP01-future-unchecked",
+      "cap": "AP01",
+      "file": "services/api/src/auth.ts",
+      "find": "if (age < -FUTURE_SKEW_SECONDS) return { ok: false, reason: 'FROM_FUTURE' };",
+      "replace": "if (false) return { ok: false, reason: 'FROM_FUTURE' };",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "initData dated in the future would be accepted"
+    },
+    {
+      "id": "AP01-banned-login",
+      "cap": "AP01",
+      "file": "services/api/src/app.ts",
+      "find": "if (row.banned_at) throw new ApiError(403, 'BANNED');",
+      "replace": "if (false) throw new ApiError(403, 'BANNED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts",
+        "test/security.test.ts"
+      ],
+      "why": "a banned user could log in and get a token"
+    },
+    {
+      "id": "AP01-referrer-overwrite",
+      "cap": "AP01",
+      "file": "services/api/src/app.ts",
+      "find": "set username = excluded.username, first_name = excluded.first_name,",
+      "replace": "set referrer_id = excluded.referrer_id, username = excluded.username, first_name = excluded.first_name,",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a later login through another link would rewrite who invited the user"
+    },
+    {
+      "id": "AP01-self-referral",
+      "cap": "AP01",
+      "file": "services/api/src/app.ts",
+      "find": "if (t && t.owner_id !== user.id) referrerId = t.owner_id;",
+      "replace": "if (t) referrerId = t.owner_id;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a user could refer themselves through their own tree link"
+    },
+    {
+      "id": "AP02-token-signature",
+      "cap": "AP02",
+      "file": "services/api/src/auth.ts",
+      "find": "if (!safeEqual(b64(hmac(key, parts[0])), parts[1])) return null;",
+      "replace": "if (false) return null;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts",
+        "test/security.test.ts"
+      ],
+      "why": "a forged session token would be accepted"
+    },
+    {
+      "id": "AP02-token-expiry",
+      "cap": "AP02",
+      "file": "services/api/src/auth.ts",
+      "find": "return Math.floor(nowMs / 1000) < p.exp ? p.uid : null;",
+      "replace": "return p.uid;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts",
+        "test/security.test.ts"
+      ],
+      "why": "an expired session token would still work"
+    },
+    {
+      "id": "AP02-ban-not-enforced",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "if (u.banned_at && !BANNED_MAY.test(c.req.path))",
+      "replace": "if (false && !BANNED_MAY.test(c.req.path))",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts",
+        "test/security.test.ts"
+      ],
+      "why": "a banned user could keep using the app"
+    },
+    {
+      "id": "AP02-banned-allow-all",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "!BANNED_MAY.test(c.req.path)",
+      "replace": "!/^\\/v1\\//.test(c.req.path)",
+      "pkg": "services/api",
+      "tests": [
+        "test/security.test.ts"
+      ],
+      "why": "the list of routes a banned user may use would grow to everything"
+    },
+    {
+      "id": "AP02-missing-user",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "if (!u) throw new ApiError(401, 'UNAUTHORIZED');",
+      "replace": "if (false) throw new ApiError(401, \"UNAUTHORIZED\");",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts",
+        "test/security.test.ts"
+      ],
+      "why": "a valid token of a user that no longer exists would pass"
+    },
+    {
+      "id": "AP02-user-limit-off",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "await hit(c, `u:${uid}`, limits.perUser);",
+      "replace": "await hit(c, `u:${uid}`, 1e9);",
+      "pkg": "services/api",
+      "tests": [
+        "test/limits.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "no per-user request limit"
+    },
+    {
+      "id": "AP02-write-limit-off",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "if (c.req.method !== 'GET' && c.req.method !== 'HEAD')",
+      "replace": "if (false)",
+      "pkg": "services/api",
+      "tests": [
+        "test/limits.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "no stricter limit for writes"
+    },
+    {
+      "id": "AP02-ip-limit-off",
+      "cap": "AP02",
+      "file": "services/api/src/app.ts",
+      "find": "if (ip) await hit(c,",
+      "replace": "if (false) await hit(c,",
+      "pkg": "services/api",
+      "tests": [
+        "test/limits.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "no login limit per client address"
+    },
+    {
+      "id": "AP06-score-forged",
+      "cap": "AP06",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "n + (a === correctAnswers[i] ? 1 : 0)",
+      "replace": "n + (a !== correctAnswers[i] ? 1 : 0)",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "the server would score wrong answers as right"
+    },
+    {
+      "id": "AP06-own-tree-guess",
+      "cap": "AP06",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');",
+      "replace": "if (false) throw new ApiError(403, 'OWN_TREE');",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts"
+      ],
+      "why": "an owner could fill their own tree with guesses"
+    },
+    {
+      "id": "AP06-quiz-leaks-correct",
+      "cap": "AP06",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "select tq.position::int as position, q.id, q.body, q.options",
+      "replace": "select tq.position::int as position, q.id, q.body, q.options, tq.correct_option",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "the quiz would reveal the correct answers"
+    },
+    {
+      "id": "AP06-duplicate-guess",
+      "cap": "AP06",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');",
+      "replace": "if (false) throw new ApiError(409, 'ALREADY_GUESSED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "a second guess would answer 201 and recount"
+    },
+    {
+      "id": "AP06-level-threshold",
+      "cap": "AP06",
+      "file": "services/api/src/domain.ts",
+      "find": "if (guessers >= LEVEL_THRESHOLDS.gold) return 'gold';",
+      "replace": "if (guessers > LEVEL_THRESHOLDS.gold) return 'gold';",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts"
+      ],
+      "why": "the level boundary would move by one guesser"
+    },
+    {
+      "id": "AP08-letters-owner-scope",
+      "cap": "AP08",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "select id from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null",
+      "replace": "select id from core.trees where ${uid}::bigint > 0 and kind = 'personal' and deleted_at is null order by id desc limit 1",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "any user would read the wishes box of some other owner"
+    },
+    {
+      "id": "AP08-open-early",
+      "cap": "AP08",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "{ id: r.id, opened: false, hintLetter",
+      "replace": "{ id: r.id, opened: false, body: r.body ?? \"leak\", hintLetter",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a closed letter would carry a body field (the SQL guard is a second, redundant layer)"
+    },
+    {
+      "id": "AP08-own-tree-letter",
+      "cap": "AP08",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');",
+      "replace": "if (false) throw new ApiError(403, 'OWN_TREE');",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "an owner could write letters to themselves"
+    },
+    {
+      "id": "AP09-unlock-owner-check",
+      "cap": "AP09",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "if (l.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');",
+      "replace": "if (false) throw new ApiError(403, 'NOT_OWNER');",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "anyone could open (and pay for) someone else's letter"
+    },
+    {
+      "id": "AP09-unlock-key",
+      "cap": "AP09",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "idempotencyKey: `unlock:${uid}:${id}`, ref:",
+      "replace": "idempotencyKey: `unlock:${uid}:${Math.random()}`, ref:",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "a retry or a parallel request would be charged twice"
+    },
+    {
+      "id": "AP09-unlock-free",
+      "cap": "AP09",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "if (l.open) return c.json({ opened: true, charged: 0 });",
+      "replace": "if (true) return c.json({ opened: true, charged: 0 });",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "letters would open without payment"
+    },
+    {
+      "id": "AP10-delete-uid",
+      "cap": "AP10",
+      "file": "services/api/src/routes/content.ts",
+      "find": "core.soft_delete(${kind}, ${id}, ${uid})",
+      "replace": "core.soft_delete(${kind}, ${id}, 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "every delete would run as user 1"
+    },
+    {
+      "id": "AP10-restore-uid",
+      "cap": "AP10",
+      "file": "services/api/src/routes/content.ts",
+      "find": "core.restore_deleted(${kind}, ${id}, ${uid})",
+      "replace": "core.restore_deleted(${kind}, ${id}, 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "every restore would run as user 1"
+    },
+    {
+      "id": "AP12-staff-check",
+      "cap": "AP12",
+      "file": "services/api/src/routes/moderation.ts",
+      "find": "if (!r) throw new ApiError(403, 'FORBIDDEN');",
+      "replace": "if (false) throw new ApiError(403, 'FORBIDDEN');",
+      "pkg": "services/api",
+      "tests": [
+        "test/security.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "any user could read the report and appeal queues"
+    },
+    {
+      "id": "AP12-appeal-user",
+      "cap": "AP12",
+      "file": "services/api/src/routes/moderation.ts",
+      "find": "core.file_appeal(${id}, ${c.get('userId')}",
+      "replace": "core.file_appeal(${id}, 1",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "appeals would be filed as user 1, not as the caller"
+    },
+    {
+      "id": "AP13-request-uid",
+      "cap": "AP13",
+      "file": "services/api/src/routes/account.ts",
+      "find": "select core.request_deletion(${uid}) as id",
+      "replace": "select core.request_deletion(1) as id",
+      "pkg": "services/api",
+      "tests": [
+        "test/lifecycle.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "a deletion request would be made for user 1 instead of the caller"
+    },
+    {
+      "id": "AP13-cancel-uid",
+      "cap": "AP13",
+      "file": "services/api/src/routes/account.ts",
+      "find": "select core.cancel_deletion(${c.get('userId')}) as ok",
+      "replace": "select core.cancel_deletion(1) as ok",
+      "pkg": "services/api",
+      "tests": [
+        "test/lifecycle.test.ts"
+      ],
+      "why": "a user would cancel the deletion of user 1"
+    },
+    {
+      "id": "AP14-download-owner",
+      "cap": "AP14",
+      "file": "services/api/src/routes/account.ts",
+      "find": "from core.data_exports where id = ${id} and user_id = ${c.get('userId')}",
+      "replace": "from core.data_exports where id = ${id}",
+      "pkg": "services/api",
+      "tests": [
+        "test/cache-internal.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "any user could download any export"
+    },
+    {
+      "id": "AP14-download-path",
+      "cap": "AP14",
+      "file": "services/api/src/routes/account.ts",
+      "find": "if (!/^exports\\/[0-9a-f-]{36}\\.json$/.test(e.asset_path)) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "if (false) throw new ApiError(404, 'NOT_FOUND');",
+      "pkg": "services/api",
+      "tests": [
+        "test/cache-internal.test.ts"
+      ],
+      "why": "a stored path outside exports/ would be opened"
+    },
+    {
+      "id": "AP15-member-gate",
+      "cap": "AP15",
+      "file": "services/api/src/routes/secrets.ts",
+      "find": "if (!m!.ok) throw new ApiError(403, 'NOT_MEMBER');",
+      "replace": "if (false) throw new ApiError(403, 'NOT_MEMBER');",
+      "pkg": "services/api",
+      "tests": [
+        "test/cache-internal.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "non-members could read and write a group's secrets"
+    },
+    {
+      "id": "AP15-feature-off",
+      "cap": "AP15",
+      "file": "services/api/src/routes/secrets.ts",
+      "find": "if (!secrets) throw new ApiError(404, 'FEATURE_OFF');",
+      "replace": "if (false) throw new ApiError(404, 'FEATURE_OFF');",
+      "pkg": "services/api",
+      "tests": [
+        "test/cache-internal.test.ts"
+      ],
+      "why": "secrets routes would crash instead of answering FEATURE_OFF"
+    },
+    {
+      "id": "AP16-gift-self",
+      "cap": "AP16",
+      "file": "services/api/src/routes/invoices.ts",
+      "find": "if (t.owner_id === uid) throw new ApiError(422, 'GIFT_TO_SELF');",
+      "replace": "if (false) throw new ApiError(422, 'GIFT_TO_SELF');",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a user could buy a gift for themselves"
+    },
+    {
+      "id": "AP16-gift-owner",
+      "cap": "AP16",
+      "file": "services/api/src/routes/invoices.ts",
+      "find": "ownerId = t.owner_id;",
+      "replace": "ownerId = uid;",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "the gift would go to the buyer, not to the tree owner"
+    },
+    {
+      "id": "AP17-balance-user",
+      "cap": "AP17",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.balanceOf(c.get('userId'))",
+      "replace": "ledger.balanceOf(1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "every user would see the balance of user 1"
+    },
+    {
+      "id": "AP17-cancel-user",
+      "cap": "AP17",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.cancelSubscription(c.get('userId'))",
+      "replace": "ledger.cancelSubscription(1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a user would cancel the subscription of user 1"
+    },
+    {
+      "id": "AP18-transfer-self",
+      "cap": "AP18",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "if (b.toUserId === uid) throw new ApiError(422, 'TRANSFER_SELF');",
+      "replace": "if (false) throw new ApiError(422, 'TRANSFER_SELF');",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a user could send points to themselves"
+    },
+    {
+      "id": "AP18-transfer-key-scope",
+      "cap": "AP18",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "idempotencyKey: `tr:${uid}:${b.key}`",
+      "replace": "idempotencyKey: `tr:${b.key}`",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "two users with the same key text would collide at the ledger"
+    },
+    {
+      "id": "AP18-transfer-banned",
+      "cap": "AP18",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "if (!to || to.banned_at)",
+      "replace": "if (!to)",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "points could be sent to a banned user"
+    },
+    {
+      "id": "AP18-promo-country",
+      "cap": "AP18",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "u?.country_code ?? undefined",
+      "replace": "undefined",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "regional promo codes would ignore the user country"
+    },
+    {
+      "id": "AP19-refund-user",
+      "cap": "AP19",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.requestRefund(c.get('userId'),",
+      "replace": "ledger.requestRefund(1,",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "refund requests would be filed for user 1"
+    },
+    {
+      "id": "AP20-hmac-compare",
+      "cap": "AP20",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "return timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(sign(key, ts, raw), 'hex'));",
+      "replace": "return true;",
+      "pkg": "services/api",
+      "tests": [
+        "test/security.test.ts",
+        "test/cache-internal.test.ts"
+      ],
+      "why": "any signature would be accepted on /internal"
+    },
+    {
+      "id": "AP20-hmac-window",
+      "cap": "AP20",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "Math.abs(nowMs / 1000 - Number(ts)) > WINDOW_SEC",
+      "replace": "Math.abs(nowMs / 1000 - Number(ts)) > 1e12",
+      "pkg": "services/api",
+      "tests": [
+        "test/security.test.ts",
+        "test/cache-internal.test.ts"
+      ],
+      "why": "a captured request could be replayed forever"
+    },
+    {
+      "id": "AP20-hmac-body",
+      "cap": "AP20",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "if (!verified(config.INTERNAL_HMAC_KEY, c, raw, now()))",
+      "replace": "if (!verified(config.INTERNAL_HMAC_KEY, c, '', now()))",
+      "pkg": "services/api",
+      "tests": [
+        "test/security.test.ts",
+        "test/cache-internal.test.ts"
+      ],
+      "why": "the signature would not cover the body"
+    },
+    {
+      "id": "AP21-body-limit",
+      "cap": "AP21",
+      "file": "services/api/src/app.ts",
+      "find": "maxSize: MAX_BODY_BYTES,",
+      "replace": "maxSize: 1e9,",
+      "pkg": "services/api",
+      "tests": [
+        "test/misc.test.ts"
+      ],
+      "why": "no 64 KB body limit"
+    },
+    {
+      "id": "AP21-headers",
+      "cap": "AP21",
+      "file": "services/api/src/app.ts",
+      "find": "c.header('x-content-type-options', 'nosniff');",
+      "replace": "void 0;",
+      "pkg": "services/api",
+      "tests": [
+        "test/limits.test.ts"
+      ],
+      "why": "a security header would be missing"
+    },
+    {
+      "id": "AP21-500-leak",
+      "cap": "AP21",
+      "file": "services/api/src/app.ts",
+      "find": "return c.json({ error: 'INTERNAL' }, 500);",
+      "replace": "return c.json({ error: String((err as Error).message) }, 500);",
+      "pkg": "services/api",
+      "tests": [
+        "test/misc.test.ts"
+      ],
+      "why": "internal error messages would reach the client"
+    },
+    {
+      "id": "AP22-patch-owner",
+      "cap": "AP22",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');",
+      "replace": "if (false) throw new ApiError(403, 'NOT_OWNER');",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/trees.test.ts"
+      ],
+      "why": "a user could rename someone else's tree"
+    },
+    {
+      "id": "AP22-trees-me-scope",
+      "cap": "AP22",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null",
+      "replace": "where ${uid}::bigint > 0 and t.kind = 'personal' and t.deleted_at is null order by t.id",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/trees.test.ts"
+      ],
+      "why": "/v1/trees/me would show another user's tree"
+    },
+    {
+      "id": "AP22-export-list-scope",
+      "cap": "AP22",
+      "file": "services/api/src/routes/account.ts",
+      "find": "where user_id = ${c.get('userId')} order by requested_at desc limit 10",
+      "replace": "where true order by requested_at desc limit 10",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "the export list would show other users' exports"
+    },
+    {
+      "id": "AP22-deletion-scope",
+      "cap": "AP22",
+      "file": "services/api/src/routes/account.ts",
+      "find": "where user_id = ${c.get('userId')} order by id desc limit 1",
+      "replace": "where true order by id desc limit 1",
+      "pkg": "services/api",
+      "tests": [
+        "test/idor.test.ts",
+        "test/lifecycle.test.ts"
+      ],
+      "why": "the deletion status would show another user's request"
+    }
+  ]
+}

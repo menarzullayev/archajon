@@ -4,9 +4,9 @@ import { ApiError } from '../errors.ts';
 import { parseBody, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
 
-const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
-const PromoBody = z.strictObject({ code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/) });
-const TransferBody = z.strictObject({ toUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), key: z.string().min(8).max(64) });
+export const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+export const PromoBody = z.strictObject({ code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/) });
+export const TransferBody = z.strictObject({ toUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), key: z.string().min(8).max(64) });
 const PROMO_ERRORS: Record<string, [ApiError['status'], string]> = { PROMO_INVALID: [404, 'PROMO_INVALID'], PROMO_EXHAUSTED: [409, 'PROMO_EXHAUSTED'], PROMO_REGION: [403, 'PROMO_REGION'], EARN_LIMIT: [429, 'EARN_LIMIT'] };
 const TRANSFER_ERRORS: Record<string, [ApiError['status'], string]> = { INSUFFICIENT_POINTS: [409, 'INSUFFICIENT_POINTS'], TRANSFER_DAILY_LIMIT: [429, 'TRANSFER_DAILY_LIMIT'], TRANSFER_SELF: [422, 'TRANSFER_SELF'] };
 const REFUND_ERRORS: Record<string, [ApiError['status'], string]> = {

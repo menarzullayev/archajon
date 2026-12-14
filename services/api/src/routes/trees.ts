@@ -18,7 +18,7 @@ const CustomQuestion = z
   })
   .refine((q) => new Set(q.options.map((o) => o.toLowerCase())).size === 4);
 
-const CreateTree = z
+export const CreateTree = z
   .strictObject({
     title: z.string().trim().min(1).max(32),
     topic: z.enum(PERSONAL_TOPICS),
@@ -30,15 +30,15 @@ const CreateTree = z
     return new Set(ids).size === ids.length;
   });
 
-const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
+export const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
 
-const QuestionsQuery = z.object({
+export const QuestionsQuery = z.object({
   topic: z.enum(TREE_TOPICS).optional(),
   lang: z.enum(LANGS).optional(),
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(10),
 });
 
-const GuessBody = z.strictObject({
+export const GuessBody = z.strictObject({
   answers: z.array(option).length(QUESTIONS_PER_TREE),
   displayName: z.string().trim().min(1).max(32),
 });

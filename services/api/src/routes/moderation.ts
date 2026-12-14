@@ -4,7 +4,7 @@ import { dbCall } from '../db-errors.ts';
 import { ApiError } from '../errors.ts';
 import { parseBody, parseQuery, type AppEnv, type Ctx, type Deps } from '../http.ts';
 
-const Action = z.strictObject({
+export const Action = z.strictObject({
   kind: z.enum(['warn', 'hide', 'remove', 'restore', 'ban', 'unban', 'dismiss']),
   targetKind: z.enum(['user', 'letter', 'tree', 'secret']),
   targetId: z.string().min(1).max(64),
@@ -12,9 +12,9 @@ const Action = z.strictObject({
   reportId: z.number().int().positive().optional(),
   expiresAt: z.iso.datetime().optional(),
 });
-const Appeal = z.strictObject({ body: z.string().trim().min(10).max(1000) });
-const Decision = z.strictObject({ accept: z.boolean(), note: z.string().trim().max(500).optional() });
-const ListQuery = z.object({ status: z.enum(['open', 'accepted', 'rejected']).default('open'), limit: z.coerce.number().int().min(1).max(100).default(50) });
+export const Appeal = z.strictObject({ body: z.string().trim().min(10).max(1000) });
+export const Decision = z.strictObject({ accept: z.boolean(), note: z.string().trim().max(500).optional() });
+export const ListQuery = z.object({ status: z.enum(['open', 'accepted', 'rejected']).default('open'), limit: z.coerce.number().int().min(1).max(100).default(50) });
 const idParam = (c: Ctx): number => {
   const r = z.coerce.number().int().positive().safeParse(c.req.param('id'));
   if (!r.success) throw new ApiError(400, 'INVALID_ID');

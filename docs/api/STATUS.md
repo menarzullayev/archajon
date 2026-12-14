@@ -1,0 +1,31 @@
+# Holat: services/api (feat api-coverage, 2026-12-15)
+
+**Xulosa: kod va testlar tomoni tugagan (API coverage 210/210 katak, 54/54 mutatsiya ushlangan, OpenAPI zod sxemalaridan avtomatik). Marshrutlar: 47 (kod hisobi; "41" — `app.<metod>(` qatorlari, ularning 2 tasi 3 resurs uchun takrorlanadi). Tugamagan ishlar turi bo'yicha pastda.**
+
+## Tekshirildi (haqiqiy buyruqlar)
+| Tekshiruv | Natija |
+|---|---|
+| Boshlang'ich o'lchov (shu ish boshida, faqat eski testlar) | 168/210 katak (80%): mutatsiya, poyga, OpenAPI qatlamlari bo'sh |
+| `pnpm api:coverage --strict` | `API COVERAGE COMPLETE`, 210/210 |
+| `pnpm api:mutate` | 54/54 ushlandi (`mutation-report.json`) |
+| `pnpm check` | shared 22, content 77, db 19, bot 74, ledger 127 (+1 o'tkazilgan), api 149 (+1 o'tkazilgan: kechikish testi), worker 149: hammasi o'tdi |
+| `API_LATENCY=1 ... test/latency.test.ts` | 1M foydalanuvchi/daraxt, 3M taxmin: hamma endpoint p99 < 75 ms, xato 0 (jadval: `TESTING.md`) |
+| OpenAPI drift testi | `docs/api/openapi.json` kod yaratganiga teng; app marshrutlari = hujjat marshrutlari |
+
+## Topilgan test bo'shliqlari va xatolar
+Haqiqiy API xatosi topilmadi: IDOR, ban, HMAC, validatsiya matritsalari va 11 parallel ssenariy birinchi urinishdayoq o'tdi. Mutatsiya isboti 2 ta test bo'shlig'ini topdi (tuzatildi): (1) `auth.test.ts` mavjud foydalanuvchining boshqa havola bilan ikkinchi kirishini tekshirmagan (DB trigger referalni himoya qiladi, kod esa 500 qaytarardi); (2) eksport yo'li testi chetdagi haqiqiy fayl bilan tekshirilmagan. Eslatma: yopiq maktub matni ikki qatlam bilan himoyalangan (SQL `case` + marshrut shakli); SQL qatlami ortiqcha, mutatsiya marshrut qatlamida.
+
+## Ochiq ishlar (turi bo'yicha)
+| # | Ish | Turi | Holat |
+|---|---|---|---|
+| 1 | Admin vositasi (refund tasdiqlash, moderator amallari bot buyrug'i sifatida): `AP12/caller`, `AP19/ops` shu sababli `na` | boshqa vazifa (ARCHA.24 qaror 5) | ochiq |
+| 2 | Mini App frontend (`apps/miniapp`) yo'q: barcha `caller` kataklari `na`; shartnoma = `openapi.json` + `contract.test.ts` | boshqa funksiya | ochiq |
+| 3 | PR birlashtirish | ega qarori | ochiq |
+| 4 | Keyset-sahifalash (`offset` hali ishlatiladi, max 10 000; LIST-COVERAGE 120) | kod | ochiq, kichik |
+| 5 | Ledger `FakeLedger` bilan sinaladi; haqiqiy HTTP ledger bilan to'liq oqim testi (API+ledger bir jarayonda) yo'q | kod (ixtiyoriy) | ochiq |
+| 6 | Doimiy hsm bazasiga tegilmadi; yangi migratsiya kerak bo'lmadi (0022 yo'q) | — | — |
+
+## Cheklovlar (halol)
+- Mutatsiyalar 54 qoidani qamraydi; har bir mumkin bo'lgan xatoni isbotlamaydi.
+- Kechikish: embedded PG, bitta mashina, 16 parallel; ishlab chiqarish va'dasi emas. Daraxtlarning faqat 200 000 tasida savollar bor.
+- Tezlik chegarasi testi 60 s oynaning chegarasidan qochish uchun oyna boshigacha kutadi (DB soati).

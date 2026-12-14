@@ -21,8 +21,8 @@ export const MAX_BODY_BYTES = 64 * 1024;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
-const MeBody = z
+export const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
+export const MeBody = z
   .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined);
 

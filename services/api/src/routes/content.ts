@@ -10,7 +10,7 @@ const numIdParam = (c: Ctx): number => {
   if (!r.success) throw new ApiError(400, 'INVALID_ID');
   return r.data;
 };
-const ReportBody = z.strictObject({
+export const ReportBody = z.strictObject({
   targetKind: z.enum(['user', 'tree', 'letter', 'question', 'secret']),
   targetId: z.string().min(1).max(64),
   reason: z.enum(['spam', 'abuse', 'sexual', 'other']),
