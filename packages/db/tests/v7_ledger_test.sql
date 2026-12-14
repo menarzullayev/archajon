@@ -99,3 +99,27 @@ begin
   assert ledger.scan_fraud() = 0, 'a reviewed flag is not re-raised within the week';
   raise notice 'V7 FRAUD TESTS PASS';
 end $$;
+do $$
+declare p text[]; ok boolean;
+begin
+  -- F6 rewards: achievements and marathon prizes owed to core, paid through the ledger
+  insert into core.users(id, first_name) values (9801, 'R1'), (9802, 'R2') on conflict do nothing;
+  insert into core.user_achievements(user_id, code) values (9801, 'gold_tree'), (9801, 'first_guess'), (9802, 'five_friends');
+  insert into core.marathons(day, status) values ('2031-01-01', 'open'), ('2031-01-02', 'closed');
+  insert into core.marathon_results(marathon_id, user_id, rank, score, reward_points)
+    select m.id, 9801, 1, 10, 20 from core.marathons m where m.day in ('2031-01-01', '2031-01-02');
+  assert (select count(*) from core.pending_rewards(1000) where user_id = 9801 and kind = 'achievement') = 1, 'only achievements with a reward are owed (first_guess pays 0)';
+  assert (select count(*) from core.pending_rewards(1000) where user_id = 9802) = 1, 'second user: one achievement';
+  assert (select count(*) from core.pending_rewards(1000) where kind = 'marathon' and user_id = 9801) = 1, 'an open marathon pays nothing; a closed one does';
+  assert (select key from core.pending_rewards(1000) where kind = 'achievement' and user_id = 9801) = 'ach:9801:gold_tree', 'stable idempotency key';
+  assert (select count(*) from core.pending_rewards(1)) <= 2, 'the limit applies per kind';
+  assert core.mark_reward_paid('achievement', 9801, 'gold_tree'), 'first mark returns true';
+  assert not core.mark_reward_paid('achievement', 9801, 'gold_tree'), 'second mark returns false';
+  assert (select count(*) from core.pending_rewards(1000) where user_id = 9801 and kind = 'achievement') = 0, 'a paid achievement is no longer owed';
+  assert (select status from core.marathons where day = '2031-01-02') = 'closed', 'still closed before the prize is paid';
+  assert core.mark_reward_paid('marathon', 9801, (select id::text from core.marathons where day = '2031-01-02')), 'marathon prize marked';
+  assert (select status from core.marathons where day = '2031-01-02') = 'paid', 'the marathon becomes paid when nothing is left';
+  begin perform core.mark_reward_paid('bogus', 1, 'x'); raise exception 'unknown kind accepted'; exception when others then if sqlerrm = 'unknown kind accepted' then raise; end if; end;
+  assert (select count(*) from jobs.schedules where name = 'ledger.pay_rewards') = 1, 'the payout schedule exists';
+  raise notice 'V7 REWARDS TESTS PASS';
+end $$;

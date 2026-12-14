@@ -5,6 +5,7 @@ import { buildExports, expireExports } from './exports.js';
 import { scanLetterMedia, telegramFiles } from './media-scan.js';
 import { alertOwner } from './alerts.js';
 import { reconcileTelegram } from './reconcile-telegram.js';
+import { payRewards, type LedgerCredit } from './rewards.js';
 import { sweepExpiredFiles } from './files-sweep.js';
 import { purge, windowDays } from './retention.js';
 import { refreshRates } from './rates.js';
@@ -27,7 +28,7 @@ export interface MaintenancePort {
 export type Handler = { schema: Schema; statement: string } | { run: (c: HandlerCtx) => Promise<unknown> };
 export interface HandlerCtx {
   port: MaintenancePort; sql: postgres.Sql; mediaDir: string; log: (m: string) => void;
-  ring?: KeyRing | undefined; botToken?: string | undefined; ownerChatId?: number | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
+  ring?: KeyRing | undefined; botToken?: string | undefined; ownerChatId?: number | undefined; credit?: LedgerCredit | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
 }
 
 /** schedule name -> the one SQL statement that does the work. Names must match the rows seeded by migration 0013. */
@@ -63,6 +64,7 @@ export const HANDLERS: Record<string, Handler> = {
       return n;
     },
   },
+  'ledger.pay_rewards': { run: (c) => payRewards(c) },
   'ledger.reconcile_telegram': { run: (c) => reconcileTelegram(c) },
   'ledger.scan_fraud': {
     run: async (c) => {
@@ -88,6 +90,7 @@ export interface SchedulerOpts {
   ring?: KeyRing | undefined;
   botToken?: string | undefined;
   ownerChatId?: number | undefined;
+  credit?: LedgerCredit | undefined;
   engine?: ScanOptions['engine'];
   fetch?: typeof fetch;
 }
@@ -109,7 +112,7 @@ export function createScheduler(o: SchedulerOpts) {
       if (!h) error = `no handler for schedule "${due.name}"`;
       else {
         try {
-          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, ownerChatId: o.ownerChatId, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
+          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, ownerChatId: o.ownerChatId, credit: o.credit, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
           else await o.port.query(h.schema, h.statement);
         } catch (e) { error = e instanceof Error ? e.message : String(e); }
       }

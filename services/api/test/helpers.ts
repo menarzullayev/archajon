@@ -26,6 +26,20 @@ export class FakeLedger implements LedgerClient {
     if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
     return { cancelled: true as const, validUntil: '2030-01-01T00:00:00.000Z' };
   }
+  promos: { userId: number; code: string; country?: string | undefined }[] = [];
+  transfers: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }[] = [];
+  async redeemPromo(userId: number, code: string, country?: string) {
+    this.promos.push({ userId, code, country });
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { balance: 10, duplicate: false };
+  }
+  async transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }) {
+    this.transfers.push(req);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { balance: 7, duplicate: false };
+  }
   refundAsks: { userId: number; chargeId: string; reason?: string | undefined }[] = [];
   async requestRefund(userId: number, chargeId: string, reason?: string) {
     this.refundAsks.push({ userId, chargeId, reason });

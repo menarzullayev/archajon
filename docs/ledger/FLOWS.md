@@ -43,3 +43,9 @@ Admin: `GET /v1/refund-requests?status=`, `POST /v1/refund-requests/:id/decision
 - `requested -> rejected` (xabar `refund.rejected.v1`, audit `refund_reject`) yoki `requested -> refund_pending` (satr qulfi ostida, bir marta; audit `refund_approve`) -> Telegram refund -> `refunded` yoki `failed` (Telegram xatosi; ball olinmaydi, foydalanuvchi qayta so'rashi mumkin).
 - Tasdiqlash paytida ball ishlatilgan bo'lsa `POINTS_USED`, so'rov ochiq qoladi (admin rad etadi).
 - `refund_pending` da qolib ketgan so'rov (jarayon yiqilishi) qayta tasdiqlash bilan tugallanadi; refund o'zi idempotent.
+
+## Promo, o'tkazma, mukofot, o'qish (F6)
+- **Promo**: `POST /v1/me/promo {code}` (API; foydalanuvchi davlati yuboriladi) -> ledger `POST /v1/promo/redeem`; kalit `promo:<KOD>:<user>` (bir foydalanuvchi bir marta). Xatolar: `PROMO_INVALID` 404, `PROMO_EXHAUSTED` 409, `PROMO_REGION` 403, `EARN_LIMIT` 429.
+- **O'tkazma (D6)**: `POST /v1/me/transfers {toUserId, amount 1..50, key}`; API qabul qiluvchi mavjud va banlanmaganini tekshiradi, kalit jo'natuvchiga bog'lanadi (`tr:<from>:<key>`); ledger kuniga 50 ball chegarasini bazada ushlaydi. Firibgarlik: bir qabul qiluvchiga ko'p jo'natuvchi -> `multi_account` bayrog'i (bloklamaydi).
+- **Mukofot**: yutuq va marafon sovrinini worker (`ledger.pay_rewards`, har 10 daqiqa) ledger orqali beradi: `core.pending_rewards()` -> ledger `/v1/entries` (kalit `ach:<user>:<kod>` / `marathon:<id>:<user>`) -> `core.mark_reward_paid()`. Ledger "yozilgan, core'da belgilanmagan" holatini kalit orqali o'zi tuzatadi. Kunlik daromad limiti (429) bitta sovrinni keyingi ishga qoldiradi, qolganlarini to'xtatmaydi. **Ochiq qoldi**: marafon natijalarini (rank/score) hisoblash va `closed` holatiga o'tkazish o'yin logikasi; bu reja doirasida emas.
+- **O'qish**: `GET /v1/prices`, `GET /v1/rates`, `GET /v1/reports/revenue?from&to` (daromad va refund kunlar/turlar bo'yicha).

@@ -4,7 +4,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, type EventTopic,
+  PromoRedeemRequest, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -93,6 +93,11 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (code === LEDGER_ERRORS.INSUFFICIENT_POINTS) return c.json({ error: 'INSUFFICIENT_POINTS' }, 409);
     if (code === LEDGER_ERRORS.ZERO_DELTA) return c.json({ error: 'ZERO_DELTA' }, 422);
     if (code === LEDGER_ERRORS.EARN_LIMIT) return c.json({ error: 'EARN_LIMIT' }, 429);
+    if (code === LEDGER_ERRORS.PROMO_INVALID) return c.json({ error: 'PROMO_INVALID' }, 404);
+    if (code === LEDGER_ERRORS.PROMO_EXHAUSTED) return c.json({ error: 'PROMO_EXHAUSTED' }, 409);
+    if (code === LEDGER_ERRORS.PROMO_REGION) return c.json({ error: 'PROMO_REGION' }, 403);
+    if (code === LEDGER_ERRORS.TRANSFER_SELF) return c.json({ error: 'TRANSFER_SELF' }, 422);
+    if (code === LEDGER_ERRORS.TRANSFER_DAILY_LIMIT) return c.json({ error: 'TRANSFER_DAILY_LIMIT' }, 429);
     // Log the error class and SQLSTATE only: messages may carry user data or connection details.
     console.error('ledger internal error', e instanceof Error ? e.name : 'unknown', code ?? '');
     return c.json({ error: 'INTERNAL' }, 500);
@@ -147,6 +152,54 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       return r;
     });
     return c.json(res);
+  });
+
+  // A promo code pays once per user (the key is code + user); the earn limit still applies.
+  app.post('/v1/promo/redeem', async (c) => {
+    const b = body(c, PromoRedeemRequest);
+    if (!b) return bad(c);
+    const code = b.code.toUpperCase();
+    const r = await sql.begin(async (tx) => {
+      const [x] = await tx<{ balance: string; duplicate: boolean }[]>`select * from ledger.redeem_promo(${code}, ${b.userId}, ${`promo:${code}:${b.userId}`}, ${b.country?.toUpperCase() ?? null})`;
+      if (!x!.duplicate) {
+        const [p] = await tx<{ reward_points: number }[]>`select reward_points from ledger.promo_codes where code = ${code}`;
+        await emitPoints(tx, b.userId, p!.reward_points, Number(x!.balance), 'promo_redeem');
+      }
+      return x!;
+    });
+    return c.json({ balance: Number(r.balance), duplicate: r.duplicate });
+  });
+
+  // D6: transfers are in V1 with a 50 points/day limit per sender (enforced in the database). Fraud flags watch for funnels.
+  app.post('/v1/transfers', async (c) => {
+    const b = body(c, TransferRequest);
+    if (!b) return bad(c);
+    const [r] = await sql.begin(async (tx) => {
+      const out = await tx<{ from_balance: string; duplicate: boolean }[]>`select * from ledger.transfer_points(${b.fromUserId}, ${b.toUserId}, ${b.amount}, ${b.idempotencyKey})`;
+      if (!out[0]!.duplicate) await emitPoints(tx, b.fromUserId, -b.amount, Number(out[0]!.from_balance), 'transfer_out');
+      return out;
+    });
+    return c.json({ balance: Number(r!.from_balance), duplicate: r!.duplicate });
+  });
+
+  // What costs what right now (the same catalogue spend and invoices read), the rates used only to show approximate local prices, and revenue.
+  app.get('/v1/prices', async (c) => {
+    const rows = await sql`select item_id, kind, points, stars from ledger.price_catalog where valid_from <= now() and (valid_to is null or valid_to > now()) order by kind, item_id`;
+    return c.json({ prices: rows.map((r) => ({ itemId: r.item_id, kind: r.kind, points: r.points, stars: r.stars })) });
+  });
+  app.get('/v1/rates', async (c) => {
+    const rows = await sql`select currency, per_star, approximate, updated_at from ledger.currency_rates order by currency`;
+    return c.json({ rates: rows.map((r) => ({ currency: r.currency, perStar: Number(r.per_star), approximate: r.approximate, updatedAt: r.updated_at })) });
+  });
+  app.get('/v1/reports/revenue', async (c) => {
+    const q = z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).safeParse({ from: c.req.query('from'), to: c.req.query('to') });
+    if (!q.success || q.data.from > q.data.to) return bad(c);
+    const rev = await sql`select day, kind, payments, stars from ledger.v_revenue_daily where day between ${q.data.from} and ${q.data.to} order by day, kind`;
+    const ref = await sql`select day, kind, refunds, stars from ledger.v_refunds_daily where day between ${q.data.from} and ${q.data.to} order by day, kind`;
+    return c.json({
+      revenue: rev.map((r) => ({ day: r.day, kind: r.kind, payments: Number(r.payments), stars: Number(r.stars) })),
+      refunds: ref.map((r) => ({ day: r.day, kind: r.kind, refunds: Number(r.refunds), stars: Number(r.stars) })),
+    });
   });
 
   app.get('/v1/balance/:userId', async (c) => {

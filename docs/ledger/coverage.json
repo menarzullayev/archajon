@@ -845,35 +845,41 @@
      ]
     },
     "service": {
-     "status": "gap",
-     "note": "no endpoint"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/economy.test.ts::pays once per user; the code is case-insensitive"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/billing.ts::/v1/me/promo"
+     ]
     },
     "test": {
      "status": "ok",
      "evidence": [
-      "test:packages/db/tests/v2_ledger_test.sql::promo credited (case-insensitive code)"
+      "test:packages/db/tests/v2_ledger_test.sql::promo credited (case-insensitive code)",
+      "test:services/ledger/test/economy.test.ts::unknown, inactive and exhausted codes are refused",
+      "test:services/api/test/invoices.test.ts::POST /v1/me/promo passes the code"
      ]
     },
     "race": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT PROMO PASS"
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT PROMO PASS",
+      "test:services/ledger/test/economy.test.ts::RACE: twenty users, max 5 uses"
      ]
     },
     "mutation": {
      "status": "gap",
-     "note": "earlier proofs were manual"
+     "note": "not yet"
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::promo"
-     ],
-     "note": "schema comments"
+      "grep:docs/ledger/FLOWS.md::**Promo**"
+     ]
     },
     "ops": {
      "status": "na",
@@ -899,90 +905,110 @@
      ]
     },
     "service": {
-     "status": "gap",
-     "note": "no endpoint"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/economy.test.ts::moves points, once per key"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/billing.ts::/v1/me/transfers"
+     ]
     },
     "test": {
      "status": "ok",
      "evidence": [
-      "test:packages/db/tests/v2_ledger_test.sql::transfer ok"
+      "test:packages/db/tests/v2_ledger_test.sql::transfer ok",
+      "test:services/ledger/test/economy.test.ts::refuses to oneself, over the balance, over 50 a day",
+      "test:services/api/test/invoices.test.ts::POST /v1/me/transfers: the key is scoped to the sender"
      ]
     },
     "race": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT TRANSFERS PASS"
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT TRANSFERS PASS",
+      "test:services/ledger/test/economy.test.ts::RACE: opposite transfers at once do not deadlock"
      ]
     },
     "mutation": {
      "status": "gap",
-     "note": "earlier proofs were manual"
+     "note": "not yet"
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::transfer"
-     ],
-     "note": "schema comments"
+      "grep:docs/ledger/FLOWS.md::**O'tkazma (D6)**"
+     ]
     },
     "ops": {
-     "status": "na",
-     "why": "no scheduled work"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::multi_account"
+     ]
     }
    }
   },
   {
    "id": "L17",
    "name": "Marathon va yutuq mukofoti",
-   "moneyCritical": false,
+   "moneyCritical": true,
    "cells": {
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::('achievement', 20, 5)"
+      "grep:packages/db/migrations/0008_ledger_extras.sql::('achievement', 20, 5)",
+      "grep:packages/db/migrations/0021_ledger_rewards.sql::add column paid_at"
      ]
     },
     "dbfn": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::daily_marathon"
-     ],
-     "note": "reason and limits only"
+      "grep:packages/db/migrations/0021_ledger_rewards.sql::function core.pending_rewards",
+      "grep:packages/db/migrations/0021_ledger_rewards.sql::function core.mark_reward_paid"
+     ]
     },
     "service": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
       "grep:services/ledger/src/app.ts::CREDIT_ONLY_ENTRY_REASONS"
-     ],
-     "note": "/v1/entries books the credits; no dedicated endpoint"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "nothing credits core marathon results"
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/rewards.ts::payRewards"
+     ]
     },
     "test": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v7_ledger_test.sql::only achievements with a reward are owed",
+      "test:services/worker/test/rewards.test.ts::credits every owed prize with its key and reason",
+      "test:services/worker/test/rewards.test.ts::one refused prize (earn limit) is left unmarked"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::already booked (duplicate) is still marked paid"
+     ]
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::**Mukofot**"
+     ]
     },
     "ops": {
-     "status": "na",
-     "why": "no scheduled work"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0021_ledger_rewards.sql::'ledger.pay_rewards'"
+     ]
     }
    }
   },
@@ -1004,15 +1030,17 @@
      ]
     },
     "service": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/ledger/src/invoices.ts::ledger.price_catalog"
-     ],
-     "note": "invoices read the DB catalogue; legacy stateless payloads still use shared constants"
+      "grep:services/ledger/src/invoices.ts::ledger.price_catalog",
+      "test:services/ledger/test/economy.test.ts::prices: the current catalogue"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "no price endpoint"
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::'/v1/prices'"
+     ]
     },
     "test": {
      "status": "ok",
@@ -1029,11 +1057,11 @@
      "note": "not yet"
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:docs/db/DESIGN-NOTES.md::AI video = 35 ball"
-     ],
-     "note": "ARCHA.12.1 in DECISIONS"
+      "grep:docs/db/DESIGN-NOTES.md::AI video = 35 ball",
+      "grep:docs/ledger/FLOWS.md::GET /v1/prices"
+     ]
     },
     "ops": {
      "status": "na",
@@ -1399,8 +1427,10 @@
      ]
     },
     "service": {
-     "status": "gap",
-     "note": "no admin endpoint"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/economy.test.ts::revenue report: payments and refunds per day and kind"
+     ]
     },
     "caller": {
      "status": "na",
@@ -1409,7 +1439,8 @@
     "test": {
      "status": "ok",
      "evidence": [
-      "test:packages/db/tests/v3_other_test.sql::csv has header and rows"
+      "test:packages/db/tests/v3_other_test.sql::csv has header and rows",
+      "test:services/ledger/test/economy.test.ts::revenue report: payments and refunds per day and kind"
      ]
     },
     "race": {
@@ -1421,8 +1452,10 @@
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "only mentioned in migration comments"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::reports/revenue"
+     ]
     },
     "ops": {
      "status": "na",

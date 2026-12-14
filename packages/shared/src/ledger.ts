@@ -22,7 +22,9 @@ export const ApplyEntryResponse = z.object({
 });
 export type ApplyEntryResponse = z.infer<typeof ApplyEntryResponse>;
 
-export const LEDGER_ERRORS = { INSUFFICIENT_POINTS: 'AJ001', ZERO_DELTA: 'AJ002', EARN_LIMIT: 'AJ004' } as const;
+export const LEDGER_ERRORS = {
+  INSUFFICIENT_POINTS: 'AJ001', ZERO_DELTA: 'AJ002', EARN_LIMIT: 'AJ004', PROMO_INVALID: 'AJ006', PROMO_EXHAUSTED: 'AJ007', TRANSFER_SELF: 'AJ008', TRANSFER_DAILY_LIMIT: 'AJ009', PROMO_REGION: 'AJ012',
+} as const;
 
 /** Stars invoice payload we put into sendInvoice/createInvoiceLink; the ledger validates it again on pre_checkout_query. */
 export const InvoicePayload = z.object({
@@ -60,6 +62,11 @@ export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
 export const InvoiceResponse = z.object({ invoiceId: z.string().uuid(), link: z.string().url(), stars: z.number().int().positive(), expiresAt: z.string() });
 export type InvoiceResponse = z.infer<typeof InvoiceResponse>;
 
+export const PromoRedeemRequest = z.strictObject({ userId: z.number().int().positive(), code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/), country: z.string().regex(/^[A-Za-z]{2}$/).optional() });
+export const TransferRequest = z.strictObject({
+  fromUserId: z.number().int().positive(), toUserId: z.number().int().positive(),
+  amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100),
+});
 export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
 export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
 

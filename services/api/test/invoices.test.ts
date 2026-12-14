@@ -68,6 +68,37 @@ describe('Pro and ownership', () => {
     expect([down.status, down.json, down.text.includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
     expect((await call(env, 'GET', '/v1/me/entitlements')).status).toBe(401);
   });
+  it('POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning', async () => {
+    const t = await mkUser(env, 43);
+    await env.admin`update core.users set country_code = 'UZ', country_source = 'self' where id = 43`;
+    expect((await call(env, 'POST', '/v1/me/promo', { token: t, body: { code: 'WELCOME10' } })).json).toEqual({ balance: 10, duplicate: false });
+    expect(env.ledger.promos).toEqual([{ userId: 43, code: 'WELCOME10', country: 'UZ' }]);
+    for (const [code, status] of [['PROMO_INVALID', 404], ['PROMO_EXHAUSTED', 409], ['PROMO_REGION', 403], ['EARN_LIMIT', 429]] as const) {
+      env.ledger.spendError = { status, code };
+      expect((await call(env, 'POST', '/v1/me/promo', { token: t, body: { code: 'WELCOME10' } })).json).toEqual({ error: code });
+    }
+    env.ledger.spendError = null; env.ledger.fail = true;
+    expect((await call(env, 'POST', '/v1/me/promo', { token: t, body: { code: 'WELCOME10' } })).json).toEqual({ error: 'PAYMENT_UNAVAILABLE' });
+    env.ledger.fail = false;
+    expect((await call(env, 'POST', '/v1/me/promo', { token: t, body: { code: 'x' } })).status).toBe(400);
+  });
+  it('POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer', async () => {
+    const t = await mkUser(env, 44); await mkUser(env, 45); await mkUser(env, 46);
+    await env.admin`update core.users set banned_at = now() where id = 46`;
+    const ok = await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 45, amount: 5, key: 'abcdefgh-1' } });
+    expect([ok.status, ok.json]).toEqual([200, { balance: 7, duplicate: false }]);
+    expect(env.ledger.transfers).toEqual([{ fromUserId: 44, toUserId: 45, amount: 5, idempotencyKey: 'tr:44:abcdefgh-1' }]);
+    expect((await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 44, amount: 5, key: 'abcdefgh-2' } })).json).toEqual({ error: 'TRANSFER_SELF' });
+    expect((await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 46, amount: 5, key: 'abcdefgh-3' } })).status).toBe(404);
+    expect((await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 999999, amount: 5, key: 'abcdefgh-4' } })).status).toBe(404);
+    for (const [code, status] of [['INSUFFICIENT_POINTS', 409], ['TRANSFER_DAILY_LIMIT', 429]] as const) {
+      env.ledger.spendError = { status, code };
+      expect((await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 45, amount: 5, key: 'abcdefgh-5' } })).json).toEqual({ error: code });
+    }
+    env.ledger.spendError = null;
+    for (const bad of [{ amount: 0 }, { amount: 51 }, { key: 'short' }, { extra: 1 }]) expect((await call(env, 'POST', '/v1/me/transfers', { token: t, body: { toUserId: 45, amount: 5, key: 'abcdefgh-6', ...bad } })).status).toBe(400);
+    expect(env.ledger.transfers).toHaveLength(3);   // the ok call and the two ledger refusals; the rejected inputs never reached the ledger
+  });
   it('POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502', async () => {
     const t = await mkUser(env, 42);
     const ok = await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9', reason: 'xato' } });

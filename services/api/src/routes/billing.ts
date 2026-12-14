@@ -5,18 +5,49 @@ import { parseBody, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
 
 const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+const PromoBody = z.strictObject({ code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/) });
+const TransferBody = z.strictObject({ toUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), key: z.string().min(8).max(64) });
+const PROMO_ERRORS: Record<string, [ApiError['status'], string]> = { PROMO_INVALID: [404, 'PROMO_INVALID'], PROMO_EXHAUSTED: [409, 'PROMO_EXHAUSTED'], PROMO_REGION: [403, 'PROMO_REGION'], EARN_LIMIT: [429, 'EARN_LIMIT'] };
+const TRANSFER_ERRORS: Record<string, [ApiError['status'], string]> = { INSUFFICIENT_POINTS: [409, 'INSUFFICIENT_POINTS'], TRANSFER_DAILY_LIMIT: [429, 'TRANSFER_DAILY_LIMIT'], TRANSFER_SELF: [422, 'TRANSFER_SELF'] };
 const REFUND_ERRORS: Record<string, [ApiError['status'], string]> = {
   PAYMENT_NOT_FOUND: [404, 'PAYMENT_NOT_FOUND'], NOT_REFUNDABLE: [409, 'NOT_REFUNDABLE'], REFUND_WINDOW_CLOSED: [409, 'REFUND_WINDOW_CLOSED'],
   POINTS_USED: [409, 'POINTS_USED'], ALREADY_REQUESTED: [409, 'ALREADY_REQUESTED'],
 };
 
 /** What the user has bought and the Pro subscription controls. All money logic stays in the ledger. */
-export function registerBilling(app: Hono<AppEnv>, { ledger }: Deps): void {
+export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void {
   app.get('/v1/me/entitlements', async (c) => {
     try {
       const e = await ledger.entitlements(c.get('userId'));
       return c.json({ pro: e.pro, items: e.items });
     } catch {
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  app.post('/v1/me/promo', async (c) => {
+    const b = await parseBody(c, PromoBody);
+    const uid = c.get('userId');
+    const [u] = await sql<{ country_code: string | null }[]>`select country_code from core.users where id = ${uid}`;
+    try {
+      return c.json(await ledger.redeemPromo(uid, b.code, u?.country_code ?? undefined));
+    } catch (e) {
+      if (e instanceof LedgerError) { const m = PROMO_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  // D6: a friend gift of points. The recipient must be a real, not banned, other user; the daily limit is the ledger's
+  app.post('/v1/me/transfers', async (c) => {
+    const b = await parseBody(c, TransferBody);
+    const uid = c.get('userId');
+    if (b.toUserId === uid) throw new ApiError(422, 'TRANSFER_SELF');
+    const [to] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${b.toUserId} and deleted_at is null`;
+    if (!to || to.banned_at) throw new ApiError(404, 'NOT_FOUND');
+    try {
+      return c.json(await ledger.transfer({ fromUserId: uid, toUserId: b.toUserId, amount: b.amount, idempotencyKey: `tr:${uid}:${b.key}` }));
+    } catch (e) {
+      if (e instanceof LedgerError) { const m = TRANSFER_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
   });
