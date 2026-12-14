@@ -7,8 +7,8 @@ const sql = postgres(inject('jobsUrl'), { max: 10 });
 afterAll(() => sql.end());
 
 const calls: string[] = [];
-const port = (failOn?: string): MaintenancePort => ({ run: async (schema, statement) => { calls.push(`${schema}: ${statement}`); if (failOn && statement.includes(failOn)) throw new Error('boom'); } });
-const mk = (id: string, p = port()) => createScheduler({ sql, port: p, workerId: id, log: () => {} });
+const port = (failOn?: string): MaintenancePort => ({ query: async (schema, statement) => { calls.push(`${schema}: ${statement}`); if (failOn && statement.includes(failOn)) throw new Error('boom'); return []; } });
+const mk = (id: string, p = port()) => createScheduler({ sql, port: p, workerId: id, log: () => {}, mediaDir: '', botToken: 'test-token' });
 const row = async (name: string) => (await sql`select * from jobs.schedules where name = ${name}`)[0]!;
 
 beforeEach(async () => {
@@ -26,7 +26,8 @@ describe('schedules', () => {
     const r = await mk('w1').tick();
     expect(r.failed).toEqual([]);
     expect(r.ran.sort()).toEqual(Object.keys(HANDLERS).sort());
-    expect(calls).toHaveLength(Object.keys(HANDLERS).length);
+    const sqlHandlers = Object.values(HANDLERS).filter((h) => 'statement' in h);
+    for (const h of sqlHandlers) expect(calls).toContain(`${(h as { schema: string }).schema}: ${(h as { statement: string }).statement}`);
     const s = await row('core.purge_expired');   // cron "30 3 * * *" UTC
     expect(s.last_status).toBe('ok');
     expect(s.run_count).toBe('1');
@@ -62,8 +63,8 @@ describe('schedules', () => {
 
   it('three workers ticking at the same time run each schedule exactly once', async () => {
     await Promise.all(['a', 'b', 'c'].map((w) => mk(w).tick()));
-    expect(calls).toHaveLength(Object.keys(HANDLERS).length);
-    expect(new Set(calls).size).toBe(calls.length);
+    expect(new Set(calls).size).toBe(calls.length);   // nothing ran twice
+    expect(calls.length).toBeGreaterThanOrEqual(Object.values(HANDLERS).filter((h) => 'statement' in h).length);
   });
 
   it('a lease that was never finished is taken over after it expires', async () => {

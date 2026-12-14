@@ -11,7 +11,7 @@ export function pickLang(code: string | undefined | null): Lang {
 type Key =
   | 'start' | 'startTree' | 'treeMissing' | 'archa' | 'archaNone' | 'top' | 'karta' | 'video' | 'maktub'
   | 'qorbobo' | 'qorboboPrivate' | 'lang' | 'langSet' | 'help' | 'paysupport' | 'privacy' | 'unknown'
-  | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
+  | 'sirGroup' | 'sirOpen' | 'sirPrivate' | 'btnSir' | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
   | 'btnOpen' | 'btnPlay' | 'btnShare' | 'btnCreate' | 'btnQorbobo' | 'btnTop' | 'btnCard' | 'btnVideo' | 'btnLetters' | 'btnPrivacy'
   | 'inlineShareTitle' | 'inlineShareText' | 'inlineCreateTitle' | 'inlineCreateText';
 type Dict = Record<Key, string>;
@@ -31,6 +31,7 @@ const uz: Dict = {
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
   help: "❓ Yordam\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n/lang: til\n/paysupport: to'lov yordami\n/privacy: maxfiylik",
+  sirGroup: "🤫 Sizni bu guruh a'zosi deb tasdiqladim. Anonim sirlarni ochish uchun pastdagi tugmani bosing.", sirOpen: '🤫 Guruh sirlari', sirPrivate: "Bu buyruqni guruhda yuboring: bot sizni guruh a'zosi ekaningizni tasdiqlaydi.", btnSir: '🤫 Sirlarni ochish',
   supportAsk: "✍️ Muammoni bitta xabarda yozing (to'lov ID sini ham ilova qiling). Xabaringiz shifrlab saqlanadi. Bekor qilish: /cancel",
   supportSaved: '✅ Xabaringiz qabul qilindi. Javobni shu chatda olasiz.', supportCancelled: 'Bekor qilindi.',
   supportLimit: "Soatiga 5 tagacha xabar yuborish mumkin. Keyinroq urinib ko'ring.",
@@ -61,6 +62,7 @@ const ru: Dict = {
   lang: '🌐 Выберите язык:',
   langSet: 'Язык изменён.',
   help: '❓ Помощь\n/start: открыть ёлку\n/archa: моя ёлка\n/top: рейтинг\n/karta: открытка\n/video: видео\n/maktub: пожелания\n/qorbobo: игра в группе\n/lang: язык\n/paysupport: помощь по оплате\n/privacy: приватность',
+  sirGroup: '🤫 Я подтвердил, что вы участник этой группы. Нажмите кнопку, чтобы открыть анонимные секреты.', sirOpen: '🤫 Секреты группы', sirPrivate: 'Отправьте эту команду в группе: бот подтвердит, что вы её участник.', btnSir: '🤫 Открыть секреты',
   supportAsk: '✍️ Опишите проблему одним сообщением (приложите ID платежа). Сообщение хранится в зашифрованном виде. Отмена: /cancel',
   supportSaved: '✅ Сообщение принято. Ответ придёт в этот чат.', supportCancelled: 'Отменено.',
   supportLimit: 'Не более 5 сообщений в час. Попробуйте позже.',
@@ -91,6 +93,7 @@ const en: Dict = {
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
   help: '❓ Help\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n/lang: language\n/paysupport: payment help\n/privacy: privacy',
+  sirGroup: '🤫 I confirmed you are a member of this group. Tap the button to open the anonymous secrets.', sirOpen: '🤫 Group secrets', sirPrivate: 'Send this command in a group: the bot will confirm you are a member.', btnSir: '🤫 Open secrets',
   supportAsk: '✍️ Describe the problem in one message (include the payment ID). It is stored encrypted. Cancel: /cancel',
   supportSaved: '✅ Message received. You will get the answer in this chat.', supportCancelled: 'Cancelled.',
   supportLimit: 'At most 5 messages per hour. Please try again later.',

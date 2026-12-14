@@ -10,7 +10,7 @@ import { inputsDir } from './handlers.js';
  * (magic bytes, not the extension), embedded script markers and a list of hashes already blocked. A real engine can be plugged in
  * through `engine` (e.g. a clamd client); without one the verdict says so in `note`.
  */
-export interface ScanOptions { maxBytes: number; allowedMime: ReadonlySet<string>; engine?: (bytes: Uint8Array) => Promise<{ infected: boolean; name?: string }> }
+export interface ScanOptions { maxBytes: number; allowedMime: ReadonlySet<string>; /** false for audio/video: random binary may contain markup-like bytes. Default true. */ scriptMarkers?: boolean; engine?: (bytes: Uint8Array) => Promise<{ infected: boolean; name?: string }> }
 export interface ScanVerdict { status: 'clean' | 'blocked'; mime: string | null; sha256: string; bytes: number; note: string | null }
 
 export const DEFAULT_INPUT_OPTIONS: ScanOptions = { maxBytes: 10_000_000, allowedMime: new Set(['image/jpeg', 'image/png', 'image/webp']) };
@@ -40,8 +40,10 @@ export async function inspectBytes(bytes: Uint8Array, o: ScanOptions): Promise<S
   const mime = detectMime(bytes);
   if (!mime) return verdict('blocked', null, 'unsupported file type');
   if (!o.allowedMime.has(mime)) return verdict('blocked', mime, `type ${mime} is not allowed here`);
-  const text = Buffer.from(bytes.subarray(0, 1_000_000)).toString('latin1');
-  if (SCRIPT_MARKERS.some((re) => re.test(text))) return verdict('blocked', mime, 'embedded script markers');
+  if (o.scriptMarkers !== false) {
+    const text = Buffer.from(bytes.subarray(0, 1_000_000)).toString('latin1');
+    if (SCRIPT_MARKERS.some((re) => re.test(text))) return verdict('blocked', mime, 'embedded script markers');
+  }
   if (o.engine) {
     const r = await o.engine(bytes);
     if (r.infected) return verdict('blocked', mime, `engine: ${r.name ?? 'infected'}`.slice(0, 200));

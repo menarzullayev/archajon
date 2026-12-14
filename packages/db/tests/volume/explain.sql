@@ -38,6 +38,10 @@ insert into q(name, mode, sql, max_ms, seq_ok) values
  ('analytics rollup of today', 'time', $$select analytics.rollup_day(current_date)$$, 5000, false),
  ('core.purge_expired(): nothing old yet', 'time', $$select * from core.purge_expired()$$, 2000, false),
  ('core.purge_expired(): a normal day', 'time', $$insert into core.notifications(user_id, kind, dedupe_key, status, created_at) select 1 + g, 'guess', 'day-' || g, 'sent', now() - interval '31 days' from generate_series(1, 20000) g; select * from core.purge_expired()$$, 2000, false),
+ ('leaderboard cache: refresh of every board', 'time', $$select * from core.refresh_leaderboard()$$, 30000, false),
+ ('leaderboard: day, from the cache', 'explain', $$select t.id, t.title, t.level, u.first_name, t.owner_id, lc.guess_count from core.leaderboard_cache lc join core.trees t on t.id = lc.tree_id and t.deleted_at is null join core.users u on u.id = t.owner_id where lc.scope = 'day' and lc.scope_value = '' and lc.computed_at > now() - interval '15 minutes' order by lc.rank limit 20$$, 20, false),
+ ('leaderboard: region, from the cache', 'explain', $$select t.id, t.title, t.level, u.first_name, t.owner_id, lc.guess_count from core.leaderboard_cache lc join core.trees t on t.id = lc.tree_id and t.deleted_at is null join core.users u on u.id = t.owner_id where lc.scope = 'region' and lc.scope_value = 'samarqand' and lc.computed_at > now() - interval '15 minutes' order by lc.rank limit 20$$, 20, false),
+ ('group membership check', 'time', $$select core.is_member(-1001, 777)$$, 20, false),
  ('core.purge_soft_deleted()', 'time', $$select * from core.purge_soft_deleted()$$, 5000, false),
  ('request deletion + process (a user with data)', 'time', $$select core.request_deletion(777); select core.process_deletion(777, true)$$, 1000, false);
 

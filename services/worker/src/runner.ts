@@ -5,7 +5,7 @@ import type { WorkerConfig } from './config.js';
 import { costFor } from './costs.js';
 import { handle, selfiePath } from './handlers.js';
 import { PermanentError, type JobKind } from './params.js';
-import { scanJobInput } from './scan.js';
+import { DEFAULT_INPUT_OPTIONS, scanJobInput } from './scan.js';
 import type { Ports } from './ports.js';
 
 export type JobRow = {
@@ -78,7 +78,7 @@ export function createRunner({ sql, ports, config, log = () => {} }: Deps) {
     try {
       // jobs.claim also re-claims expired running jobs and bumps attempts: stop a job that keeps killing workers.
       if (job.attempts > job.max_attempts) throw new PermanentError('attempts exhausted (worker lock expired repeatedly)');
-      outcome = { ok: true, result: (await handle(job, { ports, mediaDir: config.mediaDir, scanInput: (jobId, relPath) => scanJobInput(sql, { jobId, relPath, mediaDir: config.mediaDir }) })).result };
+      outcome = { ok: true, result: (await handle(job, { ports, mediaDir: config.mediaDir, scanInput: (jobId, relPath) => scanJobInput(sql, { jobId, relPath, mediaDir: config.mediaDir, options: { ...DEFAULT_INPUT_OPTIONS, ...(config.engine ? { engine: config.engine } : {}) } }) })).result };
     } catch (e) {
       outcome = { ok: false, error: e };
     }

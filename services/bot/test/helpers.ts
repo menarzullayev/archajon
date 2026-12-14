@@ -60,6 +60,8 @@ export class FakeApi implements ApiPort {
   fail = false;
   async getTreeByOwner(userId: number) { if (this.fail) throw new Error('api down'); return this.trees.get(userId) ?? null; }
   async getTree(id: string) { if (this.fail) throw new Error('api down'); return this.byId.get(id) ?? null; }
+  members: { chatId: number; userId: number; title: string | undefined; present: boolean }[] = [];
+  async confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean) { if (this.fail) throw new Error('api down'); this.members.push({ chatId, userId, title, present }); }
 }
 
 export function connect() {

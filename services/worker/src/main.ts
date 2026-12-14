@@ -5,6 +5,8 @@ import { sweep } from './janitor.js';
 import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
 import { remotionGreeting } from './render.js';
 import { createRunner } from './runner.js';
+import { parseKeyRing } from '@archajon/shared';
+import { clamdEngine } from './clamd.js';
 import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
 
@@ -21,7 +23,9 @@ const video: VideoPort = env.GEMINI_API_KEY ? geminiVideo(env.GEMINI_API_KEY) : 
 const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
 
 const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
-const runner = createRunner({ sql, ports, config, log });
+const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;
+const ring = env.FIELD_KEYS ? parseKeyRing(env.FIELD_KEYS) : undefined;
+const runner = createRunner({ sql, ports, config: { ...config, ...(engine ? { engine } : {}) }, log });
 const health = await startHealth(config.port, async () => {
   await sql`select 1`;
   return { inflight: runner.inflight, workerId: config.workerId };
@@ -33,7 +37,7 @@ const janitorTimer = setInterval(janitor, 3600_000);
 
 runner.start();
 const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
-const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log });
+const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, engine });
 scheduler.start();
 log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
 

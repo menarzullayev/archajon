@@ -392,6 +392,7 @@ erDiagram
     text scan_status
     timestamptz scanned_at
     text scan_note
+    timestamptz scan_claimed_at
   }
   CORE_COMPAT_TESTS {
     uuid id PK
@@ -569,6 +570,7 @@ erDiagram
     text asset_path
     bigint bytes
     text error
+    timestamptz claimed_at
   }
   CORE_MODERATION_ACTIONS {
     bigserial id PK
@@ -593,6 +595,21 @@ erDiagram
     timestamptz decided_at
     text decision_note
     timestamptz created_at
+  }
+  CORE_LEADERBOARD_CACHE {
+    text scope PK
+    text scope_value PK
+    integer rank PK
+    uuid tree_id
+    bigint owner_id
+    integer guess_count
+    timestamptz computed_at
+  }
+  CORE_GROUP_MEMBERS {
+    bigint chat_id PK,FK
+    bigint user_id PK
+    timestamptz verified_at
+    timestamptz left_at
   }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
@@ -698,3 +715,4 @@ erDiagram
   CORE_MODERATION_ACTIONS ||--o{ CORE_MODERATION_APPEALS : "action_id"
   CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "user_id"
   CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "decided_by"
+  CORE_GROUPS ||--o{ CORE_GROUP_MEMBERS : "chat_id"

@@ -19,6 +19,7 @@ export interface BotDeps {
 }
 
 const TreeId = z.string().uuid();
+const START_SIR = /^sir_(-?\d{1,20})$/;
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 const MAX_LANG_CACHE = 10_000;
 
@@ -52,6 +53,8 @@ export function createBot(d: BotDeps): Bot {
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
     const m = START_TREE.exec(String(ctx.match ?? '').trim());
+    const sir = START_SIR.exec(String(ctx.match ?? '').trim());
+    if (sir && isPrivate(ctx)) return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;
     if (treeId) {
       let found: unknown;
@@ -66,6 +69,25 @@ export function createBot(d: BotDeps): Bot {
     }
     // No payload, or a malformed one: plain start.
     return reply(ctx, t(l, 'start'), [[open(ctx, t(l, 'btnOpen'))]]);
+  });
+
+  // /sir in a group: the bot confirms with Telegram's own update that this person is here, then points them to the Mini App.
+  bot.command('sir', async (ctx) => {
+    const l = langOf(ctx);
+    if (isPrivate(ctx) || !ctx.from || !ctx.chat) return reply(ctx, t(l, 'sirPrivate'));
+    try {
+      await withTimeout(d.api.confirmMember(ctx.chat.id, ctx.from.id, 'title' in ctx.chat ? ctx.chat.title : undefined, true), 3000);
+    } catch {
+      return reply(ctx, t(l, 'tempError'));
+    }
+    return reply(ctx, t(l, 'sirGroup'), [[{ text: t(l, 'btnSir'), url: `${botLink}?start=sir_${ctx.chat.id}`, style: 'primary' }]]);
+  });
+  // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (setWebhook allowed_updates).
+  bot.on('chat_member', async (ctx) => {
+    const u = ctx.chatMember;
+    const st = u.new_chat_member.status;
+    const present = st === 'member' || st === 'administrator' || st === 'creator' || (st === 'restricted' && u.new_chat_member.is_member);
+    try { await d.api.confirmMember(ctx.chat.id, u.new_chat_member.user.id, 'title' in ctx.chat ? ctx.chat.title : undefined, present); } catch { /* the next /sir confirms again */ }
   });
 
   bot.command('archa', async (ctx) => {

@@ -103,6 +103,20 @@ DONE=$(grep -c 'AJ_APPEAL_ALREADY_DECIDED' $TD/race.out); REV=$(psql $P -d $DB -
 if [ "$DONE" = 9 ] && [ "$REV" = 1 ] && [ "$OTHER" = 0 ]; then echo "CONCURRENT APPEAL DECISION PASS (10 moderators, 1 decided, 9 refused, 1 reversal)"; else echo "CONCURRENT APPEAL DECISION FAIL (refused=$DONE reversals=$REV other=$OTHER)"; exit 1; fi
 rm -f $TD/race.out
 
+# race I: ten scanners claim media at once: every pending file goes to exactly one scanner
+psql $P -d $DB -At -c "insert into core.users(id, first_name) values (9961,'S') on conflict do nothing; insert into core.trees(id, owner_id, title, topic) values ('00000000-0000-0000-0000-0000000099a1', 9961, 'S', 'friends') on conflict do nothing; insert into core.letters(tree_id, author_id, body) select '00000000-0000-0000-0000-0000000099a1', 9961, 'x' from generate_series(1, 10); insert into core.letter_media(letter_id, kind, tg_file_id, duration_sec, bytes) select id, 'voice', 'AgADBAAD_race_' || id, 3, 100 from core.letters where tree_id = '00000000-0000-0000-0000-0000000099a1'" >/dev/null
+race 10 "select id from core.claim_pending_media(1)"
+GOT=$(grep -Ec '^[0-9]+$' $TD/race.out); UNIQ=$(grep -E '^[0-9]+$' $TD/race.out | sort -u | wc -l)
+if [ "$GOT" = 10 ] && [ "$UNIQ" = 10 ]; then echo "CONCURRENT MEDIA CLAIM PASS (10 scanners, 10 different files)"; else echo "CONCURRENT MEDIA CLAIM FAIL (got=$GOT unique=$UNIQ)"; exit 1; fi
+rm -f $TD/race.out
+
+# race J: ten builders claim exports at once: each export is built by one builder
+psql $P -d $DB -At -c "insert into core.users(id, first_name) select 9970 + g, 'X' from generate_series(1, 10) g on conflict do nothing; insert into core.data_exports(user_id) select 9970 + g from generate_series(1, 10) g" >/dev/null
+race 10 "select id from core.claim_export()"
+GOT=$(grep -Ec '^[0-9a-f]{8}-' $TD/race.out); UNIQ=$(grep -E '^[0-9a-f]{8}-' $TD/race.out | sort -u | wc -l)
+if [ "$GOT" -ge 10 ] && [ "$UNIQ" = "$GOT" ]; then echo "CONCURRENT EXPORT CLAIM PASS ($GOT claims, no export twice)"; else echo "CONCURRENT EXPORT CLAIM FAIL (got=$GOT unique=$UNIQ)"; exit 1; fi
+rm -f $TD/race.out
+
 # upgrade: data written under 0012 survives 0013
 psql $P -d postgres -c "drop database if exists archajon_upg_test" -c "create database archajon_upg_test" >/dev/null 2>&1
 psql $P -d archajon_upg_test -f $HOME/apps/archajon/tmp/aj_pre13.sql >/dev/null 2>&1 || { echo "UPGRADE FAIL (0001-0012 + seed did not apply)"; exit 1; }

@@ -7,6 +7,7 @@ import { loadConfig, type Config } from '../src/config.ts';
 import { connect, type Sql } from '../src/db.ts';
 import type { AppEnv } from '../src/http.ts';
 import type { LedgerClient } from '../src/ledger-client.ts';
+import { pgSecrets } from '../src/secrets.ts';
 
 export const BOT_TOKEN = '123456789:TEST-bot-token-not-real-aaaaaaaaaaaa';
 export const SESSION_KEY = 'session-key-for-tests-0123456789-abcdef';
@@ -31,7 +32,7 @@ export interface Env {
   close(): Promise<void>;
 }
 
-export async function makeEnv(overrides: Record<string, string> = {}): Promise<Env> {
+export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string } } = {}): Promise<Env> {
   const config = loadConfig({
     BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: inject('coreUrl'), ...overrides,
   });
@@ -39,7 +40,7 @@ export async function makeEnv(overrides: Record<string, string> = {}): Promise<E
   const admin = connect(inject('adminUrl'), 2);
   const ledger = new FakeLedger();
   const clock = { ms: Date.now() };
-  const app = createApp({ sql: core, config, ledger, now: () => clock.ms });
+  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}) });
   return { app, admin, core, ledger, clock, config, close: async () => { await core.end(); await admin.end(); } };
 }
 

@@ -1,5 +1,9 @@
 import type postgres from 'postgres';
+import type { KeyRing } from '@archajon/shared';
 import { nextRun } from './cron.js';
+import { buildExports, expireExports } from './exports.js';
+import { scanLetterMedia, telegramFiles } from './media-scan.js';
+import { scanPendingInputs, type ScanOptions } from './scan.js';
 
 /**
  * Runs the maintenance schedules stored in jobs.schedules. The database hands each due schedule to exactly one worker
@@ -7,13 +11,29 @@ import { nextRun } from './cron.js';
  * Maintenance functions of other schemas are called through a MaintenancePort that connects with THAT schema's own role
  * (the worker never gets a role that can read another schema's tables).
  */
-export interface MaintenancePort { run(schema: Handler['schema'], statement: string): Promise<unknown> }
+export type Schema = 'core' | 'analytics' | 'ledger' | 'bot' | 'jobs';
+export interface MaintenancePort { query(schema: Schema, statement: string, params?: unknown[]): Promise<Record<string, unknown>[]> }
 
-export interface Handler { schema: 'core' | 'analytics' | 'ledger' | 'bot' | 'jobs'; statement: string }
+/** Either one SQL statement of a schema, or code that needs more than SQL (files, Telegram, the antivirus). */
+export type Handler = { schema: Schema; statement: string } | { run: (c: HandlerCtx) => Promise<unknown> };
+export interface HandlerCtx {
+  port: MaintenancePort; sql: postgres.Sql; mediaDir: string; log: (m: string) => void;
+  ring?: KeyRing | undefined; botToken?: string | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
+}
 
 /** schedule name -> the one SQL statement that does the work. Names must match the rows seeded by migration 0013. */
 export const HANDLERS: Record<string, Handler> = {
   'core.purge_expired': { schema: 'core', statement: 'select * from core.purge_expired()' },
+  'core.refresh_leaderboard': { schema: 'core', statement: 'select * from core.refresh_leaderboard()' },
+  'exports.build': { run: (c) => buildExports(c) },
+  'exports.expire': { run: (c) => expireExports(c) },
+  'media.scan_letter_media': {
+    run: (c) => {
+      if (!c.botToken) throw new Error('BOT_TOKEN is not configured: cannot download letter media');
+      return scanLetterMedia({ port: c.port, files: telegramFiles(c.botToken, c.fetch), log: c.log, ...(c.engine ? { engine: c.engine } : {}) });
+    },
+  },
+  'inputs.scan_pending': { run: (c) => scanPendingInputs(c.sql, { mediaDir: c.mediaDir, options: { maxBytes: 10_000_000, allowedMime: new Set(['image/jpeg', 'image/png', 'image/webp']), ...(c.engine ? { engine: c.engine } : {}) } }) },
   'core.purge_soft_deleted': { schema: 'core', statement: 'select * from core.purge_soft_deleted()' },
   'core.ensure_audit_partitions': { schema: 'core', statement: 'select core.ensure_audit_partitions(1, 3)' },
   'analytics.ensure_event_partitions': { schema: 'analytics', statement: 'select analytics.ensure_event_partitions(1, 3)' },
@@ -32,6 +52,11 @@ export interface SchedulerOpts {
   leaseSeconds?: number;
   log: (m: string) => void;
   now?: () => Date;
+  mediaDir?: string;
+  ring?: KeyRing | undefined;
+  botToken?: string | undefined;
+  engine?: ScanOptions['engine'];
+  fetch?: typeof fetch;
 }
 
 export interface TickResult { ran: string[]; failed: string[] }
@@ -50,7 +75,10 @@ export function createScheduler(o: SchedulerOpts) {
       const h = HANDLERS[due.name];
       if (!h) error = `no handler for schedule "${due.name}"`;
       else {
-        try { await o.port.run(h.schema, h.statement); } catch (e) { error = e instanceof Error ? e.message : String(e); }
+        try {
+          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
+          else await o.port.query(h.schema, h.statement);
+        } catch (e) { error = e instanceof Error ? e.message : String(e); }
       }
       // a bad cron or time zone must not make the schedule fire in a loop: retry in an hour
       let next: Date;
@@ -78,16 +106,16 @@ export function createScheduler(o: SchedulerOpts) {
 }
 
 /** Production port: one small postgres.js pool per schema role. A schema with no URL fails its schedules with a clear message. */
-export function pgMaintenance(urls: Partial<Record<Handler['schema'], string>>, jobs: postgres.Sql, connect: (url: string) => postgres.Sql): MaintenancePort & { close(): Promise<void> } {
+export function pgMaintenance(urls: Partial<Record<Schema, string>>, jobs: postgres.Sql, connect: (url: string) => postgres.Sql): MaintenancePort & { close(): Promise<void> } {
   const pools = new Map<string, postgres.Sql>();
   return {
-    async run(schema, statement) {
-      if (schema === 'jobs') return jobs.unsafe(statement);
+    async query(schema, statement, params = []) {
+      if (schema === 'jobs') return jobs.unsafe(statement, params as never[]) as unknown as Record<string, unknown>[];
       const url = urls[schema];
       if (!url) throw new Error(`DATABASE_URL_${schema.toUpperCase()} is not configured`);
       let p = pools.get(schema);
       if (!p) { p = connect(url); pools.set(schema, p); }
-      return p.unsafe(statement);
+      return p.unsafe(statement, params as never[]) as unknown as Record<string, unknown>[];
     },
     async close() { await Promise.all([...pools.values()].map((p) => p.end({ timeout: 5 }))); },
   };

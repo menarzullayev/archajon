@@ -11,6 +11,8 @@ export interface Deps {
   ledger: LedgerClient;
   /** Injectable clock (ms). Letters use the DB clock, not this one. */
   now: () => number;
+  /** anonymous group secrets; absent when FIELD_KEYS / ANON_PEPPER are not configured (the routes then answer 404 FEATURE_OFF) */
+  secrets?: ReturnType<typeof import('./secrets.ts').pgSecrets>;
 }
 export type AppEnv = { Variables: { userId: number } };
 export type Ctx = Context<AppEnv>;

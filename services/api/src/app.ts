@@ -7,6 +7,8 @@ import { LANGS, emit } from './domain.ts';
 import { ApiError } from './errors.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
+import { registerInternal } from './routes/internal.ts';
+import { registerSecrets } from './routes/secrets.ts';
 import { registerContent } from './routes/content.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
@@ -14,7 +16,7 @@ import { registerLetters } from './routes/letters.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
-const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export)$/;
+const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
@@ -134,5 +136,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerContent(app, deps);
   registerAccount(app, deps);
   registerModeration(app, deps);
+  registerSecrets(app, deps);
+  registerInternal(app, deps);
   return app;
 }

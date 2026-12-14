@@ -10,6 +10,13 @@ const Env = z.object({
   DATABASE_URL_LEDGER: z.string().min(1).optional(),
   DATABASE_URL_BOT: z.string().min(1).optional(),
   MEDIA_DIR: z.string().min(1),
+  /** letter-media scanning downloads files through the Bot API; without it that schedule fails with a clear message */
+  BOT_TOKEN: z.string().min(10).optional(),
+  /** key ring (packages/shared crypto.ts): needed to put decrypted support messages into a user's export */
+  FIELD_KEYS: z.string().min(1).optional(),
+  /** clamd (INSTREAM over TCP). Without it uploads are checked by type/size/markers only */
+  CLAMD_HOST: z.string().min(1).optional(),
+  CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   PORT_WORKER: z.coerce.number().int().min(1).max(65535).default(8033),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   WORKER_LOCK_SECONDS: z.coerce.number().int().min(30).default(600),
@@ -23,6 +30,8 @@ const Env = z.object({
 
 export type WorkerConfig = {
   databaseUrl: string;
+  /** antivirus engine (clamd) for uploads; absent = type/size/marker checks only */
+  engine?: import('./scan.js').ScanOptions['engine'];
   maintenanceUrls: Partial<Record<'core' | 'analytics' | 'ledger' | 'bot', string>>;
   mediaDir: string;
   port: number;
