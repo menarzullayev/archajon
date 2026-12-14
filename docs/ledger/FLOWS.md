@@ -29,3 +29,10 @@ Bu hujjat faqat **kodda bor va testlangan** oqimlarni tasvirlaydi. Reja: `PLAN.m
 - Davr tugaganda `ledger.expire_due_subscriptions()` (worker har 10 daqiqada): `expired` hodisasi va **faqat** obuna bergan dizaynlar olib tashlanadi (ball bilan olinganlari qoladi). Refund: `refunded` hodisasi va Pro dizaynlari qaytariladi.
 - `GET /v1/entitlements/:userId`: Pro (obunadan hisoblanadi, saqlanmaydi) va egaliklar. API: `GET /v1/me/entitlements`, `DELETE /v1/me/subscription`.
 - Yagona dizayn sotib olish: "hammasi" yoki Pro egalik qilsa `409 ALREADY_OWNED` (pul olinmaydi); premium 3D dizayn alohida.
+
+## Yaxlitlik nazorati (F4)
+- **Soatlik** `ledger.run_reconciliation()` (worker, har soat): 6 tekshiruv (balans = yozuvlar yig'indisi; to'langan paketning yozuvi; to'langan sovg'aning buyurtmasi; to'langan obunaning qatori; to'langan invoice'ning to'lovi; sarf yozuvi = ledger yozuvi). Natija `reconciliation_runs` da; nosozlik bo'lsa egasiga Telegram xabari (faqat soni va tekshiruv nomi, 6 soatda bir marta).
+- **Kunlik** Telegram bilan solishtirish (worker, `getStarTransactions`): Telegram qabul qilgan, lekin ledger'da yo'q to'lov (eng xavfli), ledger'da bor, Telegram'da yo'q, summa farqi, refund yozilmagan/tasdiqlanmagan. Natija `telegram_vs_ledger` nomi bilan jurnalga; farq bo'lsa ogohlantirish. Ro'yxat 50 sahifadan oshsa natija "to'liq emas" deb belgilanadi.
+- **Firibgarlik** `ledger.scan_fraud()` (har 30 daqiqa): referral halqa (24 soatda 30+ referral), tezlik (1 soatda 30+ daromad yozuvi), bir qabul qiluvchiga 3+ jo'natuvchidan 5+ o'tkazma. Bayroq faqat belgi; hech narsa bloklanmaydi (D4). `GET /v1/fraud-flags`, `POST /v1/fraud-flags/:id/review` (kim, qaror; `audit_log` ga yoziladi).
+- **Audit**: `admin_adjust`, `refund`, `spend_refund`, `fraud_review`. **Foydalanuvchiga xabar**: refund -> `payment.refunded.v1` -> worker -> `core.notifications` -> bot.
+- Sozlama: worker'da `OWNER_CHAT_ID` va `BOT_TOKEN`. Ular yo'q bo'lsa reconciliation/fraud jadvallari **yiqiladi** (`jobs.schedules.last_error` da ko'rinadi), ogohlantirish jimgina yo'qolmaydi.

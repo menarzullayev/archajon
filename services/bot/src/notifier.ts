@@ -32,6 +32,7 @@ export function render(n: QueuedNotification, baseUrl: string): { text: string; 
     }
     case 'moderation_appeal': return { text: t(l, p['accepted'] === true ? 'nAppealAccepted' : 'nAppealRejected') };
     case 'export_ready': return { text: t(l, 'nExportReady'), buttons: open(t(l, 'btnYourData'), 'export') };
+    case 'payment_refunded': return { text: t(l, 'nPaymentRefunded') };
     case 'export_failed': return { text: t(l, 'nExportFailed') };
     case 'gift_received': return { text: t(l, 'nGiftReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };

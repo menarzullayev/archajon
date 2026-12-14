@@ -680,7 +680,8 @@
      "status": "ok",
      "evidence": [
       "test:services/ledger/test/ledger.test.ts::partly spent points: claws back only what is left, reports the shortfall, never negative",
-      "test:services/ledger/test/invoices.test.ts::a pack: credited once, replay is a no-op, the invoice becomes paid, the event is stored; a refund takes back exactly what was credited"
+      "test:services/ledger/test/invoices.test.ts::a pack: credited once, replay is a no-op, the invoice becomes paid, the event is stored; a refund takes back exactly what was credited",
+      "test:services/ledger/test/integrity.test.ts::one payment.refunded event and one audit row, none for a repeated refund"
      ]
     },
     "race": {
@@ -694,12 +695,14 @@
     "docs": {
      "status": "ok",
      "evidence": [
-      "grep:docs/ARCHITECTURE.md::refund"
+      "grep:docs/ledger/FLOWS.md::Qaytarish (admin)"
      ]
     },
     "ops": {
-     "status": "gap",
-     "note": "no audit row, no user notice"
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::payment.refunded.v1"
+     ]
     }
    }
   },
@@ -1077,7 +1080,7 @@
   },
   {
    "id": "L20",
-   "name": "Reconciliation (balans = yozuvlar, to'lov = yozuv)",
+   "name": "Reconciliation (balans = yozuvlar, to'lov = yozuv, Telegram bilan)",
    "moneyCritical": true,
    "cells": {
     "schema": {
@@ -1089,38 +1092,49 @@
     "dbfn": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.run_reconciliation"
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::paid_gifts_have_orders",
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::function ledger.record_reconciliation"
      ]
     },
     "service": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "runs in the worker with the ledger role"
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/scheduler.ts::'ledger.run_reconciliation'",
+      "grep:services/worker/src/reconcile-telegram.ts::getStarTransactions"
+     ]
     },
     "test": {
      "status": "ok",
      "evidence": [
-      "test:packages/db/tests/v2_ledger_test.sql::corrupted balance detected"
+      "test:packages/db/tests/v7_ledger_test.sql::a paid gift without an order is found",
+      "test:services/worker/test/ledger-integrity.test.ts::money taken but not delivered is the first thing found",
+      "test:services/worker/test/ledger-integrity.test.ts::a difference is journaled as failed and the owner gets one message with counts only"
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "read-only checks"
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Yaxlitlik nazorati"
+     ]
     },
     "ops": {
-     "status": "gap",
-     "note": "not scheduled, no alert, no Telegram-side comparison"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::'ledger.reconcile_telegram'",
+      "grep:services/worker/src/alerts.ts::OWNER_CHAT_ID"
+     ]
     }
    }
   },
@@ -1136,39 +1150,49 @@
      ]
     },
     "dbfn": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::function ledger.scan_fraud"
+     ]
     },
     "service": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/integrity.test.ts::lists open flags by score and records who decided what"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/scheduler.ts::'ledger.scan_fraud'"
+     ]
     },
     "test": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/tests/v2_ledger_test.sql::fraud"
-     ],
-     "note": "schema constraints only"
+      "test:packages/db/tests/v7_ledger_test.sql::the referral funnel and the transfer funnel are flagged",
+      "test:services/ledger/test/integrity.test.ts::bad input is 400; a flag does not touch"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "periodic scan, one flag per user and kind per week"
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Firibgarlik"
+     ]
     },
     "ops": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::'ledger.scan_fraud'"
+     ]
     }
    }
   },
@@ -1191,11 +1215,12 @@
      "note": "only the deletion note writes to it"
     },
     "service": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/ledger/src/app.ts::insert into ledger.audit_log"
-     ],
-     "note": "only admin_adjust is audited"
+      "grep:services/ledger/src/app.ts::'refund', 'payment'",
+      "grep:services/ledger/src/spend.ts::spend_refund",
+      "test:services/ledger/test/integrity.test.ts::a compensating spend refund is audited once"
+     ]
     },
     "caller": {
      "status": "na",
@@ -1216,8 +1241,10 @@
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Audit"
+     ]
     },
     "ops": {
      "status": "na",
@@ -1300,11 +1327,11 @@
      ]
     },
     "caller": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1"
-     ],
-     "note": "only gift.paid has a consumer"
+      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1",
+      "grep:services/worker/src/outbox-consumer.ts::payment.refunded.v1"
+     ]
     },
     "test": {
      "status": "ok",
@@ -1323,15 +1350,16 @@
      "note": "not yet"
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
       "grep:docs/db/DESIGN-NOTES.md::outbox"
-     ],
-     "note": "DESIGN-NOTES"
+     ]
     },
     "ops": {
-     "status": "gap",
-     "note": "no notice to the user on refund or balance change"
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/notifier.ts::payment_refunded"
+     ]
     }
    }
   },

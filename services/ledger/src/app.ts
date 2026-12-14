@@ -34,6 +34,7 @@ const PaidBody = z.object({
   subscriptionExpirationDate: z.number().int().positive().optional(),
   isRecurring: z.boolean().optional(),
 });
+const FraudReviewBody = z.strictObject({ reviewedBy: z.number().int().positive(), status: z.enum(['confirmed', 'dismissed']) });
 const SubscriptionCancelBody = z.strictObject({ userId: z.number().int().positive() });
 const RefundBody = z.object({ telegramChargeId: z.string().min(1).max(200) });
 const ReferralBody = z.object({ referrerId: z.number().int().positive(), newUserId: z.number().int().positive() });
@@ -229,6 +230,26 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     return c.json(out);
   });
 
+  // Fraud flags are raised by ledger.scan_fraud(); a person reviews them here (D4: nothing is blocked automatically).
+  app.get('/v1/fraud-flags', async (c) => {
+    const status = c.req.query('status') ?? 'open';
+    if (!['open', 'confirmed', 'dismissed'].includes(status)) return bad(c);
+    const rows = await sql`select id, user_id, kind, score, details, status, created_at from ledger.fraud_flags where status = ${status} order by score desc, id limit 100`;
+    return c.json({ flags: rows.map((r) => ({ id: Number(r.id), userId: Number(r.user_id), kind: r.kind, score: r.score, details: r.details, status: r.status, createdAt: r.created_at })) });
+  });
+  app.post('/v1/fraud-flags/:id/review', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('id'));
+    const b = body(c, FraudReviewBody);
+    if (!id.success || !b) return bad(c);
+    const out = await sql.begin(async (tx) => {
+      const rows = await tx`update ledger.fraud_flags set status = ${b.status}, reviewed_by = ${b.reviewedBy}, reviewed_at = now() where id = ${id.data} and status = 'open' returning user_id, kind`;
+      if (rows.length === 0) return null;
+      await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('fraud_review', 'user', ${String(rows[0]!.user_id)}, ${tx.json({ flag: id.data, kind: rows[0]!.kind, status: b.status, by: b.reviewedBy } as never)})`;
+      return rows[0];
+    });
+    return out ? c.json({ reviewed: true, status: b.status }) : c.json({ error: 'FLAG_NOT_OPEN' }, 404);
+  });
+
   app.post('/v1/invoices', async (c) => {
     const parsed = InvoiceRequest.safeParse(JSON.parse(c.get('raw') || 'null'));
     if (!parsed.success) return bad(c);
@@ -261,8 +282,8 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     const chargeId = b.telegramChargeId;
     // Telegram is called while the payment row is locked, so two concurrent refunds cannot both reach it.
     const out = await sql.begin(async (tx) => {
-      const pay = (await tx<{ user_id: string; kind: string; status: string; invoice_payload: string }[]>`
-        select user_id, kind, status, invoice_payload from ledger.stars_payments
+      const pay = (await tx<{ user_id: string; kind: string; status: string; invoice_payload: string; stars: number }[]>`
+        select user_id, kind, status, invoice_payload, stars from ledger.stars_payments
         where telegram_charge_id = ${chargeId} for update`)[0];
       if (!pay) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;
       if (pay.status === 'refunded') return { code: 200, json: { refunded: true, alreadyRefunded: true } } as const;
@@ -301,6 +322,8 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         await tx`insert into ledger.subscription_events(user_id, kind, charge_id, period_end) values (${userId}, 'refunded', ${chargeId}, ${ended[0]?.current_period_end ?? null})`;
         if (ended.length > 0) await tx`delete from ledger.entitlements where user_id = ${userId} and source = 'subscription'`;
       }
+      await emit(tx, 'payment.refunded.v1', { userId, chargeId, kind: pay.kind, stars: pay.stars });
+      await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('refund', 'payment', ${chargeId}, ${tx.json({ userId, kind: pay.kind, stars: pay.stars, clawedBack, shortfall } as never)})`;
       return { code: 200, json: { refunded: true, alreadyRefunded: false, clawedBack, shortfall, balance } } as const;
     });
     return c.json(out.json, out.code);

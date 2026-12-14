@@ -89,6 +89,7 @@ export async function refundSpend(sql: Sql, d: SpendDeps, r: SpendRefundRequest)
     const owned = policy?.own === 'ref' && row.ref ? `${policy.ownPrefix}:${row.ref.toLowerCase()}` : policy?.own === 'self' ? row.item_id : null;
     if (owned) await tx`delete from ledger.entitlements where user_id = ${r.userId} and item_id = ${owned} and source = 'points'`;
     await tx`update ledger.spend_log set refunded_at = now() where key = ${r.idempotencyKey}`;
+    await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('spend_refund', 'user', ${String(r.userId)}, ${tx.json({ key: r.idempotencyKey, item: row.item_id, points: row.points } as never)})`;
     return { ok: true, credited: row.points, balance, duplicate: false };
   });
 }

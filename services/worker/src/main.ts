@@ -38,7 +38,7 @@ const janitorTimer = setInterval(janitor, 3600_000);
 
 runner.start();
 const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
-const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, engine });
+const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID, engine });
 scheduler.start();
 // events that need a reaction in another schema: account deletion cascade, guess/job notifications, paid gifts
 const outbox = startOutboxLoop({ port: maintenance, log, sources: (schema) => (schema === 'jobs' || config.maintenanceUrls[schema] ? { schema, tx: (fn) => maintenance.tx(schema, fn) } : null) });

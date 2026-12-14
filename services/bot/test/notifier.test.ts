@@ -78,6 +78,10 @@ describe('render', () => {
     expect(render(n('moderation_appeal', { accepted: true, lang: 'ru' }), BASE)!.text).toContain('принята');
     expect(render(n('whatever', {}), BASE)).toBeNull();
   });
+  it('a refund notice exists in every language and carries no button', () => {
+    for (const lang of ['uz', 'ru', 'en']) expect(render(n('payment_refunded', { lang, kind: 'points_pack', stars: 19 }), BASE)!.buttons).toBeUndefined();
+    expect(render(n('payment_refunded', { lang: 'ru' }), BASE)!.text).toContain('возвращён');
+  });
   it('an unsupported language falls back to Uzbek instead of failing', () => {
     expect(render(n('export_failed', { lang: 'xx' }), BASE)!.text).toContain('Ma\'lumotlarni');
   });

@@ -51,3 +51,51 @@ begin
   assert ledger.expire_due_subscriptions() = 0, 'nothing is expired twice';
   raise notice 'V7 SUBSCRIPTION TESTS PASS';
 end $$;
+do $$
+declare n integer; pay uuid;
+begin
+  -- a clean slate for the global checks
+  delete from ledger.reconciliation_runs;
+  n := ledger.run_reconciliation();
+  assert (select count(*) from ledger.reconciliation_runs) = 6, 'six checks are journaled';
+  raise notice 'reconciliation failures on the shared test data: %', n;
+  -- each new check catches its own corruption
+  insert into ledger.stars_payments(telegram_charge_id, user_id, invoice_payload, stars, kind) values ('v7-rc-gift', 9731, 'p', 50, 'item'), ('v7-rc-sub', 9732, 'p', 59, 'subscription');
+  insert into ledger.invoices(user_id, item_id, stars, payload, status, paid_at) values (9733, 'pack_5', 19, 'inv:v7-rc-orphan', 'paid', now());
+  delete from ledger.reconciliation_runs;
+  perform ledger.run_reconciliation();
+  assert (select details->'missing' ? 'v7-rc-gift' from ledger.reconciliation_runs where check_name = 'paid_gifts_have_orders'), 'a paid gift without an order is found';
+  assert (select details->'missing' ? 'v7-rc-sub' from ledger.reconciliation_runs where check_name = 'paid_subscriptions_have_rows'), 'a paid subscription without a row is found';
+  assert (select not ok from ledger.reconciliation_runs where check_name = 'paid_invoices_have_payments'), 'a paid invoice without a payment is found';
+  perform * from ledger.apply_entry(9734, 3, 'admin_adjust', null, 'v7-rc-spend');
+  insert into ledger.spend_log(key, user_id, item_id, points, entry_id) select 'v7-rc-badspend', 9734, 'retry', 2, id from ledger.entries where idempotency_key = 'v7-rc-spend';
+  delete from ledger.reconciliation_runs;
+  perform ledger.run_reconciliation();
+  assert (select not ok from ledger.reconciliation_runs where check_name = 'spends_match_entries'), 'a spend whose entry has another amount is found';
+  -- tidy: the corrupted rows would fail every later check
+  delete from ledger.spend_log where key = 'v7-rc-badspend'; delete from ledger.invoices where payload = 'inv:v7-rc-orphan';
+  delete from ledger.stars_payments where telegram_charge_id in ('v7-rc-gift', 'v7-rc-sub');
+  assert ledger.record_reconciliation('telegram_vs_ledger', true, '{"x":1}') > 0, 'external checks can journal their result';
+  raise notice 'V7 RECONCILIATION TESTS PASS';
+end $$;
+do $$
+declare n integer; u bigint;
+begin
+  -- fraud scan: three rules, one open flag per user and kind per week
+  for u in 9741..9775 loop insert into ledger.referral_claims(new_user_id, referrer_id) values (u, 9740); end loop;
+  for u in 9741..9745 loop perform * from ledger.apply_entry(9780 + (u % 3), 1, 'daily_marathon', null, 'v7-fr-m-' || u); end loop;
+  insert into ledger.accounts(user_id, balance) values (9790, 50) on conflict do nothing;
+  for u in 9781..9784 loop
+    insert into ledger.accounts(user_id, balance) values (u, 10) on conflict do nothing;
+  end loop;
+  for u in 1..6 loop insert into ledger.points_transfers(from_user, to_user, amount, key) values (9781 + (u % 4), 9790, 1, 'v7-fr-t-' || u); end loop;
+  n := ledger.scan_fraud();
+  assert n >= 2, 'the referral funnel and the transfer funnel are flagged';
+  assert (select score from ledger.fraud_flags where user_id = 9740 and kind = 'referral_ring') = 70, 'referral flag: 35 referrals = score 70';
+  assert (select details->>'senders_24h' from ledger.fraud_flags where user_id = 9790 and kind = 'multi_account') = '4', 'transfer flag knows the sender count';
+  assert (select status from ledger.fraud_flags where user_id = 9740) = 'open', 'flags start open';
+  assert ledger.scan_fraud() = 0, 'a second scan adds nothing while the flags are open';
+  update ledger.fraud_flags set status = 'dismissed', reviewed_at = now() where user_id = 9740;
+  assert ledger.scan_fraud() = 0, 'a reviewed flag is not re-raised within the week';
+  raise notice 'V7 FRAUD TESTS PASS';
+end $$;
