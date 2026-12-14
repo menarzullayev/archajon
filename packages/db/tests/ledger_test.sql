@@ -5,10 +5,10 @@ do $$
 declare r record; v_err text;
 begin
   -- 1 credit
-  select * into r from ledger.apply_entry(1001, 5, 'referral', 'ref:2002', 'k1');
+  select * into r from ledger.apply_entry(1001, 5, 'signup_bonus', 'bonus:2002', 'k1');
   assert r.balance = 5 and r.duplicate = false, 'credit 5';
   -- 2 idempotent replay returns original result, balance unchanged
-  select * into r from ledger.apply_entry(1001, 5, 'referral', 'ref:2002', 'k1');
+  select * into r from ledger.apply_entry(1001, 5, 'signup_bonus', 'bonus:2002', 'k1');
   assert r.balance = 5 and r.duplicate = true, 'replay must be duplicate';
   assert (select balance from ledger.accounts where user_id = 1001) = 5, 'balance not double-credited';
   assert (select count(*) from ledger.entries where idempotency_key = 'k1') = 1, 'one entry per key';

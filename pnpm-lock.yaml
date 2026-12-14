@@ -224,6 +224,22 @@ importers:
         specifier: ^4.3.0
         version: 4.3.0
 
+  packages/db:
+    dependencies:
+      '@archajon/shared':
+        specifier: workspace:*
+        version: link:../shared
+      postgres:
+        specifier: ^4.3.0
+        version: 4.3.0
+    devDependencies:
+      embedded-postgres:
+        specifier: 18.7.0-beta.19
+        version: 18.7.0-beta.19
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.16
+
   packages/shared:
     dependencies:
       zod:
