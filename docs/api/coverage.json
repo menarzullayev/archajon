@@ -31,7 +31,8 @@
      "evidence": [
       "test:services/api/test/auth.test.ts::rejects missing, malformed and duplicated hash fields",
       "test:services/api/test/auth.test.ts::rejects a bad or missing user payload even when the signature is valid",
-      "test:services/api/test/auth.test.ts::never trusts the body for user identity"
+      "test:services/api/test/auth.test.ts::never trusts the body for user identity",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
@@ -77,17 +78,29 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 1: concurrent first logins of one new user and of many new users",
+      "test:services/api/test/load-race.test.ts::scenario 2: parallel registrations through one tree link credit each referral once"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP01-hash-unchecked",
+      "mutation:AP01-expiry-unchecked",
+      "mutation:AP01-future-unchecked",
+      "mutation:AP01-banned-login",
+      "mutation:AP01-referrer-overwrite",
+      "mutation:AP01-self-referral"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/auth\""
+      "grep:docs/api/openapi.json::\"/v1/auth\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -117,7 +130,9 @@
      "status": "ok",
      "evidence": [
       "test:services/api/test/auth.test.ts::every /v1 route requires a bearer token",
-      "test:services/api/test/auth.test.ts::rejects a valid token whose user no longer exists, and banned users"
+      "test:services/api/test/auth.test.ts::rejects a valid token whose user no longer exists, and banned users",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/security.test.ts::a banned user is refused everywhere except the data-rights and appeal routes"
      ]
     },
     "errors": {
@@ -146,16 +161,30 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 5: a rate limit holds exactly under parallel requests"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP02-token-signature",
+      "mutation:AP02-token-expiry",
+      "mutation:AP02-ban-not-enforced",
+      "mutation:AP02-banned-allow-all",
+      "mutation:AP02-missing-user",
+      "mutation:AP02-user-limit-off",
+      "mutation:AP02-write-limit-off",
+      "mutation:AP02-ip-limit-off"
+     ]
     },
     "openapi": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/api/openapi.json::\"bearer\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates"
+     ]
     },
     "ops": {
      "status": "ok",
@@ -180,12 +209,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/trees.test.ts::sets region and language, rejects anything else"
+      "test:services/api/test/trees.test.ts::sets region and language, rejects anything else",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::user-scoped reads never contain data of another user"
+     ]
     },
     "errors": {
      "status": "ok",
@@ -221,7 +254,9 @@
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/me\""
+      "grep:docs/api/openapi.json::\"/v1/me\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -243,12 +278,15 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/trees.test.ts::filters by topic/lang and validates and caps the limit"
+      "test:services/api/test/trees.test.ts::filters by topic/lang and validates and caps the limit",
+      "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY"
      ]
     },
     "auth": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+     ]
     },
     "errors": {
      "status": "ok",
@@ -283,7 +321,9 @@
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/questions\""
+      "grep:docs/api/openapi.json::\"/v1/questions\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -310,13 +350,17 @@
      "evidence": [
       "test:services/api/test/trees.test.ts::validates title, topic, question count and correct option",
       "test:services/api/test/trees.test.ts::rejects a 4th custom question, bad custom shapes and duplicates",
-      "test:services/api/test/guess.test.ts::404 for an unknown tree, 400 for a malformed id"
+      "test:services/api/test/guess.test.ts::404 for an unknown tree, 400 for a malformed id",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/trees.test.ts::only the owner can edit; others get 403 and the title is unchanged"
+      "test:services/api/test/trees.test.ts::only the owner can edit; others get 403 and the title is unchanged",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -364,7 +408,9 @@
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/trees\"",
       "grep:docs/api/openapi.json::\"/v1/trees/me\"",
-      "grep:docs/api/openapi.json::\"/v1/trees/{id}\""
+      "grep:docs/api/openapi.json::\"/v1/trees/{id}\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -389,14 +435,17 @@
      "status": "ok",
      "evidence": [
       "test:services/api/test/guess.test.ts::rejects invalid answers arrays and display names",
-      "test:services/api/test/guess.test.ts::the client cannot forge a score (extra fields rejected, nothing stored)"
+      "test:services/api/test/guess.test.ts::the client cannot forge a score (extra fields rejected, nothing stored)",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
       "test:services/api/test/guess.test.ts::the owner cannot guess their own tree",
-      "test:services/api/test/guess.test.ts::serves 10 questions with options and never the correct option"
+      "test:services/api/test/guess.test.ts::serves 10 questions with options and never the correct option",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
      ]
     },
     "errors": {
@@ -433,18 +482,27 @@
      "evidence": [
       "test:services/api/test/guess.test.ts::20 parallel guesses by different users give exactly 20 rows and a consistent level",
       "test:services/api/test/guess.test.ts::level is exact right at the boundary under contention (24 -> 25 guessers)",
-      "test:services/api/test/guess.test.ts::10 parallel identical guesses by one user produce exactly one row"
+      "test:services/api/test/guess.test.ts::10 parallel identical guesses by one user produce exactly one row",
+      "test:services/api/test/load-race.test.ts::scenario 3: 120 parallel guessers and parallel readers on one tree stay consistent"
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP06-score-forged",
+      "mutation:AP06-own-tree-guess",
+      "mutation:AP06-quiz-leaks-correct",
+      "mutation:AP06-duplicate-guess",
+      "mutation:AP06-level-threshold"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/trees/{id}/quiz\"",
-      "grep:docs/api/openapi.json::\"/v1/trees/{id}/guess\""
+      "grep:docs/api/openapi.json::\"/v1/trees/{id}/guess\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -467,12 +525,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/guess.test.ts::day scope counts only the last 24 h; limit capped and validated"
+      "test:services/api/test/guess.test.ts::day scope counts only the last 24 h; limit capped and validated",
+      "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+     ]
     },
     "errors": {
      "status": "ok",
@@ -502,8 +564,10 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 3: 120 parallel guessers and parallel readers on one tree stay consistent"
+     ]
     },
     "mutation": {
      "status": "na",
@@ -513,7 +577,9 @@
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/trees/{id}/ornaments\"",
-      "grep:docs/api/openapi.json::\"/v1/leaderboard\""
+      "grep:docs/api/openapi.json::\"/v1/leaderboard\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -540,14 +606,18 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/letters.test.ts::rejects empty, whitespace, too long (501) and malformed letters; accepts exactly 500"
+      "test:services/api/test/letters.test.ts::rejects empty, whitespace, too long (501) and malformed letters; accepts exactly 500",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
       "test:services/api/test/letters.test.ts::the body never appears in ANY response before opens_at, on any endpoint, for any caller",
-      "test:services/api/test/letters.test.ts::only the tree owner reads letters"
+      "test:services/api/test/letters.test.ts::only the tree owner reads letters",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -576,18 +646,26 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 3: 120 parallel guessers and parallel readers on one tree stay consistent"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP08-letters-owner-scope",
+      "mutation:AP08-open-early",
+      "mutation:AP08-own-tree-letter"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/trees/{id}/letters\"",
-      "grep:docs/api/openapi.json::\"/v1/trees/me/letters\""
+      "grep:docs/api/openapi.json::\"/v1/trees/me/letters\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -610,13 +688,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/letters.test.ts::only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge"
+      "test:services/api/test/letters.test.ts::only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/letters.test.ts::only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge"
+      "test:services/api/test/letters.test.ts::only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -645,17 +726,25 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 4: parallel unlocks of one letter use one idempotency key and leave one unlock row"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP09-unlock-owner-check",
+      "mutation:AP09-unlock-key",
+      "mutation:AP09-unlock-free"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/letters/{id}/unlock\""
+      "grep:docs/api/openapi.json::\"/v1/letters/{id}/unlock\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -679,14 +768,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/lifecycle.test.ts::a tree: owner deletes (idempotent), strangers cannot, it disappears, a new tree can be made, restore conflicts then works"
+      "test:services/api/test/lifecycle.test.ts::a tree: owner deletes (idempotent), strangers cannot, it disappears, a new tree can be made, restore conflicts then works",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
       "test:services/api/test/lifecycle.test.ts::a letter: its author or the tree owner may delete it, nobody else; the owner no longer sees it",
-      "test:services/api/test/lifecycle.test.ts::a guess: the guesser or the tree owner may delete it; the guesser can guess again afterwards"
+      "test:services/api/test/lifecycle.test.ts::a guess: the guesser or the tree owner may delete it; the guesser can guess again afterwards",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -714,19 +805,26 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 6: parallel deletes and restores of one tree leave a consistent state"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP10-delete-uid",
+      "mutation:AP10-restore-uid"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/trees/{id}\"",
       "grep:docs/api/openapi.json::\"/v1/letters/{id}/restore\"",
-      "grep:docs/api/openapi.json::\"/v1/guesses/{id}\""
+      "grep:docs/api/openapi.json::\"/v1/guesses/{id}\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -751,12 +849,15 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/lifecycle.test.ts::reports: created once per target, validated"
+      "test:services/api/test/lifecycle.test.ts::reports: created once per target, validated",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+     ]
     },
     "errors": {
      "status": "ok",
@@ -781,8 +882,10 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 7: ten parallel identical reports create one report"
+     ]
     },
     "mutation": {
      "status": "na",
@@ -791,7 +894,9 @@
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/reports\""
+      "grep:docs/api/openapi.json::\"/v1/reports\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -817,19 +922,27 @@
      ]
     },
     "validation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation",
+      "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY"
+     ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/lifecycle.test.ts::only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores"
+      "test:services/api/test/lifecycle.test.ts::only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores",
+      "test:services/api/test/security.test.ts::staff routes refuse an ordinary user",
+      "test:services/api/test/security.test.ts::a banned user is refused everywhere except the data-rights and appeal routes",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/lifecycle.test.ts::only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores"
+      "test:services/api/test/lifecycle.test.ts::only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores",
+      "test:services/api/test/errors.test.ts::every database error code maps to its HTTP status"
      ]
     },
     "effect": {
@@ -850,19 +963,26 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 8: parallel appeal decisions give exactly one decision"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP12-staff-check",
+      "mutation:AP12-appeal-user"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/admin/moderation\"",
       "grep:docs/api/openapi.json::\"/v1/admin/appeals/{id}/decision\"",
-      "grep:docs/api/openapi.json::\"/v1/moderation/{id}/appeal\""
+      "grep:docs/api/openapi.json::\"/v1/moderation/{id}/appeal\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -891,7 +1011,10 @@
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/lifecycle.test.ts::deletion: request once, status, cancel, cancel again is 404"
+      "test:services/api/test/lifecycle.test.ts::deletion: request once, status, cancel, cancel again is 404",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/security.test.ts::a banned user is refused everywhere except the data-rights and appeal routes",
+      "test:services/api/test/idor.test.ts::user-scoped reads never contain data of another user"
      ]
     },
     "errors": {
@@ -919,17 +1042,24 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 9: parallel deletion requests and exports by one user leave one active request"
+     ]
     },
     "mutation": {
-     "status": "na",
-     "why": "the user id comes from the session and the rules live in the DB functions core.request_deletion / cancel_deletion (SQL tests in packages/db); API passes the session id (AP22)"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP13-request-uid",
+      "mutation:AP13-cancel-uid"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/me/deletion\""
+      "grep:docs/api/openapi.json::\"/v1/me/deletion\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -957,14 +1087,17 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/cache-internal.test.ts::not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503"
+      "test:services/api/test/cache-internal.test.ts::not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
       "test:services/api/test/cache-internal.test.ts::the owner gets the file as a private attachment; other users get 404",
-      "test:services/api/test/cache-internal.test.ts::a banned user can still download their data"
+      "test:services/api/test/cache-internal.test.ts::a banned user can still download their data",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -994,18 +1127,25 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 9: parallel deletion requests and exports by one user leave one active request"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP14-download-owner",
+      "mutation:AP14-download-path"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/me/export\"",
-      "grep:docs/api/openapi.json::\"/v1/me/export/{id}/download\""
+      "grep:docs/api/openapi.json::\"/v1/me/export/{id}/download\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1032,13 +1172,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/cache-internal.test.ts::validation and the daily limit"
+      "test:services/api/test/cache-internal.test.ts::validation and the daily limit",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/cache-internal.test.ts::only members the bot confirmed can write or read; leaving closes access; the author is never in the answer"
+      "test:services/api/test/cache-internal.test.ts::only members the bot confirmed can write or read; leaving closes access; the author is never in the answer",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -1074,13 +1217,18 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP15-member-gate",
+      "mutation:AP15-feature-off"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/groups/{chatId}/secrets\""
+      "grep:docs/api/openapi.json::\"/v1/groups/{chatId}/secrets\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1103,13 +1251,15 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::needs a session, rejects unknown fields (the caller cannot send a price) and malformed ids"
+      "test:services/api/test/invoices.test.ts::needs a session, rejects unknown fields (the caller cannot send a price) and malformed ids",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called"
+      "test:services/api/test/invoices.test.ts::a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
      ]
     },
     "errors": {
@@ -1139,17 +1289,22 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "na",
+     "why": "one-open-invoice and idempotency rules are the ledger's (docs/ledger, load-race.test.ts scenario 3); the API only forwards"
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP16-gift-self",
+      "mutation:AP16-gift-owner"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/invoices\""
+      "grep:docs/api/openapi.json::\"/v1/invoices\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1178,7 +1333,9 @@
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::GET /v1/me/balance returns the ledger balance of the caller only; an outage is 502 without details"
+      "test:services/api/test/invoices.test.ts::GET /v1/me/balance returns the ledger balance of the caller only; an outage is 502 without details",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::user-scoped reads never contain data of another user"
      ]
     },
     "errors": {
@@ -1213,15 +1370,20 @@
      "why": "reads and an idempotent cancel: the ledger owns the state and its race tests (docs/ledger)"
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP17-balance-user",
+      "mutation:AP17-cancel-user"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/me/balance\"",
       "grep:docs/api/openapi.json::\"/v1/me/entitlements\"",
-      "grep:docs/api/openapi.json::\"/v1/me/subscription\""
+      "grep:docs/api/openapi.json::\"/v1/me/subscription\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1245,13 +1407,16 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning"
+      "test:services/api/test/invoices.test.ts::POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer"
+      "test:services/api/test/invoices.test.ts::POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
      ]
     },
     "errors": {
@@ -1282,18 +1447,27 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 10: twenty parallel transfers with one key all reach the ledger with the same sender-scoped key"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP18-transfer-self",
+      "mutation:AP18-transfer-key-scope",
+      "mutation:AP18-transfer-banned",
+      "mutation:AP18-promo-country"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/v1/me/promo\"",
-      "grep:docs/api/openapi.json::\"/v1/me/transfers\""
+      "grep:docs/api/openapi.json::\"/v1/me/transfers\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1316,13 +1490,15 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
+      "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
+      "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
      ]
     },
     "errors": {
@@ -1354,13 +1530,17 @@
      "why": "the duplicate guard (ALREADY_REQUESTED) and its races are the ledger's (docs/ledger, refund-requests.test.ts)"
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP19-refund-user"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/v1/me/refund-requests\""
+      "grep:docs/api/openapi.json::\"/v1/me/refund-requests\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1385,14 +1565,17 @@
     "validation": {
      "status": "ok",
      "evidence": [
-      "test:services/api/test/cache-internal.test.ts::group membership: confirm, leave, validation; the signature covers the body"
+      "test:services/api/test/cache-internal.test.ts::group membership: confirm, leave, validation; the signature covers the body",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
+      "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
      ]
     },
     "auth": {
      "status": "ok",
      "evidence": [
       "test:services/api/test/cache-internal.test.ts::tree summaries need a valid signature inside the 30 s window; unknown and deleted trees are 404",
-      "test:services/api/test/cache-internal.test.ts::the session token of a user is not a key to /internal"
+      "test:services/api/test/cache-internal.test.ts::the session token of a user is not a key to /internal",
+      "test:services/api/test/security.test.ts::internal routes refuse missing, forged, stale and body-mismatched signatures, and a session token"
      ]
     },
     "errors": {
@@ -1425,15 +1608,21 @@
      "why": "idempotent upsert (core.confirm_member) and reads"
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP20-hmac-compare",
+      "mutation:AP20-hmac-window",
+      "mutation:AP20-hmac-body"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
       "grep:docs/api/openapi.json::\"/internal/users/{id}/tree\"",
       "grep:docs/api/openapi.json::\"/internal/trees/{id}\"",
-      "grep:docs/api/openapi.json::\"/internal/groups/{chatId}/members\""
+      "grep:docs/api/openapi.json::\"/internal/groups/{chatId}/members\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1496,17 +1685,25 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/latency.test.ts::every endpoint stays under the p99 limit with zero errors and a consistent database"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP21-body-limit",
+      "mutation:AP21-headers",
+      "mutation:AP21-500-leak"
+     ]
     },
     "openapi": {
      "status": "ok",
      "evidence": [
-      "grep:docs/api/openapi.json::\"/health\""
+      "grep:docs/api/openapi.json::\"/health\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
      ]
     },
     "ops": {
@@ -1530,40 +1727,60 @@
      ]
     },
     "validation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/idor.test.ts::every operation with a path id is classified in the matrix"
+     ]
     },
     "auth": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id",
+      "test:services/api/test/idor.test.ts::user-scoped reads never contain data of another user"
+     ]
     },
     "errors": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
+     ]
     },
     "effect": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id"
+     ]
     },
     "caller": {
      "status": "na",
      "why": "cross-cutting rule; no caller of its own"
     },
     "test": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id",
+      "test:services/api/test/idor.test.ts::user-scoped reads never contain data of another user",
+      "test:services/api/test/idor.test.ts::every operation with a path id is classified in the matrix"
+     ]
     },
     "race": {
      "status": "na",
      "why": "a static rule, not a concurrent one"
     },
     "mutation": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:AP22-patch-owner",
+      "mutation:AP22-trees-me-scope",
+      "mutation:AP22-export-list-scope",
+      "mutation:AP22-deletion-scope"
+     ]
     },
     "openapi": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates"
+     ]
     },
     "ops": {
      "status": "na",
@@ -1615,8 +1832,10 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "new evidence not written yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/load-race.test.ts::scenario 1: concurrent first logins of one new user and of many new users"
+     ]
     },
     "mutation": {
      "status": "na",

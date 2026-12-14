@@ -159,6 +159,7 @@ describe('export download', () => {
     await env.admin`update core.data_exports set expires_at = now() - interval '1 minute' where id = ${old}`;
     expect((await call(env, 'GET', `/v1/me/export/${old}/download`, { token: guest })).status).toBe(410);
     expect((await call(env, 'GET', `/v1/me/export/${await ready(2, { file: false })}/download`, { token: guest })).status).toBe(404);
+    mkdirSync(join(media, 'private'), { recursive: true }); writeFileSync(join(media, 'private', 'key.json'), '{"leak":true}');   // a real file outside exports/ that must never be served
     const evil = await ready(2, { path: 'private/key.json' });   // not an exports/<uuid>.json name
     expect((await call(env, 'GET', `/v1/me/export/${evil}/download`, { token: guest })).status).toBe(404);
     await expect(ready(2, { path: 'exports/../../etc/passwd' })).rejects.toThrow(/asset_path_check/);   // the database itself refuses traversal
