@@ -714,43 +714,61 @@
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.refund_requests"
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.refund_requests",
+      "test:packages/db/tests/v2_ledger_test.sql::two active refund requests"
      ]
     },
     "dbfn": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "state machine lives in the service, rows are locked with for update"
     },
     "service": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/refund-requests.test.ts::approve: refund_pending -> Telegram refund -> refunded",
+      "test:services/ledger/test/refund-requests.test.ts::reject: nothing is refunded"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::requestRefund",
+      "grep:services/api/src/routes/billing.ts::/v1/me/refund-requests"
+     ]
     },
     "test": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/tests/v2_ledger_test.sql::insert into ledger.refund_requests"
-     ],
-     "note": "schema constraints only"
+      "test:services/ledger/test/refund-requests.test.ts::an unspent pack inside the window can be requested, once",
+      "test:services/ledger/test/refund-requests.test.ts::points that were spent after the purchase make it unrefundable",
+      "test:services/ledger/test/refund-requests.test.ts::Telegram failing marks the request failed",
+      "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/refund-requests.test.ts::RACE: ten parallel approvals reach Telegram once",
+      "test:services/ledger/test/refund-requests.test.ts::RACE: approve and reject at once leave exactly one outcome",
+      "test:services/ledger/test/refund-requests.test.ts::RACE: asking ten times at once makes one request"
+     ]
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::Qaytarish so'rovi"
+     ]
     },
     "ops": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::refund.rejected.v1",
+      "grep:services/bot/src/notifier.ts::refund_rejected"
+     ]
     }
    }
   },

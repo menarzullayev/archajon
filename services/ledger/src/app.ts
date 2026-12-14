@@ -4,7 +4,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  SpendRefundRequest, SpendRequest, type EventTopic,
+  REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -46,6 +46,14 @@ async function applyEntry(q: TransactionSql, userId: number, delta: number, reas
   const r = rows[0];
   if (!r) throw new Error('apply_entry returned no row');
   return { entryId: Number(r.entry_id), balance: Number(r.balance), duplicate: r.duplicate };
+}
+
+/** D7 "unused": the pack's points are untouched when the user has no spending (negative entry) after the credit. No credit entry = nothing to give back. */
+async function pointsUsed(q: TransactionSql, userId: number, chargeId: string): Promise<boolean> {
+  const credit = (await q<{ id: string }[]>`select id from ledger.entries where idempotency_key = ${`tgcharge:${chargeId}`} and user_id = ${userId}`)[0];
+  if (!credit) return true;
+  const later = await q`select 1 from ledger.entries where user_id = ${userId} and id > ${credit.id} and delta < 0 limit 1`;
+  return later.length > 0;
 }
 
 async function emit<T extends EventTopic>(q: TransactionSql, topic: T, payload: unknown) {
@@ -276,12 +284,9 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     return { duplicate: true, kind: pay.kind, currentPeriodEnd: s?.current_period_end };
   }
 
-  app.post('/v1/stars/refund', async (c) => {
-    const b = body(c, RefundBody);
-    if (!b) return bad(c);
-    const chargeId = b.telegramChargeId;
-    // Telegram is called while the payment row is locked, so two concurrent refunds cannot both reach it.
-    const out = await sql.begin(async (tx) => {
+  // Telegram is called while the payment row is locked, so two concurrent refunds cannot both reach it.
+  const executeRefund = (chargeId: string) =>
+    sql.begin(async (tx) => {
       const pay = (await tx<{ user_id: string; kind: string; status: string; invoice_payload: string; stars: number }[]>`
         select user_id, kind, status, invoice_payload, stars from ledger.stars_payments
         where telegram_charge_id = ${chargeId} for update`)[0];
@@ -326,7 +331,68 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('refund', 'payment', ${chargeId}, ${tx.json({ userId, kind: pay.kind, stars: pay.stars, clawedBack, shortfall } as never)})`;
       return { code: 200, json: { refunded: true, alreadyRefunded: false, clawedBack, shortfall, balance } } as const;
     });
+
+  app.post('/v1/stars/refund', async (c) => {
+    const b = body(c, RefundBody);
+    if (!b) return bad(c);
+    const out = await executeRefund(b.telegramChargeId);
     return c.json(out.json, out.code);
+  });
+
+  // D7: the user asks, an admin decides. Only an unspent points pack, only inside the window, one active request per payment.
+  app.post('/v1/refund-requests', async (c) => {
+    const b = body(c, RefundRequestInput);
+    if (!b) return bad(c);
+    const out = await sql.begin(async (tx) => {
+      const pay = (await tx<{ user_id: string; kind: string; status: string; created_at: Date }[]>`
+        select user_id, kind, status, created_at from ledger.stars_payments where telegram_charge_id = ${b.telegramChargeId} for update`)[0];
+      if (!pay || Number(pay.user_id) !== b.userId) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;
+      if (pay.status !== 'paid' || pay.kind !== 'points_pack') return { code: 409, json: { error: 'NOT_REFUNDABLE' } } as const;
+      if (Date.now() - pay.created_at.getTime() > REFUND_WINDOW_DAYS * 86_400_000) return { code: 409, json: { error: 'REFUND_WINDOW_CLOSED' } } as const;
+      if (await pointsUsed(tx, b.userId, b.telegramChargeId)) return { code: 409, json: { error: 'POINTS_USED' } } as const;
+      const open = await tx`select id from ledger.refund_requests where charge_id = ${b.telegramChargeId} and status in ('requested','approved','refund_pending')`;
+      if (open.length > 0) return { code: 409, json: { error: 'ALREADY_REQUESTED', id: Number(open[0]!.id) } } as const;
+      const [r] = await tx<{ id: string }[]>`insert into ledger.refund_requests(charge_id, user_id, reason) values (${b.telegramChargeId}, ${b.userId}, ${b.reason ?? null}) returning id`;
+      return { code: 201, json: { id: Number(r!.id), status: 'requested' } } as const;
+    });
+    return c.json(out.json, out.code);
+  });
+
+  app.get('/v1/refund-requests', async (c) => {
+    const status = c.req.query('status') ?? 'requested';
+    if (!['requested', 'approved', 'rejected', 'refund_pending', 'refunded', 'failed'].includes(status)) return bad(c);
+    const rows = await sql`select id, charge_id, user_id, reason, status, decided_by, created_at from ledger.refund_requests where status = ${status} order by id limit 100`;
+    return c.json({ requests: rows.map((r) => ({ id: Number(r.id), telegramChargeId: r.charge_id, userId: Number(r.user_id), reason: r.reason, status: r.status, decidedBy: r.decided_by === null ? null : Number(r.decided_by), createdAt: r.created_at })) });
+  });
+
+  // Approve = requested -> refund_pending (once, under a row lock) -> Telegram refund -> refunded | failed. A request stuck in refund_pending
+  // (a crash between the steps) is finished by approving it again: the refund itself is idempotent.
+  app.post('/v1/refund-requests/:id/decision', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('id'));
+    const b = body(c, RefundDecisionInput);
+    if (!id.success || !b) return bad(c);
+    const step = await sql.begin(async (tx) => {
+      const r = (await tx<{ charge_id: string; user_id: string; status: string }[]>`select charge_id, user_id, status from ledger.refund_requests where id = ${id.data} for update`)[0];
+      if (!r) return { code: 404, json: { error: 'REQUEST_NOT_FOUND' } } as const;
+      const userId = Number(r.user_id);
+      if (b.decision === 'approve' && r.status === 'refund_pending') return { code: 200, run: r.charge_id, userId } as const;
+      if (r.status !== 'requested') return { code: 409, json: { error: 'NOT_PENDING', status: r.status } } as const;
+      if (b.decision === 'reject') {
+        await tx`update ledger.refund_requests set status = 'rejected', decided_by = ${b.decidedBy}, decided_at = now(), updated_at = now() where id = ${id.data}`;
+        await emit(tx, 'refund.rejected.v1', { userId, chargeId: r.charge_id });
+        await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('refund_reject', 'payment', ${r.charge_id}, ${tx.json({ request: id.data, by: b.decidedBy } as never)})`;
+        return { code: 200, json: { id: id.data, status: 'rejected' } } as const;
+      }
+      if (await pointsUsed(tx, userId, r.charge_id)) return { code: 409, json: { error: 'POINTS_USED' } } as const;
+      await tx`update ledger.refund_requests set status = 'refund_pending', decided_by = ${b.decidedBy}, decided_at = now(), updated_at = now() where id = ${id.data}`;
+      await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('refund_approve', 'payment', ${r.charge_id}, ${tx.json({ request: id.data, by: b.decidedBy } as never)})`;
+      return { code: 200, run: r.charge_id, userId } as const;
+    });
+    if (!('run' in step)) return c.json(step.json, step.code);
+    const done = await executeRefund(step.run);
+    const ok = done.code === 200;
+    await sql`update ledger.refund_requests set status = ${ok ? 'refunded' : 'failed'}, updated_at = now() where id = ${id.data} and status = 'refund_pending'`;
+    return c.json(ok ? { id: id.data, status: 'refunded', ...done.json } : { id: id.data, status: 'failed', error: (done.json as { error?: string }).error }, ok ? 200 : done.code);
   });
 
   app.post('/v1/subscriptions/expire-due', async (c) => {

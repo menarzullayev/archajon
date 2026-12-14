@@ -25,6 +25,9 @@ export function outboxHandler(source: Schema, port: MaintenancePort) {
     } else if (source === 'ledger' && e.topic === 'payment.refunded.v1') {
       const p = EventSchemas['payment.refunded.v1'].parse(e.payload);
       await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [p.userId, 'payment_refunded', JSON.stringify({ kind: p.kind, stars: p.stars }), `refund:${p.chargeId}`]);
+    } else if (source === 'ledger' && e.topic === 'refund.rejected.v1') {
+      const p = EventSchemas['refund.rejected.v1'].parse(e.payload);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [p.userId, 'refund_rejected', '{}', `refund-rejected:${p.chargeId}`]);
     } else if (source === 'ledger' && e.topic === 'gift.refunded.v1') {
       const g = EventSchemas['gift.refunded.v1'].parse(e.payload);
       await q('core', 'select core.remove_gift($1)', [g.orderId]);

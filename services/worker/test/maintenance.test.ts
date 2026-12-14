@@ -42,6 +42,11 @@ describe('outbox reactions', () => {
     await outboxHandler('ledger', port)({ id: 8, topic: 'payment.refunded.v1', payload: { userId: 7, chargeId: 'ch-1', kind: 'points_pack', stars: 19 } });
     expect(calls[0]!.params).toEqual([7, 'payment_refunded', JSON.stringify({ kind: 'points_pack', stars: 19 }), 'refund:ch-1']);
   });
+  it('a rejected refund request is announced to the user once', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 9, topic: 'refund.rejected.v1', payload: { userId: 7, chargeId: 'ch-2' } });
+    expect(calls[0]!.params).toEqual([7, 'refund_rejected', '{}', 'refund-rejected:ch-2']);
+  });
   it('a refunded gift leaves the tree', async () => {
     const { port, calls } = fakePort();
     await outboxHandler('ledger', port)({ id: 9, topic: 'gift.refunded.v1', payload: { orderId: ID } });

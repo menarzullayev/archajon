@@ -60,6 +60,9 @@ export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
 export const InvoiceResponse = z.object({ invoiceId: z.string().uuid(), link: z.string().url(), stars: z.number().int().positive(), expiresAt: z.string() });
 export type InvoiceResponse = z.infer<typeof InvoiceResponse>;
 
+export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
+
 /** Reasons POST /v1/entries accepts. Everything else has its own endpoint (spend, paid, refund, referral, promo, transfer). */
 export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement'] as const;
 /** The first three are credits only; admin_adjust may go either way and is audited. */

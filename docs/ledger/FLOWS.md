@@ -36,3 +36,10 @@ Bu hujjat faqat **kodda bor va testlangan** oqimlarni tasvirlaydi. Reja: `PLAN.m
 - **Firibgarlik** `ledger.scan_fraud()` (har 30 daqiqa): referral halqa (24 soatda 30+ referral), tezlik (1 soatda 30+ daromad yozuvi), bir qabul qiluvchiga 3+ jo'natuvchidan 5+ o'tkazma. Bayroq faqat belgi; hech narsa bloklanmaydi (D4). `GET /v1/fraud-flags`, `POST /v1/fraud-flags/:id/review` (kim, qaror; `audit_log` ga yoziladi).
 - **Audit**: `admin_adjust`, `refund`, `spend_refund`, `fraud_review`. **Foydalanuvchiga xabar**: refund -> `payment.refunded.v1` -> worker -> `core.notifications` -> bot.
 - Sozlama: worker'da `OWNER_CHAT_ID` va `BOT_TOKEN`. Ular yo'q bo'lsa reconciliation/fraud jadvallari **yiqiladi** (`jobs.schedules.last_error` da ko'rinadi), ogohlantirish jimgina yo'qolmaydi.
+
+## Qaytarish so'rovi (F5, D7)
+`POST /v1/me/refund-requests` (API) -> `POST /v1/refund-requests` (ledger): faqat **ball paketi**, **to'lovdan 7 kun ichida** (`REFUND_WINDOW_DAYS`), ball **ishlatilmagan** (to'lov yozuvidan keyin hech qanday manfiy yozuv yo'q), bitta to'lovga bitta faol so'rov. Xatolar: `PAYMENT_NOT_FOUND`, `NOT_REFUNDABLE`, `REFUND_WINDOW_CLOSED`, `POINTS_USED`, `ALREADY_REQUESTED`.
+Admin: `GET /v1/refund-requests?status=`, `POST /v1/refund-requests/:id/decision {decidedBy, decision: approve|reject}`.
+- `requested -> rejected` (xabar `refund.rejected.v1`, audit `refund_reject`) yoki `requested -> refund_pending` (satr qulfi ostida, bir marta; audit `refund_approve`) -> Telegram refund -> `refunded` yoki `failed` (Telegram xatosi; ball olinmaydi, foydalanuvchi qayta so'rashi mumkin).
+- Tasdiqlash paytida ball ishlatilgan bo'lsa `POINTS_USED`, so'rov ochiq qoladi (admin rad etadi).
+- `refund_pending` da qolib ketgan so'rov (jarayon yiqilishi) qayta tasdiqlash bilan tugallanadi; refund o'zi idempotent.

@@ -11,7 +11,7 @@ export function pickLang(code: string | undefined | null): Lang {
 type Key =
   | 'start' | 'startTree' | 'treeMissing' | 'archa' | 'archaNone' | 'top' | 'karta' | 'video' | 'maktub'
   | 'qorbobo' | 'qorboboPrivate' | 'lang' | 'langSet' | 'help' | 'paysupport' | 'privacy' | 'unknown'
-  | 'nPaymentRefunded' | 'nModRestrict' | 'nModRelief' | 'nAppealAccepted' | 'nAppealRejected' | 'nExportReady' | 'nExportFailed' | 'nGiftReceived' | 'nGuessReceived' | 'nJobDone' | 'nJobFailed' | 'btnDecision' | 'btnYourData' | 'sirGroup' | 'sirOpen' | 'sirPrivate' | 'btnSir' | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
+  | 'nPaymentRefunded' | 'nRefundRejected' | 'nModRestrict' | 'nModRelief' | 'nAppealAccepted' | 'nAppealRejected' | 'nExportReady' | 'nExportFailed' | 'nGiftReceived' | 'nGuessReceived' | 'nJobDone' | 'nJobFailed' | 'btnDecision' | 'btnYourData' | 'sirGroup' | 'sirOpen' | 'sirPrivate' | 'btnSir' | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
   | 'btnOpen' | 'btnPlay' | 'btnShare' | 'btnCreate' | 'btnQorbobo' | 'btnTop' | 'btnCard' | 'btnVideo' | 'btnLetters' | 'btnPrivacy'
   | 'inlineShareTitle' | 'inlineShareText' | 'inlineCreateTitle' | 'inlineCreateText';
 type Dict = Record<Key, string>;
@@ -31,6 +31,7 @@ const uz: Dict = {
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
   help: "❓ Yordam\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n/lang: til\n/paysupport: to'lov yordami\n/privacy: maxfiylik",
+  nRefundRejected: "Qaytarish so'rovingiz ma'qullanmadi. Savol bo'lsa, /paysupport.",
   nPaymentRefunded: "↩️ To'lovingiz qaytarildi (Telegram Stars). Agar savol bo'lsa, /paysupport.",
   nModRestrict: "⚠️ Moderator qarori sizga tegishli. Rozi bo'lmasangiz, e'tiroz bildirishingiz mumkin.", nModRelief: '✅ Oldingi qaror bekor qilindi.',
   nAppealAccepted: "✅ E'tirozingiz qabul qilindi: qaror bekor qilindi.", nAppealRejected: "E'tirozingiz ko'rib chiqildi: qaror o'z kuchida qoldi.",
@@ -68,6 +69,7 @@ const ru: Dict = {
   lang: '🌐 Выберите язык:',
   langSet: 'Язык изменён.',
   help: '❓ Помощь\n/start: открыть ёлку\n/archa: моя ёлка\n/top: рейтинг\n/karta: открытка\n/video: видео\n/maktub: пожелания\n/qorbobo: игра в группе\n/lang: язык\n/paysupport: помощь по оплате\n/privacy: приватность',
+  nRefundRejected: 'Ваш запрос на возврат отклонён. Вопросы: /paysupport.',
   nPaymentRefunded: '↩️ Ваш платёж возвращён (Telegram Stars). Вопросы: /paysupport.',
   nModRestrict: '⚠️ Принято решение модератора, касающееся вас. Если вы не согласны, можно подать апелляцию.', nModRelief: '✅ Прежнее решение отменено.',
   nAppealAccepted: '✅ Апелляция принята: решение отменено.', nAppealRejected: 'Апелляция рассмотрена: решение остаётся в силе.',
@@ -105,6 +107,7 @@ const en: Dict = {
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
   help: '❓ Help\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n/lang: language\n/paysupport: payment help\n/privacy: privacy',
+  nRefundRejected: 'Your refund request was declined. Questions: /paysupport.',
   nPaymentRefunded: '↩️ Your payment was refunded (Telegram Stars). Questions: /paysupport.',
   nModRestrict: '⚠️ A moderator decision concerns you. If you disagree, you can appeal it.', nModRelief: '✅ The earlier decision was reversed.',
   nAppealAccepted: '✅ Your appeal was accepted: the decision was reversed.', nAppealRejected: 'Your appeal was reviewed: the decision stands.',

@@ -22,6 +22,8 @@ export interface LedgerClient {
   entitlements(userId: number): Promise<EntitlementsResponse>;
   /** Switches Pro auto-renewal off; Pro stays valid until the paid period ends. */
   cancelSubscription(userId: number): Promise<{ cancelled: true; validUntil: string }>;
+  /** D7: the user asks to have an unspent points pack refunded; an admin decides later. */
+  requestRefund(userId: number, telegramChargeId: string, reason?: string): Promise<{ id: number; status: 'requested' }>;
   /** Gives a spend back when the paid work failed. Idempotent. */
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
 }
@@ -80,6 +82,9 @@ export class HttpLedgerClient implements LedgerClient {
     return EntitlementsResponse.parse(await res.json());
   }
   cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
+  requestRefund(userId: number, telegramChargeId: string, reason?: string) {
+    return this.post('/v1/refund-requests', { userId, telegramChargeId, ...(reason ? { reason } : {}) }, z.object({ id: z.number().int(), status: z.literal('requested') }), 5_000);
+  }
   spend(req: SpendRequest): Promise<SpendResponse> { return this.post('/v1/spend', req, SpendResponse, 5_000); }
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }> {
     return this.post('/v1/spend/refund', req, z.object({ credited: z.number().int().min(0), balance: z.number().int().min(0), duplicate: z.boolean() }), 5_000);

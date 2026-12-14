@@ -68,6 +68,24 @@ describe('Pro and ownership', () => {
     expect([down.status, down.json, down.text.includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
     expect((await call(env, 'GET', '/v1/me/entitlements')).status).toBe(401);
   });
+  it('POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502', async () => {
+    const t = await mkUser(env, 42);
+    const ok = await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9', reason: 'xato' } });
+    expect([ok.status, ok.json]).toEqual([201, { id: 5, status: 'requested' }]);
+    expect(env.ledger.refundAsks).toEqual([{ userId: 42, chargeId: 'ch-9', reason: 'xato' }]);
+    for (const [code, status] of [['POINTS_USED', 409], ['REFUND_WINDOW_CLOSED', 409], ['NOT_REFUNDABLE', 409], ['ALREADY_REQUESTED', 409], ['PAYMENT_NOT_FOUND', 404]] as const) {
+      env.ledger.spendError = { status, code };
+      expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9' } })).json).toEqual({ error: code });
+    }
+    env.ledger.spendError = { status: 409, code: 'SOMETHING_INTERNAL' };
+    expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9' } })).json).toEqual({ error: 'PAYMENT_UNAVAILABLE' });
+    env.ledger.spendError = null; env.ledger.fail = true;
+    const down = await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9' } });
+    expect([down.status, down.json.error, JSON.stringify(down.json).includes('12345')]).toEqual([502, 'PAYMENT_UNAVAILABLE', false]);
+    env.ledger.fail = false;
+    expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: '' } })).status).toBe(400);
+    expect((await call(env, 'POST', '/v1/me/refund-requests', { body: { chargeId: 'x' } })).status).toBe(401);
+  });
   it('DELETE /v1/me/subscription cancels renewal; "no subscription" is 404', async () => {
     const t = await mkUser(env, 41);
     expect((await call(env, 'DELETE', '/v1/me/subscription', { token: t })).json).toEqual({ cancelled: true, validUntil: '2030-01-01T00:00:00.000Z' });
