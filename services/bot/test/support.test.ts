@@ -70,7 +70,7 @@ describe('payment support intake', () => {
     expect((await h.sql`select count(*)::int as n from bot.support_messages`)[0]!.n).toBe(5);
     await h.sql`delete from bot.rate_limit_counters`;
     await say('/paysupport');
-    await say('x'.repeat(SUPPORT_MAX_CHARS + 1));
+    expect(await say('x'.repeat(SUPPORT_MAX_CHARS + 1))).toContain('Temporary error');
     expect((await h.sql`select count(*)::int as n from bot.support_messages`)[0]!.n).toBe(5);
     await w.deliver(msg('/paysupport', { chat: 'group' }));
     expect((await h.sql`select count(*)::int as n from bot.user_state where step is not null and user_id = ${U.id}`)[0]!.n).toBe(1);   // only the private step from above
