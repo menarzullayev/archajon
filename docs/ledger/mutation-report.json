@@ -11,7 +11,7 @@
         "test/ledger.test.ts > POST /v1/entries > overspend -> 409 INSUFFICIENT_POINTS and balance unchanged",
         "test/load-race.test.ts > scenario 1: 50 parallel spends of one user > exactly as many succeed as the balance allows; the rest are INSUFFICIENT_POINTS; balance never negative; sum of entries = balance"
       ],
-      "seconds": 5.9
+      "seconds": 6
     },
     {
       "id": "L01-wrong-balance-after",
@@ -24,7 +24,7 @@
         "test/ledger.test.ts > POST /v1/entries > credits, replays idempotently and writes one outbox row",
         "test/ledger.test.ts > POST /v1/stars/paid > credits the pack once, replay is a successful no-op with the original result"
       ],
-      "seconds": 5.2
+      "seconds": 6
     },
     {
       "id": "L01-no-account-lock",
@@ -34,7 +34,7 @@
         "no false alarm while payments, spends, refunds and transfers run in parallel; a real corruption is still found afterwards",
         "test/load-race.test.ts > scenario 6: reconciliation while money moves > no false alarm while payments, spends, refunds and transfers run in parallel; a real corruption is still found afterwards"
       ],
-      "seconds": 4.9
+      "seconds": 6.7
     },
     {
       "id": "L02-reserved-reason",
@@ -44,7 +44,7 @@
         "zero delta -> 422, invalid input -> 400, reserved reason -> 422",
         "test/ledger.test.ts > POST /v1/entries > zero delta -> 422, invalid input -> 400, reserved reason -> 422"
       ],
-      "seconds": 4.3
+      "seconds": 5.2
     },
     {
       "id": "L02-credit-only",
@@ -54,7 +54,7 @@
         "credit-only reasons cannot take points away",
         "test/integrity.test.ts > policy and audit of POST /v1/entries > credit-only reasons cannot take points away"
       ],
-      "seconds": 5.2
+      "seconds": 5.4
     },
     {
       "id": "L02-price-plus-one",
@@ -67,7 +67,7 @@
         "the first video greeting of a user is free (and replays stay free); the second costs 5",
         "50 parallel spends of 2 points from a balance of 60 -> exactly 30 succeed, balance is exactly 0, never negative"
       ],
-      "seconds": 5
+      "seconds": 5.5
     },
     {
       "id": "L04-daily-cap",
@@ -77,7 +77,7 @@
         "the daily earning limit: achievement pays at most 5 per event and 20 per day",
         "test/integrity.test.ts > policy and audit of POST /v1/entries > the daily earning limit: achievement pays at most 5 per event and 20 per day"
       ],
-      "seconds": 6.1
+      "seconds": 6.2
     },
     {
       "id": "L04-max-per-event",
@@ -89,7 +89,7 @@
         "test/integrity.test.ts > policy and audit of POST /v1/entries > the daily earning limit: achievement pays at most 5 per event and 20 per day",
         "test/spend.test.ts > POST /v1/entries policy > the per-event cap of an earning reason answers 429 EARN_LIMIT instead of a 500"
       ],
-      "seconds": 6.3
+      "seconds": 5.3
     },
     {
       "id": "L05-open-cap",
@@ -99,7 +99,7 @@
         "at most 10 open invoices per user",
         "test/invoices.test.ts > POST /v1/invoices > at most 10 open invoices per user"
       ],
-      "seconds": 5.6
+      "seconds": 3.4
     },
     {
       "id": "L05-ttl",
@@ -109,7 +109,7 @@
         "creates an invoice for a pack: price from the catalogue, payload inside Telegram's 128 bytes, one hour to pay",
         "test/invoices.test.ts > POST /v1/invoices > creates an invoice for a pack: price from the catalogue, payload inside Telegram's 128 bytes, one hour to pay"
       ],
-      "seconds": 5
+      "seconds": 5.3
     },
     {
       "id": "L05-no-invoice-lock",
@@ -119,7 +119,7 @@
         "20 parallel requests for the same open invoice create one invoice and one Telegram link",
         "test/load-race.test.ts > scenario 3: one invoice, 20 parallel pre-checkouts and payments > 20 parallel requests for the same open invoice create one invoice and one Telegram link"
       ],
-      "seconds": 6.4
+      "seconds": 5.8
     },
     {
       "id": "L06-price-check",
@@ -141,7 +141,7 @@
         "accepts the owner paying the exact price; refuses someone else, a wrong amount, other currencies, garbage, expired, cancelled and paid invoices",
         "test/invoices.test.ts > pre-checkout for invoice payloads > accepts the owner paying the exact price; refuses someone else, a wrong amount, other currencies, garbage, expired, cancelled and paid invoices"
       ],
-      "seconds": 4.5
+      "seconds": 5
     },
     {
       "id": "L06-legacy-price",
@@ -154,7 +154,7 @@
         "wrong subscription price is rejected and creates no subscription",
         "test/ledger.test.ts > POST /v1/stars/pre-checkout > rejects: wrong price (pack)"
       ],
-      "seconds": 3.7
+      "seconds": 5.5
     },
     {
       "id": "L07-credit-amount",
@@ -167,7 +167,7 @@
         "partly spent points: claws back only what is left, reports the shortfall, never negative",
         "fully spent points: nothing clawed back, shortfall is the whole pack"
       ],
-      "seconds": 4.4
+      "seconds": 5.6
     },
     {
       "id": "L07-replay-guard",
@@ -180,7 +180,7 @@
         "test/ledger.test.ts > POST /v1/stars/paid > credits the pack once, replay is a successful no-op with the original result",
         "test/ledger.test.ts > POST /v1/stars/paid > 30 concurrent identical requests -> exactly one credit"
       ],
-      "seconds": 6.2
+      "seconds": 6
     },
     {
       "id": "L07-stars-recorded",
@@ -190,7 +190,7 @@
         "a gift: one order and one gift.paid event per charge, replay returns the same order; a refund marks it and emits gift.refunded",
         "test/invoices.test.ts > payment of an invoice > a gift: one order and one gift.paid event per charge, replay returns the same order; a refund marks it and emits gift.refunded"
       ],
-      "seconds": 5.3
+      "seconds": 5.6
     },
     {
       "id": "L08-renew-stacking",
@@ -200,7 +200,7 @@
         "a renewal without a Telegram date adds 30 days on top of what is left, not on top of today",
         "test/subscriptions.test.ts > period arithmetic > a renewal without a Telegram date adds 30 days on top of what is left, not on top of today"
       ],
-      "seconds": 5.3
+      "seconds": 4.9
     },
     {
       "id": "L08-expiry-keeps-pro",
@@ -213,7 +213,7 @@
         "test/subscriptions.test.ts > Pro lifecycle > when the period ends: active and cancelled subscriptions expire once, the Pro designs go, designs bought with points stay",
         "test/subscriptions.test.ts > Pro lifecycle > subscribing again after expiry is a new \"started\" and the designs return"
       ],
-      "seconds": 5.1
+      "seconds": 3.6
     },
     {
       "id": "L08-pro-ignores-end",
@@ -223,7 +223,7 @@
         "Pro ends the moment the paid period ends, even before the sweep has marked it expired",
         "test/subscriptions.test.ts > period arithmetic > Pro ends the moment the paid period ends, even before the sweep has marked it expired"
       ],
-      "seconds": 5.7
+      "seconds": 4
     },
     {
       "id": "L11-owned-again",
@@ -233,7 +233,7 @@
         "a design is paid once: ownership is kept, a second purchase is 409 ALREADY_OWNED and costs nothing; \"all designs\" is separate",
         "test/spend.test.ts > POST /v1/spend > a design is paid once: ownership is kept, a second purchase is 409 ALREADY_OWNED and costs nothing; \"all designs\" is separate"
       ],
-      "seconds": 5.7
+      "seconds": 5.2
     },
     {
       "id": "L11-all-free",
@@ -243,7 +243,7 @@
         "the first video greeting of a user is free (and replays stay free); the second costs 5",
         "test/spend.test.ts > POST /v1/spend > the first video greeting of a user is free (and replays stay free); the second costs 5"
       ],
-      "seconds": 5.4
+      "seconds": 5.2
     },
     {
       "id": "L11-key-reuse",
@@ -265,7 +265,7 @@
         "test/load-race.test.ts > scenario 1: 50 parallel spends of one user > the same key fired 50 times is one spend",
         "test/spend.test.ts > POST /v1/spend > the same spend sent 30 times at once is charged once"
       ],
-      "seconds": 5.8
+      "seconds": 6.1
     },
     {
       "id": "L12-no-payment-lock",
@@ -278,7 +278,7 @@
         "test/load-race.test.ts > scenario 2: payment and refund of the same charge at once > the end state is whole: paid+credited, or refunded with the credit taken back; never a refund without the claw-back or a credit twice",
         "test/load-race.test.ts > scenario 4: subscription renewal and refund at once > whatever the order, the end state is consistent: a refunded charge funds nothing; an access right exists only while a funded period does"
       ],
-      "seconds": 4.5
+      "seconds": 6.8
     },
     {
       "id": "L12-clawback-all",
@@ -290,7 +290,7 @@
         "test/ledger.test.ts > POST /v1/stars/refund > partly spent points: claws back only what is left, reports the shortfall, never negative",
         "test/ledger.test.ts > POST /v1/stars/refund > fully spent points: nothing clawed back, shortfall is the whole pack"
       ],
-      "seconds": 4.3
+      "seconds": 5.2
     },
     {
       "id": "L12-status-not-set",
@@ -303,7 +303,7 @@
         "unspent pack: claws everything back, marks refunded, calls Telegram once",
         "test/ledger.test.ts > POST /v1/stars/refund > unspent pack: claws everything back, marks refunded, calls Telegram once"
       ],
-      "seconds": 6.7
+      "seconds": 6.8
     },
     {
       "id": "L13-window",
@@ -313,7 +313,7 @@
         "the window is 7 days; a payment of another kind or already refunded is not refundable",
         "test/refund-requests.test.ts > asking for a refund (D7) > the window is 7 days; a payment of another kind or already refunded is not refundable"
       ],
-      "seconds": 5.4
+      "seconds": 5.5
     },
     {
       "id": "L13-unused-rule",
@@ -338,7 +338,7 @@
         "test/refund-requests.test.ts > the admin decides > reject: nothing is refunded, the decision and the notice are recorded, a new request is possible",
         "test/refund-requests.test.ts > the admin decides > a request left in refund_pending (crash) is finished by approving again, without a second Telegram call after success"
       ],
-      "seconds": 5.1
+      "seconds": 3.6
     },
     {
       "id": "L13-owner-check",
@@ -346,9 +346,11 @@
       "caught": true,
       "failedTests": [
         "somebody else's payment, an unknown payment and a bad body look the same or are rejected",
-        "test/refund-requests.test.ts > asking for a refund (D7) > somebody else's payment, an unknown payment and a bad body look the same or are rejected"
+        "RACE: ten parallel approvals reach Telegram once and take the points once",
+        "test/refund-requests.test.ts > asking for a refund (D7) > somebody else's payment, an unknown payment and a bad body look the same or are rejected",
+        "test/refund-requests.test.ts > the admin decides > RACE: ten parallel approvals reach Telegram once and take the points once"
       ],
-      "seconds": 5.2
+      "seconds": 3.6
     },
     {
       "id": "L14-other-referrer",
@@ -360,7 +362,7 @@
         "test/ledger.test.ts > POST /v1/referrals > first referrer wins; a second referrer for the same new user gets nothing",
         "test/ledger.test.ts > POST /v1/referrals > two concurrent referrers for one new user -> exactly one credit"
       ],
-      "seconds": 5.1
+      "seconds": 4.7
     },
     {
       "id": "L14-daily-cap",
@@ -370,7 +372,7 @@
         "caps credits per referrer per UTC day at 50",
         "test/ledger.test.ts > POST /v1/referrals > caps credits per referrer per UTC day at 50"
       ],
-      "seconds": 5.4
+      "seconds": 5.2
     },
     {
       "id": "L15-max-uses",
@@ -382,7 +384,7 @@
         "test/economy.test.ts > promo codes > unknown, inactive and exhausted codes are refused; the region limit is enforced",
         "test/economy.test.ts > promo codes > bad input is 400 and nothing is paid; RACE: twenty users, max 5 uses -> exactly 5 are paid"
       ],
-      "seconds": 4.9
+      "seconds": 5.2
     },
     {
       "id": "L15-once-per-user",
@@ -392,7 +394,7 @@
         "pays once per user; the code is case-insensitive; a repeat returns the same balance",
         "test/economy.test.ts > promo codes > pays once per user; the code is case-insensitive; a repeat returns the same balance"
       ],
-      "seconds": 4.1
+      "seconds": 4.9
     },
     {
       "id": "L15-region",
@@ -402,7 +404,7 @@
         "unknown, inactive and exhausted codes are refused; the region limit is enforced",
         "test/economy.test.ts > promo codes > unknown, inactive and exhausted codes are refused; the region limit is enforced"
       ],
-      "seconds": 3.3
+      "seconds": 5.1
     },
     {
       "id": "L16-daily-limit",
@@ -414,7 +416,7 @@
         "test/economy.test.ts > transfers (D6) > refuses to oneself, over the balance, over 50 a day, and bad input; failures move nothing",
         "test/economy.test.ts > transfers (D6) > RACE: opposite transfers at once do not deadlock and conserve the total; the daily limit holds under parallel sends"
       ],
-      "seconds": 4.6
+      "seconds": 5.2
     },
     {
       "id": "L16-self-transfer",
@@ -424,7 +426,7 @@
         "refuses to oneself, over the balance, over 50 a day, and bad input; failures move nothing",
         "test/economy.test.ts > transfers (D6) > refuses to oneself, over the balance, over 50 a day, and bad input; failures move nothing"
       ],
-      "seconds": 5.3
+      "seconds": 5.4
     },
     {
       "id": "L16-sender-lock",
@@ -434,7 +436,7 @@
         "RACE: opposite transfers at once do not deadlock and conserve the total; the daily limit holds under parallel sends",
         "test/economy.test.ts > transfers (D6) > RACE: opposite transfers at once do not deadlock and conserve the total; the daily limit holds under parallel sends"
       ],
-      "seconds": 5.2
+      "seconds": 4.9
     },
     {
       "id": "L17-wrong-reason",
@@ -444,7 +446,7 @@
         "credits every owed prize with its key and reason, then marks it paid in core",
         "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > credits every owed prize with its key and reason, then marks it paid in core"
       ],
-      "seconds": 5.2
+      "seconds": 4.7
     },
     {
       "id": "L17-random-key",
@@ -454,7 +456,7 @@
         "credits every owed prize with its key and reason, then marks it paid in core",
         "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > credits every owed prize with its key and reason, then marks it paid in core"
       ],
-      "seconds": 5.4
+      "seconds": 3.6
     },
     {
       "id": "L17-all-fail-silent",
@@ -464,7 +466,7 @@
         "when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success",
         "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success"
       ],
-      "seconds": 4.8
+      "seconds": 3.2
     },
     {
       "id": "L18-expired-prices",
@@ -474,7 +476,7 @@
         "prices: the current catalogue, expired rows are not shown",
         "test/economy.test.ts > read endpoints > prices: the current catalogue, expired rows are not shown"
       ],
-      "seconds": 5.3
+      "seconds": 4.7
     },
     {
       "id": "L18-spend-expired",
@@ -494,7 +496,7 @@
         "no false alarm while payments, spends, refunds and transfers run in parallel; a real corruption is still found afterwards",
         "test/load-race.test.ts > scenario 6: reconciliation while money moves > no false alarm while payments, spends, refunds and transfers run in parallel; a real corruption is still found afterwards"
       ],
-      "seconds": 5.7
+      "seconds": 6
     },
     {
       "id": "L20-tg-amount",
@@ -504,7 +506,7 @@
         "delivered without money, wrong amount, refund not recorded, refund not confirmed",
         "test/ledger-integrity.test.ts > Telegram vs ledger comparison > delivered without money, wrong amount, refund not recorded, refund not confirmed"
       ],
-      "seconds": 3.5
+      "seconds": 4.7
     },
     {
       "id": "L20-tg-missing",
@@ -517,7 +519,7 @@
         "test/ledger-integrity.test.ts > Telegram vs ledger comparison > money taken but not delivered is the first thing found",
         "test/ledger-integrity.test.ts > daily Telegram reconciliation > a difference is journaled as failed and the owner gets one message with counts only"
       ],
-      "seconds": 3.1
+      "seconds": 5
     },
     {
       "id": "L20-alert-throttle",
@@ -527,7 +529,7 @@
         "the same alert is sent once per 6 hours",
         "test/ledger-integrity.test.ts > daily Telegram reconciliation > the same alert is sent once per 6 hours"
       ],
-      "seconds": 4.9
+      "seconds": 5.1
     },
     {
       "id": "L23-no-audit",
@@ -537,7 +539,7 @@
         "a manual correction (admin_adjust) leaves exactly one audit row; a replay adds none",
         "test/integrity.test.ts > policy and audit of POST /v1/entries > a manual correction (admin_adjust) leaves exactly one audit row; a replay adds none"
       ],
-      "seconds": 4.9
+      "seconds": 5
     },
     {
       "id": "L26-hmac-window",
@@ -557,7 +559,7 @@
         "rejects missing headers, wrong key, malformed signature, tampered body",
         "test/ledger.test.ts > HMAC auth > rejects missing headers, wrong key, malformed signature, tampered body"
       ],
-      "seconds": 4.9
+      "seconds": 5.3
     },
     {
       "id": "L26-hmac-body",
@@ -570,7 +572,7 @@
         "credits, replays idempotently and writes one outbox row",
         "overspend -> 409 INSUFFICIENT_POINTS and balance unchanged"
       ],
-      "seconds": 5.1
+      "seconds": 3.9
     },
     {
       "id": "L03-balance-off",
@@ -583,7 +585,7 @@
         "zero delta -> 422, invalid input -> 400, reserved reason -> 422",
         "credits the pack once, replay is a successful no-op with the original result"
       ],
-      "seconds": 6
+      "seconds": 3.7
     },
     {
       "id": "L09-renews-flag",
@@ -593,7 +595,7 @@
         "cancel: Telegram stops renewing, Pro stays valid until the paid period ends, the history says so; a second cancel does nothing",
         "test/subscriptions.test.ts > Pro lifecycle > cancel: Telegram stops renewing, Pro stays valid until the paid period ends, the history says so; a second cancel does nothing"
       ],
-      "seconds": 5.4
+      "seconds": 4.6
     },
     {
       "id": "L19-rate-scaled",
@@ -603,7 +605,7 @@
         "rates are listed as approximate numbers",
         "test/economy.test.ts > read endpoints > rates are listed as approximate numbers"
       ],
-      "seconds": 5.1
+      "seconds": 5.5
     },
     {
       "id": "L21-fraud-threshold",
@@ -623,7 +625,7 @@
         "one payment.refunded event and one audit row, none for a repeated refund",
         "test/integrity.test.ts > refund leaves a trace and tells the user > one payment.refunded event and one audit row, none for a repeated refund"
       ],
-      "seconds": 3.4
+      "seconds": 5.2
     },
     {
       "id": "L24-refund-event",
@@ -635,7 +637,7 @@
         "test/integrity.test.ts > refund leaves a trace and tells the user > one payment.refunded event and one audit row, none for a repeated refund",
         "test/refund-requests.test.ts > the admin decides > approve: refund_pending -> Telegram refund -> refunded; points come back out of the account; the user is told"
       ],
-      "seconds": 3.7
+      "seconds": 5.5
     },
     {
       "id": "L25-report-range",
@@ -645,7 +647,7 @@
         "revenue report: payments and refunds per day and kind; bad dates are 400",
         "test/economy.test.ts > read endpoints > revenue report: payments and refunds per day and kind; bad dates are 400"
       ],
-      "seconds": 5
+      "seconds": 4.8
     }
   ]
 }

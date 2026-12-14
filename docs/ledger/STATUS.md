@@ -1,0 +1,52 @@
+# Holat: DB sxemasi va ledger (feat/ledger-full, 2026-12-15)
+
+**Xulosa: kod va testlar tomoni tugagan (ledger coverage 196/196 katak, 59/59 mutatsiya ushlangan). Tugamagan, N=9 ta ish qolgan: 3 tasi doimiy bazaga/ega qaroriga, 3 tasi boshqa funksiyalar (frontend, dizayn/AI chaqiruvchilari, admin vositasi), 3 tasi tashqi (advokat, hsm cheklovi, marafon hisoblash logikasi).**
+
+## Nima tekshirildi (haqiqiy buyruqlar)
+| Tekshiruv | Natija |
+|---|---|
+| `pnpm ledger:coverage --strict` | `LEDGER COVERAGE COMPLETE`, 196/196 qo'llaniladigan katak dalilli |
+| `node packages/db/scripts/mutate-ledger.mjs` | 59/59 mutatsiya ushlandi (har biri ishga tushirilgan; hisobot `mutation-report.json`) |
+| `pnpm check` | shared 22, content 77, db 16, bot 74, ledger 127 (+1 ataylab o'tkazilgan: kechikish testi), worker 149, api 114: hammasi o'tdi |
+| `bash packages/db/scripts/run-sql-tests.sh` (hsm PG18) | V7 LEDGER/SPEND/SUBSCRIPTION/RECONCILIATION/FRAUD/REWARDS PASS, xato yo'q |
+| `LEDGER_LATENCY=1 vitest run test/latency.test.ts` | 1M hisob + 3M yozuvda p99 < 35 ms, xato 0 (jadval: `TESTING.md`) |
+| Hajm + yuklama (`run-volume-test.sh`, LOAD=1) | oldingi sessiyada PASS (28 reja tekshiruvi; apply_entry 747-1636 tps). Migratsiya 0017-0021 dan keyin qayta **ishga tushirilmadi** |
+
+## Fazalar (PLAN.md)
+| Faza | Holat | Dalil |
+|---|---|---|
+| F0 o'lchov | tugagan | `ledger-coverage*.mjs`, `coverage.json` |
+| F1 invoice | tugagan | 0017, `invoices.test.ts` |
+| F2 sarf | tugagan | 0018, `spend.test.ts` |
+| F3 Pro hayoti | tugagan | 0019, `subscriptions.test.ts` |
+| F4 yaxlitlik | tugagan | 0020, `ledger-integrity.test.ts`, `integrity.test.ts` |
+| F5 refund so'rovi | tugagan | `refund-requests.test.ts` (poygalar bilan) |
+| F6 iqtisod (promo, transfer, mukofot, o'qish) | tugagan | 0021, `economy.test.ts`, `rewards.test.ts` |
+| F7 yuk/poyga/mutatsiya | tugagan | `load-race.test.ts`, `latency.test.ts`, `mutations.json` |
+| F8 yopish | qisman | hujjat/diagramma/ARCHA.23 tayyor; PR ochilmagan, doimiy bazaga qo'llanmagan |
+
+## Qarorlar D1-D8 (ARCHA.22)
+Hammasi amalga oshgan: D1 invoice ledger yaratadi, D2 debet-birinchi + kompensatsiya, D3 Pro = standart dizaynlar + reklamasiz + navbat (AI chiqarilgan), D4 firibgarlik = bayroq + qattiq limit, D5 egaga bot xabari + kunlik Telegram solishtirish, D6 transfer V1 da (kuniga 50), D7 refund = ishlatilmagan ball, 7 kun, admin tasdig'i, D8 ledger yagona yozuvchi.
+
+## Ochiq ishlar (barchasi, turi bo'yicha)
+| # | Ish | Turi | Holat | Nima kerak |
+|---|---|---|---|---|
+| 1 | Migratsiya 0017-0021 doimiy hsm bazasiga (hozir 0001-0016 qo'llangan; bu sessiyada qayta tekshirilmadi) | doimiy bazaga qo'llash | ochiq | egasining aniq "ha"si, avval `pg_dump`, ssh-tunnel orqali migrator |
+| 2 | PR ochish va birlashtirish | egasi hal qiladi | ochiq | PR ochaman; birlashtirishni siz aytasiz |
+| 3 | Hajm/yuklama testini 0017-0021 bilan qayta yurgizish | tekshiruv | ochiq | `LOAD=1 run-volume-test.sh` (hsm, ~15 daqiqa) |
+| 4 | Admin vositasi: refund tasdiqlash, fraud-bayroq ko'rish, `admin_adjust` | admin paneli | ochiq | qaror: bot buyruqlari yoki veb-panel. Hozir faqat HMAC bilan himoyalangan ichki endpointlar |
+| 5 | Dizayn tanlash va AI buyurtma chaqiruvchilari (`/v1/spend`), AI xatosida `refundSpend` | boshqa funksiya | ochiq | funksiyalar qurilganda; ledger tomoni tayyor va testlangan |
+| 6 | Marafon natijalarini hisoblash va `closed` ga o'tkazish (rank/score) | o'yin logikasi | ochiq | ball hisoblash qoidasi qarori; to'lov (worker) tayyor |
+| 7 | Huquqiy ko'rib chiqish (maxfiylik siyosati, refund bandi) | advokat | ochiq | `legal/REVIEW-PACKET.md` advokatga |
+| 8 | ClamAV hsm'da ishlamaydi (server cheklovi) | tashqi | blokda | aylanib o'tilmaydi; boshqa host yoki cheklov o'zgarishi |
+| 9 | Ish muhiti: worker/ledger/api/bot uchun env (`OWNER_CHAT_ID`, `INTERNAL_HMAC_KEY`, `LEDGER_URL`, `BOT_TOKEN`, sxema DB URL'lari), webhook `allowed_updates` ga `chat_member` | deploy | ochiq | deploy bosqichida; `OWNER_CHAT_ID` yo'q bo'lsa ogohlantirish jadvallari ataylab yiqiladi |
+
+Butun baza bo'yicha (LIST-COVERAGE.md): baza bandlari yopilgan; OCHIQ qolganlar: 11 va 63 (hozir yuqoridagi 3-band bilan yopiladi), 45 replika (hujjatlangan, kerak emas), 96 RLS (ataylab ishlatilmaydi), 109 backup tekshiruvi (haftalik avtomat ishlaydi), 120 keyset-sahifalash (API hali `offset` ishlatadi, kod ishi).
+
+## Tavsiya etilgan tartib
+1. PR (men). 2. Migratsiya 0017-0021 doimiy bazaga + hajm testi (sizning "ha"ingizdan keyin, men). 3. Qaror: admin vositasi turi (4) va marafon qoidasi (6). 4. Funksiyalar (5) qurilganda ledger shartnomasini ishlatish. 5. Advokat (7) ni parallel boshlash, u kod ishiga bog'liq emas.
+
+## Cheklovlar (halol)
+- Mutatsiya isboti shu qoidalarni qamraydi (59 ta); u har bir mumkin bo'lgan xatoni isbotlamaydi.
+- Kechikish natijalari dasturchi kompyuteridagi embedded PostgreSQL uchun, ishlab chiqarish va'dasi emas.
+- Doimiy bazadagi migratsiyalar holati yozuvlardan olingan, bu sessiyada tekshirilmadi.
