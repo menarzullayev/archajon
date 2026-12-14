@@ -1,0 +1,1421 @@
+{
+ "note": "Every 'ok' cell must point at evidence that exists; run `pnpm ledger:coverage` (add --strict for the 100% gate).",
+ "layers": [
+  "schema",
+  "dbfn",
+  "service",
+  "caller",
+  "test",
+  "race",
+  "mutation",
+  "docs",
+  "ops"
+ ],
+ "capabilities": [
+  {
+   "id": "L01",
+   "name": "Yozuv: kredit/sarf, idempotentlik, balans >= 0",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.entries"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.apply_entry"
+     ]
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::credits, replays idempotently and writes one outbox row"
+     ]
+    },
+    "caller": {
+     "status": "partial",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::creditReferral"
+     ],
+     "note": "only referral calls it; spend flows have no caller"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::overspend -> 409 INSUFFICIENT_POINTS and balance unchanged"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT IDEMPOTENCY PASS",
+      "grep:packages/db/scripts/run-volume-test.sh::LOAD CHECK PASS"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "earlier proofs were manual; scripted in F7"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::apply_entry"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L02",
+   "name": "Sabab siyosati va sarf narxini serverda tekshirish",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.price_catalog"
+     ]
+    },
+    "dbfn": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "service": {
+     "status": "gap",
+     "note": "/v1/entries accepts any reason and amount"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L03",
+   "name": "Balans o'qish",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.accounts"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "plain select"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::balance endpoint rejects a non-numeric user id"
+     ]
+    },
+    "caller": {
+     "status": "gap",
+     "note": "API has no \"my balance\" endpoint"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::balance endpoint rejects a non-numeric user id"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "read only"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::apply_entry"
+     ],
+     "note": "described in ARCHITECTURE only"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L04",
+   "name": "Daromad limitlari (earn_limits)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.earn_limits"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_ledger_test.sql::exactly 50 credited"
+     ]
+    },
+    "service": {
+     "status": "partial",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::caps credits per referrer per UTC day at 50"
+     ],
+     "note": "only referral is wired"
+    },
+    "caller": {
+     "status": "partial",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::creditReferral"
+     ],
+     "note": "only referral"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_ledger_test.sql::exactly 50 credited"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::two concurrent referrers for one new user -> exactly one credit"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::earn_limits"
+     ],
+     "note": "table comments only"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L05",
+   "name": "Invoice yaratish (createInvoiceLink, ledger.invoices)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.invoices"
+     ]
+    },
+    "dbfn": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "service": {
+     "status": "gap",
+     "note": "nobody creates invoices"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/tests/v2_ledger_test.sql::insert into ledger.invoices"
+     ],
+     "note": "schema constraints only"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "gap",
+     "note": "expired invoices are only swept by purge"
+    }
+   }
+  },
+  {
+   "id": "L06",
+   "name": "Pre-checkout tekshiruvi",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "na",
+     "why": "stateless: the payload is re-validated, no row"
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "validation lives in the service"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::accepts a valid pack and the Pro subscription"
+     ]
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/http-ports.ts::preCheckout"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::re-validates the catalog: wrong price, wrong user, unknown item credit nothing"
+     ]
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::pre_checkout"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L07",
+   "name": "Ball paketi to'lovi (successful_payment)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.stars_payments"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "done in the service transaction"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::credits the pack once, replay is a successful no-op with the original result"
+     ]
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/http-ports.ts::paid"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::re-validates the catalog: wrong price, wrong user, unknown item credit nothing"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::30 concurrent identical requests -> exactly one credit"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::successful_payment"
+     ]
+    },
+    "ops": {
+     "status": "gap",
+     "note": "raw payment_events are not stored"
+    }
+   }
+  },
+  {
+   "id": "L08",
+   "name": "Pro obuna: boshlash, yangilash, muddat tugashi",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.subscriptions"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "done in the service"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::renewal extends the period on the same row; replaying a charge does not extend again"
+     ]
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/ports.ts::subscriptionExpirationDate"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::expire-due expires only lapsed active subscriptions"
+     ]
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::Pro"
+     ]
+    },
+    "ops": {
+     "status": "gap",
+     "note": "expire-due is not scheduled; subscription_events history is not written"
+    }
+   }
+  },
+  {
+   "id": "L09",
+   "name": "Pro huquqi va egalik (entitlements)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.entitlements"
+     ]
+    },
+    "dbfn": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "service": {
+     "status": "gap",
+     "note": "no \"is this user Pro\" endpoint"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L10",
+   "name": "Sovg'a sotib olish (virtual bezak, X13)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.gift_orders"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::function ledger.record_gift_order"
+     ]
+    },
+    "service": {
+     "status": "gap",
+     "note": "item kind is not handled"
+    },
+    "caller": {
+     "status": "partial",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1"
+     ],
+     "note": "worker consumes gift.paid"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v6_events_test.sql::order recorded once per charge"
+     ]
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/mutate-0016.sh::gift replay not idempotent"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/db/DESIGN-NOTES.md::virtual bezak"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L11",
+   "name": "Dizayn / AI sotib olish (spend_*, egalik)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::spend_ai_video"
+     ]
+    },
+    "dbfn": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.apply_entry"
+     ],
+     "note": "apply_entry only; no entitlement grant"
+    },
+    "service": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L12",
+   "name": "Admin refund (claw-back, Telegram chaqiruvi)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.stars_payments"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "done in the service"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::unspent pack: claws everything back, marks refunded, calls Telegram once"
+     ]
+    },
+    "caller": {
+     "status": "gap",
+     "note": "no admin tool calls it"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::partly spent points: claws back only what is left, reports the shortfall, never negative"
+     ]
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::refund"
+     ]
+    },
+    "ops": {
+     "status": "gap",
+     "note": "no audit row, no user notice"
+    }
+   }
+  },
+  {
+   "id": "L13",
+   "name": "Foydalanuvchi refund so'rovi va nizo",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.refund_requests"
+     ]
+    },
+    "dbfn": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "service": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/tests/v2_ledger_test.sql::insert into ledger.refund_requests"
+     ],
+     "note": "schema constraints only"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "gap",
+     "note": "not yet"
+    }
+   }
+  },
+  {
+   "id": "L14",
+   "name": "Referral",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.referral_claims"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "done in the service"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::credits +1 once; replaying the same pair is not a second credit"
+     ]
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::creditReferral"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::refuses self-referral"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::two concurrent referrers for one new user -> exactly one credit"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::referral"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L15",
+   "name": "Promo kod",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.promo_codes"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::function ledger.redeem_promo"
+     ]
+    },
+    "service": {
+     "status": "gap",
+     "note": "no endpoint"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_ledger_test.sql::promo credited (case-insensitive code)"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT PROMO PASS"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "earlier proofs were manual"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::promo"
+     ],
+     "note": "schema comments"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L16",
+   "name": "Ball o'tkazmasi (transfer)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.points_transfers"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.transfer_points"
+     ]
+    },
+    "service": {
+     "status": "gap",
+     "note": "no endpoint"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_ledger_test.sql::transfer ok"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT TRANSFERS PASS"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "earlier proofs were manual"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::transfer"
+     ],
+     "note": "schema comments"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L17",
+   "name": "Marathon va yutuq mukofoti",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::('achievement', 20, 5)"
+     ]
+    },
+    "dbfn": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::daily_marathon"
+     ],
+     "note": "reason and limits only"
+    },
+    "service": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "nothing credits core marathon results"
+    },
+    "test": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L18",
+   "name": "Narxlar katalogi: versiya, shared bilan sinxron",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.price_catalog"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.reject_price_overlap"
+     ]
+    },
+    "service": {
+     "status": "partial",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::findPack"
+     ],
+     "note": "reads shared constants, not the table"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "no price endpoint"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/test/migrate.test.ts::every pack matches"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "read only"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:docs/db/DESIGN-NOTES.md::AI video = 35 ball"
+     ],
+     "note": "ARCHA.12.1 in DECISIONS"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L19",
+   "name": "Valyuta kurslari (ko'rsatish uchun)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::create table ledger.currency_rates"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::function ledger.set_rates"
+     ]
+    },
+    "service": {
+     "status": "na",
+     "why": "written by the worker through the ledger role"
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/rates.ts::set_rates"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::per_star = USD per Star"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "one writer"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/db/DESIGN-NOTES.md::Kurslar"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::ledger.refresh_rates"
+     ]
+    }
+   }
+  },
+  {
+   "id": "L20",
+   "name": "Reconciliation (balans = yozuvlar, to'lov = yozuv)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.reconciliation_runs"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.run_reconciliation"
+     ]
+    },
+    "service": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_ledger_test.sql::corrupted balance detected"
+     ]
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "gap",
+     "note": "not scheduled, no alert, no Telegram-side comparison"
+    }
+   }
+  },
+  {
+   "id": "L21",
+   "name": "Firibgarlik belgilari (fraud_flags)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.fraud_flags"
+     ]
+    },
+    "dbfn": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "service": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/tests/v2_ledger_test.sql::fraud"
+     ],
+     "note": "schema constraints only"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "gap",
+     "note": "not yet"
+    }
+   }
+  },
+  {
+   "id": "L22",
+   "name": "Audit (ledger.audit_log)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.audit_log"
+     ]
+    },
+    "dbfn": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::ledger.audit_log"
+     ],
+     "note": "only the deletion note writes to it"
+    },
+    "service": {
+     "status": "gap",
+     "note": "the service writes nothing"
+    },
+    "caller": {
+     "status": "na",
+     "why": "internal"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v2_roles_test.sql::ledger audit rewritten"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "append only"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L23",
+   "name": "Qo'lda tuzatish (admin_adjust)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::admin_adjust"
+     ]
+    },
+    "dbfn": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0008_ledger_extras.sql::function ledger.apply_entry"
+     ],
+     "note": "apply_entry accepts the reason"
+    },
+    "service": {
+     "status": "gap",
+     "note": "no audited admin path"
+    },
+    "caller": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "test": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "race": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L24",
+   "name": "Outbox hodisalari va iste'molchilari",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.outbox"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::function ledger.outbox_claim"
+     ]
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::credits, replays idempotently and writes one outbox row"
+     ]
+    },
+    "caller": {
+     "status": "partial",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1"
+     ],
+     "note": "only gift.paid has a consumer"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::credits, replays idempotently and writes one outbox row"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT OUTBOX CLAIM PASS"
+     ]
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "partial",
+     "evidence": [
+      "grep:docs/db/DESIGN-NOTES.md::outbox"
+     ],
+     "note": "DESIGN-NOTES"
+    },
+    "ops": {
+     "status": "gap",
+     "note": "no notice to the user on refund or balance change"
+    }
+   }
+  },
+  {
+   "id": "L25",
+   "name": "Hisobotlar (daromad, CSV)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::create view ledger.v_revenue_daily"
+     ]
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::function ledger.export_revenue_csv"
+     ]
+    },
+    "service": {
+     "status": "gap",
+     "note": "no admin endpoint"
+    },
+    "caller": {
+     "status": "na",
+     "why": "admin tooling later"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v3_other_test.sql::csv has header and rows"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "read only"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "only mentioned in migration comments"
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L26",
+   "name": "Xavfsizlik: HMAC, rollar, append-only",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0010_roles_v2.sql::archajon_ledger"
+     ]
+    },
+    "dbfn": {
+     "status": "na",
+     "why": "privileges, not functions"
+    },
+    "service": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::rejects missing headers, wrong key, malformed signature, tampered body"
+     ]
+    },
+    "caller": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::signInternal"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::history is append-only: the service role cannot UPDATE or DELETE entries or payments"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "static rules"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "earlier proof (role history rewrite) was manual"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ARCHITECTURE.md::HMAC"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work"
+    }
+   }
+  },
+  {
+   "id": "L27",
+   "name": "Servis qatlamida yuk, poyga va mutatsiya",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "na",
+     "why": "not a data capability"
+    },
+    "dbfn": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/run-volume-test.sh::LOAD CHECK PASS"
+     ]
+    },
+    "service": {
+     "status": "partial",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::30 concurrent identical requests -> exactly one credit"
+     ],
+     "note": "30 parallel paid, referral race"
+    },
+    "caller": {
+     "status": "na",
+     "why": "not a data capability"
+    },
+    "test": {
+     "status": "partial",
+     "evidence": [
+      "test:services/ledger/test/ledger.test.ts::30 concurrent identical requests -> exactly one credit"
+     ],
+     "note": "see service column"
+    },
+    "race": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/scripts/run-volume-test.sh::LOAD CHECK PASS"
+     ],
+     "note": "DB level only"
+    },
+    "mutation": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "docs": {
+     "status": "gap",
+     "note": "not yet"
+    },
+    "ops": {
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/tests/volume/explain.sql::VOLUME CHECK PASS"
+     ],
+     "note": "volume check exists"
+    }
+   }
+  }
+ ]
+}

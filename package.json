@@ -7,6 +7,7 @@
   "engines": { "node": ">=24" },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
+    "ledger:coverage": "node packages/db/scripts/ledger-coverage.mjs",
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm test"
   },
