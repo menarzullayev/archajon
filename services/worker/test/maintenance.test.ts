@@ -37,6 +37,22 @@ describe('outbox reactions', () => {
     expect(calls[2]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.every((c) => c.schema === 'core')).toBe(true);
   });
+  it('a refunded payment is announced to the user once (the key is the charge)', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 8, topic: 'payment.refunded.v1', payload: { userId: 7, chargeId: 'ch-1', kind: 'points_pack', stars: 19 } });
+    expect(calls[0]!.params).toEqual([7, 'payment_refunded', JSON.stringify({ kind: 'points_pack', stars: 19 }), 'refund:ch-1']);
+  });
+  it('a rejected refund request is announced to the user once', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 9, topic: 'refund.rejected.v1', payload: { userId: 7, chargeId: 'ch-2' } });
+    expect(calls[0]!.params).toEqual([7, 'refund_rejected', '{}', 'refund-rejected:ch-2']);
+  });
+  it('a refunded gift leaves the tree', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 9, topic: 'gift.refunded.v1', payload: { orderId: ID } });
+    expect(calls).toHaveLength(1);
+    expect([calls[0]!.schema, calls[0]!.sql, calls[0]!.params]).toEqual(['core', 'select core.remove_gift($1)', [ID]]);
+  });
   it('other topics are ignored; a malformed payload throws so it is retried and eventually dead-lettered', async () => {
     const { port, calls } = fakePort();
     await outboxHandler('core', port)({ id: 5, topic: 'tree.created.v1', payload: {} });

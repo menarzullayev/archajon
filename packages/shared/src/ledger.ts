@@ -22,7 +22,9 @@ export const ApplyEntryResponse = z.object({
 });
 export type ApplyEntryResponse = z.infer<typeof ApplyEntryResponse>;
 
-export const LEDGER_ERRORS = { INSUFFICIENT_POINTS: 'AJ001', ZERO_DELTA: 'AJ002' } as const;
+export const LEDGER_ERRORS = {
+  INSUFFICIENT_POINTS: 'AJ001', ZERO_DELTA: 'AJ002', EARN_LIMIT: 'AJ004', PROMO_INVALID: 'AJ006', PROMO_EXHAUSTED: 'AJ007', TRANSFER_SELF: 'AJ008', TRANSFER_DAILY_LIMIT: 'AJ009', PROMO_REGION: 'AJ012',
+} as const;
 
 /** Stars invoice payload we put into sendInvoice/createInvoiceLink; the ledger validates it again on pre_checkout_query. */
 export const InvoicePayload = z.object({
@@ -47,3 +49,48 @@ export const ReferralResponse = z.object({
   reason: z.enum(['SELF_REFERRAL', 'ALREADY_REFERRED', 'DAILY_CAP']).optional(),
 });
 export type ReferralResponse = z.infer<typeof ReferralResponse>;
+
+/** POST /v1/invoices (API -> ledger). `treeId` and `ownerId` are only for gifts; the ledger decides the price, never the caller. */
+export const InvoiceRequest = z.strictObject({
+  userId: z.number().int().positive(),
+  itemId: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  lang: z.enum(['uz', 'ru', 'en']).default('uz'),
+  treeId: z.string().uuid().optional(),
+  ownerId: z.number().int().positive().optional(),
+});
+export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
+export const InvoiceResponse = z.object({ invoiceId: z.string().uuid(), link: z.string().url(), stars: z.number().int().positive(), expiresAt: z.string() });
+export type InvoiceResponse = z.infer<typeof InvoiceResponse>;
+
+export const PromoRedeemRequest = z.strictObject({ userId: z.number().int().positive(), code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/), country: z.string().regex(/^[A-Za-z]{2}$/).optional() });
+export const TransferRequest = z.strictObject({
+  fromUserId: z.number().int().positive(), toUserId: z.number().int().positive(),
+  amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100),
+});
+export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
+
+/** Reasons POST /v1/entries accepts. Everything else has its own endpoint (spend, paid, refund, referral, promo, transfer). */
+export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement'] as const;
+/** The first three are credits only; admin_adjust may go either way and is audited. */
+export const CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement'] as const;
+
+/** POST /v1/spend: the ledger prices the item itself; `idempotencyKey` is the caller's id of THIS purchase (e.g. job:<id>). */
+export const SpendRequest = z.strictObject({
+  userId: z.number().int().positive(),
+  itemId: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  idempotencyKey: z.string().min(8).max(100),
+  ref: z.string().regex(/^[A-Za-z0-9_:-]{1,64}$/).optional(),
+});
+export type SpendRequest = z.infer<typeof SpendRequest>;
+export const SpendResponse = z.object({ charged: z.number().int().min(0), balance: z.number().int().min(0), duplicate: z.boolean(), free: z.boolean().optional() });
+export type SpendResponse = z.infer<typeof SpendResponse>;
+export const SpendRefundRequest = z.strictObject({ userId: z.number().int().positive(), idempotencyKey: z.string().min(8).max(100) });
+export type SpendRefundRequest = z.infer<typeof SpendRefundRequest>;
+
+export const EntitlementsResponse = z.object({
+  userId: z.number().int().positive(),
+  pro: z.object({ active: z.boolean(), until: z.string().optional(), renews: z.boolean().optional() }),
+  items: z.array(z.object({ id: z.string(), source: z.enum(['points', 'stars', 'subscription', 'gift']) })),
+});
+export type EntitlementsResponse = z.infer<typeof EntitlementsResponse>;

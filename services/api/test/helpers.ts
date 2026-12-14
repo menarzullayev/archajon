@@ -6,7 +6,7 @@ import { signSession } from '../src/auth.ts';
 import { loadConfig, type Config } from '../src/config.ts';
 import { connect, type Sql } from '../src/db.ts';
 import type { AppEnv } from '../src/http.ts';
-import type { LedgerClient } from '../src/ledger-client.ts';
+import { LedgerError, type LedgerClient } from '../src/ledger-client.ts';
 import { pgSecrets } from '../src/secrets.ts';
 
 export const BOT_TOKEN = '123456789:TEST-bot-token-not-real-aaaaaaaaaaaa';
@@ -15,7 +15,57 @@ export const CORRECT = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1];
 
 export class FakeLedger implements LedgerClient {
   calls: { referrerId: number; newUserId: number }[] = [];
+  invoices: import('@archajon/shared').InvoiceRequest[] = [];
+  invoiceError: { status: number; code: string } | null = null;
   fail = false;
+  entitlementsAnswer: import('@archajon/shared').EntitlementsResponse | null = null;
+  cancels: number[] = [];
+  async entitlements(userId: number) { if (this.fail) throw new Error('ledger down: secret-ish detail 12345'); return this.entitlementsAnswer ?? { userId, pro: { active: false }, items: [] }; }
+  async cancelSubscription(userId: number) {
+    this.cancels.push(userId);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    return { cancelled: true as const, validUntil: '2030-01-01T00:00:00.000Z' };
+  }
+  async balanceOf(userId: number) { if (this.fail) throw new Error('ledger down: secret-ish detail 12345'); return userId === 47 ? 12 : 0; }
+  promos: { userId: number; code: string; country?: string | undefined }[] = [];
+  transfers: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }[] = [];
+  async redeemPromo(userId: number, code: string, country?: string) {
+    this.promos.push({ userId, code, country });
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { balance: 10, duplicate: false };
+  }
+  async transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }) {
+    this.transfers.push(req);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { balance: 7, duplicate: false };
+  }
+  refundAsks: { userId: number; chargeId: string; reason?: string | undefined }[] = [];
+  async requestRefund(userId: number, chargeId: string, reason?: string) {
+    this.refundAsks.push({ userId, chargeId, reason });
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { id: 5, status: 'requested' as const };
+  }
+  spends: import('@archajon/shared').SpendRequest[] = [];
+  refunds: import('@archajon/shared').SpendRefundRequest[] = [];
+  spendError: { status: number; code: string } | null = null;
+  balance = 20;
+  async spend(req: import('@archajon/shared').SpendRequest) {
+    this.spends.push(req);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    this.balance -= 3;
+    return { charged: 3, balance: this.balance, duplicate: false };
+  }
+  async refundSpend(req: import('@archajon/shared').SpendRefundRequest) { this.refunds.push(req); return { credited: 3, balance: this.balance += 3, duplicate: false }; }
+  async createInvoice(req: import('@archajon/shared').InvoiceRequest) {
+    this.invoices.push(req);
+    if (this.invoiceError) throw new LedgerError(this.invoiceError.status, this.invoiceError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { invoiceId: '11111111-2222-4333-8444-555555555555', link: `https://t.me/$fake-${req.itemId}`, stars: 35, expiresAt: '2030-01-01T00:00:00.000Z' };
+  }
   async creditReferral(a: { referrerId: number; newUserId: number }): Promise<void> {
     this.calls.push(a);
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
@@ -48,6 +98,14 @@ export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.users, core.questions, core.outbox, core.groups restart identity cascade`;
   env.ledger.calls = [];
   env.ledger.fail = false;
+  env.ledger.invoices = [];
+  env.ledger.spends = [];
+  env.ledger.cancels = [];
+  env.ledger.entitlementsAnswer = null;
+  env.ledger.refunds = [];
+  env.ledger.spendError = null;
+  env.ledger.balance = 20;
+  env.ledger.invoiceError = null;
   env.clock.ms = Date.now();
 }
 

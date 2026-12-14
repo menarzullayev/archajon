@@ -25,6 +25,8 @@ export const POINT_COSTS = {
 export type PointCostId = keyof typeof POINT_COSTS;
 
 /** Pro = real Telegram Stars subscription. Telegram only allows a 30-day period (2592000 s). */
+/** D7: a user may ask for a refund of a points pack within this many days, only while the points are unused. */
+export const REFUND_WINDOW_DAYS = 7;
 export const PRO_SUBSCRIPTION = { id: 'pro', stars: 59, periodSeconds: 2_592_000 } as const;
 
 /** Points a user earns. Referral points are credited only for genuinely new users (anti-fraud lives in the ledger service). */

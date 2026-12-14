@@ -12,6 +12,11 @@ const Env = z.object({
   MEDIA_DIR: z.string().min(1),
   /** letter-media scanning downloads files through the Bot API; without it that schedule fails with a clear message */
   BOT_TOKEN: z.string().min(10).optional(),
+  /** the ledger service, to pay achievement and marathon prizes (the worker never writes points itself) */
+  LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
+  INTERNAL_HMAC_KEY: z.string().min(32).optional(),
+  /** where money alerts go (a Telegram user id of the owner); without it the reconciliation and fraud schedules fail loudly instead of staying silent */
+  OWNER_CHAT_ID: z.coerce.number().int().positive().optional(),
   /** key ring (packages/shared crypto.ts): needed to put decrypted support messages into a user's export */
   FIELD_KEYS: z.string().min(1).optional(),
   /** clamd (INSTREAM over TCP). Without it uploads are checked by type/size/markers only */

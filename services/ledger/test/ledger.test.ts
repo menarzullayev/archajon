@@ -1,49 +1,14 @@
-import { createHmac } from 'node:crypto';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { serve } from '@hono/node-server';
-import postgres from 'postgres';
-import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
 import { POINT_PACKS, PRO_SUBSCRIPTION } from '@archajon/shared';
 import { createApp } from '../src/app.js';
-import type { TelegramPort } from '../src/telegram.js';
+import { KEY, app, balanceOf, call, count, nowSec, post, sign, sql, tg, uid } from './helpers.js';
 
-const KEY = 'test-hmac-key-0123456789abcdef0123456789';
-const sql = postgres(inject('ledgerUrl'), { max: 20 });
-
-class FakeTelegram implements TelegramPort {
-  calls: Array<[number, string]> = [];
-  fail = false;
-  async refundStarPayment(userId: number, chargeId: string) {
-    this.calls.push([userId, chargeId]);
-    if (this.fail) throw new Error('boom');
-  }
-}
-const tg = new FakeTelegram();
-const app = createApp({ sql, hmacKey: KEY, telegram: tg });
-
-const sign = (ts: number, raw: string, key = KEY) => createHmac('sha256', key).update(`${ts}.${raw}`).digest('hex');
-const nowSec = () => Math.floor(Date.now() / 1000);
-
-async function call(method: 'GET' | 'POST', path: string, payload?: unknown, o: { ts?: number; key?: string; sig?: string } = {}) {
-  const raw = payload === undefined ? '' : JSON.stringify(payload);
-  const ts = o.ts ?? nowSec();
-  const res = await app.request(path, {
-    method,
-    headers: { 'x-internal-timestamp': String(ts), 'x-internal-signature': o.sig ?? sign(ts, raw, o.key), 'content-type': 'application/json' },
-    ...(method === 'POST' ? { body: raw } : {}),
-  });
-  return { status: res.status, json: (await res.json()) as Record<string, any> };
-}
-const post = (path: string, payload: unknown) => call('POST', path, payload);
-
-let seq = 1_000_000;
-const uid = () => ++seq;
 const payloadStr = (userId: number, kind: string, itemId: string) => JSON.stringify({ v: 1, kind, itemId, userId });
 const pack = POINT_PACKS[1]; // pack_10: 10 points, 35 stars
 const paidBody = (userId: number, charge: string, extra: Record<string, unknown> = {}) => ({
   userId, telegramChargeId: charge, invoicePayload: payloadStr(userId, 'points_pack', pack.id), totalAmount: pack.stars, ...extra,
 });
-const balanceOf = async (userId: number) => (await call('GET', `/v1/balance/${userId}`)).json.balance as number;
-const count = async (q: Promise<postgres.RowList<postgres.Row[]>>) => Number((await q)[0]?.n);
 
 afterAll(() => sql.end());
 
@@ -84,7 +49,7 @@ describe('POST /v1/entries', () => {
   it('overspend -> 409 INSUFFICIENT_POINTS and balance unchanged', async () => {
     const u = uid();
     await post('/v1/entries', { userId: u, delta: 3, reason: 'admin_adjust', idempotencyKey: `e-${u}-seed1` });
-    const r = await post('/v1/entries', { userId: u, delta: -4, reason: 'spend_video', idempotencyKey: `e-${u}-spend` });
+    const r = await post('/v1/entries', { userId: u, delta: -4, reason: 'admin_adjust', idempotencyKey: `e-${u}-spend` });
     expect(r).toEqual({ status: 409, json: { error: 'INSUFFICIENT_POINTS' } });
     expect(await balanceOf(u)).toBe(3);
     expect(await count(sql`select count(*) n from ledger.entries where idempotency_key = ${`e-${u}-spend`}`)).toBe(0);
@@ -216,7 +181,7 @@ describe('subscriptions', () => {
 
 describe('POST /v1/stars/refund', () => {
   const buy = async (u: number, ch: string) => post('/v1/stars/paid', paidBody(u, ch));
-  const spend = (u: number, n: number, k: string) => post('/v1/entries', { userId: u, delta: -n, reason: 'spend_design', idempotencyKey: `${k}-${u}` });
+  const spend = (u: number, n: number, k: string) => post('/v1/entries', { userId: u, delta: -n, reason: 'admin_adjust', idempotencyKey: `${k}-${u}` });
 
   it('unspent pack: claws everything back, marks refunded, calls Telegram once', async () => {
     const u = uid();

@@ -3,6 +3,9 @@ import type { KeyRing } from '@archajon/shared';
 import { nextRun } from './cron.js';
 import { buildExports, expireExports } from './exports.js';
 import { scanLetterMedia, telegramFiles } from './media-scan.js';
+import { alertOwner } from './alerts.js';
+import { reconcileTelegram } from './reconcile-telegram.js';
+import { payRewards, type LedgerCredit } from './rewards.js';
 import { sweepExpiredFiles } from './files-sweep.js';
 import { purge, windowDays } from './retention.js';
 import { refreshRates } from './rates.js';
@@ -25,7 +28,7 @@ export interface MaintenancePort {
 export type Handler = { schema: Schema; statement: string } | { run: (c: HandlerCtx) => Promise<unknown> };
 export interface HandlerCtx {
   port: MaintenancePort; sql: postgres.Sql; mediaDir: string; log: (m: string) => void;
-  ring?: KeyRing | undefined; botToken?: string | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
+  ring?: KeyRing | undefined; botToken?: string | undefined; ownerChatId?: number | undefined; credit?: LedgerCredit | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
 }
 
 /** schedule name -> the one SQL statement that does the work. Names must match the rows seeded by migration 0013. */
@@ -51,6 +54,26 @@ export const HANDLERS: Record<string, Handler> = {
   'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
   'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
+  'ledger.run_reconciliation': {
+    run: async (c) => {
+      const n = Number((await c.port.query('ledger', 'select ledger.run_reconciliation() as n'))[0]?.['n'] ?? 0);
+      if (n > 0) {
+        const names = (await c.port.query('ledger', `select distinct check_name from ledger.reconciliation_runs where not ok and at > now() - interval '5 minutes' order by 1`)).map((r) => String(r['check_name']));
+        await alertOwner(c, 'ledger_reconciliation', `ledger reconciliation: ${n} check(s) failed: ${names.join(', ')}`);
+      }
+      return n;
+    },
+  },
+  'ledger.pay_rewards': { run: (c) => payRewards(c) },
+  'ledger.reconcile_telegram': { run: (c) => reconcileTelegram(c) },
+  'ledger.scan_fraud': {
+    run: async (c) => {
+      const n = Number((await c.port.query('ledger', 'select ledger.scan_fraud() as n'))[0]?.['n'] ?? 0);
+      if (n > 0) await alertOwner(c, `fraud_${n}`, `${n} new fraud flag(s) to review (GET /v1/fraud-flags on the ledger)`);
+      return n;
+    },
+  },
+  'ledger.expire_subscriptions': { schema: 'ledger', statement: 'select ledger.expire_due_subscriptions()' },
   'ledger.refresh_rates': { run: (c) => refreshRates(c) },
   'bot.purge_expired': { run: (c) => purge(c, 'bot', 'bot.purge_expired', [['retention.bot_updates_days', 7], ['retention.bot_rate_days', 1]]) },
   'ledger.purge_expired': { run: (c) => purge(c, 'ledger', 'ledger.purge_expired', [['retention.ledger_raw_days', 180]]) },
@@ -66,6 +89,8 @@ export interface SchedulerOpts {
   mediaDir?: string;
   ring?: KeyRing | undefined;
   botToken?: string | undefined;
+  ownerChatId?: number | undefined;
+  credit?: LedgerCredit | undefined;
   engine?: ScanOptions['engine'];
   fetch?: typeof fetch;
 }
@@ -87,7 +112,7 @@ export function createScheduler(o: SchedulerOpts) {
       if (!h) error = `no handler for schedule "${due.name}"`;
       else {
         try {
-          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
+          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, ownerChatId: o.ownerChatId, credit: o.credit, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
           else await o.port.query(h.schema, h.statement);
         } catch (e) { error = e instanceof Error ? e.message : String(e); }
       }

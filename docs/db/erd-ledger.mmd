@@ -113,6 +113,7 @@ erDiagram
     timestamptz created_at
     timestamptz expires_at
     timestamptz paid_at
+    jsonb meta
   }
   LEDGER_SUBSCRIPTION_EVENTS {
     bigserial id PK
@@ -201,6 +202,16 @@ erDiagram
     boolean approximate
     timestamptz updated_at
   }
+  LEDGER_SPEND_LOG {
+    text key PK
+    bigint user_id
+    text item_id
+    text ref
+    integer points
+    bigint entry_id FK
+    timestamptz created_at
+    timestamptz refunded_at
+  }
   LEDGER_ACCOUNTS ||--o{ LEDGER_ENTRIES : "user_id"
   LEDGER_PROMO_CODES ||--o{ LEDGER_PROMO_REDEMPTIONS : "code"
   LEDGER_STARS_PAYMENTS ||--o{ LEDGER_REFUND_REQUESTS : "charge_id"
@@ -208,3 +219,4 @@ erDiagram
   LEDGER_STARS_PAYMENTS ||--o{ LEDGER_GIFT_ORDERS : "telegram_charge_id"
   LEDGER_OUTBOX ||--o{ LEDGER_OUTBOX_DELIVERIES : "outbox_id"
   LEDGER_OUTBOX ||--o{ LEDGER_OUTBOX_DEAD_LETTERS : "outbox_id"
+  LEDGER_ENTRIES ||--o{ LEDGER_SPEND_LOG : "entry_id"

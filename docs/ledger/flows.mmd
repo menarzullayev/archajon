@@ -1,58 +1,58 @@
 flowchart LR
   classDef ok fill:#d4f4dd,stroke:#2e7d32,color:#111
-  classDef part fill:#fff3c4,stroke:#b58900,color:#111
-  classDef miss fill:#ffd6d6,stroke:#c62828,color:#111
+  classDef ext fill:#e8eaf6,stroke:#3949ab,color:#111
 
-  subgraph IN["Pul kirishi (Stars)"]
-    INV["Invoice yaratish\n(createInvoiceLink, ledger.invoices)"]:::miss
-    PRE["pre-checkout tekshiruvi\n/v1/stars/pre-checkout"]:::ok
-    PAID["successful_payment\n/v1/stars/paid (ball paketi, Pro)"]:::ok
-    ITEM["item turi: sovg'a, dizayn\nledger.record_gift_order"]:::part
-    PEV["payment_events (xom webhook)"]:::miss
-    SUBEV["subscription_events (tarix, bekor qilish)"]:::miss
+  APP["Mini App / API"]:::ext
+  TG["Telegram Stars"]:::ext
+  OWN["Ega (bot xabari)"]:::ext
+
+  subgraph IN["Pul kirishi"]
+    INV["/v1/invoices\ninvoice + link"]:::ok
+    PRE["/v1/stars/pre-checkout"]:::ok
+    PAID["/v1/stars/paid\npaket, Pro, sovg'a"]:::ok
     INV --> PRE --> PAID
-    PAID --> PEV
-    PAID --> SUBEV
-    PAID --> ITEM
   end
 
   subgraph CORE["Ball hisobi"]
-    AE["ledger.apply_entry\n(idempotent, qator qulfi, balance >= 0)"]:::ok
-    LIM["earn_limits (referral, achievement, marathon, promo)"]:::ok
-    POL["Sabab siyosati va narxni serverda tekshirish\n(/v1/spend)"]:::miss
-    ENT["entitlements (Pro, dizayn egaligi)"]:::part
-    AE --- LIM
-    POL --> AE
-    AE --> ENT
+    AE["ledger.apply_entry\nidempotent, qator qulfi, balans >= 0, earn_limits"]:::ok
+    SPEND["/v1/spend\nnarx katalogdan, egalik, birinchi video bepul"]:::ok
+    PROMO["/v1/promo/redeem"]:::ok
+    TRF["/v1/transfers\n50 ball/kun"]:::ok
+    ENT["entitlements, Pro (obuna davri)"]:::ok
+    SPEND --> AE
+    PROMO --> AE
+    TRF --> AE
+    PAID --> AE
+    PAID --> ENT
   end
 
-  subgraph OUT["Ball sarfi va qaytarish"]
-    SPEND["Sarf: dizayn, AI rasm/video, retry, maktub"]:::miss
-    REF["Admin refund\n/v1/stars/refund (claw-back)"]:::ok
-    RREQ["Foydalanuvchi refund so'rovi\nledger.refund_requests"]:::miss
-    SPEND --> POL
-    RREQ --> REF
+  subgraph REF["Qaytarish"]
+    RQ["/v1/refund-requests\n7 kun, ball ishlatilmagan"]:::ok
+    DEC["admin qarori\nrequested > refund_pending > refunded"]:::ok
+    RF["/v1/stars/refund\nclaw-back + Telegram"]:::ok
+    RQ --> DEC --> RF
+    RF --> AE
   end
 
-  subgraph ECON["Iqtisodiy qo'shimchalar"]
-    REFR["Referral /v1/referrals"]:::ok
-    PROMO["Promo redeem (DB bor, endpoint yo'q)"]:::part
-    TR["Transfer (DB bor, endpoint yo'q)"]:::part
-    MAR["Marathon / achievement mukofoti"]:::part
+  subgraph WRK["Worker"]
+    REW["ledger.pay_rewards\nyutuq, marafon"]:::ok
+    REC["run_reconciliation (soatlik)\nreconcile_telegram (kunlik)"]:::ok
+    FR["scan_fraud (30 daq)\nbayroq, bloklamaydi"]:::ok
+    EXP["expire_subscriptions"]:::ok
   end
 
-  subgraph OPS["Yaxlitlik va hisobot"]
-    REC["run_reconciliation (DB)\njadvalga qo'yilmagan, ogohlantirish yo'q"]:::part
-    TREC["Telegram bilan solishtirish\n(getStarTransactions)"]:::miss
-    FRAUD["fraud_flags yozuvchilari va ko'rib chiqish"]:::miss
-    AUD["audit_log (servis yozmaydi)"]:::miss
-    REP["Daromad ko'rinishlari + CSV (DB)"]:::ok
-    SWEEP["subscriptions/expire-due\njadvalga qo'yilmagan"]:::part
-  end
-
-  REFR --> AE
-  PROMO --> AE
-  TR --> AE
-  MAR --> AE
-  PAID --> AE
-  REF --> AE
+  APP --> INV
+  APP --> SPEND
+  APP --> PROMO
+  APP --> TRF
+  APP --> RQ
+  TG --> PRE
+  TG --> PAID
+  RF --> TG
+  REW --> AE
+  EXP --> ENT
+  REC --> TG
+  REC --> OWN
+  FR --> OWN
+  AE --> OB["outbox > notification > bot"]:::ok
+  RF --> OB

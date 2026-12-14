@@ -1,0 +1,133 @@
+import { randomUUID } from 'node:crypto';
+import type { Sql, TransactionSql } from 'postgres';
+import { InvoicePayload, PRO_SUBSCRIPTION, findPack, type InvoiceRequest } from '@archajon/shared';
+
+type Q = Sql | TransactionSql;
+
+export type Item =
+  | { kind: 'points_pack'; itemId: string; points: number; stars: number }
+  | { kind: 'subscription'; itemId: string; stars: number }
+  | { kind: 'gift'; itemId: string; stars: number; giftId: string; treeId: string; ownerId: number };
+export type Resolved = { ok: true; item: Item; invoiceId: string | null } | { ok: false; error: string };
+
+export const INVOICE_TTL_MINUTES = 60;
+export const MAX_OPEN_INVOICES = 10;
+const INV_PREFIX = 'inv:';
+const BAD = { ok: false as const, error: "To'lov ma'lumoti noto'g'ri." };
+
+/** Legacy stateless payload (JSON of kind/item/user): only built-in packs and Pro, price from the shared constants. */
+function legacy(userId: number, invoicePayload: string, totalAmount: number): Resolved {
+  let json: unknown;
+  try { json = JSON.parse(invoicePayload); } catch { return BAD; }
+  const p = InvoicePayload.safeParse(json);
+  if (!p.success) return BAD;
+  const payload = p.data;
+  if (payload.userId !== userId) return { ok: false, error: 'Bu hisob-faktura boshqa foydalanuvchiga tegishli.' };
+  let item: Item;
+  if (payload.kind === 'points_pack') {
+    const pack = findPack(payload.itemId);
+    if (!pack) return { ok: false, error: 'Bunday paket topilmadi.' };
+    item = { kind: 'points_pack', itemId: pack.id, points: pack.points, stars: pack.stars };
+  } else if (payload.kind === 'subscription' && payload.itemId === PRO_SUBSCRIPTION.id) {
+    item = { kind: 'subscription', itemId: PRO_SUBSCRIPTION.id, stars: PRO_SUBSCRIPTION.stars };
+  } else return { ok: false, error: 'Bunday mahsulot topilmadi.' };
+  if (totalAmount !== item.stars) return { ok: false, error: "Narx o'zgargan. Iltimos, qaytadan urinib ko'ring." };
+  return { ok: true, item, invoiceId: null };
+}
+
+/**
+ * The one place that decides whether a payment is acceptable (pre-checkout and paid both call it).
+ * `inv:<uuid>` payloads are backed by a ledger.invoices row created by POST /v1/invoices: price, item and gift target come from that row.
+ * For a PAYMENT (money already taken) the status of the invoice does not matter: we must deliver what was paid for.
+ */
+export async function resolveInvoice(q: Q, userId: number, invoicePayload: string, totalAmount: number, currency: string, o: { forPayment: boolean }): Promise<Resolved> {
+  if (currency !== 'XTR') return { ok: false, error: 'Faqat Telegram Stars (XTR) qabul qilinadi.' };
+  if (!invoicePayload.startsWith(INV_PREFIX)) return legacy(userId, invoicePayload, totalAmount);
+  if (!/^inv:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(invoicePayload)) return BAD;
+  const [inv] = await q<{ id: string; user_id: string; item_id: string; stars: number; status: string; expired: boolean; meta: Record<string, unknown> }[]>`
+    select id, user_id, item_id, stars, status, (expires_at is not null and expires_at <= now()) as expired, meta
+    from ledger.invoices where payload = ${invoicePayload} ${o.forPayment ? q`for update` : q``}`;
+  if (!inv) return { ok: false, error: 'Hisob-faktura topilmadi.' };
+  if (Number(inv.user_id) !== userId) return { ok: false, error: 'Bu hisob-faktura boshqa foydalanuvchiga tegishli.' };
+  if (totalAmount !== inv.stars) return { ok: false, error: "Narx o'zgargan. Iltimos, qaytadan urinib ko'ring." };
+  if (!o.forPayment) {
+    if (inv.status === 'paid') return { ok: false, error: "Bu hisob-faktura allaqachon to'langan." };
+    if (inv.status !== 'created' || inv.expired) return { ok: false, error: "Hisob-faktura muddati tugagan. Qaytadan oching." };
+  }
+  const m = inv.meta;
+  if (inv.item_id.startsWith('gift:')) {
+    const treeId = String(m['treeId'] ?? ''); const ownerId = Number(m['ownerId']);
+    if (!treeId || !Number.isInteger(ownerId)) return BAD;
+    return { ok: true, invoiceId: inv.id, item: { kind: 'gift', itemId: inv.item_id, stars: inv.stars, giftId: inv.item_id.slice(5), treeId, ownerId } };
+  }
+  if (inv.item_id === PRO_SUBSCRIPTION.id) return { ok: true, invoiceId: inv.id, item: { kind: 'subscription', itemId: inv.item_id, stars: inv.stars } };
+  const points = Number(m['points']);
+  if (!Number.isInteger(points) || points <= 0) return BAD;
+  return { ok: true, invoiceId: inv.id, item: { kind: 'points_pack', itemId: inv.item_id, points, stars: inv.stars } };
+}
+
+const NAMES = {
+  uz: { pack: (n: number) => `${n} ball`, packDesc: 'Archajon: ball paketi', pro: 'Archajon Pro (30 kun)', proDesc: 'Pro obuna, har 30 kunda yangilanadi', giftDesc: "Archajon: daraxtga virtual sovg'a" },
+  ru: { pack: (n: number) => `${n} баллов`, packDesc: 'Archajon: пакет баллов', pro: 'Archajon Pro (30 дней)', proDesc: 'Подписка Pro, продлевается каждые 30 дней', giftDesc: 'Archajon: виртуальный подарок на ёлку' },
+  en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree' },
+} as const;
+
+export type InvoiceFailure = { code: 404 | 409 | 422 | 429 | 502; error: string };
+export interface CreateInvoiceDeps { sql: Sql; createLink: (i: { title: string; description: string; payload: string; stars: number; subscriptionPeriodSeconds?: number }) => Promise<string> }
+
+/** Creates (or reuses) an open invoice and its Telegram link. The price is read from the database catalogue here, never from the caller. */
+export type CreateResult = { ok: true; invoiceId: string; link: string; stars: number; expiresAt: string } | ({ ok: false } & InvoiceFailure);
+export async function createInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
+  // one request at a time per (user, item, tree): parallel identical requests end up with the same invoice, not several
+  return d.sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext(${`invoice:${r.userId}:${r.itemId}:${r.treeId ?? ''}`}))`;
+    return createLocked({ ...d, sql: tx as unknown as Sql }, r);
+  });
+}
+
+async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
+  const n = NAMES[r.lang];
+  let stars: number; let title: string; let description: string; let meta: Record<string, unknown> = {}; let subscription = false;
+  const [gift] = await d.sql<{ stars: number; name_uz: string; name_ru: string | null; name_en: string | null }[]>`
+    select stars, name_uz, name_ru, name_en from ledger.gift_catalog where id = ${r.itemId} and active`;
+  if (gift) {
+    if (!r.treeId || !r.ownerId) return { ok: false, code: 422, error: 'GIFT_TARGET_REQUIRED' };
+    if (r.ownerId === r.userId) return { ok: false, code: 422, error: 'GIFT_TO_SELF' };
+    stars = gift.stars; title = (r.lang === 'ru' ? gift.name_ru : r.lang === 'en' ? gift.name_en : gift.name_uz) ?? gift.name_uz; description = n.giftDesc;
+    meta = { treeId: r.treeId, ownerId: r.ownerId };
+  } else {
+    const [row] = await d.sql<{ item_id: string; kind: string; points: number | null; stars: number }[]>`
+      select item_id, kind, points, stars from ledger.price_catalog
+      where item_id = ${r.itemId} and kind in ('points_pack', 'subscription') and valid_from <= now() and (valid_to is null or valid_to > now())`;
+    if (!row) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+    stars = row.stars;
+    if (row.kind === 'subscription') { subscription = true; title = n.pro; description = n.proDesc; }
+    else { title = n.pack(row.points ?? 0); description = n.packDesc; meta = { points: row.points }; }
+  }
+  const itemId = gift ? `gift:${r.itemId}` : r.itemId;
+
+  // the same open invoice is handed out again (no link spam); a different gift target is a different invoice
+  const reuse = await d.sql<{ id: string; link: string; stars: number; expires_at: Date }[]>`
+    select id, link, stars, expires_at from ledger.invoices
+    where user_id = ${r.userId} and item_id = ${itemId} and status = 'created' and expires_at > now() and link is not null
+      and (${gift ? d.sql`meta->>'treeId' = ${r.treeId!}` : d.sql`true`}) and stars = ${stars}
+    order by created_at desc limit 1`;
+  if (reuse[0]) return { ok: true, invoiceId: reuse[0].id, link: reuse[0].link, stars: reuse[0].stars, expiresAt: reuse[0].expires_at.toISOString() };
+
+  const [open] = await d.sql<{ n: number }[]>`select count(*)::int as n from ledger.invoices where user_id = ${r.userId} and status = 'created' and expires_at > now()`;
+  if (open!.n >= MAX_OPEN_INVOICES) return { ok: false, code: 429, error: 'TOO_MANY_OPEN_INVOICES' };
+
+  const payload = `inv:${randomUUID()}`;   // 40 bytes: well inside Telegram's 128-byte invoice_payload limit
+  const [row] = await d.sql<{ id: string; expires_at: Date }[]>`
+    insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta)
+    values (${r.userId}, ${itemId}, ${stars}, ${payload}, 'created', now() + make_interval(mins => ${INVOICE_TTL_MINUTES}), ${d.sql.json(meta as never)})
+    returning id, expires_at`;
+  try {
+    const link = await d.createLink({ title, description, payload, stars, ...(subscription ? { subscriptionPeriodSeconds: PRO_SUBSCRIPTION.periodSeconds } : {}) });
+    await d.sql`update ledger.invoices set link = ${link} where id = ${row!.id}`;
+    return { ok: true, invoiceId: row!.id, link, stars, expiresAt: row!.expires_at.toISOString() };
+  } catch {
+    await d.sql`update ledger.invoices set status = 'cancelled' where id = ${row!.id}`;
+    return { ok: false, code: 502, error: 'TELEGRAM_INVOICE_FAILED' };
+  }
+}

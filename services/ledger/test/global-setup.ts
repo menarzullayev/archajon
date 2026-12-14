@@ -13,6 +13,7 @@ import type { TestProject } from 'vitest/node';
 declare module 'vitest' {
   export interface ProvidedContext {
     ledgerUrl: string;
+    adminUrl: string;
   }
 }
 
@@ -61,6 +62,7 @@ export default async function setup(project: TestProject) {
       await admin.unsafe(`alter role archajon_${role} password '${rolePassword}'`);
     }
     await admin.end();
+    project.provide('adminUrl', `postgres://postgres:${adminPassword}@127.0.0.1:${port}/archajon`);
     project.provide('ledgerUrl', `postgres://archajon_ledger:${rolePassword}@127.0.0.1:${port}/archajon`);
   } catch (e) {
     await stop();

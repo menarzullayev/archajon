@@ -1,9 +1,37 @@
 import { createHmac } from 'node:crypto';
+import { z } from 'zod';
+import { EntitlementsResponse, InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+
+/** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
+export class LedgerError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(`ledger: ${code}`);
+    this.name = 'LedgerError';
+  }
+}
 
 /** Port to services/ledger. Only what the API needs; the ledger owns anti-fraud and idempotency. */
 export interface LedgerClient {
   /** Credit the referrer for a genuinely new user. Idempotent on the ledger side (key ref:<referrer>:<newUser>). */
   creditReferral(args: { referrerId: number; newUserId: number }): Promise<void>;
+  /** Asks the ledger for a Stars invoice. The ledger decides the price; throws LedgerError for 4xx answers. */
+  createInvoice(req: InvoiceRequest): Promise<InvoiceResponse>;
+  /** Charges points for an item at the ledger's price; `idempotencyKey` identifies this purchase (replays are free). Throws LedgerError (INSUFFICIENT_POINTS 409, ALREADY_OWNED 409, UNKNOWN_ITEM 404 ...). */
+  spend(req: SpendRequest): Promise<SpendResponse>;
+  /** Pro status and everything the user owns. */
+  entitlements(userId: number): Promise<EntitlementsResponse>;
+  /** Switches Pro auto-renewal off; Pro stays valid until the paid period ends. */
+  cancelSubscription(userId: number): Promise<{ cancelled: true; validUntil: string }>;
+  /** The user's points balance. */
+  balanceOf(userId: number): Promise<number>;
+  /** Redeems a promo code (once per user). */
+  redeemPromo(userId: number, code: string, country?: string): Promise<{ balance: number; duplicate: boolean }>;
+  /** D6: points from one user to another, 50 a day per sender. */
+  transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }): Promise<{ balance: number; duplicate: boolean }>;
+  /** D7: the user asks to have an unspent points pack refunded; an admin decides later. */
+  requestRefund(userId: number, telegramChargeId: string, reason?: string): Promise<{ id: number; status: 'requested' }>;
+  /** Gives a spend back when the paid work failed. Idempotent. */
+  refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
 }
 
 /** HMAC over `${timestamp}.${rawBody}` (see ARCHITECTURE.md rule 1). timestamp = unix seconds. */
@@ -33,5 +61,50 @@ export class HttpLedgerClient implements LedgerClient {
       signal: AbortSignal.timeout(3000),
     });
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+  }
+
+  private async post<T>(path: string, body: unknown, schema: { parse(x: unknown): T }, timeoutMs: number): Promise<T> {
+    const rawBody = JSON.stringify(body);
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, rawBody) },
+      body: rawBody,
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const json = (await res.json().catch(() => ({}))) as { error?: unknown };
+    if (!res.ok) {
+      if (res.status >= 400 && res.status < 500 && typeof json.error === 'string') throw new LedgerError(res.status, json.error);
+      throw new Error(`ledger responded ${res.status}`);
+    }
+    return schema.parse(json);
+  }
+
+  createInvoice(req: InvoiceRequest): Promise<InvoiceResponse> { return this.post('/v1/invoices', req, InvoiceResponse, 12_000); }   // Telegram is called inside
+  async entitlements(userId: number): Promise<EntitlementsResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/entitlements/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return EntitlementsResponse.parse(await res.json());
+  }
+  async balanceOf(userId: number): Promise<number> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/balance/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return z.object({ balance: z.number().int().min(0) }).parse(await res.json()).balance;
+  }
+  cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
+  redeemPromo(userId: number, code: string, country?: string) {
+    return this.post('/v1/promo/redeem', { userId, code, ...(country ? { country } : {}) }, z.object({ balance: z.number().int(), duplicate: z.boolean() }), 5_000);
+  }
+  transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }) {
+    return this.post('/v1/transfers', req, z.object({ balance: z.number().int(), duplicate: z.boolean() }), 5_000);
+  }
+  requestRefund(userId: number, telegramChargeId: string, reason?: string) {
+    return this.post('/v1/refund-requests', { userId, telegramChargeId, ...(reason ? { reason } : {}) }, z.object({ id: z.number().int(), status: z.literal('requested') }), 5_000);
+  }
+  spend(req: SpendRequest): Promise<SpendResponse> { return this.post('/v1/spend', req, SpendResponse, 5_000); }
+  refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }> {
+    return this.post('/v1/spend/refund', req, z.object({ credited: z.number().int().min(0), balance: z.number().int().min(0), duplicate: z.boolean() }), 5_000);
   }
 }

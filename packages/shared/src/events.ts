@@ -11,6 +11,9 @@ export const EventSchemas = {
   'user.deletion_requested.v1': z.object({ userId: z.number().int() }),
   'user.deleted.v1': z.object({ userId: z.number().int() }),
   'gift.paid.v1': z.object({ orderId: z.string().uuid(), treeId: z.string().uuid(), senderId: z.number().int(), ownerId: z.number().int(), giftId: z.string(), stars: z.number().int().positive() }),
+  'payment.refunded.v1': z.object({ userId: z.number().int(), chargeId: z.string(), kind: z.enum(['points_pack', 'subscription', 'item']), stars: z.number().int().positive() }),
+  'refund.rejected.v1': z.object({ userId: z.number().int(), chargeId: z.string() }),
+  'gift.refunded.v1': z.object({ orderId: z.string().uuid() }),
   'job.finished.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), ok: z.boolean() }),
 } as const;
 export type EventTopic = keyof typeof EventSchemas;

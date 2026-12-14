@@ -8,7 +8,9 @@ import { ApiError } from './errors.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
 import { registerInternal } from './routes/internal.ts';
+import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
+import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
@@ -158,6 +160,8 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerAccount(app, deps);
   registerModeration(app, deps);
   registerSecrets(app, deps);
+  registerInvoices(app, deps);
+  registerBilling(app, deps);
   registerInternal(app, deps);
   return app;
 }
