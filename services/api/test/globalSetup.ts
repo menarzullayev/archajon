@@ -59,7 +59,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await run(ctl, ['start', '-w', '-t', '90', '-D', dir, '-l', join(dir, 'server.log'), '-o', `-p ${port} -c listen_addresses=127.0.0.1`]);
 
   const boot = postgres(`postgres://postgres:${adminPw}@127.0.0.1:${port}/postgres`, { max: 1, onnotice: () => {} });
-  await boot.unsafe('create database archajon');
+  await boot.unsafe("create database archajon encoding 'UTF8' template template0 lc_collate 'C' lc_ctype 'C'");
   await boot.end();
 
   const admin = postgres(`postgres://postgres:${adminPw}@127.0.0.1:${port}/archajon`, { max: 1, onnotice: () => {} });

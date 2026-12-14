@@ -1,0 +1,14 @@
+erDiagram
+  ANALYTICS_EVENTS {
+    bigserial id PK
+    timestamptz at
+    text user_hash
+    text name
+    jsonb props
+  }
+  ANALYTICS_DAILY_AGGREGATES {
+    date day PK
+    text metric PK
+    text dim PK
+    bigint value
+  }

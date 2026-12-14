@@ -1,0 +1,200 @@
+erDiagram
+  LEDGER_ACCOUNTS {
+    bigint user_id PK
+    bigint balance
+    timestamptz updated_at
+  }
+  LEDGER_ENTRIES {
+    bigserial id PK
+    bigint user_id FK
+    bigint delta
+    bigint balance_after
+    text reason
+    text ref
+    text idempotency_key UK
+    timestamptz created_at
+  }
+  LEDGER_STARS_PAYMENTS {
+    bigserial id PK
+    text telegram_charge_id UK
+    text provider_charge_id
+    bigint user_id
+    text invoice_payload
+    integer stars
+    text kind
+    text status
+    timestamptz created_at
+    timestamptz refunded_at
+  }
+  LEDGER_SUBSCRIPTIONS {
+    bigint user_id PK
+    text plan
+    text telegram_charge_id
+    timestamptz current_period_end
+    text status
+    timestamptz updated_at
+  }
+  LEDGER_ENTITLEMENTS {
+    bigint user_id PK
+    text item_id PK
+    text source
+    timestamptz created_at
+  }
+  LEDGER_OUTBOX {
+    bigserial id PK
+    text topic
+    jsonb payload
+    timestamptz created_at
+    timestamptz processed_at
+  }
+  LEDGER_PRICE_CATALOG {
+    bigserial id PK
+    text item_id UK
+    text kind
+    integer points
+    integer stars
+    timestamptz valid_from UK
+    timestamptz valid_to
+  }
+  LEDGER_REFERRAL_CLAIMS {
+    bigint new_user_id PK
+    bigint referrer_id
+    timestamptz created_at
+  }
+  LEDGER_EARN_LIMITS {
+    text reason PK
+    integer per_user_per_day
+    integer max_per_event
+    boolean enabled
+  }
+  LEDGER_PROMO_CODES {
+    text code PK
+    integer reward_points
+    integer max_uses
+    integer used
+    timestamptz valid_from
+    timestamptz valid_to
+    boolean active
+  }
+  LEDGER_PROMO_REDEMPTIONS {
+    text code PK,FK
+    bigint user_id PK
+    timestamptz at
+  }
+  LEDGER_POINTS_TRANSFERS {
+    bigserial id PK
+    bigint from_user
+    bigint to_user
+    integer amount
+    date day
+    text key UK
+    timestamptz created_at
+  }
+  LEDGER_PAYMENT_EVENTS {
+    bigserial id PK
+    text type
+    text telegram_charge_id
+    bigint user_id
+    jsonb raw
+    timestamptz received_at
+    timestamptz processed_at
+    text error
+  }
+  LEDGER_INVOICES {
+    uuid id PK
+    bigint user_id
+    text item_id
+    integer stars
+    text payload UK
+    text link
+    text status
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz paid_at
+  }
+  LEDGER_SUBSCRIPTION_EVENTS {
+    bigserial id PK
+    bigint user_id
+    text kind
+    text charge_id
+    timestamptz period_end
+    timestamptz at
+  }
+  LEDGER_REFUND_REQUESTS {
+    bigserial id PK
+    text charge_id FK
+    bigint user_id
+    text reason
+    text status
+    bigint decided_by
+    timestamptz decided_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  LEDGER_GIFT_CATALOG {
+    text id PK
+    text name_uz
+    text name_ru
+    text name_en
+    integer stars
+    boolean active
+    smallint sort
+  }
+  LEDGER_GIFT_ORDERS {
+    uuid id PK
+    uuid tree_id
+    bigint sender_id
+    bigint owner_id
+    text gift_id FK
+    integer stars
+    text telegram_charge_id FK,UK
+    text status
+    timestamptz created_at
+  }
+  LEDGER_RECONCILIATION_RUNS {
+    bigserial id PK
+    timestamptz at
+    text check_name
+    boolean ok
+    jsonb details
+  }
+  LEDGER_FRAUD_FLAGS {
+    bigserial id PK
+    bigint user_id
+    text kind
+    smallint score
+    jsonb details
+    text status
+    bigint reviewed_by
+    timestamptz reviewed_at
+    timestamptz created_at
+  }
+  LEDGER_AUDIT_LOG {
+    bigserial id PK
+    timestamptz at
+    bigint actor_id
+    text action
+    text target_kind
+    text target_id
+    jsonb details
+  }
+  LEDGER_OUTBOX_DELIVERIES {
+    bigint outbox_id PK,FK
+    text consumer PK
+    timestamptz processed_at
+  }
+  LEDGER_OUTBOX_DEAD_LETTERS {
+    bigserial id PK
+    bigint outbox_id FK,UK
+    text consumer UK
+    text error
+    integer attempts
+    timestamptz failed_at
+  }
+  LEDGER_ACCOUNTS ||--o{ LEDGER_ENTRIES : "user_id"
+  LEDGER_PROMO_CODES ||--o{ LEDGER_PROMO_REDEMPTIONS : "code"
+  LEDGER_STARS_PAYMENTS ||--o{ LEDGER_REFUND_REQUESTS : "charge_id"
+  LEDGER_GIFT_CATALOG ||--o{ LEDGER_GIFT_ORDERS : "gift_id"
+  LEDGER_STARS_PAYMENTS ||--o{ LEDGER_GIFT_ORDERS : "telegram_charge_id"
+  LEDGER_OUTBOX ||--o{ LEDGER_OUTBOX_DELIVERIES : "outbox_id"
+  LEDGER_OUTBOX ||--o{ LEDGER_OUTBOX_DEAD_LETTERS : "outbox_id"

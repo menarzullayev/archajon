@@ -1,0 +1,53 @@
+erDiagram
+  BOT_PROCESSED_UPDATES {
+    bigint update_id PK
+    timestamptz received_at
+  }
+  BOT_SUPPORT_TICKETS {
+    bigserial id PK
+    bigint user_id
+    text topic
+    text status
+    text charge_id
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  BOT_SUPPORT_MESSAGES {
+    bigserial id PK
+    bigint ticket_id FK
+    text author
+    text body
+    timestamptz at
+  }
+  BOT_BROADCASTS {
+    bigserial id PK
+    text title
+    jsonb texts
+    jsonb segment
+    text status
+    timestamptz scheduled_at
+    bigint approved_by
+    timestamptz approved_at
+    timestamptz created_at
+  }
+  BOT_BROADCAST_DELIVERIES {
+    bigint broadcast_id PK,FK
+    bigint user_id PK
+    text status
+    timestamptz sent_at
+    text error
+  }
+  BOT_USER_STATE {
+    bigint user_id PK
+    text lang
+    text step
+    jsonb data
+    timestamptz updated_at
+  }
+  BOT_RATE_LIMIT_COUNTERS {
+    text key PK
+    timestamptz window_start PK
+    integer count
+  }
+  BOT_SUPPORT_TICKETS ||--o{ BOT_SUPPORT_MESSAGES : "ticket_id"
+  BOT_BROADCASTS ||--o{ BOT_BROADCAST_DELIVERIES : "broadcast_id"

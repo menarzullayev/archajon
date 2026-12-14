@@ -50,7 +50,7 @@ export default async function setup(project: TestProject) {
   try {
     const conn = (database: string) => postgres({ host: '127.0.0.1', port, user: 'postgres', password: adminPassword, database, max: 1 });
     const boot = conn('postgres');
-    await boot.unsafe('create database archajon');
+    await boot.unsafe("create database archajon encoding 'UTF8' template template0 lc_collate 'C' lc_ctype 'C'");
     await boot.end();
     const admin = conn('archajon');
     const migDir = resolve(import.meta.dirname, '../../../packages/db/migrations');

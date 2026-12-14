@@ -1,0 +1,88 @@
+erDiagram
+  JOBS_JOBS {
+    uuid id PK
+    bigint user_id
+    text kind
+    jsonb params
+    text state
+    integer attempts
+    integer max_attempts
+    timestamptz run_after
+    text locked_by
+    timestamptz locked_at
+    jsonb result
+    text error
+    bigint cost_micro_usd
+    text idempotency_key UK
+    timestamptz created_at
+    timestamptz finished_at
+    text provider
+  }
+  JOBS_OUTBOX {
+    bigserial id PK
+    text topic
+    jsonb payload
+    timestamptz created_at
+    timestamptz processed_at
+  }
+  JOBS_JOB_ASSETS {
+    uuid id PK
+    uuid job_id FK
+    text kind
+    text variant
+    text path
+    bigint bytes
+    text mime
+    text sha256
+    text ledger_ref
+    timestamptz expires_at
+    timestamptz deleted_at
+    timestamptz created_at
+  }
+  JOBS_JOB_INPUTS {
+    uuid id PK
+    uuid job_id FK
+    text path
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz deleted_at
+  }
+  JOBS_JOB_EVENTS {
+    bigserial id PK
+    uuid job_id FK
+    text kind
+    integer attempt
+    jsonb detail
+    timestamptz at
+  }
+  JOBS_PROVIDER_USAGE {
+    date day PK
+    text provider PK
+    text model PK
+    integer requests
+    numeric units
+    bigint cost_micro_usd
+  }
+  JOBS_PROVIDER_BUDGETS {
+    text provider PK
+    bigint daily_limit_micro_usd
+    boolean enabled
+  }
+  JOBS_OUTBOX_DELIVERIES {
+    bigint outbox_id PK,FK
+    text consumer PK
+    timestamptz processed_at
+  }
+  JOBS_OUTBOX_DEAD_LETTERS {
+    bigserial id PK
+    bigint outbox_id FK,UK
+    text consumer UK
+    text error
+    integer attempts
+    timestamptz failed_at
+  }
+  JOBS_JOBS ||--o{ JOBS_JOB_ASSETS : "job_id"
+  JOBS_JOBS ||--o{ JOBS_JOB_INPUTS : "job_id"
+  JOBS_JOBS ||--o{ JOBS_JOB_EVENTS : "job_id"
+  JOBS_OUTBOX ||--o{ JOBS_OUTBOX_DELIVERIES : "outbox_id"
+  JOBS_OUTBOX ||--o{ JOBS_OUTBOX_DEAD_LETTERS : "outbox_id"

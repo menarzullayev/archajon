@@ -26,9 +26,48 @@ psql $P -d $DB -At -c "select balance from ledger.apply_entry(5005, 1, 'signup_b
 # barrier: a holder session keeps an advisory lock; the 30 sessions connect, queue on the shared lock, and all start together on release
 psql $P -d $DB -At -c "select pg_advisory_lock(42); select pg_sleep(3)" >/dev/null 2>&1 &
 sleep 0.7
-seq 30 | xargs -P 30 -I{} psql $P -d $DB -At -c "select pg_advisory_lock_shared(42)" -c "select duplicate from ledger.apply_entry(5005, 10, 'referral', null, 'race1')" >$TD/aj_r.$$ 2>&1
+seq 30 | xargs -P 30 -I{} psql $P -d $DB -At -c "select pg_advisory_lock_shared(42)" -c "select duplicate from ledger.apply_entry(5005, 10, 'signup_bonus', null, 'race1')" >$TD/aj_r.$$ 2>&1
 wait
 F_CNT=$(grep -c '^f$' $TD/aj_r.$$); T_CNT=$(grep -c '^t$' $TD/aj_r.$$); ERR=$(grep -ci 'error' $TD/aj_r.$$); rm -f $TD/aj_r.$$
 BAL=$(psql $P -d $DB -At -c "select balance from ledger.accounts where user_id=5005")
 ENT=$(psql $P -d $DB -At -c "select count(*) from ledger.entries where idempotency_key='race1'")
 if [ "$BAL" = 11 ] && [ "$ENT" = 1 ] && [ "$F_CNT" = 1 ] && [ "$T_CNT" = 29 ] && [ "$ERR" = 0 ]; then echo "CONCURRENT IDEMPOTENCY PASS (30 sessions: 1 original + 29 duplicates, balance 11, no errors)"; else echo "CONCURRENT IDEMPOTENCY FAIL (original=$F_CNT duplicates=$T_CNT errors=$ERR balance=$BAL entries=$ENT)"; exit 1; fi
+
+# ---- ARCHA.18 races: every session waits on a shared advisory lock, then all fire together ----
+TD=$HOME/apps/archajon/tmp
+race() {  # race <sessions> <sql with {} = session number> ; prints raw outputs of all sessions to $TD/race.out
+  psql $P -d $DB -At -c "select pg_advisory_lock(43); select pg_sleep(3)" >/dev/null 2>&1 &
+  sleep 0.7
+  seq "$1" | xargs -P "$1" -I{} psql $P -d $DB -At -c "select pg_advisory_lock_shared(43)" -c "$2" >$TD/race.out 2>&1
+  wait
+}
+
+# race A: opposite-direction transfers must not deadlock and must conserve points
+psql $P -d $DB -At -c "select ledger.apply_entry(7777, 100, 'signup_bonus', null, 'rA1'); select ledger.apply_entry(7778, 100, 'signup_bonus', null, 'rA2')" >/dev/null
+race 20 "select case when {} % 2 = 0 then (select from_balance from ledger.transfer_points(7777, 7778, 1, 'ta-{}')) else (select from_balance from ledger.transfer_points(7778, 7777, 1, 'ta-{}')) end"
+ERR=$(grep -ci 'error\|deadlock' $TD/race.out)
+SUM=$(psql $P -d $DB -At -c "select sum(balance) from ledger.accounts where user_id in (7777, 7778)")
+ROWS=$(psql $P -d $DB -At -c "select count(*) from ledger.points_transfers where key like 'ta-%'")
+if [ "$ERR" = 0 ] && [ "$SUM" = 200 ] && [ "$ROWS" = 20 ]; then echo "CONCURRENT TRANSFERS PASS (20 opposite transfers, no deadlock, points conserved, 20 rows)"; else echo "CONCURRENT TRANSFERS FAIL (errors=$ERR sum=$SUM rows=$ROWS)"; exit 1; fi
+
+# race B: a promo with max_uses=5 hit by 20 different users is redeemed exactly 5 times
+psql $P -d $DB -At -c "insert into ledger.promo_codes(code, reward_points, max_uses) values ('RACE5', 3, 5)" >/dev/null
+race 20 "select balance from ledger.redeem_promo('RACE5', 8000 + {}, 'rp-{}')"
+USED=$(psql $P -d $DB -At -c "select used from ledger.promo_codes where code = 'RACE5'")
+RED=$(psql $P -d $DB -At -c "select count(*) from ledger.promo_redemptions where code = 'RACE5'")
+CRED=$(psql $P -d $DB -At -c "select count(*) from ledger.entries where reason = 'promo_redeem' and ref = 'RACE5'")
+CLEAN=$(grep -c 'AJ_PROMO_EXHAUSTED' $TD/race.out); RAW=$(grep -ci 'violates check constraint' $TD/race.out)
+if [ "$USED" = 5 ] && [ "$RED" = 5 ] && [ "$CRED" = 5 ] && [ "$CLEAN" = 15 ] && [ "$RAW" = 0 ]; then echo "CONCURRENT PROMO PASS (20 users, 5 redemptions, 5 credits, 15 clean AJ007 rejections)"; else echo "CONCURRENT PROMO FAIL (used=$USED redemptions=$RED credits=$CRED clean=$CLEAN raw=$RAW)"; exit 1; fi
+
+# race C: persistent rate limit allows exactly max calls under concurrency
+race 30 "select bot.hit_rate_limit('race-key', 600, 10)"
+OKS=$(grep -c '^t$' $TD/race.out)
+if [ "$OKS" = 10 ]; then echo "CONCURRENT RATE LIMIT PASS (30 calls, exactly 10 allowed)"; else echo "CONCURRENT RATE LIMIT FAIL (allowed=$OKS)"; exit 1; fi
+
+# race D: 4 consumers sessions of the SAME consumer never get the same outbox event
+psql $P -d $DB -At -c "insert into core.outbox(topic, payload) select 'race.v1', '{}' from generate_series(1, 20)" >/dev/null
+psql $P -d $DB -At -c "delete from core.outbox_deliveries" >/dev/null
+race 4 "begin; select id from core.outbox_claim('bot', 10) where true; select pg_sleep(1); commit;"
+TOTAL=$(grep -E '^[0-9]+$' $TD/race.out | wc -l); UNIQ=$(grep -E '^[0-9]+$' $TD/race.out | sort -u | wc -l)
+if [ "$TOTAL" = "$UNIQ" ] && [ "$TOTAL" -ge 10 ]; then echo "CONCURRENT OUTBOX CLAIM PASS ($TOTAL events claimed by 4 sessions, no duplicates)"; else echo "CONCURRENT OUTBOX CLAIM FAIL (total=$TOTAL unique=$UNIQ)"; exit 1; fi
+rm -f $TD/race.out

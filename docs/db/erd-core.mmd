@@ -1,0 +1,529 @@
+erDiagram
+  CORE_USERS {
+    bigint id PK
+    text username
+    text first_name
+    text last_name
+    text language_code
+    boolean is_premium
+    bigint referrer_id FK
+    text region FK
+    timestamptz created_at
+    timestamptz last_seen_at
+    timestamptz banned_at
+    text district_id FK
+  }
+  CORE_TREES {
+    uuid id PK
+    bigint owner_id FK
+    text kind
+    text title
+    text topic
+    text level
+    text design_id FK
+    timestamptz created_at
+    text season_code FK
+    integer version
+  }
+  CORE_TEAM_MEMBERS {
+    uuid tree_id PK,FK
+    bigint user_id PK,FK
+    timestamptz joined_at
+    text role
+  }
+  CORE_QUESTIONS {
+    serial id PK
+    text topic
+    text lang
+    text body
+    jsonb options
+    bigint author_id FK
+    boolean active
+    text status
+    bigint moderated_by FK
+    timestamptz moderated_at
+    text season_code FK
+  }
+  CORE_TREE_QUESTIONS {
+    uuid tree_id PK,FK
+    smallint position PK
+    integer question_id FK
+    smallint correct_option
+  }
+  CORE_GUESSES {
+    bigserial id PK
+    uuid tree_id FK,UK
+    bigint guesser_id FK,UK
+    text display_name
+    smallint score
+    jsonb answers
+    timestamptz created_at
+  }
+  CORE_LETTERS {
+    bigserial id PK
+    uuid tree_id FK
+    bigint author_id FK
+    text body
+    char1 hint_letter
+    timestamptz opens_at
+    timestamptz created_at
+  }
+  CORE_GROUPS {
+    bigint chat_id PK
+    text title
+    bigint added_by FK
+    timestamptz created_at
+  }
+  CORE_SANTA_ROOMS {
+    uuid id PK
+    bigint chat_id FK
+    bigint organizer_id FK
+    text budget_note
+    text state
+    timestamptz created_at
+  }
+  CORE_SANTA_MEMBERS {
+    uuid room_id PK,FK
+    bigint user_id PK,FK
+    bigint target_id FK
+    integer draw_round
+  }
+  CORE_OUTBOX {
+    bigserial id PK
+    text topic
+    jsonb payload
+    timestamptz created_at
+    timestamptz processed_at
+  }
+  CORE_REGIONS {
+    text code PK
+    text name_uz
+    text name_ru
+    text name_en
+    smallint sort UK
+  }
+  CORE_DISTRICTS {
+    text code PK
+    text region_code FK
+    text name_uz
+    text name_ru
+    text name_en
+  }
+  CORE_USER_SETTINGS {
+    bigint user_id PK,FK
+    text language
+    boolean notify_guess
+    boolean notify_letters
+    boolean notify_marketing
+    boolean show_name_publicly
+    text theme
+    timestamptz updated_at
+  }
+  CORE_USER_CONSENTS {
+    bigserial id PK
+    bigint user_id FK
+    text kind
+    text version
+    boolean granted
+    text source
+    timestamptz at
+  }
+  CORE_USER_SESSIONS {
+    uuid jti PK
+    bigint user_id FK
+    timestamptz issued_at
+    timestamptz expires_at
+    timestamptz revoked_at
+  }
+  CORE_USER_BANS {
+    bigserial id PK
+    bigint user_id FK
+    text reason
+    bigint by_user_id FK
+    timestamptz starts_at
+    timestamptz expires_at
+    timestamptz lifted_at
+  }
+  CORE_ADMIN_USERS {
+    bigint user_id PK,FK
+    text role
+    bigint granted_by FK
+    timestamptz granted_at
+  }
+  CORE_AUDIT_LOG {
+    bigserial id PK
+    timestamptz at
+    bigint actor_id
+    text action
+    text target_kind
+    text target_id
+    jsonb details
+  }
+  CORE_USER_CLIENTS {
+    bigint user_id PK,FK
+    text platform
+    text tg_version
+    text app_version
+    timestamptz last_seen
+  }
+  CORE_IDEMPOTENCY_KEYS {
+    bigint user_id PK,FK
+    text key PK
+    text request_hash
+    integer status_code
+    jsonb response
+    timestamptz created_at
+    timestamptz expires_at
+  }
+  CORE_FRIENDSHIPS {
+    bigint a PK,FK
+    bigint b PK,FK
+    timestamptz since
+  }
+  CORE_USER_BLOCKS {
+    bigint blocker PK,FK
+    bigint blocked PK,FK
+    timestamptz at
+  }
+  CORE_SEASONS {
+    text code PK
+    text name_uz
+    text name_ru
+    text name_en
+    text theme
+    timestamptz starts_at
+    timestamptz ends_at
+    boolean active
+  }
+  CORE_TREE_DESIGNS {
+    text id PK
+    text kind
+    text name_uz
+    text name_ru
+    text name_en
+    text tier
+    integer price_points
+    boolean is_3d
+    boolean animated
+    boolean active
+    smallint sort
+  }
+  CORE_QUESTION_TRANSLATIONS {
+    integer question_id PK,FK
+    text lang PK
+    text body
+    jsonb options
+  }
+  CORE_TREE_EVENTS {
+    bigserial id PK
+    uuid tree_id FK
+    text kind
+    bigint actor_id FK
+    jsonb payload
+    timestamptz created_at
+  }
+  CORE_USER_REPORTS {
+    bigserial id PK
+    bigint reporter_id FK
+    text target_kind
+    text target_id
+    text reason
+    text details
+    text status
+    bigint resolved_by FK
+    timestamptz resolved_at
+    timestamptz created_at
+  }
+  CORE_ACHIEVEMENTS {
+    text code PK
+    text name_uz
+    text name_ru
+    text name_en
+    integer reward_points
+    text icon_emoji
+  }
+  CORE_USER_ACHIEVEMENTS {
+    bigint user_id PK,FK
+    text code PK,FK
+    timestamptz earned_at
+  }
+  CORE_DAILY_ACTIVITY {
+    bigint user_id PK,FK
+    date day PK
+    integer actions
+  }
+  CORE_MARATHONS {
+    bigserial id PK
+    date day UK
+    text status
+    timestamptz created_at
+  }
+  CORE_MARATHON_RESULTS {
+    bigint marathon_id PK,FK,UK
+    bigint user_id PK,FK
+    integer rank UK
+    integer score
+    integer reward_points
+    timestamptz paid_at
+  }
+  CORE_INVITE_LINKS {
+    text code PK
+    bigint owner_id FK
+    text source
+    uuid tree_id FK
+    integer clicks
+    integer joins
+    timestamptz created_at
+    timestamptz expires_at
+  }
+  CORE_TEAM_INVITES {
+    text code PK
+    uuid tree_id FK
+    bigint created_by FK
+    timestamptz expires_at
+    integer max_uses
+    integer used
+  }
+  CORE_SANTA_WISHES {
+    uuid room_id PK,FK
+    bigint user_id PK,FK
+    text wish
+  }
+  CORE_SANTA_EXCLUSIONS {
+    uuid room_id PK,FK
+    bigint a PK,FK
+    bigint b PK,FK
+  }
+  CORE_SANTA_DRAWS {
+    bigserial id PK
+    uuid room_id FK,UK
+    integer round UK
+    text seed_hash
+    timestamptz drawn_at
+  }
+  CORE_GROUP_GAMES {
+    uuid id PK
+    bigint chat_id FK
+    text kind
+    text state
+    bigint created_by FK
+    timestamptz created_at
+    timestamptz finished_at
+  }
+  CORE_GROUP_GAME_ROUNDS {
+    uuid game_id PK,FK
+    integer round PK
+    integer question_id FK
+    text state
+  }
+  CORE_GROUP_GAME_ANSWERS {
+    uuid game_id PK
+    integer round PK
+    bigint user_id PK,FK
+    smallint answer
+    timestamptz created_at
+  }
+  CORE_NOTIFICATIONS {
+    bigserial id PK
+    bigint user_id FK,UK
+    text kind
+    jsonb payload
+    text dedupe_key UK
+    text status
+    timestamptz send_after
+    timestamptz sent_at
+    integer attempts
+    text error
+    timestamptz created_at
+  }
+  CORE_TEXT_BLOCKLIST {
+    serial id PK
+    text pattern UK
+    text kind UK
+    text lang UK
+    text severity
+    boolean active
+  }
+  CORE_QUESTION_STATS {
+    integer question_id PK,FK
+    bigint shown
+    bigint correct
+    bigint skipped
+  }
+  CORE_TREE_ORNAMENTS {
+    bigserial id PK
+    uuid tree_id FK,UK
+    bigint guess_id FK,UK
+    smallint slot UK
+    smallint branch
+    text color
+  }
+  CORE_TREE_STATS {
+    uuid tree_id PK,FK
+    bigint views
+    bigint shares
+    integer guesses_count
+    timestamptz updated_at
+  }
+  CORE_LETTER_MEDIA {
+    bigserial id PK
+    bigint letter_id FK,UK
+    text kind
+    text tg_file_id
+    integer duration_sec
+    integer bytes
+  }
+  CORE_COMPAT_TESTS {
+    uuid id PK
+    bigint user_a FK
+    bigint user_b FK
+    text state
+    smallint score
+    timestamptz created_at
+    timestamptz finished_at
+  }
+  CORE_COMPAT_ANSWERS {
+    uuid test_id PK,FK
+    bigint user_id PK,FK
+    smallint position PK
+    smallint answer
+  }
+  CORE_ANON_SECRETS {
+    uuid id PK
+    bigint chat_id FK
+    text author_hash
+    text body
+    text state
+    timestamptz created_at
+  }
+  CORE_ANON_SECRET_GUESSES {
+    uuid secret_id PK,FK
+    bigint guesser_id PK,FK
+    bigint guessed_user_id FK
+    timestamptz created_at
+  }
+  CORE_FEATURE_FLAGS {
+    text key PK
+    boolean enabled
+    smallint rollout_percent
+    bigint allow_user_ids
+    timestamptz updated_at
+    bigint updated_by FK
+  }
+  CORE_EXPERIMENTS {
+    text key PK
+    jsonb variants
+    boolean active
+    timestamptz started_at
+  }
+  CORE_EXPERIMENT_ASSIGNMENTS {
+    bigint user_id PK,FK
+    text experiment PK,FK
+    text variant
+    timestamptz assigned_at
+  }
+  CORE_SHARE_CARDS {
+    bigserial id PK
+    uuid tree_id FK,UK
+    text kind UK
+    text lang UK
+    text asset_path
+    integer tree_version UK
+    timestamptz created_at
+  }
+  CORE_OUTBOX_DELIVERIES {
+    bigint outbox_id PK,FK
+    text consumer PK
+    timestamptz processed_at
+  }
+  CORE_OUTBOX_DEAD_LETTERS {
+    bigserial id PK
+    bigint outbox_id FK,UK
+    text consumer UK
+    text error
+    integer attempts
+    timestamptz failed_at
+  }
+  CORE_USERS ||--o{ CORE_USERS : "referrer_id"
+  CORE_DISTRICTS ||--o{ CORE_USERS : "district_id"
+  CORE_REGIONS ||--o{ CORE_USERS : "region"
+  CORE_USERS ||--o{ CORE_TREES : "owner_id"
+  CORE_SEASONS ||--o{ CORE_TREES : "season_code"
+  CORE_TREE_DESIGNS ||--o{ CORE_TREES : "design_id"
+  CORE_TREES ||--o{ CORE_TEAM_MEMBERS : "tree_id"
+  CORE_USERS ||--o{ CORE_TEAM_MEMBERS : "user_id"
+  CORE_USERS ||--o{ CORE_QUESTIONS : "author_id"
+  CORE_USERS ||--o{ CORE_QUESTIONS : "moderated_by"
+  CORE_SEASONS ||--o{ CORE_QUESTIONS : "season_code"
+  CORE_TREES ||--o{ CORE_TREE_QUESTIONS : "tree_id"
+  CORE_QUESTIONS ||--o{ CORE_TREE_QUESTIONS : "question_id"
+  CORE_TREES ||--o{ CORE_GUESSES : "tree_id"
+  CORE_USERS ||--o{ CORE_GUESSES : "guesser_id"
+  CORE_TREES ||--o{ CORE_LETTERS : "tree_id"
+  CORE_USERS ||--o{ CORE_LETTERS : "author_id"
+  CORE_USERS ||--o{ CORE_GROUPS : "added_by"
+  CORE_GROUPS ||--o{ CORE_SANTA_ROOMS : "chat_id"
+  CORE_USERS ||--o{ CORE_SANTA_ROOMS : "organizer_id"
+  CORE_SANTA_ROOMS ||--o{ CORE_SANTA_MEMBERS : "room_id"
+  CORE_USERS ||--o{ CORE_SANTA_MEMBERS : "user_id"
+  CORE_USERS ||--o{ CORE_SANTA_MEMBERS : "target_id"
+  CORE_REGIONS ||--o{ CORE_DISTRICTS : "region_code"
+  CORE_USERS ||--o{ CORE_USER_SETTINGS : "user_id"
+  CORE_USERS ||--o{ CORE_USER_CONSENTS : "user_id"
+  CORE_USERS ||--o{ CORE_USER_SESSIONS : "user_id"
+  CORE_USERS ||--o{ CORE_USER_BANS : "user_id"
+  CORE_USERS ||--o{ CORE_USER_BANS : "by_user_id"
+  CORE_USERS ||--o{ CORE_ADMIN_USERS : "user_id"
+  CORE_USERS ||--o{ CORE_ADMIN_USERS : "granted_by"
+  CORE_USERS ||--o{ CORE_USER_CLIENTS : "user_id"
+  CORE_USERS ||--o{ CORE_IDEMPOTENCY_KEYS : "user_id"
+  CORE_USERS ||--o{ CORE_FRIENDSHIPS : "a"
+  CORE_USERS ||--o{ CORE_FRIENDSHIPS : "b"
+  CORE_USERS ||--o{ CORE_USER_BLOCKS : "blocker"
+  CORE_USERS ||--o{ CORE_USER_BLOCKS : "blocked"
+  CORE_QUESTIONS ||--o{ CORE_QUESTION_TRANSLATIONS : "question_id"
+  CORE_TREES ||--o{ CORE_TREE_EVENTS : "tree_id"
+  CORE_USERS ||--o{ CORE_TREE_EVENTS : "actor_id"
+  CORE_USERS ||--o{ CORE_USER_REPORTS : "reporter_id"
+  CORE_USERS ||--o{ CORE_USER_REPORTS : "resolved_by"
+  CORE_USERS ||--o{ CORE_USER_ACHIEVEMENTS : "user_id"
+  CORE_ACHIEVEMENTS ||--o{ CORE_USER_ACHIEVEMENTS : "code"
+  CORE_USERS ||--o{ CORE_DAILY_ACTIVITY : "user_id"
+  CORE_MARATHONS ||--o{ CORE_MARATHON_RESULTS : "marathon_id"
+  CORE_USERS ||--o{ CORE_MARATHON_RESULTS : "user_id"
+  CORE_USERS ||--o{ CORE_INVITE_LINKS : "owner_id"
+  CORE_TREES ||--o{ CORE_INVITE_LINKS : "tree_id"
+  CORE_TREES ||--o{ CORE_TEAM_INVITES : "tree_id"
+  CORE_USERS ||--o{ CORE_TEAM_INVITES : "created_by"
+  CORE_SANTA_ROOMS ||--o{ CORE_SANTA_WISHES : "room_id"
+  CORE_USERS ||--o{ CORE_SANTA_WISHES : "user_id"
+  CORE_SANTA_ROOMS ||--o{ CORE_SANTA_EXCLUSIONS : "room_id"
+  CORE_USERS ||--o{ CORE_SANTA_EXCLUSIONS : "a"
+  CORE_USERS ||--o{ CORE_SANTA_EXCLUSIONS : "b"
+  CORE_SANTA_ROOMS ||--o{ CORE_SANTA_DRAWS : "room_id"
+  CORE_GROUPS ||--o{ CORE_GROUP_GAMES : "chat_id"
+  CORE_USERS ||--o{ CORE_GROUP_GAMES : "created_by"
+  CORE_GROUP_GAMES ||--o{ CORE_GROUP_GAME_ROUNDS : "game_id"
+  CORE_QUESTIONS ||--o{ CORE_GROUP_GAME_ROUNDS : "question_id"
+  CORE_USERS ||--o{ CORE_GROUP_GAME_ANSWERS : "user_id"
+  CORE_GROUP_GAME_ROUNDS ||--o{ CORE_GROUP_GAME_ANSWERS : "game_id,round"
+  CORE_USERS ||--o{ CORE_NOTIFICATIONS : "user_id"
+  CORE_QUESTIONS ||--o{ CORE_QUESTION_STATS : "question_id"
+  CORE_TREES ||--o{ CORE_TREE_ORNAMENTS : "tree_id"
+  CORE_GUESSES ||--o{ CORE_TREE_ORNAMENTS : "guess_id"
+  CORE_TREES ||--o{ CORE_TREE_STATS : "tree_id"
+  CORE_LETTERS ||--o{ CORE_LETTER_MEDIA : "letter_id"
+  CORE_USERS ||--o{ CORE_COMPAT_TESTS : "user_a"
+  CORE_USERS ||--o{ CORE_COMPAT_TESTS : "user_b"
+  CORE_COMPAT_TESTS ||--o{ CORE_COMPAT_ANSWERS : "test_id"
+  CORE_USERS ||--o{ CORE_COMPAT_ANSWERS : "user_id"
+  CORE_GROUPS ||--o{ CORE_ANON_SECRETS : "chat_id"
+  CORE_ANON_SECRETS ||--o{ CORE_ANON_SECRET_GUESSES : "secret_id"
+  CORE_USERS ||--o{ CORE_ANON_SECRET_GUESSES : "guesser_id"
+  CORE_USERS ||--o{ CORE_ANON_SECRET_GUESSES : "guessed_user_id"
+  CORE_USERS ||--o{ CORE_FEATURE_FLAGS : "updated_by"
+  CORE_USERS ||--o{ CORE_EXPERIMENT_ASSIGNMENTS : "user_id"
+  CORE_EXPERIMENTS ||--o{ CORE_EXPERIMENT_ASSIGNMENTS : "experiment"
+  CORE_TREES ||--o{ CORE_SHARE_CARDS : "tree_id"
+  CORE_OUTBOX ||--o{ CORE_OUTBOX_DELIVERIES : "outbox_id"
+  CORE_OUTBOX ||--o{ CORE_OUTBOX_DEAD_LETTERS : "outbox_id"
