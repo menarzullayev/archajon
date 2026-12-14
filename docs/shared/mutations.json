@@ -1,0 +1,852 @@
+{
+  "note": "Each mutation breaks one rule. packages/db/scripts/mutate-shared.mjs applies it, runs the listed tests (cwd packages/shared) and demands that they fail.",
+  "mutations": [
+    {
+      "id": "EV01-schema-weaken",
+      "cap": "EV01",
+      "file": "packages/shared/src/events.ts",
+      "find": "userId: z.number().int(), referrerId: z.number().int().nullable() }),\n  'tree.created",
+      "replace": "userId: z.string(), referrerId: z.number().int().nullable() }),\n  'tree.created",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of user.registered.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV02-schema-weaken",
+      "cap": "EV02",
+      "file": "packages/shared/src/events.ts",
+      "find": "treeId: z.string().uuid(), ownerId: z.number().int() }),\n  'guess",
+      "replace": "treeId: z.string(), ownerId: z.number().int() }),\n  'guess",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of tree.created.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV03-schema-weaken",
+      "cap": "EV03",
+      "file": "packages/shared/src/events.ts",
+      "find": "score: z.number().int().min(0).max(10)",
+      "replace": "score: z.number().int().min(0).max(11)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of guess.submitted.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV04-schema-weaken",
+      "cap": "EV04",
+      "file": "packages/shared/src/events.ts",
+      "find": "balance: z.number().int().min(0), reason",
+      "replace": "balance: z.number().int(), reason",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of points.changed.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV05-schema-weaken",
+      "cap": "EV05",
+      "file": "packages/shared/src/events.ts",
+      "find": "stars: z.number().int().positive(), chargeId: z.string() }),\n  'job.requested",
+      "replace": "stars: z.number().int(), chargeId: z.string() }),\n  'job.requested",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of payment.paid.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV06-schema-weaken",
+      "cap": "EV06",
+      "file": "packages/shared/src/events.ts",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem']) }),\n  'user.deletion",
+      "replace": "'ai_image', 'ai_video', 'greeting_video']) }),\n  'user.deletion",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of job.requested.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV07-schema-weaken",
+      "cap": "EV07",
+      "file": "packages/shared/src/events.ts",
+      "find": "'user.deletion_requested.v1': z.object({ userId: z.number().int() })",
+      "replace": "'user.deletion_requested.v1': z.object({ userId: z.number().int(), extra: z.string() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of user.deletion_requested.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV08-schema-weaken",
+      "cap": "EV08",
+      "file": "packages/shared/src/events.ts",
+      "find": "'user.deleted.v1': z.object({ userId: z.number().int() })",
+      "replace": "'user.deleted.v1': z.object({ userId: z.string() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of user.deleted.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV09-schema-weaken",
+      "cap": "EV09",
+      "file": "packages/shared/src/events.ts",
+      "find": "giftId: z.string(), stars: z.number().int().positive() }),\n  'payment.refunded",
+      "replace": "giftId: z.string(), stars: z.number().int() }),\n  'payment.refunded",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of gift.paid.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV10-schema-weaken",
+      "cap": "EV10",
+      "file": "packages/shared/src/events.ts",
+      "find": "kind: z.enum(['points_pack', 'subscription', 'item']), stars: z.number().int().positive() }),\n  'refund.rejected",
+      "replace": "kind: z.enum(['points_pack', 'subscription']), stars: z.number().int().positive() }),\n  'refund.rejected",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of payment.refunded.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV11-schema-weaken",
+      "cap": "EV11",
+      "file": "packages/shared/src/events.ts",
+      "find": "'refund.rejected.v1': z.object({ userId: z.number().int(), chargeId: z.string() })",
+      "replace": "'refund.rejected.v1': z.object({ userId: z.number().int(), chargeId: z.number() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of refund.rejected.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV12-schema-weaken",
+      "cap": "EV12",
+      "file": "packages/shared/src/events.ts",
+      "find": "'gift.refunded.v1': z.object({ orderId: z.string().uuid() })",
+      "replace": "'gift.refunded.v1': z.object({ orderId: z.string() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of gift.refunded.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV13-schema-weaken",
+      "cap": "EV13",
+      "file": "packages/shared/src/events.ts",
+      "find": "userId: z.number().int(), ok: z.boolean() })",
+      "replace": "userId: z.number().int(), ok: z.string() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of job.finished.v1 was weakened or changed without a snapshot update / new version"
+    },
+    {
+      "id": "EV14-detector-enum",
+      "cap": "EV14",
+      "file": "packages/shared/test/breaking.ts",
+      "find": "if (lost.length) out.push(`${path}: enum lost ${JSON.stringify(lost)}`);",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "a removed enum value would no longer count as a breaking change"
+    },
+    {
+      "id": "EV14-detector-required",
+      "cap": "EV14",
+      "file": "packages/shared/test/breaking.ts",
+      "find": "for (const key of nreq) if (!oreq.includes(key)) out.push(`${path}.${key}: became required`);",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "a newly required field would no longer count as a breaking change"
+    },
+    {
+      "id": "EV14-detector-max",
+      "cap": "EV14",
+      "file": "packages/shared/test/breaking.ts",
+      "find": "for (const k of ['maximum', 'exclusiveMaximum', 'maxLength', 'maxItems']) {",
+      "replace": "for (const k of ['exclusiveMaximum', 'maxLength', 'maxItems']) {",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "a lowered maximum would no longer count as a breaking change"
+    },
+    {
+      "id": "EV14-wiring-allowlist",
+      "cap": "EV14",
+      "file": "packages/shared/test/event-wiring.test.ts",
+      "find": "const NO_PRODUCER: Partial<Record<EventTopic, string>> = {\n",
+      "replace": "const NO_PRODUCER: Partial<Record<EventTopic, string>> = {\n  'tree.created.v1': 'listed although a producer exists, to prove the test notices a stale entry',\n",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/event-wiring.test.ts"
+      ],
+      "why": "a stale allow-list entry would stay unnoticed"
+    },
+    {
+      "id": "OB01-dead-letter-threshold",
+      "cap": "OB01",
+      "file": "packages/shared/src/outbox.ts",
+      "find": "if (attempts >= max)",
+      "replace": "if (attempts > max)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/outbox.test.ts"
+      ],
+      "why": "an event would be retried one time too many before it is dead-lettered"
+    },
+    {
+      "id": "OB01-no-ack-on-success",
+      "cap": "OB01",
+      "file": "packages/shared/src/outbox.ts",
+      "find": "done.push(id);\n      } catch",
+      "replace": "} catch",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/outbox.test.ts"
+      ],
+      "why": "handled events would never be acked and would be delivered again forever"
+    },
+    {
+      "id": "OB01-fail-recorded",
+      "cap": "OB01",
+      "file": "packages/shared/src/outbox.ts",
+      "find": "const attempts = Number((await q(`select ${s}.outbox_fail($1, $2, $3) as n`, [o.consumer, id, msg]))[0]?.['n'] ?? 1);",
+      "replace": "const attempts = 1;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/outbox.test.ts"
+      ],
+      "why": "failures would not be recorded, so nothing is ever dead-lettered"
+    },
+    {
+      "id": "OB01-handled-count",
+      "cap": "OB01",
+      "file": "packages/shared/src/outbox.ts",
+      "find": "handled: done.length - dead",
+      "replace": "handled: done.length",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/outbox.test.ts"
+      ],
+      "why": "dead-lettered events would be reported as handled"
+    },
+    {
+      "id": "PR01-pack-price",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "{ id: 'pack_25', points: 25, stars: 82 }",
+      "replace": "{ id: 'pack_25', points: 25, stars: 81 }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "a price changed without bumping PRICES_VERSION"
+    },
+    {
+      "id": "PR01-cost",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "ai_video: 35,",
+      "replace": "ai_video: 36,",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "a point cost changed without bumping PRICES_VERSION"
+    },
+    {
+      "id": "PR01-subscription-period",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "periodSeconds: 2_592_000",
+      "replace": "periodSeconds: 2_678_400",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts",
+        "test/shared.test.ts"
+      ],
+      "why": "Telegram only allows 30-day subscriptions"
+    },
+    {
+      "id": "PR01-version-format",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "PRICES_VERSION = '2026-12-15.1'",
+      "replace": "PRICES_VERSION = '2026-12-15'",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the version no longer has the YYYY-MM-DD.N shape"
+    },
+    {
+      "id": "PR01-pack-added",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "  { id: 'pack_100', points: 100, stars: 292 },\n",
+      "replace": "  { id: 'pack_100', points: 100, stars: 292 },\n  { id: 'pack_200', points: 200, stars: 560 },\n",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts",
+        "test/shared.test.ts"
+      ],
+      "why": "a pack was added without bumping PRICES_VERSION and respecting the purchase limit"
+    },
+    {
+      "id": "PR02-daily-limit",
+      "cap": "PR02",
+      "file": "packages/shared/src/prices.ts",
+      "find": "SEND_POINTS_DAILY_LIMIT = 50",
+      "replace": "SEND_POINTS_DAILY_LIMIT = 500",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the daily send limit grows silently"
+    },
+    {
+      "id": "PR02-refund-window",
+      "cap": "PR02",
+      "file": "packages/shared/src/prices.ts",
+      "find": "REFUND_WINDOW_DAYS = 7",
+      "replace": "REFUND_WINDOW_DAYS = 30",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the refund window grows silently"
+    },
+    {
+      "id": "PR02-earn",
+      "cap": "PR02",
+      "file": "packages/shared/src/prices.ts",
+      "find": "POINT_EARN = { referral: 1, signup_bonus: 0 }",
+      "replace": "POINT_EARN = { referral: 5, signup_bonus: 0 }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the referral reward grows silently"
+    },
+    {
+      "id": "LT01-delta-range",
+      "cap": "LT01",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "Math.abs(n) <= 100_000",
+      "replace": "Math.abs(n) <= 1_000_000",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/shared.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a huge credit would be accepted"
+    },
+    {
+      "id": "LT01-spend-strict",
+      "cap": "LT01",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "export const SpendRequest = z.strictObject({",
+      "replace": "export const SpendRequest = z.object({",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts"
+      ],
+      "why": "unknown fields in a spend request would be silently accepted"
+    },
+    {
+      "id": "LT01-transfer-cap",
+      "cap": "LT01",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "amount: z.number().int().min(1).max(50)",
+      "replace": "amount: z.number().int().min(1).max(500)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a transfer could exceed the daily cap in one go"
+    },
+    {
+      "id": "LT01-balance-negative",
+      "cap": "LT01",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "export const SpendResponse = z.object({ charged: z.number().int().min(0), balance: z.number().int().min(0)",
+      "replace": "export const SpendResponse = z.object({ charged: z.number().int().min(0), balance: z.number().int()",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a negative balance would be a valid response"
+    },
+    {
+      "id": "LT01-key-length",
+      "cap": "LT01",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "idempotencyKey: z.string().min(8).max(200),\n});\nexport type ApplyEntryRequest",
+      "replace": "idempotencyKey: z.string().min(1).max(200),\n});\nexport type ApplyEntryRequest",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/shared.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a one-character idempotency key would be accepted"
+    },
+    {
+      "id": "LT02-reason-removed",
+      "cap": "LT02",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "'achievement', 'spend_letter_unlock'",
+      "replace": "'spend_letter_unlock'",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a reason the database knows would be refused by the type"
+    },
+    {
+      "id": "LT02-code-changed",
+      "cap": "LT02",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "INSUFFICIENT_POINTS: 'AJ001'",
+      "replace": "INSUFFICIENT_POINTS: 'AJ011'",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "the database code of insufficient points would not match the SQL function"
+    },
+    {
+      "id": "LT02-credit-only",
+      "cap": "LT02",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement']",
+      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'admin_adjust']",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts"
+      ],
+      "why": "admin_adjust would become credit-only"
+    },
+    {
+      "id": "ER01-status-in-list",
+      "cap": "ER01",
+      "file": "packages/shared/src/errors.ts",
+      "find": "INSUFFICIENT_POINTS: e(409, 'errInsufficientPoints', 'ledger', 'api')",
+      "replace": "INSUFFICIENT_POINTS: e(422, 'errInsufficientPoints', 'ledger', 'api')",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts"
+      ],
+      "why": "the list and the services would disagree on a status"
+    },
+    {
+      "id": "ER01-ledger-status",
+      "cap": "ER01",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (code === LEDGER_ERRORS.ZERO_DELTA) return c.json({ error: 'ZERO_DELTA' }, 422);",
+      "replace": "if (code === LEDGER_ERRORS.ZERO_DELTA) return c.json({ error: 'ZERO_DELTA' }, 400);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts"
+      ],
+      "why": "the ledger would answer a status the shared list does not know"
+    },
+    {
+      "id": "ER01-api-code",
+      "cap": "ER01",
+      "file": "services/api/src/routes/secrets.ts",
+      "find": "new ApiError(404, 'FEATURE_OFF')",
+      "replace": "new ApiError(404, 'FEATURE_DISABLED')",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts"
+      ],
+      "why": "the API would return a code that is not in the shared list"
+    },
+    {
+      "id": "ER01-code-removed",
+      "cap": "ER01",
+      "file": "packages/shared/src/errors.ts",
+      "find": "  NOT_OWNER: e(403, 'errNotOwner', 'api'),\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts"
+      ],
+      "why": "a code the API returns would be missing from the list"
+    },
+    {
+      "id": "ER02-key-missing-ru",
+      "cap": "ER02",
+      "file": "packages/shared/src/i18n/ru.ts",
+      "find": "  errNotFound: 'Не найдено.',\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts",
+        "test/i18n.test.ts"
+      ],
+      "why": "a Russian user would see an empty error text"
+    },
+    {
+      "id": "ER02-bot-code-status",
+      "cap": "ER02",
+      "file": "packages/shared/src/errors.ts",
+      "find": "BOT_TEMPORARY: e(null, 'tempError', 'bot')",
+      "replace": "BOT_TEMPORARY: e(500, 'tempError', 'bot')",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/errors.test.ts"
+      ],
+      "why": "a bot-only text would get an HTTP status"
+    },
+    {
+      "id": "CR01-fixed-nonce",
+      "cap": "CR01",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "const nonce = randomBytes(NONCE_BYTES);",
+      "replace": "const nonce = Buffer.alloc(NONCE_BYTES);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts"
+      ],
+      "why": "a repeated nonce breaks AES-GCM"
+    },
+    {
+      "id": "CR01-empty-plaintext",
+      "cap": "CR01",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "if (plaintext.length === 0) throw new Error('empty plaintext');",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts"
+      ],
+      "why": "an empty value would be encrypted (and violate the SQL size check)"
+    },
+    {
+      "id": "CR01-short-ciphertext",
+      "cap": "CR01",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "if (enc.length < NONCE_BYTES + TAG_BYTES + 1)",
+      "replace": "if (enc.length < NONCE_BYTES + TAG_BYTES)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "a value with no ciphertext at all would reach the decipher"
+    },
+    {
+      "id": "CR02-key-length",
+      "cap": "CR02",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "if (key.length !== 32)",
+      "replace": "if (key.length < 16)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts",
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "a key shorter than 32 bytes would be accepted"
+    },
+    {
+      "id": "CR02-key-id-bound",
+      "cap": "CR02",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "n > MAX_KEY_ID)",
+      "replace": "n > MAX_KEY_ID + 1)",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "a key id that does not fit smallint would be accepted"
+    },
+    {
+      "id": "CR02-current-check",
+      "cap": "CR02",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "if (typeof current !== 'number' || !map.has(current))",
+      "replace": "if (typeof current !== 'number')",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts"
+      ],
+      "why": "a ring whose current key is missing would load and fail later"
+    },
+    {
+      "id": "CR03-always-key-1",
+      "cap": "CR03",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "keyId: ring.current };",
+      "replace": "keyId: 1 };",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts"
+      ],
+      "why": "new values would never use the new key"
+    },
+    {
+      "id": "CR03-unknown-id",
+      "cap": "CR03",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "if (!key) throw new Error(`unknown key id ${keyId}`);",
+      "replace": "if (!key) return '';",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts"
+      ],
+      "why": "an unknown key id would decrypt to an empty string"
+    },
+    {
+      "id": "CR04-no-aad-encrypt",
+      "cap": "CR04",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "c.setAAD(Buffer.from(aad, 'utf8'));",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts",
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "a value could be copied to another row"
+    },
+    {
+      "id": "CR04-no-aad-decrypt",
+      "cap": "CR04",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "d.setAAD(Buffer.from(aad, 'utf8'));",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts",
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "decryption would ignore the row binding"
+    },
+    {
+      "id": "CR04-no-tag",
+      "cap": "CR04",
+      "file": "packages/shared/src/crypto.ts",
+      "find": "d.setAuthTag(enc.subarray(enc.length - TAG_BYTES));",
+      "replace": "d.setAuthTag(Buffer.alloc(TAG_BYTES));",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/crypto.test.ts",
+        "test/crypto-extra.test.ts"
+      ],
+      "why": "the authentication tag would not be checked against the stored one"
+    },
+    {
+      "id": "CF01-https",
+      "cap": "CF01",
+      "file": "packages/shared/src/config.ts",
+      "find": "u.startsWith('https://') && ",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/shared.test.ts",
+        "test/contracts.test.ts"
+      ],
+      "why": "a plain http base URL would be accepted"
+    },
+    {
+      "id": "CF01-trailing-slash",
+      "cap": "CF01",
+      "file": "packages/shared/src/config.ts",
+      "find": " && !u.endsWith('/')",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/shared.test.ts",
+        "test/contracts.test.ts"
+      ],
+      "why": "a trailing slash would produce // in every link"
+    },
+    {
+      "id": "CF01-path-slash",
+      "cap": "CF01",
+      "file": "packages/shared/src/config.ts",
+      "find": "if (!path.startsWith('/')) throw new Error('path must start with /');",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/shared.test.ts",
+        "test/contracts.test.ts"
+      ],
+      "why": "a path without a slash would glue to the domain"
+    },
+    {
+      "id": "CF02-webhook-path",
+      "cap": "CF02",
+      "file": "packages/shared/src/config.ts",
+      "find": "`/tg/${secretPath}`",
+      "replace": "`/telegram/${secretPath}`",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts",
+        "test/shared.test.ts"
+      ],
+      "why": "the webhook URL would no longer match what the bot registers"
+    },
+    {
+      "id": "CF02-tree-param",
+      "cap": "CF02",
+      "file": "packages/shared/src/config.ts",
+      "find": "?startapp=tree_${treeId}",
+      "replace": "?startapp=${treeId}",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts"
+      ],
+      "why": "tree deep links would stop opening the tree"
+    },
+    {
+      "id": "CF03-region-dropped",
+      "cap": "CF03",
+      "file": "packages/shared/src/config.ts",
+      "find": "'qoraqalpogiston',\n]",
+      "replace": "]",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts"
+      ],
+      "why": "users of one region could not choose it"
+    },
+    {
+      "id": "CF03-region-duplicate",
+      "cap": "CF03",
+      "file": "packages/shared/src/config.ts",
+      "find": "'buxoro', 'xorazm'",
+      "replace": "'buxoro', 'buxoro', 'xorazm'",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/contracts.test.ts"
+      ],
+      "why": "a duplicate region would double a leaderboard row"
+    },
+    {
+      "id": "I18N01-ru-key-missing",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/ru.ts",
+      "find": "  tempError: 'Временная ошибка. Попробуйте чуть позже.',\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "a Russian user would get no text for a temporary error"
+    },
+    {
+      "id": "I18N01-kk-no-fallback",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/kk.ts",
+      "find": "  ...uz,\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "Kazakh users would lose every key that is not translated"
+    },
+    {
+      "id": "I18N01-en-copy",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/en.ts",
+      "find": "  paidThanks: '✅ Payment received, thank you!',",
+      "replace": "  paidThanks: \"✅ To'lov qabul qilindi, rahmat!\",",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "English would silently show Uzbek text"
+    },
+    {
+      "id": "I18N02-command-dropped",
+      "cap": "I18N02",
+      "file": "packages/shared/src/i18n/ru.ts",
+      "find": "\\n/privacy: приватность",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "the Russian help would lack /privacy"
+    },
+    {
+      "id": "I18N02-command-renamed",
+      "cap": "I18N02",
+      "file": "packages/shared/src/i18n/en.ts",
+      "find": "Send this command in a group: the bot will confirm",
+      "replace": "Send /sirr in a group: the bot will confirm",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "an English text would name a command the bot does not have"
+    },
+    {
+      "id": "I18N03-default-lang",
+      "cap": "I18N03",
+      "file": "packages/shared/src/i18n/index.ts",
+      "find": "(base as Lang) : 'uz';",
+      "replace": "(base as Lang) : 'ru';",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "unknown languages would fall back to Russian instead of Uzbek"
+    },
+    {
+      "id": "I18N03-langs-order",
+      "cap": "I18N03",
+      "file": "packages/shared/src/i18n/index.ts",
+      "find": "['uz', 'ru', 'en', 'kk', 'tg'] as const",
+      "replace": "['uz', 'ru', 'en', 'kk'] as const",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "Tajik would no longer be offered"
+    },
+    {
+      "id": "I18N04-local-copy",
+      "cap": "I18N04",
+      "file": "services/bot/src/i18n.ts",
+      "find": "export { LANGS, LANG_NAMES, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';",
+      "replace": "import { DICTS as D } from '@archajon/shared';\nconst uz = D.uz;\nexport { LANGS, LANG_NAMES, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';\nexport { uz };",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "a local copy of a dictionary would reappear in the bot"
+    }
+  ]
+}
