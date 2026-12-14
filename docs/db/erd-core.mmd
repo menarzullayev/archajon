@@ -627,6 +627,18 @@ erDiagram
     timestamptz window_start PK
     integer count
   }
+  CORE_CONTENT_REPORTS {
+    bigserial id PK
+    bigint reporter_id FK
+    text target_kind
+    integer question_id FK
+    text text_key
+    text lang FK
+    text reason
+    text comment
+    text status
+    timestamptz created_at
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
   CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
@@ -733,3 +745,6 @@ erDiagram
   CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "decided_by"
   CORE_GROUPS ||--o{ CORE_GROUP_MEMBERS : "chat_id"
   CORE_TREES ||--o{ CORE_TREE_GIFTS : "tree_id"
+  CORE_USERS ||--o{ CORE_CONTENT_REPORTS : "reporter_id"
+  CORE_QUESTIONS ||--o{ CORE_CONTENT_REPORTS : "question_id"
+  CORE_LANGUAGES ||--o{ CORE_CONTENT_REPORTS : "lang"
