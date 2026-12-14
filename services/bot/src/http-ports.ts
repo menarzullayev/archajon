@@ -50,6 +50,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/trees/${encodeURIComponent(treeId)}`);
       return j === null ? null : Tree.parse(j);
     },
+    async confirmMember(chatId, userId, title, present) {
+      z.object({ ok: z.literal(true) }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/groups/${chatId}/members`, { userId, ...(title ? { title: title.slice(0, 100) } : {}), present }, 3000));
+    },
   };
 }
 

@@ -4,7 +4,19 @@ import { z } from 'zod';
 
 const Env = z.object({
   DATABASE_URL_JOBS: z.string().min(1),
+  // optional: each lets the scheduler run that schema's own maintenance functions with that schema's role (nothing else)
+  DATABASE_URL_CORE: z.string().min(1).optional(),
+  DATABASE_URL_ANALYTICS: z.string().min(1).optional(),
+  DATABASE_URL_LEDGER: z.string().min(1).optional(),
+  DATABASE_URL_BOT: z.string().min(1).optional(),
   MEDIA_DIR: z.string().min(1),
+  /** letter-media scanning downloads files through the Bot API; without it that schedule fails with a clear message */
+  BOT_TOKEN: z.string().min(10).optional(),
+  /** key ring (packages/shared crypto.ts): needed to put decrypted support messages into a user's export */
+  FIELD_KEYS: z.string().min(1).optional(),
+  /** clamd (INSTREAM over TCP). Without it uploads are checked by type/size/markers only */
+  CLAMD_HOST: z.string().min(1).optional(),
+  CLAMD_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   PORT_WORKER: z.coerce.number().int().min(1).max(65535).default(8033),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
   WORKER_LOCK_SECONDS: z.coerce.number().int().min(30).default(600),
@@ -18,6 +30,9 @@ const Env = z.object({
 
 export type WorkerConfig = {
   databaseUrl: string;
+  /** antivirus engine (clamd) for uploads; absent = type/size/marker checks only */
+  engine?: import('./scan.js').ScanOptions['engine'];
+  maintenanceUrls: Partial<Record<'core' | 'analytics' | 'ledger' | 'bot', string>>;
   mediaDir: string;
   port: number;
   concurrency: number;
@@ -39,6 +54,10 @@ export function loadEnv(env: NodeJS.ProcessEnv) {
 export function toConfig(e: ReturnType<typeof loadEnv>): WorkerConfig {
   return {
     databaseUrl: e.DATABASE_URL_JOBS,
+    maintenanceUrls: {
+      ...(e.DATABASE_URL_CORE && { core: e.DATABASE_URL_CORE }), ...(e.DATABASE_URL_ANALYTICS && { analytics: e.DATABASE_URL_ANALYTICS }),
+      ...(e.DATABASE_URL_LEDGER && { ledger: e.DATABASE_URL_LEDGER }), ...(e.DATABASE_URL_BOT && { bot: e.DATABASE_URL_BOT }),
+    },
     mediaDir: resolve(e.MEDIA_DIR),
     port: e.PORT_WORKER,
     concurrency: e.WORKER_CONCURRENCY,

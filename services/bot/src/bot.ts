@@ -2,6 +2,7 @@ import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { links } from '@archajon/shared';
 import { LANGS, LANG_NAMES, pickLang, t, type Lang } from './i18n.js';
+import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type TelegramPort } from './ports.js';
 
 export interface BotDeps {
@@ -11,11 +12,14 @@ export interface BotDeps {
   ledger: LedgerPort;
   api: ApiPort;
   tg: TelegramPort;
+  /** Payment-support intake. Absent when FIELD_KEYS is not configured: /paysupport then only shows the instructions. */
+  support?: SupportPort;
   /** Backoff between attempts to report a successful payment to the ledger. */
   payRetryDelaysMs?: number[];
 }
 
 const TreeId = z.string().uuid();
+const START_SIR = /^sir_(-?\d{1,20})$/;
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 const MAX_LANG_CACHE = 10_000;
 
@@ -49,6 +53,8 @@ export function createBot(d: BotDeps): Bot {
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
     const m = START_TREE.exec(String(ctx.match ?? '').trim());
+    const sir = START_SIR.exec(String(ctx.match ?? '').trim());
+    if (sir && isPrivate(ctx)) return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;
     if (treeId) {
       let found: unknown;
@@ -63,6 +69,25 @@ export function createBot(d: BotDeps): Bot {
     }
     // No payload, or a malformed one: plain start.
     return reply(ctx, t(l, 'start'), [[open(ctx, t(l, 'btnOpen'))]]);
+  });
+
+  // /sir in a group: the bot confirms with Telegram's own update that this person is here, then points them to the Mini App.
+  bot.command('sir', async (ctx) => {
+    const l = langOf(ctx);
+    if (isPrivate(ctx) || !ctx.from || !ctx.chat) return reply(ctx, t(l, 'sirPrivate'));
+    try {
+      await withTimeout(d.api.confirmMember(ctx.chat.id, ctx.from.id, 'title' in ctx.chat ? ctx.chat.title : undefined, true), 3000);
+    } catch {
+      return reply(ctx, t(l, 'tempError'));
+    }
+    return reply(ctx, t(l, 'sirGroup'), [[{ text: t(l, 'btnSir'), url: `${botLink}?start=sir_${ctx.chat.id}`, style: 'primary' }]]);
+  });
+  // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (setWebhook allowed_updates).
+  bot.on('chat_member', async (ctx) => {
+    const u = ctx.chatMember;
+    const st = u.new_chat_member.status;
+    const present = st === 'member' || st === 'administrator' || st === 'creator' || (st === 'restricted' && u.new_chat_member.is_member);
+    try { await d.api.confirmMember(ctx.chat.id, u.new_chat_member.user.id, 'title' in ctx.chat ? ctx.chat.title : undefined, present); } catch { /* the next /sir confirms again */ }
   });
 
   bot.command('archa', async (ctx) => {
@@ -96,7 +121,15 @@ export function createBot(d: BotDeps): Bot {
     return reply(ctx, t(langOf(ctx), 'lang'), rows);
   });
   bot.command('help', (ctx) => reply(ctx, t(langOf(ctx), 'help')));
-  bot.command('paysupport', (ctx) => reply(ctx, t(langOf(ctx), 'paysupport')));
+  bot.command('paysupport', async (ctx) => {
+    if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'paysupport'));
+    await d.support.begin(ctx.from.id);
+    return reply(ctx, t(langOf(ctx), 'supportAsk'));
+  });
+  bot.command('cancel', async (ctx) => {
+    if (d.support && isPrivate(ctx) && ctx.from && await d.support.cancel(ctx.from.id)) return reply(ctx, t(langOf(ctx), 'supportCancelled'));
+    return reply(ctx, t(langOf(ctx), 'unknown'));
+  });
   bot.command('privacy', (ctx) => {
     const l = langOf(ctx);
     const url = `${d.baseUrl}/privacy`;
@@ -180,8 +213,15 @@ export function createBot(d: BotDeps): Bot {
   });
 
   // Anything left that looks like a command (private chat only: in groups it may be meant for another bot).
-  bot.on('message:text', (ctx) => {
-    if (isPrivate(ctx) && ctx.message.text.startsWith('/')) return reply(ctx, t(langOf(ctx), 'unknown'));
+  bot.on('message:text', async (ctx) => {
+    if (!isPrivate(ctx)) return;
+    const text = ctx.message.text;
+    if (text.startsWith('/')) return reply(ctx, t(langOf(ctx), 'unknown'));
+    if (d.support && await d.support.pending(ctx.from.id)) {
+      if (text.length > SUPPORT_MAX_CHARS) return reply(ctx, t(langOf(ctx), 'tempError'));
+      const ticket = await d.support.submit(ctx.from.id, text);
+      return reply(ctx, t(langOf(ctx), ticket === null ? 'supportLimit' : 'supportSaved'));
+    }
   });
 
   bot.catch((err) => {

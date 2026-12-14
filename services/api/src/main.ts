@@ -2,11 +2,14 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { connect } from './db.ts';
+import { parseKeyRing } from '@archajon/shared';
 import { HttpLedgerClient } from './ledger-client.ts';
+import { pgSecrets } from './secrets.ts';
 
 const config = loadConfig();
 const sql = connect(config.DATABASE_URL_CORE);
-const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), now: Date.now });
+const secrets = config.FIELD_KEYS && config.ANON_PEPPER ? pgSecrets(sql, parseKeyRing(config.FIELD_KEYS), config.ANON_PEPPER) : undefined;
+const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), now: Date.now, ...(secrets ? { secrets } : {}) });
 
 const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: config.PORT_API });
 console.log(`api listening on 127.0.0.1:${config.PORT_API}`);

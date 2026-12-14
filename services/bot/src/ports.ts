@@ -25,6 +25,8 @@ export interface ApiPort {
   getTreeByOwner(userId: number): Promise<TreeSummary | null>;
   /** Existence check for a deep-link tree id; null when unknown. Never returns answers. */
   getTree(treeId: string): Promise<(TreeSummary & { ownerId: number }) | null>;
+  /** The bot saw this person in the group (or saw them leave). Only the bot can know this: it is what lets them read the group's secrets. */
+  confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean): Promise<void>;
 }
 
 export type ButtonStyle = 'primary' | 'success' | 'danger';

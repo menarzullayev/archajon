@@ -35,8 +35,23 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/leaderboard', async (c) => {
     const uid = c.get('userId');
     const q = parseQuery(c, BoardQuery);
-    let rows: Row[];
-    if (q.scope === 'day') {
+    let rows: Row[] = [];
+    let computedAt: Date | null = null;
+    // 0015: day/region boards are recomputed every 5 minutes (core.refresh_leaderboard). Only ids and counts are cached; names, titles and
+    // deletions are read live. A cache older than 15 minutes (cron stopped) or an empty board falls back to the live query below.
+    if (q.scope !== 'friends') {
+      const region = q.scope === 'region' ? (await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`)[0]?.region ?? null : '';
+      if (q.scope === 'region' && !region) throw new ApiError(409, 'REGION_REQUIRED');
+      const cached = await sql<(Row & { computed_at: Date })[]>`
+        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, lc.guess_count::int as guess_count, lc.computed_at
+        from core.leaderboard_cache lc join core.trees t on t.id = lc.tree_id and t.deleted_at is null join core.users u on u.id = t.owner_id
+        where lc.scope = ${q.scope} and lc.scope_value = ${region ?? ''} and lc.computed_at > now() - interval '15 minutes'
+        order by lc.rank limit ${q.limit}`;
+      if (cached.length > 0) { rows = cached; computedAt = cached[0]!.computed_at; }
+    }
+    if (rows.length > 0) {
+      // served from the cache
+    } else if (q.scope === 'day') {
       rows = await sql<Row[]>`
         select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(*)::int as guess_count
         from core.guesses g join core.trees t on t.id = g.tree_id join core.users u on u.id = t.owner_id
@@ -66,6 +81,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     }
     return c.json({
       scope: q.scope,
+      computedAt,
       entries: rows.map((r, i) => ({ rank: i + 1, treeId: r.id, title: r.title, level: r.level, ownerName: r.owner_name, guessCount: r.guess_count, isMe: r.owner_id === uid })),
     });
   });

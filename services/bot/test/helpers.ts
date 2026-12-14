@@ -4,6 +4,7 @@ import { inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
 import { signedHeaders } from '../src/hmac.js';
+import type { SupportPort } from '../src/support.js';
 import {
   BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
@@ -59,18 +60,20 @@ export class FakeApi implements ApiPort {
   fail = false;
   async getTreeByOwner(userId: number) { if (this.fail) throw new Error('api down'); return this.trees.get(userId) ?? null; }
   async getTree(id: string) { if (this.fail) throw new Error('api down'); return this.byId.get(id) ?? null; }
+  members: { chatId: number; userId: number; title: string | undefined; present: boolean }[] = [];
+  async confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean) { if (this.fail) throw new Error('api down'); this.members.push({ chatId, userId, title, present }); }
 }
 
 export function connect() {
   return postgres(inject('botUrl'), { max: 40, onnotice: () => {} });
 }
 
-export function setup() {
+export function setup(o: { support?: SupportPort } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = new FakeLedger();
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: [0, 0] });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: [0, 0], ...(o.support ? { support: o.support } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET });
   const post = (body: unknown, opts: { path?: string; secret?: string | null } = {}) =>
     app.request(`/tg/${opts.path ?? PATH_SECRET}`, {
