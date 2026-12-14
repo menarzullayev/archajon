@@ -31,6 +31,8 @@ erDiagram
     timestamptz created_at
     text season_code FK
     integer version
+    timestamptz deleted_at
+    boolean removed_by_moderation
   }
   CORE_TEAM_MEMBERS {
     uuid tree_id PK,FK
@@ -65,6 +67,8 @@ erDiagram
     smallint score
     jsonb answers
     timestamptz created_at
+    timestamptz deleted_at
+    boolean removed_by_moderation
   }
   CORE_LETTERS {
     bigserial id PK
@@ -75,6 +79,8 @@ erDiagram
     timestamptz opens_at
     timestamptz created_at
     smallint reschedule_count
+    timestamptz deleted_at
+    boolean removed_by_moderation
   }
   CORE_GROUPS {
     bigint chat_id PK
@@ -142,6 +148,7 @@ erDiagram
     timestamptz starts_at
     timestamptz expires_at
     timestamptz lifted_at
+    bigint action_id FK
   }
   CORE_ADMIN_USERS {
     bigint user_id PK,FK
@@ -150,13 +157,14 @@ erDiagram
     timestamptz granted_at
   }
   CORE_AUDIT_LOG {
-    bigserial id PK
-    timestamptz at
+    bigint id PK
+    timestamptz at PK
     bigint actor_id
     text action
     text target_kind
     text target_id
     jsonb details
+    text trace_id
   }
   CORE_USER_CLIENTS {
     bigint user_id PK,FK
@@ -377,6 +385,13 @@ erDiagram
     text tg_file_id
     integer duration_sec
     integer bytes
+    timestamptz deleted_at
+    boolean removed_by_moderation
+    text mime
+    text sha256
+    text scan_status
+    timestamptz scanned_at
+    text scan_note
   }
   CORE_COMPAT_TESTS {
     uuid id PK
@@ -400,6 +415,8 @@ erDiagram
     text body
     text state
     timestamptz created_at
+    bytea body_enc
+    smallint key_id
   }
   CORE_ANON_SECRET_GUESSES {
     uuid secret_id PK,FK
@@ -553,6 +570,30 @@ erDiagram
     bigint bytes
     text error
   }
+  CORE_MODERATION_ACTIONS {
+    bigserial id PK
+    text kind
+    text target_kind
+    text target_id
+    bigint subject_user_id FK
+    bigint actor_id FK
+    text reason
+    bigint report_id FK
+    timestamptz expires_at
+    text trace_id
+    timestamptz created_at
+  }
+  CORE_MODERATION_APPEALS {
+    bigserial id PK
+    bigint action_id FK,UK
+    bigint user_id FK
+    text body
+    text status
+    bigint decided_by FK
+    timestamptz decided_at
+    text decision_note
+    timestamptz created_at
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
   CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
@@ -584,6 +625,7 @@ erDiagram
   CORE_USERS ||--o{ CORE_USER_SESSIONS : "user_id"
   CORE_USERS ||--o{ CORE_USER_BANS : "user_id"
   CORE_USERS ||--o{ CORE_USER_BANS : "by_user_id"
+  CORE_MODERATION_ACTIONS ||--o{ CORE_USER_BANS : "action_id"
   CORE_USERS ||--o{ CORE_ADMIN_USERS : "user_id"
   CORE_USERS ||--o{ CORE_ADMIN_USERS : "granted_by"
   CORE_USERS ||--o{ CORE_USER_CLIENTS : "user_id"
@@ -650,3 +692,9 @@ erDiagram
   CORE_USERS ||--o{ CORE_APP_CONFIG : "updated_by"
   CORE_USERS ||--o{ CORE_DELETION_REQUESTS : "user_id"
   CORE_USERS ||--o{ CORE_DATA_EXPORTS : "user_id"
+  CORE_USERS ||--o{ CORE_MODERATION_ACTIONS : "subject_user_id"
+  CORE_USERS ||--o{ CORE_MODERATION_ACTIONS : "actor_id"
+  CORE_USER_REPORTS ||--o{ CORE_MODERATION_ACTIONS : "report_id"
+  CORE_MODERATION_ACTIONS ||--o{ CORE_MODERATION_APPEALS : "action_id"
+  CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "user_id"
+  CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "decided_by"
