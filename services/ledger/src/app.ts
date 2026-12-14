@@ -3,9 +3,10 @@ import { Hono, type Context } from 'hono';
 import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
-  ApplyEntryRequest, EventSchemas, InvoicePayload, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  findPack, type EventTopic,
+  ApplyEntryRequest, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
+  type EventTopic,
 } from '@archajon/shared';
+import { createInvoice, resolveInvoice } from './invoices.js';
 import type { TelegramPort } from './telegram.js';
 
 export interface Deps {
@@ -35,36 +36,6 @@ const PaidBody = z.object({
 const RefundBody = z.object({ telegramChargeId: z.string().min(1).max(200) });
 const ReferralBody = z.object({ referrerId: z.number().int().positive(), newUserId: z.number().int().positive() });
 const UserIdParam = z.coerce.number().int().positive();
-
-type Item = { kind: 'points_pack'; points: number; stars: number } | { kind: 'subscription'; stars: number };
-type Validation = { ok: true; payload: InvoicePayload; item: Item } | { ok: false; error: string };
-
-/** The one place that decides whether a Stars invoice is acceptable (used by pre-checkout and paid). */
-export function validateInvoice(userId: number, invoicePayload: string, totalAmount: number, currency: string): Validation {
-  if (currency !== 'XTR') return { ok: false, error: "Faqat Telegram Stars (XTR) qabul qilinadi." };
-  let json: unknown;
-  try {
-    json = JSON.parse(invoicePayload);
-  } catch {
-    return { ok: false, error: "To'lov ma'lumoti noto'g'ri." };
-  }
-  const p = InvoicePayload.safeParse(json);
-  if (!p.success) return { ok: false, error: "To'lov ma'lumoti noto'g'ri." };
-  const payload = p.data;
-  if (payload.userId !== userId) return { ok: false, error: "Bu hisob-faktura boshqa foydalanuvchiga tegishli." };
-  let item: Item;
-  if (payload.kind === 'points_pack') {
-    const pack = findPack(payload.itemId);
-    if (!pack) return { ok: false, error: 'Bunday paket topilmadi.' };
-    item = { kind: 'points_pack', points: pack.points, stars: pack.stars };
-  } else if (payload.kind === 'subscription' && payload.itemId === PRO_SUBSCRIPTION.id) {
-    item = { kind: 'subscription', stars: PRO_SUBSCRIPTION.stars };
-  } else {
-    return { ok: false, error: 'Bunday mahsulot topilmadi.' };
-  }
-  if (totalAmount !== item.stars) return { ok: false, error: "Narx o'zgargan. Iltimos, qaytadan urinib ko'ring." };
-  return { ok: true, payload, item };
-}
 
 async function applyEntry(q: TransactionSql, userId: number, delta: number, reason: string, ref: string | null, key: string) {
   const rows = await q<{ entry_id: string; balance: string; duplicate: boolean }[]>`
@@ -170,48 +141,67 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
   app.post('/v1/stars/pre-checkout', async (c) => {
     const b = body(c, PreCheckoutBody);
     if (!b) return bad(c);
-    const v = validateInvoice(b.userId, b.invoicePayload, b.totalAmount, b.currency);
+    const v = await resolveInvoice(sql, b.userId, b.invoicePayload, b.totalAmount, b.currency, { forPayment: false });
     return c.json(v.ok ? { ok: true } : { ok: false, error: v.error });
   });
 
   app.post('/v1/stars/paid', async (c) => {
     const b = body(c, PaidBody);
     if (!b) return bad(c);
-    const v = validateInvoice(b.userId, b.invoicePayload, b.totalAmount, 'XTR');
-    if (!v.ok) return c.json({ error: 'INVALID_PAYMENT', detail: v.error }, 422);
-    const { item } = v;
     const chargeId = b.telegramChargeId;
 
     const res = await sql.begin(async (tx) => {
+      const v = await resolveInvoice(tx, b.userId, b.invoicePayload, b.totalAmount, 'XTR', { forPayment: true });
+      if (!v.ok) return { invalid: v.error } as const;
+      const { item } = v;
+      const kind = item.kind === 'gift' ? 'item' : item.kind;
       const ins = await tx<{ id: string }[]>`
         insert into ledger.stars_payments(telegram_charge_id, provider_charge_id, user_id, invoice_payload, stars, kind)
-        values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${item.kind})
+        values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${kind})
         on conflict (telegram_charge_id) do nothing returning id`;
       // A concurrent identical insert blocks above until the first commits, so a replay always sees the original rows.
       if (ins.length === 0) return replay(tx, chargeId);
 
+      let out: Record<string, unknown>;
       if (item.kind === 'points_pack') {
-        const r = await applyEntry(tx, b.userId, item.points, 'purchase_pack', `pack:${v.payload.itemId}`, `tgcharge:${chargeId}`);
+        const r = await applyEntry(tx, b.userId, item.points, 'purchase_pack', `pack:${item.itemId}`, `tgcharge:${chargeId}`);
         await emitPoints(tx, b.userId, item.points, r.balance, 'purchase_pack');
-        await emit(tx, 'payment.paid.v1', { userId: b.userId, kind: item.kind, stars: b.totalAmount, chargeId });
-        return { duplicate: false, kind: item.kind, entryId: r.entryId, balance: r.balance };
+        out = { duplicate: false, kind: item.kind, entryId: r.entryId, balance: r.balance };
+      } else if (item.kind === 'subscription') {
+        const exp = b.subscriptionExpirationDate ?? null;
+        const sub = await tx<{ current_period_end: Date }[]>`
+          insert into ledger.subscriptions(user_id, plan, telegram_charge_id, current_period_end, status)
+          values (${b.userId}, 'pro', ${chargeId},
+                  coalesce(to_timestamp(${exp}::bigint), now() + make_interval(secs => ${PRO_SUBSCRIPTION.periodSeconds})), 'active')
+          on conflict (user_id) do update set
+            telegram_charge_id = excluded.telegram_charge_id,
+            status = 'active',
+            updated_at = now(),
+            current_period_end = case when ${exp}::bigint is not null then excluded.current_period_end
+              else greatest(ledger.subscriptions.current_period_end, now()) + make_interval(secs => ${PRO_SUBSCRIPTION.periodSeconds}) end
+          returning current_period_end`;
+        out = { duplicate: false, kind: item.kind, currentPeriodEnd: sub[0]?.current_period_end };
+      } else {
+        // a virtual gift: the order row (and its gift.paid event) is written by the database function
+        const [o] = await tx<{ id: string }[]>`select ledger.record_gift_order(${item.treeId}::uuid, ${b.userId}, ${item.ownerId}, ${item.giftId}, ${chargeId}) as id`;
+        out = { duplicate: false, kind: 'item', orderId: o!.id };
       }
-      const exp = b.subscriptionExpirationDate ?? null;
-      const sub = await tx<{ current_period_end: Date }[]>`
-        insert into ledger.subscriptions(user_id, plan, telegram_charge_id, current_period_end, status)
-        values (${b.userId}, 'pro', ${chargeId},
-                coalesce(to_timestamp(${exp}::bigint), now() + make_interval(secs => ${PRO_SUBSCRIPTION.periodSeconds})), 'active')
-        on conflict (user_id) do update set
-          telegram_charge_id = excluded.telegram_charge_id,
-          status = 'active',
-          updated_at = now(),
-          current_period_end = case when ${exp}::bigint is not null then excluded.current_period_end
-            else greatest(ledger.subscriptions.current_period_end, now()) + make_interval(secs => ${PRO_SUBSCRIPTION.periodSeconds}) end
-        returning current_period_end`;
-      await emit(tx, 'payment.paid.v1', { userId: b.userId, kind: item.kind, stars: b.totalAmount, chargeId });
-      return { duplicate: false, kind: item.kind, currentPeriodEnd: sub[0]?.current_period_end };
+      await emit(tx, 'payment.paid.v1', { userId: b.userId, kind, stars: b.totalAmount, chargeId });
+      if (v.invoiceId) await tx`update ledger.invoices set status = 'paid', paid_at = coalesce(paid_at, now()) where id = ${v.invoiceId}`;
+      await tx`insert into ledger.payment_events(type, telegram_charge_id, user_id, raw, processed_at)
+               values ('paid', ${chargeId}, ${b.userId}, ${tx.json({ stars: b.totalAmount, kind, item: item.itemId, invoiceId: v.invoiceId } as never)}, now()) on conflict do nothing`;
+      return out;
     });
+    if ('invalid' in res) return c.json({ error: 'INVALID_PAYMENT', detail: res.invalid }, 422);
     return c.json(res);
+  });
+
+  app.post('/v1/invoices', async (c) => {
+    const parsed = InvoiceRequest.safeParse(JSON.parse(c.get('raw') || 'null'));
+    if (!parsed.success) return bad(c);
+    const r = await createInvoice({ sql, createLink: (i) => telegram.createInvoiceLink(i) }, parsed.data);
+    if (!r.ok) return c.json({ error: r.error }, r.code);
+    return c.json({ invoiceId: r.invoiceId, link: r.link, stars: r.stars, expiresAt: r.expiresAt }, 201);
   });
 
   async function replay(tx: TransactionSql, chargeId: string) {
@@ -222,6 +212,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       const e = (await tx<{ id: string; balance_after: string }[]>`
         select id, balance_after from ledger.entries where idempotency_key = ${`tgcharge:${chargeId}`}`)[0];
       return { duplicate: true, kind: pay.kind, entryId: Number(e?.id), balance: Number(e?.balance_after) };
+    }
+    if (pay.kind === 'item') {
+      const o = (await tx<{ id: string }[]>`select id from ledger.gift_orders where telegram_charge_id = ${chargeId}`)[0];
+      return { duplicate: true, kind: 'item', orderId: o?.id };
     }
     const s = (await tx<{ current_period_end: Date }[]>`
       select current_period_end from ledger.subscriptions where user_id = ${pay.user_id}`)[0];
@@ -251,8 +245,9 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       let shortfall = 0;
       let balance: number | undefined;
       if (pay.kind === 'points_pack') {
-        const pack = findPack((JSON.parse(pay.invoice_payload) as { itemId: string }).itemId);
-        const owed = pack?.points ?? 0;
+        // what this payment credited is what is owed back (works for invoice-backed and legacy payloads alike)
+        const credited = await tx<{ delta: string }[]>`select delta from ledger.entries where idempotency_key = ${`tgcharge:${chargeId}`}`;
+        const owed = Number(credited[0]?.delta ?? 0);
         // Lock the account so the available balance cannot change between the read and the clawback.
         const acc = await tx<{ balance: string }[]>`select balance from ledger.accounts where user_id = ${userId} for update`;
         const available = Number(acc[0]?.balance ?? 0);
@@ -264,6 +259,8 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
           balance = r.balance;
           await emitPoints(tx, userId, -clawedBack, r.balance, 'refund');
         }
+      } else if (pay.kind === 'item') {
+        await tx`select ledger.refund_gift_order(${chargeId})`;
       } else if (pay.kind === 'subscription') {
         // Only end the subscription if this charge is the one currently funding it.
         await tx`update ledger.subscriptions set status = 'expired', current_period_end = least(current_period_end, now()), updated_at = now()

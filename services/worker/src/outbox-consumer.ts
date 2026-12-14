@@ -22,6 +22,9 @@ export function outboxHandler(source: Schema, port: MaintenancePort) {
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
       await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
+    } else if (source === 'ledger' && e.topic === 'gift.refunded.v1') {
+      const g = EventSchemas['gift.refunded.v1'].parse(e.payload);
+      await q('core', 'select core.remove_gift($1)', [g.orderId]);
     } else if (source === 'ledger' && e.topic === 'gift.paid.v1') {
       const g = EventSchemas['gift.paid.v1'].parse(e.payload);
       await q('core', 'select core.record_gift($1, $2, $3, $4, $5)', [g.orderId, g.treeId, g.senderId, g.giftId, g.stars]);

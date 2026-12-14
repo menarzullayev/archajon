@@ -37,6 +37,12 @@ describe('outbox reactions', () => {
     expect(calls[2]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.every((c) => c.schema === 'core')).toBe(true);
   });
+  it('a refunded gift leaves the tree', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 9, topic: 'gift.refunded.v1', payload: { orderId: ID } });
+    expect(calls).toHaveLength(1);
+    expect([calls[0]!.schema, calls[0]!.sql, calls[0]!.params]).toEqual(['core', 'select core.remove_gift($1)', [ID]]);
+  });
   it('other topics are ignored; a malformed payload throws so it is retried and eventually dead-lettered', async () => {
     const { port, calls } = fakePort();
     await outboxHandler('core', port)({ id: 5, topic: 'tree.created.v1', payload: {} });

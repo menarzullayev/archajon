@@ -47,3 +47,15 @@ export const ReferralResponse = z.object({
   reason: z.enum(['SELF_REFERRAL', 'ALREADY_REFERRED', 'DAILY_CAP']).optional(),
 });
 export type ReferralResponse = z.infer<typeof ReferralResponse>;
+
+/** POST /v1/invoices (API -> ledger). `treeId` and `ownerId` are only for gifts; the ledger decides the price, never the caller. */
+export const InvoiceRequest = z.strictObject({
+  userId: z.number().int().positive(),
+  itemId: z.string().regex(/^[a-z0-9_]{2,40}$/),
+  lang: z.enum(['uz', 'ru', 'en']).default('uz'),
+  treeId: z.string().uuid().optional(),
+  ownerId: z.number().int().positive().optional(),
+});
+export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
+export const InvoiceResponse = z.object({ invoiceId: z.string().uuid(), link: z.string().url(), stars: z.number().int().positive(), expiresAt: z.string() });
+export type InvoiceResponse = z.infer<typeof InvoiceResponse>;

@@ -236,43 +236,55 @@
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.invoices"
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.invoices",
+      "grep:packages/db/migrations/0017_ledger_invoices.sql::add column meta"
      ]
     },
     "dbfn": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "done in the service transaction"
     },
     "service": {
-     "status": "gap",
-     "note": "nobody creates invoices"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/invoices.test.ts::creates an invoice for a pack: price from the catalogue"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/invoices.ts::ledger.createInvoice"
+     ]
     },
     "test": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/tests/v2_ledger_test.sql::insert into ledger.invoices"
-     ],
-     "note": "schema constraints only"
+      "test:services/ledger/test/invoices.test.ts::the caller cannot set a price, an unknown item is 404, a retired gift is 404",
+      "test:services/api/test/invoices.test.ts::ledger refusals become precise answers"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/invoices.test.ts::the same open request returns the same invoice (no link spam), also when 20 arrive at once"
+     ]
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::inv:<uuid>"
+     ]
     },
     "ops": {
-     "status": "gap",
-     "note": "expired invoices are only swept by purge"
+     "status": "partial",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::invoices"
+     ],
+     "note": "expired invoices are swept daily by purge_expired; no alert on Telegram failures"
     }
    }
   },
@@ -304,7 +316,8 @@
     "test": {
      "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::re-validates the catalog: wrong price, wrong user, unknown item credit nothing"
+      "test:services/ledger/test/ledger.test.ts::re-validates the catalog: wrong price, wrong user, unknown item credit nothing",
+      "test:services/ledger/test/invoices.test.ts::accepts the owner paying the exact price; refuses someone else, a wrong amount, other currencies, garbage, expired, cancelled and paid invoices"
      ]
     },
     "race": {
@@ -318,7 +331,8 @@
     "docs": {
      "status": "ok",
      "evidence": [
-      "grep:docs/ARCHITECTURE.md::pre_checkout"
+      "grep:docs/ARCHITECTURE.md::pre_checkout",
+      "grep:docs/ledger/FLOWS.md::pre_checkout_query"
      ]
     },
     "ops": {
@@ -377,8 +391,10 @@
      ]
     },
     "ops": {
-     "status": "gap",
-     "note": "raw payment_events are not stored"
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::ledger.payment_events"
+     ]
     }
    }
   },
@@ -498,15 +514,17 @@
      ]
     },
     "service": {
-     "status": "gap",
-     "note": "item kind is not handled"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/invoices.test.ts::a gift: one order and one gift.paid event per charge, replay returns the same order; a refund marks it and emits gift.refunded"
+     ]
     },
     "caller": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1"
-     ],
-     "note": "worker consumes gift.paid"
+      "grep:services/worker/src/outbox-consumer.ts::gift.paid.v1",
+      "grep:services/api/src/routes/invoices.ts::GIFT_TO_SELF"
+     ]
     },
     "test": {
      "status": "ok",
@@ -515,8 +533,10 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/invoices.test.ts::30 parallel identical payments credit exactly once"
+     ]
     },
     "mutation": {
      "status": "ok",
@@ -612,7 +632,8 @@
     "test": {
      "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::partly spent points: claws back only what is left, reports the shortfall, never negative"
+      "test:services/ledger/test/ledger.test.ts::partly spent points: claws back only what is left, reports the shortfall, never negative",
+      "test:services/ledger/test/invoices.test.ts::a pack: credited once, replay is a no-op, the invoice becomes paid, the event is stored; a refund takes back exactly what was credited"
      ]
     },
     "race": {
@@ -914,9 +935,9 @@
     "service": {
      "status": "partial",
      "evidence": [
-      "grep:services/ledger/src/app.ts::findPack"
+      "grep:services/ledger/src/invoices.ts::ledger.price_catalog"
      ],
-     "note": "reads shared constants, not the table"
+     "note": "invoices read the DB catalogue; legacy stateless payloads still use shared constants"
     },
     "caller": {
      "status": "gap",
