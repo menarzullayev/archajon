@@ -260,6 +260,9 @@ importers:
       postgres:
         specifier: ^4.3.0
         version: 4.3.0
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.16
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -285,6 +288,9 @@ importers:
       postgres:
         specifier: ^4.3.0
         version: 4.3.0
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.16
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -307,6 +313,9 @@ importers:
       postgres:
         specifier: ^4.3.0
         version: 4.3.0
+      tsx:
+        specifier: ^4.20.0
+        version: 4.23.16
       zod:
         specifier: ^4.6.7
         version: 4.6.7

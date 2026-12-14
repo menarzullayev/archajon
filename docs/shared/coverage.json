@@ -1,0 +1,1756 @@
+{
+ "note": "Every 'ok' cell must point at evidence that exists; run `pnpm shared:coverage` (add --strict for the 100% gate). Layers: schema = where the contract is defined; producer = who writes/uses it; consumer = who reads it; test/negative = shared tests; mutation = a proof in docs/shared/mutation-report.json; docs = where it is documented. An 'na' cell always says why.",
+ "docs": "docs/shared",
+ "layers": [
+  "schema",
+  "producer",
+  "consumer",
+  "test",
+  "negative",
+  "mutation",
+  "docs"
+ ],
+ "capabilities": [
+  {
+   "id": "EV01",
+   "name": "Event user.registered.v1: schema, producer, consumer, test",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'user.registered.v1':",
+      "grep:docs/shared/events.schema.json::\"user.registered.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/app.ts::'user.registered.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "na",
+     "why": "audit/analytics stream; no service reacts yet"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"user.registered.v1\"",
+      "grep:services/api/test/auth.test.ts::user.registered",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV01-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::user.registered.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV02",
+   "name": "Event tree.created.v1: schema, producer, consumer, test",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'tree.created.v1':",
+      "grep:docs/shared/events.schema.json::\"tree.created.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/trees.ts::'tree.created.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "na",
+     "why": "audit/analytics stream; no service reacts yet"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"tree.created.v1\"",
+      "grep:services/api/test/trees.test.ts::tree.created",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV02-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::tree.created.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV03",
+   "name": "Event guess.submitted.v1: schema, producer, consumer, test",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'guess.submitted.v1':",
+      "grep:docs/shared/events.schema.json::\"guess.submitted.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/trees.ts::'guess.submitted.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'guess.submitted.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"guess.submitted.v1\"",
+      "grep:services/api/test/guess.test.ts::guess.submitted",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV03-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::guess.submitted.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV04",
+   "name": "Event points.changed.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'points.changed.v1':",
+      "grep:docs/shared/events.schema.json::\"points.changed.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::'points.changed.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "na",
+     "why": "audit/analytics stream; the balance is read from the ledger, not from events"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"points.changed.v1\"",
+      "grep:services/ledger/test/economy.test.ts::points.changed",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV04-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::points.changed.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV05",
+   "name": "Event payment.paid.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'payment.paid.v1':",
+      "grep:docs/shared/events.schema.json::\"payment.paid.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::'payment.paid.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "na",
+     "why": "audit/analytics stream; the paid payment is already applied inside the ledger transaction"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"payment.paid.v1\"",
+      "grep:services/ledger/test/invoices.test.ts::payment.paid",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV05-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::payment.paid.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV06",
+   "name": "Event job.requested.v1: schema, producer, consumer, test",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'job.requested.v1':",
+      "grep:docs/shared/events.schema.json::\"job.requested.v1\""
+     ]
+    },
+    "producer": {
+     "status": "na",
+     "why": "declared in EventSchemas but nothing writes it (no service, no migration): it is on the NO_PRODUCER allow-list of event-wiring.test.ts and listed in STATUS.md as an open item for whoever owns job creation"
+    },
+    "consumer": {
+     "status": "na",
+     "why": "no producer, so no consumer (see producer)"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"job.requested.v1\"",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV06-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::job.requested.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV07",
+   "name": "Event user.deletion_requested.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'user.deletion_requested.v1':",
+      "grep:docs/shared/events.schema.json::\"user.deletion_requested.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::'user.deletion_requested.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "na",
+     "why": "deletion runs on the scheduler (core.process_due_deletions) over core.deletion_requests, not on the event; the event is the audit trail"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"user.deletion_requested.v1\"",
+      "grep:services/api/test/lifecycle.test.ts::user.deletion_requested",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV07-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::user.deletion_requested.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV08",
+   "name": "Event user.deleted.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'user.deleted.v1':",
+      "grep:docs/shared/events.schema.json::\"user.deleted.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0011_global_privacy.sql::'user.deleted.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'user.deleted.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"user.deleted.v1\"",
+      "grep:services/worker/test/maintenance.test.ts::user.deleted",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV08-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::user.deleted.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV09",
+   "name": "Event gift.paid.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'gift.paid.v1':",
+      "grep:docs/shared/events.schema.json::\"gift.paid.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::'gift.paid.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'gift.paid.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"gift.paid.v1\"",
+      "grep:services/ledger/test/invoices.test.ts::gift.paid",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV09-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::gift.paid.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV10",
+   "name": "Event payment.refunded.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'payment.refunded.v1':",
+      "grep:docs/shared/events.schema.json::\"payment.refunded.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::'payment.refunded.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'payment.refunded.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"payment.refunded.v1\"",
+      "grep:services/ledger/test/refund-requests.test.ts::payment.refunded",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV10-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::payment.refunded.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV11",
+   "name": "Event refund.rejected.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'refund.rejected.v1':",
+      "grep:docs/shared/events.schema.json::\"refund.rejected.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::'refund.rejected.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'refund.rejected.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"refund.rejected.v1\"",
+      "grep:services/ledger/test/refund-requests.test.ts::refund.rejected",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV11-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::refund.rejected.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV12",
+   "name": "Event gift.refunded.v1: schema, producer, consumer, test",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'gift.refunded.v1':",
+      "grep:docs/shared/events.schema.json::\"gift.refunded.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0017_ledger_invoices.sql::'gift.refunded.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'gift.refunded.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"gift.refunded.v1\"",
+      "grep:services/ledger/test/invoices.test.ts::gift.refunded",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV12-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::gift.refunded.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV13",
+   "name": "Event job.finished.v1: schema, producer, consumer, test",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/events.ts::'job.finished.v1':",
+      "grep:docs/shared/events.schema.json::\"job.finished.v1\""
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/runner.ts::'job.finished.v1'"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::e.topic === 'job.finished.v1'",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+      "grep:docs/shared/event-samples.json::\"job.finished.v1\"",
+      "grep:services/worker/test/runner.test.ts::job.finished",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+      "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV13-schema-weaken"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::job.finished.v1"
+     ]
+    }
+   }
+  },
+  {
+   "id": "EV14",
+   "name": "Event contract versioning: <name>.vN naming, committed snapshot, breaking-change detector, producer/consumer wiring",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/test/breaking.ts::export function breakingChanges",
+      "file:docs/shared/events.schema.json",
+      "file:docs/shared/event-samples.json"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/test/event-wiring.test.ts::const PRODUCE"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/test/event-wiring.test.ts::const consumers"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::every topic is <name>.v<N> with N >= 1 and no leading zero",
+      "test:packages/shared/test/event-wiring.test.ts::every topic has a producer, unless it is on the NO_PRODUCER allow-list",
+      "test:packages/shared/test/event-wiring.test.ts::every topic written anywhere is registered in EventSchemas (no unversioned or unknown topic in code or migrations)",
+      "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/events.test.ts::the detector sees every kind of breaking change and lets an optional field through",
+      "test:packages/shared/test/event-wiring.test.ts::the allow-lists are not stale: a listed topic really has no producer / no consumer, and every entry has a reason",
+      "test:packages/shared/test/events.test.ts::no topic of the snapshot was removed or renamed"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:EV14-detector-enum",
+      "mutation:EV14-detector-required",
+      "mutation:EV14-detector-max",
+      "mutation:EV14-wiring-allowlist"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/TESTING.md::SHARED_SNAPSHOT_UPDATE",
+      "grep:docs/shared/STATUS.md::.vN"
+     ]
+    }
+   }
+  },
+  {
+   "id": "OB01",
+   "name": "Outbox consumer (consumeOutbox): claim, ack, fail, dead letter",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/outbox.ts::export async function consumeOutbox",
+      "grep:packages/shared/src/outbox.ts::export interface OutboxSource"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::outbox_claim",
+      "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::outbox_fail"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::consumeOutbox"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/outbox.test.ts::claims one batch, handles every event and acks them all in the same transaction",
+      "test:packages/shared/test/outbox.test.ts::nothing to claim means no ack call"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/outbox.test.ts::a failing event is recorded, not acked, and does not stop the others",
+      "test:packages/shared/test/outbox.test.ts::after maxAttempts failures the event is dead-lettered: acked so the stream moves on"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:OB01-dead-letter-threshold",
+      "mutation:OB01-no-ack-on-success",
+      "mutation:OB01-fail-recorded",
+      "mutation:OB01-handled-count"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::consumeOutbox"
+     ]
+    }
+   }
+  },
+  {
+   "id": "PR01",
+   "name": "Prices: PRICES_VERSION, packs, point costs, Pro subscription",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/prices.ts::export const POINT_PACKS",
+      "grep:packages/shared/src/prices.ts::export const PRICES_VERSION",
+      "file:docs/shared/prices.json"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/invoices.ts::findPack",
+      "grep:services/ledger/src/app.ts::PRO_SUBSCRIPTION"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/test/migrate.test.ts::POINT_COSTS",
+      "grep:services/bot/test/ledger-contract.test.ts::POINT_PACKS"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/shared.test.ts::every pack is 10-20% cheaper than the competitor and Stars/point is non-increasing with size",
+      "test:packages/shared/test/prices-contract.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)",
+      "test:packages/shared/test/contracts.test.ts::a pack id is `pack_<points>` and a pack is never worth more than the purchase limit (so a gift of one pack fits a transfer cap of 50 only up to 50)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/prices-contract.test.ts::a price change must bump PRICES_VERSION: same version with different prices fails",
+      "test:packages/shared/test/prices-contract.test.ts::the version only moves forward",
+      "test:packages/shared/test/shared.test.ts::findPack returns undefined for an unknown id (negative)"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:PR01-pack-price",
+      "mutation:PR01-cost",
+      "mutation:PR01-subscription-period",
+      "mutation:PR01-version-format",
+      "mutation:PR01-pack-added"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/TESTING.md::PRICES_VERSION",
+      "grep:docs/shared/prices.json::\"version\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "PR02",
+   "name": "Point rules: daily send limit, per-purchase limit, refund window, earn amounts",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/prices.ts::export const SEND_POINTS_DAILY_LIMIT",
+      "grep:packages/shared/src/prices.ts::export const REFUND_WINDOW_DAYS",
+      "grep:packages/shared/src/prices.ts::export const POINT_EARN"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::REFUND_WINDOW_DAYS",
+      "grep:services/ledger/src/app.ts::POINT_EARN"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/ledger.ts::amount: z.number().int().min(1).max(50)"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::point rules: limits, earn amounts and the refund window are the agreed values",
+      "test:packages/shared/test/shared.test.ts::no pack exceeds the per-purchase point limit and ids are unique"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::PromoRedeemRequest, TransferRequest, refund inputs: bounds and strictness",
+      "test:packages/shared/test/prices-contract.test.ts::a price change must bump PRICES_VERSION: same version with different prices fails"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:PR02-daily-limit",
+      "mutation:PR02-refund-window",
+      "mutation:PR02-earn"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/prices.json::\"limits\""
+     ]
+    }
+   }
+  },
+  {
+   "id": "LT01",
+   "name": "Ledger request/response types (apply entry, spend, invoice, referral, promo, transfer, refund, entitlements)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/ledger.ts::export const ApplyEntryRequest",
+      "grep:packages/shared/src/ledger.ts::export const SpendRequest",
+      "file:docs/shared/ledger.schema.json"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/ledger-client.ts::SpendRequest",
+      "grep:services/api/src/ledger-client.ts::InvoiceRequest"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::ApplyEntryRequest",
+      "grep:services/ledger/src/app.ts::TransferRequest",
+      "grep:services/ledger/src/spend.ts::SpendRequest"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/shared.test.ts::accepts a valid request",
+      "test:packages/shared/test/contracts.test.ts::SpendRequest: ids are lowercase snake, the key is 8..100 chars, unknown fields are refused (strict)",
+      "test:packages/shared/test/ledger-contract.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/shared.test.ts::rejects zero delta, unknown reason, short key, huge delta, non-integer (negatives)",
+      "test:packages/shared/test/contracts.test.ts::SpendResponse and ApplyEntryResponse never carry a negative balance",
+      "test:packages/shared/test/ledger-contract.test.ts::no schema or enum changed in a breaking way (no removed field, new required field, narrower type, removed reason)"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:LT01-delta-range",
+      "mutation:LT01-spend-strict",
+      "mutation:LT01-transfer-cap",
+      "mutation:LT01-balance-negative",
+      "mutation:LT01-key-length"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::ledger.schema.json"
+     ]
+    }
+   }
+  },
+  {
+   "id": "LT02",
+   "name": "Ledger reasons and database error codes (LEDGER_REASONS, ENTRY_REASONS, LEDGER_ERRORS)",
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/ledger.ts::export const LEDGER_REASONS",
+      "grep:packages/shared/src/ledger.ts::export const LEDGER_ERRORS"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::LEDGER_ERRORS.INSUFFICIENT_POINTS"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::ENTRY_REASONS",
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::spend_ai_image"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::entry reasons: the POST /v1/entries subset is part of LEDGER_REASONS, the credit-only ones are part of it, reasons are unique",
+      "test:packages/shared/test/ledger-contract.test.ts::no schema or enum changed in a breaking way (no removed field, new required field, narrower type, removed reason)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::LEDGER_ERRORS codes are AJ + 3 digits and unique",
+      "test:packages/shared/test/errors.test.ts::LEDGER_ERRORS (the database AJ0xx codes) are all named in ERRORS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:LT02-reason-removed",
+      "mutation:LT02-code-changed",
+      "mutation:LT02-credit-only"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/ledger.schema.json::LEDGER_ERRORS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ER01",
+   "name": "Error codes: one list for ledger, API, database words and bot (code, HTTP status, i18n key)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/errors.ts::export const ERRORS",
+      "grep:packages/shared/src/errors.ts::export type ErrorCode"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/ledger/src/app.ts::error: 'INSUFFICIENT_POINTS'",
+      "grep:services/api/src/http.ts::new ApiError(400, 'INVALID_BODY')",
+      "grep:services/api/src/db-errors.ts::AJ_NOT_FOUND"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/test/errors.test.ts::import { DICTS, ERRORS"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/errors.test.ts::every code the ledger and API routes can return is in ERRORS",
+      "test:packages/shared/test/errors.test.ts::the HTTP status written at every return site equals the status in ERRORS",
+      "test:packages/shared/test/errors.test.ts::the scan finds the codes it is supposed to (guards against a regex that silently matches nothing)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/errors.test.ts::no stale entry: every ledger/api/db code in the list is returned somewhere",
+      "test:packages/shared/test/errors.test.ts::codes are UPPER_SNAKE and never contain the AJ_ prefix"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:ER01-status-in-list",
+      "mutation:ER01-ledger-status",
+      "mutation:ER01-api-code",
+      "mutation:ER01-code-removed"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::errors.ts"
+     ]
+    }
+   }
+  },
+  {
+   "id": "ER02",
+   "name": "Error codes: i18n keys exist in uz, ru and en",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/errors.ts::readonly i18n: Key",
+      "grep:packages/shared/src/i18n/uz.ts::errNotFound"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/i18n/ru.ts::errNotFound",
+      "grep:packages/shared/src/i18n/en.ts::errNotFound"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/i18n.ts::DICTS"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/errors.test.ts::every code has an i18n key that exists and is non-empty in uz, ru and en"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/errors.test.ts::bot codes have no HTTP status, every other code has a 4xx/5xx status",
+      "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:ER02-key-missing-ru",
+      "mutation:ER02-bot-code-status"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::errBanned"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CR01",
+   "name": "Field encryption: AES-256-GCM encrypt/decrypt, fresh nonce, layout",
+   "securityCritical": true,
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/crypto.ts::export function encryptField",
+      "grep:packages/shared/src/crypto.ts::export function decryptField"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/secrets.ts::encryptField",
+      "grep:services/bot/src/support.ts::encryptField"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/secrets.ts::decryptField",
+      "grep:services/worker/src/exports.ts::decryptField"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto.test.ts::round-trips unicode text and stores key id, nonce and tag around the ciphertext",
+      "test:packages/shared/test/crypto.test.ts::the stored size fits the SQL check constraints (28 bytes overhead; 300 / 2000 chars of 4-byte text)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto.test.ts::uses a fresh nonce: the same text never encrypts to the same bytes",
+      "test:packages/shared/test/crypto.test.ts::rejects bad rings without leaking key material"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CR01-fixed-nonce",
+      "mutation:CR01-empty-plaintext",
+      "mutation:CR01-short-ciphertext"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::crypto.ts"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CR02",
+   "name": "Key ring parsing: shape, 32-byte keys, key id range, current key",
+   "securityCritical": true,
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/crypto.ts::export function parseKeyRing",
+      "grep:packages/shared/src/crypto.ts::export const MAX_KEY_ID"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/main.ts::parseKeyRing",
+      "grep:services/bot/src/main.ts::parseKeyRing"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/main.ts::parseKeyRing"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto-extra.test.ts::key ids: the largest smallint is accepted, one more and non-integers are refused"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto.test.ts::rejects bad rings without leaking key material",
+      "test:packages/shared/test/crypto-extra.test.ts::shape errors: not an object, keys missing or an array, key not a string, current not a number",
+      "test:packages/shared/test/crypto-extra.test.ts::a 33-byte key is refused too (exactly 32)"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CR02-key-length",
+      "mutation:CR02-key-id-bound",
+      "mutation:CR02-current-check"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::key ring"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CR03",
+   "name": "Key rotation: new key encrypts, old key ids keep decrypting, unknown id refused",
+   "securityCritical": true,
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/crypto.ts::export interface KeyRing",
+      "grep:packages/shared/src/crypto.ts::Rotation: add a new key id"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/crypto.ts::keyId: ring.current"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/secrets.ts::decryptField"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto.test.ts::rotation: new values use the new key, old values still decrypt, unknown ids are refused"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto.test.ts::fails on a flipped byte, a wrong aad (value moved to another row) and a wrong key"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CR03-always-key-1",
+      "mutation:CR03-unknown-id"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::rotation"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CR04",
+   "name": "AAD binding and tamper detection (nonce, ciphertext, tag, truncation)",
+   "securityCritical": true,
+   "moneyCritical": true,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/crypto.ts::c.setAAD",
+      "grep:packages/shared/src/crypto.ts::d.setAuthTag"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/secrets.ts::core.anon_secrets:"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/support.ts::decryptField"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto-extra.test.ts::the layout is nonce | ciphertext | tag, and the AAD is bound (same text, other aad = other row)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/crypto-extra.test.ts::the authentication tag is checked: flipping the last byte or cutting the value fails",
+      "test:packages/shared/test/crypto.test.ts::fails on a flipped byte, a wrong aad (value moved to another row) and a wrong key",
+      "test:packages/shared/test/crypto-extra.test.ts::a ciphertext shorter than nonce + tag + 1 byte is refused before any crypto"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CR04-no-aad-encrypt",
+      "mutation:CR04-no-aad-decrypt",
+      "mutation:CR04-no-tag"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::AAD"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CF01",
+   "name": "Config: BaseConfig (PUBLIC_BASE_URL) and publicUrl",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/config.ts::export const BaseConfig",
+      "grep:packages/shared/src/config.ts::export function publicUrl"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/config.ts::BaseConfig"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/config.ts::BaseConfig"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/shared.test.ts::accepts https without trailing slash and builds links from it"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/shared.test.ts::rejects http, trailing slash and relative paths (negatives)",
+      "test:packages/shared/test/contracts.test.ts::BaseConfig refuses a missing value, http, a trailing slash and a non-URL"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CF01-https",
+      "mutation:CF01-trailing-slash",
+      "mutation:CF01-path-slash"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::PUBLIC_BASE_URL"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CF02",
+   "name": "Links: mini app, webhook and tree deep link",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/config.ts::export const links"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/notifier.ts::links.miniApp",
+      "grep:services/bot/src/webhook.ts::links."
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/bot.ts::links."
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::links derive from the base: mini app, webhook and tree deep link"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::links derive from the base: mini app, webhook and tree deep link",
+      "test:packages/shared/test/shared.test.ts::rejects http, trailing slash and relative paths (negatives)"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CF02-webhook-path",
+      "mutation:CF02-tree-param"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::links"
+     ]
+    }
+   }
+  },
+  {
+   "id": "CF03",
+   "name": "Regions (REGIONS)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/config.ts::export const REGIONS"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/app.ts::REGIONS"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/app.ts::z.enum(REGIONS)"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::REGIONS: 14 unique lowercase ascii ids (12 viloyat + Toshkent shahri + Qoraqalpogiston)"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/contracts.test.ts::REGIONS: 14 unique lowercase ascii ids (12 viloyat + Toshkent shahri + Qoraqalpogiston)"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:CF03-region-dropped",
+      "mutation:CF03-region-duplicate"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::REGIONS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "I18N01",
+   "name": "i18n: one source, every key in uz, ru, en (kk/tg overlay on uz)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/i18n/index.ts::export const DICTS",
+      "grep:packages/shared/src/i18n/uz.ts::export type Key"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "file:packages/shared/src/i18n/ru.ts",
+      "file:packages/shared/src/i18n/en.ts"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/notifier.ts::t(l,",
+      "grep:services/bot/src/bot.ts::t("
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key",
+      "test:services/bot/test/i18n.test.ts::every notification kind renders in every language and an unknown language falls back to uz"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::ru and en are real translations, not a copy of uz",
+      "test:packages/shared/test/i18n.test.ts::no text contains a template leftover such as ${...} or an unbalanced brace"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:I18N01-ru-key-missing",
+      "mutation:I18N01-kk-no-fallback",
+      "mutation:I18N01-en-copy"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::i18n"
+     ]
+    }
+   }
+  },
+  {
+   "id": "I18N02",
+   "name": "i18n: same placeholders and /commands in uz, ru, en",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/i18n/uz.ts::help:"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/i18n/ru.ts::help:"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::uz, ru and en carry the same {placeholders} and the same /commands in every key"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::uz, ru and en carry the same {placeholders} and the same /commands in every key",
+      "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:I18N02-command-dropped",
+      "mutation:I18N02-command-renamed"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/TESTING.md::placeholders"
+     ]
+    }
+   }
+  },
+  {
+   "id": "I18N03",
+   "name": "i18n: language list and pickLang (fallback to uz)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/shared/src/i18n/index.ts::export const LANGS",
+      "grep:packages/shared/src/i18n/index.ts::export function pickLang"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/i18n.ts::pickLang"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/notifier.ts::pickLang",
+      "grep:services/api/src/app.ts::z.enum(LANGS)"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk and tg all exist and uz is the default",
+      "test:services/bot/test/i18n.test.ts::pickLang handles regional and odd codes"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk and tg all exist and uz is the default"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:I18N03-default-lang",
+      "mutation:I18N03-langs-order"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::pickLang"
+     ]
+    }
+   }
+  },
+  {
+   "id": "I18N04",
+   "name": "i18n: the bot has no second copy of the texts (re-export from shared)",
+   "moneyCritical": false,
+   "cells": {
+    "schema": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/i18n.ts::@archajon/shared"
+     ]
+    },
+    "producer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/i18n.ts::export { LANGS"
+     ]
+    },
+    "consumer": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/bot.ts::./i18n.js"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::the bot has no second copy of the texts: services/bot/src/i18n.ts only re-exports shared",
+      "test:services/bot/test/custom-emoji.test.ts::every emoji used by the bot source is in the pack map or listed as intentionally plain"
+     ]
+    },
+    "negative": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/shared/test/i18n.test.ts::the bot has no second copy of the texts: services/bot/src/i18n.ts only re-exports shared"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:I18N04-local-copy"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/shared/STATUS.md::re-export"
+     ]
+    }
+   }
+  }
+ ]
+}

@@ -63,7 +63,7 @@ export async function reconcileTelegram(c: HandlerCtx, windowDays = 3): Promise<
   const ours = rows.map((r) => ({ id: String(r['id']), stars: Number(r['stars']), status: String(r['status']), createdAt: Number(r['created']) }));
   const result = compare(list, ours, Math.floor(Date.now() / 1000), windowDays);
   const cap = (a: string[]) => a.slice(0, 50);
-  await c.port.query('ledger', 'select ledger.record_reconciliation($1, $2, $3::jsonb)', ['telegram_vs_ledger', result.ok && complete, JSON.stringify({
+  await c.port.query('ledger', 'select ledger.record_reconciliation($1, $2, $3::text::jsonb)', ['telegram_vs_ledger', result.ok && complete, JSON.stringify({
     windowDays, telegramTransactions: list.length, complete, missingInLedger: cap(result.missingInLedger), missingInTelegram: cap(result.missingInTelegram),
     amountMismatch: cap(result.amountMismatch), refundNotRecorded: cap(result.refundNotRecorded), refundNotConfirmed: cap(result.refundNotConfirmed),
   })]);

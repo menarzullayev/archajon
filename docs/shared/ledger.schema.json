@@ -1,0 +1,524 @@
+{
+  "schemas": {
+    "ApplyEntryRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "delta": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "referral",
+            "signup_bonus",
+            "purchase_pack",
+            "subscription_grant",
+            "spend_design",
+            "spend_video",
+            "spend_ai_image",
+            "spend_retry",
+            "refund",
+            "admin_adjust",
+            "daily_marathon",
+            "promo_redeem",
+            "transfer_in",
+            "transfer_out",
+            "achievement",
+            "spend_letter_unlock",
+            "spend_ai_video"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 200
+        }
+      },
+      "required": [
+        "userId",
+        "delta",
+        "reason",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "ApplyEntryResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "entryId": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "duplicate": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "entryId",
+        "balance",
+        "duplicate"
+      ],
+      "additionalProperties": false
+    },
+    "InvoicePayload": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "points_pack",
+            "subscription",
+            "item"
+          ]
+        },
+        "itemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "v",
+        "kind",
+        "itemId",
+        "userId"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "referrerId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "newUserId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "referrerId",
+        "newUserId"
+      ],
+      "additionalProperties": false
+    },
+    "ReferralResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "credited": {
+          "type": "boolean"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reason": {
+          "type": "string",
+          "enum": [
+            "SELF_REFERRAL",
+            "ALREADY_REFERRED",
+            "DAILY_CAP"
+          ]
+        }
+      },
+      "required": [
+        "credited"
+      ],
+      "additionalProperties": false
+    },
+    "InvoiceRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "itemId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{2,40}$"
+        },
+        "lang": {
+          "default": "uz",
+          "type": "string",
+          "enum": [
+            "uz",
+            "ru",
+            "en"
+          ]
+        },
+        "treeId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "ownerId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "userId",
+        "itemId",
+        "lang"
+      ],
+      "additionalProperties": false
+    },
+    "InvoiceResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "invoiceId": {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        "link": {
+          "type": "string",
+          "format": "uri"
+        },
+        "stars": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "invoiceId",
+        "link",
+        "stars",
+        "expiresAt"
+      ],
+      "additionalProperties": false
+    },
+    "PromoRedeemRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{4,32}$"
+        },
+        "country": {
+          "type": "string",
+          "pattern": "^[A-Za-z]{2}$"
+        }
+      },
+      "required": [
+        "userId",
+        "code"
+      ],
+      "additionalProperties": false
+    },
+    "TransferRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "fromUserId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "toUserId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "fromUserId",
+        "toUserId",
+        "amount",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "RefundRequestInput": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "telegramChargeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "required": [
+        "userId",
+        "telegramChargeId"
+      ],
+      "additionalProperties": false
+    },
+    "RefundDecisionInput": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "decidedBy": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        }
+      },
+      "required": [
+        "decidedBy",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "SpendRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "itemId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{2,40}$"
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_:-]{1,64}$"
+        }
+      },
+      "required": [
+        "userId",
+        "itemId",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "SpendResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "charged": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "balance": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "free": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "charged",
+        "balance",
+        "duplicate"
+      ],
+      "additionalProperties": false
+    },
+    "SpendRefundRequest": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "userId",
+        "idempotencyKey"
+      ],
+      "additionalProperties": false
+    },
+    "EntitlementsResponse": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pro": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "type": "boolean"
+            },
+            "until": {
+              "type": "string"
+            },
+            "renews": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "active"
+          ],
+          "additionalProperties": false
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "points",
+                  "stars",
+                  "subscription",
+                  "gift"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "source"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "userId",
+        "pro",
+        "items"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "enums": {
+    "LEDGER_REASONS": [
+      "referral",
+      "signup_bonus",
+      "purchase_pack",
+      "subscription_grant",
+      "spend_design",
+      "spend_video",
+      "spend_ai_image",
+      "spend_retry",
+      "refund",
+      "admin_adjust",
+      "daily_marathon",
+      "promo_redeem",
+      "transfer_in",
+      "transfer_out",
+      "achievement",
+      "spend_letter_unlock",
+      "spend_ai_video"
+    ],
+    "ENTRY_REASONS": [
+      "admin_adjust",
+      "signup_bonus",
+      "daily_marathon",
+      "achievement"
+    ],
+    "CREDIT_ONLY_ENTRY_REASONS": [
+      "signup_bonus",
+      "daily_marathon",
+      "achievement"
+    ],
+    "LEDGER_ERRORS": {
+      "INSUFFICIENT_POINTS": "AJ001",
+      "ZERO_DELTA": "AJ002",
+      "EARN_LIMIT": "AJ004",
+      "PROMO_INVALID": "AJ006",
+      "PROMO_EXHAUSTED": "AJ007",
+      "TRANSFER_SELF": "AJ008",
+      "TRANSFER_DAILY_LIMIT": "AJ009",
+      "PROMO_REGION": "AJ012"
+    }
+  }
+}
