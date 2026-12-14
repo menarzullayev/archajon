@@ -14,7 +14,7 @@ const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
 // A bare Bot only provides bot.api for the Telegram port; createBot() builds the one that handles updates.
 const botApi = new Bot(env.BOT_TOKEN).api;
-const tg = grammyTelegram(botApi);
+const tg = grammyTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' });
 const bot = createBot({
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger: httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY), api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY),

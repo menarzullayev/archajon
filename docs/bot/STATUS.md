@@ -35,6 +35,7 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 | B18 | Telegram porti adapteri (403, tugma uslubi) | |
 | B19 | Admin bot buyruqlari (`/refunds`, `/flags`, `admin_adjust`): **butun qator `na`**, alohida keyingi PR | |
 | B20 | Oddiy buyruqlar uchun umumiy tezlik chegarasi: **`na`**, qurilmagan, qaror ochiq (pastda) | |
+| B21 | Custom emoji (`archajon_emoji`): matn entity, tugma icon, `CUSTOM_EMOJI=1` (standart o'chiq, egasida Premium kerak) | |
 
 `na` kataklar sababi bilan manifestda yozilgan (masalan: sof funksiya, port yo'q, ichki endpoint matni chaqiruvchidan). Hech bir `ok` katak dalilsiz emas: dalil mavjudligini `packages/db/test/bot-coverage.test.ts` har `pnpm check` da tekshiradi.
 
