@@ -1,0 +1,36 @@
+// Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
+export const PRICES_VERSION = '2026-12-14.1';
+
+/** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
+export const POINT_PACKS = [
+  { id: 'pack_5', points: 5, stars: 19 },
+  { id: 'pack_10', points: 10, stars: 35 },
+  { id: 'pack_25', points: 25, stars: 82 },
+  { id: 'pack_50', points: 50, stars: 155 },
+  { id: 'pack_100', points: 100, stars: 292 },
+] as const;
+
+/** What points buy. */
+export const POINT_COSTS = {
+  design: 2, // one tree design
+  all_tree_designs: 5,
+  all_card_designs: 3,
+  retry: 2,
+  video_greeting: 5, // the first one per user is free
+  ai_image: 6,
+  premium_3d_design: 8,
+} as const;
+export type PointCostId = keyof typeof POINT_COSTS;
+
+/** Pro = real Telegram Stars subscription. Telegram only allows a 30-day period (2592000 s). */
+export const PRO_SUBSCRIPTION = { id: 'pro', stars: 59, periodSeconds: 2_592_000 } as const;
+
+/** Points a user earns. Referral points are credited only for genuinely new users (anti-fraud lives in the ledger service). */
+export const POINT_EARN = { referral: 1, signup_bonus: 0 } as const;
+
+export const SEND_POINTS_DAILY_LIMIT = 50;
+export const MAX_POINTS_PER_PURCHASE = 100;
+
+export function findPack(id: string) {
+  return POINT_PACKS.find((p) => p.id === id);
+}

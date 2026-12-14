@@ -1,0 +1,11 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Steps, expected vs actual (no tokens or personal data) }
+    validations: { required: true }
+  - type: input
+    id: area
+    attributes: { label: Service or package, placeholder: ledger / api / bot / worker / shared / db }
