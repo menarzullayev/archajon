@@ -38,3 +38,7 @@ Checks run locally before merge (`pnpm check` plus the SQL tests). There is no h
 
 ## Contributing and security
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
+
+## License
+Copyright (c) 2026 Saidakbar Narzullayev. Licensed under any one of, at your option:
+[MIT](LICENSE-MIT), [Apache-2.0](LICENSE-APACHE) or [AGPL-3.0](LICENSE-AGPL) (SPDX: `MIT OR Apache-2.0 OR AGPL-3.0-only`).

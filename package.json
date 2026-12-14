@@ -1,6 +1,7 @@
 {
   "name": "archajon",
   "private": true,
+  "license": "MIT OR Apache-2.0 OR AGPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
   "engines": { "node": ">=24" },
