@@ -68,6 +68,15 @@ describe('Pro and ownership', () => {
     expect([down.status, down.json, down.text.includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
     expect((await call(env, 'GET', '/v1/me/entitlements')).status).toBe(401);
   });
+  it('GET /v1/me/balance returns the ledger balance of the caller only; an outage is 502 without details', async () => {
+    const t = await mkUser(env, 47);
+    expect((await call(env, 'GET', '/v1/me/balance', { token: t })).json).toEqual({ balance: 12 });
+    expect((await call(env, 'GET', '/v1/me/balance')).status).toBe(401);
+    env.ledger.fail = true;
+    const down = await call(env, 'GET', '/v1/me/balance', { token: t });
+    expect([down.status, down.json, JSON.stringify(down.json).includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
+    env.ledger.fail = false;
+  });
   it('POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning', async () => {
     const t = await mkUser(env, 43);
     await env.admin`update core.users set country_code = 'UZ', country_source = 'self' where id = 43`;

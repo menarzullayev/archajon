@@ -44,3 +44,24 @@ describe('fraud flag review (D4: a person decides, nothing is blocked automatica
     expect((await call('GET', `/v1/balance/${u}`)).json.balance).toBe(5);
   });
 });
+
+describe('policy and audit of POST /v1/entries', () => {
+  it('a manual correction (admin_adjust) leaves exactly one audit row; a replay adds none', async () => {
+    const u = uid(); const b = { userId: u, delta: 4, reason: 'admin_adjust', idempotencyKey: `adm-${u}-aud1` };
+    await post('/v1/entries', b); await post('/v1/entries', b);
+    expect(await count(sql`select count(*) n from ledger.audit_log where action = 'admin_adjust' and target_id = ${String(u)}`)).toBe(1);
+  });
+  it('credit-only reasons cannot take points away', async () => {
+    const u = uid();
+    await post('/v1/entries', { userId: u, delta: 5, reason: 'admin_adjust', idempotencyKey: `co-${u}-seed` });
+    for (const reason of ['daily_marathon', 'achievement', 'signup_bonus']) {
+      expect((await post('/v1/entries', { userId: u, delta: -1, reason, idempotencyKey: `co-${u}-${reason}` })).json).toEqual({ error: 'CREDIT_ONLY_REASON' });
+    }
+  });
+  it('the daily earning limit: achievement pays at most 5 per event and 20 per day', async () => {
+    const u = uid();
+    expect((await post('/v1/entries', { userId: u, delta: 6, reason: 'achievement', idempotencyKey: `el-${u}-big1` })).status).toBe(429);
+    for (let i = 0; i < 4; i++) expect((await post('/v1/entries', { userId: u, delta: 5, reason: 'achievement', idempotencyKey: `el-${u}-ok${i}` })).status).toBe(200);
+    expect((await post('/v1/entries', { userId: u, delta: 1, reason: 'achievement', idempotencyKey: `el-${u}-over` })).json).toEqual({ error: 'EARN_LIMIT' });
+  });
+});

@@ -57,7 +57,7 @@ begin
   -- a clean slate for the global checks
   delete from ledger.reconciliation_runs;
   n := ledger.run_reconciliation();
-  assert (select count(*) from ledger.reconciliation_runs) = 6, 'six checks are journaled';
+  assert (select count(*) from ledger.reconciliation_runs) = 7, 'seven checks are journaled';
   raise notice 'reconciliation failures on the shared test data: %', n;
   -- each new check catches its own corruption
   insert into ledger.stars_payments(telegram_charge_id, user_id, invoice_payload, stars, kind) values ('v7-rc-gift', 9731, 'p', 50, 'item'), ('v7-rc-sub', 9732, 'p', 59, 'subscription');
@@ -72,6 +72,14 @@ begin
   delete from ledger.reconciliation_runs;
   perform ledger.run_reconciliation();
   assert (select not ok from ledger.reconciliation_runs where check_name = 'spends_match_entries'), 'a spend whose entry has another amount is found';
+  insert into ledger.invoices(user_id, item_id, stars, payload, status, created_at) select 9750 + g, 'pack_5', 19, 'inv:v7-nolink-' || g, 'created', now() - interval '30 minutes' from generate_series(1, 5) g;
+  delete from ledger.reconciliation_runs;
+  perform ledger.run_reconciliation();
+  assert (select not ok from ledger.reconciliation_runs where check_name = 'invoices_got_links'), 'five invoices without a link for 30 minutes are reported';
+  delete from ledger.invoices where payload like 'inv:v7-nolink-%';
+  delete from ledger.reconciliation_runs;
+  perform ledger.run_reconciliation();
+  assert (select ok from ledger.reconciliation_runs where check_name = 'invoices_got_links'), 'no stuck invoices, no alarm';
   -- tidy: the corrupted rows would fail every later check
   delete from ledger.spend_log where key = 'v7-rc-badspend'; delete from ledger.invoices where payload = 'inv:v7-rc-orphan';
   delete from ledger.stars_payments where telegram_charge_id in ('v7-rc-gift', 'v7-rc-sub');

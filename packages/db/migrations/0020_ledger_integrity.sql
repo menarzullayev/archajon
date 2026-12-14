@@ -39,6 +39,14 @@ begin
    where s.points > 0 and (e.id is null or e.delta <> -s.points or e.user_id <> s.user_id);
   perform ledger.record_reconciliation('spends_match_entries', bad = '[]'::jsonb, jsonb_build_object('mismatches', bad));
   if bad <> '[]'::jsonb then failures := failures + 1; end if;
+
+  -- Telegram trouble shows up as invoices that never got a link: the user pressed buy, the link call failed and nobody retried
+  select coalesce(jsonb_agg(i.id), '[]') into bad from ledger.invoices i
+   where i.status = 'created' and i.link is null and i.created_at < now() - interval '10 minutes' and i.created_at > now() - interval '1 day'
+   having count(*) >= 5;
+  bad := coalesce(bad, '[]'::jsonb);
+  perform ledger.record_reconciliation('invoices_got_links', bad = '[]'::jsonb, jsonb_build_object('stuck', bad));
+  if bad <> '[]'::jsonb then failures := failures + 1; end if;
   return failures;
 end $$;
 

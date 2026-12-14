@@ -16,6 +16,14 @@ const REFUND_ERRORS: Record<string, [ApiError['status'], string]> = {
 
 /** What the user has bought and the Pro subscription controls. All money logic stays in the ledger. */
 export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void {
+  app.get('/v1/me/balance', async (c) => {
+    try {
+      return c.json({ balance: await ledger.balanceOf(c.get('userId')) });
+    } catch {
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
   app.get('/v1/me/entitlements', async (c) => {
     try {
       const e = await ledger.entitlements(c.get('userId'));

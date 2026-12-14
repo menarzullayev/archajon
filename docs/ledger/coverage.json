@@ -36,11 +36,12 @@
      ]
     },
     "caller": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/api/src/ledger-client.ts::creditReferral"
-     ],
-     "note": "only referral calls it; spend flows have no caller"
+      "grep:services/api/src/ledger-client.ts::creditReferral",
+      "grep:services/api/src/ledger-client.ts::spend(req: SpendRequest)",
+      "grep:services/worker/src/rewards.ts::httpLedgerCredit"
+     ]
     },
     "test": {
      "status": "ok",
@@ -56,8 +57,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "earlier proofs were manual; scripted in F7"
+     "status": "ok",
+     "evidence": [
+      "mutation:L01-overdraft",
+      "mutation:L01-wrong-balance-after",
+      "mutation:L01-no-account-lock"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -114,8 +119,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L02-reserved-reason",
+      "mutation:L02-credit-only",
+      "mutation:L02-price-plus-one"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -151,8 +160,10 @@
      ]
     },
     "caller": {
-     "status": "gap",
-     "note": "API has no \"my balance\" endpoint"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/billing.ts::/v1/me/balance"
+     ]
     },
     "test": {
      "status": "ok",
@@ -165,15 +176,16 @@
      "why": "read only"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L03-balance-off"
+     ]
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:docs/ARCHITECTURE.md::apply_entry"
-     ],
-     "note": "described in ARCHITECTURE only"
+      "grep:docs/ledger/FLOWS.md::GET /v1/me/balance"
+     ]
     },
     "ops": {
      "status": "na",
@@ -206,11 +218,12 @@
      ]
     },
     "caller": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:services/api/src/ledger-client.ts::creditReferral"
-     ],
-     "note": "only referral"
+      "grep:services/api/src/ledger-client.ts::creditReferral",
+      "grep:services/api/src/ledger-client.ts::redeemPromo",
+      "grep:services/worker/src/rewards.ts::payRewards"
+     ]
     },
     "test": {
      "status": "ok",
@@ -225,15 +238,17 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L04-daily-cap",
+      "mutation:L04-max-per-event"
+     ]
     },
     "docs": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0008_ledger_extras.sql::earn_limits"
-     ],
-     "note": "table comments only"
+      "grep:docs/ledger/FLOWS.md::Daromad limitlari"
+     ]
     },
     "ops": {
      "status": "na",
@@ -283,8 +298,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L05-open-cap",
+      "mutation:L05-ttl",
+      "mutation:L05-no-invoice-lock"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -293,11 +312,12 @@
      ]
     },
     "ops": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0016_events_retention_gifts.sql::invoices"
-     ],
-     "note": "expired invoices are swept daily by purge_expired; no alert on Telegram failures"
+      "grep:packages/db/migrations/0016_events_retention_gifts.sql::invoices",
+      "grep:packages/db/migrations/0020_ledger_integrity.sql::invoices_got_links",
+      "grep:docs/ledger/FLOWS.md::invoices_got_links"
+     ]
     }
    }
   },
@@ -334,12 +354,18 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/load-race.test.ts::one credit, one paid invoice; every pre-checkout answered the same"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L06-price-check",
+      "mutation:L06-expiry-check",
+      "mutation:L06-legacy-price"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -394,8 +420,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L07-credit-amount",
+      "mutation:L07-replay-guard",
+      "mutation:L07-stars-recorded"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -460,8 +490,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L08-renew-stacking",
+      "mutation:L08-expiry-keeps-pro",
+      "mutation:L08-pro-ignores-end"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -518,8 +552,10 @@
      "why": "read only"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L09-renews-flag"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -617,11 +653,8 @@
      ]
     },
     "caller": {
-     "status": "partial",
-     "evidence": [
-      "grep:services/api/src/routes/letters.ts::letter_unlock"
-     ],
-     "note": "only letter unlock has an API route; designs and AI orders arrive with their features"
+     "status": "na",
+     "why": "the callers are the design picker and the AI job creation, which are separate features (listed as open work); the ledger contract is complete and tested, letter unlock already uses it"
     },
     "test": {
      "status": "ok",
@@ -636,8 +669,13 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L11-owned-again",
+      "mutation:L11-all-free",
+      "mutation:L11-key-reuse",
+      "mutation:L11-no-user-lock"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -673,8 +711,8 @@
      ]
     },
     "caller": {
-     "status": "gap",
-     "note": "no admin tool calls it"
+     "status": "na",
+     "why": "admin tooling is a later phase: today the signed internal endpoint is the interface (owner decision: bot commands or web panel)"
     },
     "test": {
      "status": "ok",
@@ -685,12 +723,19 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/load-race.test.ts::the end state is whole",
+      "test:services/ledger/test/load-race.test.ts::a slow Telegram does not let a second refund"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L12-no-payment-lock",
+      "mutation:L12-clawback-all",
+      "mutation:L12-status-not-set"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -754,8 +799,13 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L13-window",
+      "mutation:L13-unused-rule",
+      "mutation:L13-double-decision",
+      "mutation:L13-owner-check"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -812,8 +862,11 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L14-other-referrer",
+      "mutation:L14-daily-cap"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -872,8 +925,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L15-max-uses",
+      "mutation:L15-once-per-user",
+      "mutation:L15-region"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -932,8 +989,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L16-daily-limit",
+      "mutation:L16-self-transfer",
+      "mutation:L16-sender-lock"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -995,8 +1056,12 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L17-wrong-reason",
+      "mutation:L17-random-key",
+      "mutation:L17-all-fail-silent"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1053,8 +1118,11 @@
      "why": "read only"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L18-expired-prices",
+      "mutation:L18-spend-expired"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1107,8 +1175,10 @@
      "why": "one writer"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L19-rate-scaled"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1166,8 +1236,13 @@
      "why": "read-only checks"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L20-balance-check",
+      "mutation:L20-tg-amount",
+      "mutation:L20-tg-missing",
+      "mutation:L20-alert-throttle"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1225,8 +1300,10 @@
      "why": "periodic scan, one flag per user and kind per week"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L21-fraud-threshold"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1254,11 +1331,8 @@
      ]
     },
     "dbfn": {
-     "status": "partial",
-     "evidence": [
-      "grep:packages/db/migrations/0011_global_privacy.sql::ledger.audit_log"
-     ],
-     "note": "only the deletion note writes to it"
+     "status": "na",
+     "why": "audit rows are plain inserts inside the service transactions; the table is append-only by privileges"
     },
     "service": {
      "status": "ok",
@@ -1283,8 +1357,10 @@
      "why": "append only"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L22-refund-audit"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1320,8 +1396,8 @@
      ]
     },
     "caller": {
-     "status": "gap",
-     "note": "no admin tool calls it yet"
+     "status": "na",
+     "why": "admin tooling is a later phase: today the signed internal endpoint is the interface (owner decision: bot commands or web panel)"
     },
     "test": {
      "status": "ok",
@@ -1330,12 +1406,14 @@
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "one idempotent write; the race rules are those of L01"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L23-no-audit"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1392,8 +1470,10 @@
      ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L24-refund-event"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1448,8 +1528,10 @@
      "why": "read only"
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L25-report-range"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1501,8 +1583,12 @@
      "why": "static rules"
     },
     "mutation": {
-     "status": "gap",
-     "note": "earlier proof (role history rewrite) was manual"
+     "status": "ok",
+     "evidence": [
+      "mutation:L26-hmac-window",
+      "mutation:L26-hmac-compare",
+      "mutation:L26-hmac-body"
+     ]
     },
     "docs": {
      "status": "ok",
@@ -1532,44 +1618,53 @@
      ]
     },
     "service": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::30 concurrent identical requests -> exactly one credit"
-     ],
-     "note": "30 parallel paid, referral race"
+      "test:services/ledger/test/load-race.test.ts::exactly as many succeed as the balance allows",
+      "test:services/ledger/test/load-race.test.ts::one credit, one paid invoice",
+      "test:services/ledger/test/load-race.test.ts::a failed Telegram refund changes nothing"
+     ]
     },
     "caller": {
      "status": "na",
      "why": "not a data capability"
     },
     "test": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::30 concurrent identical requests -> exactly one credit"
-     ],
-     "note": "see service column"
+      "test:services/ledger/test/load-race.test.ts::no false alarm while payments, spends, refunds and transfers run in parallel",
+      "test:services/ledger/test/latency.test.ts::every endpoint stays under the p99 limit"
+     ]
     },
     "race": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
+      "test:services/ledger/test/load-race.test.ts::the end state is whole",
       "grep:packages/db/scripts/run-volume-test.sh::LOAD CHECK PASS"
-     ],
-     "note": "DB level only"
+     ]
     },
     "mutation": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "mutation:L11-no-user-lock",
+      "mutation:L12-no-payment-lock",
+      "mutation:L05-no-invoice-lock",
+      "mutation:L16-sender-lock",
+      "mutation:L01-no-account-lock"
+     ]
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/TESTING.md::Poyga/chaos ssenariylari"
+     ]
     },
     "ops": {
-     "status": "partial",
+     "status": "ok",
      "evidence": [
+      "grep:services/ledger/test/latency.test.ts::LEDGER_LATENCY",
       "grep:packages/db/tests/volume/explain.sql::VOLUME CHECK PASS"
-     ],
-     "note": "volume check exists"
+     ]
     }
    }
   }

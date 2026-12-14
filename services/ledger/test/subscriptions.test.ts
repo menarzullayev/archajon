@@ -121,3 +121,19 @@ describe('Pro lifecycle', () => {
     expect(await count(sql`select count(*) n from ledger.subscription_events where user_id = ${u} and kind = 'expired'`)).toBe(1);
   });
 });
+
+describe('period arithmetic', () => {
+  it('a renewal without a Telegram date adds 30 days on top of what is left, not on top of today', async () => {
+    const u = uid();
+    await subscribe(u, `ch-${u}-pa1`); await subscribe(u, `ch-${u}-pa2`);
+    const days = (new Date((await entitlements(u)).json.pro.until).getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(59); expect(days).toBeLessThan(61);
+  });
+  it('Pro ends the moment the paid period ends, even before the sweep has marked it expired', async () => {
+    const u = uid();
+    await subscribe(u, `ch-${u}-pe1`);
+    expect((await entitlements(u)).json.pro.active).toBe(true);
+    await endNow(u);
+    expect((await entitlements(u)).json.pro.active).toBe(false);
+  });
+});

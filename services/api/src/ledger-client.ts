@@ -22,6 +22,8 @@ export interface LedgerClient {
   entitlements(userId: number): Promise<EntitlementsResponse>;
   /** Switches Pro auto-renewal off; Pro stays valid until the paid period ends. */
   cancelSubscription(userId: number): Promise<{ cancelled: true; validUntil: string }>;
+  /** The user's points balance. */
+  balanceOf(userId: number): Promise<number>;
   /** Redeems a promo code (once per user). */
   redeemPromo(userId: number, code: string, country?: string): Promise<{ balance: number; duplicate: boolean }>;
   /** D6: points from one user to another, 50 a day per sender. */
@@ -84,6 +86,12 @@ export class HttpLedgerClient implements LedgerClient {
     const res = await this.fetchImpl(`${this.baseUrl}/v1/entitlements/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(3000) });
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
     return EntitlementsResponse.parse(await res.json());
+  }
+  async balanceOf(userId: number): Promise<number> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/balance/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return z.object({ balance: z.number().int().min(0) }).parse(await res.json()).balance;
   }
   cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
   redeemPromo(userId: number, code: string, country?: string) {

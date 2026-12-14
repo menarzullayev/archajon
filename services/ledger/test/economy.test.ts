@@ -106,6 +106,10 @@ describe('read endpoints', () => {
     expect(rep.revenue.find((r: { kind: string }) => r.kind === 'points_pack').stars).toBeGreaterThanOrEqual(19);
     await post('/v1/stars/refund', { telegramChargeId: ch });
     expect(((await call('GET', `/v1/reports/revenue?from=${today}&to=${today}`)).json.refunds as { kind: string; stars: number }[]).find((r) => r.kind === 'points_pack')!.stars).toBeGreaterThanOrEqual(19);
+    const u2 = uid(); await post('/v1/stars/paid', { userId: u2, telegramChargeId: `rev2-${u2}`, invoicePayload: JSON.stringify({ v: 1, kind: 'points_pack', itemId: 'pack_5', userId: u2 }), totalAmount: 19 });   // a paid payment today stays in the view
+    // the range really filters: one old payment is the only row of its day, today's payments are not in it
+    await admin`insert into ledger.stars_payments(telegram_charge_id, user_id, invoice_payload, stars, kind, created_at) values (${`old-${u}`}, ${u}, 'p', 77, 'points_pack', '2000-01-01 12:00+00')`;
+    expect((await call('GET', '/v1/reports/revenue?from=2000-01-01&to=2000-01-02')).json).toEqual({ revenue: [{ day: expect.stringContaining('2000-01-01'), kind: 'points_pack', payments: 1, stars: 77 }], refunds: [] });
     for (const q of ['', '?from=2026-01-01', '?from=bad&to=2026-01-01', '?from=2026-02-01&to=2026-01-01']) expect((await call('GET', `/v1/reports/revenue${q}`)).status).toBe(400);
   });
 });

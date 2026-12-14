@@ -2,6 +2,7 @@
 // Evidence kinds:  file:<path>            the file exists
 //                  grep:<path>::<text>    the file contains the text
 //                  test:<path>::<name>    the test file contains the test name (it('<name>') / assert message / race banner)
+//                  mutation:<id>          docs/ledger/mutations.json defines the mutation AND docs/ledger/mutation-report.json says the tests caught it
 // Cell statuses:   ok (needs valid evidence) | partial (needs valid evidence + note) | gap (note) | na (needs "why").
 // A layer that a capability does not mention counts as a gap: nothing is silently skipped.
 import { existsSync, readFileSync } from 'node:fs';
@@ -11,9 +12,15 @@ export const LAYERS = ['schema', 'dbfn', 'service', 'caller', 'test', 'race', 'm
 export const LAYER_NAMES = { schema: 'Sxema', dbfn: 'DB funk.', service: 'Servis', caller: 'Chaqiruvchi', test: 'Test', race: 'Poyga/yuk', mutation: 'Mutatsiya', docs: 'Hujjat', ops: 'Operatsiya' };
 
 export function checkEvidence(ev, root) {
-  const m = /^(file|grep|test):(.+)$/s.exec(ev);
+  const m = /^(file|grep|test|mutation):(.+)$/s.exec(ev);
   if (!m) return { ok: false, why: `unknown evidence kind: ${ev.slice(0, 40)}` };
   const [kind, rest] = [m[1], m[2]];
+  if (kind === 'mutation') {
+    const read = (f) => { try { return JSON.parse(readFileSync(join(root, f), 'utf8')); } catch { return null; } };
+    const cat = read('docs/ledger/mutations.json'); const rep = read('docs/ledger/mutation-report.json');
+    if (!cat?.mutations?.some((x) => x.id === rest)) return { ok: false, why: `mutation ${rest} is not in mutations.json` };
+    return rep?.results?.some((x) => x.id === rest && x.caught === true) ? { ok: true } : { ok: false, why: `mutation ${rest} has no "caught" result in mutation-report.json (run mutate-ledger.mjs)` };
+  }
   if (kind === 'file') return existsSync(join(root, rest)) ? { ok: true } : { ok: false, why: `missing file ${rest}` };
   const [path, text] = rest.split('::');
   if (!path || !text) return { ok: false, why: `${kind}: needs <path>::<text>` };
