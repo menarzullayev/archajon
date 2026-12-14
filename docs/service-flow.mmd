@@ -28,3 +28,8 @@ flowchart LR
   WRK -->|HTTPS| AI[OpenAI / Gemini / Veo]
   LED -->|refundStarPayment| TG
   WRK --> MEDIA[(media fayllar\n~/apps/archajon/media)]
+  API -. "outbox: user.deletion_requested, user.deleted" .-> WRK
+  WRK -->|"process_deletion, erase_user_files"| CDB
+  API -->|"request_export, export_user_data"| CDB
+  API -->|"get_config: region > til > global"| CDB
+  BOT -->|"anonymize_user"| BDB

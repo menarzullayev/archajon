@@ -31,7 +31,12 @@ flowchart LR
   WRK -->|HTTPS| AI[OpenAI / Gemini / Veo]
   LED -->|refundStarPayment| TG
   WRK --> MEDIA[(media fayllar\n~/apps/archajon/media)]
+  API -. "outbox: user.deletion_requested, user.deleted" .-> WRK
+  WRK -->|"process_deletion, erase_user_files"| CDB
+  API -->|"request_export, export_user_data"| CDB
+  API -->|"get_config: region > til > global"| CDB
+  BOT -->|"anonymize_user"| BDB
 ```
 
 Qoida: punktir chiziq = outbox hodisalari (asinxron, idempotent iste'molchi); to'liq chiziq = imzolangan ichki HTTP.
-Ochiq nuqta: outbox iste'molchisi hali yozilmagan (hodisalar yoziladi, o'qilmaydi), API->worker so'rov yo'li tanlanmagan.
+Ochiq nuqta: outbox iste'molchisi hali yozilmagan (hodisalar yoziladi, o'qilmaydi), API->worker so'rov yo'li tanlanmagan; o'chirish/eksport oqimi sxemada tayyor, servislar hali ishlatmaydi.
