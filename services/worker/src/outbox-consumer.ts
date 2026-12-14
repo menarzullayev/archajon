@@ -18,16 +18,16 @@ export function outboxHandler(source: Schema, port: MaintenancePort) {
       await q('ledger', 'select ledger.record_user_deletion($1)', [userId]);
     } else if (source === 'core' && e.topic === 'guess.submitted.v1') {
       const g = EventSchemas['guess.submitted.v1'].parse(e.payload);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score }), `guess:${g.treeId}:${g.guesserId}`]);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score }), `guess:${g.treeId}:${g.guesserId}`]);
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
     } else if (source === 'ledger' && e.topic === 'payment.refunded.v1') {
       const p = EventSchemas['payment.refunded.v1'].parse(e.payload);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [p.userId, 'payment_refunded', JSON.stringify({ kind: p.kind, stars: p.stars }), `refund:${p.chargeId}`]);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [p.userId, 'payment_refunded', JSON.stringify({ kind: p.kind, stars: p.stars }), `refund:${p.chargeId}`]);
     } else if (source === 'ledger' && e.topic === 'refund.rejected.v1') {
       const p = EventSchemas['refund.rejected.v1'].parse(e.payload);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::jsonb, $4, true)', [p.userId, 'refund_rejected', '{}', `refund-rejected:${p.chargeId}`]);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [p.userId, 'refund_rejected', '{}', `refund-rejected:${p.chargeId}`]);
     } else if (source === 'ledger' && e.topic === 'gift.refunded.v1') {
       const g = EventSchemas['gift.refunded.v1'].parse(e.payload);
       await q('core', 'select core.remove_gift($1)', [g.orderId]);
