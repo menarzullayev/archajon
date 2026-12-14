@@ -1,4 +1,4 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { REGIONS } from '@archajon/shared';
@@ -27,6 +27,22 @@ const MeBody = z
 export function createApp(deps: Deps): Hono<AppEnv> {
   const { sql, config, ledger, now } = deps;
   const app = new Hono<AppEnv>();
+  const limits = deps.limits ?? { perUser: 240, writesPerUser: 60, authPerIp: 30 };
+  const hit = async (c: Context, key: string, max: number) => {
+    const [r] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${key}, 60, ${max}) as ok`;
+    if (!r!.ok) { c.header('retry-after', '60'); throw new ApiError(429, 'RATE_LIMITED'); }
+  };
+
+  // security headers on everything (the API serves JSON only; nothing here is meant to be framed, sniffed or cached)
+  app.use('*', async (c, next) => {
+    await next();
+    c.header('x-content-type-options', 'nosniff');
+    c.header('referrer-policy', 'no-referrer');
+    c.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
+    c.header('x-frame-options', 'DENY');
+    c.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    if (!c.res.headers.has('cache-control')) c.header('cache-control', 'no-store');
+  });
 
   app.use('*', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: 'PAYLOAD_TOO_LARGE' }, 413) }));
 
@@ -48,6 +64,9 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   });
 
   app.post('/v1/auth', async (c) => {
+    // behind the Cloudflare tunnel the client address is in cf-connecting-ip; without it (local tests, direct calls) there is nothing to key on
+    const ip = c.req.header('cf-connecting-ip');
+    if (ip) await hit(c, `auth:${ip.slice(0, 64)}`, limits.authPerIp);
     const body = await parseBody(c, AuthBody);
     const r = validateInitData(body.initData, {
       botToken: config.BOT_TOKEN,
@@ -108,6 +127,8 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     c.set('userId', uid);
+    await hit(c, `u:${uid}`, limits.perUser);
+    if (c.req.method !== 'GET' && c.req.method !== 'HEAD') await hit(c, `w:${uid}`, limits.writesPerUser);
     return next();
   });
 

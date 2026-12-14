@@ -13,7 +13,7 @@ type Kind = Extract<keyof typeof COST_MICRO_USD, string>;
 export const COST_MICRO_USD = {
   poem: 1_500,
   ai_image: 40_000,
-  ai_video: 500_000,
+  ai_video: 700_000,   // Veo 3.1 Fast, one 6-8 s clip: $0.60-0.80 (IQTISODIYOT-BIRLIK.md)
   greeting_video: 2_000,
 } as const satisfies Record<EventPayload<'job.requested.v1'>['kind'], number>;
 

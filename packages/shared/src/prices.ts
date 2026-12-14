@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-14.2';
+export const PRICES_VERSION = '2026-12-15.1';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -20,6 +20,7 @@ export const POINT_COSTS = {
   ai_image: 6,
   premium_3d_design: 8,
   letter_unlock: 3, // open one wish letter before it is due (ARCHA.19)
+  ai_video: 35, // Veo costs ~$0.60-0.80 per clip: 35 points keeps a margin of about 50% (ARCHA.21)
 } as const;
 export type PointCostId = keyof typeof POINT_COSTS;
 

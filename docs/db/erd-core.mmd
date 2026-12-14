@@ -226,12 +226,12 @@ erDiagram
     boolean reviewed
   }
   CORE_TREE_EVENTS {
-    bigserial id PK
+    bigint id PK
     uuid tree_id FK
     text kind
     bigint actor_id FK
     jsonb payload
-    timestamptz created_at
+    timestamptz created_at PK
   }
   CORE_USER_REPORTS {
     bigserial id PK
@@ -611,6 +611,21 @@ erDiagram
     timestamptz verified_at
     timestamptz left_at
   }
+  CORE_TREE_GIFTS {
+    uuid id PK
+    uuid tree_id FK
+    bigint sender_id
+    text gift_id
+    integer stars
+    timestamptz created_at
+    timestamptz deleted_at
+    boolean removed_by_moderation
+  }
+  CORE_RATE_LIMIT_COUNTERS {
+    text key PK
+    timestamptz window_start PK
+    integer count
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
   CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
@@ -716,3 +731,4 @@ erDiagram
   CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "user_id"
   CORE_USERS ||--o{ CORE_MODERATION_APPEALS : "decided_by"
   CORE_GROUPS ||--o{ CORE_GROUP_MEMBERS : "chat_id"
+  CORE_TREES ||--o{ CORE_TREE_GIFTS : "tree_id"

@@ -11,7 +11,7 @@ export function pickLang(code: string | undefined | null): Lang {
 type Key =
   | 'start' | 'startTree' | 'treeMissing' | 'archa' | 'archaNone' | 'top' | 'karta' | 'video' | 'maktub'
   | 'qorbobo' | 'qorboboPrivate' | 'lang' | 'langSet' | 'help' | 'paysupport' | 'privacy' | 'unknown'
-  | 'sirGroup' | 'sirOpen' | 'sirPrivate' | 'btnSir' | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
+  | 'nModRestrict' | 'nModRelief' | 'nAppealAccepted' | 'nAppealRejected' | 'nExportReady' | 'nExportFailed' | 'nGiftReceived' | 'nGuessReceived' | 'nJobDone' | 'nJobFailed' | 'btnDecision' | 'btnYourData' | 'sirGroup' | 'sirOpen' | 'sirPrivate' | 'btnSir' | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
   | 'btnOpen' | 'btnPlay' | 'btnShare' | 'btnCreate' | 'btnQorbobo' | 'btnTop' | 'btnCard' | 'btnVideo' | 'btnLetters' | 'btnPrivacy'
   | 'inlineShareTitle' | 'inlineShareText' | 'inlineCreateTitle' | 'inlineCreateText';
 type Dict = Record<Key, string>;
@@ -31,6 +31,11 @@ const uz: Dict = {
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
   help: "❓ Yordam\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n/lang: til\n/paysupport: to'lov yordami\n/privacy: maxfiylik",
+  nModRestrict: "⚠️ Moderator qarori sizga tegishli. Rozi bo'lmasangiz, e'tiroz bildirishingiz mumkin.", nModRelief: '✅ Oldingi qaror bekor qilindi.',
+  nAppealAccepted: "✅ E'tirozingiz qabul qilindi: qaror bekor qilindi.", nAppealRejected: "E'tirozingiz ko'rib chiqildi: qaror o'z kuchida qoldi.",
+  nExportReady: "📦 Ma'lumotlaringiz tayyor. Yuklab olish havolasi 7 kun amal qiladi.", nExportFailed: "❌ Ma'lumotlarni tayyorlab bo'lmadi. Keyinroq qayta so'rang.",
+  nGiftReceived: "🎁 Archangizga sovg'a keldi!", nGuessReceived: "🎯 Kimdir archangizni topishga urindi. Natijani ko'ring.",
+  nJobDone: '✨ Buyurtmangiz tayyor.', nJobFailed: "❌ Buyurtmani bajarib bo'lmadi. Ballaringiz qaytariladi.", btnDecision: "📋 Qarorni ko'rish", btnYourData: "📦 Ma'lumotlarim",
   sirGroup: "🤫 Sizni bu guruh a'zosi deb tasdiqladim. Anonim sirlarni ochish uchun pastdagi tugmani bosing.", sirOpen: '🤫 Guruh sirlari', sirPrivate: "Bu buyruqni guruhda yuboring: bot sizni guruh a'zosi ekaningizni tasdiqlaydi.", btnSir: '🤫 Sirlarni ochish',
   supportAsk: "✍️ Muammoni bitta xabarda yozing (to'lov ID sini ham ilova qiling). Xabaringiz shifrlab saqlanadi. Bekor qilish: /cancel",
   supportSaved: '✅ Xabaringiz qabul qilindi. Javobni shu chatda olasiz.', supportCancelled: 'Bekor qilindi.',
@@ -62,6 +67,11 @@ const ru: Dict = {
   lang: '🌐 Выберите язык:',
   langSet: 'Язык изменён.',
   help: '❓ Помощь\n/start: открыть ёлку\n/archa: моя ёлка\n/top: рейтинг\n/karta: открытка\n/video: видео\n/maktub: пожелания\n/qorbobo: игра в группе\n/lang: язык\n/paysupport: помощь по оплате\n/privacy: приватность',
+  nModRestrict: '⚠️ Принято решение модератора, касающееся вас. Если вы не согласны, можно подать апелляцию.', nModRelief: '✅ Прежнее решение отменено.',
+  nAppealAccepted: '✅ Апелляция принята: решение отменено.', nAppealRejected: 'Апелляция рассмотрена: решение остаётся в силе.',
+  nExportReady: '📦 Ваши данные готовы. Ссылка для скачивания действует 7 дней.', nExportFailed: '❌ Не удалось подготовить данные. Попробуйте запросить позже.',
+  nGiftReceived: '🎁 Вашей ёлке прислали подарок!', nGuessReceived: '🎯 Кто-то прошёл ваш тест. Посмотрите результат.',
+  nJobDone: '✨ Ваш заказ готов.', nJobFailed: '❌ Заказ выполнить не удалось. Баллы будут возвращены.', btnDecision: '📋 Посмотреть решение', btnYourData: '📦 Мои данные',
   sirGroup: '🤫 Я подтвердил, что вы участник этой группы. Нажмите кнопку, чтобы открыть анонимные секреты.', sirOpen: '🤫 Секреты группы', sirPrivate: 'Отправьте эту команду в группе: бот подтвердит, что вы её участник.', btnSir: '🤫 Открыть секреты',
   supportAsk: '✍️ Опишите проблему одним сообщением (приложите ID платежа). Сообщение хранится в зашифрованном виде. Отмена: /cancel',
   supportSaved: '✅ Сообщение принято. Ответ придёт в этот чат.', supportCancelled: 'Отменено.',
@@ -93,6 +103,11 @@ const en: Dict = {
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
   help: '❓ Help\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n/lang: language\n/paysupport: payment help\n/privacy: privacy',
+  nModRestrict: '⚠️ A moderator decision concerns you. If you disagree, you can appeal it.', nModRelief: '✅ The earlier decision was reversed.',
+  nAppealAccepted: '✅ Your appeal was accepted: the decision was reversed.', nAppealRejected: 'Your appeal was reviewed: the decision stands.',
+  nExportReady: '📦 Your data is ready. The download link works for 7 days.', nExportFailed: '❌ We could not prepare your data. Please request it again later.',
+  nGiftReceived: '🎁 Your tree received a gift!', nGuessReceived: '🎯 Someone took your quiz. See the result.',
+  nJobDone: '✨ Your order is ready.', nJobFailed: '❌ The order could not be completed. Your points will be returned.', btnDecision: '📋 View the decision', btnYourData: '📦 My data',
   sirGroup: '🤫 I confirmed you are a member of this group. Tap the button to open the anonymous secrets.', sirOpen: '🤫 Group secrets', sirPrivate: 'Send this command in a group: the bot will confirm you are a member.', btnSir: '🤫 Open secrets',
   supportAsk: '✍️ Describe the problem in one message (include the payment ID). It is stored encrypted. Cancel: /cancel',
   supportSaved: '✅ Message received. You will get the answer in this chat.', supportCancelled: 'Cancelled.',

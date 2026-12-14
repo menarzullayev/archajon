@@ -32,7 +32,7 @@ export interface Env {
   close(): Promise<void>;
 }
 
-export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string } } = {}): Promise<Env> {
+export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number } } = {}): Promise<Env> {
   const config = loadConfig({
     BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: inject('coreUrl'), ...overrides,
   });
@@ -40,7 +40,7 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { s
   const admin = connect(inject('adminUrl'), 2);
   const ledger = new FakeLedger();
   const clock = { ms: Date.now() };
-  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}) });
+  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });
   return { app, admin, core, ledger, clock, config, close: async () => { await core.end(); await admin.end(); } };
 }
 

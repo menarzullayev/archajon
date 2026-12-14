@@ -7,7 +7,8 @@ const sql = postgres(inject('jobsUrl'), { max: 10 });
 afterAll(() => sql.end());
 
 const calls: string[] = [];
-const port = (failOn?: string): MaintenancePort => ({ query: async (schema, statement) => { calls.push(`${schema}: ${statement}`); if (failOn && statement.includes(failOn)) throw new Error('boom'); return []; } });
+const port = (failOn?: string): MaintenancePort => ({ tx: async () => { throw new Error('no tx in this fake'); }, query: async (schema, statement) => { if (statement.includes('core.get_config')) return [{ v: false }];   // settings: rates refresh off, retention at defaults
+    calls.push(`${schema}: ${statement}`); if (failOn && statement.includes(failOn)) throw new Error('boom'); return []; } });
 const mk = (id: string, p = port()) => createScheduler({ sql, port: p, workerId: id, log: () => {}, mediaDir: '', botToken: 'test-token' });
 const row = async (name: string) => (await sql`select * from jobs.schedules where name = ${name}`)[0]!;
 

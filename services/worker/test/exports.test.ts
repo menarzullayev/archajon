@@ -15,6 +15,7 @@ function port(o: { claims?: Record<string, unknown>[]; fail?: Schema; bot?: unkn
   const calls: { schema: Schema; sql: string; params: unknown[] }[] = [];
   const claims = [...(o.claims ?? [{ id: ID, user_id: 42 }])];
   const p: MaintenancePort = {
+    tx: (schema, fn) => fn((sql, params) => p.query(schema, sql, params)),
     async query(schema, sql, params = []) {
       calls.push({ schema, sql, params });
       if (sql.includes('claim_export')) { const c = claims.shift(); return c ? [c] : []; }

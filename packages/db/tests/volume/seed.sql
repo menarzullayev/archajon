@@ -30,6 +30,10 @@ insert into core.guesses(tree_id, guesser_id, display_name, score, answers, crea
 select (select id from tid where owner = 1), g, 'Fan ' || g, (g % 11)::smallint, '[]', now() - random() * interval '30 days'
 from generate_series(2, 50001) g on conflict do nothing;
 
+-- one very active guesser: 20k guesses on 20k different trees (the "friends" leaderboard of this user is the heaviest live query)
+insert into core.guesses(tree_id, guesser_id, display_name, score, answers, created_at)
+select t.id, 999999, 'Heavy', 5, '[]', now() - random() * interval '30 days' from tid t where t.owner between 2 and 20001 on conflict do nothing;
+
 \echo STAGE letters
 insert into core.letters(tree_id, author_id, body, hint_letter, created_at)
 select t.id, 1 + (i::bigint * 31) % 1000000, 'Happy new year!', 'A', now() - random() * interval '30 days'

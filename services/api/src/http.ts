@@ -11,6 +11,8 @@ export interface Deps {
   ledger: LedgerClient;
   /** Injectable clock (ms). Letters use the DB clock, not this one. */
   now: () => number;
+  /** requests per 60 s window: any call, writes only, and /v1/auth per client IP. Tests lower them. */
+  limits?: { perUser: number; writesPerUser: number; authPerIp: number };
   /** anonymous group secrets; absent when FIELD_KEYS / ANON_PEPPER are not configured (the routes then answer 404 FEATURE_OFF) */
   secrets?: ReturnType<typeof import('./secrets.ts').pgSecrets>;
 }

@@ -86,7 +86,7 @@ describe('migrator', () => {
 });
 
 describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)', () => {
-  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
+  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
   const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)','(points_pack|point_cost|subscription)',(null|\d+),(null|\d+),/g)]
     .map((m) => ({ id: m[1]!, kind: m[2]!, points: m[3] === 'null' ? null : Number(m[3]), stars: m[4] === 'null' ? null : Number(m[4]) }));
 
@@ -105,6 +105,6 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
     expect(seedRows.length).toBe(POINT_PACKS.length + Object.keys(POINT_COSTS).length + 1);
   });
   it('is bound to the price version it was written for', () => {
-    expect(PRICES_VERSION).toBe('2026-12-14.2');
+    expect(PRICES_VERSION).toBe('2026-12-15.1');
   });
 });

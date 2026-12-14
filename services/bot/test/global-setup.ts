@@ -13,6 +13,7 @@ import type { TestProject } from 'vitest/node';
 declare module 'vitest' {
   export interface ProvidedContext {
     botUrl: string;
+    coreUrl: string;
   }
 }
 
@@ -62,6 +63,7 @@ export default async function setup(project: TestProject) {
     }
     await admin.end();
     project.provide('botUrl', `postgres://archajon_bot:${rolePassword}@127.0.0.1:${port}/archajon`);
+    project.provide('coreUrl', `postgres://archajon_core:${rolePassword}@127.0.0.1:${port}/archajon`);
   } catch (e) {
     await stop();
     rmSync(dir, { recursive: true, force: true });
