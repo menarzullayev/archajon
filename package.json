@@ -9,6 +9,7 @@
     "typecheck": "pnpm -r typecheck",
     "ledger:coverage": "node packages/db/scripts/ledger-coverage.mjs",
     "bot:coverage": "node packages/db/scripts/bot-coverage.mjs",
+    "worker:coverage": "node packages/db/scripts/worker-coverage.mjs",
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm test"
   },

@@ -123,6 +123,19 @@ describe('closing the marathon (SQL function through the worker role)', () => {
   });
 });
 
+describe('closer arguments', () => {
+  it('a look-back outside 1..30 days is refused (AJ021), so a typo cannot scan the whole history', async () => {
+    for (const n of [0, -1, 31, 1000]) await expect(coreSql`select * from core.close_marathons(${n})`, String(n)).rejects.toMatchObject({ code: 'AJ021' });
+    await expect(coreSql`select * from core.close_marathons(1)`).resolves.toBeDefined();
+    await expect(coreSql`select * from core.close_marathons(30)`).resolves.toBeDefined();
+  });
+  it('a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside', async () => {
+    const r = await coreSql<{ rank: number; pts: number }[]>`select g as rank, core.marathon_reward(g) as pts from generate_series(0, 102) g`;
+    const at = (n: number) => r.find((x) => x.rank === n)!.pts;
+    expect([0, 1, 2, 3, 4, 10, 11, 100, 101, 102].map(at)).toEqual([0, 50, 30, 30, 15, 15, 5, 5, 0, 0]);
+  });
+});
+
 describe('race: two or more workers closing the same marathon', () => {
   it('12 parallel closers: the marathon is closed once, results exist once, exactly one caller reports it', async () => {
     const tz = 'Pacific/Kosrae';

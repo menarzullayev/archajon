@@ -44,6 +44,14 @@ describe('jobs.enqueue: the door the API uses', () => {
     await expect(core`select * from jobs.claim('x', 1)`).rejects.toMatchObject({ code: '42501' });   // claiming is the worker's job
   });
 
+  it('no other role may enqueue: the bot, the ledger and analytics are refused, so a job can only be created through the API role', async () => {
+    for (const url of [inject('botUrl'), inject('ledgerUrl'), inject('analyticsUrl')]) {
+      const other = quiet(url, 1);
+      try { await expect(other`select * from jobs.enqueue(${uid()}, 'poem', ${other.json({ prompt: 'x', language: 'uz' })}, ${key()}, null, null)`).rejects.toMatchObject({ code: '42501' }); }
+      finally { await other.end(); }
+    }
+  });
+
   // what the door must refuse and accept; the same table is run through zod (params.ts), the worker's full check
   const GOOD = [
     ['poem', { prompt: 'a fox', language: 'uz' }], ['poem', { prompt: 'a'.repeat(500), language: 'ru' }],
