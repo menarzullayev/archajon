@@ -39,8 +39,11 @@ describe('custom emoji entities', () => {
   });
   it('every emoji used by the bot source is in the pack map or listed as intentionally plain', () => {
     const used = new Set<string>();
-    for (const f of ['i18n.ts', 'notifier.ts', 'bot.ts', 'support.ts', 'app.ts', 'http-ports.ts']) {
-      const src = readFileSync(join(import.meta.dirname, '../src', f), 'utf8');
+    // the texts live in packages/shared/src/i18n (the bot's i18n.ts only re-exports them)
+    const files = ['notifier.ts', 'bot.ts', 'support.ts', 'app.ts', 'http-ports.ts'].map((f) => join(import.meta.dirname, '../src', f));
+    for (const lang of ['uz', 'ru', 'en']) files.push(join(import.meta.dirname, '../../../packages/shared/src/i18n', lang + '.ts'));
+    for (const f of files) {
+      const src = readFileSync(f, 'utf8');
       for (const m of src.matchAll(/\p{Extended_Pictographic}/gu)) used.add(m[0]);
     }
     expect(used.size).toBeGreaterThanOrEqual(20);
