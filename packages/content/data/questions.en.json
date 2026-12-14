@@ -1494,5 +1494,1809 @@
    "Play music",
    "Just start"
   ]
+ },
+ {
+  "id": "friends-en-023",
+  "topic": "friends",
+  "body": "You forgot a friend's birthday. You...",
+  "options": [
+   "Call and confess at once",
+   "Invent an excuse",
+   "Give a late present",
+   "Hope they won't notice"
+  ]
+ },
+ {
+  "id": "friends-en-024",
+  "topic": "friends",
+  "body": "Friends want to play football but it is raining. You...",
+  "options": [
+   "Play in the rain",
+   "Suggest staying in",
+   "Look for an indoor pitch",
+   "Bring an umbrella and cheer from the bench"
+  ]
+ },
+ {
+  "id": "friends-en-025",
+  "topic": "friends",
+  "body": "A friend asks for help moving house. You...",
+  "options": [
+   "Show up first thing",
+   "Arrive in time for pizza",
+   "Help with advice only",
+   "Suddenly remember urgent errands"
+  ]
+ },
+ {
+  "id": "friends-en-026",
+  "topic": "friends",
+  "body": "Who usually picks the meeting spot in your group?",
+  "options": [
+   "Me",
+   "The most active friend",
+   "We vote",
+   "Always the same place"
+  ]
+ },
+ {
+  "id": "friends-en-027",
+  "topic": "friends",
+  "body": "Friends invite you on an overnight hike. You...",
+  "options": [
+   "Pack first",
+   "Take only the essentials",
+   "Hesitate but go",
+   "Stay somewhere warm"
+  ]
+ },
+ {
+  "id": "friends-en-028",
+  "topic": "friends",
+  "body": "A friend passed a hard exam. You...",
+  "options": [
+   "Throw a party",
+   "Send a congratulations text",
+   "Invite them for pilaf",
+   "Say \"I told you so!\""
+  ]
+ },
+ {
+  "id": "friends-en-029",
+  "topic": "friends",
+  "body": "A friend tells the same joke for the tenth time. You...",
+  "options": [
+   "Laugh like it's the first time",
+   "Finish it for them",
+   "Tactfully change the subject",
+   "Sigh quietly"
+  ]
+ },
+ {
+  "id": "friends-en-030",
+  "topic": "friends",
+  "body": "How do you usually arrive to meet friends?",
+  "options": [
+   "Early",
+   "Right on time",
+   "Late",
+   "When everyone is leaving"
+  ]
+ },
+ {
+  "id": "friends-en-031",
+  "topic": "friends",
+  "body": "Friends are planning a surprise for you. You...",
+  "options": [
+   "Notice nothing",
+   "Guess everything at once",
+   "Pretend not to know",
+   "Keep digging until they tell me"
+  ]
+ },
+ {
+  "id": "friends-en-032",
+  "topic": "friends",
+  "body": "A friend shows you their song or poem. You...",
+  "options": [
+   "Praise it sincerely",
+   "Give honest advice",
+   "Ask for another",
+   "Don't know what to say"
+  ]
+ },
+ {
+  "id": "friends-en-033",
+  "topic": "friends",
+  "body": "In a board game, you...",
+  "options": [
+   "Play to win at any cost",
+   "Play for laughs",
+   "Explain the rules to everyone",
+   "Slip off to make tea"
+  ]
+ },
+ {
+  "id": "friends-en-034",
+  "topic": "friends",
+  "body": "A friend invites you to a housewarming. You bring...",
+  "options": [
+   "Something for the home",
+   "A cake",
+   "Money in an envelope",
+   "Good vibes only"
+  ]
+ },
+ {
+  "id": "friends-en-035",
+  "topic": "friends",
+  "body": "A friend just broke up with their partner. You...",
+  "options": [
+   "Listen",
+   "Take them for a walk",
+   "Cheer them up with jokes",
+   "Give them space"
+  ]
+ },
+ {
+  "id": "friends-en-036",
+  "topic": "friends",
+  "body": "Your friend wins a contest. You...",
+  "options": [
+   "Cheer the loudest",
+   "Hug them tight",
+   "Post a photo right away",
+   "Ask them to treat you"
+  ]
+ },
+ {
+  "id": "friends-en-037",
+  "topic": "friends",
+  "body": "What do you call your close friends?",
+  "options": [
+   "Their name",
+   "A nickname I invented",
+   "\"Bro\" or \"sis\"",
+   "Their surname"
+  ]
+ },
+ {
+  "id": "friends-en-038",
+  "topic": "friends",
+  "body": "A friend leaves their things with you. You...",
+  "options": [
+   "Guard them like my own",
+   "Shove them in a far corner",
+   "Keep moving them around",
+   "Remind them weekly to pick them up"
+  ]
+ },
+ {
+  "id": "friends-en-039",
+  "topic": "friends",
+  "body": "Friends argue about where to go this weekend. You...",
+  "options": [
+   "Pitch my own idea",
+   "Make peace",
+   "Agree to anything",
+   "Look for the cheapest option"
+  ]
+ },
+ {
+  "id": "friends-en-040",
+  "topic": "friends",
+  "body": "A friend posts an unflattering photo of you. You...",
+  "options": [
+   "Laugh along",
+   "Ask them to delete it",
+   "Post one of them in return",
+   "Pretend not to see it"
+  ]
+ },
+ {
+  "id": "friends-en-041",
+  "topic": "friends",
+  "body": "You and your friends are stuck in traffic. You...",
+  "options": [
+   "Blast music",
+   "Crack jokes",
+   "Fall asleep",
+   "Check the map"
+  ]
+ },
+ {
+  "id": "friends-en-042",
+  "topic": "friends",
+  "body": "A friend rings your doorbell unannounced. You...",
+  "options": [
+   "Open up happily",
+   "Tidy up in a hurry",
+   "Pretend nobody is home",
+   "Text first: \"Where are you?\""
+  ]
+ },
+ {
+  "id": "friends-en-043",
+  "topic": "friends",
+  "body": "What matters most in a true friend?",
+  "options": [
+   "Loyalty",
+   "Honesty",
+   "Sense of humour",
+   "Readiness to help"
+  ]
+ },
+ {
+  "id": "friends-en-044",
+  "topic": "friends",
+  "body": "A friend shares good news, but you are having a bad day. You...",
+  "options": [
+   "Celebrate with them",
+   "Hide my mood",
+   "Be honest about it",
+   "Congratulate them briefly"
+  ]
+ },
+ {
+  "id": "friends-en-045",
+  "topic": "friends",
+  "body": "Friends gather to cook pilaf. You...",
+  "options": [
+   "Chop onions and carrots",
+   "Watch the cauldron",
+   "Set the table",
+   "Arrive when it is ready"
+  ]
+ },
+ {
+  "id": "friends-en-046",
+  "topic": "friends",
+  "body": "Who in your group pays for everyone most often?",
+  "options": [
+   "Me",
+   "The most generous friend",
+   "We take turns",
+   "Nobody, we split the bill"
+  ]
+ },
+ {
+  "id": "friends-en-047",
+  "topic": "friends",
+  "body": "A friend tells a long story over the phone. You...",
+  "options": [
+   "Listen to the end",
+   "Do my own things",
+   "Interrupt with questions",
+   "Say \"I'll call back\""
+  ]
+ },
+ {
+  "id": "friends-en-048",
+  "topic": "friends",
+  "body": "What souvenir do you bring a friend from a trip?",
+  "options": [
+   "A fridge magnet",
+   "Sweets",
+   "A T-shirt",
+   "Just photos and stories"
+  ]
+ },
+ {
+  "id": "friends-en-049",
+  "topic": "friends",
+  "body": "Friends are sleeping over at your place. You...",
+  "options": [
+   "Hand out pillows and blankets",
+   "Stay up until morning",
+   "Fall asleep first",
+   "Make breakfast"
+  ]
+ },
+ {
+  "id": "friends-en-050",
+  "topic": "friends",
+  "body": "A friend gets a job offer in another city. You...",
+  "options": [
+   "Cheer them on",
+   "Hide my sadness",
+   "Plan a farewell party",
+   "Ask them to stay"
+  ]
+ },
+ {
+  "id": "sweetheart-en-024",
+  "topic": "sweetheart",
+  "body": "Your partner forgot an important date. You...",
+  "options": [
+   "Remind them gently",
+   "Sulk in silence",
+   "Laugh it off",
+   "Plan a surprise in return"
+  ]
+ },
+ {
+  "id": "sweetheart-en-025",
+  "topic": "sweetheart",
+  "body": "What do you want to hear from your partner in the morning?",
+  "options": [
+   "\"Good morning, sunshine\"",
+   "\"Breakfast is ready\"",
+   "\"How did you sleep?\"",
+   "Nothing, just a hug"
+  ]
+ },
+ {
+  "id": "sweetheart-en-026",
+  "topic": "sweetheart",
+  "body": "Your partner picked a film you don't like. You...",
+  "options": [
+   "Watch it to the end",
+   "Ask to switch",
+   "Fall asleep",
+   "Scroll on my phone"
+  ]
+ },
+ {
+  "id": "sweetheart-en-027",
+  "topic": "sweetheart",
+  "body": "How do you spend a rainy evening together?",
+  "options": [
+   "Watch a series",
+   "Drink tea and talk",
+   "Play board games",
+   "Cook something tasty"
+  ]
+ },
+ {
+  "id": "sweetheart-en-028",
+  "topic": "sweetheart",
+  "body": "Who usually makes up first in the couple?",
+  "options": [
+   "Me",
+   "My partner",
+   "Whoever gets hungry first",
+   "Nobody, it blows over"
+  ]
+ },
+ {
+  "id": "sweetheart-en-029",
+  "topic": "sweetheart",
+  "body": "Your partner is away for a week. You...",
+  "options": [
+   "Miss them and text hourly",
+   "Video call every evening",
+   "Keep busy with my own things",
+   "Plan a gift for their return"
+  ]
+ },
+ {
+  "id": "sweetheart-en-030",
+  "topic": "sweetheart",
+  "body": "What is the most romantic thing to you?",
+  "options": [
+   "A sunset by the water",
+   "Dinner by candlelight",
+   "A warm note",
+   "A walk hand in hand"
+  ]
+ },
+ {
+  "id": "sweetheart-en-031",
+  "topic": "sweetheart",
+  "body": "You are on a car ride together. You...",
+  "options": [
+   "Pick the music",
+   "Watch the road",
+   "Sleep",
+   "Gaze out of the window"
+  ]
+ },
+ {
+  "id": "sweetheart-en-032",
+  "topic": "sweetheart",
+  "body": "Couple photos on social media?",
+  "options": [
+   "Post often",
+   "Only now and then",
+   "Better not to post",
+   "Decide together"
+  ]
+ },
+ {
+  "id": "sweetheart-en-033",
+  "topic": "sweetheart",
+  "body": "Your partner says \"it's nothing\", but something is off. You...",
+  "options": [
+   "Ask gently",
+   "Wait until they tell me",
+   "Hug them without words",
+   "Joke to lighten the mood"
+  ]
+ },
+ {
+  "id": "sweetheart-en-034",
+  "topic": "sweetheart",
+  "body": "Your date is thirty minutes late. You...",
+  "options": [
+   "Wait with a smile",
+   "Text \"Where are you?\"",
+   "Start getting angry",
+   "Grab a table and order tea"
+  ]
+ },
+ {
+  "id": "sweetheart-en-035",
+  "topic": "sweetheart",
+  "body": "What would you cook together?",
+  "options": [
+   "Pilaf",
+   "Pizza",
+   "Manty",
+   "Dessert"
+  ]
+ },
+ {
+  "id": "sweetheart-en-036",
+  "topic": "sweetheart",
+  "body": "Your ideal date?",
+  "options": [
+   "A picnic",
+   "A concert",
+   "A walk through the old town",
+   "A night in"
+  ]
+ },
+ {
+  "id": "sweetheart-en-037",
+  "topic": "sweetheart",
+  "body": "How do you show you care?",
+  "options": [
+   "Bring them tea",
+   "Remind them to dress warm",
+   "Listen closely",
+   "Cook their favourite dish"
+  ]
+ },
+ {
+  "id": "sweetheart-en-038",
+  "topic": "sweetheart",
+  "body": "Your partner sings in the shower. You...",
+  "options": [
+   "Sing along",
+   "Record it",
+   "Laugh",
+   "Listen quietly"
+  ]
+ },
+ {
+  "id": "sweetheart-en-039",
+  "topic": "sweetheart",
+  "body": "What would you give for no reason at all?",
+  "options": [
+   "A single flower",
+   "A plush toy",
+   "A letter",
+   "Concert tickets"
+  ]
+ },
+ {
+  "id": "sweetheart-en-040",
+  "topic": "sweetheart",
+  "body": "Would you move to another city for love?",
+  "options": [
+   "Yes, right away",
+   "I'd think about it",
+   "Only for a while",
+   "They should move instead"
+  ]
+ },
+ {
+  "id": "sweetheart-en-041",
+  "topic": "sweetheart",
+  "body": "What is your habit in a relationship?",
+  "options": [
+   "Lots of hugs",
+   "Constant jokes",
+   "Long messages",
+   "Quiet caring"
+  ]
+ },
+ {
+  "id": "sweetheart-en-042",
+  "topic": "sweetheart",
+  "body": "Your partner is ill. You...",
+  "options": [
+   "Bring medicine and tea",
+   "Stay by their side",
+   "Call a doctor",
+   "Text every hour"
+  ]
+ },
+ {
+  "id": "sweetheart-en-043",
+  "topic": "sweetheart",
+  "body": "Where would you meet the love of your life?",
+  "options": [
+   "At school",
+   "At university",
+   "At work",
+   "Online"
+  ]
+ },
+ {
+  "id": "sweetheart-en-044",
+  "topic": "sweetheart",
+  "body": "What would you choose for a romantic dinner?",
+  "options": [
+   "Pasta",
+   "Pilaf",
+   "Sushi",
+   "Homemade pastry"
+  ]
+ },
+ {
+  "id": "sweetheart-en-045",
+  "topic": "sweetheart",
+  "body": "Where do you take your partner on a day off?",
+  "options": [
+   "The mountains",
+   "A museum",
+   "The market",
+   "Nowhere, we stay in"
+  ]
+ },
+ {
+  "id": "sweetheart-en-046",
+  "topic": "sweetheart",
+  "body": "You are about to introduce your partner to your parents. You...",
+  "options": [
+   "Can't wait",
+   "Get nervous",
+   "Crack jokes",
+   "Rehearse the whole conversation"
+  ]
+ },
+ {
+  "id": "sweetheart-en-047",
+  "topic": "sweetheart",
+  "body": "Which song is \"yours\"?",
+  "options": [
+   "A tender ballad",
+   "A dance track",
+   "An old classic",
+   "A new hit"
+  ]
+ },
+ {
+  "id": "sweetheart-en-048",
+  "topic": "sweetheart",
+  "body": "Your partner misses you. You...",
+  "options": [
+   "Come over at once",
+   "Call",
+   "Send a surprise",
+   "Say \"hang in there\""
+  ]
+ },
+ {
+  "id": "sweetheart-en-049",
+  "topic": "sweetheart",
+  "body": "How do you confess your feelings?",
+  "options": [
+   "In person",
+   "With a note",
+   "With a song",
+   "On the phone"
+  ]
+ },
+ {
+  "id": "sweetheart-en-050",
+  "topic": "sweetheart",
+  "body": "What do you like doing together?",
+  "options": [
+   "Cooking",
+   "Walking",
+   "Talking on the phone",
+   "Making plans"
+  ]
+ },
+ {
+  "id": "family-en-024",
+  "topic": "family",
+  "body": "Who in the family loses keys or the phone most often?",
+  "options": [
+   "Me",
+   "Dad",
+   "Mum",
+   "The youngest"
+  ]
+ },
+ {
+  "id": "family-en-025",
+  "topic": "family",
+  "body": "Your parents are watching their favourite series. You...",
+  "options": [
+   "Watch along",
+   "Go to my room",
+   "Comment on the plot",
+   "Doze off on the sofa"
+  ]
+ },
+ {
+  "id": "family-en-026",
+  "topic": "family",
+  "body": "What do you bring your parents from a trip?",
+  "options": [
+   "Sweets",
+   "Souvenirs",
+   "Photos and stories",
+   "Something for the house"
+  ]
+ },
+ {
+  "id": "family-en-027",
+  "topic": "family",
+  "body": "How does your Sunday lunch go?",
+  "options": [
+   "Everyone at one table",
+   "Everyone eats alone",
+   "Guests and noise",
+   "Quiet and calm"
+  ]
+ },
+ {
+  "id": "family-en-028",
+  "topic": "family",
+  "body": "Grandma offers a second helping. You...",
+  "options": [
+   "Gladly take it",
+   "Politely refuse",
+   "Ask for a smaller one",
+   "Can't say no"
+  ]
+ },
+ {
+  "id": "family-en-029",
+  "topic": "family",
+  "body": "Who in the family hears your news first?",
+  "options": [
+   "Mum",
+   "Dad",
+   "Brother or sister",
+   "My best friend"
+  ]
+ },
+ {
+  "id": "family-en-030",
+  "topic": "family",
+  "body": "Guests arrive at your home. You...",
+  "options": [
+   "Lay out the dastarkhan",
+   "Open the door and greet them",
+   "Hide until called",
+   "Keep the kids busy with games"
+  ]
+ },
+ {
+  "id": "family-en-031",
+  "topic": "family",
+  "body": "Your parents ask for help around the house. You...",
+  "options": [
+   "Go at once",
+   "Ask what is needed",
+   "Pretend not to hear",
+   "Bargain for a reward"
+  ]
+ },
+ {
+  "id": "family-en-032",
+  "topic": "family",
+  "body": "Which family ritual is dear to you?",
+  "options": [
+   "Morning tea",
+   "Sunday pilaf",
+   "A call to Grandma",
+   "A photo on holidays"
+  ]
+ },
+ {
+  "id": "family-en-033",
+  "topic": "family",
+  "body": "What do you ask your parents for most?",
+  "options": [
+   "Advice",
+   "Money",
+   "Their cooking",
+   "Permission"
+  ]
+ },
+ {
+  "id": "family-en-034",
+  "topic": "family",
+  "body": "What does Grandma give you most often?",
+  "options": [
+   "Money",
+   "Sweets",
+   "Her blessing",
+   "Advice"
+  ]
+ },
+ {
+  "id": "family-en-035",
+  "topic": "family",
+  "body": "Who goes to bed last in your family?",
+  "options": [
+   "Me",
+   "Dad",
+   "My sister",
+   "Nobody"
+  ]
+ },
+ {
+  "id": "family-en-036",
+  "topic": "family",
+  "body": "What is your place in the family?",
+  "options": [
+   "The youngest",
+   "The eldest",
+   "The middle child",
+   "The only child"
+  ]
+ },
+ {
+  "id": "family-en-037",
+  "topic": "family",
+  "body": "In the family group chat, you...",
+  "options": [
+   "Read silently",
+   "Share news",
+   "Send emojis",
+   "Mute it"
+  ]
+ },
+ {
+  "id": "family-en-038",
+  "topic": "family",
+  "body": "What did you inherit from your parents?",
+  "options": [
+   "Hard work",
+   "Hospitality",
+   "Patience",
+   "Thrift"
+  ]
+ },
+ {
+  "id": "family-en-039",
+  "topic": "family",
+  "body": "Where does your family go on holiday?",
+  "options": [
+   "The mountains",
+   "The dacha",
+   "To relatives",
+   "We stay home"
+  ]
+ },
+ {
+  "id": "family-en-040",
+  "topic": "family",
+  "body": "New Year dinner with family: what is the star of the table?",
+  "options": [
+   "Olivier salad",
+   "Pilaf",
+   "Fruit",
+   "Everything at once"
+  ]
+ },
+ {
+  "id": "family-en-041",
+  "topic": "family",
+  "body": "What do relatives ask you most often?",
+  "options": [
+   "When will you marry",
+   "Where do you work",
+   "When will you visit",
+   "How are you"
+  ]
+ },
+ {
+  "id": "family-en-042",
+  "topic": "family",
+  "body": "What do they call you at home?",
+  "options": [
+   "My name",
+   "A pet name",
+   "A nickname",
+   "My full name when angry"
+  ]
+ },
+ {
+  "id": "family-en-043",
+  "topic": "family",
+  "body": "What does your family like to do together?",
+  "options": [
+   "Drink tea",
+   "Call each other",
+   "Have dinner together",
+   "Watch series"
+  ]
+ },
+ {
+  "id": "family-en-044",
+  "topic": "family",
+  "body": "Do your parents trust you?",
+  "options": [
+   "Always",
+   "Sometimes",
+   "They check",
+   "Not really"
+  ]
+ },
+ {
+  "id": "family-en-045",
+  "topic": "family",
+  "body": "Who laughs the most in your family?",
+  "options": [
+   "Me",
+   "Mum",
+   "Dad",
+   "The kids"
+  ]
+ },
+ {
+  "id": "family-en-046",
+  "topic": "family",
+  "body": "What does a big family mean to you?",
+  "options": [
+   "Always fun",
+   "Always food on the table",
+   "Always help",
+   "Never boring"
+  ]
+ },
+ {
+  "id": "family-en-047",
+  "topic": "family",
+  "body": "How do you mark relatives' birthdays?",
+  "options": [
+   "Cake and candles",
+   "Lay a big table",
+   "Call",
+   "Give a present"
+  ]
+ },
+ {
+  "id": "family-en-048",
+  "topic": "family",
+  "body": "Who do you call most often?",
+  "options": [
+   "Mum",
+   "Dad",
+   "My sister",
+   "Grandma"
+  ]
+ },
+ {
+  "id": "family-en-049",
+  "topic": "family",
+  "body": "What do you do on a free Friday evening with family?",
+  "options": [
+   "Cook together",
+   "Watch a film",
+   "Visit relatives",
+   "Everyone does their own thing"
+  ]
+ },
+ {
+  "id": "family-en-050",
+  "topic": "family",
+  "body": "Who in the family tells the best stories?",
+  "options": [
+   "Grandma",
+   "Dad",
+   "Mum",
+   "Me"
+  ]
+ },
+ {
+  "id": "colleagues-en-023",
+  "topic": "colleagues",
+  "body": "Coffee break. You...",
+  "options": [
+   "Go with colleagues",
+   "Bring coffee to my desk",
+   "Skip it",
+   "Treat everyone"
+  ]
+ },
+ {
+  "id": "colleagues-en-024",
+  "topic": "colleagues",
+  "body": "A colleague is loud on the phone. You...",
+  "options": [
+   "Put up with it",
+   "Ask them to keep it down",
+   "Put on headphones",
+   "Move to another room"
+  ]
+ },
+ {
+  "id": "colleagues-en-025",
+  "topic": "colleagues",
+  "body": "Urgent work must be finished in the evening. You...",
+  "options": [
+   "Stay without complaint",
+   "Stay but grumble",
+   "Negotiate for tomorrow",
+   "Ask for help"
+  ]
+ },
+ {
+  "id": "colleagues-en-026",
+  "topic": "colleagues",
+  "body": "How do you write work emails?",
+  "options": [
+   "Short and to the point",
+   "Very politely",
+   "With lots of emojis",
+   "Put it off to the last minute"
+  ]
+ },
+ {
+  "id": "colleagues-en-027",
+  "topic": "colleagues",
+  "body": "A colleague presents your idea as their own. You...",
+  "options": [
+   "Say so in front of everyone",
+   "Talk to them privately",
+   "Tell the manager",
+   "Come up with a new one"
+  ]
+ },
+ {
+  "id": "colleagues-en-028",
+  "topic": "colleagues",
+  "body": "What do you take to work?",
+  "options": [
+   "A thermos",
+   "A lunch box",
+   "Just my phone",
+   "A full backpack"
+  ]
+ },
+ {
+  "id": "colleagues-en-029",
+  "topic": "colleagues",
+  "body": "On a team project, you are the...",
+  "options": [
+   "Leader",
+   "Doer",
+   "Idea generator",
+   "Detail checker"
+  ]
+ },
+ {
+  "id": "colleagues-en-030",
+  "topic": "colleagues",
+  "body": "How do you greet a new task?",
+  "options": [
+   "Dive in at once",
+   "Clarify the details",
+   "Put it off",
+   "Ask for help"
+  ]
+ },
+ {
+  "id": "colleagues-en-031",
+  "topic": "colleagues",
+  "body": "The work chat pings at 11 pm. You...",
+  "options": [
+   "Reply at once",
+   "Read it in the morning",
+   "Pretend I didn't see it",
+   "Mute the chat"
+  ]
+ },
+ {
+  "id": "colleagues-en-032",
+  "topic": "colleagues",
+  "body": "How do you celebrate a project's success?",
+  "options": [
+   "Treat the team",
+   "Quietly enjoy it",
+   "Tell everyone",
+   "Start on the next one"
+  ]
+ },
+ {
+  "id": "colleagues-en-033",
+  "topic": "colleagues",
+  "body": "Your usual work outfit?",
+  "options": [
+   "Formal",
+   "Comfortable",
+   "Bright",
+   "Whatever is clean"
+  ]
+ },
+ {
+  "id": "colleagues-en-034",
+  "topic": "colleagues",
+  "body": "You arrive at work...",
+  "options": [
+   "Before everyone",
+   "On time",
+   "Just in time",
+   "Always with apologies"
+  ]
+ },
+ {
+  "id": "colleagues-en-035",
+  "topic": "colleagues",
+  "body": "A colleague is ill. You...",
+  "options": [
+   "Send get-well wishes",
+   "Bring fruit",
+   "Take over their tasks",
+   "Ask others for news"
+  ]
+ },
+ {
+  "id": "colleagues-en-036",
+  "topic": "colleagues",
+  "body": "In a boring meeting, you...",
+  "options": [
+   "Doodle",
+   "Plan lunch",
+   "Listen closely",
+   "Secretly read the news"
+  ]
+ },
+ {
+  "id": "colleagues-en-037",
+  "topic": "colleagues",
+  "body": "What New Year gift do you pick for a colleague?",
+  "options": [
+   "A calendar",
+   "Sweets",
+   "A mug",
+   "A card"
+  ]
+ },
+ {
+  "id": "colleagues-en-038",
+  "topic": "colleagues",
+  "body": "Starting a project, you...",
+  "options": [
+   "Build a plan",
+   "Ask questions",
+   "Start right away",
+   "Drink tea and think"
+  ]
+ },
+ {
+  "id": "colleagues-en-039",
+  "topic": "colleagues",
+  "body": "A colleague asks for help. You...",
+  "options": [
+   "Help at once",
+   "Help if I have time",
+   "Give advice",
+   "Decline"
+  ]
+ },
+ {
+  "id": "colleagues-en-040",
+  "topic": "colleagues",
+  "body": "Your holiday?",
+  "options": [
+   "Travel",
+   "Rest at home",
+   "With family",
+   "Take a side job"
+  ]
+ },
+ {
+  "id": "colleagues-en-041",
+  "topic": "colleagues",
+  "body": "You get a corporate gift. You...",
+  "options": [
+   "Feel happy",
+   "Open it with curiosity",
+   "Swap it",
+   "Never use it"
+  ]
+ },
+ {
+  "id": "colleagues-en-042",
+  "topic": "colleagues",
+  "body": "How much do you think about work in the evening?",
+  "options": [
+   "All the time",
+   "Sometimes",
+   "Never",
+   "Only before a deadline"
+  ]
+ },
+ {
+  "id": "colleagues-en-043",
+  "topic": "colleagues",
+  "body": "It is a colleague's birthday. You...",
+  "options": [
+   "Buy a present",
+   "Congratulate them",
+   "Buy a cake",
+   "Do nothing"
+  ]
+ },
+ {
+  "id": "colleagues-en-044",
+  "topic": "colleagues",
+  "body": "What does your boss want from you?",
+  "options": [
+   "Accuracy",
+   "Speed",
+   "Creativity",
+   "Loyalty"
+  ]
+ },
+ {
+  "id": "colleagues-en-045",
+  "topic": "colleagues",
+  "body": "What is your work habit?",
+  "options": [
+   "Being late",
+   "Drinking lots of tea",
+   "Checking my phone",
+   "Procrastinating"
+  ]
+ },
+ {
+  "id": "colleagues-en-046",
+  "topic": "colleagues",
+  "body": "Your work papers?",
+  "options": [
+   "In order",
+   "Chaos",
+   "All on my phone",
+   "I keep nothing"
+  ]
+ },
+ {
+  "id": "colleagues-en-047",
+  "topic": "colleagues",
+  "body": "What salary would satisfy you?",
+  "options": [
+   "Any, if I enjoy the work",
+   "A high one",
+   "An average but steady one",
+   "Enough to save something"
+  ]
+ },
+ {
+  "id": "colleagues-en-048",
+  "topic": "colleagues",
+  "body": "What do you do on your lunch break?",
+  "options": [
+   "Read",
+   "Walk",
+   "Nap",
+   "Play on my phone"
+  ]
+ },
+ {
+  "id": "colleagues-en-049",
+  "topic": "colleagues",
+  "body": "Your computer freezes before a deadline. You...",
+  "options": [
+   "Restart and hope",
+   "Call IT",
+   "Switch to my phone",
+   "Take a deep breath and make tea"
+  ]
+ },
+ {
+  "id": "colleagues-en-050",
+  "topic": "colleagues",
+  "body": "A colleague brings homemade food to the office. You...",
+  "options": [
+   "Praise it loudly",
+   "Take a second helping",
+   "Ask for the recipe",
+   "Eat quietly and smile"
+  ]
+ },
+ {
+  "id": "classmates-en-025",
+  "topic": "classmates",
+  "body": "What did you do in the summer after school?",
+  "options": [
+   "Visited the village",
+   "Travelled",
+   "Rested at home",
+   "Worked"
+  ]
+ },
+ {
+  "id": "classmates-en-026",
+  "topic": "classmates",
+  "body": "A teacher's phrase you remember?",
+  "options": [
+   "\"Attention!\"",
+   "\"Who knows?\"",
+   "\"Open your notebooks\"",
+   "\"I'm giving you a grade\""
+  ]
+ },
+ {
+  "id": "classmates-en-027",
+  "topic": "classmates",
+  "body": "Which was the longest lesson?",
+  "options": [
+   "Maths",
+   "History",
+   "Literature",
+   "Chemistry"
+  ]
+ },
+ {
+  "id": "classmates-en-028",
+  "topic": "classmates",
+  "body": "Your school backpack was...",
+  "options": [
+   "Heavy",
+   "Light",
+   "Neat",
+   "A mess"
+  ]
+ },
+ {
+  "id": "classmates-en-029",
+  "topic": "classmates",
+  "body": "How many close friends did you have in class?",
+  "options": [
+   "One",
+   "A few",
+   "I was friends with everyone",
+   "None"
+  ]
+ },
+ {
+  "id": "classmates-en-030",
+  "topic": "classmates",
+  "body": "What was your school habit?",
+  "options": [
+   "Being late",
+   "Joking around",
+   "Copying homework",
+   "Asking questions"
+  ]
+ },
+ {
+  "id": "classmates-en-031",
+  "topic": "classmates",
+  "body": "What did you like most about school?",
+  "options": [
+   "Friends",
+   "Lessons",
+   "Breaks",
+   "Holidays"
+  ]
+ },
+ {
+  "id": "classmates-en-032",
+  "topic": "classmates",
+  "body": "How much homework did you do after school?",
+  "options": [
+   "All of it",
+   "Half",
+   "Only the oral part",
+   "None"
+  ]
+ },
+ {
+  "id": "classmates-en-033",
+  "topic": "classmates",
+  "body": "Where did you love to study?",
+  "options": [
+   "The library",
+   "Home",
+   "A cafe",
+   "The park"
+  ]
+ },
+ {
+  "id": "classmates-en-034",
+  "topic": "classmates",
+  "body": "Which school holidays did you love?",
+  "options": [
+   "New Year",
+   "8 March",
+   "Navruz",
+   "Birthdays"
+  ]
+ },
+ {
+  "id": "classmates-en-035",
+  "topic": "classmates",
+  "body": "How did you prepare for tests?",
+  "options": [
+   "Read the textbook",
+   "Solved practice tests",
+   "Watched videos",
+   "Didn't prepare"
+  ]
+ },
+ {
+  "id": "classmates-en-036",
+  "topic": "classmates",
+  "body": "What did you do when you weren't listening in class?",
+  "options": [
+   "Drew",
+   "Passed notes",
+   "Daydreamed",
+   "Stared out of the window"
+  ]
+ },
+ {
+  "id": "classmates-en-037",
+  "topic": "classmates",
+  "body": "Do you remember your timetable?",
+  "options": [
+   "By heart",
+   "I peek",
+   "I don't remember",
+   "A friend tells me"
+  ]
+ },
+ {
+  "id": "classmates-en-038",
+  "topic": "classmates",
+  "body": "What did you like in PE?",
+  "options": [
+   "Football",
+   "Running",
+   "Basketball",
+   "Sitting on the bench"
+  ]
+ },
+ {
+  "id": "classmates-en-039",
+  "topic": "classmates",
+  "body": "Classroom duty: you...",
+  "options": [
+   "Liked it",
+   "Disliked it",
+   "Swapped turns",
+   "Left early"
+  ]
+ },
+ {
+  "id": "classmates-en-040",
+  "topic": "classmates",
+  "body": "Your favourite school food?",
+  "options": [
+   "A savoury pastry",
+   "Soup",
+   "Porridge",
+   "A cutlet"
+  ]
+ },
+ {
+  "id": "classmates-en-041",
+  "topic": "classmates",
+  "body": "Which school trip do you remember?",
+  "options": [
+   "To a museum",
+   "To the mountains",
+   "To the river",
+   "To another city"
+  ]
+ },
+ {
+  "id": "classmates-en-042",
+  "topic": "classmates",
+  "body": "Did you read the books on the school list?",
+  "options": [
+   "All of them",
+   "Some",
+   "Only the summaries",
+   "No"
+  ]
+ },
+ {
+  "id": "classmates-en-043",
+  "topic": "classmates",
+  "body": "School nicknames: you...",
+  "options": [
+   "Gave them out",
+   "Had one myself",
+   "Disliked them",
+   "We had none"
+  ]
+ },
+ {
+  "id": "classmates-en-044",
+  "topic": "classmates",
+  "body": "If you could go back to school, you would...",
+  "options": [
+   "Study harder",
+   "Make more friends",
+   "Play outside more",
+   "Do it all the same"
+  ]
+ },
+ {
+  "id": "classmates-en-045",
+  "topic": "classmates",
+  "body": "Did you enjoy performing at school events?",
+  "options": [
+   "Yes",
+   "No",
+   "Sometimes",
+   "I only watched"
+  ]
+ },
+ {
+  "id": "classmates-en-046",
+  "topic": "classmates",
+  "body": "You remember your school years...",
+  "options": [
+   "Warmly",
+   "Calmly",
+   "With laughter",
+   "Rarely"
+  ]
+ },
+ {
+  "id": "classmates-en-047",
+  "topic": "classmates",
+  "body": "What did you do in the back row?",
+  "options": [
+   "Slept",
+   "Whispered",
+   "Played",
+   "Read"
+  ]
+ },
+ {
+  "id": "classmates-en-048",
+  "topic": "classmates",
+  "body": "How did you feel about art class?",
+  "options": [
+   "Loved it",
+   "Put up with it",
+   "Skipped it",
+   "Was the best at it"
+  ]
+ },
+ {
+  "id": "classmates-en-049",
+  "topic": "classmates",
+  "body": "What did you want to be in first grade?",
+  "options": [
+   "A doctor",
+   "A teacher",
+   "An astronaut",
+   "An athlete"
+  ]
+ },
+ {
+  "id": "classmates-en-050",
+  "topic": "classmates",
+  "body": "Which lesson made you sleepiest?",
+  "options": [
+   "Geometry",
+   "Literature",
+   "History",
+   "Biology"
+  ]
+ },
+ {
+  "id": "sport-en-023",
+  "topic": "sport",
+  "body": "What kind of runner are you?",
+  "options": [
+   "Long distance",
+   "Sprinter",
+   "Slow jogger",
+   "I don't run"
+  ]
+ },
+ {
+  "id": "sport-en-024",
+  "topic": "sport",
+  "body": "After a sports injury, you...",
+  "options": [
+   "Keep going",
+   "Stop",
+   "Rest",
+   "See a doctor"
+  ]
+ },
+ {
+  "id": "sport-en-025",
+  "topic": "sport",
+  "body": "What is your training plan?",
+  "options": [
+   "Strict",
+   "Flexible",
+   "Changes daily",
+   "No plan"
+  ]
+ },
+ {
+  "id": "sport-en-026",
+  "topic": "sport",
+  "body": "Do you set sports goals for the New Year?",
+  "options": [
+   "Yes, every year",
+   "Sometimes",
+   "No",
+   "Never"
+  ]
+ },
+ {
+  "id": "sport-en-027",
+  "topic": "sport",
+  "body": "Which athlete do you admire?",
+  "options": [
+   "A footballer",
+   "A wrestler",
+   "A swimmer",
+   "A runner"
+  ]
+ },
+ {
+  "id": "sport-en-028",
+  "topic": "sport",
+  "body": "What do you love most about sport?",
+  "options": [
+   "The result",
+   "The process",
+   "The friends",
+   "The mood"
+  ]
+ },
+ {
+  "id": "sport-en-029",
+  "topic": "sport",
+  "body": "Do you talk about your sporting achievements?",
+  "options": [
+   "With pride",
+   "Modestly",
+   "Sometimes",
+   "Never"
+  ]
+ },
+ {
+  "id": "sport-en-030",
+  "topic": "sport",
+  "body": "What keeps you from exercising?",
+  "options": [
+   "No time",
+   "Laziness",
+   "No interest",
+   "Nothing, I do exercise"
+  ]
+ },
+ {
+  "id": "sport-en-031",
+  "topic": "sport",
+  "body": "What music do you need for a workout?",
+  "options": [
+   "Fast",
+   "Calm",
+   "None",
+   "A podcast"
+  ]
+ },
+ {
+  "id": "sport-en-032",
+  "topic": "sport",
+  "body": "You usually train...",
+  "options": [
+   "Alone",
+   "With friends",
+   "At a stadium",
+   "In the yard"
+  ]
+ },
+ {
+  "id": "sport-en-033",
+  "topic": "sport",
+  "body": "Between sets, you...",
+  "options": [
+   "Drink water",
+   "Check my phone",
+   "Chat",
+   "Rest"
+  ]
+ },
+ {
+  "id": "sport-en-034",
+  "topic": "sport",
+  "body": "Which sports habit do you like?",
+  "options": [
+   "Early rising",
+   "Morning exercises",
+   "An evening run",
+   "Stretching"
+  ]
+ },
+ {
+  "id": "sport-en-035",
+  "topic": "sport",
+  "body": "Which sports event do you like most?",
+  "options": [
+   "The Olympics",
+   "The World Cup",
+   "A local league",
+   "A friendly match"
+  ]
+ },
+ {
+  "id": "sport-en-036",
+  "topic": "sport",
+  "body": "Your approach to sport?",
+  "options": [
+   "Serious",
+   "Playful",
+   "By the plan",
+   "Spontaneous"
+  ]
+ },
+ {
+  "id": "sport-en-037",
+  "topic": "sport",
+  "body": "How many times a week do you train?",
+  "options": [
+   "Every day",
+   "2-3 times",
+   "Once a week",
+   "I haven't started"
+  ]
+ },
+ {
+  "id": "sport-en-038",
+  "topic": "sport",
+  "body": "What helps you stick with sport?",
+  "options": [
+   "Friends",
+   "A coach",
+   "Results",
+   "Habit"
+  ]
+ },
+ {
+  "id": "sport-en-039",
+  "topic": "sport",
+  "body": "Which sport did you love as a kid?",
+  "options": [
+   "Football",
+   "Chess",
+   "Swimming",
+   "Wrestling"
+  ]
+ },
+ {
+  "id": "sport-en-040",
+  "topic": "sport",
+  "body": "How do you feel about competitions?",
+  "options": [
+   "Love them",
+   "Fear them",
+   "Indifferent",
+   "I only watch"
+  ]
+ },
+ {
+  "id": "sport-en-041",
+  "topic": "sport",
+  "body": "What do you wear to workouts most?",
+  "options": [
+   "Shorts",
+   "A tracksuit",
+   "A T-shirt",
+   "Whatever I find"
+  ]
+ },
+ {
+  "id": "sport-en-042",
+  "topic": "sport",
+  "body": "Do you run with headphones?",
+  "options": [
+   "Always",
+   "Sometimes",
+   "Never",
+   "Only on long runs"
+  ]
+ },
+ {
+  "id": "sport-en-043",
+  "topic": "sport",
+  "body": "What do you do on a rest day?",
+  "options": [
+   "Lie around",
+   "Walk",
+   "Watch sports",
+   "Play on my phone"
+  ]
+ },
+ {
+  "id": "sport-en-044",
+  "topic": "sport",
+  "body": "What do you take to a workout?",
+  "options": [
+   "Water",
+   "A towel",
+   "Headphones",
+   "Nothing"
+  ]
+ },
+ {
+  "id": "sport-en-045",
+  "topic": "sport",
+  "body": "What award do you dream of?",
+  "options": [
+   "A cup",
+   "A medal",
+   "A certificate",
+   "Just applause"
+  ]
+ },
+ {
+  "id": "sport-en-046",
+  "topic": "sport",
+  "body": "What do you take to the stadium?",
+  "options": [
+   "A flag",
+   "Food",
+   "Binoculars",
+   "Friends"
+  ]
+ },
+ {
+  "id": "sport-en-047",
+  "topic": "sport",
+  "body": "Your team scores in the last minute. You...",
+  "options": [
+   "Jump and scream",
+   "Hug the nearest stranger",
+   "Freeze in disbelief",
+   "Replay it on my phone"
+  ]
+ },
+ {
+  "id": "sport-en-048",
+  "topic": "sport",
+  "body": "How do you warm up?",
+  "options": [
+   "A full stretching routine",
+   "A couple of arm swings",
+   "Jogging on the spot",
+   "I skip it"
+  ]
+ },
+ {
+  "id": "sport-en-049",
+  "topic": "sport",
+  "body": "You are late for a team match. You...",
+  "options": [
+   "Run all the way",
+   "Take a taxi",
+   "Text the captain",
+   "Hope they haven't started"
+  ]
+ },
+ {
+  "id": "sport-en-050",
+  "topic": "sport",
+  "body": "Weekend sport plans?",
+  "options": [
+   "Football with friends",
+   "A long hike",
+   "Swimming",
+   "Sleeping in"
+  ]
  }
 ]
