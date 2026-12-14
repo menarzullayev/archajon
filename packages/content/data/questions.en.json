@@ -882,7 +882,7 @@
  {
   "id": "colleagues-en-013",
   "topic": "colleagues",
-  "body": "Lunch pick?",
+  "body": "What do you have for lunch?",
   "options": [
    "Lavash wrap",
    "Pilaf",
@@ -1008,7 +1008,7 @@
    "Guess",
    "Leave it blank",
    "Look around",
-   "Pray"
+   "Hope for luck"
   ]
  },
  {
@@ -1344,7 +1344,7 @@
  {
   "id": "sport-en-009",
   "topic": "sport",
-  "body": "You play to...",
+  "body": "In a team game, you play to...",
   "options": [
    "Win",
    "Have fun",
@@ -2217,7 +2217,7 @@
   "options": [
    "Money",
    "Sweets",
-   "Her blessing",
+   "Her good wishes",
    "Advice"
   ]
  },
@@ -2587,7 +2587,7 @@
  {
   "id": "colleagues-en-040",
   "topic": "colleagues",
-  "body": "Your holiday?",
+  "body": "How do you spend your holiday?",
   "options": [
    "Travel",
    "Rest at home",
@@ -3093,7 +3093,7 @@
  {
   "id": "sport-en-032",
   "topic": "sport",
-  "body": "You usually train...",
+  "body": "Where and with whom do you usually train?",
   "options": [
    "Alone",
    "With friends",
