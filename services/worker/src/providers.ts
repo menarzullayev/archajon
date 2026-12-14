@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { ImagePort, LlmPort, VideoPort } from './ports.js';
 
-// Thin HTTPS clients. They are never called from tests (ports are faked) and have NOT been exercised against the live APIs.
+// Thin HTTPS clients. Tests run them against a fake fetch (request shape, parsing, errors); they have NOT been exercised against the live APIs.
 // Keys come from the caller (env) and are only ever placed in request headers, never in errors or logs.
 
 const OPENAI = 'https://api.openai.com/v1';
@@ -70,7 +70,7 @@ export function openaiImage(apiKey: string, model = 'gpt-image-1'): ImagePort {
 }
 
 /** Gemini Veo long-running generation: submit, poll the operation, download the clip. */
-export function geminiVideo(apiKey: string, model = 'veo-3.0-generate-001', maxWaitMs = 8 * 60_000): VideoPort {
+export function geminiVideo(apiKey: string, model = 'veo-3.0-generate-001', maxWaitMs = 8 * 60_000, pollMs = 10_000): VideoPort {
   const headers = { 'x-goog-api-key': apiKey, 'content-type': 'application/json' };
   return {
     async generate({ prompt, inputPath }) {
@@ -81,7 +81,7 @@ export function geminiVideo(apiKey: string, model = 'veo-3.0-generate-001', maxW
       if (!name) throw new Error('provider returned no operation');
       const deadline = Date.now() + maxWaitMs;
       while (Date.now() < deadline) {
-        await new Promise((r) => setTimeout(r, 10_000));
+        await new Promise((r) => setTimeout(r, pollMs));
         const op = (await (await call(`${GEMINI}/${name}`, { headers }, 30_000)).json()) as {
           done?: boolean;
           error?: { message?: string };
