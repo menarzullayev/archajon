@@ -44,6 +44,21 @@ describe('seed against real PostgreSQL', () => {
     }
   });
 
+  it('derives the 2026-Latin and Cyrillic variants once per question and stays idempotent', async () => {
+    const seed = buildSeedSql();
+    await db.sql.unsafe(seed);
+    await db.sql.unsafe(seed);
+    const uz = loadQuestions('uz').length;
+    const rows = (await db.sql`select lang, count(*)::int as n, bool_and(origin = 'transliteration') as all_translit from core.question_translations group by 1 order by 1`) as unknown as { lang: string; n: number; all_translit: boolean }[];
+    expect(rows).toEqual([
+      { lang: 'uz_cyrl', n: uz, all_translit: true },
+      { lang: 'uz_latn26', n: uz, all_translit: true },
+    ]);
+    const [sample] = (await db.sql`select t.body from core.question_translations t join core.questions q on q.id = t.question_id where t.lang = 'uz_latn26' and q.body like '%o''%' limit 1`) as unknown as { body: string }[];
+    expect(sample?.body).toMatch(/[öğşç]/);
+    expect(sample?.body).not.toMatch(/o'|g'/);
+  });
+
   it('round-trips apostrophes and quotes exactly', async () => {
     const [row] = (await db.sql`select body, options from core.questions where lang = 'uz' and body like '%o''%' limit 1`) as unknown as { body: string; options: string[] }[];
     const original = loadQuestions('uz').find((q) => q.body === row?.body);

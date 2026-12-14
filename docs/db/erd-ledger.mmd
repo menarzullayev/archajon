@@ -55,6 +55,7 @@ erDiagram
     integer stars
     timestamptz valid_from UK
     timestamptz valid_to
+    text country_codes
   }
   LEDGER_REFERRAL_CLAIMS {
     bigint new_user_id PK
@@ -75,6 +76,7 @@ erDiagram
     timestamptz valid_from
     timestamptz valid_to
     boolean active
+    text allowed_countries
   }
   LEDGER_PROMO_REDEMPTIONS {
     text code PK,FK
@@ -190,6 +192,13 @@ erDiagram
     text error
     integer attempts
     timestamptz failed_at
+  }
+  LEDGER_CURRENCY_RATES {
+    text currency PK
+    numeric186 per_star
+    text source
+    boolean approximate
+    timestamptz updated_at
   }
   LEDGER_ACCOUNTS ||--o{ LEDGER_ENTRIES : "user_id"
   LEDGER_PROMO_CODES ||--o{ LEDGER_PROMO_REDEMPTIONS : "code"

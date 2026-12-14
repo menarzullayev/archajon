@@ -71,3 +71,18 @@ race 4 "begin; select id from core.outbox_claim('bot', 10) where true; select pg
 TOTAL=$(grep -E '^[0-9]+$' $TD/race.out | wc -l); UNIQ=$(grep -E '^[0-9]+$' $TD/race.out | sort -u | wc -l)
 if [ "$TOTAL" = "$UNIQ" ] && [ "$TOTAL" -ge 10 ]; then echo "CONCURRENT OUTBOX CLAIM PASS ($TOTAL events claimed by 4 sessions, no duplicates)"; else echo "CONCURRENT OUTBOX CLAIM FAIL (total=$TOTAL unique=$UNIQ)"; exit 1; fi
 rm -f $TD/race.out
+
+# race E: ten simultaneous deletion workers on the same user: exactly one performs it, one event is emitted
+psql $P -d $DB -At -c "insert into core.users(id, first_name) values (9901, 'Race User') on conflict do nothing; select core.request_deletion(9901)" >/dev/null
+race 10 "select core.process_deletion(9901, true)"
+TRUES=$(grep -c '^t$' $TD/race.out); ERRS=$(grep -ci 'error' $TD/race.out)
+EVENTS=$(psql $P -d $DB -At -c "select count(*) from core.outbox where topic = 'user.deleted.v1' and payload->>'userId' = '9901'")
+if [ "$TRUES" = 1 ] && [ "$ERRS" = 0 ] && [ "$EVENTS" = 1 ]; then echo "CONCURRENT DELETION PASS (10 workers, 1 performed, 1 event, no errors)"; else echo "CONCURRENT DELETION FAIL (performed=$TRUES errors=$ERRS events=$EVENTS)"; exit 1; fi
+
+# race F: ten simultaneous export requests from one user: exactly one is accepted (24 h limit)
+psql $P -d $DB -At -c "insert into core.users(id, first_name) values (9902, 'Export User') on conflict do nothing" >/dev/null
+race 10 "select core.request_export(9902)"
+GOOD=$(grep -Ec '^[0-9a-f]{8}-[0-9a-f-]{27}$' $TD/race.out); LIMITED=$(grep -c 'AJ_EXPORT_RATE_LIMIT' $TD/race.out)
+ROWS=$(psql $P -d $DB -At -c "select count(*) from core.data_exports where user_id = 9902")
+if [ "$GOOD" = 1 ] && [ "$LIMITED" = 9 ] && [ "$ROWS" = 1 ]; then echo "CONCURRENT EXPORT LIMIT PASS (10 requests, 1 accepted, 9 limited)"; else echo "CONCURRENT EXPORT LIMIT FAIL (accepted=$GOOD limited=$LIMITED rows=$ROWS)"; exit 1; fi
+rm -f $TD/race.out

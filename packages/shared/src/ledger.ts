@@ -3,7 +3,7 @@ import { z } from 'zod';
 /** Internal HTTP contract of services/ledger. Callers must send a stable idempotency key; replays return the original result. */
 export const LEDGER_REASONS = [
   'referral', 'signup_bonus', 'purchase_pack', 'subscription_grant', 'spend_design', 'spend_video',
-  'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon',
+  'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon', 'promo_redeem', 'transfer_in', 'transfer_out', 'achievement', 'spend_letter_unlock',
 ] as const;
 
 export const ApplyEntryRequest = z.object({

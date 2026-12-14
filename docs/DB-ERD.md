@@ -17,6 +17,12 @@ Egalik: har schema bitta servisga tegishli; schema'lar orasida FK yo'q (servis c
 | `jobs.claim`, `jobs.can_spend` | `SKIP LOCKED` navbat; provayder kunlik byudjet/kill switch |
 | `core.outbox_claim/ack/fail`, `ledger.*`, `jobs.*` | bir necha iste'molchi, takroriy yetkazishsiz, 5 xatodan keyin dead-letter |
 | `core.flag_on`, `core.text_blocked`, `core.current_streak`, `core.is_banned`, `core.befriend` | feature flag, matn filtri, streak, ban holati, do'stlik |
+| `core.process_deletion` / `request_deletion` / `cancel_deletion` | akkauntni o'chirish: 14 kun kutish, anonimlashtirish, moliyaviy yozuvlar qoladi; `user.deleted.v1` hodisasi |
+| `core.export_user_data`, `ledger/bot/jobs.export_user_data` | faqat foydalanuvchining O'Z ma'lumoti (boshqalarning ismi va maktub matni chiqmaydi) |
+| `core.get_config` | `app_config`: region > til > global |
+| `core.next_new_year`, `core.reschedule_letters`, `core.letter_is_open` | maktub egasining mahalliy yarim tunida ochiladi; pulli oldindan ochish |
+| `core.next_allowed_send` | bildirishnoma tinch soatlari (mahalliy vaqt) |
+| `core.age_ok`, `core.is_restricted`, `core.country_mode`, `core.current_document` | yosh, mamlakat cheklovlari, yuridik hujjat versiyasi |
 | `*.purge_expired` | saqlash muddati (core/ledger/jobs/bot/analytics) |
 | `bot.hit_rate_limit` | atomik davomiy tezlik cheklovi |
 | `analytics.rollup_day` | kunlik agregatlar (DAU, hodisalar) |

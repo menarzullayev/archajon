@@ -8,7 +8,7 @@ begin
   begin insert into core.users(id, first_name, region) values (7099,'X','atlantis'); raise exception 'bad region accepted';
   exception when foreign_key_violation then null; end;
   update core.users set region = 'samarqand' where id = 7001;
-  begin insert into core.districts(code, region_code, name_uz) values ('x_bad','atlantis','Bad'); raise exception 'bad district region accepted';
+  begin insert into core.admin_areas(code, country_code, parent_code, level, name_uz) values ('x_bad','UZ','atlantis',2,'Bad'); raise exception 'bad district parent accepted';
   exception when foreign_key_violation then null; end;
   assert (select count(*) from core.regions) = 14, '14 regions';
 

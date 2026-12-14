@@ -47,6 +47,7 @@ for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
     for (const c of ukCols) if (t.cols.has(c)) t.cols.get(c).uk = true;
     tables.set(key(schema, name), t);
   }
+  for (const m of sql.matchAll(/drop table (?:if exists )?([a-z_]+)\.([a-z_]+)\s*;/gi)) tables.delete(key(m[1], m[2]));
   for (const m of sql.matchAll(/alter table ([a-z_]+)\.([a-z_]+)\s+add column ([a-z_][a-z0-9_]*)\s+([a-z_]+(?:\[\])?)([^;]*);/gi)) {
     const t = tables.get(key(m[1], m[2])); if (!t) continue;
     const col = { name: m[3], type: simpleType(m[4]), pk: false, uk: false, fk: null };

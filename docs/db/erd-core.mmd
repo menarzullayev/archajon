@@ -12,6 +12,13 @@ erDiagram
     timestamptz last_seen_at
     timestamptz banned_at
     text district_id FK
+    text timezone
+    text country_code FK
+    text country_source
+    text age_band
+    timestamptz age_confirmed_at
+    text data_region
+    timestamptz deleted_at
   }
   CORE_TREES {
     uuid id PK
@@ -67,6 +74,7 @@ erDiagram
     char1 hint_letter
     timestamptz opens_at
     timestamptz created_at
+    smallint reschedule_count
   }
   CORE_GROUPS {
     bigint chat_id PK
@@ -95,29 +103,19 @@ erDiagram
     timestamptz created_at
     timestamptz processed_at
   }
-  CORE_REGIONS {
-    text code PK
-    text name_uz
-    text name_ru
-    text name_en
-    smallint sort UK
-  }
-  CORE_DISTRICTS {
-    text code PK
-    text region_code FK
-    text name_uz
-    text name_ru
-    text name_en
-  }
   CORE_USER_SETTINGS {
     bigint user_id PK,FK
-    text language
+    text language FK
     boolean notify_guess
     boolean notify_letters
     boolean notify_marketing
     boolean show_name_publicly
     text theme
     timestamptz updated_at
+    boolean quiet_enabled
+    time quiet_start
+    time quiet_end
+    text locale
   }
   CORE_USER_CONSENTS {
     bigserial id PK
@@ -127,6 +125,7 @@ erDiagram
     boolean granted
     text source
     timestamptz at
+    bigint document_id FK
   }
   CORE_USER_SESSIONS {
     uuid jti PK
@@ -194,6 +193,8 @@ erDiagram
     timestamptz starts_at
     timestamptz ends_at
     boolean active
+    text countries
+    boolean sensitive
   }
   CORE_TREE_DESIGNS {
     text id PK
@@ -210,9 +211,11 @@ erDiagram
   }
   CORE_QUESTION_TRANSLATIONS {
     integer question_id PK,FK
-    text lang PK
+    text lang PK,FK
     text body
     jsonb options
+    text origin
+    boolean reviewed
   }
   CORE_TREE_EVENTS {
     bigserial id PK
@@ -257,6 +260,7 @@ erDiagram
     date day UK
     text status
     timestamptz created_at
+    text timezone
   }
   CORE_MARATHON_RESULTS {
     bigint marathon_id PK,FK,UK
@@ -335,6 +339,7 @@ erDiagram
     integer attempts
     text error
     timestamptz created_at
+    boolean transactional
   }
   CORE_TEXT_BLOCKLIST {
     serial id PK
@@ -444,9 +449,114 @@ erDiagram
     integer attempts
     timestamptz failed_at
   }
+  CORE_LANGUAGES {
+    text code PK
+    text alias_of FK
+    text base_lang
+    text script
+    text name_native
+    text name_en
+    boolean rtl
+    boolean enabled
+    smallint sort
+  }
+  CORE_COUNTRIES {
+    text code PK
+    text name_en
+    text name_uz
+    text name_ru
+  }
+  CORE_ADMIN_AREAS {
+    text code PK
+    text country_code FK
+    text parent_code FK
+    smallint level
+    text name_uz
+    text name_ru
+    text name_en
+    smallint sort
+  }
+  CORE_AGE_RULES {
+    text country_code PK
+    smallint min_age
+    smallint purchase_min_age
+    smallint parental_consent_below
+  }
+  CORE_CONTENT_RESTRICTIONS {
+    serial id PK
+    text target_kind UK
+    text target_id UK
+    text country_code FK,UK
+    text reason
+  }
+  CORE_LEGAL_DOCUMENTS {
+    bigserial id PK
+    text kind UK
+    text version UK
+    text lang UK
+    text jurisdiction UK
+    text url
+    timestamptz effective_at
+    timestamptz retired_at
+  }
+  CORE_COUNTRY_POLICIES {
+    text country_code PK,FK
+    text mode
+    text note
+    timestamptz updated_at
+    bigint updated_by FK
+  }
+  CORE_LETTER_UNLOCKS {
+    bigint letter_id PK,FK
+    bigint owner_id FK
+    timestamptz unlocked_at
+    text ledger_ref
+  }
+  CORE_APP_CONFIG {
+    bigserial id PK
+    text key UK
+    text scope UK
+    text scope_value UK
+    jsonb value
+    integer version
+    bigint updated_by FK
+    timestamptz updated_at
+  }
+  CORE_APP_CONFIG_HISTORY {
+    bigserial id PK
+    text key
+    text scope
+    text scope_value
+    jsonb old_value
+    jsonb new_value
+    integer version
+    bigint changed_by
+    timestamptz changed_at
+  }
+  CORE_DELETION_REQUESTS {
+    bigserial id PK
+    bigint user_id FK
+    text status
+    timestamptz requested_at
+    timestamptz grace_until
+    timestamptz processed_at
+    timestamptz cancelled_at
+  }
+  CORE_DATA_EXPORTS {
+    uuid id PK
+    bigint user_id FK
+    text status
+    timestamptz requested_at
+    timestamptz ready_at
+    timestamptz expires_at
+    text asset_path
+    bigint bytes
+    text error
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
-  CORE_DISTRICTS ||--o{ CORE_USERS : "district_id"
-  CORE_REGIONS ||--o{ CORE_USERS : "region"
+  CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
+  CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
+  CORE_ADMIN_AREAS ||--o{ CORE_USERS : "district_id"
   CORE_USERS ||--o{ CORE_TREES : "owner_id"
   CORE_SEASONS ||--o{ CORE_TREES : "season_code"
   CORE_TREE_DESIGNS ||--o{ CORE_TREES : "design_id"
@@ -467,9 +577,10 @@ erDiagram
   CORE_SANTA_ROOMS ||--o{ CORE_SANTA_MEMBERS : "room_id"
   CORE_USERS ||--o{ CORE_SANTA_MEMBERS : "user_id"
   CORE_USERS ||--o{ CORE_SANTA_MEMBERS : "target_id"
-  CORE_REGIONS ||--o{ CORE_DISTRICTS : "region_code"
   CORE_USERS ||--o{ CORE_USER_SETTINGS : "user_id"
+  CORE_LANGUAGES ||--o{ CORE_USER_SETTINGS : "language"
   CORE_USERS ||--o{ CORE_USER_CONSENTS : "user_id"
+  CORE_LEGAL_DOCUMENTS ||--o{ CORE_USER_CONSENTS : "document_id"
   CORE_USERS ||--o{ CORE_USER_SESSIONS : "user_id"
   CORE_USERS ||--o{ CORE_USER_BANS : "user_id"
   CORE_USERS ||--o{ CORE_USER_BANS : "by_user_id"
@@ -482,6 +593,7 @@ erDiagram
   CORE_USERS ||--o{ CORE_USER_BLOCKS : "blocker"
   CORE_USERS ||--o{ CORE_USER_BLOCKS : "blocked"
   CORE_QUESTIONS ||--o{ CORE_QUESTION_TRANSLATIONS : "question_id"
+  CORE_LANGUAGES ||--o{ CORE_QUESTION_TRANSLATIONS : "lang"
   CORE_TREES ||--o{ CORE_TREE_EVENTS : "tree_id"
   CORE_USERS ||--o{ CORE_TREE_EVENTS : "actor_id"
   CORE_USERS ||--o{ CORE_USER_REPORTS : "reporter_id"
@@ -527,3 +639,14 @@ erDiagram
   CORE_TREES ||--o{ CORE_SHARE_CARDS : "tree_id"
   CORE_OUTBOX ||--o{ CORE_OUTBOX_DELIVERIES : "outbox_id"
   CORE_OUTBOX ||--o{ CORE_OUTBOX_DEAD_LETTERS : "outbox_id"
+  CORE_LANGUAGES ||--o{ CORE_LANGUAGES : "alias_of"
+  CORE_COUNTRIES ||--o{ CORE_ADMIN_AREAS : "country_code"
+  CORE_ADMIN_AREAS ||--o{ CORE_ADMIN_AREAS : "parent_code"
+  CORE_COUNTRIES ||--o{ CORE_CONTENT_RESTRICTIONS : "country_code"
+  CORE_COUNTRIES ||--o{ CORE_COUNTRY_POLICIES : "country_code"
+  CORE_USERS ||--o{ CORE_COUNTRY_POLICIES : "updated_by"
+  CORE_LETTERS ||--o{ CORE_LETTER_UNLOCKS : "letter_id"
+  CORE_USERS ||--o{ CORE_LETTER_UNLOCKS : "owner_id"
+  CORE_USERS ||--o{ CORE_APP_CONFIG : "updated_by"
+  CORE_USERS ||--o{ CORE_DELETION_REQUESTS : "user_id"
+  CORE_USERS ||--o{ CORE_DATA_EXPORTS : "user_id"

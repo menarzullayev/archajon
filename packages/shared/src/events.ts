@@ -8,6 +8,8 @@ export const EventSchemas = {
   'points.changed.v1': z.object({ userId: z.number().int(), delta: z.number().int(), balance: z.number().int().min(0), reason: z.string() }),
   'payment.paid.v1': z.object({ userId: z.number().int(), kind: z.enum(['points_pack', 'subscription', 'item']), stars: z.number().int().positive(), chargeId: z.string() }),
   'job.requested.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), kind: z.enum(['ai_image', 'ai_video', 'greeting_video', 'poem']) }),
+  'user.deletion_requested.v1': z.object({ userId: z.number().int() }),
+  'user.deleted.v1': z.object({ userId: z.number().int() }),
   'job.finished.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), ok: z.boolean() }),
 } as const;
 export type EventTopic = keyof typeof EventSchemas;
