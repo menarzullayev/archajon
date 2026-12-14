@@ -1,0 +1,619 @@
+{
+  "note": "Each mutation breaks one rule. packages/db/scripts/mutate-bot.mjs applies it, runs the listed tests and demands that they fail.",
+  "mutations": [
+    {
+      "id": "B01-tree-uuid-validate",
+      "cap": "B01",
+      "file": "services/bot/src/bot.ts",
+      "find": "const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;",
+      "replace": "const treeId = m ? m[1]! : null;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/validation.test.ts",
+        "test/bot.test.ts"
+      ],
+      "why": "a payload that is not a UUID would be sent to the API as a tree id"
+    },
+    {
+      "id": "B01-tree-api-down",
+      "cap": "B01",
+      "file": "services/bot/src/bot.ts",
+      "find": "found = { treeId };",
+      "replace": "found = null;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "when the API is down a valid deep link would claim the tree does not exist"
+    },
+    {
+      "id": "B02-group-webapp",
+      "cap": "B02",
+      "file": "services/bot/src/bot.ts",
+      "find": "isPrivate(ctx) ? { text, webApp: app(param), style: 'primary' }",
+      "replace": "true ? { text, webApp: app(param), style: 'primary' }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "groups would get a web_app button, which Telegram rejects there"
+    },
+    {
+      "id": "B03-callback-unanswered",
+      "cap": "B03",
+      "file": "services/bot/src/bot.ts",
+      "find": "await d.tg.answerCallbackQuery(cb.id, text);",
+      "replace": "void text;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a tapped button would spin forever"
+    },
+    {
+      "id": "B03-lang-whitelist",
+      "cap": "B03",
+      "file": "services/bot/src/bot.ts",
+      "find": "(LANGS as readonly string[]).includes(m[1]!)",
+      "replace": "true",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "an unknown language code would be stored and break every later reply"
+    },
+    {
+      "id": "B04-unknown-private-only",
+      "cap": "B04",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!isPrivate(ctx)) return;",
+      "replace": "if (false) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/permissions.test.ts"
+      ],
+      "why": "the bot would answer commands meant for other bots in groups"
+    },
+    {
+      "id": "B05-support-aad",
+      "cap": "B05",
+      "file": "services/bot/src/support.ts",
+      "find": "encryptField(ring, text, aad(ticketId))",
+      "replace": "encryptField(ring, text, aad(0))",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "a ciphertext would no longer be bound to its ticket"
+    },
+    {
+      "id": "B05-support-private-only",
+      "cap": "B05",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'paysupport'));",
+      "replace": "if (!d.support || !ctx.from) return reply(ctx, t(langOf(ctx), 'paysupport'));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts",
+        "test/permissions.test.ts"
+      ],
+      "why": "a group message could start support intake"
+    },
+    {
+      "id": "B05-support-stale-step",
+      "cap": "B05",
+      "file": "services/bot/src/support.ts",
+      "find": "and updated_at > now() - make_interval(mins => ${PENDING_WINDOW_MINUTES})",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "a step from days ago would capture an unrelated message"
+    },
+    {
+      "id": "B05-support-too-long",
+      "cap": "B05",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (text.length > SUPPORT_MAX_CHARS) return reply(ctx, t(langOf(ctx), 'tempError'));",
+      "replace": "if (false) return reply(ctx, t(langOf(ctx), 'tempError'));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "a too long message would reach storage code with no answer to the user"
+    },
+    {
+      "id": "B05-support-step-kept",
+      "cap": "B05",
+      "file": "services/bot/src/support.ts",
+      "find": "await tx`update bot.user_state set step = null, updated_at = now() where user_id = ${userId} and step = ${STEP}`;",
+      "replace": "await tx`select 1`;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "after one message every later message would still be stored as support"
+    },
+    {
+      "id": "B06-accept-all",
+      "cap": "B06",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (r.ok) await d.tg.answerPreCheckoutQuery(q.id, true);",
+      "replace": "if (true) await d.tg.answerPreCheckoutQuery(q.id, true);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "a payment the ledger refused would be approved"
+    },
+    {
+      "id": "B06-fail-open",
+      "cap": "B06",
+      "file": "services/bot/src/bot.ts",
+      "find": "await d.tg.answerPreCheckoutQuery(q.id, false, t(l, 'preCheckoutError'));",
+      "replace": "await d.tg.answerPreCheckoutQuery(q.id, true);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "with the ledger down every payment would be approved"
+    },
+    {
+      "id": "B06-amount-dropped",
+      "cap": "B06",
+      "file": "services/bot/src/bot.ts",
+      "find": "totalAmount: q.total_amount, currency: q.currency }), 8000)",
+      "replace": "totalAmount: 1, currency: q.currency }), 8000)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "the ledger would check a different price than the user is paying"
+    },
+    {
+      "id": "B06-payload-dropped",
+      "cap": "B06",
+      "file": "services/bot/src/bot.ts",
+      "find": "invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency",
+      "replace": "invoicePayload: '', totalAmount: q.total_amount, currency",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "the ledger would not see which item is being bought"
+    },
+    {
+      "id": "B06-reason-lost",
+      "cap": "B06",
+      "file": "services/bot/src/bot.ts",
+      "find": "else await d.tg.answerPreCheckoutQuery(q.id, false, r.error);",
+      "replace": "else await d.tg.answerPreCheckoutQuery(q.id, false);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a refused user would get no reason"
+    },
+    {
+      "id": "B07-amount-changed",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "invoicePayload: p.invoice_payload, totalAmount: p.total_amount,",
+      "replace": "invoicePayload: p.invoice_payload, totalAmount: p.total_amount + 1,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "the ledger would be told a different amount than was paid"
+    },
+    {
+      "id": "B07-wrong-user",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "userId: ctx.from.id, telegramChargeId: p.telegram_payment_charge_id,",
+      "replace": "userId: 1, telegramChargeId: p.telegram_payment_charge_id,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "points would be credited to the wrong user"
+    },
+    {
+      "id": "B07-charge-id",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "telegramChargeId: p.telegram_payment_charge_id,",
+      "replace": "telegramChargeId: String(p.total_amount),",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "the idempotency key would no longer be the Telegram charge id"
+    },
+    {
+      "id": "B07-no-retry",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (i >= delays.length) break;",
+      "replace": "break;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/race.test.ts"
+      ],
+      "why": "one ledger hiccup would lose a payment"
+    },
+    {
+      "id": "B07-silent-failure",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "await reply(ctx, t(l, 'payDelayed'));",
+      "replace": "void l;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a user whose payment was not booked would hear nothing"
+    },
+    {
+      "id": "B07-subscription-dropped",
+      "cap": "B07",
+      "file": "services/bot/src/bot.ts",
+      "find": "...(p.subscription_expiration_date ? { subscriptionExpirationDate: p.subscription_expiration_date } : {}),",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts",
+        "test/race.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "a subscription would lose its paid period end"
+    },
+    {
+      "id": "B08-finish-sent",
+      "cap": "B08",
+      "file": "services/bot/src/notifier.ts",
+      "find": "await o.store.finish(n.id, 'sent');",
+      "replace": "void 0;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "a sent notification would be sent again"
+    },
+    {
+      "id": "B08-blocked-not-marked",
+      "cap": "B08",
+      "file": "services/bot/src/notifier.ts",
+      "find": "if (e instanceof BlockedError) { await o.store.finish(n.id, 'blocked',",
+      "replace": "if (false) { await o.store.finish(n.id, 'blocked',",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "a user who blocked the bot would be retried forever"
+    },
+    {
+      "id": "B09-refund-notice-wrong-text",
+      "cap": "B09",
+      "file": "services/bot/src/notifier.ts",
+      "find": "case 'payment_refunded': return { text: t(l, 'nPaymentRefunded') };",
+      "replace": "case 'payment_refunded': return { text: t(l, 'nRefundRejected') };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "a refunded user would be told the refund was declined"
+    },
+    {
+      "id": "B09-unknown-kind-sent",
+      "cap": "B09",
+      "file": "services/bot/src/notifier.ts",
+      "find": "default: return null;",
+      "replace": "default: return { text: 'x' };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "an unknown notification kind would be delivered as junk"
+    },
+    {
+      "id": "B10-other-users-tree",
+      "cap": "B10",
+      "file": "services/bot/src/bot.ts",
+      "find": "tree = await withTimeout(d.api.getTreeByOwner(q.from.id), 2000);",
+      "replace": "tree = await withTimeout(d.api.getTreeByOwner(q.from.id + 1), 2000);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "inline mode would share another user's tree"
+    },
+    {
+      "id": "B10-cache-time",
+      "cap": "B10",
+      "file": "services/bot/src/bot.ts",
+      "find": "await d.tg.answerInlineQuery(q.id, results, 5);",
+      "replace": "await d.tg.answerInlineQuery(q.id, results, 86400);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a day-long cache would show stale trees"
+    },
+    {
+      "id": "B11-sir-private",
+      "cap": "B11",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (isPrivate(ctx) || !ctx.from || !ctx.chat) return reply(ctx, t(l, 'sirPrivate'));",
+      "replace": "if (!ctx.from || !ctx.chat) return reply(ctx, t(l, 'sirPrivate'));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/members.test.ts"
+      ],
+      "why": "/sir in a private chat would record a private chat as a group membership"
+    },
+    {
+      "id": "B11-present-wrong",
+      "cap": "B11",
+      "file": "services/bot/src/bot.ts",
+      "find": "const present = st === 'member' ||",
+      "replace": "const present = st === 'member' || st === 'left' ||",
+      "pkg": "services/bot",
+      "tests": [
+        "test/members.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "a person who left a group would still count as a member"
+    },
+    {
+      "id": "B11-member-user",
+      "cap": "B11",
+      "file": "services/bot/src/bot.ts",
+      "find": "d.api.confirmMember(ctx.chat.id, u.new_chat_member.user.id,",
+      "replace": "d.api.confirmMember(ctx.chat.id, u.from.id,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/members.test.ts",
+        "test/fixtures.test.ts"
+      ],
+      "why": "the admin who added someone would be confirmed instead of the new member"
+    },
+    {
+      "id": "B12-limit-off",
+      "cap": "B12",
+      "file": "services/bot/src/support.ts",
+      "find": "if (!allowed!.ok) return null;",
+      "replace": "void allowed;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts",
+        "test/race.test.ts"
+      ],
+      "why": "a user could flood support without limit"
+    },
+    {
+      "id": "B12-limit-key-shared",
+      "cap": "B12",
+      "file": "services/bot/src/support.ts",
+      "find": "`support:${userId}`",
+      "replace": "`support:all`",
+      "pkg": "services/bot",
+      "tests": [
+        "test/race.test.ts",
+        "test/support.test.ts"
+      ],
+      "why": "one user would use up the limit of everybody"
+    },
+    {
+      "id": "B13-hmac-accept-any",
+      "cap": "B13",
+      "file": "services/bot/src/hmac.ts",
+      "find": "return timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(signInternal(key, ts, rawBody), 'hex'));",
+      "replace": "return true;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "anyone could make the bot send messages"
+    },
+    {
+      "id": "B13-hmac-window",
+      "cap": "B13",
+      "file": "services/bot/src/hmac.ts",
+      "find": "if (Math.abs(nowMs / 1000 - Number(ts)) > windowSec) return false;",
+      "replace": "if (false) return false;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/ledger-contract.test.ts"
+      ],
+      "why": "a captured request could be replayed any time"
+    },
+    {
+      "id": "B13-hmac-format",
+      "cap": "B13",
+      "file": "services/bot/src/hmac.ts",
+      "find": "createHmac('sha256', key).update(`${timestamp}.${rawBody}`)",
+      "replace": "createHmac('sha256', key).update(`${rawBody}`)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/ledger-contract.test.ts",
+        "test/bot.test.ts"
+      ],
+      "why": "the ledger would reject every call from the bot"
+    },
+    {
+      "id": "B13-notify-https",
+      "cap": "B13",
+      "file": "services/bot/src/app.ts",
+      "find": ".startsWith('https://')",
+      "replace": ".startsWith('')",
+      "pkg": "services/bot",
+      "tests": [
+        "test/validation.test.ts",
+        "test/bot.test.ts"
+      ],
+      "why": "notification buttons could carry javascript: or http: links"
+    },
+    {
+      "id": "B13-notify-blocked",
+      "cap": "B13",
+      "file": "services/bot/src/app.ts",
+      "find": "if (e instanceof BlockedError) return c.json({ sent: false, reason: 'blocked' });",
+      "replace": "if (false) return c.json({ sent: false, reason: 'blocked' });",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a blocked user would turn into a 502 and endless retries by the caller"
+    },
+    {
+      "id": "B14-dedupe-off",
+      "cap": "B14",
+      "file": "services/bot/src/app.ts",
+      "find": "on conflict (update_id) do nothing returning update_id",
+      "replace": "on conflict (update_id) do update set update_id = excluded.update_id returning update_id",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/race.test.ts"
+      ],
+      "why": "a replayed update would be processed again (double payment handling)"
+    },
+    {
+      "id": "B14-header-skipped",
+      "cap": "B14",
+      "file": "services/bot/src/app.ts",
+      "find": "if (!headerOk) return c.body(null, 401);",
+      "replace": "void headerOk;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a forged update without the secret header would be accepted"
+    },
+    {
+      "id": "B14-path-skipped",
+      "cap": "B14",
+      "file": "services/bot/src/app.ts",
+      "find": "if (!pathOk) return c.body(null, 404);",
+      "replace": "void pathOk;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "the secret path would not be checked"
+    },
+    {
+      "id": "B14-oversize",
+      "cap": "B14",
+      "file": "services/bot/src/app.ts",
+      "find": "if (raw.length > MAX_BODY) return c.body(null, 200);",
+      "replace": "void MAX_BODY;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/validation.test.ts"
+      ],
+      "why": "a huge body would be parsed and processed"
+    },
+    {
+      "id": "B15-drop-chat-member",
+      "cap": "B15",
+      "file": "services/bot/src/webhook.ts",
+      "find": "'inline_query', 'pre_checkout_query', 'chat_member']",
+      "replace": "'inline_query', 'pre_checkout_query']",
+      "pkg": "services/bot",
+      "tests": [
+        "test/allowed-updates.test.ts"
+      ],
+      "why": "Telegram would never send join/leave updates"
+    },
+    {
+      "id": "B15-no-secret-token",
+      "cap": "B15",
+      "file": "services/bot/src/webhook.ts",
+      "find": ", secret_token: o.secret }",
+      "replace": " }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/allowed-updates.test.ts"
+      ],
+      "why": "the webhook would be registered without the secret header"
+    },
+    {
+      "id": "B16-health-always-ok",
+      "cap": "B16",
+      "file": "services/bot/src/app.ts",
+      "find": "return c.json({ ok: false, db: 'down' }, 503);",
+      "replace": "return c.json({ ok: true, db: 'up' });",
+      "pkg": "services/bot",
+      "tests": [
+        "test/validation.test.ts"
+      ],
+      "why": "health would stay green with the database down"
+    },
+    {
+      "id": "B17-start-param",
+      "cap": "B17",
+      "file": "services/bot/src/bot.ts",
+      "find": "url: `${botLink}?start=qorbobo`, style: 'success'",
+      "replace": "url: `${botLink}?start=x`, style: 'success'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "the group button would open the bot without the game hand-over"
+    },
+    {
+      "id": "B18-blocked-mapping",
+      "cap": "B18",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "if (e instanceof GrammyError && e.error_code === 403) throw new BlockedError();",
+      "replace": "if (e instanceof GrammyError && e.error_code === 0) throw new BlockedError();",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts",
+        "test/notifier.test.ts"
+      ],
+      "why": "blocked users would look like server errors"
+    },
+    {
+      "id": "B18-no-style-retry",
+      "cap": "B18",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "if (e instanceof GrammyError && e.error_code === 400 && buttons && hasStyle(buttons)) {",
+      "replace": "if (false && buttons && hasStyle(buttons)) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "a rejected button style would drop the whole message"
+    }
+  ]
+}

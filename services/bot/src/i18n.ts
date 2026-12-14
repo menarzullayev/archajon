@@ -150,5 +150,5 @@ const tg: Dict = {
   tempError: 'Хатои муваққатӣ. Баъдтар боз кӯшиш кунед.', btnOpen: '🎄 Кушодани арча', btnShare: '📤 Ба дӯст фиристодан', btnCreate: '✨ Сохтани арча',
 };
 
-const DICTS: Record<Lang, Dict> = { uz, ru, en, kk, tg };
+export const DICTS: Record<Lang, Dict> = { uz, ru, en, kk, tg };
 export const t = (lang: Lang, key: Key): string => DICTS[lang][key];

@@ -215,8 +215,10 @@ describe('payments', () => {
   });
   it('ledger failing once is retried; failing always -> user told it is delayed, no crash', async () => {
     h.ledger.failPaid = 1;
+    const calls = h.ledger.paidCalls.length;
     await h.deliver(paidMsg('chg-3'));
-    expect(last().text).toContain('Payment received');
+    expect(h.ledger.paidCalls.length - calls).toBe(2);   // the failed try and the retry
+    expect(last().text).toBe('✅ Payment received, thank you!');   // not the "delayed" text, which also says "Payment received"
     h.ledger.failPaid = 99;
     await h.deliver(paidMsg('chg-4'));
     h.ledger.failPaid = 0;

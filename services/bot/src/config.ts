@@ -12,6 +12,8 @@ const Env = BaseConfig.extend({
   FIELD_KEYS: z.string().min(1).optional(),
   PORT_BOT: z.coerce.number().int().min(1).max(65535).default(8032),
   LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
+  /** `1` = register the webhook (with ALLOWED_UPDATES) with Telegram at start-up. Off by default so a staging copy never steals the live bot's webhook. */
+  SET_WEBHOOK_ON_START: z.enum(['0', '1']).default('0'),
   API_URL: z.string().url().default('http://127.0.0.1:8030'),
 });
 export type Config = z.infer<typeof Env>;
