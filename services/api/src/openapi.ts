@@ -1,0 +1,223 @@
+import { z } from 'zod';
+import { AuthBody, MeBody } from './app.ts';
+import { Member } from './routes/internal.ts';
+import { InvoiceBody } from './routes/invoices.ts';
+import { BoardQuery, LimitQuery } from './routes/leaderboard.ts';
+import { LetterBody } from './routes/letters.ts';
+import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
+import { ReportBody } from './routes/content.ts';
+import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
+import { SecretBody } from './routes/secrets.ts';
+import { CreateTree, EditTree, GuessBody, QuestionsQuery } from './routes/trees.ts';
+
+/**
+ * The single list of HTTP operations. docs/api/openapi.json is generated from it (`pnpm --filter @archajon/api openapi`), the request
+ * schemas are the SAME zod objects the handlers parse with, and test/openapi.test.ts fails when
+ *   - the committed file differs from what this module generates,
+ *   - a route exists in the Hono app but not here (or the other way round),
+ *   - a real answer does not match its response schema (test/contract.test.ts).
+ */
+export type Auth = 'none' | 'session' | 'staff' | 'hmac';
+export interface Op {
+  method: 'get' | 'post' | 'put' | 'patch' | 'delete';
+  path: string;                       // Hono style, `:id` (converted to `{id}`)
+  tag: string;
+  summary: string;
+  auth: Auth;
+  body?: z.ZodType;
+  query?: z.ZodType;
+  status: number;                      // success status
+  response?: z.ZodType;                // JSON answer; absent = not JSON (file download)
+  /** extra failures: status -> error codes the client may see */
+  errors?: Record<number, string[]>;
+  /** names of path parameters with their type */
+  params?: Record<string, 'uuid' | 'integer'>;
+}
+
+const date = z.string();
+const ok = z.object({ ok: z.literal(true) });
+const treeId = z.string().uuid();
+const tree = z.object({
+  id: treeId, title: z.string(), topic: z.string(), level: z.enum(['plain', 'silver', 'gold', 'diamond']), ownerName: z.string(), isOwner: z.boolean(),
+  guessCount: z.number().int(), ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int() })),
+});
+const deleted = z.object({ deleted: z.boolean() });
+const restored = z.object({ restored: z.boolean() });
+const money = z.object({ balance: z.number().int(), duplicate: z.boolean() });
+const letter = z.union([
+  z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string(), hintLetter: z.string().nullable(), createdAt: date }),
+  z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), createdAt: date }),
+]);
+const adminAction = z.object({ id: z.number().int() });
+
+export const Responses = {
+  health: z.object({ ok: z.boolean(), db: z.enum(['up', 'down']) }),
+  auth: z.object({
+    token: z.string(), expiresIn: z.number().int(),
+    user: z.object({ id: z.number().int(), firstName: z.string(), languageCode: z.string(), region: z.string().nullable(), isNew: z.boolean() }),
+  }),
+  me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), hasTree: z.boolean() }),
+  mePut: z.object({ region: z.string().nullable(), languageCode: z.string() }),
+  questions: z.object({ questions: z.array(z.object({ id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
+  treeCreated: z.object({ id: treeId }),
+  tree,
+  treeEdited: z.object({ id: treeId, title: z.string() }),
+  quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
+  guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
+  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int(), createdAt: date })) }),
+  leaderboard: z.object({
+    scope: z.enum(['day', 'region', 'friends']), computedAt: date.nullable(),
+    entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
+  }),
+  letterSent: z.object({ id: z.number().int(), createdAt: date }),
+  letters: z.object({ letters: z.array(letter) }),
+  unlock: z.object({ opened: z.literal(true), charged: z.number().int(), balance: z.number().int().optional() }),
+  deleted, restored,
+  reportCreated: adminAction,
+  moderationDone: adminAction,
+  reports: z.object({ reports: z.array(z.object({ id: z.number().int(), reporterId: z.number().int(), targetKind: z.string(), targetId: z.string(), reason: z.string(), details: z.string().nullable(), status: z.string(), createdAt: date })) }),
+  appeals: z.object({ appeals: z.array(z.object({ id: z.number().int(), actionId: z.number().int(), userId: z.number().int(), body: z.string(), status: z.string(), createdAt: date, actionKind: z.string(), actionReason: z.string() })) }),
+  decision: z.object({ id: z.number().int(), status: z.enum(['accepted', 'rejected']) }),
+  myModeration: z.object({ actions: z.array(z.object({ id: z.number().int(), kind: z.string(), targetKind: z.string(), reason: z.string(), expiresAt: date.nullable(), createdAt: date, appealStatus: z.string().nullable() })) }),
+  appealFiled: z.object({ id: z.number().int(), status: z.literal('open') }),
+  deletionRequested: z.object({ id: z.number().int(), status: z.literal('grace'), graceUntil: date }),
+  deletionStatus: z.union([z.object({ status: z.literal('none') }), z.object({ id: z.number().int(), status: z.string(), requestedAt: date, graceUntil: date })]),
+  deletionCancelled: z.object({ cancelled: z.literal(true) }),
+  exportRequested: z.object({ id: z.string().uuid(), status: z.literal('requested') }),
+  exports: z.object({ exports: z.array(z.object({ id: z.string().uuid(), status: z.string(), requestedAt: date, readyAt: date.nullable(), expiresAt: date.nullable() })) }),
+  secretCreated: z.object({ id: z.string().uuid() }),
+  secrets: z.object({ secrets: z.array(z.object({ id: z.string().uuid(), body: z.string(), createdAt: date })) }),
+  invoice: z.object({ invoiceId: z.string(), link: z.string(), stars: z.number().int(), expiresAt: date }),
+  balance: z.object({ balance: z.number().int() }),
+  entitlements: z.object({ pro: z.object({ active: z.boolean() }).passthrough(), items: z.array(z.unknown()) }),
+  promo: money, transfer: money,
+  refundRequest: z.object({ id: z.number().int(), status: z.literal('requested') }),
+  subscription: z.object({ cancelled: z.literal(true), validUntil: date }),
+  treeSummary: z.object({ treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int() }),
+  ok,
+};
+
+const E = (status: number, ...codes: string[]) => ({ [status]: codes });
+const idErr = E(400, 'INVALID_ID');
+
+export const OPS: Op[] = [
+  { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
+  { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
+  { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region and/or language', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
+  { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
+  { method: 'post', path: '/v1/trees', tag: 'trees', summary: 'Create the caller\'s personal tree', auth: 'session', body: CreateTree, status: 201, response: Responses.treeCreated,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'UNKNOWN_QUESTION'), ...E(409, 'TREE_EXISTS') } },
+  { method: 'get', path: '/v1/trees/me', tag: 'trees', summary: 'The caller\'s own tree', auth: 'session', status: 200, response: Responses.tree, errors: E(404, 'NOT_FOUND') },
+  { method: 'get', path: '/v1/trees/:id', tag: 'trees', summary: 'Public tree view', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.tree, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
+  { method: 'patch', path: '/v1/trees/:id', tag: 'trees', summary: 'Rename the caller\'s tree', auth: 'session', params: { id: 'uuid' }, body: EditTree, status: 200, response: Responses.treeEdited,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/v1/trees/:id/quiz', tag: 'guesses', summary: 'The quiz of a tree (no correct answers)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.quiz, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
+  { method: 'post', path: '/v1/trees/:id/guess', tag: 'guesses', summary: 'Submit answers; the server scores them', auth: 'session', params: { id: 'uuid' }, body: GuessBody, status: 201, response: Responses.guess,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
+  { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: LimitQuery, status: 200, response: Responses.ornaments,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Day / region / friends board', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
+  { method: 'post', path: '/v1/trees/:id/letters', tag: 'letters', summary: 'Write a wish letter to a tree owner', auth: 'session', params: { id: 'uuid' }, body: LetterBody, status: 201, response: Responses.letterSent,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/v1/trees/me/letters', tag: 'letters', summary: 'The owner\'s wishes box (closed letters have no text)', auth: 'session', status: 200, response: Responses.letters, errors: E(404, 'NOT_FOUND') },
+  { method: 'post', path: '/v1/letters/:id/unlock', tag: 'letters', summary: 'Open one letter early for points', auth: 'session', params: { id: 'integer' }, status: 200, response: Responses.unlock,
+    errors: { ...idErr, ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  ...(['trees', 'letters', 'guesses'] as const).flatMap((k): Op[] => [
+    { method: 'delete', path: `/v1/${k}/:id`, tag: 'content', summary: `Soft-delete a ${k.slice(0, -1)} (idempotent)`, auth: 'session', params: { id: k === 'trees' ? 'uuid' : 'integer' }, status: 200, response: Responses.deleted, errors: { ...idErr, ...E(403, 'FORBIDDEN'), ...E(404, 'NOT_FOUND') } },
+    { method: 'post', path: `/v1/${k}/:id/restore`, tag: 'content', summary: `Restore a soft-deleted ${k.slice(0, -1)} inside the window`, auth: 'session', params: { id: k === 'trees' ? 'uuid' : 'integer' }, status: 200, response: Responses.restored,
+      errors: { ...idErr, ...E(403, 'FORBIDDEN', 'REMOVED_BY_MODERATION'), ...E(404, 'NOT_FOUND'), ...E(409, 'RESTORE_CONFLICT'), ...E(410, 'RESTORE_EXPIRED') } },
+  ]),
+  { method: 'post', path: '/v1/reports', tag: 'moderation', summary: 'Report a user, tree, letter, question or secret', auth: 'session', body: ReportBody, status: 201, response: Responses.reportCreated, errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND'), ...E(409, 'ALREADY_EXISTS') } },
+  { method: 'post', path: '/v1/admin/moderation', tag: 'moderation', summary: 'Record a moderation decision (staff only, enforced in the database)', auth: 'staff', body: Action, status: 201, response: Responses.moderationDone,
+    errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND', 'BAD_MODERATION_TARGET'), ...E(403, 'NOT_MODERATOR'), ...E(404, 'TARGET_NOT_FOUND'), ...E(409, 'REPORT_NOT_OPEN') } },
+  { method: 'get', path: '/v1/admin/reports', tag: 'moderation', summary: 'Open reports', auth: 'staff', status: 200, response: Responses.reports, errors: E(403, 'FORBIDDEN') },
+  { method: 'get', path: '/v1/admin/appeals', tag: 'moderation', summary: 'Appeals by status', auth: 'staff', query: ListQuery, status: 200, response: Responses.appeals, errors: { ...E(400, 'INVALID_QUERY'), ...E(403, 'FORBIDDEN') } },
+  { method: 'post', path: '/v1/admin/appeals/:id/decision', tag: 'moderation', summary: 'Accept or reject an appeal (staff only, enforced in the database)', auth: 'staff', params: { id: 'integer' }, body: Decision, status: 200, response: Responses.decision,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_MODERATOR'), ...E(404, 'APPEAL_NOT_FOUND'), ...E(409, 'APPEAL_ALREADY_DECIDED') } },
+  { method: 'get', path: '/v1/me/moderation', tag: 'moderation', summary: 'Decisions that affect the caller (a banned user may call this)', auth: 'session', status: 200, response: Responses.myModeration },
+  { method: 'post', path: '/v1/moderation/:id/appeal', tag: 'moderation', summary: 'Appeal a decision (a banned user may call this)', auth: 'session', params: { id: 'integer' }, body: Appeal, status: 201, response: Responses.appealFiled,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'APPEAL_FORBIDDEN'), ...E(404, 'APPEAL_NOT_FOUND'), ...E(409, 'APPEAL_EXISTS', 'APPEAL_NOT_APPEALABLE'), ...E(410, 'APPEAL_WINDOW_CLOSED') } },
+  { method: 'post', path: '/v1/me/deletion', tag: 'account', summary: 'Request account deletion (14-day grace)', auth: 'session', status: 202, response: Responses.deletionRequested },
+  { method: 'get', path: '/v1/me/deletion', tag: 'account', summary: 'Status of the latest deletion request', auth: 'session', status: 200, response: Responses.deletionStatus },
+  { method: 'delete', path: '/v1/me/deletion', tag: 'account', summary: 'Cancel a deletion inside the grace period', auth: 'session', status: 200, response: Responses.deletionCancelled, errors: E(404, 'NOT_FOUND') },
+  { method: 'post', path: '/v1/me/export', tag: 'account', summary: 'Request a data export (one per 24 h)', auth: 'session', status: 202, response: Responses.exportRequested, errors: E(429, 'EXPORT_RATE_LIMIT') },
+  { method: 'get', path: '/v1/me/export', tag: 'account', summary: 'The caller\'s exports', auth: 'session', status: 200, response: Responses.exports },
+  { method: 'get', path: '/v1/me/export/:id/download', tag: 'account', summary: 'Download a ready export (JSON file)', auth: 'session', params: { id: 'uuid' }, status: 200,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_READY'), ...E(410, 'EXPORT_EXPIRED'), ...E(503, 'NOT_CONFIGURED') } },
+  { method: 'post', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Post an anonymous secret in a group the bot confirmed the caller is in', auth: 'session', params: { chatId: 'integer' }, body: SecretBody, status: 201, response: Responses.secretCreated,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_MEMBER'), ...E(404, 'FEATURE_OFF'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Open secrets of a group (never the author)', auth: 'session', params: { chatId: 'integer' }, status: 200, response: Responses.secrets,
+    errors: { ...idErr, ...E(403, 'NOT_MEMBER'), ...E(404, 'FEATURE_OFF') } },
+  { method: 'post', path: '/v1/invoices', tag: 'billing', summary: 'Ask the ledger for a Stars invoice link (price is the ledger\'s)', auth: 'session', body: InvoiceBody, status: 201, response: Responses.invoice,
+    errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'UNKNOWN_ITEM'), ...E(422, 'GIFT_TARGET_REQUIRED', 'GIFT_TO_SELF'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/me/balance', tag: 'billing', summary: 'Points balance', auth: 'session', status: 200, response: Responses.balance, errors: E(502, 'PAYMENT_UNAVAILABLE') },
+  { method: 'get', path: '/v1/me/entitlements', tag: 'billing', summary: 'Pro status and owned items', auth: 'session', status: 200, response: Responses.entitlements, errors: E(502, 'PAYMENT_UNAVAILABLE') },
+  { method: 'post', path: '/v1/me/promo', tag: 'billing', summary: 'Redeem a promo code', auth: 'session', body: PromoBody, status: 200, response: Responses.promo,
+    errors: { ...E(400, 'INVALID_BODY'), ...E(403, 'PROMO_REGION'), ...E(404, 'PROMO_INVALID'), ...E(409, 'PROMO_EXHAUSTED'), ...E(429, 'EARN_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/me/transfers', tag: 'billing', summary: 'Gift points to another user', auth: 'session', body: TransferBody, status: 200, response: Responses.transfer,
+    errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(422, 'TRANSFER_SELF'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/me/refund-requests', tag: 'billing', summary: 'Ask for a refund of an unspent points pack (an admin decides)', auth: 'session', body: RefundBody, status: 201, response: Responses.refundRequest,
+    errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'PAYMENT_NOT_FOUND'), ...E(409, 'NOT_REFUNDABLE', 'REFUND_WINDOW_CLOSED', 'POINTS_USED', 'ALREADY_REQUESTED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'delete', path: '/v1/me/subscription', tag: 'billing', summary: 'Stop Pro auto-renewal', auth: 'session', status: 200, response: Responses.subscription, errors: { ...E(404, 'NO_ACTIVE_SUBSCRIPTION'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/internal/users/:id/tree', tag: 'internal', summary: 'Tree summary of a user (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/internal/trees/:id', tag: 'internal', summary: 'Tree summary by id (bot, HMAC)', auth: 'hmac', params: { id: 'uuid' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
+  { method: 'post', path: '/internal/groups/:chatId/members', tag: 'internal', summary: 'The bot saw a person join or leave a group (HMAC)', auth: 'hmac', params: { chatId: 'integer' }, body: Member, status: 200, response: Responses.ok,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+];
+
+const clean = (s: unknown) => { const { $schema: _drop, ...rest } = s as Record<string, unknown>; return rest; };
+const js = (t: z.ZodType, io: 'input' | 'output') => clean(z.toJSONSchema(t, { io, unrepresentable: 'any' }));
+const ErrorEnvelope = { type: 'object', required: ['error'], properties: { error: { type: 'string' } } };
+
+const SECURITY = { session: [{ bearer: [] }], staff: [{ bearer: [] }], hmac: [{ internalHmac: [] }], none: [] } as const;
+const COMMON: Record<Auth, Record<number, string>> = {
+  none: { 413: 'PAYLOAD_TOO_LARGE' },
+  session: { 401: 'UNAUTHORIZED', 403: 'BANNED', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED' },
+  staff: { 401: 'UNAUTHORIZED', 403: 'BANNED / FORBIDDEN', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED' },
+  hmac: { 413: 'PAYLOAD_TOO_LARGE' },
+};
+
+/** Builds the OpenAPI 3.1 document. Deterministic: the same code gives the same bytes (drift test compares them). */
+export function buildOpenApi(): Record<string, unknown> {
+  const paths: Record<string, Record<string, unknown>> = {};
+  for (const op of OPS) {
+    const path = op.path.replace(/:(\w+)/g, '{$1}');
+    const parameters: unknown[] = Object.entries(op.params ?? {}).map(([name, t]) => ({
+      name, in: 'path', required: true, schema: t === 'uuid' ? { type: 'string', format: 'uuid' } : { type: 'integer' },
+    }));
+    if (op.query) {
+      const q = js(op.query, 'input') as { properties?: Record<string, unknown>; required?: string[] };
+      for (const [name, schema] of Object.entries(q.properties ?? {})) parameters.push({ name, in: 'query', required: q.required?.includes(name) ?? false, schema });
+    }
+    const errorStatuses: Record<string, unknown> = {};
+    const merged: Record<number, string[]> = {};
+    for (const [s, c] of Object.entries(COMMON[op.auth])) merged[Number(s)] = [c];
+    for (const [s, codes] of Object.entries(op.errors ?? {})) merged[Number(s)] = [...new Set([...(merged[Number(s)] ?? []), ...codes])];
+    for (const s of Object.keys(merged).map(Number).sort((a, b) => a - b)) {
+      errorStatuses[String(s)] = { description: `error codes: ${merged[s]!.join(', ')}`, content: { 'application/json': { schema: ErrorEnvelope } } };
+    }
+    const success = op.response
+      ? { description: 'OK', content: { 'application/json': { schema: js(op.response, 'output') } } }
+      : { description: 'file', content: { 'application/json': { schema: { type: 'object' } } } };
+    (paths[path] ??= {})[op.method] = {
+      tags: [op.tag], summary: op.summary, operationId: `${op.method}${path.replace(/[^A-Za-z0-9]+(.)?/g, (_m, ch: string | undefined) => (ch ?? '').toUpperCase())}`,
+      security: SECURITY[op.auth], ...(op.auth === 'staff' ? { 'x-staff-only': true } : {}),
+      ...(parameters.length ? { parameters } : {}),
+      ...(op.body ? { requestBody: { required: true, content: { 'application/json': { schema: js(op.body, 'input') } } } } : {}),
+      responses: { [String(op.status)]: success, ...errorStatuses },
+    };
+  }
+  return {
+    openapi: '3.1.0',
+    info: { title: 'Archajon API', version: '0.1.0', description: 'Generated from the zod schemas in services/api/src (see src/openapi.ts). Do not edit by hand: run `pnpm --filter @archajon/api openapi`.' },
+    paths,
+    components: {
+      securitySchemes: {
+        bearer: { type: 'http', scheme: 'bearer', description: 'Session token from POST /v1/auth' },
+        internalHmac: { type: 'apiKey', in: 'header', name: 'x-internal-signature', description: 'hex HMAC-SHA256 of `${x-internal-timestamp}.${rawBody}`, timestamp within 30 s' },
+      },
+    },
+  };
+}

@@ -4,11 +4,11 @@ import { MAX_LIST_LIMIT } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 
-const LimitQuery = z.object({
+export const LimitQuery = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(MAX_LIST_LIMIT),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
-const BoardQuery = z.object({ scope: z.enum(['day', 'region', 'friends']), limit: LimitQuery.shape.limit });
+export const BoardQuery = z.object({ scope: z.enum(['day', 'region', 'friends']), limit: LimitQuery.shape.limit });
 
 interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number }
 

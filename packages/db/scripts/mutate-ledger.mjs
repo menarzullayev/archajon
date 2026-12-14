@@ -1,6 +1,6 @@
 // Mutation proofs for the ledger: break one thing in the code, run the tests that should notice, and demand they FAIL.
 // A mutation that survives means the tests do not protect that rule. Catalogue: docs/ledger/mutations.json, result: docs/ledger/mutation-report.json.
-// Usage: node packages/db/scripts/mutate-ledger.mjs [--only <id-or-capability>] [--list]
+// Usage: node packages/db/scripts/mutate-ledger.mjs [--dir docs/api] [--only <id-or-capability>] [--list]
 // The source file is always restored (finally + SIGINT); the check that the file is back is done through its sha256.
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -9,10 +9,11 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
-const CATALOGUE = join(ROOT, 'docs/ledger/mutations.json');
-const REPORT = join(ROOT, 'docs/ledger/mutation-report.json');
-const sha = (s) => createHash('sha256').update(s).digest('hex');
 const args = process.argv.slice(2);
+const dir = args.includes('--dir') ? args[args.indexOf('--dir') + 1] : 'docs/ledger';   // the API uses --dir docs/api
+const CATALOGUE = join(ROOT, dir, 'mutations.json');
+const REPORT = join(ROOT, dir, 'mutation-report.json');
+const sha = (s) => createHash('sha256').update(s).digest('hex');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 
 const catalogue = JSON.parse(readFileSync(CATALOGUE, 'utf8'));

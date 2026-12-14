@@ -8,6 +8,8 @@
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "ledger:coverage": "node packages/db/scripts/ledger-coverage.mjs",
+    "api:coverage": "node packages/db/scripts/api-coverage.mjs",
+    "api:mutate": "node packages/db/scripts/mutate-ledger.mjs --dir docs/api",
     "test": "pnpm -r test",
     "check": "pnpm typecheck && pnpm test"
   },

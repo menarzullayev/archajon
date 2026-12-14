@@ -4,7 +4,7 @@ import { ApiError } from '../errors.ts';
 import { parseBody, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
 
-const LetterBody = z.strictObject({ body: z.string().trim().min(1).max(500) });
+export const LetterBody = z.strictObject({ body: z.string().trim().min(1).max(500) });
 
 export function registerLetters(app: Hono<AppEnv>, { sql, ledger }: Deps): void {
   app.post('/v1/trees/:id/letters', async (c) => {

@@ -4,7 +4,7 @@ import { ApiError } from '../errors.ts';
 import { parseBody, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
 
-const Body = z.strictObject({ itemId: z.string().regex(/^[a-z0-9_]{2,40}$/), treeId: z.string().uuid().optional() });
+export const InvoiceBody = z.strictObject({ itemId: z.string().regex(/^[a-z0-9_]{2,40}$/), treeId: z.string().uuid().optional() });
 const LANGS = ['uz', 'ru', 'en'] as const;
 
 // what the ledger says -> what the Mini App sees
@@ -17,7 +17,7 @@ const MAP: Record<string, [ApiError['status'], string]> = {
 export function registerInvoices(app: Hono<AppEnv>, { sql, ledger }: Deps): void {
   app.post('/v1/invoices', async (c) => {
     const uid = c.get('userId');
-    const b = await parseBody(c, Body);
+    const b = await parseBody(c, InvoiceBody);
     const [me] = await sql<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
     const lang = (LANGS as readonly string[]).includes(me?.language_code ?? '') ? (me!.language_code as (typeof LANGS)[number]) : 'uz';
     let ownerId: number | undefined;

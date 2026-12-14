@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "node --experimental-strip-types src/main.ts",
+    "openapi": "node scripts/gen-openapi.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
