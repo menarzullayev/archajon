@@ -1,0 +1,52 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { LANGS, MIN_PER_TOPIC, TOPICS } from '../src/schema.ts';
+import { buildSeedSql, loadQuestions, questionInsert, sqlLit } from '../src/seed.ts';
+import { startDb, type ThrowawayDb } from './helpers.ts';
+
+describe('seed SQL builder', () => {
+  it('doubles single quotes', () => expect(sqlLit("o'g'il")).toBe("'o''g''il'"));
+  it('survives a hostile body', () => {
+    const sql = questionInsert({ id: 'friends-uz-999', topic: 'friends', body: "x'); DROP TABLE core.questions; --", options: ['a', 'b', 'c', 'd'] }, 'uz');
+    expect(sql).toContain("'x''); DROP TABLE core.questions; --'");
+  });
+});
+
+describe('seed against real PostgreSQL', () => {
+  let db: ThrowawayDb;
+  beforeAll(async () => {
+    db = await startDb();
+  });
+  afterAll(async () => {
+    await db?.stop();
+  });
+
+  it('applies cleanly, is idempotent, satisfies all CHECK constraints', async () => {
+    const seed = buildSeedSql();
+    const expected = LANGS.reduce((n, l) => n + loadQuestions(l).length, 0);
+
+    await db.sql.unsafe(seed);
+    const [{ n: first }] = (await db.sql`select count(*)::int as n from core.questions`) as unknown as [{ n: number }];
+    expect(first).toBe(expected);
+
+    await db.sql.unsafe(seed); // second run must be a no-op
+    const [{ n: second }] = (await db.sql`select count(*)::int as n from core.questions`) as unknown as [{ n: number }];
+    expect(second).toBe(first);
+
+    const [{ bad }] = (await db.sql`
+      select count(*)::int as bad from core.questions
+      where author_id is not null or not active or jsonb_array_length(options) <> 4
+         or char_length(body) not between 5 and 200 or lang !~ '^[a-z]{2,3}$'`) as unknown as [{ bad: number }];
+    expect(bad).toBe(0);
+
+    const rows = (await db.sql`select lang, topic, count(*)::int as n from core.questions group by 1,2`) as unknown as { lang: string; topic: string; n: number }[];
+    for (const l of LANGS) for (const t of TOPICS) {
+      expect(rows.find((r) => r.lang === l && r.topic === t)?.n ?? 0, `${l}/${t}`).toBeGreaterThanOrEqual(MIN_PER_TOPIC[l]);
+    }
+  });
+
+  it('round-trips apostrophes and quotes exactly', async () => {
+    const [row] = (await db.sql`select body, options from core.questions where lang = 'uz' and body like '%o''%' limit 1`) as unknown as { body: string; options: string[] }[];
+    const original = loadQuestions('uz').find((q) => q.body === row?.body);
+    expect(original?.options).toEqual(row?.options);
+  });
+});

@@ -1,0 +1,18 @@
+{
+  "name": "@archajon/content",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/schema.ts", "./seed": "./src/seed.ts" },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "build:seed": "node --experimental-strip-types scripts/build-seed.ts",
+    "stats": "node --experimental-strip-types scripts/stats.ts"
+  },
+  "dependencies": { "zod": "^4.0.0" },
+  "devDependencies": {
+    "embedded-postgres": "18.7.0-beta.19",
+    "postgres": "^4.3.0"
+  }
+}

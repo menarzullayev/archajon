@@ -1,0 +1,130 @@
+import { Hono } from 'hono';
+import { bodyLimit } from 'hono/body-limit';
+import { z } from 'zod';
+import { REGIONS } from '@archajon/shared';
+import { signSession, validateInitData, verifySession } from './auth.ts';
+import { LANGS, emit } from './domain.ts';
+import { ApiError } from './errors.ts';
+import { parseBody, type AppEnv, type Deps } from './http.ts';
+import { registerLeaderboard } from './routes/leaderboard.ts';
+import { registerLetters } from './routes/letters.ts';
+import { registerTrees } from './routes/trees.ts';
+
+export const MAX_BODY_BYTES = 64 * 1024;
+const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
+
+const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
+const MeBody = z
+  .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional() })
+  .refine((b) => b.region !== undefined || b.languageCode !== undefined);
+
+export function createApp(deps: Deps): Hono<AppEnv> {
+  const { sql, config, ledger, now } = deps;
+  const app = new Hono<AppEnv>();
+
+  app.use('*', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: 'PAYLOAD_TOO_LARGE' }, 413) }));
+
+  app.onError((err, c) => {
+    if (err instanceof ApiError) return c.json({ error: err.code }, err.status);
+    // Log the class only: messages from drivers may contain query values.
+    console.error('unhandled error', err instanceof Error ? err.name : 'unknown');
+    return c.json({ error: 'INTERNAL' }, 500);
+  });
+  app.notFound((c) => c.json({ error: 'NOT_FOUND' }, 404));
+
+  app.get('/health', async (c) => {
+    try {
+      await sql`select 1`;
+      return c.json({ ok: true, db: 'up' });
+    } catch {
+      return c.json({ ok: false, db: 'down' }, 503);
+    }
+  });
+
+  app.post('/v1/auth', async (c) => {
+    const body = await parseBody(c, AuthBody);
+    const r = validateInitData(body.initData, {
+      botToken: config.BOT_TOKEN,
+      maxAgeSeconds: config.INITDATA_MAX_AGE_SECONDS,
+      nowMs: now(),
+    });
+    if (!r.ok) throw new ApiError(401, r.reason === 'EXPIRED' ? 'INIT_DATA_EXPIRED' : 'INVALID_INIT_DATA');
+    const { user } = r.data;
+    // The signed start_param wins over the client-supplied one.
+    const treeMatch = TREE_START_PARAM.exec(r.data.startParam ?? body.startParam ?? '');
+
+    const result = await sql.begin(async (tx) => {
+      // The referrer is resolved BEFORE the insert and written only on insert: it is immutable afterwards by construction.
+      let referrerId: number | null = null;
+      if (treeMatch) {
+        const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${treeMatch[1]!.toLowerCase()}::uuid`;
+        if (t && t.owner_id !== user.id) referrerId = t.owner_id;
+      }
+      // language_code is only set on insert so a later PUT /v1/me choice is not overwritten at the next login.
+      const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; banned_at: Date | null }[]>`
+        insert into core.users (id, username, first_name, language_code, is_premium, referrer_id)
+        values (${user.id}, ${user.username}, ${user.firstName}, ${user.languageCode}, ${user.isPremium}, ${referrerId})
+        on conflict (id) do update
+          set username = excluded.username, first_name = excluded.first_name,
+              is_premium = excluded.is_premium, last_seen_at = now()
+        returning (xmax = 0) as inserted, region, language_code, banned_at`;
+      if (!row) throw new Error('upsert returned no row');
+      if (row.banned_at) throw new ApiError(403, 'BANNED');
+      if (row.inserted) await emit(tx, 'user.registered.v1', { userId: user.id, referrerId });
+      return { row, referrerId };
+    });
+
+    if (result.row.inserted && result.referrerId !== null) {
+      try {
+        await ledger.creditReferral({ referrerId: result.referrerId, newUserId: user.id });
+      } catch (e) {
+        // Best effort: never fail login; no ids or messages in the log.
+        console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');
+      }
+    }
+
+    const token = signSession(user.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY);
+    return c.json({
+      token,
+      expiresIn: config.SESSION_TTL_SECONDS,
+      user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, isNew: result.row.inserted },
+    });
+  });
+
+  // Everything below /v1 needs a valid, unexpired session token and a non-banned user.
+  app.use('/v1/*', async (c, next) => {
+    if (c.req.path === '/v1/auth') return next();
+    const m = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '');
+    const uid = m ? verifySession(m[1]!, now(), config.SESSION_KEY) : null;
+    if (uid === null) throw new ApiError(401, 'UNAUTHORIZED');
+    const [u] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${uid}`;
+    if (!u) throw new ApiError(401, 'UNAUTHORIZED');
+    if (u.banned_at) throw new ApiError(403, 'BANNED');
+    c.set('userId', uid);
+    return next();
+  });
+
+  app.get('/v1/me', async (c) => {
+    const uid = c.get('userId');
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; has_tree: boolean }[]>`
+      select id, first_name, username, region, language_code,
+             exists(select 1 from core.trees where owner_id = ${uid} and kind = 'personal') as has_tree
+      from core.users where id = ${uid}`;
+    if (!u) throw new ApiError(404, 'NOT_FOUND');
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, hasTree: u.has_tree });
+  });
+
+  app.put('/v1/me', async (c) => {
+    const uid = c.get('userId');
+    const b = await parseBody(c, MeBody);
+    const [u] = await sql<{ region: string | null; language_code: string }[]>`
+      update core.users set region = coalesce(${b.region ?? null}, region), language_code = coalesce(${b.languageCode ?? null}, language_code)
+      where id = ${uid} returning region, language_code`;
+    return c.json({ region: u?.region ?? null, languageCode: u?.language_code });
+  });
+
+  registerTrees(app, deps);
+  registerLetters(app, deps);
+  registerLeaderboard(app, deps);
+  return app;
+}

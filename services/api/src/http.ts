@@ -1,0 +1,42 @@
+import type { Context } from 'hono';
+import type { z } from 'zod';
+import type { Config } from './config.ts';
+import type { Sql } from './db.ts';
+import { ApiError } from './errors.ts';
+import type { LedgerClient } from './ledger-client.ts';
+
+export interface Deps {
+  sql: Sql;
+  config: Config;
+  ledger: LedgerClient;
+  /** Injectable clock (ms). Letters use the DB clock, not this one. */
+  now: () => number;
+}
+export type AppEnv = { Variables: { userId: number } };
+export type Ctx = Context<AppEnv>;
+
+/** Parses and validates a JSON body. Zod details are never echoed to the client. */
+export async function parseBody<S extends z.ZodType>(c: Ctx, schema: S): Promise<z.infer<S>> {
+  let raw: unknown;
+  try {
+    raw = await c.req.json();
+  } catch {
+    throw new ApiError(400, 'INVALID_JSON');
+  }
+  const r = schema.safeParse(raw);
+  if (!r.success) throw new ApiError(400, 'INVALID_BODY');
+  return r.data;
+}
+
+export function parseQuery<S extends z.ZodType>(c: Ctx, schema: S): z.infer<S> {
+  const r = schema.safeParse(c.req.query());
+  if (!r.success) throw new ApiError(400, 'INVALID_QUERY');
+  return r.data;
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function treeIdParam(c: Ctx): string {
+  const id = c.req.param('id') ?? '';
+  if (!UUID.test(id)) throw new ApiError(400, 'INVALID_ID');
+  return id.toLowerCase();
+}

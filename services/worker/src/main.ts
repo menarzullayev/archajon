@@ -1,0 +1,48 @@
+import postgres from 'postgres';
+import { loadEnv, toConfig } from './config.js';
+import { startHealth } from './health.js';
+import { sweep } from './janitor.js';
+import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
+import { remotionGreeting } from './render.js';
+import { createRunner } from './runner.js';
+import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
+
+const env = loadEnv(process.env);
+const config = toConfig(env);
+const log = (m: string) => console.log(`[worker ${new Date().toISOString()}] ${m}`);
+
+const missing = (what: string) => ({ generate: async () => { throw new Error(`${what} not configured`); } });
+const llm: LlmPort = env.LLM_PROVIDER === 'gemini'
+  ? env.GEMINI_API_KEY ? geminiLlm(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY')
+  : env.OPENAI_API_KEY ? openaiLlm(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
+const image: ImagePort = env.OPENAI_API_KEY ? openaiImage(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
+const video: VideoPort = env.GEMINI_API_KEY ? geminiVideo(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY');
+const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
+
+const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
+const runner = createRunner({ sql, ports, config, log });
+const health = await startHealth(config.port, async () => {
+  await sql`select 1`;
+  return { inflight: runner.inflight, workerId: config.workerId };
+});
+
+const janitor = () => sweep(config.mediaDir, config.inputMaxAgeMs).then((r) => r.length && log(`janitor removed ${r.length} stale file(s)`), (e) => log(`janitor failed: ${e}`));
+void janitor();
+const janitorTimer = setInterval(janitor, 3600_000);
+
+runner.start();
+log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
+
+let closing = false;
+async function shutdown(sig: string) {
+  if (closing) return;
+  closing = true;
+  log(`${sig}: draining ${runner.inflight} job(s)`);
+  clearInterval(janitorTimer);
+  await runner.stop();
+  health.close();
+  await sql.end({ timeout: 5 });
+  process.exit(0);
+}
+process.on('SIGTERM', () => void shutdown('SIGTERM'));
+process.on('SIGINT', () => void shutdown('SIGINT'));

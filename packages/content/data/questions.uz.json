@@ -1,0 +1,4017 @@
+[
+ {
+  "id": "friends-uz-001",
+  "topic": "friends",
+  "body": "Do'stlar bilan choyxonada o'tirsangiz, siz nima buyurasiz?",
+  "options": [
+   "Osh",
+   "Shashlik",
+   "Somsa",
+   "Faqat choy va non"
+  ]
+ },
+ {
+  "id": "friends-uz-002",
+  "topic": "friends",
+  "body": "Do'stingiz kech qolsa, siz nima qilasiz?",
+  "options": [
+   "Hech narsa demayman",
+   "Hazil qilib ayblayman",
+   "Telefon qilaman",
+   "Birinchi ketib qolaman"
+  ]
+ },
+ {
+  "id": "friends-uz-003",
+  "topic": "friends",
+  "body": "Do'stlar bilan eng ko'p nima qilasiz?",
+  "options": [
+   "Gaplashib o'tiramiz",
+   "Futbol o'ynaymiz",
+   "Kafeda o'tiramiz",
+   "Shaharda aylanamiz"
+  ]
+ },
+ {
+  "id": "friends-uz-004",
+  "topic": "friends",
+  "body": "Kafeda hisob kelganda siz nima qilasiz?",
+  "options": [
+   "Birinchi bo'lib to'layman",
+   "Teng bo'lib to'laymiz",
+   "Hojatxonaga chiqib ketaman",
+   "Hamyonni qidirgan bo'laman"
+  ]
+ },
+ {
+  "id": "friends-uz-005",
+  "topic": "friends",
+  "body": "Do'stingiz sizdan pul qarz so'rasa...",
+  "options": [
+   "Darrov beraman",
+   "Sababini so'rayman",
+   "Oz-ozdan beraman",
+   "Hazil bilan rad etaman"
+  ]
+ },
+ {
+  "id": "friends-uz-006",
+  "topic": "friends",
+  "body": "Do'stlar guruhida siz kimsiz?",
+  "options": [
+   "Hammani kuldiradigan",
+   "Rejani tuzadigan",
+   "Jim kuzatuvchi",
+   "Eng kech javob beradigan"
+  ]
+ },
+ {
+  "id": "friends-uz-007",
+  "topic": "friends",
+  "body": "Yarim tunda do'stingiz \"chiqchi\" desa...",
+  "options": [
+   "Darrov chiqaman",
+   "Ertaga desam",
+   "Uxlayapman deyman",
+   "Avval kim bor deb so'rayman"
+  ]
+ },
+ {
+  "id": "friends-uz-008",
+  "topic": "friends",
+  "body": "Do'stlar bilan sayohatda siz kimsiz?",
+  "options": [
+   "Yo'lboshchi",
+   "Suratchi",
+   "Hamyonbop",
+   "Doim uxlaydigan"
+  ]
+ },
+ {
+  "id": "friends-uz-009",
+  "topic": "friends",
+  "body": "Do'stingizning sirini aytib yuborganmisiz?",
+  "options": [
+   "Hech qachon",
+   "Tasodifan aytganman",
+   "Faqat eng yaqinimga",
+   "Sir saqlash menga og'ir"
+  ]
+ },
+ {
+  "id": "friends-uz-010",
+  "topic": "friends",
+  "body": "Telefoningizdagi do'stlar chati qanday?",
+  "options": [
+   "Doim jonli",
+   "Faqat stikerlar",
+   "Ovozli xabarlar ko'p",
+   "Ko'pincha o'chirib qo'yilgan"
+  ]
+ },
+ {
+  "id": "friends-uz-011",
+  "topic": "friends",
+  "body": "Do'stingiz yangi soch qo'ydirsa, siz...",
+  "options": [
+   "Rostini aytaman",
+   "Maqtayman",
+   "Kulib yuboraman",
+   "Hech narsa demayman"
+  ]
+ },
+ {
+  "id": "friends-uz-012",
+  "topic": "friends",
+  "body": "Do'stlar bilan qaysi o'yin yoqadi?",
+  "options": [
+   "Mafiya",
+   "Futbol",
+   "PlayStation",
+   "Stol o'yinlari"
+  ]
+ },
+ {
+  "id": "friends-uz-013",
+  "topic": "friends",
+  "body": "Do'stingizning tug'ilgan kuniga siz nima sovg'a qilasiz?",
+  "options": [
+   "Pul beraman",
+   "Chiroyli sovg'a olaman",
+   "Tort buyurtma qilaman",
+   "Qo'lda biror narsa tayyorlayman"
+  ]
+ },
+ {
+  "id": "friends-uz-014",
+  "topic": "friends",
+  "body": "Do'stlar bilan tushgan suratlar bo'yicha siz...",
+  "options": [
+   "Hammasini joylayman",
+   "Faqat eng yaxshisini",
+   "Hech joylamayman",
+   "Doim kulgili suratni tanlayman"
+  ]
+ },
+ {
+  "id": "friends-uz-015",
+  "topic": "friends",
+  "body": "Do'stlaringiz siz haqingizda nima deydi?",
+  "options": [
+   "Doim kech qoladi",
+   "Eng saxiy",
+   "Eng quvnoq",
+   "Eng jiddiy"
+  ]
+ },
+ {
+  "id": "friends-uz-016",
+  "topic": "friends",
+  "body": "Do'stingiz bilan janjallashsangiz...",
+  "options": [
+   "Birinchi bo'lib kechirim so'rayman",
+   "Kutaman",
+   "Hazil bilan yarashaman",
+   "Uzoq vaqt gaplashmayman"
+  ]
+ },
+ {
+  "id": "friends-uz-017",
+  "topic": "friends",
+  "body": "Do'stlar bilan qaysi taomni tanlaysiz?",
+  "options": [
+   "Lag'mon",
+   "Pizza",
+   "Burger",
+   "Palov"
+  ]
+ },
+ {
+  "id": "friends-uz-018",
+  "topic": "friends",
+  "body": "Do'stingiz yig'lasa, siz nima qilasiz?",
+  "options": [
+   "Qattiq quchoqlayman",
+   "Hazil qilaman",
+   "Jim yonida o'tiraman",
+   "Choy damlab beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-019",
+  "topic": "friends",
+  "body": "Do'stlar bilan guruhda siz nima yozasiz?",
+  "options": [
+   "Memlar tashlayman",
+   "Ovozli xabar yuboraman",
+   "Faqat o'qiyman",
+   "Reja taklif qilaman"
+  ]
+ },
+ {
+  "id": "friends-uz-020",
+  "topic": "friends",
+  "body": "Do'stingizdan eng ko'p nimaga hasad qilasiz?",
+  "options": [
+   "Hech nimaga",
+   "Erkin vaqtiga",
+   "Pulinga",
+   "Odamlar bilan muomalasiga"
+  ]
+ },
+ {
+  "id": "friends-uz-021",
+  "topic": "friends",
+  "body": "Hafta oxiri do'stlar bilan nima qilasiz?",
+  "options": [
+   "Tog'ga chiqamiz",
+   "Kinoga boramiz",
+   "Uyda o'tiramiz",
+   "Bozorga chiqamiz"
+  ]
+ },
+ {
+  "id": "friends-uz-022",
+  "topic": "friends",
+  "body": "Do'stingiz ish topgan bo'lsa, siz...",
+  "options": [
+   "Dasturxon yozdiraman",
+   "Tabriklayman",
+   "Bir sovg'a olaman",
+   "Maslahat beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-023",
+  "topic": "friends",
+  "body": "Eski do'stingiz qo'ng'iroq qilsa...",
+  "options": [
+   "Soatlab gaplashaman",
+   "Qisqa gaplashaman",
+   "Xabar yozaman",
+   "Keyinroq qo'ng'iroq qilaman"
+  ]
+ },
+ {
+  "id": "friends-uz-024",
+  "topic": "friends",
+  "body": "Do'stlar bilan fotosuratga tushganda siz...",
+  "options": [
+   "Eng oldinda turaman",
+   "Chetda turaman",
+   "Suratga olaman",
+   "Qochib qolaman"
+  ]
+ },
+ {
+  "id": "friends-uz-025",
+  "topic": "friends",
+  "body": "Do'stingiz bilan bir xil kiyim kiyib kelsangiz...",
+  "options": [
+   "Kulib yuboraman",
+   "Uyalaman",
+   "Kiyimni almashtiraman",
+   "Qizig'i deb suratga tushaman"
+  ]
+ },
+ {
+  "id": "friends-uz-026",
+  "topic": "friends",
+  "body": "Do'stlarga qanday ism qo'yasiz?",
+  "options": [
+   "Laqab qo'yaman",
+   "To'liq ismini aytaman",
+   "Qisqartiraman",
+   "Hazil laqablar topaman"
+  ]
+ },
+ {
+  "id": "friends-uz-027",
+  "topic": "friends",
+  "body": "Do'stingizning uyiga mehmonga borsangiz...",
+  "options": [
+   "Sovg'a olib boraman",
+   "Qo'l bo'sh boraman",
+   "Choy ichib o'tiraman",
+   "Oshxonaga yordam beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-028",
+  "topic": "friends",
+  "body": "Do'stingiz maslahat so'rasa, siz...",
+  "options": [
+   "Rostini aytaman",
+   "Ko'ngli uchun aytaman",
+   "Savol berib yo'naltiraman",
+   "Mulohaza qilib javob beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-029",
+  "topic": "friends",
+  "body": "Do'stlar bilan eng uzoq qancha gaplashgansiz?",
+  "options": [
+   "Bir soat",
+   "Uch soat",
+   "Tonggacha",
+   "Hech uzoq gaplashmaganman"
+  ]
+ },
+ {
+  "id": "friends-uz-030",
+  "topic": "friends",
+  "body": "Do'stingiz ovqat pishirsa, siz...",
+  "options": [
+   "Hammasini yeyman",
+   "Faqat maqtayman",
+   "Kamchiligini aytaman",
+   "Retseptini so'rayman"
+  ]
+ },
+ {
+  "id": "friends-uz-031",
+  "topic": "friends",
+  "body": "Do'stlar bilan sinfdagi eng esda qolgan xotira?",
+  "options": [
+   "Sayohat",
+   "Kulgili hodisa",
+   "Imtihon qo'rquvi",
+   "Yangi yil kechasi"
+  ]
+ },
+ {
+  "id": "friends-uz-032",
+  "topic": "friends",
+  "body": "Do'stingiz yangi telefon olsa...",
+  "options": [
+   "Qiziqib ko'raman",
+   "Narxini so'rayman",
+   "Tabriklayman",
+   "O'zimniki yaxshi deyman"
+  ]
+ },
+ {
+  "id": "friends-uz-033",
+  "topic": "friends",
+  "body": "Do'stlaringiz orasida siz qaysi vaqtda ko'proq faol?",
+  "options": [
+   "Ertalab",
+   "Tushlikda",
+   "Kechqurun",
+   "Tunda"
+  ]
+ },
+ {
+  "id": "friends-uz-034",
+  "topic": "friends",
+  "body": "Do'stingiz bilan bir yil ko'rishmasangiz...",
+  "options": [
+   "Hech narsa o'zgarmaydi",
+   "Biroz uyalaman",
+   "Birinchi bo'lib yozaman",
+   "Kutaman, u yozsin"
+  ]
+ },
+ {
+  "id": "friends-uz-035",
+  "topic": "friends",
+  "body": "Do'stingiz sizga rasm yuborib \"qalay?\" desa...",
+  "options": [
+   "Rostini aytaman",
+   "\"Zo'r!\" deyman",
+   "Hazil qilaman",
+   "Javob bermay qo'yaman"
+  ]
+ },
+ {
+  "id": "friends-uz-036",
+  "topic": "friends",
+  "body": "Do'stlar bilan qaysi mavsumda yaxshi dam olasiz?",
+  "options": [
+   "Bahorda",
+   "Yozda",
+   "Kuzda",
+   "Qishda"
+  ]
+ },
+ {
+  "id": "friends-uz-037",
+  "topic": "friends",
+  "body": "Do'stingiz uchun nima qilishga tayyorsiz?",
+  "options": [
+   "Tunda yordamga kelaman",
+   "Pul beraman",
+   "Maslahat beraman",
+   "Tinglab o'tiraman"
+  ]
+ },
+ {
+  "id": "friends-uz-038",
+  "topic": "friends",
+  "body": "Do'stlar bilan sayr qilganda siz...",
+  "options": [
+   "Oldinda ketaman",
+   "Orqada qolaman",
+   "O'rtada gaplashaman",
+   "Doim to'xtab surat olaman"
+  ]
+ },
+ {
+  "id": "friends-uz-039",
+  "topic": "friends",
+  "body": "Do'stingiz sizning kiyimingizni so'rasa...",
+  "options": [
+   "Beraman",
+   "Beraman, lekin qaytarsin deyman",
+   "Yo'q deyman",
+   "O'zimdan yaxshisini beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-040",
+  "topic": "friends",
+  "body": "Do'stlaringiz bilan musiqa tanlayotganda...",
+  "options": [
+   "Men pul qo'yaman",
+   "Navbat bilan qo'yamiz",
+   "Men DJman",
+   "Hamma bilan kelishaman"
+  ]
+ },
+ {
+  "id": "friends-uz-041",
+  "topic": "friends",
+  "body": "Do'stlar bilan chet elga ketish imkoni bo'lsa...",
+  "options": [
+   "Darrov roziman",
+   "Rejalashtirib oldin tayyorlanaman",
+   "Pulni hisoblab ko'raman",
+   "Oilam bilan maslahatlashaman"
+  ]
+ },
+ {
+  "id": "friends-uz-042",
+  "topic": "friends",
+  "body": "Do'stingizning qaysi odati sizni kuldiradi?",
+  "options": [
+   "Doim kechikadi",
+   "Doim ovqat so'raydi",
+   "Hamma narsani unutadi",
+   "Qiziq hikoyalar aytadi"
+  ]
+ },
+ {
+  "id": "friends-uz-043",
+  "topic": "friends",
+  "body": "Do'stingiz uzoq shaharga ko'chib ketsa...",
+  "options": [
+   "Yig'layman",
+   "Borib turaman",
+   "Video qo'ng'iroq qilaman",
+   "Tez unutaman"
+  ]
+ },
+ {
+  "id": "friends-uz-044",
+  "topic": "friends",
+  "body": "Do'stlar bilan eng yoqimsiz vaziyat?",
+  "options": [
+   "Navbatda turish",
+   "Yomg'irda qolish",
+   "Kech qolish",
+   "Pul yetmay qolish"
+  ]
+ },
+ {
+  "id": "friends-uz-045",
+  "topic": "friends",
+  "body": "Do'stingiz kuylasa, siz...",
+  "options": [
+   "Birga kuylayman",
+   "Videoga olaman",
+   "Kulib yuboraman",
+   "Quloqlarimni berkitaman"
+  ]
+ },
+ {
+  "id": "friends-uz-046",
+  "topic": "friends",
+  "body": "Do'stlar bilan sho'x kechada siz kimsiz?",
+  "options": [
+   "Raqs tushuvchi",
+   "Karaoke ustasi",
+   "Stol yonida gapiruvchi",
+   "Hamma narsani suratga oluvchi"
+  ]
+ },
+ {
+  "id": "friends-uz-047",
+  "topic": "friends",
+  "body": "Do'stingizning xabariga odatda qancha vaqtda javob berasiz?",
+  "options": [
+   "Darrov",
+   "Bir soatda",
+   "Kechqurun",
+   "Ikki kundan keyin"
+  ]
+ },
+ {
+  "id": "friends-uz-048",
+  "topic": "friends",
+  "body": "Do'stlar bilan nonushta qilsangiz...",
+  "options": [
+   "Choy va non",
+   "Tuxum va kolbasa",
+   "Bozorda sho'rva",
+   "Qaymoq bilan non"
+  ]
+ },
+ {
+  "id": "friends-uz-049",
+  "topic": "friends",
+  "body": "Do'stingizga maslahat berish yoqadimi?",
+  "options": [
+   "Juda yoqadi",
+   "Faqat so'rasa",
+   "Yoqmaydi",
+   "Jim turishni afzal ko'raman"
+  ]
+ },
+ {
+  "id": "friends-uz-050",
+  "topic": "friends",
+  "body": "Do'stlar bilan avtobusda yo'l yursangiz...",
+  "options": [
+   "Oynadan qarayman",
+   "Uxlayman",
+   "Gaplashaman",
+   "Musiqa tinglayman"
+  ]
+ },
+ {
+  "id": "friends-uz-051",
+  "topic": "friends",
+  "body": "Do'stingizning pulini sarflab qo'ysangiz...",
+  "options": [
+   "Darrov qaytaraman",
+   "Esdan chiqarib qo'yaman",
+   "Ovqat bilan qoplayman",
+   "Uyalib aytib qo'yaman"
+  ]
+ },
+ {
+  "id": "friends-uz-052",
+  "topic": "friends",
+  "body": "Do'stlaringiz bilan hafta davomida nechta marta ko'rishasiz?",
+  "options": [
+   "Har kuni",
+   "Ikki-uch marta",
+   "Haftada bir",
+   "Oyda bir"
+  ]
+ },
+ {
+  "id": "friends-uz-053",
+  "topic": "friends",
+  "body": "Do'stlar orasida siz qaysi rolni o'ynaysiz?",
+  "options": [
+   "Bosh maslahatchi",
+   "Hazilkash",
+   "Kassir",
+   "Fotograf"
+  ]
+ },
+ {
+  "id": "friends-uz-054",
+  "topic": "friends",
+  "body": "Do'stingiz bilan bir kasbda ishlasangiz...",
+  "options": [
+   "Juda yaxshi bo'ladi",
+   "Raqobat boshlanadi",
+   "Ish va do'stlikni ajrataman",
+   "Birga biznes ochamiz"
+  ]
+ },
+ {
+  "id": "friends-uz-055",
+  "topic": "friends",
+  "body": "Do'stlar bilan qor yog'ganda siz...",
+  "options": [
+   "Qor to'pi o'ynayman",
+   "Choy ichib o'tiraman",
+   "Surat olaman",
+   "Uyda qolaman"
+  ]
+ },
+ {
+  "id": "friends-uz-056",
+  "topic": "friends",
+  "body": "Do'stingiz kech tunda yordam so'rasa...",
+  "options": [
+   "Darrov chiqaman",
+   "Taksi yuboraman",
+   "Telefonda gaplashaman",
+   "Ertalab yordam beraman"
+  ]
+ },
+ {
+  "id": "friends-uz-057",
+  "topic": "friends",
+  "body": "Do'stlar bilan eng yoqadigan ovqat joyi?",
+  "options": [
+   "Choyxona",
+   "Oshxona",
+   "Fast-food",
+   "Uyda dasturxon"
+  ]
+ },
+ {
+  "id": "friends-uz-058",
+  "topic": "friends",
+  "body": "Do'stingiz bilan bir xil odatingiz bormi?",
+  "options": [
+   "Ha, ko'p",
+   "Biroz",
+   "Hech yo'q",
+   "Bilmayman"
+  ]
+ },
+ {
+  "id": "friends-uz-059",
+  "topic": "friends",
+  "body": "Do'stlar bilan \"kim ko'proq\" o'yinida siz...",
+  "options": [
+   "Doim g'olibman",
+   "Hazil qilaman",
+   "Qoidalarni o'zgartiraman",
+   "Tomosha qilaman"
+  ]
+ },
+ {
+  "id": "friends-uz-060",
+  "topic": "friends",
+  "body": "Do'stlar bilan kechasi yo'lda tursangiz...",
+  "options": [
+   "Taksi chaqiraman",
+   "Piyoda ketaman",
+   "Do'stimning uyida qolaman",
+   "Hammasi bilan birga ketaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-001",
+  "topic": "sweetheart",
+  "body": "Birinchi uchrashuvga qayerga borasiz?",
+  "options": [
+   "Kafega",
+   "Parkka",
+   "Kinoga",
+   "Uy oshxonasiga"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-002",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga eng ko'p nima deysiz?",
+  "options": [
+   "\"Sevaman\"",
+   "\"Ehtiyot bo'l\"",
+   "\"Ovqatlandingmi?\"",
+   "\"Seni o'ylayman\""
+  ]
+ },
+ {
+  "id": "sweetheart-uz-003",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan qaysi vaqtda yaxshi dam olasiz?",
+  "options": [
+   "Ertalab sayr",
+   "Tushlik kafe",
+   "Kechki shahar",
+   "Uyda choy"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-004",
+  "topic": "sweetheart",
+  "body": "Sevgilingizga sovg'a tanlasangiz?",
+  "options": [
+   "Gul",
+   "Shirinlik",
+   "Soat",
+   "Kitob"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-005",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz xabaringizga javob bermasa...",
+  "options": [
+   "Kutaman",
+   "Yana yozaman",
+   "Qo'ng'iroq qilaman",
+   "Ranjib qolaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-006",
+  "topic": "sweetheart",
+  "body": "Birga kino ko'rishda qaysi janr?",
+  "options": [
+   "Komediya",
+   "Romantik",
+   "Triller",
+   "Multfilm"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-007",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan eng yoqimli narsa?",
+  "options": [
+   "Birga ovqat pishirish",
+   "Uzoq piyoda yurish",
+   "Telefonda gaplashish",
+   "Sayohat rejalari"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-008",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga xat yozasizmi?",
+  "options": [
+   "Ha, chiroyli qilib",
+   "Faqat qisqa xabar",
+   "Ovozli xabar yuboraman",
+   "Yo'q, og'zaki aytaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-009",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan hafta oxiri rejangiz?",
+  "options": [
+   "Tog'ga",
+   "Bozorga",
+   "Do'stlarnikiga",
+   "Uyda dam"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-010",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan janjallashsangiz...",
+  "options": [
+   "Birinchi kechirim so'rayman",
+   "Vaqt beraman",
+   "Gul olib boraman",
+   "Hazil bilan yarashaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-011",
+  "topic": "sweetheart",
+  "body": "Ideal sevgilingizdan nimani qadrlaysiz?",
+  "options": [
+   "Kulgili bo'lishini",
+   "Ishonchli bo'lishini",
+   "Mehribon bo'lishini",
+   "Aqlli bo'lishini"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-012",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga \"sevaman\" deysizmi?",
+  "options": [
+   "Har kuni",
+   "Ba'zan",
+   "Juda kam",
+   "Harakatlarda ko'rsataman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-013",
+  "topic": "sweetheart",
+  "body": "Birinchi sevgingiz qayerda boshlangan?",
+  "options": [
+   "Maktabda",
+   "Institutda",
+   "Ishda",
+   "Ijtimoiy tarmoqda"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-014",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan sayr qilganda...",
+  "options": [
+   "Qo'limni ushlayman",
+   "Gaplashib boraman",
+   "Surat olaman",
+   "Jim yuramiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-015",
+  "topic": "sweetheart",
+  "body": "Sevganingiz tug'ilgan kuniga nima qilasiz?",
+  "options": [
+   "Syurpriz qilaman",
+   "Restoranga olib boraman",
+   "Uyda dasturxon yozaman",
+   "Sovg'ani o'zi tanlaydi"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-016",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz sizga qo'shiq bag'ishlasa...",
+  "options": [
+   "Yig'layman",
+   "Kulib yuboraman",
+   "Videoga olaman",
+   "Uyalib ketaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-017",
+  "topic": "sweetheart",
+  "body": "Birga kechki ovqat tayyorlasangiz...",
+  "options": [
+   "Men pishiraman",
+   "U pishiradi",
+   "Birga pishiramiz",
+   "Tayyorini buyurtma qilamiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-018",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan rejalaringiz...",
+  "options": [
+   "Yaqin kelajakda to'y",
+   "Birga sayohat",
+   "Birga yashash",
+   "Hozircha xotirjam"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-019",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingiz kech qolsa...",
+  "options": [
+   "Sabr bilan kutaman",
+   "Qo'ng'iroq qilaman",
+   "Ranjib ketaman",
+   "Xafa bo'lmayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-020",
+  "topic": "sweetheart",
+  "body": "Sevgilingizga suratingizni ko'rsatganda...",
+  "options": [
+   "Hammasini ko'rsataman",
+   "Faqat chiroylilarini",
+   "Hech qachon",
+   "U so'rasa ko'rsataman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-021",
+  "topic": "sweetheart",
+  "body": "Sevgingiz bilan birinchi marta nimada gaplashgansiz?",
+  "options": [
+   "Bir kafeda",
+   "Telefonda",
+   "Ko'chada",
+   "Do'st orqali"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-022",
+  "topic": "sweetheart",
+  "body": "Romantik kechaga nima tanlaysiz?",
+  "options": [
+   "Shamlar va musiqa",
+   "Chiroqli shahar sayri",
+   "Kino va popkorn",
+   "Tomoshabinsiz piknik"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-023",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz uchun nima qila olasiz?",
+  "options": [
+   "Uzoq yo'l bosaman",
+   "Sevimli taomini pishiraman",
+   "Kechani uxlamay o'tkazaman",
+   "Kutilmagan syurpriz tayyorlayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-024",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz sizdan qanday kamchilik topadi?",
+  "options": [
+   "Unutuvchanlik",
+   "Uyquchanlik",
+   "Telefonga yopishib qolish",
+   "Tez ranjish"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-025",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga qanday ism qo'yasiz?",
+  "options": [
+   "Mehribon so'zlar",
+   "Hazil laqab",
+   "Oddiy ismini aytaman",
+   "Qisqartirilgan ism"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-026",
+  "topic": "sweetheart",
+  "body": "Sevgilingizdan ajralsangiz...",
+  "options": [
+   "Do'stlar bilan gaplashaman",
+   "Yolg'iz qolaman",
+   "Ishga sho'ng'iyman",
+   "Hech narsa bo'lmaganday yuraman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-027",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizning oilasi bilan tanishishga...",
+  "options": [
+   "Orziqib tayyorlanaman",
+   "Qo'rqaman",
+   "Hazil bilan boraman",
+   "Do'stim bilan boraman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-028",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan Yangi yilni qanday kutib olasiz?",
+  "options": [
+   "Archa yonida",
+   "Do'stlar davrasida",
+   "Shahar maydonida",
+   "Oilam bilan"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-029",
+  "topic": "sweetheart",
+  "body": "Sevgilingizga eng ko'p nima qilib berasiz?",
+  "options": [
+   "Choy damlab",
+   "Xabar yozib",
+   "Sovg'a olib",
+   "Vaqt ajratib"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-030",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan birinchi suratingiz...",
+  "options": [
+   "Hamon saqlayman",
+   "Chiqarib tashlaganman",
+   "Bir marta ko'rganman",
+   "Qaerdaligini bilmayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-031",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan eng yoqimsiz narsa?",
+  "options": [
+   "Jonli savollar",
+   "Kech qolish",
+   "Rashk",
+   "Xabar yozmaslik"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-032",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga eng go'zal so'z?",
+  "options": [
+   "Jonim",
+   "Quyoshim",
+   "Aziz",
+   "Hayotim"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-033",
+  "topic": "sweetheart",
+  "body": "Yaxshi uchrashuv uchun nima kerak?",
+  "options": [
+   "Yaxshi kayfiyat",
+   "Mazali ovqat",
+   "Qiziq suhbat",
+   "Chiroyli joy"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-034",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan sayohatga qayerga borasiz?",
+  "options": [
+   "Samarqand",
+   "Buxoro",
+   "Toshkent atrofi",
+   "Tog'larga"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-035",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan bir uyda yashasangiz kim tozalaydi?",
+  "options": [
+   "Men",
+   "U",
+   "Navbat bilan",
+   "Yordamchi yollaymiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-036",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga xabar yozishda...",
+  "options": [
+   "Doim birinchi yozaman",
+   "Kutaman",
+   "Teng yozamiz",
+   "Faqat zarur bo'lsa"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-037",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz sizdan nimani yashiradi?",
+  "options": [
+   "Hech nimani",
+   "Sovg'a tayyorlayotganini",
+   "Mayda kamchiliklarni",
+   "Hech bilmayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-038",
+  "topic": "sweetheart",
+  "body": "Sevgan kishingiz uchun qo'shiq tanlasangiz?",
+  "options": [
+   "Sokin ohang",
+   "Raqs qo'shig'i",
+   "Eski qo'shiq",
+   "Yangi hit"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-039",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan kechqurun nima qilasiz?",
+  "options": [
+   "Seriallar ko'ramiz",
+   "Sayr qilamiz",
+   "Telefonda gaplashamiz",
+   "Ovqat pishiramiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-040",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz yoningizda uxlab qolsa...",
+  "options": [
+   "Ehtiyotlab yopib qo'yaman",
+   "Surat olaman",
+   "Uyg'otaman",
+   "Jim tomosha qilaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-041",
+  "topic": "sweetheart",
+  "body": "Kechqurun sevgilingizning rejasi bor desa...",
+  "options": [
+   "Tushunaman",
+   "Ranjib qolaman",
+   "Birga borishni so'rayman",
+   "Men ham reja topaman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-042",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan romantika qayerda yaxshi?",
+  "options": [
+   "Tog'da",
+   "Dengiz bo'yida",
+   "Shaharda",
+   "Uyda"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-043",
+  "topic": "sweetheart",
+  "body": "Sevgilingizdan eng yaxshi sovg'a?",
+  "options": [
+   "Qo'lda qilingan narsa",
+   "Qimmat buyum",
+   "Esda qoladigan sayohat",
+   "Samimiy so'z"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-044",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan kulgili hodisa bo'lganmi?",
+  "options": [
+   "Ha, ko'p",
+   "Bir-ikkita",
+   "Esimda yo'q",
+   "Hali bo'lmagan"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-045",
+  "topic": "sweetheart",
+  "body": "Sevgilingizga gul olib borsangiz...",
+  "options": [
+   "Atirgul",
+   "Lola",
+   "Yovvoyi gullar",
+   "Gulsiz, shirinlik bilan"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-046",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz so'rasa \"nima yeymiz?\" desa...",
+  "options": [
+   "Aniq javob beraman",
+   "\"Bilmayman, o'zing tanla\"",
+   "Bir nechta variant aytaman",
+   "Birga qidiramiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-047",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan eng yaxshi suhbat vaqti?",
+  "options": [
+   "Ertalab",
+   "Tushda",
+   "Kechqurun",
+   "Tunda"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-048",
+  "topic": "sweetheart",
+  "body": "Sevgilingizning ota-onasiga nima olib borasiz?",
+  "options": [
+   "Shirinlik",
+   "Meva",
+   "Gul",
+   "Oddiy salom"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-049",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan musobaqa o'ynasangiz...",
+  "options": [
+   "Doim g'alaba qilaman",
+   "Yutqazib beraman",
+   "Hazil qilib tortishaman",
+   "O'ynamayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-050",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz uchun o'zingizni o'zgartira olasizmi?",
+  "options": [
+   "Ha, biroz",
+   "Kerak bo'lsa",
+   "Yo'q, o'zim bo'laman",
+   "Birga o'zgaramiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-051",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingizga qaysi odatingiz yoqmaydi deb o'ylaysiz?",
+  "options": [
+   "Kech qolish",
+   "Telefonga yopishish",
+   "Tez xafa bo'lish",
+   "Qaysarlik"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-052",
+  "topic": "sweetheart",
+  "body": "Sevgilingizdan kechirim so'rashning yo'li?",
+  "options": [
+   "Samimiy so'z",
+   "Gul",
+   "Tanlangan taom",
+   "Hazil"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-053",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan do'stlaringiz tanishsa...",
+  "options": [
+   "Zavq bilan",
+   "Hayajon bilan",
+   "Biroz uyalib",
+   "Xotirjam"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-054",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan sayr qilgan kechani qanday tugatasiz?",
+  "options": [
+   "Uyga kuzatib qo'yaman",
+   "Choy ichamiz",
+   "Taksiga solaman",
+   "Uzoq gaplashamiz"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-055",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz ovqat pishirsa, siz...",
+  "options": [
+   "Hammasini yeyman",
+   "Kamchiligini aytmayman",
+   "Birga maslahat beraman",
+   "Yana so'rayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-056",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan dastlabki so'zlaringiz?",
+  "options": [
+   "Salom",
+   "Qalaysan",
+   "Nima qilyapsan",
+   "Tanishaylikmi"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-057",
+  "topic": "sweetheart",
+  "body": "Sevgan odamingiz yig'lasa...",
+  "options": [
+   "Quchoqlayman",
+   "Jim qolaman",
+   "Hazil bilan kuldiraman",
+   "Sababini so'rayman"
+  ]
+ },
+ {
+  "id": "family-uz-001",
+  "topic": "family",
+  "body": "Oilada kim eng ko'p gapiradi?",
+  "options": [
+   "Onam",
+   "Dadam",
+   "Aka-uka",
+   "Men"
+  ]
+ },
+ {
+  "id": "family-uz-002",
+  "topic": "family",
+  "body": "Oilada dasturxon yonida siz kimsiz?",
+  "options": [
+   "Ovqat tashuvchi",
+   "Eng ko'p yeydigan",
+   "Eng ko'p gapiradigan",
+   "Eng tez tugatadigan"
+  ]
+ },
+ {
+  "id": "family-uz-003",
+  "topic": "family",
+  "body": "Onangiz \"ovqat tayyor\" desa, siz...",
+  "options": [
+   "Darrov kelaman",
+   "Besh daqiqa deyman",
+   "Keyin yeyman",
+   "Avval telefon bilan o'ynayman"
+  ]
+ },
+ {
+  "id": "family-uz-004",
+  "topic": "family",
+  "body": "Dadangiz bilan qaysi mavzuda gaplashasiz?",
+  "options": [
+   "Futbol",
+   "Ish haqida",
+   "Oilaviy rejalar",
+   "Mashinalar"
+  ]
+ },
+ {
+  "id": "family-uz-005",
+  "topic": "family",
+  "body": "Opa-singilingiz bilan eng ko'p nima bilan bahslashasiz?",
+  "options": [
+   "Kiyim",
+   "Telefon",
+   "Uy ishlari",
+   "Navbat"
+  ]
+ },
+ {
+  "id": "family-uz-006",
+  "topic": "family",
+  "body": "Oilaviy to'yda siz qayerda o'tirasiz?",
+  "options": [
+   "Eng oldinda",
+   "Do'stlar yonida",
+   "Bolalar stolida",
+   "Chetda"
+  ]
+ },
+ {
+  "id": "family-uz-007",
+  "topic": "family",
+  "body": "Buvingiz sizga nima beradi?",
+  "options": [
+   "Pul",
+   "Shirinlik",
+   "Duo",
+   "Maslahat"
+  ]
+ },
+ {
+  "id": "family-uz-008",
+  "topic": "family",
+  "body": "Oilada kim qaror qabul qiladi?",
+  "options": [
+   "Dadam",
+   "Onam",
+   "Hammamiz",
+   "Buvim"
+  ]
+ },
+ {
+  "id": "family-uz-009",
+  "topic": "family",
+  "body": "Oilaviy hafta oxiri rejasi?",
+  "options": [
+   "Qarindoshlar mehmoni",
+   "Bozor",
+   "Uyda dam",
+   "Sayr"
+  ]
+ },
+ {
+  "id": "family-uz-010",
+  "topic": "family",
+  "body": "Oilangizdagi eng qadimiy urf?",
+  "options": [
+   "Yangi yil dasturxoni",
+   "Mehmon kutish",
+   "Qarindoshlar yig'ini",
+   "Tug'ilgan kunlar"
+  ]
+ },
+ {
+  "id": "family-uz-011",
+  "topic": "family",
+  "body": "Yangi yil kechasi oilada kim archa bezaydi?",
+  "options": [
+   "Men",
+   "Onam",
+   "Dadam",
+   "Hammamiz"
+  ]
+ },
+ {
+  "id": "family-uz-012",
+  "topic": "family",
+  "body": "Oilaviy dasturxonda eng ko'p nima bo'ladi?",
+  "options": [
+   "Osh",
+   "Salat",
+   "Non",
+   "Somsa"
+  ]
+ },
+ {
+  "id": "family-uz-013",
+  "topic": "family",
+  "body": "Aka-ukangiz bilan janjal chiqsa...",
+  "options": [
+   "Onamga aytaman",
+   "Jang qilaman",
+   "Yarashaman",
+   "Telefon bilan o'ynayman"
+  ]
+ },
+ {
+  "id": "family-uz-014",
+  "topic": "family",
+  "body": "Onangiz xafa bo'lsa, siz...",
+  "options": [
+   "Gap bilan yarashtiraman",
+   "Sovg'a olib beraman",
+   "Uy ishiga yordamlashaman",
+   "Jim turaman"
+  ]
+ },
+ {
+  "id": "family-uz-015",
+  "topic": "family",
+  "body": "Oilada eng kech uxlaydigan kim?",
+  "options": [
+   "Men",
+   "Dadam",
+   "Opam",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "family-uz-016",
+  "topic": "family",
+  "body": "Qarindoshlar uyingizga kelsa...",
+  "options": [
+   "Quvonaman",
+   "Choy tayyorlayman",
+   "Xonaga kirib ketaman",
+   "Hammadan so'rayman"
+  ]
+ },
+ {
+  "id": "family-uz-017",
+  "topic": "family",
+  "body": "Oilada siz kim?",
+  "options": [
+   "Eng kichik",
+   "Eng katta",
+   "O'rtancha",
+   "Yagona farzand"
+  ]
+ },
+ {
+  "id": "family-uz-018",
+  "topic": "family",
+  "body": "Ota-onangiz sizga eng ko'p nima deydi?",
+  "options": [
+   "\"Ovqat yedingmi?\"",
+   "\"O'qi!\"",
+   "\"Ehtiyot bo'l\"",
+   "\"Kech qolma\""
+  ]
+ },
+ {
+  "id": "family-uz-019",
+  "topic": "family",
+  "body": "Oilaviy suratlarda siz...",
+  "options": [
+   "Doim kulib turaman",
+   "Ko'zimni yumib qolaman",
+   "Chetda turaman",
+   "Suratga olaman"
+  ]
+ },
+ {
+  "id": "family-uz-020",
+  "topic": "family",
+  "body": "Oilada eng yaxshi ovqat kim pishiradi?",
+  "options": [
+   "Onam",
+   "Buvim",
+   "Dadam",
+   "Men"
+  ]
+ },
+ {
+  "id": "family-uz-021",
+  "topic": "family",
+  "body": "Opa-singilingizga sir aytganmisiz?",
+  "options": [
+   "Ha, doim",
+   "Kamdan-kam",
+   "Hech qachon",
+   "Sir bo'lmagan"
+  ]
+ },
+ {
+  "id": "family-uz-022",
+  "topic": "family",
+  "body": "Oilangizdagi bayramlar ichida eng yaxshisi?",
+  "options": [
+   "Navro'z",
+   "Yangi yil",
+   "Tug'ilgan kunlar",
+   "To'y"
+  ]
+ },
+ {
+  "id": "family-uz-023",
+  "topic": "family",
+  "body": "Ota-onangiz bilan yo'lda siz...",
+  "options": [
+   "Oldinda o'tiraman",
+   "Orqada uxlayman",
+   "Musiqa qo'yaman",
+   "Xaritani ko'raman"
+  ]
+ },
+ {
+  "id": "family-uz-024",
+  "topic": "family",
+  "body": "Oilada kim ko'p qo'ng'iroq qiladi?",
+  "options": [
+   "Onam",
+   "Dadam",
+   "Opam",
+   "Hamma"
+  ]
+ },
+ {
+  "id": "family-uz-025",
+  "topic": "family",
+  "body": "Buvingiz hikoyalari...",
+  "options": [
+   "Doim tinglayman",
+   "Ba'zan",
+   "Kulib o'tiraman",
+   "Tez zerikaman"
+  ]
+ },
+ {
+  "id": "family-uz-026",
+  "topic": "family",
+  "body": "Uy ishlaridan qaysi biri sizniki?",
+  "options": [
+   "Idish yuvish",
+   "Do'kon",
+   "Tozalash",
+   "Pishirish"
+  ]
+ },
+ {
+  "id": "family-uz-027",
+  "topic": "family",
+  "body": "Oilangiz bilan nonushta?",
+  "options": [
+   "Choy va non",
+   "Tuxum",
+   "Bo'tqa",
+   "Qaymoq va murabbo"
+  ]
+ },
+ {
+  "id": "family-uz-028",
+  "topic": "family",
+  "body": "Oila davrasida kulgili hodisa?",
+  "options": [
+   "Ko'p",
+   "Ba'zan",
+   "Esimda yo'q",
+   "Hammasi kulgili"
+  ]
+ },
+ {
+  "id": "family-uz-029",
+  "topic": "family",
+  "body": "Oilaviy uchrashuvda qaysi ovqat bo'ladi?",
+  "options": [
+   "Osh",
+   "Dimlama",
+   "Manti",
+   "Kabob"
+  ]
+ },
+ {
+  "id": "family-uz-030",
+  "topic": "family",
+  "body": "Oilada dam olish kunida kim erta turadi?",
+  "options": [
+   "Onam",
+   "Dadam",
+   "Men",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "family-uz-031",
+  "topic": "family",
+  "body": "Aka-ukangizga nima uchun rahmat aytasiz?",
+  "options": [
+   "Yordam uchun",
+   "Hazil uchun",
+   "Kiyim uchun",
+   "Hech nimaga"
+  ]
+ },
+ {
+  "id": "family-uz-032",
+  "topic": "family",
+  "body": "Oilaviy suhbatlarda siz...",
+  "options": [
+   "Tinglayman",
+   "Gapiraman",
+   "Hazil qilaman",
+   "Telefon bilan o'ynayman"
+  ]
+ },
+ {
+  "id": "family-uz-033",
+  "topic": "family",
+  "body": "Ota-onangizdan nima o'rgangansiz?",
+  "options": [
+   "Mehnatsevarlik",
+   "Mehmondo'stlik",
+   "Sabr",
+   "Tejamkorlik"
+  ]
+ },
+ {
+  "id": "family-uz-034",
+  "topic": "family",
+  "body": "Opangiz siz haqingizda nima deydi?",
+  "options": [
+   "Qaysar",
+   "Mehribon",
+   "Beparvo",
+   "Quvnoq"
+  ]
+ },
+ {
+  "id": "family-uz-035",
+  "topic": "family",
+  "body": "Oila bilan kinoga borsangiz...",
+  "options": [
+   "Komediya",
+   "Multfilm",
+   "Tarixiy",
+   "Jangari"
+  ]
+ },
+ {
+  "id": "family-uz-036",
+  "topic": "family",
+  "body": "Oilaviy yig'inda kim eng ko'p kuladi?",
+  "options": [
+   "Men",
+   "Onam",
+   "Dadam",
+   "Bolalar"
+  ]
+ },
+ {
+  "id": "family-uz-037",
+  "topic": "family",
+  "body": "Katta oilada yashashning yaxshi tomoni?",
+  "options": [
+   "Doim qiziq",
+   "Doim ovqat bor",
+   "Yordam beradigan odam bor",
+   "Yolg'iz qolmaysiz"
+  ]
+ },
+ {
+  "id": "family-uz-038",
+  "topic": "family",
+  "body": "Onangiz sizga uyda qanday qo'ng'iroq qiladi?",
+  "options": [
+   "Ismim bilan",
+   "Laqab bilan",
+   "Baqirib",
+   "Telefon orqali"
+  ]
+ },
+ {
+  "id": "family-uz-039",
+  "topic": "family",
+  "body": "Oilada tushlik vaqti?",
+  "options": [
+   "Tushda",
+   "Kechroq",
+   "Hamma bilan birga",
+   "Har kim o'zi"
+  ]
+ },
+ {
+  "id": "family-uz-040",
+  "topic": "family",
+  "body": "Dadangiz sizga nima o'rgatgan?",
+  "options": [
+   "Haydash",
+   "Mehnat",
+   "Pul tejash",
+   "Sabr"
+  ]
+ },
+ {
+  "id": "family-uz-041",
+  "topic": "family",
+  "body": "Oila bilan sayohatda kim yo'lboshchi?",
+  "options": [
+   "Dadam",
+   "Onam",
+   "Men",
+   "Opam"
+  ]
+ },
+ {
+  "id": "family-uz-042",
+  "topic": "family",
+  "body": "Oila a'zolaridan eng yaqini?",
+  "options": [
+   "Onam",
+   "Dadam",
+   "Opa-singil",
+   "Buvi"
+  ]
+ },
+ {
+  "id": "family-uz-043",
+  "topic": "family",
+  "body": "Kichik aka-ukangizga yordam beringizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Faqat so'rasa",
+   "Yo'q"
+  ]
+ },
+ {
+  "id": "family-uz-044",
+  "topic": "family",
+  "body": "Oilaviy to'ylarda siz...",
+  "options": [
+   "Raqsga tushaman",
+   "Ovqat yeyman",
+   "Surat olaman",
+   "Qarindoshlar bilan gaplashaman"
+  ]
+ },
+ {
+  "id": "family-uz-045",
+  "topic": "family",
+  "body": "Onangiz bilan eng ko'p nimadan kulasiz?",
+  "options": [
+   "Eski suratlar",
+   "Hazillar",
+   "Ovqat",
+   "Seriallar"
+  ]
+ },
+ {
+  "id": "family-uz-046",
+  "topic": "family",
+  "body": "Oila bilan Yangi yil dasturxonida nima bo'ladi?",
+  "options": [
+   "Olivye",
+   "Osh",
+   "Fruktlar",
+   "Barcha taomlar"
+  ]
+ },
+ {
+  "id": "family-uz-047",
+  "topic": "family",
+  "body": "Qarindoshlaringiz sizdan nima so'raydi?",
+  "options": [
+   "Qachon turmush qurasiz",
+   "Qayerda ishlaysiz",
+   "Qachon kelasiz",
+   "Yaxshi yuribsizmi"
+  ]
+ },
+ {
+  "id": "family-uz-048",
+  "topic": "family",
+  "body": "Oiladagi eng yaxshi suratda...",
+  "options": [
+   "Hammamiz kulamiz",
+   "Hammamiz jiddiy",
+   "Men kulgi",
+   "Bola yig'lagan"
+  ]
+ },
+ {
+  "id": "family-uz-049",
+  "topic": "family",
+  "body": "Oilangizda qanday hazil bor?",
+  "options": [
+   "Ichki hazillar",
+   "Ota hazillari",
+   "Buvi hazillari",
+   "Bolalar hazillari"
+  ]
+ },
+ {
+  "id": "family-uz-050",
+  "topic": "family",
+  "body": "Oilaviy janjalda siz...",
+  "options": [
+   "Yarashtiraman",
+   "Tomosha qilaman",
+   "Hazil qilaman",
+   "Xonaga kirib ketaman"
+  ]
+ },
+ {
+  "id": "family-uz-051",
+  "topic": "family",
+  "body": "Oila a'zosi sizga qaysi xislatingizni aytadi?",
+  "options": [
+   "Mehribonlik",
+   "Qaysarlik",
+   "Beparvolik",
+   "Sabr"
+  ]
+ },
+ {
+  "id": "family-uz-052",
+  "topic": "family",
+  "body": "Oila bilan dam olish uchun qayerga borasiz?",
+  "options": [
+   "Tog'ga",
+   "Dacha",
+   "Qarindoshlarga",
+   "Uyda"
+  ]
+ },
+ {
+  "id": "family-uz-053",
+  "topic": "family",
+  "body": "Oilangizda kim siz kabi?",
+  "options": [
+   "Onam",
+   "Dadam",
+   "Buvim",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "family-uz-054",
+  "topic": "family",
+  "body": "Oilada nima qilmasdan kun o'tmaydi?",
+  "options": [
+   "Choy ichish",
+   "Telefon qilish",
+   "Birga ovqatlanish",
+   "Janjallashish"
+  ]
+ },
+ {
+  "id": "family-uz-055",
+  "topic": "family",
+  "body": "Ota-onangiz sizga ishonadimi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Tekshirib turishadi",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "family-uz-056",
+  "topic": "family",
+  "body": "Oilangizda qaysi urf-odat siz uchun muhim?",
+  "options": [
+   "Katta kishiga hurmat",
+   "Mehmondo'stlik",
+   "Birga ovqatlanish",
+   "Bayramlar"
+  ]
+ },
+ {
+  "id": "family-uz-057",
+  "topic": "family",
+  "body": "Ota-onangizning uyida sizning xonangiz?",
+  "options": [
+   "Tartibli",
+   "Betartib",
+   "Hech qachon bo'sh emas",
+   "Yangi qilingan"
+  ]
+ },
+ {
+  "id": "colleagues-uz-001",
+  "topic": "colleagues",
+  "body": "Ish kuni ertalab birinchi nima qilasiz?",
+  "options": [
+   "Choy ichaman",
+   "Pochtani ochaman",
+   "Hamkasblar bilan gaplashaman",
+   "Telefonni ko'raman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-002",
+  "topic": "colleagues",
+  "body": "Dushanba kuni kayfiyatingiz?",
+  "options": [
+   "Yaxshi",
+   "Uyqusirab",
+   "G'azablangan",
+   "Baxtli"
+  ]
+ },
+ {
+  "id": "colleagues-uz-003",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz kech qolsa, siz...",
+  "options": [
+   "Hech narsa demayman",
+   "Kulib qo'yaman",
+   "Boshliqqa aytaman",
+   "Birga choyga o'tiraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-004",
+  "topic": "colleagues",
+  "body": "Tushlikda odatda siz...",
+  "options": [
+   "Ofisda yeyman",
+   "Kafeda yeyman",
+   "Uydan olib kelaman",
+   "Tushlik qilmayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-005",
+  "topic": "colleagues",
+  "body": "Ishda siz kimsiz?",
+  "options": [
+   "Eng tartibli",
+   "Eng quvnoq",
+   "Eng sokin",
+   "Eng ko'p ishlaydigan"
+  ]
+ },
+ {
+  "id": "colleagues-uz-006",
+  "topic": "colleagues",
+  "body": "Ish tugasa siz...",
+  "options": [
+   "Darrov ketaman",
+   "Biroz o'tiraman",
+   "Hamkasblar bilan gaplashaman",
+   "Shoshilmayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-007",
+  "topic": "colleagues",
+  "body": "Boshliq sizni chaqirsa...",
+  "options": [
+   "Xotirjam boraman",
+   "Yuragim tez uradi",
+   "Qo'rqaman",
+   "Hazil bilan boraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-008",
+  "topic": "colleagues",
+  "body": "Hamkasblar bilan korporativ kechasi?",
+  "options": [
+   "Eng faol",
+   "Chetda o'tiraman",
+   "Erta ketaman",
+   "Surat olaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-009",
+  "topic": "colleagues",
+  "body": "Ishda xato qilsangiz...",
+  "options": [
+   "Darrov tan olaman",
+   "Yashiraman",
+   "Boshqaga o'tkazaman",
+   "Tuzatib qo'yaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-010",
+  "topic": "colleagues",
+  "body": "Ishdagi eng yaxshi narsa?",
+  "options": [
+   "Maosh",
+   "Jamoa",
+   "Tushlik",
+   "Dam olish kunlari"
+  ]
+ },
+ {
+  "id": "colleagues-uz-011",
+  "topic": "colleagues",
+  "body": "Ofis stolingiz?",
+  "options": [
+   "Tartibli",
+   "Betartib",
+   "Shaxsiy buyumlar bilan",
+   "Bo'sh"
+  ]
+ },
+ {
+  "id": "colleagues-uz-012",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz sizga ishni topshirsa...",
+  "options": [
+   "Mamnuniyat bilan",
+   "Rad etaman",
+   "Shartlar qo'yaman",
+   "Yordam so'rayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-013",
+  "topic": "colleagues",
+  "body": "Ishga qanday boradi?",
+  "options": [
+   "Piyoda",
+   "Mashina",
+   "Avtobus",
+   "Metro"
+  ]
+ },
+ {
+  "id": "colleagues-uz-014",
+  "topic": "colleagues",
+  "body": "Ish kunida eng ko'p nima ichasiz?",
+  "options": [
+   "Choy",
+   "Qahva",
+   "Suv",
+   "Sovuq ichimlik"
+  ]
+ },
+ {
+  "id": "colleagues-uz-015",
+  "topic": "colleagues",
+  "body": "Majlisda siz...",
+  "options": [
+   "Faol gapiraman",
+   "Jim o'tiraman",
+   "Telefonga qarayman",
+   "Yozib boraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-016",
+  "topic": "colleagues",
+  "body": "Hamkasblar bilan tushlik qilsangiz...",
+  "options": [
+   "Birga o'tiramiz",
+   "Navbat bilan buyuramiz",
+   "Har kim o'zi",
+   "Hazillashamiz"
+  ]
+ },
+ {
+  "id": "colleagues-uz-017",
+  "topic": "colleagues",
+  "body": "Ish tugagach nima qilasiz?",
+  "options": [
+   "Uyga shoshaman",
+   "Do'stlar bilan uchrashaman",
+   "Sport zaliga",
+   "Yurib kelaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-018",
+  "topic": "colleagues",
+  "body": "Ishda eng ko'p nima qiziq?",
+  "options": [
+   "Loyihalar",
+   "Hamkasblar",
+   "Maosh",
+   "Rivojlanish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-019",
+  "topic": "colleagues",
+  "body": "Boshliq maosh oshirsa...",
+  "options": [
+   "Quvonaman",
+   "Ko'proq ishlayman",
+   "Pulni tejayman",
+   "Hamma bilan nishonlayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-020",
+  "topic": "colleagues",
+  "body": "Ishdagi stress paytida siz...",
+  "options": [
+   "Choy ichaman",
+   "Yurib kelaman",
+   "Hazil qilaman",
+   "Jim ishlayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-021",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz sizning ishingizni maqtasa...",
+  "options": [
+   "Quvonaman",
+   "Uyalaman",
+   "Qaytarib maqtayman",
+   "Shubha qilaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-022",
+  "topic": "colleagues",
+  "body": "Ish tushligi uchun nima olasiz?",
+  "options": [
+   "Lavash",
+   "Osh",
+   "Salat",
+   "Somsa"
+  ]
+ },
+ {
+  "id": "colleagues-uz-023",
+  "topic": "colleagues",
+  "body": "Yangi hamkasb kelsa, siz...",
+  "options": [
+   "Birinchi bo'lib tanishaman",
+   "Kuzataman",
+   "Savollar beraman",
+   "Choyga taklif qilaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-024",
+  "topic": "colleagues",
+  "body": "Ishdagi eng kulgili vaziyat?",
+  "options": [
+   "Majlisda xato",
+   "Kech qolish",
+   "Telefon jiringlashi",
+   "Kiyim xatosi"
+  ]
+ },
+ {
+  "id": "colleagues-uz-025",
+  "topic": "colleagues",
+  "body": "Ishga kech qolganda sababingiz?",
+  "options": [
+   "Tirbandlik",
+   "Uxlab qolish",
+   "Taksi kech",
+   "Ob-havo"
+  ]
+ },
+ {
+  "id": "colleagues-uz-026",
+  "topic": "colleagues",
+  "body": "Ish kunida musiqa tinglaysizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Faqat ishlayotganda"
+  ]
+ },
+ {
+  "id": "colleagues-uz-027",
+  "topic": "colleagues",
+  "body": "Hamkasblar guruhida siz...",
+  "options": [
+   "Faol yozaman",
+   "Faqat o'qiyman",
+   "Memlar tashlayman",
+   "Bildirishnomani o'chiraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-028",
+  "topic": "colleagues",
+  "body": "Ish haqida eng ko'p nima gapirasiz?",
+  "options": [
+   "Maosh",
+   "Boshliq",
+   "Vazifalar",
+   "Dam olish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-029",
+  "topic": "colleagues",
+  "body": "Ish stolingizda nima bor?",
+  "options": [
+   "Gul",
+   "Oilam surati",
+   "Shirinlik",
+   "Choy"
+  ]
+ },
+ {
+  "id": "colleagues-uz-030",
+  "topic": "colleagues",
+  "body": "Ishda kimdir sizning ovqatingizni yeb qo'ysa...",
+  "options": [
+   "Kulib yuboraman",
+   "Xafa bo'laman",
+   "Aytaman",
+   "Sezmayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-031",
+  "topic": "colleagues",
+  "body": "Mehnat ta'tilida nima qilasiz?",
+  "options": [
+   "Sayohat",
+   "Uyda dam",
+   "Oilaga vaqt",
+   "Qo'shimcha ish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-032",
+  "topic": "colleagues",
+  "body": "Ishda eng yoqimli lahza?",
+  "options": [
+   "Maosh kuni",
+   "Tushlik",
+   "Juma kuni",
+   "Ishdan chiqish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-033",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz yordam so'rasa...",
+  "options": [
+   "Darrov yordam beraman",
+   "Vaqt bo'lsa",
+   "Maslahat beraman",
+   "Rad etaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-034",
+  "topic": "colleagues",
+  "body": "Ish bilan hayot muvozanati?",
+  "options": [
+   "Yaxshi",
+   "Ish ko'p",
+   "Hayot ko'p",
+   "Yo'q muvozanat"
+  ]
+ },
+ {
+  "id": "colleagues-uz-035",
+  "topic": "colleagues",
+  "body": "Ishdagi qaysi odatingiz yomon?",
+  "options": [
+   "Kech qolish",
+   "Choy ichish",
+   "Telefonga qarash",
+   "Hamma narsani keyinga qoldirish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-036",
+  "topic": "colleagues",
+  "body": "Ish bo'yicha eng katta orzuingiz?",
+  "options": [
+   "Yuqori lavozim",
+   "O'z ishim",
+   "Yaxshi maosh",
+   "Yarim kunlik ish"
+  ]
+ },
+ {
+  "id": "colleagues-uz-037",
+  "topic": "colleagues",
+  "body": "Ish tashrifiga qayerga borasiz?",
+  "options": [
+   "Samarqand",
+   "Toshkent",
+   "Xorijga",
+   "Hech qayerga"
+  ]
+ },
+ {
+  "id": "colleagues-uz-038",
+  "topic": "colleagues",
+  "body": "Ish yuklamasi ko'p bo'lsa...",
+  "options": [
+   "Ishlayman",
+   "Yordam so'rayman",
+   "Dam olaman",
+   "Rejalashtiraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-039",
+  "topic": "colleagues",
+  "body": "Korporativ sovg'a olsangiz...",
+  "options": [
+   "Quvonaman",
+   "Qiziqish bilan ochaman",
+   "Almashtiraman",
+   "Hech qachon ishlatmayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-040",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz bilan tushlikda siz...",
+  "options": [
+   "Ish haqida gaplashaman",
+   "Ish haqida gaplashmayman",
+   "Hazil qilaman",
+   "Telefon bilan o'tiraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-041",
+  "topic": "colleagues",
+  "body": "Ishda do'stlik haqida fikringiz?",
+  "options": [
+   "Foydali",
+   "Qiyin",
+   "Ehtiyot kerak",
+   "Yo'q"
+  ]
+ },
+ {
+  "id": "colleagues-uz-042",
+  "topic": "colleagues",
+  "body": "Ish stolida tushlik qilasizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Faqat shoshilsam"
+  ]
+ },
+ {
+  "id": "colleagues-uz-043",
+  "topic": "colleagues",
+  "body": "Ish haqida kechqurun o'ylaysizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Faqat muhim bo'lsa"
+  ]
+ },
+ {
+  "id": "colleagues-uz-044",
+  "topic": "colleagues",
+  "body": "Hamkasbingiz tug'ilgan kunida siz...",
+  "options": [
+   "Sovg'a olaman",
+   "Tabriklayman",
+   "Tort olaman",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "colleagues-uz-045",
+  "topic": "colleagues",
+  "body": "Ish qog'ozlari bilan siz...",
+  "options": [
+   "Tartibli",
+   "Betartib",
+   "Hammasi telefonda",
+   "Hech narsa saqlamayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-046",
+  "topic": "colleagues",
+  "body": "Ishda qaysi o'yin mashhur?",
+  "options": [
+   "Soat o'yini",
+   "Savol-javob",
+   "Fantaziya futbol",
+   "Hech qaysi"
+  ]
+ },
+ {
+  "id": "colleagues-uz-047",
+  "topic": "colleagues",
+  "body": "Boshliq sizdan nima kutadi?",
+  "options": [
+   "Aniqlik",
+   "Tezlik",
+   "Ijodkorlik",
+   "Sadoqat"
+  ]
+ },
+ {
+  "id": "colleagues-uz-048",
+  "topic": "colleagues",
+  "body": "Ishda eng yoqimli hamkasb?",
+  "options": [
+   "Doim kulib turadigan",
+   "Tinglaydigan",
+   "Yordam beradigan",
+   "Hazil qiladigan"
+  ]
+ },
+ {
+  "id": "colleagues-uz-049",
+  "topic": "colleagues",
+  "body": "Ish kunida siz...",
+  "options": [
+   "Tez ishlayman",
+   "Sekin, ammo aniq",
+   "Chalg'iyman",
+   "Maqsadga qarab boraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-050",
+  "topic": "colleagues",
+  "body": "Ishda qaysi kunni yoqtirasiz?",
+  "options": [
+   "Dushanba",
+   "Chorshanba",
+   "Payshanba",
+   "Juma"
+  ]
+ },
+ {
+  "id": "colleagues-uz-051",
+  "topic": "colleagues",
+  "body": "Ish tugagach hamkasblar bilan nima qilasiz?",
+  "options": [
+   "Choyxonaga",
+   "Kafe",
+   "Hech narsa",
+   "Uyga"
+  ]
+ },
+ {
+  "id": "colleagues-uz-052",
+  "topic": "colleagues",
+  "body": "Ish uchun yangi kiyim olasizmi?",
+  "options": [
+   "Ha, ko'p",
+   "Biroz",
+   "Faqat kerak bo'lsa",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "colleagues-uz-053",
+  "topic": "colleagues",
+  "body": "Ofisda choy yoki qahva, siz kimsiz?",
+  "options": [
+   "Choy",
+   "Qahva",
+   "Ikkalasi",
+   "Faqat suv"
+  ]
+ },
+ {
+  "id": "colleagues-uz-054",
+  "topic": "colleagues",
+  "body": "Ish kunining oxirgi soatida siz...",
+  "options": [
+   "Eng tez ishlayman",
+   "Soatga qarayman",
+   "Ertangi rejani yozaman",
+   "Sovuq choy ichaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-055",
+  "topic": "colleagues",
+  "body": "Ofisda isitgich yoki konditsioner, siz nimani xohlaysiz?",
+  "options": [
+   "Issiq xona",
+   "Salqin xona",
+   "Deraza ochiq",
+   "Hech qanday farqi yo'q"
+  ]
+ },
+ {
+  "id": "colleagues-uz-056",
+  "topic": "colleagues",
+  "body": "Ishdagi rasmiy kiyim haqida...",
+  "options": [
+   "Kostyum yoqadi",
+   "Qulay kiyim afzal",
+   "Faqat juma kuni oddiy",
+   "Bir xil kiyim kiyaman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-057",
+  "topic": "colleagues",
+  "body": "Ish yarmida do'stingiz xabar yozsa...",
+  "options": [
+   "Darrov javob beraman",
+   "Tanaffusda javob beraman",
+   "Kechqurun javob beraman",
+   "Ovozli yuboraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-058",
+  "topic": "colleagues",
+  "body": "Hamkasblar bilan bahsda siz...",
+  "options": [
+   "Oxirigacha turaman",
+   "Kulib o'tkazaman",
+   "Boshliqqa havola qilaman",
+   "Rozilik bildiraman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-059",
+  "topic": "colleagues",
+  "body": "Yangi loyiha boshlansa, siz birinchi nima qilasiz?",
+  "options": [
+   "Reja tuzaman",
+   "Savollar beraman",
+   "To'g'ridan-to'g'ri boshlayman",
+   "Choy ichib o'ylayman"
+  ]
+ },
+ {
+  "id": "colleagues-uz-060",
+  "topic": "colleagues",
+  "body": "Ishdan keyin tashrif buyurish uchun nima yoqadi?",
+  "options": [
+   "Choyxona",
+   "Kafe",
+   "Park",
+   "Uy"
+  ]
+ },
+ {
+  "id": "family-uz-058",
+  "topic": "family",
+  "body": "Oilaviy rasm albomini ko'rsangiz siz...",
+  "options": [
+   "Kulib yuboraman",
+   "Yig'lab yuboraman",
+   "Suratlarni sharhlayman",
+   "Tez varaqlayman"
+  ]
+ },
+ {
+  "id": "family-uz-059",
+  "topic": "family",
+  "body": "Uyda soat nechada hamma yig'iladi?",
+  "options": [
+   "Kechki ovqatga",
+   "Nonushtaga",
+   "Tushlikka",
+   "Faqat bayramlarda"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-058",
+  "topic": "sweetheart",
+  "body": "Sevgilingiz bilan kechki sayrda siz...",
+  "options": [
+   "Muzqaymoq olaman",
+   "Qo'lini ushlayman",
+   "Sirlarni aytaman",
+   "Yulduzlarga qarayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-059",
+  "topic": "sweetheart",
+  "body": "Sevgilingizga birinchi qo'ng'iroqni kim qiladi?",
+  "options": [
+   "Men",
+   "U",
+   "Kim eslasa shu",
+   "Hamisha xabar yozamiz"
+  ]
+ },
+ {
+  "id": "sport-uz-001",
+  "topic": "sport",
+  "body": "Qaysi vaqtda sport kayfiyati yaxshi?",
+  "options": [
+   "Ertalab",
+   "Tushda",
+   "Kechqurun",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "family-uz-060",
+  "topic": "family",
+  "body": "Onangizning oshini boshqa joyda yeb ko'rsangiz...",
+  "options": [
+   "Onamniki baribir yaxshi",
+   "Retseptini so'rayman",
+   "Maqtayman",
+   "Taqqoslamayman"
+  ]
+ },
+ {
+  "id": "sweetheart-uz-060",
+  "topic": "sweetheart",
+  "body": "Sevgilingizdan \"bugun qanday o'tdi?\" deb so'rasangiz, u...",
+  "options": [
+   "Hammasini aytib beradi",
+   "Qisqa javob beradi",
+   "\"Yaxshi\" deydi",
+   "Savolga savol bilan javob beradi"
+  ]
+ },
+ {
+  "id": "classmates-uz-001",
+  "topic": "classmates",
+  "body": "Imtihondan oldin kechasi siz...",
+  "options": [
+   "Tonggacha o'qiyman",
+   "Erta yotaman",
+   "Konspekt ko'chiraman",
+   "Do'stimdan so'rayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-002",
+  "topic": "classmates",
+  "body": "Imtihonda javobni bilmasangiz...",
+  "options": [
+   "Taxmin qilaman",
+   "Bo'sh qoldiraman",
+   "Atrofga qarayman",
+   "Duo qilaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-003",
+  "topic": "classmates",
+  "body": "Darsda siz qayerda o'tirasiz?",
+  "options": [
+   "Birinchi partada",
+   "O'rtada",
+   "Oxirgi partada",
+   "Deraza yonida"
+  ]
+ },
+ {
+  "id": "classmates-uz-004",
+  "topic": "classmates",
+  "body": "Maktab oshxonasida siz nima olasiz?",
+  "options": [
+   "Non va choy",
+   "Somsa",
+   "Pirojniy",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "classmates-uz-005",
+  "topic": "classmates",
+  "body": "O'qituvchi sizni doskaga chaqirsa...",
+  "options": [
+   "Xotirjam chiqaman",
+   "Qo'rqaman",
+   "Kulib chiqaman",
+   "Kasal bo'lib qolaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-006",
+  "topic": "classmates",
+  "body": "Eng yoqtirgan fan?",
+  "options": [
+   "Matematika",
+   "Adabiyot",
+   "Tarix",
+   "Jismoniy tarbiya"
+  ]
+ },
+ {
+  "id": "classmates-uz-007",
+  "topic": "classmates",
+  "body": "Uy vazifasini qachon bajarasiz?",
+  "options": [
+   "Darrov",
+   "Kechqurun",
+   "Ertalab",
+   "Darsdan oldin"
+  ]
+ },
+ {
+  "id": "classmates-uz-008",
+  "topic": "classmates",
+  "body": "Sinfdoshingiz ko'chirishni so'rasa...",
+  "options": [
+   "Beraman",
+   "Yashirincha beraman",
+   "Rad etaman",
+   "Birga qilamiz"
+  ]
+ },
+ {
+  "id": "classmates-uz-009",
+  "topic": "classmates",
+  "body": "Dars paytida siz...",
+  "options": [
+   "Diqqat bilan tinglayman",
+   "Rasm chizaman",
+   "Uxlayman",
+   "Telefon bilan o'ynayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-010",
+  "topic": "classmates",
+  "body": "Sinfda siz kimsiz?",
+  "options": [
+   "A'lochi",
+   "Hazilkash",
+   "Jim o'quvchi",
+   "Sport ustasi"
+  ]
+ },
+ {
+  "id": "classmates-uz-011",
+  "topic": "classmates",
+  "body": "Maktabdagi eng yoqimli lahza?",
+  "options": [
+   "Tanaffus",
+   "Yakuniy qo'ng'iroq",
+   "Ekskursiya",
+   "Imtihondan o'tish"
+  ]
+ },
+ {
+  "id": "classmates-uz-012",
+  "topic": "classmates",
+  "body": "O'qituvchiga sovg'a olsangiz?",
+  "options": [
+   "Gul",
+   "Shirinlik",
+   "Kitob",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "classmates-uz-013",
+  "topic": "classmates",
+  "body": "Sinf yig'ilishida siz...",
+  "options": [
+   "Faol qatnashaman",
+   "Jim o'tiraman",
+   "Hazil qilaman",
+   "Chetda turaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-014",
+  "topic": "classmates",
+  "body": "Tanaffusda siz...",
+  "options": [
+   "Hovlida yuraman",
+   "Sinfda qolaman",
+   "Oshxonaga yuguraman",
+   "Do'stlar bilan gaplashaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-015",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringiz siz haqingizda nima deydi?",
+  "options": [
+   "Hazilkash",
+   "Aqlli",
+   "Mehribon",
+   "Sirli"
+  ]
+ },
+ {
+  "id": "classmates-uz-016",
+  "topic": "classmates",
+  "body": "Maktab formasi haqida fikringiz?",
+  "options": [
+   "Yoqardi",
+   "Yoqmasdi",
+   "Farqi yo'q",
+   "Kiyim erkinroq bo'lsin"
+  ]
+ },
+ {
+  "id": "classmates-uz-017",
+  "topic": "classmates",
+  "body": "Yozgi ta'tilda siz...",
+  "options": [
+   "Qishloqqa boraman",
+   "Sayohat",
+   "Uyda dam",
+   "Ishlayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-018",
+  "topic": "classmates",
+  "body": "Imtihondan keyin siz...",
+  "options": [
+   "Dam olaman",
+   "Do'stlar bilan nishonlayman",
+   "Yotib qolaman",
+   "Natijani kutaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-019",
+  "topic": "classmates",
+  "body": "O'qituvchi \"sinf rahbari\" bo'lsa...",
+  "options": [
+   "Quvonaman",
+   "Uyalaman",
+   "Qo'rqaman",
+   "Farqi yo'q"
+  ]
+ },
+ {
+  "id": "classmates-uz-020",
+  "topic": "classmates",
+  "body": "Sinfda hazillashsangiz...",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Kamdan-kam",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "classmates-uz-021",
+  "topic": "classmates",
+  "body": "Imtihon bahosi past bo'lsa...",
+  "options": [
+   "Qayta topshiraman",
+   "Ota-onamga aytmayman",
+   "O'qituvchi bilan gaplashaman",
+   "Qabul qilaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-022",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringiz bilan sayohatda...",
+  "options": [
+   "Hamma bilan quvnoq",
+   "Surat olaman",
+   "Uxlab qolaman",
+   "Rejalarni tuzaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-023",
+  "topic": "classmates",
+  "body": "Maktabdagi sevimli o'qituvchi?",
+  "options": [
+   "Qattiqqo'l",
+   "Hazilkash",
+   "Mehribon",
+   "Bilimli"
+  ]
+ },
+ {
+  "id": "classmates-uz-024",
+  "topic": "classmates",
+  "body": "Sinfdagi qaysi o'rindiq sizniki?",
+  "options": [
+   "Derazadan",
+   "Eshik yonida",
+   "Markazdagi",
+   "Oxirgi"
+  ]
+ },
+ {
+  "id": "classmates-uz-025",
+  "topic": "classmates",
+  "body": "Konspekt yozasizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Yo'q, tinglayman",
+   "Suratga olaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-026",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringiz bilan guruhda siz...",
+  "options": [
+   "Ma'lumot ulashaman",
+   "Memlar yuboraman",
+   "Faqat o'qiyman",
+   "Javob bermayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-027",
+  "topic": "classmates",
+  "body": "O'qishni qayerda yoqtirasiz?",
+  "options": [
+   "Kutubxonada",
+   "Uyda",
+   "Kafeda",
+   "Parkda"
+  ]
+ },
+ {
+  "id": "classmates-uz-028",
+  "topic": "classmates",
+  "body": "Maktabda eng ko'p nimani unutgansiz?",
+  "options": [
+   "Daftar",
+   "Qalam",
+   "Uy vazifasi",
+   "Sumka"
+  ]
+ },
+ {
+  "id": "classmates-uz-029",
+  "topic": "classmates",
+  "body": "Maktab bayramlarida siz...",
+  "options": [
+   "Sahnada chiqaman",
+   "Tomosha qilaman",
+   "Tayyorlayman",
+   "Oldin ketaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-030",
+  "topic": "classmates",
+  "body": "Tugatish kechasi nima qilgansiz?",
+  "options": [
+   "Raqsga tushganman",
+   "Rasmlar olganman",
+   "Do'stlar bilan yig'laganman",
+   "Hammasini nishonlaganman"
+  ]
+ },
+ {
+  "id": "classmates-uz-031",
+  "topic": "classmates",
+  "body": "O'qituvchining qaysi so'zi esingizda?",
+  "options": [
+   "\"Diqqat!\"",
+   "\"Kim biladi?\"",
+   "\"Daftarni oching\"",
+   "\"Bahoni qo'yaman\""
+  ]
+ },
+ {
+  "id": "classmates-uz-032",
+  "topic": "classmates",
+  "body": "Imtihonga shpargalka olasizmi?",
+  "options": [
+   "Hech qachon",
+   "Bir marta",
+   "Ba'zan",
+   "Doim tayyorlayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-033",
+  "topic": "classmates",
+  "body": "Maktab hovlisida eng yaxshi o'yin?",
+  "options": [
+   "Futbol",
+   "Voleybol",
+   "Yashirinmachoq",
+   "Arqon sakrash"
+  ]
+ },
+ {
+  "id": "classmates-uz-034",
+  "topic": "classmates",
+  "body": "Sinfdoshingiz bilan do'stlashish uchun nima kerak?",
+  "options": [
+   "Umumiy qiziqish",
+   "Kulgi",
+   "Sir saqlash",
+   "Bir partada o'tirish"
+  ]
+ },
+ {
+  "id": "classmates-uz-035",
+  "topic": "classmates",
+  "body": "Maktabda eng yaxshi ovqat?",
+  "options": [
+   "Sho'rva",
+   "Bo'tqa",
+   "Kotlet",
+   "Pirog"
+  ]
+ },
+ {
+  "id": "classmates-uz-036",
+  "topic": "classmates",
+  "body": "Sinfdoshlar uchrashuvi...",
+  "options": [
+   "Hamma narsani esda saqlayman",
+   "Biroz uyalaman",
+   "Doim boraman",
+   "Hech qachon bormayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-037",
+  "topic": "classmates",
+  "body": "Eng uzoq dars?",
+  "options": [
+   "Matematika",
+   "Tarix",
+   "Adabiyot",
+   "Kimyo"
+  ]
+ },
+ {
+  "id": "classmates-uz-038",
+  "topic": "classmates",
+  "body": "Maktabga sumkangiz?",
+  "options": [
+   "Og'ir",
+   "Yengil",
+   "Tartibli",
+   "Betartib"
+  ]
+ },
+ {
+  "id": "classmates-uz-039",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringiz orasida eng yaxshi do'st?",
+  "options": [
+   "Bitta yaqin",
+   "Bir nechta",
+   "Hamma bilan do'stlashaman",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "classmates-uz-040",
+  "topic": "classmates",
+  "body": "Sinfda dars paytida siz kimsiz?",
+  "options": [
+   "Savol beruvchi",
+   "Javob beruvchi",
+   "Tinglovchi",
+   "Hazilchi"
+  ]
+ },
+ {
+  "id": "classmates-uz-041",
+  "topic": "classmates",
+  "body": "Maktab ta'tilidan keyin siz...",
+  "options": [
+   "Zerikaman",
+   "Quvonaman",
+   "Uyqu qoldiraman",
+   "Kiyim tayyorlayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-042",
+  "topic": "classmates",
+  "body": "O'qituvchi ruxsat so'rasa...",
+  "options": [
+   "Birinchi bo'lib ko'tarilaman",
+   "Kuzataman",
+   "Hech qachon",
+   "Boshqa so'raydi"
+  ]
+ },
+ {
+  "id": "classmates-uz-043",
+  "topic": "classmates",
+  "body": "Maktab kutubxonasidan kitob olarmidingiz?",
+  "options": [
+   "Ha, ko'p",
+   "Ba'zan",
+   "Hech qachon",
+   "Faqat darsliklar"
+  ]
+ },
+ {
+  "id": "classmates-uz-044",
+  "topic": "classmates",
+  "body": "Uyga vazifa ko'p bo'lsa siz...",
+  "options": [
+   "Ertalab bajaraman",
+   "Darrov bajaraman",
+   "Do'stdan ko'chiraman",
+   "Keyinga qoldiraman"
+  ]
+ },
+ {
+  "id": "classmates-uz-045",
+  "topic": "classmates",
+  "body": "Sinfda eng ko'p nimadan qo'rqardingiz?",
+  "options": [
+   "Doskadan",
+   "Nazoratdan",
+   "Ota-onalar yig'ilishidan",
+   "Savoldan"
+  ]
+ },
+ {
+  "id": "classmates-uz-046",
+  "topic": "classmates",
+  "body": "Maktabdan keyin do'stlar bilan...",
+  "options": [
+   "Futbol o'ynaymiz",
+   "Gaplashib yuramiz",
+   "Uyga ketamiz",
+   "Kafeda o'tiramiz"
+  ]
+ },
+ {
+  "id": "classmates-uz-047",
+  "topic": "classmates",
+  "body": "Sinfdagi bayramlardan qaysi biri yoqadi?",
+  "options": [
+   "Yangi yil",
+   "8-mart",
+   "Navro'z",
+   "Tug'ilgan kunlar"
+  ]
+ },
+ {
+  "id": "classmates-uz-048",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringizga laqab qo'yardingizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Hazil uchun"
+  ]
+ },
+ {
+  "id": "classmates-uz-049",
+  "topic": "classmates",
+  "body": "Maktabda siz eng ko'p nima bilan mashhursiz?",
+  "options": [
+   "Aqlim",
+   "Hazilim",
+   "Futbolim",
+   "Rasmlarim"
+  ]
+ },
+ {
+  "id": "classmates-uz-050",
+  "topic": "classmates",
+  "body": "Maktabdagi eng yaxshi sayohat?",
+  "options": [
+   "Muzeyga",
+   "Tog'ga",
+   "Daryo bo'yiga",
+   "Shaharga"
+  ]
+ },
+ {
+  "id": "classmates-uz-051",
+  "topic": "classmates",
+  "body": "O'qish uchun tonggacha o'tirasizmi?",
+  "options": [
+   "Ha, doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Imtihondan oldin"
+  ]
+ },
+ {
+  "id": "classmates-uz-052",
+  "topic": "classmates",
+  "body": "Maktabda eng ko'p nima o'ynardingiz?",
+  "options": [
+   "Futbol",
+   "Shaxmat",
+   "Telefon",
+   "Qayiq"
+  ]
+ },
+ {
+  "id": "classmates-uz-053",
+  "topic": "classmates",
+  "body": "Sinfdoshingiz kechikib kelsa...",
+  "options": [
+   "Qiziqib ko'raman",
+   "Jim o'tiraman",
+   "Hazil qilaman",
+   "O'qituvchiga aytaman"
+  ]
+ },
+ {
+  "id": "classmates-uz-054",
+  "topic": "classmates",
+  "body": "Sinfda siz qanday talaba edingiz?",
+  "options": [
+   "Tartibli",
+   "Betartib",
+   "Ijodkor",
+   "Qiziqish bilan"
+  ]
+ },
+ {
+  "id": "classmates-uz-055",
+  "topic": "classmates",
+  "body": "Maktabda yaxshi o'qigan esingizdami?",
+  "options": [
+   "Ha",
+   "Biroz",
+   "Yo'q",
+   "Hammasi o'rtacha"
+  ]
+ },
+ {
+  "id": "classmates-uz-056",
+  "topic": "classmates",
+  "body": "Eng yaxshi dars qaysi?",
+  "options": [
+   "Rasm",
+   "Musiqa",
+   "Tarbiya",
+   "Kompyuter"
+  ]
+ },
+ {
+  "id": "classmates-uz-057",
+  "topic": "classmates",
+  "body": "Maktabda siz qaysi fanga ko'p vaqt ajratardingiz?",
+  "options": [
+   "Matematika",
+   "Tillar",
+   "Tarix",
+   "Hech qaysi"
+  ]
+ },
+ {
+  "id": "classmates-uz-058",
+  "topic": "classmates",
+  "body": "Sinfdoshingiz sizga sir aytsa...",
+  "options": [
+   "Hech kimga aytmayman",
+   "Do'stimga aytaman",
+   "Aytmayman, lekin kulaman",
+   "Maslahat beraman"
+  ]
+ },
+ {
+  "id": "classmates-uz-059",
+  "topic": "classmates",
+  "body": "Maktabda sizga eng ko'p yordam bergan?",
+  "options": [
+   "O'qituvchi",
+   "Sinfdosh",
+   "Ota-ona",
+   "O'zim"
+  ]
+ },
+ {
+  "id": "classmates-uz-060",
+  "topic": "classmates",
+  "body": "Imtihon natijasini qayerda ko'rasiz?",
+  "options": [
+   "Telefonda",
+   "Maktabda",
+   "Uyga kelganda",
+   "Do'stlardan so'rayman"
+  ]
+ },
+ {
+  "id": "classmates-uz-061",
+  "topic": "classmates",
+  "body": "Maktab hayotidagi eng qiziqarli voqea?",
+  "options": [
+   "Sayohat",
+   "Konsert",
+   "Sport musobaqa",
+   "Tantana"
+  ]
+ },
+ {
+  "id": "classmates-uz-062",
+  "topic": "classmates",
+  "body": "Sinfda doskaga yozishni yoqtirasizmi?",
+  "options": [
+   "Ha",
+   "Yo'q",
+   "Ba'zan",
+   "Faqat kerak bo'lsa"
+  ]
+ },
+ {
+  "id": "classmates-uz-063",
+  "topic": "classmates",
+  "body": "Eng sevimli tanaffus ovqati?",
+  "options": [
+   "Pirog",
+   "Somsa",
+   "Shirinlik",
+   "Sharbat"
+  ]
+ },
+ {
+  "id": "classmates-uz-064",
+  "topic": "classmates",
+  "body": "Sinfdoshlaringiz orasida eng kulgili?",
+  "options": [
+   "O'zim",
+   "Do'stim",
+   "Boshqa kimdir",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "classmates-uz-065",
+  "topic": "classmates",
+  "body": "Maktab yillaringiz haqida...",
+  "options": [
+   "Sog'inaman",
+   "Esimda yo'q",
+   "Qaytmayman",
+   "Bir marta qaytardim"
+  ]
+ },
+ {
+  "id": "sport-uz-002",
+  "topic": "sport",
+  "body": "Ertalab yugurishni yoqtirasizmi?",
+  "options": [
+   "Ha, har kuni",
+   "Ba'zan",
+   "Yo'q, kechqurun",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-003",
+  "topic": "sport",
+  "body": "Sevimli sport turi?",
+  "options": [
+   "Futbol",
+   "Voleybol",
+   "Basketbol",
+   "Tennis"
+  ]
+ },
+ {
+  "id": "sport-uz-004",
+  "topic": "sport",
+  "body": "Sport zalida siz...",
+  "options": [
+   "Og'ir ko'taraman",
+   "Yugurish yo'lakchasi",
+   "Mashg'ulot guruhi",
+   "Faqat tomosha"
+  ]
+ },
+ {
+  "id": "sport-uz-005",
+  "topic": "sport",
+  "body": "Futbol o'ynashda siz kimsiz?",
+  "options": [
+   "Hujumchi",
+   "Himoyachi",
+   "Darvozabon",
+   "Tomoshabin"
+  ]
+ },
+ {
+  "id": "sport-uz-006",
+  "topic": "sport",
+  "body": "Sport kiyimi siz uchun?",
+  "options": [
+   "Kundalik kiyim",
+   "Faqat zalga",
+   "Chiroyli to'plam",
+   "Eski futbolka"
+  ]
+ },
+ {
+  "id": "sport-uz-007",
+  "topic": "sport",
+  "body": "Mashg'ulotdan keyin siz...",
+  "options": [
+   "Choy ichaman",
+   "Mazali ovqat yeyman",
+   "Uxlayman",
+   "Do'stlar bilan gaplashaman"
+  ]
+ },
+ {
+  "id": "sport-uz-008",
+  "topic": "sport",
+  "body": "Sport tomosha kechasida siz...",
+  "options": [
+   "Kinoga boraman",
+   "Futbol tomosha",
+   "Jim yotaman",
+   "Do'stlar bilan o'ynaymiz"
+  ]
+ },
+ {
+  "id": "sport-uz-009",
+  "topic": "sport",
+  "body": "Sport tomosha qilishni yoqtirasizmi?",
+  "options": [
+   "Stadionda",
+   "Televizorda",
+   "Do'stlar bilan",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-010",
+  "topic": "sport",
+  "body": "Sportda siz...",
+  "options": [
+   "Kuchli",
+   "Tez",
+   "Chidamli",
+   "Chaqqon"
+  ]
+ },
+ {
+  "id": "sport-uz-011",
+  "topic": "sport",
+  "body": "Sport musobaqasida siz...",
+  "options": [
+   "G'alaba uchun o'ynayman",
+   "Zavq uchun o'ynayman",
+   "Jamoa uchun o'ynayman",
+   "Faqat qatnashaman"
+  ]
+ },
+ {
+  "id": "sport-uz-012",
+  "topic": "sport",
+  "body": "Qishda qaysi sport yoqadi?",
+  "options": [
+   "Chang'i",
+   "Muz ustida",
+   "Zalga borish",
+   "Uyda mashq"
+  ]
+ },
+ {
+  "id": "sport-uz-013",
+  "topic": "sport",
+  "body": "Sport poyabzali uchun?",
+  "options": [
+   "Qulay bo'lsin",
+   "Chiroyli bo'lsin",
+   "Qimmat bo'lsin",
+   "Arzon bo'lsin"
+  ]
+ },
+ {
+  "id": "sport-uz-014",
+  "topic": "sport",
+  "body": "Ertalabki mashqni siz...",
+  "options": [
+   "Har kuni qilaman",
+   "Haftada bir",
+   "Yo'q, qilmayman",
+   "Boshlaymanu to'xtatganman"
+  ]
+ },
+ {
+  "id": "sport-uz-015",
+  "topic": "sport",
+  "body": "Futbolda sizning sevimli jamoangiz?",
+  "options": [
+   "Mahalliy",
+   "Chet el",
+   "Hech qaysi",
+   "Shaxsiy"
+  ]
+ },
+ {
+  "id": "sport-uz-016",
+  "topic": "sport",
+  "body": "Sportdan eng katta yutuq?",
+  "options": [
+   "Kuch",
+   "Salomatlik",
+   "Do'stlar",
+   "Kayfiyat"
+  ]
+ },
+ {
+  "id": "sport-uz-017",
+  "topic": "sport",
+  "body": "Sport bilan shug'ullanish vaqti?",
+  "options": [
+   "Ertalab",
+   "Tushlikda",
+   "Kechqurun",
+   "Tunda"
+  ]
+ },
+ {
+  "id": "sport-uz-018",
+  "topic": "sport",
+  "body": "Do'stlar bilan sport?",
+  "options": [
+   "Futbol",
+   "Voleybol",
+   "Yugurish",
+   "Tennis"
+  ]
+ },
+ {
+  "id": "sport-uz-019",
+  "topic": "sport",
+  "body": "Sport musobaqada yutqazsangiz...",
+  "options": [
+   "Hazil qilaman",
+   "Xafa bo'laman",
+   "Qayta urinaman",
+   "Sabr qilaman"
+  ]
+ },
+ {
+  "id": "sport-uz-020",
+  "topic": "sport",
+  "body": "Sport bilan bog'liq eng yaxshi xotira?",
+  "options": [
+   "Maktab musobaqasi",
+   "Birinchi g'alaba",
+   "Do'stlar bilan o'yin",
+   "Stadion"
+  ]
+ },
+ {
+  "id": "sport-uz-021",
+  "topic": "sport",
+  "body": "Sport tarixingiz?",
+  "options": [
+   "Bolalikdan",
+   "Maktabdan",
+   "Hozir boshladim",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-022",
+  "topic": "sport",
+  "body": "Sport tushligi uchun?",
+  "options": [
+   "Sog'lom ovqat",
+   "Osh",
+   "Meva",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "sport-uz-023",
+  "topic": "sport",
+  "body": "Sport zalida siz kimsiz?",
+  "options": [
+   "Doimiy",
+   "Yangi",
+   "Tez-tez qoldiruvchi",
+   "Hech qachon bormagan"
+  ]
+ },
+ {
+  "id": "sport-uz-024",
+  "topic": "sport",
+  "body": "Sport o'yinida siz...",
+  "options": [
+   "Qoidalarga amal qilaman",
+   "Hazil qilaman",
+   "Jamoani boshqaraman",
+   "Jim o'ynayman"
+  ]
+ },
+ {
+  "id": "sport-uz-025",
+  "topic": "sport",
+  "body": "Sport yutuqlarini kim bilan baham ko'rasiz?",
+  "options": [
+   "Do'stlarim",
+   "Oilam",
+   "Ijtimoiy tarmoq",
+   "Hech kim"
+  ]
+ },
+ {
+  "id": "sport-uz-026",
+  "topic": "sport",
+  "body": "Eng yoqadigan sport musobaqasi?",
+  "options": [
+   "Olimpiada",
+   "Jahon chempionati",
+   "Mahalliy liga",
+   "Do'stona o'yin"
+  ]
+ },
+ {
+  "id": "sport-uz-027",
+  "topic": "sport",
+  "body": "Sport turiga qanday yondashasiz?",
+  "options": [
+   "Jiddiy",
+   "Hazil",
+   "Rejalashtirib",
+   "Spontan"
+  ]
+ },
+ {
+  "id": "sport-uz-028",
+  "topic": "sport",
+  "body": "Sport zalidagi musiqa?",
+  "options": [
+   "Tez ritm",
+   "Sokin",
+   "Hech qanday",
+   "Podkast"
+  ]
+ },
+ {
+  "id": "sport-uz-029",
+  "topic": "sport",
+  "body": "Sport kunlik rejangizda?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Kamdan-kam",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-030",
+  "topic": "sport",
+  "body": "Yugurishda siz...",
+  "options": [
+   "Uzoq yuguraman",
+   "Tez yuguraman",
+   "Sekin yuguraman",
+   "Yugurmayman"
+  ]
+ },
+ {
+  "id": "sport-uz-031",
+  "topic": "sport",
+  "body": "Sport mashg'ulotidan keyin eng ko'p nima istaysiz?",
+  "options": [
+   "Choy",
+   "Dush",
+   "Uyqu",
+   "Ovqat"
+  ]
+ },
+ {
+  "id": "sport-uz-032",
+  "topic": "sport",
+  "body": "Siz qaysi sport turida kuchlisiz?",
+  "options": [
+   "Yugurish",
+   "Suzish",
+   "Futbol",
+   "Shaxmat"
+  ]
+ },
+ {
+  "id": "sport-uz-033",
+  "topic": "sport",
+  "body": "Suzishni yoqtirasizmi?",
+  "options": [
+   "Ha, juda",
+   "Ba'zan",
+   "Faqat yozda",
+   "Yo'q"
+  ]
+ },
+ {
+  "id": "sport-uz-034",
+  "topic": "sport",
+  "body": "Velosipedda yurasizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Faqat dam olishda"
+  ]
+ },
+ {
+  "id": "sport-uz-035",
+  "topic": "sport",
+  "body": "Sport tomosha qilishda siz...",
+  "options": [
+   "Baqirib qo'llab-quvvatlayman",
+   "Jim kuzataman",
+   "Tahlil qilaman",
+   "Ovqat yeyman"
+  ]
+ },
+ {
+  "id": "sport-uz-036",
+  "topic": "sport",
+  "body": "Sport uchun kiyim tanlashda?",
+  "options": [
+   "Qulaylik",
+   "Ko'rinish",
+   "Narx",
+   "Brend"
+  ]
+ },
+ {
+  "id": "sport-uz-037",
+  "topic": "sport",
+  "body": "Sport bilan shug'ullanish sababi?",
+  "options": [
+   "Salomatlik",
+   "Chiroy",
+   "Zavq",
+   "Kayfiyat"
+  ]
+ },
+ {
+  "id": "sport-uz-038",
+  "topic": "sport",
+  "body": "Zalda mashq paytida siz...",
+  "options": [
+   "Jim mashq qilaman",
+   "Do'stlar bilan gaplashaman",
+   "Treyner bilan",
+   "Tomosha qilaman"
+  ]
+ },
+ {
+  "id": "sport-uz-039",
+  "topic": "sport",
+  "body": "Yangi mashqni sizga kim o'rgatadi?",
+  "options": [
+   "Do'st",
+   "Treyner",
+   "Video",
+   "O'zim"
+  ]
+ },
+ {
+  "id": "sport-uz-040",
+  "topic": "sport",
+  "body": "Sport yordamida nima qilishni istaysiz?",
+  "options": [
+   "Kuch oshirish",
+   "Vaznni boshqarish",
+   "Chidamlilik",
+   "Kayfiyat yaxshilash"
+  ]
+ },
+ {
+  "id": "sport-uz-041",
+  "topic": "sport",
+  "body": "Sport o'yinida shikastlansangiz...",
+  "options": [
+   "Davom etaman",
+   "To'xtayman",
+   "Dam olaman",
+   "Shifokorga boraman"
+  ]
+ },
+ {
+  "id": "sport-uz-042",
+  "topic": "sport",
+  "body": "Do'stlar bilan sport kuni qanday o'tadi?",
+  "options": [
+   "O'yin",
+   "Kafe",
+   "Sayr",
+   "Dam"
+  ]
+ },
+ {
+  "id": "sport-uz-043",
+  "topic": "sport",
+  "body": "Mashg'ulot rejangiz?",
+  "options": [
+   "Qat'iy",
+   "Erkin",
+   "Kunda o'zgaradi",
+   "Yo'q"
+  ]
+ },
+ {
+  "id": "sport-uz-044",
+  "topic": "sport",
+  "body": "Sport bilan yangi yilni kutib olasiz?",
+  "options": [
+   "Ha, yangi maqsadlar",
+   "Ba'zan",
+   "Yo'q",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-045",
+  "topic": "sport",
+  "body": "Sport yutuqlarini kuzatasizmi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Hech qachon",
+   "Do'stlar kuzatadi"
+  ]
+ },
+ {
+  "id": "sport-uz-046",
+  "topic": "sport",
+  "body": "Sport bilan bog'liq eng yaxshi ovqat?",
+  "options": [
+   "Palov",
+   "Meva",
+   "Oqsil",
+   "Sho'rva"
+  ]
+ },
+ {
+  "id": "sport-uz-047",
+  "topic": "sport",
+  "body": "Sport chempionlaridan kim sizga yoqadi?",
+  "options": [
+   "Futbolchi",
+   "Kurashchi",
+   "Suzuvchi",
+   "Yuguruvchi"
+  ]
+ },
+ {
+  "id": "sport-uz-048",
+  "topic": "sport",
+  "body": "Sport oldidan siz...",
+  "options": [
+   "Isinish qilaman",
+   "Choy ichaman",
+   "Musiqa qo'yaman",
+   "To'g'ri boshlayman"
+  ]
+ },
+ {
+  "id": "sport-uz-049",
+  "topic": "sport",
+  "body": "Sport tugagach telefon...",
+  "options": [
+   "Tez ko'raman",
+   "Keyinga qoldiraman",
+   "Uzoq ko'rmayman",
+   "O'chiraman"
+  ]
+ },
+ {
+  "id": "sport-uz-050",
+  "topic": "sport",
+  "body": "Sport turini o'zgartirasizmi?",
+  "options": [
+   "Tez-tez",
+   "Kamdan-kam",
+   "Yo'q",
+   "Bilmayman"
+  ]
+ },
+ {
+  "id": "sport-uz-051",
+  "topic": "sport",
+  "body": "Sport bayrami yoqadimi?",
+  "options": [
+   "Ha",
+   "Yo'q",
+   "Ba'zan",
+   "Tomosha"
+  ]
+ },
+ {
+  "id": "sport-uz-052",
+  "topic": "sport",
+  "body": "Sport davomida eng ko'p nimadan zavqlanasiz?",
+  "options": [
+   "Natijadan",
+   "Jarayondan",
+   "Do'stlardan",
+   "Kayfiyatdan"
+  ]
+ },
+ {
+  "id": "sport-uz-053",
+  "topic": "sport",
+  "body": "Sportga bolalikda qanday qaragansiz?",
+  "options": [
+   "Qiziqish",
+   "Majburiyat",
+   "Hazil",
+   "Shug'ullanmaganman"
+  ]
+ },
+ {
+  "id": "sport-uz-054",
+  "topic": "sport",
+  "body": "Sport o'yinida kim qo'llab-quvvatlaydi?",
+  "options": [
+   "Do'stlarim",
+   "Oilam",
+   "Hech kim",
+   "Hamma"
+  ]
+ },
+ {
+  "id": "sport-uz-055",
+  "topic": "sport",
+  "body": "Sport yutuqlaringiz haqida gaplashasizmi?",
+  "options": [
+   "Faxrlanib",
+   "Kamtarlik bilan",
+   "Ba'zan",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "sport-uz-056",
+  "topic": "sport",
+  "body": "Qaysi sport turini sinab ko'rmoqchisiz?",
+  "options": [
+   "Tennis",
+   "Surf",
+   "Alpinizm",
+   "Boks"
+  ]
+ },
+ {
+  "id": "sport-uz-057",
+  "topic": "sport",
+  "body": "Sport zalida kim ko'p?",
+  "options": [
+   "Do'stlar",
+   "Begona",
+   "Hech kim",
+   "Hammasi"
+  ]
+ },
+ {
+  "id": "sport-uz-058",
+  "topic": "sport",
+  "body": "Sport bilan shug'ullanmaslik sababi?",
+  "options": [
+   "Vaqt yo'q",
+   "Dangasalik",
+   "Qiziqmayman",
+   "Shug'ullanaman"
+  ]
+ },
+ {
+  "id": "sport-uz-059",
+  "topic": "sport",
+  "body": "Mashg'ulot orasida siz...",
+  "options": [
+   "Suv ichaman",
+   "Telefon ko'raman",
+   "Gaplashaman",
+   "Dam olaman"
+  ]
+ },
+ {
+  "id": "sport-uz-060",
+  "topic": "sport",
+  "body": "Sport bilan hayotingizda nima o'zgargan?",
+  "options": [
+   "Kuch",
+   "Kayfiyat",
+   "Do'stlar",
+   "Hech narsa"
+  ]
+ }
+]
