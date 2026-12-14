@@ -12,6 +12,7 @@ import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
+import { registerContentReports } from './routes/content-reports.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
@@ -157,6 +158,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerLetters(app, deps);
   registerLeaderboard(app, deps);
   registerContent(app, deps);
+  registerContentReports(app, deps);
   registerAccount(app, deps);
   registerModeration(app, deps);
   registerSecrets(app, deps);

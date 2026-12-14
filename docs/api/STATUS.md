@@ -29,3 +29,6 @@ Haqiqiy API xatosi topilmadi: IDOR, ban, HMAC, validatsiya matritsalari va 11 pa
 - Mutatsiyalar 54 qoidani qamraydi; har bir mumkin bo'lgan xatoni isbotlamaydi.
 - Kechikish: embedded PG, bitta mashina, 16 parallel; ishlab chiqarish va'dasi emas. Daraxtlarning faqat 200 000 tasida savollar bor.
 - Tezlik chegarasi testi 60 s oynaning chegarasidan qochish uchun oyna boshigacha kutadi (DB soati).
+
+## Qo'shimcha: kontent xatosi shikoyati (ARCHA.29, migratsiya 0024)
+`POST /v1/content-reports` (savol, tarjima yoki bot matni xatosi; `/v1/reports` moderatsiya shikoyati uchun band, shuning uchun alohida yo'l). Jadval `core.content_reports`, idempotent `core.file_content_report`, soatiga 20 ta o'z chegarasi. Capability AP24: 219/219 katak, 58/58 mutatsiya ushlandi. Ko'rib chiqish (admin) hali yo'q.

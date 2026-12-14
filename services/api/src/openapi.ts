@@ -6,6 +6,7 @@ import { BoardQuery, LimitQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
 import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
 import { ReportBody } from './routes/content.ts';
+import { ContentReportBody } from './routes/content-reports.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
 import { CreateTree, EditTree, GuessBody, QuestionsQuery } from './routes/trees.ts';
@@ -74,6 +75,7 @@ export const Responses = {
   unlock: z.object({ opened: z.literal(true), charged: z.number().int(), balance: z.number().int().optional() }),
   deleted, restored,
   reportCreated: adminAction,
+  contentReportCreated: z.object({ id: z.number().int(), created: z.boolean() }),
   moderationDone: adminAction,
   reports: z.object({ reports: z.array(z.object({ id: z.number().int(), reporterId: z.number().int(), targetKind: z.string(), targetId: z.string(), reason: z.string(), details: z.string().nullable(), status: z.string(), createdAt: date })) }),
   appeals: z.object({ appeals: z.array(z.object({ id: z.number().int(), actionId: z.number().int(), userId: z.number().int(), body: z.string(), status: z.string(), createdAt: date, actionKind: z.string(), actionReason: z.string() })) }),
@@ -130,6 +132,8 @@ export const OPS: Op[] = [
       errors: { ...idErr, ...E(403, 'FORBIDDEN', 'REMOVED_BY_MODERATION'), ...E(404, 'NOT_FOUND'), ...E(409, 'RESTORE_CONFLICT'), ...E(410, 'RESTORE_EXPIRED') } },
   ]),
   { method: 'post', path: '/v1/reports', tag: 'moderation', summary: 'Report a user, tree, letter, question or secret', auth: 'session', body: ReportBody, status: 201, response: Responses.reportCreated, errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND'), ...E(409, 'ALREADY_EXISTS') } },
+  { method: 'post', path: '/v1/content-reports', tag: 'moderation', summary: 'Report an error in a question, a translation or a bot text (idempotent per reporter and target; created=false when the same report is already open)', auth: 'session', body: ContentReportBody, status: 201, response: Responses.contentReportCreated,
+    errors: { ...E(400, 'INVALID_BODY', 'INVALID_JSON'), ...E(404, 'NOT_FOUND'), ...E(429, 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/admin/moderation', tag: 'moderation', summary: 'Record a moderation decision (staff only, enforced in the database)', auth: 'staff', body: Action, status: 201, response: Responses.moderationDone,
     errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND', 'BAD_MODERATION_TARGET'), ...E(403, 'NOT_MODERATOR'), ...E(404, 'TARGET_NOT_FOUND'), ...E(409, 'REPORT_NOT_OPEN') } },
   { method: 'get', path: '/v1/admin/reports', tag: 'moderation', summary: 'Open reports', auth: 'staff', status: 200, response: Responses.reports, errors: E(403, 'FORBIDDEN') },

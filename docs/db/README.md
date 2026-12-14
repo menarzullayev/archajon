@@ -5,12 +5,12 @@ Schema'lar orasida FK yo'q (servis chegarasi); `user_id` bog'lanishlari mantiqiy
 
 | Schema | Jadvallar |
 |---|---|
-| `core` | 73 |
+| `core` | 74 |
 | `ledger` | 25 |
 | `jobs` | 11 |
 | `bot` | 7 |
 | `analytics` | 2 |
 | `public` | 1 |
-| **jami** | **119** |
+| **jami** | **120** |
 
 Fayllar: `erd-core.mmd`, `erd-ledger.mmd`, `erd-jobs.mmd`, `erd-bot.mmd`, `erd-analytics.mmd`, `erd-public.mmd` (PNG: `erd-<schema>.png`).

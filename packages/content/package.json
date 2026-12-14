@@ -8,7 +8,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "build:seed": "node --experimental-strip-types scripts/build-seed.ts",
-    "stats": "node --experimental-strip-types scripts/stats.ts"
+    "stats": "node --experimental-strip-types scripts/stats.ts",
+    "review-report": "node --experimental-strip-types scripts/review-report.ts"
   },
   "dependencies": { "zod": "^4.0.0" },
   "devDependencies": {

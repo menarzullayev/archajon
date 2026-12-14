@@ -1852,6 +1852,83 @@
      ]
     }
    }
+  },
+  {
+   "id": "AP24",
+   "name": "Kontent xatosi haqida shikoyat: POST /v1/content-reports (savol, tarjima, bot matni; /v1/reports band, u moderatsiya shikoyati)",
+   "cells": {
+    "route": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/content-reports.ts::app.post('/v1/content-reports'"
+     ]
+    },
+    "validation": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::API answers 400 INVALID_BODY for %s and stores nothing",
+      "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+     ]
+    },
+    "auth": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::needs a session and refuses banned users",
+      "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+     ]
+    },
+    "errors": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::refuses a question that does not exist",
+      "test:services/api/test/content-reports.test.ts::is rate limited per user (own budget per hour), the budget is not shared with other users"
+     ]
+    },
+    "effect": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::stores a question report for the caller, status new",
+      "test:services/api/test/content-reports.test.ts::stores translation and bot_text reports"
+     ]
+    },
+    "caller": {
+     "status": "na",
+     "why": "no caller exists yet: the report button comes with the Mini App (apps/miniapp is not in the repo); the contract is docs/api/openapi.json + contract.test.ts"
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::is idempotent per reporter and target: the same open report returns the same id"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/api/test/content-reports.test.ts::ten parallel identical reports create exactly one row and the same id"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:AP24-rate-limit-off",
+      "mutation:AP24-question-check-off",
+      "mutation:AP24-kind-shape-unchecked",
+      "mutation:AP24-created-always-true"
+     ]
+    },
+    "openapi": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/api/openapi.json::\"/v1/content-reports\"",
+      "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+      "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled or operational work belongs to this capability; the admin review of these reports is a separate, later feature"
+    }
+   }
   }
  ]
 }

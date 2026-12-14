@@ -13,7 +13,7 @@ export const OPTION_MIN = 1;
 export const OPTION_MAX = 60; // content rule (UI width), stricter than the DB
 
 /** Minimum questions per topic per language. */
-export const MIN_PER_TOPIC: Record<Lang, number> = { uz: 60, ru: 20, en: 20 };
+export const MIN_PER_TOPIC: Record<Lang, number> = { uz: 60, ru: 50, en: 50 };
 
 export const QuestionSchema = z.object({
   id: z.string().regex(/^[a-z]+-[a-z]{2,3}-\d{3,}$/, 'id must look like friends-uz-001'),
