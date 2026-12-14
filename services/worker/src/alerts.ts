@@ -1,4 +1,5 @@
-import type { HandlerCtx } from './scheduler.js';
+/** What an alert needs: where to send it. Both missing = the alert cannot be delivered and says so. */
+export interface AlertCtx { botToken?: string | undefined; ownerChatId?: number | undefined; fetch?: typeof fetch | undefined }
 
 const THROTTLE_MS = 6 * 3600_000;
 const sent = new Map<string, number>();
@@ -8,7 +9,7 @@ const sent = new Map<string, number>();
  * The same alert key is sent at most once per 6 hours per process. If the owner address is not configured the schedule FAILS, so the
  * problem shows up in jobs.schedules.last_error instead of vanishing.
  */
-export async function alertOwner(c: HandlerCtx, key: string, text: string, now = Date.now()): Promise<boolean> {
+export async function alertOwner(c: AlertCtx, key: string, text: string, now = Date.now()): Promise<boolean> {
   if (!c.botToken || !c.ownerChatId) throw new Error('OWNER_CHAT_ID / BOT_TOKEN not configured: the alert was NOT delivered: ' + text.slice(0, 120));
   const last = sent.get(key);
   if (last !== undefined && now - last < THROTTLE_MS) return false;
