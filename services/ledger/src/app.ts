@@ -34,6 +34,7 @@ const PaidBody = z.object({
   subscriptionExpirationDate: z.number().int().positive().optional(),
   isRecurring: z.boolean().optional(),
 });
+const SubscriptionCancelBody = z.strictObject({ userId: z.number().int().positive() });
 const RefundBody = z.object({ telegramChargeId: z.string().min(1).max(200) });
 const ReferralBody = z.object({ referrerId: z.number().int().positive(), newUserId: z.number().int().positive() });
 const UserIdParam = z.coerce.number().int().positive();
@@ -177,6 +178,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         out = { duplicate: false, kind: item.kind, entryId: r.entryId, balance: r.balance };
       } else if (item.kind === 'subscription') {
         const exp = b.subscriptionExpirationDate ?? null;
+        const [before] = await tx<{ status: string }[]>`select status from ledger.subscriptions where user_id = ${b.userId} for update`;
         const sub = await tx<{ current_period_end: Date }[]>`
           insert into ledger.subscriptions(user_id, plan, telegram_charge_id, current_period_end, status)
           values (${b.userId}, 'pro', ${chargeId},
@@ -188,6 +190,9 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
             current_period_end = case when ${exp}::bigint is not null then excluded.current_period_end
               else greatest(ledger.subscriptions.current_period_end, now()) + make_interval(secs => ${PRO_SUBSCRIPTION.periodSeconds}) end
           returning current_period_end`;
+        await tx`insert into ledger.subscription_events(user_id, kind, charge_id, period_end) values (${b.userId}, ${before && before.status !== 'expired' ? 'renewed' : 'started'}, ${chargeId}, ${sub[0]!.current_period_end})`;
+        // while Pro is paid, the standard designs are included (D3); they are taken back when the subscription ends
+        await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, 'all_tree_designs', 'subscription'), (${b.userId}, 'all_card_designs', 'subscription') on conflict do nothing`;
         out = { duplicate: false, kind: item.kind, currentPeriodEnd: sub[0]?.current_period_end };
       } else {
         // a virtual gift: the order row (and its gift.paid event) is written by the database function
@@ -291,8 +296,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         await tx`select ledger.refund_gift_order(${chargeId})`;
       } else if (pay.kind === 'subscription') {
         // Only end the subscription if this charge is the one currently funding it.
-        await tx`update ledger.subscriptions set status = 'expired', current_period_end = least(current_period_end, now()), updated_at = now()
-                 where user_id = ${userId} and telegram_charge_id = ${chargeId}`;
+        const ended = await tx`update ledger.subscriptions set status = 'expired', current_period_end = least(current_period_end, now()), updated_at = now()
+                 where user_id = ${userId} and telegram_charge_id = ${chargeId} returning current_period_end`;
+        await tx`insert into ledger.subscription_events(user_id, kind, charge_id, period_end) values (${userId}, 'refunded', ${chargeId}, ${ended[0]?.current_period_end ?? null})`;
+        if (ended.length > 0) await tx`delete from ledger.entitlements where user_id = ${userId} and source = 'subscription'`;
       }
       return { code: 200, json: { refunded: true, alreadyRefunded: false, clawedBack, shortfall, balance } } as const;
     });
@@ -300,10 +307,43 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
   });
 
   app.post('/v1/subscriptions/expire-due', async (c) => {
-    const rows = await sql`
-      update ledger.subscriptions set status = 'expired', updated_at = now()
-      where status = 'active' and current_period_end < now() returning user_id`;
-    return c.json({ expired: rows.length });
+    const [r] = await sql<{ n: number }[]>`select ledger.expire_due_subscriptions() as n`;
+    return c.json({ expired: r!.n });
+  });
+
+  // The user asked to stop renewing: Telegram stops charging; Pro stays valid until the paid period ends.
+  app.post('/v1/subscriptions/cancel', async (c) => {
+    const b = body(c, SubscriptionCancelBody);
+    if (!b) return bad(c);
+    const out = await sql.begin(async (tx) => {
+      const [s] = await tx<{ telegram_charge_id: string; status: string; current_period_end: Date }[]>`
+        select telegram_charge_id, status, current_period_end from ledger.subscriptions where user_id = ${b.userId} for update`;
+      if (!s || s.status === 'expired' || s.current_period_end <= new Date()) return { code: 404, json: { error: 'NO_ACTIVE_SUBSCRIPTION' } } as const;
+      if (s.status === 'cancelled') return { code: 200, json: { cancelled: true, duplicate: true, validUntil: s.current_period_end } } as const;
+      try {
+        await telegram.setSubscriptionCanceled(b.userId, s.telegram_charge_id, true);
+      } catch {
+        return { code: 502, json: { error: 'TELEGRAM_SUBSCRIPTION_FAILED' } } as const;
+      }
+      await tx`update ledger.subscriptions set status = 'cancelled', updated_at = now() where user_id = ${b.userId}`;
+      await tx`insert into ledger.subscription_events(user_id, kind, charge_id, period_end) values (${b.userId}, 'cancelled', ${s.telegram_charge_id}, ${s.current_period_end})`;
+      return { code: 200, json: { cancelled: true, duplicate: false, validUntil: s.current_period_end } } as const;
+    });
+    return c.json(out.json, out.code);
+  });
+
+  // What the user has: Pro (derived from the subscription, not stored) and everything they own.
+  app.get('/v1/entitlements/:userId', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('userId'));
+    if (!id.success) return bad(c);
+    const [s] = await sql<{ status: string; current_period_end: Date; active: boolean }[]>`
+      select status, current_period_end, (status in ('active','cancelled') and current_period_end > now()) as active from ledger.subscriptions where user_id = ${id.data}`;
+    const items = await sql<{ item_id: string; source: string }[]>`select item_id, source from ledger.entitlements where user_id = ${id.data} order by item_id`;
+    return c.json({
+      userId: id.data,
+      pro: { active: !!s?.active, ...(s?.active ? { until: s.current_period_end, renews: s.status === 'active' } : {}) },
+      items: items.map((i) => ({ id: i.item_id, source: i.source })),
+    });
   });
 
   app.post('/v1/referrals', async (c) => {

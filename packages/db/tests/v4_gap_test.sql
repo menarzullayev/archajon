@@ -186,7 +186,7 @@ begin
   update jobs.jobs set trace_id = 'req-1234-abcd' where id = jid;
 
   -- ===== schedules =====
-  assert (select count(*) from jobs.schedules where enabled) = 19, 'nineteen maintenance schedules are seeded (10 from 0013, 5 from 0015, 4 from 0016)';
+  assert (select count(*) from jobs.schedules where enabled) >= 19, 'at least the 19 maintenance schedules of 0013-0016 are seeded (the worker test keeps the list equal to its handlers)';
   begin insert into jobs.schedules(name, cron, next_run_at) values ('bad.cron', 'every day', now()); raise exception 'bad cron'; exception when check_violation then null; end;
   begin insert into jobs.schedules(name, cron, next_run_at) values ('Bad Name', '* * * * *', now()); raise exception 'bad name'; exception when check_violation then null; end;
   select * into r from jobs.claim_schedule('w1');

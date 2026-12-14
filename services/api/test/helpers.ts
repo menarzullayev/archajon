@@ -18,6 +18,14 @@ export class FakeLedger implements LedgerClient {
   invoices: import('@archajon/shared').InvoiceRequest[] = [];
   invoiceError: { status: number; code: string } | null = null;
   fail = false;
+  entitlementsAnswer: import('@archajon/shared').EntitlementsResponse | null = null;
+  cancels: number[] = [];
+  async entitlements(userId: number) { if (this.fail) throw new Error('ledger down: secret-ish detail 12345'); return this.entitlementsAnswer ?? { userId, pro: { active: false }, items: [] }; }
+  async cancelSubscription(userId: number) {
+    this.cancels.push(userId);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    return { cancelled: true as const, validUntil: '2030-01-01T00:00:00.000Z' };
+  }
   spends: import('@archajon/shared').SpendRequest[] = [];
   refunds: import('@archajon/shared').SpendRefundRequest[] = [];
   spendError: { status: number; code: string } | null = null;
@@ -70,6 +78,8 @@ export async function reset(env: Env): Promise<void> {
   env.ledger.fail = false;
   env.ledger.invoices = [];
   env.ledger.spends = [];
+  env.ledger.cancels = [];
+  env.ledger.entitlementsAnswer = null;
   env.ledger.refunds = [];
   env.ledger.spendError = null;
   env.ledger.balance = 20;

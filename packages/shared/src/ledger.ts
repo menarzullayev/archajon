@@ -77,3 +77,10 @@ export const SpendResponse = z.object({ charged: z.number().int().min(0), balanc
 export type SpendResponse = z.infer<typeof SpendResponse>;
 export const SpendRefundRequest = z.strictObject({ userId: z.number().int().positive(), idempotencyKey: z.string().min(8).max(100) });
 export type SpendRefundRequest = z.infer<typeof SpendRefundRequest>;
+
+export const EntitlementsResponse = z.object({
+  userId: z.number().int().positive(),
+  pro: z.object({ active: z.boolean(), until: z.string().optional(), renews: z.boolean().optional() }),
+  items: z.array(z.object({ id: z.string(), source: z.enum(['points', 'stars', 'subscription', 'gift']) })),
+});
+export type EntitlementsResponse = z.infer<typeof EntitlementsResponse>;

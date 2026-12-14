@@ -46,7 +46,9 @@ export async function spend(sql: Sql, d: SpendDeps, r: SpendRequest): Promise<Sp
     const [price] = await tx<{ points: number }[]>`
       select points from ledger.price_catalog where item_id = ${r.itemId} and kind = 'point_cost' and valid_from <= now() and (valid_to is null or valid_to > now())`;
     if (!price) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
-    if (owned && (await tx`select 1 from ledger.entitlements where user_id = ${r.userId} and item_id = ${owned}`).length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };
+    // a single tree design is also covered by owning all of them (bought or given by Pro)
+    const covers = policy.ownPrefix === 'design' ? [owned, 'all_tree_designs'] : [owned];
+    if (owned && (await tx`select 1 from ledger.entitlements where user_id = ${r.userId} and item_id in ${tx(covers as string[])}`).length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };
 
     let points = price.points; let free = false;
     if (policy.firstFree) {

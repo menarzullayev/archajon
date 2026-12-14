@@ -413,40 +413,51 @@
   },
   {
    "id": "L08",
-   "name": "Pro obuna: boshlash, yangilash, muddat tugashi",
+   "name": "Pro obuna: boshlash, yangilash, bekor qilish, muddat tugashi",
    "moneyCritical": true,
    "cells": {
     "schema": {
      "status": "ok",
      "evidence": [
-      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.subscriptions"
+      "grep:packages/db/migrations/0002_ledger.sql::create table ledger.subscriptions",
+      "grep:packages/db/migrations/0008_ledger_extras.sql::create table ledger.subscription_events"
      ]
     },
     "dbfn": {
-     "status": "na",
-     "why": "done in the service"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0019_ledger_subscriptions.sql::function ledger.expire_due_subscriptions"
+     ]
     },
     "service": {
      "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::renewal extends the period on the same row; replaying a charge does not extend again"
+      "test:services/ledger/test/subscriptions.test.ts::first payment: subscription + \"started\" + the standard designs; renewal: \"renewed\", nothing duplicated",
+      "test:services/ledger/test/subscriptions.test.ts::cancel: Telegram stops renewing, Pro stays valid until the paid period ends, the history says so; a second cancel does nothing"
      ]
     },
     "caller": {
      "status": "ok",
      "evidence": [
-      "grep:services/bot/src/ports.ts::subscriptionExpirationDate"
+      "grep:services/bot/src/ports.ts::subscriptionExpirationDate",
+      "grep:services/api/src/routes/billing.ts::cancelSubscription",
+      "grep:services/worker/src/scheduler.ts::ledger.expire_subscriptions"
      ]
     },
     "test": {
      "status": "ok",
      "evidence": [
-      "test:services/ledger/test/ledger.test.ts::expire-due expires only lapsed active subscriptions"
+      "test:services/ledger/test/subscriptions.test.ts::when the period ends: active and cancelled subscriptions expire once, the Pro designs go, designs bought with points stay",
+      "test:services/ledger/test/subscriptions.test.ts::refunding the subscription charge ends Pro, records \"refunded\" and takes the Pro designs back",
+      "test:packages/db/tests/v7_ledger_test.sql::two lapsed subscriptions (active and cancelled) expire"
      ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/subscriptions.test.ts::20 parallel cancels reach Telegram once",
+      "test:services/ledger/test/subscriptions.test.ts::expiring 20 times at once records \"expired\" once per user"
+     ]
     },
     "mutation": {
      "status": "gap",
@@ -455,12 +466,14 @@
     "docs": {
      "status": "ok",
      "evidence": [
-      "grep:docs/ARCHITECTURE.md::Pro"
+      "grep:docs/ledger/FLOWS.md::Pro obuna hayoti"
      ]
     },
     "ops": {
-     "status": "gap",
-     "note": "expire-due is not scheduled; subscription_events history is not written"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0019_ledger_subscriptions.sql::'ledger.expire_subscriptions'"
+     ]
     }
    }
   },
@@ -476,32 +489,43 @@
      ]
     },
     "dbfn": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0019_ledger_subscriptions.sql::function ledger.is_pro"
+     ]
     },
     "service": {
-     "status": "gap",
-     "note": "no \"is this user Pro\" endpoint"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/subscriptions.test.ts::a user without Pro gets pro.active = false and only what they bought"
+     ]
     },
     "caller": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:services/api/src/routes/billing.ts::/v1/me/entitlements"
+     ]
     },
     "test": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "test:services/ledger/test/subscriptions.test.ts::Pro covers single tree designs (no charge, ALREADY_OWNED), but not premium 3D ones; owning \"all designs\" by points covers them too",
+      "test:services/api/test/invoices.test.ts::GET /v1/me/entitlements shows Pro and owned items"
+     ]
     },
     "race": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "na",
+     "why": "read only"
     },
     "mutation": {
      "status": "gap",
      "note": "not yet"
     },
     "docs": {
-     "status": "gap",
-     "note": "not yet"
+     "status": "ok",
+     "evidence": [
+      "grep:docs/ledger/FLOWS.md::GET /v1/entitlements"
+     ]
     },
     "ops": {
      "status": "na",

@@ -22,3 +22,10 @@ Bu hujjat faqat **kodda bor va testlangan** oqimlarni tasvirlaydi. Reja: `PLAN.m
 - `POST /v1/spend/refund {userId, idempotencyKey}`: ish bajarilmasa kompensatsiya (kalit bilan idempotent); egalik va bepul tabrik ham qaytariladi.
 - `POST /v1/entries` endi faqat `admin_adjust` (ikki yo'nalishda, har biri `audit_log` ga yoziladi) va kreditli `signup_bonus`, `daily_marathon`, `achievement` ni qabul qiladi; qolgan sabablar `422 RESERVED_REASON`; daromad limiti oshsa `429 EARN_LIMIT`.
 - API: `POST /v1/letters/:id/unlock` (daraxt egasi, 3 ball): ledger'da yechadi, so'ng `core.letter_unlocks` ga yozadi. Ish (AI buyurtma) uchun kompensatsiya chaqiruvi `LedgerClient.refundSpend` tayyor; ishni yaratadigan yo'l hali qaror qilinmagani uchun worker'ga ulanmagan.
+
+## Pro obuna hayoti (F3)
+- Birinchi to'lov: `subscriptions` qatori + `subscription_events('started')` + oddiy dizaynlar (`all_tree_designs`, `all_card_designs`, manba `subscription`, D3). Yangilash: `renewed`; takror charge hech narsa qo'shmaydi.
+- `POST /v1/subscriptions/cancel {userId}`: Telegram `editUserStarSubscription(is_canceled)`, holat `cancelled` (Pro to'langan davr oxirigacha amal qiladi), `cancelled` hodisasi; takror = Telegram'ga qayta chaqirilmaydi.
+- Davr tugaganda `ledger.expire_due_subscriptions()` (worker har 10 daqiqada): `expired` hodisasi va **faqat** obuna bergan dizaynlar olib tashlanadi (ball bilan olinganlari qoladi). Refund: `refunded` hodisasi va Pro dizaynlari qaytariladi.
+- `GET /v1/entitlements/:userId`: Pro (obunadan hisoblanadi, saqlanmaydi) va egaliklar. API: `GET /v1/me/entitlements`, `DELETE /v1/me/subscription`.
+- Yagona dizayn sotib olish: "hammasi" yoki Pro egalik qilsa `409 ALREADY_OWNED` (pul olinmaydi); premium 3D dizayn alohida.

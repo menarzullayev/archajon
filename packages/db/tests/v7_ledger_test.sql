@@ -33,3 +33,21 @@ begin
   reset role;
   raise notice 'V7 SPEND LOG TESTS PASS';
 end $$;
+do $$
+declare n integer;
+begin
+  insert into ledger.subscriptions(user_id, plan, telegram_charge_id, current_period_end, status) values
+    (9721, 'pro', 'v7-sub-a', now() + interval '10 days', 'active'), (9722, 'pro', 'v7-sub-b', now() - interval '1 minute', 'active'),
+    (9723, 'pro', 'v7-sub-c', now() - interval '1 minute', 'cancelled'), (9724, 'pro', 'v7-sub-d', now() + interval '2 days', 'cancelled'),
+    (9725, 'pro', 'v7-sub-e', now() - interval '1 day', 'expired');
+  insert into ledger.entitlements(user_id, item_id, source) values (9722, 'all_tree_designs', 'subscription'), (9722, 'design3d:x', 'points'), (9723, 'all_card_designs', 'subscription');
+  assert ledger.is_pro(9721) and ledger.is_pro(9724), 'active and cancelled-but-paid subscriptions are Pro';
+  assert not ledger.is_pro(9722) and not ledger.is_pro(9725) and not ledger.is_pro(9999999), 'lapsed, expired and unknown users are not';
+  assert ledger.expire_due_subscriptions() = 2, 'two lapsed subscriptions (active and cancelled) expire';
+  assert (select count(*) from ledger.subscription_events where kind = 'expired' and user_id in (9722, 9723)) = 2, 'one expired event each';
+  assert (select status from ledger.subscriptions where user_id = 9721) = 'active' and (select status from ledger.subscriptions where user_id = 9724) = 'cancelled', 'paid periods untouched';
+  assert (select array_agg(item_id) from ledger.entitlements where user_id = 9722) = array['design3d:x'], 'only the subscription-sourced rows are taken back';
+  assert not exists (select 1 from ledger.entitlements where user_id = 9723), 'cancelled one loses its Pro designs too';
+  assert ledger.expire_due_subscriptions() = 0, 'nothing is expired twice';
+  raise notice 'V7 SUBSCRIPTION TESTS PASS';
+end $$;

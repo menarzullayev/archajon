@@ -56,3 +56,23 @@ describe('POST /v1/invoices', () => {
     expect(env.ledger.invoices).toHaveLength(0);
   });
 });
+
+describe('Pro and ownership', () => {
+  it('GET /v1/me/entitlements shows Pro and owned items; a ledger outage is a generic 502', async () => {
+    const t = await mkUser(env, 40);
+    env.ledger.entitlementsAnswer = { userId: 40, pro: { active: true, until: '2030-01-01T00:00:00.000Z', renews: true }, items: [{ id: 'all_tree_designs', source: 'subscription' }] };
+    const r = await call(env, 'GET', '/v1/me/entitlements', { token: t });
+    expect(r.json).toEqual({ pro: { active: true, until: '2030-01-01T00:00:00.000Z', renews: true }, items: [{ id: 'all_tree_designs', source: 'subscription' }] });
+    env.ledger.fail = true;
+    const down = await call(env, 'GET', '/v1/me/entitlements', { token: t });
+    expect([down.status, down.json, down.text.includes('12345')]).toEqual([502, { error: 'PAYMENT_UNAVAILABLE' }, false]);
+    expect((await call(env, 'GET', '/v1/me/entitlements')).status).toBe(401);
+  });
+  it('DELETE /v1/me/subscription cancels renewal; "no subscription" is 404', async () => {
+    const t = await mkUser(env, 41);
+    expect((await call(env, 'DELETE', '/v1/me/subscription', { token: t })).json).toEqual({ cancelled: true, validUntil: '2030-01-01T00:00:00.000Z' });
+    expect(env.ledger.cancels).toEqual([41]);
+    env.ledger.spendError = { status: 404, code: 'NO_ACTIVE_SUBSCRIPTION' };
+    expect((await call(env, 'DELETE', '/v1/me/subscription', { token: t })).json).toEqual({ error: 'NO_ACTIVE_SUBSCRIPTION' });
+  });
+});

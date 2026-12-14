@@ -3,6 +3,8 @@ export interface TelegramPort {
   /** Throws when Telegram refuses the refund. */
   refundStarPayment(userId: number, chargeId: string): Promise<void>;
   /** createInvoiceLink in Stars (XTR). Returns the t.me link. Throws on any failure; the message never contains the token. */
+  /** Switches the automatic renewal of a Stars subscription off (or on). Throws on any failure. */
+  setSubscriptionCanceled(userId: number, chargeId: string, canceled: boolean): Promise<void>;
   createInvoiceLink(i: { title: string; description: string; payload: string; stars: number; subscriptionPeriodSeconds?: number }): Promise<string>;
 }
 
@@ -20,6 +22,18 @@ export function httpTelegram(botToken: string): TelegramPort {
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean };
       if (!res.ok || body.ok !== true) throw new Error(`telegram refused refund (HTTP ${res.status})`);
+    },
+    async setSubscriptionCanceled(userId, chargeId, canceled) {
+      const res = await fetch(`https://api.telegram.org/bot${botToken}/editUserStarSubscription`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, telegram_payment_charge_id: chargeId, is_canceled: canceled }),
+        signal: AbortSignal.timeout(10_000),
+      }).catch(() => {
+        throw new Error('telegram request failed');
+      });
+      const body = (await res.json().catch(() => ({}))) as { ok?: boolean };
+      if (!res.ok || body.ok !== true) throw new Error(`telegram refused the subscription change (HTTP ${res.status})`);
     },
     async createInvoiceLink(i) {
       const res = await fetch(`https://api.telegram.org/bot${botToken}/createInvoiceLink`, {

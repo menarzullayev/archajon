@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { EntitlementsResponse, InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -18,6 +18,10 @@ export interface LedgerClient {
   createInvoice(req: InvoiceRequest): Promise<InvoiceResponse>;
   /** Charges points for an item at the ledger's price; `idempotencyKey` identifies this purchase (replays are free). Throws LedgerError (INSUFFICIENT_POINTS 409, ALREADY_OWNED 409, UNKNOWN_ITEM 404 ...). */
   spend(req: SpendRequest): Promise<SpendResponse>;
+  /** Pro status and everything the user owns. */
+  entitlements(userId: number): Promise<EntitlementsResponse>;
+  /** Switches Pro auto-renewal off; Pro stays valid until the paid period ends. */
+  cancelSubscription(userId: number): Promise<{ cancelled: true; validUntil: string }>;
   /** Gives a spend back when the paid work failed. Idempotent. */
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
 }
@@ -69,6 +73,13 @@ export class HttpLedgerClient implements LedgerClient {
   }
 
   createInvoice(req: InvoiceRequest): Promise<InvoiceResponse> { return this.post('/v1/invoices', req, InvoiceResponse, 12_000); }   // Telegram is called inside
+  async entitlements(userId: number): Promise<EntitlementsResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/entitlements/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(3000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return EntitlementsResponse.parse(await res.json());
+  }
+  cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
   spend(req: SpendRequest): Promise<SpendResponse> { return this.post('/v1/spend', req, SpendResponse, 5_000); }
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }> {
     return this.post('/v1/spend/refund', req, z.object({ credited: z.number().int().min(0), balance: z.number().int().min(0), duplicate: z.boolean() }), 5_000);

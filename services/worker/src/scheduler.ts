@@ -51,6 +51,7 @@ export const HANDLERS: Record<string, Handler> = {
   'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
   'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
+  'ledger.expire_subscriptions': { schema: 'ledger', statement: 'select ledger.expire_due_subscriptions()' },
   'ledger.refresh_rates': { run: (c) => refreshRates(c) },
   'bot.purge_expired': { run: (c) => purge(c, 'bot', 'bot.purge_expired', [['retention.bot_updates_days', 7], ['retention.bot_rate_days', 1]]) },
   'ledger.purge_expired': { run: (c) => purge(c, 'ledger', 'ledger.purge_expired', [['retention.ledger_raw_days', 180]]) },

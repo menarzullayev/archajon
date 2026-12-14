@@ -18,6 +18,12 @@ export class FakeTelegram implements TelegramPort {
     this.calls.push([userId, chargeId]);
     if (this.fail) throw new Error('boom');
   }
+  cancels: Array<[number, string, boolean]> = [];
+  failCancel = false;
+  async setSubscriptionCanceled(userId: number, chargeId: string, canceled: boolean) {
+    this.cancels.push([userId, chargeId, canceled]);
+    if (this.failCancel) throw new Error('telegram down');
+  }
   async createInvoiceLink(i: { title: string; description: string; payload: string; stars: number; subscriptionPeriodSeconds?: number }) {
     this.links.push(i);
     if (this.failLink) throw new Error('telegram down');
