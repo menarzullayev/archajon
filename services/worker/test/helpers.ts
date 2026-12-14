@@ -59,6 +59,8 @@ export const signedHeaders = (raw: string, key = HMAC_KEY) => {
   const ts = String(Math.floor(Date.now() / 1000));
   return { 'content-type': 'application/json', 'x-internal-timestamp': ts, 'x-internal-signature': createHmac('sha256', key).update(`${ts}.${raw}`).digest('hex') };
 };
+// the clock at load time keeps ids of different test files apart (files run one after another and take seconds)
+const uidBase = Date.now();
 let uidSeq = 0;
 /** A user id no other test uses (tests share one database). */
-export const uid = () => 710_000 + ++uidSeq;
+export const uid = () => uidBase + ++uidSeq;
