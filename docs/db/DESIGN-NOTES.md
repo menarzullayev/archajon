@@ -27,3 +27,20 @@ Himoya schema + servis roli darajasida (`archajon_core`, `_ledger`, `_jobs`, `_b
 
 ## Qo'lda (qaror 10)
 Backup tekshiruvi (tiklash sinovi) oyiga bir marta qo'lda; avtomatik `ops.backup_runs` qilinmadi.
+
+## Hajmli tekshiruv (0014, `scripts/run-volume-test.sh`)
+1M foydalanuvchi, 1M daraxt, 3M taxmin, 500k maktub, 1.5M hisob yozuvi, 1M hodisa (2.4 GB) bilan 23 ta so'rov o'lchanadi; chegaradan sekin yoki indeks kerak joyda to'liq skan bo'lsa test yiqiladi (`REUSE=1 KEEP=1 EXTRA=<migratsiya>` bilan qayta yuritish tez).
+Topildi va tuzatildi: `trees(owner_id)` indeksi yo'q edi (72 ms -> 0.0 ms), `jobs.claim` "running" shoxi (36 -> 4 ms), kunlik reyting uchun index-only skan (1249 -> ~1100 ms, hali sekin), va 0013'dagi `purge_expired` sozlamani har qatorda o'qirdi (13 s -> 0.3 s).
+**Ochiq:** kunlik/mintaqaviy reyting 0.5-1.1 s (1M daraxtda butun jadval agregatsiyasi). Ularni so'rov paytida emas, jadval bo'yicha vazifa bilan hisoblab keshlash kerak.
+
+## Worker: schedule runner
+`services/worker/src/cron.ts` (5 maydonli cron, IANA vaqt zonasi, DST), `scheduler.ts` (har 60 s `claim_schedule`, handler, `finish_schedule`). Boshqa schema funksiyalari o'sha schema roli bilan chaqiriladi: `DATABASE_URL_CORE`, `_ANALYTICS`, `_LEDGER`, `_BOT` (ixtiyoriy; yo'q bo'lsa o'sha vazifa "not configured" bilan yiqiladi va keyingi vaqtga o'tadi).
+
+## Fayl skaneri (worker, `scan.ts`)
+Selfi kirishi: hajm (10 MB), haqiqiy tur (magic bytes: jpeg/png/webp), skript belgilari, avval bloklangan hash. Bloklansa fayl o'chadi, ish `input rejected` bilan yiqiladi. **Bu antivirus emas**: `engine` hook bor (clamd ulash mumkin), hozir ulanmagan. `letter_media` (Telegram `file_id`) skaneri yozilmagan: faylni yuklab olish uchun bot tokeni kerak, upload oqimi hali yo'q.
+
+## Shifrlab yozish
+Bot: `/paysupport` -> keyingi xabar `bot.support_messages.body_enc` ga (kalit halqasi `FIELD_KEYS`, yo'q bo'lsa funksiya o'chiq). API: `secrets.ts` (anonim sirlar, `FIELD_KEYS` + `ANON_PEPPER`), HTTP marshruti **yo'q**: guruh a'zoligi qoidasi kerak.
+
+## API endpoint'lari
+`DELETE|POST restore /v1/{trees,letters,guesses}/:id`, `POST /v1/reports`, `GET|POST|DELETE /v1/me/deletion`, `GET|POST /v1/me/export`, `GET /v1/me/moderation`, `POST /v1/moderation/:id/appeal`, `POST /v1/admin/moderation`, `GET /v1/admin/{reports,appeals}`, `POST /v1/admin/appeals/:id/decision`. Banlangan foydalanuvchi uchun ochiq: qarorni ko'rish, apellyatsiya, hisobni o'chirish va eksport. Eksport **faylini** qurish (worker) hali yozilmagan.

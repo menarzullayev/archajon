@@ -11,7 +11,7 @@ export function pickLang(code: string | undefined | null): Lang {
 type Key =
   | 'start' | 'startTree' | 'treeMissing' | 'archa' | 'archaNone' | 'top' | 'karta' | 'video' | 'maktub'
   | 'qorbobo' | 'qorboboPrivate' | 'lang' | 'langSet' | 'help' | 'paysupport' | 'privacy' | 'unknown'
-  | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
+  | 'supportAsk' | 'supportSaved' | 'supportCancelled' | 'supportLimit' | 'paidThanks' | 'payDelayed' | 'preCheckoutError' | 'tempError'
   | 'btnOpen' | 'btnPlay' | 'btnShare' | 'btnCreate' | 'btnQorbobo' | 'btnTop' | 'btnCard' | 'btnVideo' | 'btnLetters' | 'btnPrivacy'
   | 'inlineShareTitle' | 'inlineShareText' | 'inlineCreateTitle' | 'inlineCreateText';
 type Dict = Record<Key, string>;
@@ -31,6 +31,9 @@ const uz: Dict = {
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
   help: "❓ Yordam\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n/lang: til\n/paysupport: to'lov yordami\n/privacy: maxfiylik",
+  supportAsk: "✍️ Muammoni bitta xabarda yozing (to'lov ID sini ham ilova qiling). Xabaringiz shifrlab saqlanadi. Bekor qilish: /cancel",
+  supportSaved: '✅ Xabaringiz qabul qilindi. Javobni shu chatda olasiz.', supportCancelled: 'Bekor qilindi.',
+  supportLimit: "Soatiga 5 tagacha xabar yuborish mumkin. Keyinroq urinib ko'ring.",
   paysupport: "💳 To'lov bo'yicha yordam: muammoni shu chatga yozing va to'lov ID sini (agar bor bo'lsa) ilova qiling. Stars to'lovlari Telegram orqali qaytariladi.",
   privacy: "🔒 Maxfiylik: biz faqat Telegram ID, ism, til va o'yin natijalarini saqlaymiz. Ma'lumotlar uchinchi tomonga sotilmaydi. Batafsil:",
   unknown: "Noma'lum buyruq. /help ni bosing.",
@@ -58,6 +61,9 @@ const ru: Dict = {
   lang: '🌐 Выберите язык:',
   langSet: 'Язык изменён.',
   help: '❓ Помощь\n/start: открыть ёлку\n/archa: моя ёлка\n/top: рейтинг\n/karta: открытка\n/video: видео\n/maktub: пожелания\n/qorbobo: игра в группе\n/lang: язык\n/paysupport: помощь по оплате\n/privacy: приватность',
+  supportAsk: '✍️ Опишите проблему одним сообщением (приложите ID платежа). Сообщение хранится в зашифрованном виде. Отмена: /cancel',
+  supportSaved: '✅ Сообщение принято. Ответ придёт в этот чат.', supportCancelled: 'Отменено.',
+  supportLimit: 'Не более 5 сообщений в час. Попробуйте позже.',
   paysupport: '💳 Помощь по оплате: опишите проблему в этом чате и приложите ID платежа, если он есть. Платежи Stars возвращаются через Telegram.',
   privacy: '🔒 Приватность: мы храним только Telegram ID, имя, язык и результаты игры. Данные не продаются третьим лицам. Подробнее:',
   unknown: 'Неизвестная команда. Нажмите /help.',
@@ -85,6 +91,9 @@ const en: Dict = {
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
   help: '❓ Help\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n/lang: language\n/paysupport: payment help\n/privacy: privacy',
+  supportAsk: '✍️ Describe the problem in one message (include the payment ID). It is stored encrypted. Cancel: /cancel',
+  supportSaved: '✅ Message received. You will get the answer in this chat.', supportCancelled: 'Cancelled.',
+  supportLimit: 'At most 5 messages per hour. Please try again later.',
   paysupport: '💳 Payment help: describe the problem in this chat and attach the payment ID if you have one. Stars payments are refunded through Telegram.',
   privacy: '🔒 Privacy: we store only your Telegram ID, name, language and game results. Data is never sold to third parties. Details:',
   unknown: 'Unknown command. Tap /help.',

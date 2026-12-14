@@ -7,6 +7,9 @@ const Env = z.object({
   INTERNAL_HMAC_KEY: z.string().min(16),
   DATABASE_URL_CORE: z.string().url(),
   LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
+  /** JSON key ring (packages/shared crypto.ts) and the pepper for anonymous author hashes; both optional until the secrets feature is exposed. */
+  FIELD_KEYS: z.string().min(1).optional(),
+  ANON_PEPPER: z.string().min(32).optional(),
   PORT_API: z.coerce.number().int().min(1).max(65535).default(8030),
   INITDATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(86_400),
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(900),

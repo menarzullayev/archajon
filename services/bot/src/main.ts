@@ -3,8 +3,10 @@ import { Bot } from 'grammy';
 import postgres from 'postgres';
 import { createApp } from './app.js';
 import { createBot } from './bot.js';
+import { parseKeyRing } from '@archajon/shared';
 import { loadEnv } from './config.js';
 import { grammyTelegram, httpApi, httpLedger } from './http-ports.js';
+import { pgSupport } from './support.js';
 
 const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
@@ -13,6 +15,7 @@ const tg = grammyTelegram(new Bot(env.BOT_TOKEN).api);
 const bot = createBot({
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger: httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY), api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY),
+  ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
 });
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET });
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port: env.PORT_BOT }, (i) => console.log(`bot listening on 127.0.0.1:${i.port}`));

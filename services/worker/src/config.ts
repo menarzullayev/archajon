@@ -4,6 +4,11 @@ import { z } from 'zod';
 
 const Env = z.object({
   DATABASE_URL_JOBS: z.string().min(1),
+  // optional: each lets the scheduler run that schema's own maintenance functions with that schema's role (nothing else)
+  DATABASE_URL_CORE: z.string().min(1).optional(),
+  DATABASE_URL_ANALYTICS: z.string().min(1).optional(),
+  DATABASE_URL_LEDGER: z.string().min(1).optional(),
+  DATABASE_URL_BOT: z.string().min(1).optional(),
   MEDIA_DIR: z.string().min(1),
   PORT_WORKER: z.coerce.number().int().min(1).max(65535).default(8033),
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(16).default(2),
@@ -18,6 +23,7 @@ const Env = z.object({
 
 export type WorkerConfig = {
   databaseUrl: string;
+  maintenanceUrls: Partial<Record<'core' | 'analytics' | 'ledger' | 'bot', string>>;
   mediaDir: string;
   port: number;
   concurrency: number;
@@ -39,6 +45,10 @@ export function loadEnv(env: NodeJS.ProcessEnv) {
 export function toConfig(e: ReturnType<typeof loadEnv>): WorkerConfig {
   return {
     databaseUrl: e.DATABASE_URL_JOBS,
+    maintenanceUrls: {
+      ...(e.DATABASE_URL_CORE && { core: e.DATABASE_URL_CORE }), ...(e.DATABASE_URL_ANALYTICS && { analytics: e.DATABASE_URL_ANALYTICS }),
+      ...(e.DATABASE_URL_LEDGER && { ledger: e.DATABASE_URL_LEDGER }), ...(e.DATABASE_URL_BOT && { bot: e.DATABASE_URL_BOT }),
+    },
     mediaDir: resolve(e.MEDIA_DIR),
     port: e.PORT_WORKER,
     concurrency: e.WORKER_CONCURRENCY,

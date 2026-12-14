@@ -7,7 +7,7 @@ import { COST_MICRO_USD } from '../src/costs.js';
 import { startHealth } from '../src/health.js';
 import { sweep } from '../src/janitor.js';
 import { createRunner } from '../src/runner.js';
-import { config, enqueue, fakePorts, getJob, mediaDir, outbox } from './helpers.js';
+import { JPEG, config, enqueue, fakePorts, getJob, mediaDir, outbox } from './helpers.js';
 
 const sql = postgres(inject('jobsUrl'), { max: 20 });
 afterAll(() => sql.end());
@@ -53,7 +53,7 @@ describe('success path', () => {
   });
 
   it('ai_video with selfie: done and selfie deleted', async () => {
-    writeFileSync(join(dir, 'inputs', 's.jpg'), 'x');
+    writeFileSync(join(dir, 'inputs', 's.jpg'), JPEG);
     const id = await enqueue(sql, 'ai_video', { prompt: 'dance', inputPath: 's.jpg' });
     const { runner } = mk();
     await runner.runOnce();
@@ -148,10 +148,32 @@ describe('failure and retry', () => {
   });
 });
 
+describe('selfie scan gate', () => {
+  it('an input that is not a picture never reaches the provider: job fails, file is deleted, verdict is recorded', async () => {
+    writeFileSync(join(dir, 'inputs', 'evil.jpg'), Buffer.concat([JPEG, Buffer.from('<script>alert(1)</script>')]));
+    const id = await enqueue(sql, 'ai_image', { prompt: 'x', inputPath: 'evil.jpg' });
+    const { runner, calls } = mk();
+    await runner.runOnce();
+    expect(await getJob(sql, id)).toMatchObject({ state: 'failed', error: 'input rejected: embedded script markers' });
+    expect(calls.image).toHaveLength(0);
+    expect(files('inputs')).toEqual([]);
+    expect((await sql`select scan_status from jobs.job_inputs where job_id = ${id}`)[0]!.scan_status).toBe('blocked');
+  });
+  it('a clean input is scanned once and recorded as clean before the provider sees it', async () => {
+    writeFileSync(join(dir, 'inputs', 'ok.jpg'), JPEG);
+    const id = await enqueue(sql, 'ai_image', { prompt: 'x', inputPath: 'ok.jpg' });
+    const { runner, calls } = mk();
+    await runner.runOnce();
+    expect((await getJob(sql, id)).state).toBe('done');
+    expect(calls.image).toHaveLength(1);
+    expect((await sql`select scan_status, mime from jobs.job_inputs where job_id = ${id}`)[0]).toMatchObject({ scan_status: 'clean', mime: 'image/jpeg' });
+  });
+});
+
 describe('selfie lifecycle', () => {
   const selfie = () => join(dir, 'inputs', 'me.jpg');
   it('deleted after success', async () => {
-    writeFileSync(selfie(), 'face');
+    writeFileSync(selfie(), JPEG);
     const id = await enqueue(sql, 'ai_image', { prompt: 'x', inputPath: 'me.jpg' });
     const { runner, calls } = mk();
     await runner.runOnce();
@@ -160,14 +182,14 @@ describe('selfie lifecycle', () => {
     expect((calls.image[0] as { inputPath: string }).inputPath).toBe(selfie()); // provider got the validated local path
   });
   it('deleted after final failure', async () => {
-    writeFileSync(selfie(), 'face');
+    writeFileSync(selfie(), JPEG);
     const id = await enqueue(sql, 'ai_image', { prompt: 'x', inputPath: 'me.jpg' }, { maxAttempts: 1 });
     await mk(fakePorts({ fail: 'boom' })).runner.runOnce();
     expect((await getJob(sql, id)).state).toBe('failed');
     expect(files('inputs')).toEqual([]);
   });
   it('kept while a retry is still pending', async () => {
-    writeFileSync(selfie(), 'face');
+    writeFileSync(selfie(), JPEG);
     const id = await enqueue(sql, 'ai_image', { prompt: 'x', inputPath: 'me.jpg' }, { maxAttempts: 3 });
     await mk(fakePorts({ fail: 'boom' })).runner.runOnce();
     expect((await getJob(sql, id)).state).toBe('queued');

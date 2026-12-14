@@ -6,11 +6,15 @@ import { signSession, validateInitData, verifySession } from './auth.ts';
 import { LANGS, emit } from './domain.ts';
 import { ApiError } from './errors.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
+import { registerAccount } from './routes/account.ts';
+import { registerContent } from './routes/content.ts';
+import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
+const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export)$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
@@ -99,7 +103,8 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     if (uid === null) throw new ApiError(401, 'UNAUTHORIZED');
     const [u] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${uid}`;
     if (!u) throw new ApiError(401, 'UNAUTHORIZED');
-    if (u.banned_at) throw new ApiError(403, 'BANNED');
+    // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
+    if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     c.set('userId', uid);
     return next();
   });
@@ -126,5 +131,8 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerTrees(app, deps);
   registerLetters(app, deps);
   registerLeaderboard(app, deps);
+  registerContent(app, deps);
+  registerAccount(app, deps);
+  registerModeration(app, deps);
   return app;
 }

@@ -8,6 +8,8 @@ const Env = BaseConfig.extend({
   WEBHOOK_PATH_SECRET: z.string().regex(/^[A-Za-z0-9_-]{16,128}$/),
   DATABASE_URL_BOT: z.string().min(1),
   INTERNAL_HMAC_KEY: z.string().min(32, 'INTERNAL_HMAC_KEY must be at least 32 chars'),
+  /** JSON key ring for field encryption, see packages/shared/src/crypto.ts. Without it payment-support intake stays off. */
+  FIELD_KEYS: z.string().min(1).optional(),
   PORT_BOT: z.coerce.number().int().min(1).max(65535).default(8032),
   LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
   API_URL: z.string().url().default('http://127.0.0.1:8030'),

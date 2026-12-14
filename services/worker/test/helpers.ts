@@ -13,7 +13,7 @@ export function mediaDir() {
 }
 
 export const config = (dir: string, workerId: string, o: Partial<WorkerConfig> = {}): WorkerConfig => ({
-  databaseUrl: '', mediaDir: dir, port: 0, concurrency: 2, lockSeconds: 600, pollMs: 50, backoffBaseSeconds: 30,
+  databaseUrl: '', maintenanceUrls: {}, mediaDir: dir, port: 0, concurrency: 2, lockSeconds: 600, pollMs: 50, backoffBaseSeconds: 30,
   workerId, inputMaxAgeMs: 24 * 3600_000, ...o,
 });
 
@@ -43,3 +43,6 @@ export async function enqueue(sql: postgres.Sql, kind: string, params: unknown, 
 
 export const getJob = async (sql: postgres.Sql, id: string) => (await sql`select * from jobs.jobs where id = ${id}`)[0]!;
 export const outbox = (sql: postgres.Sql) => sql`select * from jobs.outbox order by id`;
+
+/** The smallest bytes that the upload scanner accepts as a JPEG (magic bytes + a little body). */
+export const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]), Buffer.from('JFIF fake picture body')]);

@@ -5,6 +5,7 @@ import { sweep } from './janitor.js';
 import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
 import { remotionGreeting } from './render.js';
 import { createRunner } from './runner.js';
+import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
 
 const env = loadEnv(process.env);
@@ -31,6 +32,9 @@ void janitor();
 const janitorTimer = setInterval(janitor, 3600_000);
 
 runner.start();
+const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
+const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log });
+scheduler.start();
 log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
 
 let closing = false;
@@ -39,7 +43,9 @@ async function shutdown(sig: string) {
   closing = true;
   log(`${sig}: draining ${runner.inflight} job(s)`);
   clearInterval(janitorTimer);
+  scheduler.stop();
   await runner.stop();
+  await maintenance.close();
   health.close();
   await sql.end({ timeout: 5 });
   process.exit(0);

@@ -2,6 +2,7 @@ import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { links } from '@archajon/shared';
 import { LANGS, LANG_NAMES, pickLang, t, type Lang } from './i18n.js';
+import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type TelegramPort } from './ports.js';
 
 export interface BotDeps {
@@ -11,6 +12,8 @@ export interface BotDeps {
   ledger: LedgerPort;
   api: ApiPort;
   tg: TelegramPort;
+  /** Payment-support intake. Absent when FIELD_KEYS is not configured: /paysupport then only shows the instructions. */
+  support?: SupportPort;
   /** Backoff between attempts to report a successful payment to the ledger. */
   payRetryDelaysMs?: number[];
 }
@@ -96,7 +99,15 @@ export function createBot(d: BotDeps): Bot {
     return reply(ctx, t(langOf(ctx), 'lang'), rows);
   });
   bot.command('help', (ctx) => reply(ctx, t(langOf(ctx), 'help')));
-  bot.command('paysupport', (ctx) => reply(ctx, t(langOf(ctx), 'paysupport')));
+  bot.command('paysupport', async (ctx) => {
+    if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'paysupport'));
+    await d.support.begin(ctx.from.id);
+    return reply(ctx, t(langOf(ctx), 'supportAsk'));
+  });
+  bot.command('cancel', async (ctx) => {
+    if (d.support && isPrivate(ctx) && ctx.from && await d.support.cancel(ctx.from.id)) return reply(ctx, t(langOf(ctx), 'supportCancelled'));
+    return reply(ctx, t(langOf(ctx), 'unknown'));
+  });
   bot.command('privacy', (ctx) => {
     const l = langOf(ctx);
     const url = `${d.baseUrl}/privacy`;
@@ -180,8 +191,15 @@ export function createBot(d: BotDeps): Bot {
   });
 
   // Anything left that looks like a command (private chat only: in groups it may be meant for another bot).
-  bot.on('message:text', (ctx) => {
-    if (isPrivate(ctx) && ctx.message.text.startsWith('/')) return reply(ctx, t(langOf(ctx), 'unknown'));
+  bot.on('message:text', async (ctx) => {
+    if (!isPrivate(ctx)) return;
+    const text = ctx.message.text;
+    if (text.startsWith('/')) return reply(ctx, t(langOf(ctx), 'unknown'));
+    if (d.support && await d.support.pending(ctx.from.id)) {
+      if (text.length > SUPPORT_MAX_CHARS) return reply(ctx, t(langOf(ctx), 'tempError'));
+      const ticket = await d.support.submit(ctx.from.id, text);
+      return reply(ctx, t(langOf(ctx), ticket === null ? 'supportLimit' : 'supportSaved'));
+    }
   });
 
   bot.catch((err) => {
