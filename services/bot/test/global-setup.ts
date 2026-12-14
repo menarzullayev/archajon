@@ -14,6 +14,7 @@ declare module 'vitest' {
   export interface ProvidedContext {
     botUrl: string;
     coreUrl: string;
+    ledgerUrl: string;
   }
 }
 
@@ -63,6 +64,7 @@ export default async function setup(project: TestProject) {
     }
     await admin.end();
     project.provide('botUrl', `postgres://archajon_bot:${rolePassword}@127.0.0.1:${port}/archajon`);
+    project.provide('ledgerUrl', `postgres://archajon_ledger:${rolePassword}@127.0.0.1:${port}/archajon`);
     project.provide('coreUrl', `postgres://archajon_core:${rolePassword}@127.0.0.1:${port}/archajon`);
   } catch (e) {
     await stop();

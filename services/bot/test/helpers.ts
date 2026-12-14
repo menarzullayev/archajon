@@ -68,12 +68,12 @@ export function connect() {
   return postgres(inject('botUrl'), { max: 40, onnotice: () => {} });
 }
 
-export function setup(o: { support?: SupportPort } = {}) {
+export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[] } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
-  const ledger = new FakeLedger();
+  const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: [0, 0], ...(o.support ? { support: o.support } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.support ? { support: o.support } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET });
   const post = (body: unknown, opts: { path?: string; secret?: string | null } = {}) =>
     app.request(`/tg/${opts.path ?? PATH_SECRET}`, {

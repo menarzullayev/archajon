@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { links } from '@archajon/shared';
 import { LANGS, LANG_NAMES, pickLang, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type TelegramPort } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type TelegramPort } from './ports.js';
 
 export interface BotDeps {
   token: string;
@@ -42,7 +42,8 @@ export function createBot(d: BotDeps): Bot {
   const delays = d.payRetryDelaysMs ?? [500, 2000, 5000];
   // Language chosen with /lang. In memory only: lost on restart (bot schema has no user table); see report.
   const chosen = new Map<number, Lang>();
-  const langOf = (ctx: Context): Lang => (ctx.from && chosen.get(ctx.from.id)) || pickLang(ctx.from?.language_code);
+  const langOfUser = (u: { id: number; language_code?: string | undefined } | undefined): Lang => (u && chosen.get(u.id)) || pickLang(u?.language_code);
+  const langOf = (ctx: Context): Lang => langOfUser(ctx.from);
   const app = (param?: string) => links.miniApp(d.baseUrl) + (param ? `?startapp=${param}` : '');
   const botLink = `https://t.me/${d.username}`;
   const isPrivate = (ctx: Context) => ctx.chat?.type === 'private';
@@ -82,7 +83,7 @@ export function createBot(d: BotDeps): Bot {
     }
     return reply(ctx, t(l, 'sirGroup'), [[{ text: t(l, 'btnSir'), url: `${botLink}?start=sir_${ctx.chat.id}`, style: 'primary' }]]);
   });
-  // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (setWebhook allowed_updates).
+  // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (ALLOWED_UPDATES in webhook.ts).
   bot.on('chat_member', async (ctx) => {
     const u = ctx.chatMember;
     const st = u.new_chat_member.status;
@@ -157,7 +158,7 @@ export function createBot(d: BotDeps): Bot {
 
   bot.on('pre_checkout_query', async (ctx) => {
     const q = ctx.preCheckoutQuery;
-    const l = pickLang(q.from.language_code);
+    const l = langOfUser(q.from);
     try {
       const r = await withTimeout(
         d.ledger.preCheckout({ userId: q.from.id, invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency: q.currency }), 8000);
@@ -172,29 +173,30 @@ export function createBot(d: BotDeps): Bot {
   bot.on('message:successful_payment', async (ctx) => {
     const p = ctx.message.successful_payment;
     const l = langOf(ctx);
+    const input: PaidInput = {
+      userId: ctx.from.id, telegramChargeId: p.telegram_payment_charge_id,
+      ...(p.provider_payment_charge_id ? { providerChargeId: p.provider_payment_charge_id } : {}),
+      invoicePayload: p.invoice_payload, totalAmount: p.total_amount,
+      ...(p.subscription_expiration_date ? { subscriptionExpirationDate: p.subscription_expiration_date } : {}),
+      ...(p.is_recurring ? { isRecurring: true } : {}),
+    };
     for (let i = 0; ; i++) {
       try {
-        await d.ledger.paid({
-          userId: ctx.from.id, telegramChargeId: p.telegram_payment_charge_id,
-          ...(p.provider_payment_charge_id ? { providerChargeId: p.provider_payment_charge_id } : {}),
-          invoicePayload: p.invoice_payload, totalAmount: p.total_amount,
-          ...(p.subscription_expiration_date ? { subscriptionExpirationDate: p.subscription_expiration_date } : {}),
-          ...(p.is_recurring ? { isRecurring: true } : {}),
-        });
+        await d.ledger.paid(input);
         return void (await reply(ctx, t(l, 'paidThanks')));
       } catch {
         if (i >= delays.length) break;
         await sleep(delays[i]!);
       }
     }
-    // Telegram will not redeliver: the charge id in the log is what lets an operator replay it (the ledger is idempotent).
-    console.error('ledger paid failed after retries, charge:', p.telegram_payment_charge_id);
+    // Telegram will not redeliver. The log line carries everything the ledger needs, so an operator can replay it with scripts/replay-paid.ts (the ledger is idempotent).
+    console.error('ledger paid failed after retries; replay with scripts/replay-paid.ts:', JSON.stringify(input));
     await reply(ctx, t(l, 'payDelayed'));
   });
 
   bot.on('inline_query', async (ctx) => {
     const q = ctx.inlineQuery;
-    const l = pickLang(q.from.language_code);
+    const l = langOfUser(q.from);
     let tree = null;
     try {
       tree = await withTimeout(d.api.getTreeByOwner(q.from.id), 2000);
