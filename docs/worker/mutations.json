@@ -729,6 +729,18 @@
       "why": "a schedule without code would count as done"
     },
     {
+      "id": "W11-statement",
+      "cap": "W11",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "'core.purge_soft_deleted': { schema: 'core', statement: 'select * from core.purge_soft_deleted()' },",
+      "replace": "'core.purge_soft_deleted': { schema: 'core', statement: 'select 1' },",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts"
+      ],
+      "why": "a schedule would run a different (or empty) statement and still report ok"
+    },
+    {
       "id": "W12-window-floor",
       "cap": "W12",
       "file": "services/worker/src/retention.ts",

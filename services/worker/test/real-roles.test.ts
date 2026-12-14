@@ -30,7 +30,9 @@ describe('every schedule runs on real databases with its schema role', () => {
     const s = createScheduler({ sql: jobs, port, workerId: 'real-w1', log: (m) => logs.push(m), mediaDir: dir, botToken: 'test-token-1234', ownerChatId: 5, credit: async () => ({ duplicate: false }), fetch: feeds });
     const r = await s.tick();
     expect(r.failed, logs.filter((l) => l.includes('FAILED')).join('\n')).toEqual([]);
-    expect(r.ran.sort()).toEqual(Object.keys(HANDLERS).sort());
+    const names = Object.keys(HANDLERS);
+    expect([...r.ran].filter((n) => !names.includes(n)), 'ran but has no handler').toEqual([]);
+    expect(names.filter((n) => !r.ran.includes(n)), `not run (log: ${logs.slice(-3).join(' | ')})`).toEqual([]);
     expect((await jobs`select count(*)::int as n from jobs.schedules where last_status = 'ok'`)[0]!.n).toBe(Object.keys(HANDLERS).length);
   });
 
