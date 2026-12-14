@@ -41,6 +41,6 @@ export async function refreshRates(c: HandlerCtx): Promise<number> {
     if (typeof r === 'number' && r > 0 && Number.isFinite(r)) out[cur] = Number((usdPerStar * r).toPrecision(6));
   }
   if (Object.keys(out).length < 5) throw new Error('too few currencies in the rate feed; nothing written');
-  const row = (await c.port.query('ledger', 'select ledger.set_rates($1::jsonb, $2) as n', [JSON.stringify(out), source]))[0];
+  const row = (await c.port.query('ledger', 'select ledger.set_rates($1::text::jsonb, $2) as n', [JSON.stringify(out), source]))[0];
   return Number(row?.['n'] ?? 0);
 }
