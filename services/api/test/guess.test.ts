@@ -229,3 +229,26 @@ describe('ornaments and leaderboards', () => {
     expect(r2.json.entries[0]).toMatchObject({ rank: 1, guessCount: 1 });
   });
 });
+
+describe('soft delete (migration 0013)', () => {
+  it('a soft-deleted tree is gone for everyone: 404 on view, quiz and guess; the owner may start a new one', async () => {
+    const t = await mkUser(env, 2);
+    await env.admin`update core.trees set deleted_at = now() where id = ${treeId}`;
+    expect((await call(env, 'GET', `/v1/trees/${treeId}`, { token: t })).status).toBe(404);
+    expect((await call(env, 'GET', `/v1/trees/${treeId}/quiz`, { token: t })).status).toBe(404);
+    expect((await guess(t, guessBody([...CORRECT], 'Jasur'))).status).toBe(404);
+    expect((await call(env, 'GET', '/v1/trees/me', { token: owner })).status).toBe(404);
+    expect((await call(env, 'GET', `/v1/trees/${treeId}/ornaments`, { token: t })).status).toBe(404);
+  });
+
+  it('a soft-deleted guess neither counts nor blocks the same person from guessing again', async () => {
+    const t = await mkUser(env, 2);
+    expect((await guess(t, guessBody([...CORRECT], 'Jasur'))).status).toBe(201);
+    await env.admin`update core.guesses set deleted_at = now() where tree_id = ${treeId}`;
+    const view = await call(env, 'GET', `/v1/trees/${treeId}`, { token: t });
+    expect(view.json.guessCount).toBe(0);
+    expect(view.json.ornaments).toHaveLength(0);
+    expect((await guess(t, guessBody([...CORRECT], 'Jasur again'))).status).toBe(201);
+    expect((await guess(t, guessBody([...CORRECT], 'Jasur third'))).status).toBe(409);
+  });
+});

@@ -49,9 +49,9 @@ interface TreeRow { id: string; title: string; topic: string; level: string; own
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
   const ornaments = await sql<{ display_name: string; score: number; slot: number }[]>`
     select display_name, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
-    from core.guesses where tree_id = ${t.id}
+    from core.guesses where tree_id = ${t.id} and deleted_at is null
     order by score desc, created_at, id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
-  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id}`;
+  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
   return {
     id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,
     guessCount: n,
@@ -116,14 +116,14 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
     const uid = c.get('userId');
     const [t] = await sql<TreeRow[]>`
       select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id
-      where t.owner_id = ${uid} and t.kind = 'personal'`;
+      where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     return c.json(await treeView(sql, t, uid));
   });
 
   app.get('/v1/trees/:id', async (c) => {
     const [t] = await sql<TreeRow[]>`
-      select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id where t.id = ${treeIdParam(c)}`;
+      select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id where t.id = ${treeIdParam(c)} and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     return c.json(await treeView(sql, t, c.get('userId')));
   });
@@ -132,11 +132,11 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
     const uid = c.get('userId');
     const id = treeIdParam(c);
     const b = await parseBody(c, EditTree);
-    const [t] = await sql<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id}`;
+    const [t] = await sql<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');
     // owner re-checked in the WHERE so a stale read cannot edit someone else's tree
-    await sql`update core.trees set title = ${b.title} where id = ${id} and owner_id = ${uid}`;
+    await sql`update core.trees set title = ${b.title} where id = ${id} and owner_id = ${uid} and deleted_at is null`;
     return c.json({ id, title: b.title });
   });
 
@@ -144,8 +144,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
     const uid = c.get('userId');
     const id = treeIdParam(c);
     const [t] = await sql<{ title: string; guessed: boolean }[]>`
-      select title, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid}) as guessed
-      from core.trees where id = ${id}`;
+      select title, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
+      from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // correct_option is deliberately not selected
     const qs = await sql<{ position: number; id: number; body: string; options: string[] }[]>`
@@ -162,7 +162,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
 
     const out = await sql.begin(async (tx) => {
       // Row lock serialises guesses per tree so the level is computed from every committed guess.
-      const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} for update`;
+      const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} and deleted_at is null for update`;
       if (!t) throw new ApiError(404, 'NOT_FOUND');
       if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
 
@@ -172,14 +172,14 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
       const correctAnswers = correct.map((r) => r.correct_option);
       const score = b.answers.reduce((n, a, i) => n + (a === correctAnswers[i] ? 1 : 0), 0);
 
-      // UNIQUE (tree_id, guesser_id) decides duplicates
+      // the partial UNIQUE (tree_id, guesser_id) where deleted_at is null decides duplicates
       const ins = await tx`
         insert into core.guesses (tree_id, guesser_id, display_name, score, answers)
         values (${id}, ${uid}, ${b.displayName}, ${score}, ${tx.json(b.answers)})
-        on conflict (tree_id, guesser_id) do nothing returning id`;
+        on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
       if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
 
-      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${id}`;
+      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${id} and deleted_at is null`;
       const level = levelFor(n);
       await tx`update core.trees set level = ${level} where id = ${id}`;
       await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });

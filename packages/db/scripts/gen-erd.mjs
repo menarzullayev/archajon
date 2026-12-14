@@ -25,7 +25,7 @@ const simpleType = (t) => t.split(/\s+/)[0].replace(/[^a-zA-Z0-9_]/g, '').toLowe
 
 for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
   const sql = stripComments(readFileSync(join(migDir, f), 'utf8'));
-  for (const m of sql.matchAll(/create table (?:if not exists )?([a-z_]+)\.([a-z_]+)\s*\(([\s\S]*?)\n\);/g)) {
+  for (const m of sql.matchAll(/create table (?:if not exists )?([a-z_]+)\.([a-z_]+)\s*\(([\s\S]*?)\n\)(?:\s+partition by [^;]*)?;/g)) {
     const [, schema, name, body] = m;
     const t = { schema, name, cols: new Map(), fks: [] };
     const pkCols = new Set(); const ukCols = new Set();
@@ -48,12 +48,17 @@ for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
     tables.set(key(schema, name), t);
   }
   for (const m of sql.matchAll(/drop table (?:if exists )?([a-z_]+)\.([a-z_]+)\s*;/gi)) tables.delete(key(m[1], m[2]));
-  for (const m of sql.matchAll(/alter table ([a-z_]+)\.([a-z_]+)\s+add column ([a-z_][a-z0-9_]*)\s+([a-z_]+(?:\[\])?)([^;]*);/gi)) {
+  // one ALTER may add several columns: split the action list at top-level commas
+  for (const m of sql.matchAll(/alter table ([a-z_]+)\.([a-z_]+)\s+((?:add|alter|drop)\s[^;]*);/gi)) {
     const t = tables.get(key(m[1], m[2])); if (!t) continue;
-    const col = { name: m[3], type: simpleType(m[4]), pk: false, uk: false, fk: null };
-    const ref = /references\s+([a-z_]+)\.([a-z_]+)/i.exec(m[5]);
-    if (ref) { col.fk = key(ref[1], ref[2]); t.fks.push({ cols: [col.name], to: col.fk }); }
-    t.cols.set(col.name, col);
+    for (const act of splitTop(m[3])) {
+      const am = /^add column (?:if not exists )?([a-z_][a-z0-9_]*)\s+([a-z_]+(?:\[\])?)([\s\S]*)$/i.exec(act.trim());
+      if (!am) continue;
+      const col = { name: am[1], type: simpleType(am[2]), pk: false, uk: false, fk: null };
+      const ref = /references\s+([a-z_]+)\.([a-z_]+)/i.exec(am[3]);
+      if (ref) { col.fk = key(ref[1], ref[2]); t.fks.push({ cols: [col.name], to: col.fk }); }
+      t.cols.set(col.name, col);
+    }
   }
   for (const m of sql.matchAll(/alter table ([a-z_]+)\.([a-z_]+)\s+add constraint [a-z_]+\s+foreign key \(([a-z_,\s]+)\)\s+references\s+([a-z_]+)\.([a-z_]+)/gi)) {
     const t = tables.get(key(m[1], m[2])); if (!t) continue;

@@ -17,6 +17,7 @@ erDiagram
     timestamptz created_at
     timestamptz finished_at
     text provider
+    text trace_id
   }
   JOBS_OUTBOX {
     bigserial id PK
@@ -46,6 +47,11 @@ erDiagram
     timestamptz created_at
     timestamptz expires_at
     timestamptz deleted_at
+    bigint bytes
+    text mime
+    text sha256
+    text scan_status
+    timestamptz scanned_at
   }
   JOBS_JOB_EVENTS {
     bigserial id PK
@@ -80,6 +86,21 @@ erDiagram
     text error
     integer attempts
     timestamptz failed_at
+  }
+  JOBS_SCHEDULES {
+    text name PK
+    text cron
+    text timezone
+    boolean enabled
+    timestamptz next_run_at
+    timestamptz last_run_at
+    text last_status
+    text last_error
+    text locked_by
+    timestamptz locked_at
+    bigint run_count
+    bigint fail_count
+    timestamptz created_at
   }
   JOBS_JOBS ||--o{ JOBS_JOB_ASSETS : "job_id"
   JOBS_JOBS ||--o{ JOBS_JOB_INPUTS : "job_id"

@@ -3,7 +3,7 @@
 set -u
 A=$HOME/apps/archajon; export PATH=$A/runtime/pg/bin:$PATH; export PGPASSWORD="$(cat $A/.secrets/pg_superuser.pw)"
 DB=archajon_mig_test; P="-h 127.0.0.1 -p 5993 -U archajon -q -v ON_ERROR_STOP=1"; F=$HOME/apps/archajon/tmp/aj_all.sql
-trap 'psql $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1; rm -f $F $HOME/apps/archajon/tmp/aj_c1.$$ $HOME/apps/archajon/tmp/aj_c2.$$' EXIT
+trap 'psql $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1; rm -f $F $HOME/apps/archajon/tmp/aj_c1.$$ $HOME/apps/archajon/tmp/aj_c2.$$ $HOME/apps/archajon/tmp/aj_pre13.sql $HOME/apps/archajon/tmp/aj_post13.sql; psql $P -d postgres -c "drop database if exists archajon_upg_test" >/dev/null 2>&1' EXIT
 psql $P -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null 2>&1
 psql $P -d $DB -f $F 2>&1 | grep -E "PASS|ERROR|FAIL|assert"; [ "${PIPESTATUS[0]}" = 0 ] || { echo "SQL TESTS FAILED"; exit 1; }
 
@@ -86,3 +86,24 @@ GOOD=$(grep -Ec '^[0-9a-f]{8}-[0-9a-f-]{27}$' $TD/race.out); LIMITED=$(grep -c '
 ROWS=$(psql $P -d $DB -At -c "select count(*) from core.data_exports where user_id = 9902")
 if [ "$GOOD" = 1 ] && [ "$LIMITED" = 9 ] && [ "$ROWS" = 1 ]; then echo "CONCURRENT EXPORT LIMIT PASS (10 requests, 1 accepted, 9 limited)"; else echo "CONCURRENT EXPORT LIMIT FAIL (accepted=$GOOD limited=$LIMITED rows=$ROWS)"; exit 1; fi
 rm -f $TD/race.out
+
+# race G: ten workers claim schedules at the same moment: each gets a different one (10 due), none twice, none empty
+psql $P -d $DB -At -c "update jobs.schedules set next_run_at = now() - interval '1 minute', locked_by = null, locked_at = null, enabled = true" >/dev/null
+race 10 "select name from jobs.claim_schedule('rw-{}')"
+GOT=$(grep -c '^[a-z]' $TD/race.out); UNIQ=$(grep '^[a-z]' $TD/race.out | sort -u | wc -l); LOCKED=$(psql $P -d $DB -At -c "select count(distinct locked_by) from jobs.schedules where locked_by like 'rw-%'")
+if [ "$GOT" = 10 ] && [ "$UNIQ" = 10 ] && [ "$LOCKED" = 10 ]; then echo "CONCURRENT SCHEDULE CLAIM PASS (10 workers, 10 different schedules, no duplicates)"; else echo "CONCURRENT SCHEDULE CLAIM FAIL (got=$GOT unique=$UNIQ locked=$LOCKED)"; exit 1; fi
+rm -f $TD/race.out
+
+# race H: ten moderators decide the same appeal at once: exactly one decision, exactly one reversal action
+psql $P -d $DB -At -c "insert into core.users(id, first_name) values (9951,'M'),(9952,'S') on conflict do nothing; insert into core.admin_users(user_id, role) values (9951,'moderator') on conflict do nothing" >/dev/null
+AID=$(psql $P -d $DB -At -c "select core.record_moderation(9951, 'ban', 'user', '9952', 'race ban')")
+APID=$(psql $P -d $DB -At -c "select core.file_appeal($AID, 9952, 'race appeal body text')")
+race 10 "select core.decide_appeal($APID, 9951, true)"
+DONE=$(grep -c 'AJ_APPEAL_ALREADY_DECIDED' $TD/race.out); REV=$(psql $P -d $DB -At -c "select count(*) from core.moderation_actions where kind = 'unban' and subject_user_id = 9952"); OTHER=$(grep -i 'error' $TD/race.out | grep -vc 'AJ_APPEAL_ALREADY_DECIDED')
+if [ "$DONE" = 9 ] && [ "$REV" = 1 ] && [ "$OTHER" = 0 ]; then echo "CONCURRENT APPEAL DECISION PASS (10 moderators, 1 decided, 9 refused, 1 reversal)"; else echo "CONCURRENT APPEAL DECISION FAIL (refused=$DONE reversals=$REV other=$OTHER)"; exit 1; fi
+rm -f $TD/race.out
+
+# upgrade: data written under 0012 survives 0013
+psql $P -d postgres -c "drop database if exists archajon_upg_test" -c "create database archajon_upg_test" >/dev/null 2>&1
+psql $P -d archajon_upg_test -f $HOME/apps/archajon/tmp/aj_pre13.sql >/dev/null 2>&1 || { echo "UPGRADE FAIL (0001-0012 + seed did not apply)"; exit 1; }
+psql $P -d archajon_upg_test -f $HOME/apps/archajon/tmp/aj_post13.sql 2>&1 | grep -E "PASS|ERROR|assert" ; [ "${PIPESTATUS[0]}" = 0 ] || { echo "UPGRADE FAIL"; exit 1; }

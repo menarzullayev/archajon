@@ -108,7 +108,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     const uid = c.get('userId');
     const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; has_tree: boolean }[]>`
       select id, first_name, username, region, language_code,
-             exists(select 1 from core.trees where owner_id = ${uid} and kind = 'personal') as has_tree
+             exists(select 1 from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null) as has_tree
       from core.users where id = ${uid}`;
     if (!u) throw new ApiError(404, 'NOT_FOUND');
     return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, hasTree: u.has_tree });
