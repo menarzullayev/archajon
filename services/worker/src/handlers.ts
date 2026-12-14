@@ -1,0 +1,72 @@
+import { randomBytes } from 'node:crypto';
+import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { PermanentError, parseParams, resolveInside, type JobKind } from './params.js';
+import type { Ports } from './ports.js';
+
+export const INPUT_SUBDIR = 'inputs';
+export const OUT_SUBDIR = 'out';
+
+export const inputsDir = (mediaDir: string) => join(mediaDir, INPUT_SUBDIR);
+
+/** Output names derive from the job id only (a uuid from the DB, never from user input). */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+function outPaths(mediaDir: string, jobId: string, ext: string) {
+  if (!UUID.test(jobId)) throw new PermanentError('bad job id');
+  const rel = `${OUT_SUBDIR}/${jobId}.${ext}`;
+  const final = join(mediaDir, OUT_SUBDIR, `${jobId}.${ext}`);
+  return { rel, final, tmp: `${final}.${process.pid}.${randomBytes(4).toString('hex')}.tmp` };
+}
+
+/** The selfie path of a job, validated to lie inside MEDIA_DIR/inputs; undefined if the job has none or params are invalid. */
+export function selfiePath(mediaDir: string, kind: string, params: unknown): string | undefined {
+  if (kind !== 'ai_image' && kind !== 'ai_video') return undefined;
+  try {
+    const p = parseParams(kind, params).inputPath;
+    return p === undefined ? undefined : resolveInside(inputsDir(mediaDir), p);
+  } catch {
+    return undefined;
+  }
+}
+
+export type HandlerResult = { result: Record<string, unknown> };
+
+export async function handle(job: { id: string; kind: JobKind; params: unknown }, deps: { ports: Ports; mediaDir: string }): Promise<HandlerResult> {
+  const { ports, mediaDir } = deps;
+  const started = performance.now();
+  const ms = () => Math.round(performance.now() - started);
+  await mkdir(join(mediaDir, OUT_SUBDIR), { recursive: true });
+
+  switch (job.kind) {
+    case 'poem': {
+      const p = parseParams('poem', job.params);
+      const { text } = await ports.llm.generate(p);
+      if (!text.trim()) throw new Error('empty completion');
+      return { result: { text, renderMs: ms() } };
+    }
+    case 'ai_image':
+    case 'ai_video': {
+      const p = parseParams(job.kind, job.params);
+      const inputPath = p.inputPath === undefined ? undefined : resolveInside(inputsDir(mediaDir), p.inputPath);
+      if (inputPath) await stat(inputPath).catch(() => { throw new PermanentError('input file missing'); });
+      const req = { prompt: p.prompt, ...(inputPath ? { inputPath } : {}) };
+      const gen = job.kind === 'ai_image' ? await ports.image.generate(req) : { ...(await ports.video.generate(req)), ext: 'mp4' as const };
+      const o = outPaths(mediaDir, job.id, gen.ext);
+      await writeFile(o.tmp, gen.bytes);
+      await rename(o.tmp, o.final);
+      return { result: { file: o.rel, bytes: gen.bytes.byteLength, renderMs: ms() } };
+    }
+    case 'greeting_video': {
+      const p = parseParams('greeting_video', job.params);
+      const o = outPaths(mediaDir, job.id, 'mp4');
+      try {
+        const { frames, fps } = await ports.greeting.render({ ...p, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        const renderMs = ms();
+        return { result: { file: o.rel, frames, renderMs, renderFps: Number(((frames * 1000) / renderMs).toFixed(2)), videoFps: fps } };
+      } finally {
+        await rm(o.tmp, { force: true });
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   POINT_PACKS, POINT_COSTS, PRO_SUBSCRIPTION, MAX_POINTS_PER_PURCHASE, findPack,
-  ApplyEntryRequest, InvoicePayload, BaseConfig, publicUrl, links, EventSchemas,
+  ApplyEntryRequest, ReferralRequest, InvoicePayload, BaseConfig, publicUrl, links, EventSchemas,
 } from '../src/index.js';
 
 // Competitor reference: 5 pts = 22 Stars, 10 = 41, 25 = 97, 50 = 183, 100 = 344 (ARCHA.12.1).
@@ -45,6 +45,15 @@ describe('ledger contract', () => {
   it('invoice payload requires version 1', () => {
     expect(InvoicePayload.safeParse({ v: 1, kind: 'points_pack', itemId: 'pack_5', userId: 7 }).success).toBe(true);
     expect(InvoicePayload.safeParse({ v: 2, kind: 'points_pack', itemId: 'pack_5', userId: 7 }).success).toBe(false);
+  });
+});
+
+describe('referral contract', () => {
+  it('accepts a pair and rejects zero/negative/missing ids (negatives)', () => {
+    expect(ReferralRequest.safeParse({ referrerId: 1, newUserId: 2 }).success).toBe(true);
+    for (const bad of [{ referrerId: 0, newUserId: 2 }, { referrerId: 1, newUserId: -2 }, { referrerId: 1 }]) {
+      expect(ReferralRequest.safeParse(bad).success).toBe(false);
+    }
   });
 });
 

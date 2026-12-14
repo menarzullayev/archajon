@@ -1,0 +1,21 @@
+import { z } from 'zod';
+
+const Env = z.object({
+  BOT_TOKEN: z.string().min(10),
+  // Must differ from BOT_TOKEN: a leaked session key must not expose initData validation, and vice versa.
+  SESSION_KEY: z.string().min(32),
+  INTERNAL_HMAC_KEY: z.string().min(16),
+  DATABASE_URL_CORE: z.string().url(),
+  LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
+  PORT_API: z.coerce.number().int().min(1).max(65535).default(8030),
+  INITDATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(86_400),
+  SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+});
+
+export type Config = z.infer<typeof Env>;
+
+export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
+  const cfg = Env.parse(env);
+  if (cfg.SESSION_KEY === cfg.BOT_TOKEN) throw new Error('SESSION_KEY must differ from BOT_TOKEN');
+  return cfg;
+}

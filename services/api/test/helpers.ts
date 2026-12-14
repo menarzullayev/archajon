@@ -1,0 +1,114 @@
+import { createHmac } from 'node:crypto';
+import { inject } from 'vitest';
+import type { Hono } from 'hono';
+import { createApp } from '../src/app.ts';
+import { signSession } from '../src/auth.ts';
+import { loadConfig, type Config } from '../src/config.ts';
+import { connect, type Sql } from '../src/db.ts';
+import type { AppEnv } from '../src/http.ts';
+import type { LedgerClient } from '../src/ledger-client.ts';
+
+export const BOT_TOKEN = '123456789:TEST-bot-token-not-real-aaaaaaaaaaaa';
+export const SESSION_KEY = 'session-key-for-tests-0123456789-abcdef';
+export const CORRECT = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1];
+
+export class FakeLedger implements LedgerClient {
+  calls: { referrerId: number; newUserId: number }[] = [];
+  fail = false;
+  async creditReferral(a: { referrerId: number; newUserId: number }): Promise<void> {
+    this.calls.push(a);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+  }
+}
+
+export interface Env {
+  app: Hono<AppEnv>;
+  admin: Sql;
+  core: Sql;
+  ledger: FakeLedger;
+  clock: { ms: number };
+  config: Config;
+  close(): Promise<void>;
+}
+
+export async function makeEnv(overrides: Record<string, string> = {}): Promise<Env> {
+  const config = loadConfig({
+    BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: inject('coreUrl'), ...overrides,
+  });
+  const core = connect(config.DATABASE_URL_CORE, 20);
+  const admin = connect(inject('adminUrl'), 2);
+  const ledger = new FakeLedger();
+  const clock = { ms: Date.now() };
+  const app = createApp({ sql: core, config, ledger, now: () => clock.ms });
+  return { app, admin, core, ledger, clock, config, close: async () => { await core.end(); await admin.end(); } };
+}
+
+export async function reset(env: Env): Promise<void> {
+  await env.admin`truncate core.users, core.questions, core.outbox, core.groups restart identity cascade`;
+  env.ledger.calls = [];
+  env.ledger.fail = false;
+  env.clock.ms = Date.now();
+}
+
+export interface TgUser { id: number; first_name: string; username?: string; language_code?: string; is_premium?: boolean }
+
+/** Signs initData exactly like Telegram does (HMAC key = HMAC("WebAppData", token)). */
+export function signInitData(fields: Record<string, string>, botToken = BOT_TOKEN): string {
+  const p = new URLSearchParams(fields);
+  const check = [...p.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => `${k}=${v}`).join('\n');
+  const secret = createHmac('sha256', 'WebAppData').update(botToken).digest();
+  p.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
+  return p.toString();
+}
+
+export function initDataFor(env: Env, user: TgUser, o: { authDate?: number; botToken?: string; startParam?: string } = {}): string {
+  const f: Record<string, string> = {
+    auth_date: String(o.authDate ?? Math.floor(env.clock.ms / 1000)),
+    query_id: 'AAH-test',
+    user: JSON.stringify(user),
+  };
+  if (o.startParam) f['start_param'] = o.startParam;
+  return signInitData(f, o.botToken);
+}
+
+export async function call(env: Env, method: string, path: string, o: { token?: string; body?: unknown; raw?: string; headers?: Record<string, string> } = {}) {
+  const headers: Record<string, string> = { ...(o.headers ?? {}) };
+  if (o.token) headers['authorization'] = `Bearer ${o.token}`;
+  let body: string | undefined;
+  if (o.raw !== undefined) body = o.raw;
+  else if (o.body !== undefined) body = JSON.stringify(o.body);
+  if (body !== undefined) headers['content-type'] = 'application/json';
+  const res = await env.app.request(path, { method, headers, ...(body !== undefined ? { body } : {}) });
+  const text = await res.text();
+  let json: any = null;
+  try { json = JSON.parse(text); } catch { /* non-JSON body */ }
+  return { status: res.status, json, text };
+}
+
+export async function login(env: Env, user: TgUser, startParam?: string) {
+  const r = await call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, user), ...(startParam ? { startParam } : {}) } });
+  return { ...r, token: r.json?.token as string };
+}
+
+/** Inserts a user directly and returns a valid session token (for tests that are not about login). */
+export async function mkUser(env: Env, id: number, name = `User${id}`, region?: string): Promise<string> {
+  await env.admin`insert into core.users (id, first_name, region) values (${id}, ${name}, ${region ?? null}) on conflict do nothing`;
+  return signSession(id, env.clock.ms, 900, SESSION_KEY);
+}
+
+export async function seedQuestions(env: Env, n = 30, topic = 'friends', lang = 'uz'): Promise<void> {
+  for (let i = 1; i <= n; i++) {
+    await env.admin`insert into core.questions (topic, lang, body, options) values (${topic}, ${lang}, ${`Savol raqami ${i}?`}, ${env.admin.json(['A', 'B', 'C', 'D'])})`;
+  }
+}
+
+/** Creates the owner's tree through the API with built-in questions 1..10 and the given correct answers. */
+export async function mkTree(env: Env, token: string, correct = CORRECT, title = 'Mening archam'): Promise<string> {
+  const r = await call(env, 'POST', '/v1/trees', {
+    token, body: { title, topic: 'friends', questions: correct.map((c, i) => ({ questionId: i + 1, correct: c })) },
+  });
+  if (r.status !== 201) throw new Error(`mkTree failed: ${r.status} ${r.text}`);
+  return r.json.id as string;
+}
+
+export const guessBody = (answers: number[], displayName = 'Do\'st') => ({ answers, displayName });

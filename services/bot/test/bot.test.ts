@@ -1,0 +1,336 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { GrammyError } from 'grammy';
+import { links } from '@archajon/shared';
+import { grammyTelegram, httpLedger, rawCall } from '../src/http-ports.js';
+import { signInternal, signedHeaders } from '../src/hmac.js';
+import { BASE, HMAC_KEY, U, USERNAME, newTreeId, msg, setup, uid } from './helpers.js';
+
+const h = setup();
+afterAll(() => h.sql.end());
+const last = () => h.tg.sent.at(-1)!;
+const flat = (b?: unknown) => JSON.stringify(b ?? null);
+
+describe('database', () => {
+  it('connects as a non-superuser limited to schema bot', async () => {
+    const [r] = await h.sql`select current_user as u, (select rolsuper from pg_roles where rolname = current_user) as su`;
+    expect(r).toEqual({ u: 'archajon_bot', su: false });
+    await expect(h.sql`select 1 from core.users limit 1`).rejects.toThrow();
+  });
+});
+
+describe('webhook security', () => {
+  it('wrong secret header -> 401, nothing processed', async () => {
+    const u = msg('/help');
+    const r = await h.post(u, { secret: 'wrong-secret-value-xx' });
+    await h.app.drain();
+    expect(r.status).toBe(401);
+    expect((await h.sql`select 1 from bot.processed_updates where update_id = ${u.update_id}`).length).toBe(0);
+  });
+  it('missing secret header -> 401', async () => {
+    expect((await h.post(msg('/help'), { secret: null })).status).toBe(401);
+  });
+  it('wrong path secret -> 404', async () => {
+    const before = h.tg.sent.length;
+    const r = await h.post(msg('/help'), { path: 'nope-nope-nope-nope-0' });
+    await h.app.drain();
+    expect(r.status).toBe(404);
+    expect(h.tg.sent.length).toBe(before);
+  });
+  it('malformed JSON body is acknowledged with 200 and does not crash', async () => {
+    expect((await h.post('{not json')).status).toBe(200);
+    expect((await h.post('{"no_update_id":1}')).status).toBe(200);
+    await h.app.drain();
+  });
+  it('valid update -> 200 and handled', async () => {
+    const r = await h.deliver(msg('/help'));
+    expect(r.status).toBe(200);
+    expect(last().text).toContain('Help');
+  });
+});
+
+describe('dedupe', () => {
+  it('replayed update_id is processed once', async () => {
+    const before = h.tg.sent.length;
+    const u = msg('/help');
+    await h.deliver(u);
+    await h.deliver(u);
+    await h.deliver(u);
+    expect(h.tg.sent.length - before).toBe(1);
+  });
+  it('30 parallel identical updates -> exactly one handled', async () => {
+    const before = h.tg.sent.length;
+    const u = msg('/help');
+    const rs = await Promise.all(Array.from({ length: 30 }, () => h.post(u)));
+    await h.app.drain();
+    expect(rs.every((r) => r.status === 200)).toBe(true);
+    expect(h.tg.sent.length - before).toBe(1);
+    expect((await h.sql`select 1 from bot.processed_updates where update_id = ${u.update_id}`).length).toBe(1);
+  });
+});
+
+describe('commands', () => {
+  it('/start replies with a Mini App web_app button built from PUBLIC_BASE_URL', async () => {
+    await h.deliver(msg('/start'));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'primary' });
+  });
+  it('/start tree_<uuid> -> web_app button with startapp param', async () => {
+    const id = newTreeId();
+    h.api.byId.set(id, { treeId: id, title: 't', guessCount: 0, ownerId: 7 });
+    await h.deliver(msg(`/start tree_${id}`));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=tree_${id}` });
+  });
+  it('/start tree_<unknown uuid> -> tree-not-found text', async () => {
+    await h.deliver(msg(`/start tree_${newTreeId()}`));
+    expect(last().text).toContain("wasn't found");
+  });
+  it.each(['tree_', 'tree_not-a-uuid', 'tree_' + 'g'.repeat(36), '../../etc', 'x'.repeat(500), "tree_1'; drop table bot.processed_updates;--"])(
+    '/start with malformed payload %#: plain start, API never asked',
+    async (payload) => {
+      const calls = h.api.byId.size;
+      await h.deliver(msg(`/start ${payload}`));
+      expect(last().text).toContain('Archajon');
+      expect(flat(last().buttons)).not.toContain('startapp');
+      expect(h.api.byId.size).toBe(calls);
+    },
+  );
+  it('/start tree_<uuid> still works when the API is down', async () => {
+    h.api.fail = true;
+    const id = newTreeId();
+    await h.deliver(msg(`/start tree_${id}`));
+    h.api.fail = false;
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: expect.stringContaining(`tree_${id}`) });
+  });
+  it('/archa: no tree -> create button; with tree -> open + share; API down -> safe error', async () => {
+    const me = { ...U, id: uid() };
+    await h.deliver(msg('/archa', { from: me }));
+    expect(last().text).toContain("don't have a tree");
+    h.api.trees.set(me.id, { treeId: newTreeId(), title: null, guessCount: 2 });
+    await h.deliver(msg('/archa', { from: me }));
+    expect(flat(last().buttons)).toContain('switchInline');
+    h.api.fail = true;
+    await h.deliver(msg('/archa', { from: me }));
+    h.api.fail = false;
+    expect(last().text).toContain('Temporary error');
+  });
+  it.each([['/top', 'top'], ['/karta', 'card'], ['/video', 'video'], ['/maktub', 'letters']])('%s opens the Mini App section', async (cmd, param) => {
+    await h.deliver(msg(cmd));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=${param}` });
+  });
+  it('/privacy has the policy link derived from PUBLIC_BASE_URL, in uz/ru/en', async () => {
+    for (const [code, word] of [['uz', 'Maxfiylik'], ['ru', 'Приватность'], ['en', 'Privacy']] as const) {
+      await h.deliver(msg('/privacy', { from: { ...U, language_code: code } }));
+      expect(last().text).toContain(word);
+      expect(last().text).toContain(`${BASE}/privacy`);
+      expect(last().buttons![0]![0]).toMatchObject({ url: `${BASE}/privacy` });
+    }
+  });
+  it('language falls back to uz for unknown codes; kk and tg exist', async () => {
+    await h.deliver(msg('/help', { from: { ...U, language_code: 'fr' } }));
+    expect(last().text).toContain('Yordam');
+    await h.deliver(msg('/help', { from: { ...U, language_code: 'kk' } }));
+    expect(last().text).toContain('Көмек');
+  });
+  it('/lang buttons: choosing a language answers the callback and switches replies', async () => {
+    const me = { ...U, id: uid() };
+    await h.deliver(msg('/lang', { from: me }));
+    expect(last().buttons!.length).toBe(5);
+    await h.deliver({ update_id: uid(), callback_query: { id: 'cb1', from: me, chat_instance: 'x', data: 'lang:ru', message: msg('/lang', { from: me }).message } });
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'cb1' });
+    await h.deliver(msg('/help', { from: me }));
+    expect(last().text).toContain('Помощь');
+  });
+  it('stale / unknown callback data is still answered', async () => {
+    await h.deliver({ update_id: uid(), callback_query: { id: 'cb2', from: U, chat_instance: 'x', data: 'garbage' } });
+    await h.deliver({ update_id: uid(), callback_query: { id: 'cb3', from: U, chat_instance: 'x', data: 'lang:zz' } });
+    await h.deliver({ update_id: uid(), callback_query: { id: 'cb4', from: U, chat_instance: 'x', game_short_name: 'g' } });
+    expect(h.tg.callbacks.map((c) => c.id)).toEqual(expect.arrayContaining(['cb2', 'cb3', 'cb4']));
+    expect(h.tg.callbacks.find((c) => c.id === 'cb3')!.text).toBeUndefined();
+  });
+  it('unknown command in private chat -> hint; in a group -> silence', async () => {
+    await h.deliver(msg('/nonsense'));
+    expect(last().text).toContain('Unknown command');
+    const before = h.tg.sent.length;
+    await h.deliver(msg('/nonsense', { chat: 'group' }));
+    expect(h.tg.sent.length).toBe(before);
+  });
+  it('/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains', async () => {
+    await h.deliver(msg('/qorbobo', { chat: 'group' }));
+    const b = last().buttons![0]![0]!;
+    expect(b).toMatchObject({ url: `https://t.me/${USERNAME}?start=qorbobo` });
+    expect('webApp' in b).toBe(false);
+    expect(last().chatId).toBe(-1001);
+    await h.deliver(msg('/qorbobo'));
+    expect(flat(last().buttons)).toContain('startgroup=qorbobo');
+  });
+  it('a group /archa never uses a web_app button', async () => {
+    await h.deliver(msg('/archa', { chat: 'group' }));
+    expect(flat(last().buttons)).not.toContain('webApp');
+  });
+});
+
+const pre = (payload = 'p', over: object = {}) => ({
+  update_id: uid(), pre_checkout_query: { id: `pq${uid()}`, from: U, currency: 'XTR', total_amount: 19, invoice_payload: payload, ...over },
+});
+const paidMsg = (charge: string, updateId = uid()) => ({
+  update_id: updateId,
+  message: { message_id: 2, date: 1, chat: { id: U.id, type: 'private', first_name: 'Ali' }, from: U,
+    successful_payment: { currency: 'XTR', total_amount: 19, invoice_payload: 'p', telegram_payment_charge_id: charge, provider_payment_charge_id: '' } },
+});
+
+describe('payments', () => {
+  it('pre_checkout ok -> answered ok, payload forwarded to the ledger', async () => {
+    const u = pre('payload-x');
+    await h.deliver(u);
+    expect(h.tg.preCheckout.at(-1)).toMatchObject({ id: u.pre_checkout_query.id, ok: true });
+    expect(h.ledger.preCalls.at(-1)).toEqual({ userId: U.id, invoicePayload: 'payload-x', totalAmount: 19, currency: 'XTR' });
+  });
+  it('pre_checkout rejected by the ledger -> ok:false with the ledger message', async () => {
+    h.ledger.preCheckoutResult = { ok: false, error: 'Narx oʻzgargan' };
+    await h.deliver(pre());
+    h.ledger.preCheckoutResult = { ok: true };
+    expect(h.tg.preCheckout.at(-1)).toEqual({ id: expect.any(String), ok: false, error: 'Narx oʻzgargan' });
+  });
+  it('ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working', async () => {
+    h.ledger.failPre = true;
+    await h.deliver(pre());
+    h.ledger.failPre = false;
+    expect(h.tg.preCheckout.at(-1)).toMatchObject({ ok: false, error: expect.stringContaining('try again') });
+    await h.deliver(msg('/help'));
+    expect(last().text).toContain('Help');
+  });
+  it('successful_payment -> ledger.paid with charge id, then thanks', async () => {
+    await h.deliver(paidMsg('chg-1'));
+    expect(h.ledger.paidCalls.at(-1)).toMatchObject({ userId: U.id, telegramChargeId: 'chg-1', totalAmount: 19, invoicePayload: 'p' });
+    expect(last().text).toContain('Payment received');
+  });
+  it('same update replayed -> paid once; same charge in a new update -> harmless duplicate', async () => {
+    const n = h.ledger.paidCalls.length;
+    const u = paidMsg('chg-2');
+    await h.deliver(u);
+    await h.deliver(u);
+    expect(h.ledger.paidCalls.length - n).toBe(1);
+    await h.deliver(paidMsg('chg-2'));
+    expect(h.ledger.paidCalls.length - n).toBe(2);
+    expect(last().text).toContain('Payment received');
+  });
+  it('ledger failing once is retried; failing always -> user told it is delayed, no crash', async () => {
+    h.ledger.failPaid = 1;
+    await h.deliver(paidMsg('chg-3'));
+    expect(last().text).toContain('Payment received');
+    h.ledger.failPaid = 99;
+    await h.deliver(paidMsg('chg-4'));
+    h.ledger.failPaid = 0;
+    expect(last().text).toContain('delayed');
+    await h.deliver(msg('/help'));
+    expect(last().text).toContain('Help');
+  });
+});
+
+describe('inline mode', () => {
+  const iq = (from: typeof U) => ({ update_id: uid(), inline_query: { id: `iq${uid()}`, from, query: '', offset: '' } });
+  it('user with a tree -> share result with links.tree, small cache', async () => {
+    const me = { ...U, id: uid() };
+    const treeId = newTreeId();
+    h.api.trees.set(me.id, { treeId, title: null, guessCount: 0 });
+    await h.deliver(iq(me));
+    const a = h.tg.inline.at(-1)!;
+    expect(a.cacheTime).toBeLessThanOrEqual(10);
+    expect(a.results[0]!.text).toContain(links.tree(USERNAME, treeId));
+  });
+  it('user without a tree (or API down) -> invitation to create one', async () => {
+    const me = { ...U, id: uid() };
+    await h.deliver(iq(me));
+    expect(h.tg.inline.at(-1)!.results[0]!.id).toBe('create');
+    h.api.fail = true;
+    await h.deliver(iq(me));
+    h.api.fail = false;
+    expect(h.tg.inline.at(-1)!.results[0]!.id).toBe('create');
+  });
+});
+
+describe('POST /internal/notify', () => {
+  it('signed request is delivered', async () => {
+    const r = await h.notify({ userId: 555, text: 'hello', buttons: [{ text: 'Open', url: 'https://example.test/x' }] });
+    expect(await r.json()).toEqual({ sent: true });
+    expect(last()).toMatchObject({ chatId: 555, text: 'hello' });
+  });
+  it('bad HMAC -> 401 and nothing sent', async () => {
+    const n = h.tg.sent.length;
+    const raw = JSON.stringify({ userId: 555, text: 'x' });
+    const ts = String(Math.floor(Date.now() / 1000));
+    const bad = { 'x-internal-timestamp': ts, 'x-internal-signature': signInternal('z'.repeat(40), ts, raw) };
+    expect((await h.notify(raw, bad)).status).toBe(401);
+    expect((await h.notify(raw, {})).status).toBe(401);
+    expect((await h.notify(raw, { ...bad, 'x-internal-signature': 'nothex' })).status).toBe(401);
+    expect(h.tg.sent.length).toBe(n);
+  });
+  it('signature over a different body, and a stale timestamp, are rejected', async () => {
+    const raw = JSON.stringify({ userId: 555, text: 'x' });
+    const other = signedHeaders(HMAC_KEY, JSON.stringify({ userId: 556, text: 'x' }));
+    expect((await h.notify(raw, other)).status).toBe(401);
+    const old = String(Math.floor(Date.now() / 1000) - 120);
+    expect((await h.notify(raw, { 'x-internal-timestamp': old, 'x-internal-signature': signInternal(HMAC_KEY, old, raw) })).status).toBe(401);
+  });
+  it('invalid body -> 400 (after a valid signature)', async () => {
+    for (const b of [{ userId: 'x', text: 'a' }, { userId: 1, text: '' }, { userId: 1, text: 'a', buttons: [{ text: 'b', url: 'http://insecure.test' }] }, 'not json']) {
+      expect((await h.notify(b)).status).toBe(400);
+    }
+  });
+  it('blocked user -> {sent:false, reason:"blocked"}', async () => {
+    h.tg.blocked.add(777);
+    const r = await h.notify({ userId: 777, text: 'hi' });
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({ sent: false, reason: 'blocked' });
+  });
+});
+
+describe('GET /health', () => {
+  it('reports db up', async () => {
+    const r = await h.app.request('/health');
+    expect(await r.json()).toEqual({ ok: true, db: 'up' });
+  });
+});
+
+describe('HTTP port implementations (no network: fakes only)', () => {
+  it('httpLedger signs `${ts}.${body}` with the key and parses the answer', async () => {
+    let seen: { url: string; headers: Headers; body: string } | undefined;
+    const fake = (async (url: string, init: RequestInit) => {
+      seen = { url, headers: new Headers(init.headers), body: String(init.body) };
+      return Response.json({ ok: false, error: 'no' });
+    }) as unknown as typeof fetch;
+    const r = await httpLedger('http://127.0.0.1:8031', HMAC_KEY, fake).preCheckout({ userId: 1, invoicePayload: 'p', totalAmount: 1, currency: 'XTR' });
+    expect(r).toEqual({ ok: false, error: 'no' });
+    expect(seen!.url).toBe('http://127.0.0.1:8031/v1/stars/pre-checkout');
+    const ts = seen!.headers.get('x-internal-timestamp')!;
+    expect(seen!.headers.get('x-internal-signature')).toBe(signInternal(HMAC_KEY, ts, seen!.body));
+  });
+  it('httpLedger throws on 500 and on a malformed answer', async () => {
+    const f500 = (async () => new Response('x', { status: 500 })) as unknown as typeof fetch;
+    const fbad = (async () => Response.json({ weird: 1 })) as unknown as typeof fetch;
+    const i = { userId: 1, telegramChargeId: 'c', invoicePayload: 'p', totalAmount: 1 };
+    await expect(httpLedger('http://x', HMAC_KEY, f500).paid(i)).rejects.toThrow();
+    await expect(httpLedger('http://x', HMAC_KEY, fbad).paid(i)).rejects.toThrow();
+  });
+  const tgErr = (code: number) => new GrammyError('x', { ok: false, error_code: code, description: 'd' }, 'sendMessage', {});
+  it('grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style', async () => {
+    const calls: unknown[] = [];
+    let n = 0;
+    const api = {
+      sendMessage: async (_c: number, _t: string, o: unknown) => {
+        calls.push(o);
+        if (n++ === 0) throw tgErr(400);
+      },
+    } as never;
+    await grammyTelegram(api).sendMessage(1, 'x', [[{ text: 'a', url: 'https://e.test', style: 'danger' }]]);
+    expect(JSON.stringify(calls[0])).toContain('"style":"danger"');
+    expect(JSON.stringify(calls[1])).not.toContain('style');
+    const blocked = grammyTelegram({ sendMessage: async () => { throw tgErr(403); } } as never);
+    await expect(blocked.sendMessage(1, 'x')).rejects.toMatchObject({ name: 'BlockedError' });
+  });
+  it('rawCall error never contains the token', async () => {
+    const f = (async () => { throw new Error('connect https://api.telegram.org/botSECRETTOKEN/x'); }) as unknown as typeof fetch;
+    await expect(rawCall('SECRETTOKEN', 'setMySettings', {}, f)).rejects.not.toThrow(/SECRETTOKEN/);
+    const f2 = (async () => Response.json({ ok: false }, { status: 400 })) as unknown as typeof fetch;
+    await expect(rawCall('SECRETTOKEN', 'm', {}, f2)).rejects.not.toThrow(/SECRETTOKEN/);
+  });
+});

@@ -1,0 +1,190 @@
+import type { Hono } from 'hono';
+import { z } from 'zod';
+import type { Sql } from '../db.ts';
+import {
+  LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
+  TREE_TOPICS, emit, levelFor,
+} from '../domain.ts';
+import { ApiError } from '../errors.ts';
+import { parseBody, parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
+
+const option = z.number().int().min(0).max(3);
+const QuestionRef = z.strictObject({ questionId: z.number().int().positive(), correct: option });
+const CustomQuestion = z
+  .strictObject({
+    body: z.string().trim().min(5).max(200),
+    options: z.array(z.string().trim().min(1).max(100)).length(4),
+    correct: option,
+  })
+  .refine((q) => new Set(q.options.map((o) => o.toLowerCase())).size === 4);
+
+const CreateTree = z
+  .strictObject({
+    title: z.string().trim().min(1).max(32),
+    topic: z.enum(PERSONAL_TOPICS),
+    questions: z.array(z.union([QuestionRef, CustomQuestion])).length(QUESTIONS_PER_TREE),
+  })
+  .refine((t) => t.questions.filter((q) => 'body' in q).length <= MAX_CUSTOM_QUESTIONS)
+  .refine((t) => {
+    const ids = t.questions.flatMap((q) => ('questionId' in q ? [q.questionId] : []));
+    return new Set(ids).size === ids.length;
+  });
+
+const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
+
+const QuestionsQuery = z.object({
+  topic: z.enum(TREE_TOPICS).optional(),
+  lang: z.enum(LANGS).optional(),
+  limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(10),
+});
+
+const GuessBody = z.strictObject({
+  answers: z.array(option).length(QUESTIONS_PER_TREE),
+  displayName: z.string().trim().min(1).max(32),
+});
+
+interface TreeRow { id: string; title: string; topic: string; level: string; owner_id: number; owner_name: string }
+
+/** Public tree view. Never contains correct answers or the owner's id. */
+async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
+  const ornaments = await sql<{ display_name: string; score: number; slot: number }[]>`
+    select display_name, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
+    from core.guesses where tree_id = ${t.id}
+    order by score desc, created_at, id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
+  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id}`;
+  return {
+    id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,
+    guessCount: n,
+    ornaments: ornaments.map((o) => ({ displayName: o.display_name, score: o.score, slot: o.slot })),
+  };
+}
+
+const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, u.first_name as owner_name`;
+
+export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
+  app.get('/v1/questions', async (c) => {
+    const q = parseQuery(c, QuestionsQuery);
+    const uid = c.get('userId');
+    const [me] = await sql<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
+    const lang = q.lang ?? me?.language_code ?? 'uz';
+    const rows = await sql<{ id: number; body: string; options: string[] }[]>`
+      select id, body, options from core.questions
+      where active and author_id is null and lang = ${lang} ${q.topic ? sql`and topic = ${q.topic}` : sql``}
+      order by random() limit ${q.limit}`;
+    return c.json({ questions: rows });
+  });
+
+  app.post('/v1/trees', async (c) => {
+    const uid = c.get('userId');
+    const b = await parseBody(c, CreateTree);
+    const refs = b.questions.flatMap((q) => ('questionId' in q ? [q.questionId] : []));
+
+    const id = await sql.begin(async (tx) => {
+      const [tree] = await tx<{ id: string }[]>`
+        insert into core.trees (owner_id, title, topic) values (${uid}, ${b.title}, ${b.topic})
+        on conflict do nothing returning id`;
+      // trees_one_personal_per_user (partial UNIQUE) is the single source of truth for "one tree per user"
+      if (!tree) throw new ApiError(409, 'TREE_EXISTS');
+
+      if (refs.length > 0) {
+        // only built-in, active questions: another user's custom question must not be referenced
+        const ok = await tx<{ id: number }[]>`select id from core.questions where id in ${tx(refs)} and author_id is null and active`;
+        if (ok.length !== refs.length) throw new ApiError(400, 'UNKNOWN_QUESTION');
+      }
+      const [me] = await tx<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
+      const rows: { tree_id: string; position: number; question_id: number; correct_option: number }[] = [];
+      for (const [i, q] of b.questions.entries()) {
+        let questionId: number;
+        if ('questionId' in q) questionId = q.questionId;
+        else {
+          const [ins] = await tx<{ id: number }[]>`
+            insert into core.questions (topic, lang, body, options, author_id)
+            values (${b.topic}, ${me?.language_code ?? 'uz'}, ${q.body}, ${tx.json(q.options)}, ${uid}) returning id`;
+          questionId = ins!.id;
+        }
+        rows.push({ tree_id: tree.id, position: i + 1, question_id: questionId, correct_option: q.correct });
+      }
+      await tx`insert into core.tree_questions ${tx(rows)}`;
+      await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
+      return tree.id;
+    });
+    return c.json({ id }, 201);
+  });
+
+  // Registered before /v1/trees/:id so "me" is not parsed as an id.
+  app.get('/v1/trees/me', async (c) => {
+    const uid = c.get('userId');
+    const [t] = await sql<TreeRow[]>`
+      select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id
+      where t.owner_id = ${uid} and t.kind = 'personal'`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    return c.json(await treeView(sql, t, uid));
+  });
+
+  app.get('/v1/trees/:id', async (c) => {
+    const [t] = await sql<TreeRow[]>`
+      select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id where t.id = ${treeIdParam(c)}`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    return c.json(await treeView(sql, t, c.get('userId')));
+  });
+
+  app.patch('/v1/trees/:id', async (c) => {
+    const uid = c.get('userId');
+    const id = treeIdParam(c);
+    const b = await parseBody(c, EditTree);
+    const [t] = await sql<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id}`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');
+    // owner re-checked in the WHERE so a stale read cannot edit someone else's tree
+    await sql`update core.trees set title = ${b.title} where id = ${id} and owner_id = ${uid}`;
+    return c.json({ id, title: b.title });
+  });
+
+  app.get('/v1/trees/:id/quiz', async (c) => {
+    const uid = c.get('userId');
+    const id = treeIdParam(c);
+    const [t] = await sql<{ title: string; guessed: boolean }[]>`
+      select title, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid}) as guessed
+      from core.trees where id = ${id}`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    // correct_option is deliberately not selected
+    const qs = await sql<{ position: number; id: number; body: string; options: string[] }[]>`
+      select tq.position::int as position, q.id, q.body, q.options
+      from core.tree_questions tq join core.questions q on q.id = tq.question_id
+      where tq.tree_id = ${id} order by tq.position`;
+    return c.json({ treeId: id, title: t.title, alreadyGuessed: t.guessed, questions: qs });
+  });
+
+  app.post('/v1/trees/:id/guess', async (c) => {
+    const uid = c.get('userId');
+    const id = treeIdParam(c);
+    const b = await parseBody(c, GuessBody);
+
+    const out = await sql.begin(async (tx) => {
+      // Row lock serialises guesses per tree so the level is computed from every committed guess.
+      const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} for update`;
+      if (!t) throw new ApiError(404, 'NOT_FOUND');
+      if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
+
+      const correct = await tx<{ correct_option: number }[]>`
+        select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
+      if (correct.length !== QUESTIONS_PER_TREE) throw new ApiError(404, 'NOT_FOUND');
+      const correctAnswers = correct.map((r) => r.correct_option);
+      const score = b.answers.reduce((n, a, i) => n + (a === correctAnswers[i] ? 1 : 0), 0);
+
+      // UNIQUE (tree_id, guesser_id) decides duplicates
+      const ins = await tx`
+        insert into core.guesses (tree_id, guesser_id, display_name, score, answers)
+        values (${id}, ${uid}, ${b.displayName}, ${score}, ${tx.json(b.answers)})
+        on conflict (tree_id, guesser_id) do nothing returning id`;
+      if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
+
+      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${id}`;
+      const level = levelFor(n);
+      await tx`update core.trees set level = ${level} where id = ${id}`;
+      await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });
+      return { score, correctAnswers, level, guessCount: n };
+    });
+    return c.json(out, 201);
+  });
+}

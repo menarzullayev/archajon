@@ -32,3 +32,18 @@ export const InvoicePayload = z.object({
   userId: z.number().int().positive(),
 });
 export type InvoicePayload = z.infer<typeof InvoicePayload>;
+
+/** POST /v1/referrals. The ledger derives the idempotency key itself (`ref:<referrer>:<newUser>`); first referrer wins, 50 credits/day cap. */
+export const ReferralRequest = z.object({
+  referrerId: z.number().int().positive(),
+  newUserId: z.number().int().positive(),
+});
+export type ReferralRequest = z.infer<typeof ReferralRequest>;
+
+export const ReferralResponse = z.object({
+  credited: z.boolean(),
+  duplicate: z.boolean().optional(),
+  balance: z.number().int().min(0).optional(),
+  reason: z.enum(['SELF_REFERRAL', 'ALREADY_REFERRED', 'DAILY_CAP']).optional(),
+});
+export type ReferralResponse = z.infer<typeof ReferralResponse>;

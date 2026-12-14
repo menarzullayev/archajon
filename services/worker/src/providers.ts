@@ -1,0 +1,99 @@
+import { readFile } from 'node:fs/promises';
+import type { ImagePort, LlmPort, VideoPort } from './ports.js';
+
+// Thin HTTPS clients. They are never called from tests (ports are faked) and have NOT been exercised against the live APIs.
+// Keys come from the caller (env) and are only ever placed in request headers, never in errors or logs.
+
+const OPENAI = 'https://api.openai.com/v1';
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+
+async function call(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
+  const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
+  if (!res.ok) throw new Error(`provider HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  return res;
+}
+
+const poemPrompt = (p: { prompt: string; language: string }) =>
+  `Write a short, warm New Year poem (4-8 lines) in ${{ uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English' }[p.language]}. Topic: ${p.prompt}. Output only the poem.`;
+
+export function openaiLlm(apiKey: string, model = 'gpt-4o-mini'): LlmPort {
+  return {
+    async generate(req) {
+      const res = await call(`${OPENAI}/chat/completions`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content: poemPrompt(req) }], max_tokens: 400 }),
+      }, 60_000);
+      const j = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      return { text: j.choices?.[0]?.message?.content ?? '' };
+    },
+  };
+}
+
+export function geminiLlm(apiKey: string, model = 'gemini-2.0-flash'): LlmPort {
+  return {
+    async generate(req) {
+      const res = await call(`${GEMINI}/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': apiKey, 'content-type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: poemPrompt(req) }] }] }),
+      }, 60_000);
+      const j = (await res.json()) as { candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }> };
+      return { text: j.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('') ?? '' };
+    },
+  };
+}
+
+export function openaiImage(apiKey: string, model = 'gpt-image-1'): ImagePort {
+  return {
+    async generate({ prompt, inputPath }) {
+      const auth = { authorization: `Bearer ${apiKey}` };
+      let res: Response;
+      if (inputPath) {
+        const form = new FormData();
+        form.set('model', model);
+        form.set('prompt', prompt);
+        form.set('image', new Blob([new Uint8Array(await readFile(inputPath))], { type: 'image/jpeg' }), 'input.jpg');
+        res = await call(`${OPENAI}/images/edits`, { method: 'POST', headers: auth, body: form }, 180_000);
+      } else {
+        res = await call(`${OPENAI}/images/generations`, {
+          method: 'POST',
+          headers: { ...auth, 'content-type': 'application/json' },
+          body: JSON.stringify({ model, prompt, size: '1024x1536' }),
+        }, 180_000);
+      }
+      const b64 = ((await res.json()) as { data?: Array<{ b64_json?: string }> }).data?.[0]?.b64_json;
+      if (!b64) throw new Error('provider returned no image');
+      return { bytes: Buffer.from(b64, 'base64'), ext: 'png' };
+    },
+  };
+}
+
+/** Gemini Veo long-running generation: submit, poll the operation, download the clip. */
+export function geminiVideo(apiKey: string, model = 'veo-3.0-generate-001', maxWaitMs = 8 * 60_000): VideoPort {
+  const headers = { 'x-goog-api-key': apiKey, 'content-type': 'application/json' };
+  return {
+    async generate({ prompt, inputPath }) {
+      const instance: Record<string, unknown> = { prompt };
+      if (inputPath) instance.image = { bytesBase64Encoded: (await readFile(inputPath)).toString('base64'), mimeType: 'image/jpeg' };
+      const start = await call(`${GEMINI}/models/${model}:predictLongRunning`, { method: 'POST', headers, body: JSON.stringify({ instances: [instance] }) }, 60_000);
+      const { name } = (await start.json()) as { name?: string };
+      if (!name) throw new Error('provider returned no operation');
+      const deadline = Date.now() + maxWaitMs;
+      while (Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 10_000));
+        const op = (await (await call(`${GEMINI}/${name}`, { headers }, 30_000)).json()) as {
+          done?: boolean;
+          error?: { message?: string };
+          response?: { generateVideoResponse?: { generatedSamples?: Array<{ video?: { uri?: string } }> } };
+        };
+        if (!op.done) continue;
+        if (op.error) throw new Error(`provider error: ${(op.error.message ?? '').slice(0, 200)}`);
+        const uri = op.response?.generateVideoResponse?.generatedSamples?.[0]?.video?.uri;
+        if (!uri) throw new Error('provider returned no video');
+        return { bytes: new Uint8Array(await (await call(uri, { headers: { 'x-goog-api-key': apiKey } }, 120_000)).arrayBuffer()) };
+      }
+      throw new Error('video generation timed out');
+    },
+  };
+}
