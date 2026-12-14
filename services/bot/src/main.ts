@@ -6,6 +6,7 @@ import { createBot } from './bot.js';
 import { parseKeyRing } from '@archajon/shared';
 import { loadEnv } from './config.js';
 import { grammyTelegram, httpApi, httpLedger } from './http-ports.js';
+import { createNotifier, pgNotifications } from './notifier.js';
 import { pgSupport } from './support.js';
 
 const env = loadEnv(process.env);
@@ -18,4 +19,6 @@ const bot = createBot({
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
 });
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET });
+const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`) });
+notifier.start();
 serve({ fetch: app.fetch, hostname: '127.0.0.1', port: env.PORT_BOT }, (i) => console.log(`bot listening on 127.0.0.1:${i.port}`));

@@ -8,7 +8,7 @@ const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a
 
 function setup(rows: { id: number; tg_file_id: string; kind: string }[], files: Record<string, Uint8Array | null | Error>) {
   const records: unknown[][] = []; const logs: string[] = [];
-  const port: MaintenancePort = { async query(_s, sql, params = []) { if (sql.includes('claim_pending_media')) return rows; if (sql.includes('record_media_scan')) records.push(params); return []; } };
+  const port: MaintenancePort = { tx: (schema, fn) => fn((sql, params) => port.query(schema, sql, params)), async query(_s, sql, params = []) { if (sql.includes('claim_pending_media')) return rows; if (sql.includes('record_media_scan')) records.push(params); return []; } };
   const files_ = { async download(id: string) { const f = files[id]; if (f instanceof Error) throw f; return f ?? null; } };
   return { port, files: files_, records, log: (m: string) => logs.push(m), logs };
 }

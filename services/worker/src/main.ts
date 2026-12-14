@@ -7,6 +7,7 @@ import { remotionGreeting } from './render.js';
 import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
 import { clamdEngine } from './clamd.js';
+import { startOutboxLoop } from './outbox-consumer.js';
 import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
 
@@ -39,6 +40,8 @@ runner.start();
 const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
 const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, engine });
 scheduler.start();
+// events that need a reaction in another schema: account deletion cascade, guess/job notifications, paid gifts
+const outbox = startOutboxLoop({ port: maintenance, log, sources: (schema) => (schema === 'jobs' || config.maintenanceUrls[schema] ? { schema, tx: (fn) => maintenance.tx(schema, fn) } : null) });
 log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
 
 let closing = false;
@@ -48,6 +51,7 @@ async function shutdown(sig: string) {
   log(`${sig}: draining ${runner.inflight} job(s)`);
   clearInterval(janitorTimer);
   scheduler.stop();
+  outbox.stop();
   await runner.stop();
   await maintenance.close();
   health.close();

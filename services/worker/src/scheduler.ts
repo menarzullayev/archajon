@@ -3,6 +3,9 @@ import type { KeyRing } from '@archajon/shared';
 import { nextRun } from './cron.js';
 import { buildExports, expireExports } from './exports.js';
 import { scanLetterMedia, telegramFiles } from './media-scan.js';
+import { sweepExpiredFiles } from './files-sweep.js';
+import { purge, windowDays } from './retention.js';
+import { refreshRates } from './rates.js';
 import { scanPendingInputs, type ScanOptions } from './scan.js';
 
 /**
@@ -12,7 +15,11 @@ import { scanPendingInputs, type ScanOptions } from './scan.js';
  * (the worker never gets a role that can read another schema's tables).
  */
 export type Schema = 'core' | 'analytics' | 'ledger' | 'bot' | 'jobs';
-export interface MaintenancePort { query(schema: Schema, statement: string, params?: unknown[]): Promise<Record<string, unknown>[]> }
+export interface MaintenancePort {
+  query(schema: Schema, statement: string, params?: unknown[]): Promise<Record<string, unknown>[]>;
+  /** One transaction on that schema's role (outbox batches need claim + ack to commit together). */
+  tx<T>(schema: Schema, fn: (q: (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>) => Promise<T>): Promise<T>;
+}
 
 /** Either one SQL statement of a schema, or code that needs more than SQL (files, Telegram, the antivirus). */
 export type Handler = { schema: Schema; statement: string } | { run: (c: HandlerCtx) => Promise<unknown> };
@@ -37,12 +44,16 @@ export const HANDLERS: Record<string, Handler> = {
   'core.purge_soft_deleted': { schema: 'core', statement: 'select * from core.purge_soft_deleted()' },
   'core.ensure_audit_partitions': { schema: 'core', statement: 'select core.ensure_audit_partitions(1, 3)' },
   'analytics.ensure_event_partitions': { schema: 'analytics', statement: 'select analytics.ensure_event_partitions(1, 3)' },
-  'analytics.drop_old_event_partitions': { schema: 'analytics', statement: 'select analytics.drop_old_event_partitions(90)' },
+  'analytics.drop_old_event_partitions': { run: async (c) => c.port.query('analytics', 'select analytics.drop_old_event_partitions($1)', [await windowDays(c, 'retention.analytics_events_days', 90)]) },
   'analytics.rollup_day': { schema: 'analytics', statement: 'select analytics.rollup_day(current_date - 1)' },   // yesterday is complete
-  'analytics.purge_expired': { schema: 'analytics', statement: 'select * from analytics.purge_expired()' },
-  'jobs.purge_expired': { schema: 'jobs', statement: 'select * from jobs.purge_expired()' },
-  'bot.purge_expired': { schema: 'bot', statement: 'select * from bot.purge_expired()' },
-  'ledger.purge_expired': { schema: 'ledger', statement: 'select * from ledger.purge_expired()' },
+  'analytics.purge_expired': { run: (c) => purge(c, 'analytics', 'analytics.purge_expired', [['retention.analytics_events_days', 90]]) },
+  'jobs.purge_expired': { run: (c) => purge(c, 'jobs', 'jobs.purge_expired', [['retention.job_events_days', 90], ['retention.jobs_days', 180]]) },
+  'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
+  'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },
+  'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
+  'ledger.refresh_rates': { run: (c) => refreshRates(c) },
+  'bot.purge_expired': { run: (c) => purge(c, 'bot', 'bot.purge_expired', [['retention.bot_updates_days', 7], ['retention.bot_rate_days', 1]]) },
+  'ledger.purge_expired': { run: (c) => purge(c, 'ledger', 'ledger.purge_expired', [['retention.ledger_raw_days', 180]]) },
 };
 
 export interface SchedulerOpts {
@@ -116,6 +127,10 @@ export function pgMaintenance(urls: Partial<Record<Schema, string>>, jobs: postg
       let p = pools.get(schema);
       if (!p) { p = connect(url); pools.set(schema, p); }
       return p.unsafe(statement, params as never[]) as unknown as Record<string, unknown>[];
+    },
+    async tx(schema, fn) {
+      const sql = schema === 'jobs' ? jobs : (() => { const url = urls[schema]; if (!url) throw new Error(`DATABASE_URL_${schema.toUpperCase()} is not configured`); let p = pools.get(schema); if (!p) { p = connect(url); pools.set(schema, p); } return p; })();
+      return sql.begin((t) => fn(async (statement, params = []) => t.unsafe(statement, params as never[]) as unknown as Record<string, unknown>[])) as unknown as Promise<never>;
     },
     async close() { await Promise.all([...pools.values()].map((p) => p.end({ timeout: 5 }))); },
   };

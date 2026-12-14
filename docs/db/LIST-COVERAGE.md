@@ -12,3 +12,20 @@ Holat belgilari: **OK** = jadval/ustun/funksiya + test bor; **0013** = shu migra
 | OCHIQ | 11 (real hajmda EXPLAIN), 45 (replika: hujjatlangan, hozir kerak emas), 63 (yuklama testi), 96 (RLS: ataylab ishlatilmaydi, `DESIGN-NOTES.md`), 109 (backup tekshiruvi: oyiga bir marta qo'lda), 120 (keyset-sahifalash: API hali `offset` ishlatadi) | qaror: ARCHA.20 |
 
 Eslatma: bu jadval bandlarni **men** tasnifladim; har bandning "KOD" deb belgilanishi baza ichida tekshirilmadi.
+
+## Yangilanish 2026-12-15 (ARCHA.21): "KOD" bandlari dalil bilan tekshirildi
+
+| Band | Tekshiruv | Natija |
+|---|---|---|
+| 7, 39, 87, 121 | `grep`: so'rov tanalari `z.strictObject` | Hamma yozuv endpoint'lari qat'iy; faqat session/konfig/query sxemalari oddiy `z.object` |
+| 30 | `grep .unsafe(` | Faqat 4 joy: migrator (fayl matni) va worker (`HANDLERS` ichidagi doimiy SQL); foydalanuvchi matni hech qachon SQL'ga qo'shilmaydi |
+| 2, 89 | API'da cheklov yo'q edi | **Qo'shildi** (0016 `core.hit_rate_limit` + API middleware: 240/daq o'qish, 60/daq yozish, `/v1/auth` IP bo'yicha 30/daq), testlangan |
+| 81 | API sarlavhalari yo'q edi | **Qo'shildi**: `nosniff`, `DENY`, CSP `default-src 'none'`, HSTS, `no-store` |
+| 18 | Taym-autlar | **Qo'shildi**: har servis roliga `statement_timeout` (10-300 s), `lock_timeout 5s`, `idle_in_transaction 30s`; tashqi so'rovlarda `AbortSignal.timeout` bor |
+| 33 | `pnpm audit --prod` | Zaif paket topilmadi (2026-12-15) |
+| 113, 114 | `git ls-files` bo'yicha token/kalit izlash + GitHub secret scanning | Faqat testdagi soxta token; haqiqiy sir yo'q |
+| 144 | `/internal/*` | HMAC bilan himoyalangan, imzo, vaqt oynasi va tana o'zgartirilishi testlangan |
+| 145-147 | `engines`, lock | Node >=24, `pnpm-lock.yaml` bor; `.nvmrc` yo'q (kichik bo'shliq) |
+| 122 | CORS | Sozlanmagan: Mini App va API bir origin'dan xizmat qilishi kerak; **deploy'da tekshiriladi** |
+| 80, 82-86, 31-32, 74-76 | Mini App frontend | Frontend hali yo'q: tekshirib bo'lmaydi |
+| 1, 14-17, 21-25, 27, 44, 46-50, 52-54, 56-59, 64-65, 70-71, 77-79, 102-103, 107-108, 111-112, 123-126 | Infratuzilma/jarayon | Bu bosqichda tekshirilmadi (deploy va monitoring bosqichi) |

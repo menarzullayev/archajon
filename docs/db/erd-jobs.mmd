@@ -54,12 +54,12 @@ erDiagram
     timestamptz scanned_at
   }
   JOBS_JOB_EVENTS {
-    bigserial id PK
+    bigint id PK
     uuid job_id FK
     text kind
     integer attempt
     jsonb detail
-    timestamptz at
+    timestamptz at PK
   }
   JOBS_PROVIDER_USAGE {
     date day PK
@@ -101,6 +101,15 @@ erDiagram
     bigint run_count
     bigint fail_count
     timestamptz created_at
+  }
+  JOBS_BACKUP_RUNS {
+    bigserial id PK
+    text kind
+    boolean ok
+    bigint bytes
+    integer seconds
+    text detail
+    timestamptz at
   }
   JOBS_JOBS ||--o{ JOBS_JOB_ASSETS : "job_id"
   JOBS_JOBS ||--o{ JOBS_JOB_INPUTS : "job_id"

@@ -3,8 +3,11 @@
 set -u
 A=$HOME/apps/archajon; export PATH=$A/runtime/pg/bin:$PATH; export PGPASSWORD="$(cat $A/.secrets/pg_superuser.pw)"
 DB=archajon_mig_test; P="-h 127.0.0.1 -p 5993 -U archajon -q -v ON_ERROR_STOP=1"; F=$HOME/apps/archajon/tmp/aj_all.sql
-trap 'psql $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1; rm -f $F $HOME/apps/archajon/tmp/aj_c1.$$ $HOME/apps/archajon/tmp/aj_c2.$$ $HOME/apps/archajon/tmp/aj_pre13.sql $HOME/apps/archajon/tmp/aj_post13.sql; psql $P -d postgres -c "drop database if exists archajon_upg_test" >/dev/null 2>&1' EXIT
+trap 'psql $P -d postgres -c "drop database if exists $DB" >/dev/null 2>&1; rm -f $F $HOME/apps/archajon/tmp/aj_c1.$$ $HOME/apps/archajon/tmp/aj_c2.$$ $HOME/apps/archajon/tmp/aj_pre13.sql $HOME/apps/archajon/tmp/aj_post13.sql $HOME/apps/archajon/tmp/aj_pre16.sql $HOME/apps/archajon/tmp/aj_post16.sql; psql $P -d postgres -c "drop database if exists archajon_upg16_test" >/dev/null 2>&1; psql $P -d postgres -c "drop database if exists archajon_upg_test" >/dev/null 2>&1' EXIT
 psql $P -d postgres -c "drop database if exists $DB" -c "create database $DB" >/dev/null 2>&1
+# Role settings (timeouts) live on the cluster-wide roles, so a previous run would hide a missing ALTER ROLE. Reset them; the migrations set them again.
+# (The roles are shared with the real archajon database on this cluster; its settings are restored by this very run, which ends with 0016 applied.)
+for r in core ledger jobs bot analytics; do psql $P -d postgres -c "alter role archajon_$r reset all" >/dev/null 2>&1; done
 psql $P -d $DB -f $F 2>&1 | grep -E "PASS|ERROR|FAIL|assert"; [ "${PIPESTATUS[0]}" = 0 ] || { echo "SQL TESTS FAILED"; exit 1; }
 
 # concurrency 1: two sessions claim from 6 jobs while each holds its lock for 2 s -> no overlap
@@ -117,7 +120,26 @@ GOT=$(grep -Ec '^[0-9a-f]{8}-' $TD/race.out); UNIQ=$(grep -E '^[0-9a-f]{8}-' $TD
 if [ "$GOT" -ge 10 ] && [ "$UNIQ" = "$GOT" ]; then echo "CONCURRENT EXPORT CLAIM PASS ($GOT claims, no export twice)"; else echo "CONCURRENT EXPORT CLAIM FAIL (got=$GOT unique=$UNIQ)"; exit 1; fi
 rm -f $TD/race.out
 
+# race K: ten senders claim notifications at once: every notification goes to exactly one sender
+psql $P -d $DB -At -c "insert into core.users(id, first_name) values (9981,'N') on conflict do nothing; insert into core.notifications(user_id, kind, dedupe_key, status, send_after, transactional) select 9981, 'export_ready', 'race-n-' || g, 'pending', now() - interval '1 minute', true from generate_series(1, 30) g" >/dev/null
+race 10 "select id from core.notification_claim(3)"
+GOT=$(grep -Ec '^[0-9]+$' $TD/race.out); UNIQ=$(grep -E '^[0-9]+$' $TD/race.out | sort -u | wc -l)
+if [ "$GOT" = 30 ] && [ "$UNIQ" = 30 ]; then echo "CONCURRENT NOTIFICATION CLAIM PASS (10 senders, 30 notifications, none twice)"; else echo "CONCURRENT NOTIFICATION CLAIM FAIL (got=$GOT unique=$UNIQ)"; exit 1; fi
+rm -f $TD/race.out
+
+# race L: ten sweepers run the deletion sweeper at once: each due account is processed once, one event each
+psql $P -d $DB -At -c "insert into core.users(id, first_name) select 9990 + g, 'D' from generate_series(1, 5) g on conflict do nothing; select core.request_deletion(9990 + g) from generate_series(1, 5) g; update core.deletion_requests set requested_at = now() - interval '15 days', grace_until = now() - interval '1 day' where user_id between 9991 and 9995" >/dev/null
+race 10 "select core.process_due_deletions()"
+EV=$(psql $P -d $DB -At -c "select count(*) from core.outbox where topic = 'user.deleted.v1' and (payload->>'userId')::bigint between 9991 and 9995"); ERRS=$(grep -ci 'error' $TD/race.out); DONE=$(psql $P -d $DB -At -c "select count(*) from core.deletion_requests where user_id between 9991 and 9995 and status = 'done'")
+if [ "$EV" = 5 ] && [ "$DONE" = 5 ] && [ "$ERRS" = 0 ]; then echo "CONCURRENT DELETION SWEEP PASS (10 sweepers, 5 accounts, 5 events, no errors)"; else echo "CONCURRENT DELETION SWEEP FAIL (events=$EV done=$DONE errors=$ERRS)"; exit 1; fi
+rm -f $TD/race.out
+
 # upgrade: data written under 0012 survives 0013
 psql $P -d postgres -c "drop database if exists archajon_upg_test" -c "create database archajon_upg_test" >/dev/null 2>&1
 psql $P -d archajon_upg_test -f $HOME/apps/archajon/tmp/aj_pre13.sql >/dev/null 2>&1 || { echo "UPGRADE FAIL (0001-0012 + seed did not apply)"; exit 1; }
 psql $P -d archajon_upg_test -f $HOME/apps/archajon/tmp/aj_post13.sql 2>&1 | grep -E "PASS|ERROR|assert" ; [ "${PIPESTATUS[0]}" = 0 ] || { echo "UPGRADE FAIL"; exit 1; }
+
+# upgrade: data written under 0015 survives 0016 (partition conversion of tree_events and job_events)
+psql $P -d postgres -c "drop database if exists archajon_upg16_test" -c "create database archajon_upg16_test" >/dev/null 2>&1
+psql $P -d archajon_upg16_test -f $HOME/apps/archajon/tmp/aj_pre16.sql >/dev/null 2>&1 || { echo "UPGRADE16 FAIL (0001-0015 + seed did not apply)"; exit 1; }
+psql $P -d archajon_upg16_test -f $HOME/apps/archajon/tmp/aj_post16.sql 2>&1 | grep -E "PASS|ERROR|assert" ; [ "${PIPESTATUS[0]}" = 0 ] || { echo "UPGRADE16 FAIL"; exit 1; }
