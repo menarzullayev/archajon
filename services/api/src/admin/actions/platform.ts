@@ -82,14 +82,14 @@ export const platform = [
       const l = c.deps.admin?.ledger;
       const refunds = l ? (await l.refundRequests('requested').catch(() => [])).filter((r) => r.id > i.refund) : [];
       const flags = l ? (await l.fraudFlags('open').catch(() => [])).filter((f) => f.id > i.flag) : [];
-      const reports = await c.sql`select id, target_kind, question_id, text_key, lang, reason from core.content_reports where status = 'new' and id > ${i.contentReport} order by id limit 20`;
+      const reports = await c.sql`select id, target_kind, question_id, text_key, job_id, lang, reason from core.content_reports where status = 'new' and id > ${i.contentReport} order by id limit 20`;
       const failed = (await c.sql`select * from core.admin_schedules()`).filter((s) => s.last_status === 'failed')
         .map((s) => ({ key: `${s.name}@${new Date(s.last_run_at as Date).toISOString()}`, name: s.name as string, lastError: (s.last_error ?? null) as string | null }))
         .filter((s) => !i.failedSeen.includes(s.key));
       return {
         refunds: refunds.map((r) => ({ id: r.id, userId: r.userId, chargeId: r.telegramChargeId, reason: r.reason ? r.reason.slice(0, 120) : null })),
         flags: flags.map((f) => ({ id: f.id, userId: f.userId, kind: f.kind, score: f.score })),
-        contentReports: reports.map((r) => ({ id: Number(r.id), targetKind: r.target_kind, questionId: r.question_id, textKey: r.text_key, lang: r.lang, reason: r.reason })),
+        contentReports: reports.map((r) => ({ id: Number(r.id), targetKind: r.target_kind, questionId: r.question_id, textKey: r.text_key, jobId: r.job_id, lang: r.lang, reason: r.reason })),
         failedSchedules: failed,
       };
     },

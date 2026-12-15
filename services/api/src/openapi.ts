@@ -48,7 +48,7 @@ const treeId = z.string().uuid();
 const tree = z.object({
   id: treeId, title: z.string(), topic: z.string(), level: z.enum(['plain', 'silver', 'gold', 'diamond']), ownerName: z.string(), isOwner: z.boolean(),
   visibility: z.enum(VISIBILITIES).nullable(), acceptsGuesses: z.boolean(),
-  guessCount: z.number().int(), ornaments: z.array(z.object({ displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int() })),
+  guessCount: z.number().int(), ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int() })),
 });
 const deleted = z.object({ deleted: z.boolean() });
 const restored = z.object({ restored: z.boolean() });
@@ -77,7 +77,7 @@ export const Responses = {
   treeVisibility: z.object({ id: treeId, visibility: z.enum(VISIBILITIES) }),
   quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
-  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
+  ornaments: z.object({ ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
   leaderboard: z.object({
     scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
     me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
@@ -213,7 +213,7 @@ export const OPS: Op[] = [
       errors: { ...idErr, ...E(403, 'FORBIDDEN', 'REMOVED_BY_MODERATION'), ...E(404, 'NOT_FOUND'), ...E(409, 'RESTORE_CONFLICT'), ...E(410, 'RESTORE_EXPIRED') } },
   ]),
   { method: 'post', path: '/v1/reports', tag: 'moderation', summary: 'Report a user, tree, letter, question or secret', auth: 'session', body: ReportBody, status: 201, response: Responses.reportCreated, errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND'), ...E(409, 'ALREADY_EXISTS') } },
-  { method: 'post', path: '/v1/content-reports', tag: 'moderation', summary: 'Report an error in a question, a translation or a bot text (idempotent per reporter and target; created=false when the same report is already open)', auth: 'session', body: ContentReportBody, status: 201, response: Responses.contentReportCreated,
+  { method: 'post', path: '/v1/content-reports', tag: 'moderation', summary: 'Report an error in a question, a translation, a bot text or the result of the caller\'s own AI job (idempotent per reporter and target; created=false when the same report is already open)', auth: 'session', body: ContentReportBody, status: 201, response: Responses.contentReportCreated,
     errors: { ...E(400, 'INVALID_BODY', 'INVALID_JSON'), ...E(404, 'NOT_FOUND'), ...E(429, 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/admin/moderation', tag: 'moderation', summary: 'Record a moderation decision (staff only, enforced in the database)', auth: 'staff', body: Action, status: 201, response: Responses.moderationDone,
     errors: { ...E(400, 'INVALID_BODY', 'BAD_KIND', 'BAD_MODERATION_TARGET'), ...E(403, 'NOT_MODERATOR'), ...E(404, 'TARGET_NOT_FOUND'), ...E(409, 'REPORT_NOT_OPEN') } },

@@ -5,7 +5,7 @@ import { Badge, Card, Field, fmt, Input, Row, Select } from '../ui/kit.tsx';
 import { List } from '../ui/List.tsx';
 import { useTabs } from '../ui/useTabs.tsx';
 
-interface Report { id: number; targetKind: string; questionId: number | null; textKey: string | null; lang: string | null; reason: string; comment: string | null; status: string; createdAt: string }
+interface Report { id: number; targetKind: string; questionId: number | null; textKey: string | null; jobId?: string | null; lang: string | null; reason: string; comment: string | null; status: string; createdAt: string }
 interface Rule { id: number; pattern: string; kind: string; lang: string | null; severity: string; active: boolean }
 interface Legal { id: number; kind: string; version: string; lang: string; jurisdiction: string; url: string; effectiveAt: string; retiredAt: string | null }
 
@@ -16,7 +16,7 @@ function Reports() {
     <>
       <Field label={t('status')}>{(i) => <Select id={i} value={status} onChange={(e) => setStatus(e.target.value)}><option value="new">{t('ctNew')}</option><option value="reviewed">{t('ctReviewed')}</option><option value="fixed">{t('ctFixed')}</option><option value="dismissed">{t('ctDismissed')}</option></Select>}</Field>
       <List<Report> name="content.reports_list" base={{ status }} server pick={(r: { reports: Report[] }) => r.reports} rowKey={(r) => r.id}
-        cols={[{ h: t('id'), c: (r) => `#${r.id}` }, { h: t('ctTarget'), c: (r) => r.questionId ? `${t('ctQuestion')} ${r.questionId}` : (r.textKey ?? r.targetKind) }, { h: t('lang'), c: (r) => r.lang ?? '—' }, { h: t('reason'), c: (r) => r.reason }, { h: t('ctComment'), c: (r) => r.comment ?? '—' }, { h: t('date'), c: (r) => fmt(r.createdAt) },
+        cols={[{ h: t('id'), c: (r) => `#${r.id}` }, { h: t('ctTarget'), c: (r) => r.questionId ? `${t('ctQuestion')} ${r.questionId}` : (r.textKey ?? r.jobId ?? r.targetKind) }, { h: t('lang'), c: (r) => r.lang ?? '—' }, { h: t('reason'), c: (r) => r.reason }, { h: t('ctComment'), c: (r) => r.comment ?? '—' }, { h: t('date'), c: (r) => fmt(r.createdAt) },
           { h: '', c: (r) => (r.status === 'new' || r.status === 'reviewed') && <Row>
             {r.status === 'new' && <Act name="content.report_status" input={{ id: r.id, status: 'reviewed' }} title={`#${r.id}`} variant="ghost">{t('ctMarkReviewed')}</Act>}
             <Act name="content.report_status" input={{ id: r.id, status: 'fixed' }} title={`#${r.id}`}>{t('ctMarkFixed')}</Act>

@@ -5,6 +5,7 @@ import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, launchHash, mockApi, onboa
 const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
 const LONG_TREE = { ...TREE, title: 'Новогодняя ёлка Александры Константиновны', ownerName: 'Александра', guessCount: 5,
   ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Александра-Константиновна', score: 10, slot: 1 }, { displayName: 'Jasur', score: 7, slot: 2 }, { displayName: 'Malika', score: 5, slot: 3 }, { displayName: 'Anonim', score: 3, slot: 4 }] };
+const OWNER_TREE = { ...LONG_TREE, ornaments: LONG_TREE.ornaments.map((o, i) => ({ id: 100 + i, ...o })) };
 const BOARD = { category: 'points', period: 'today', computedAt: '2026-12-15T10:05:00Z', me: { rank: 12, score: 3, treeId: TREE_ID.replace('1111', '2222'), title: 'Anvarning archasi', listed: true }, entries: [
   { rank: 1, treeId: TREE_ID, title: 'Новогодняя ёлка Александры Константиновны', level: 'plain', ownerName: 'Александра', guessCount: 12, isMe: false },
   { rank: 2, treeId: TREE_ID.replace('1111', '2222'), title: 'Anvarning archasi', level: 'plain', ownerName: 'Anvar', guessCount: 9, isMe: true },
@@ -84,6 +85,8 @@ export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
   { name: 'purchase', open: async (p) => { await SCREENS.find((s) => s.name === 'store')!.open(p); await p.getByRole('listitem').first().getByRole('button').click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'share', open: async (p) => { await SCREENS.find((s) => s.name === 'home-tree')!.open(p); await p.locator('main button[data-variant=accent]').first().click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'own-question', open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'guess-delete', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: OWNER_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.getByRole('button', { name: /Александра-Константиновна/ }).click(); await p.getByRole('dialog').locator('button[data-variant=ghost]').first().click(); await p.getByRole('dialog').locator('button[data-variant=accent]').waitFor(); } },
+  { name: 'ai-report', open: async (p) => { await SCREENS.find((x) => x.name === 'ai-history')!.open(p); await p.getByRole('listitem').first().getByRole('button').click(); await p.getByText(JOB.text.split('\n')[0]!).waitFor(); await p.locator('main button[data-variant=text]').click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'delete-confirm', open: async (p) => { await SCREENS.find((s) => s.name === 'tree-settings')!.open(p); await p.locator('main button[data-variant=ghost]').last().click(); await p.getByRole('dialog').waitFor(); } },
 ];
 

@@ -32,7 +32,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     const id = treeIdParam(c);
     const q = parseQuery(c, OrnamentsQuery);
     const cur = q.cursor === undefined ? null : decodeCursor(q.cursor);
-    const [t] = await sql`select 1 from core.trees where id = ${id} and deleted_at is null`;
+    const [t] = await sql<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // served by guesses_tree_score_idx (tree_id, score desc, created_at); one row more than asked tells whether a next page exists
     const rows = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; created_at: Date; ts: string }[]>`
@@ -45,7 +45,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     const last = page[page.length - 1];
     const anon = page.some((r) => r.name_hidden) ? await anonLabel(sql, c.get('userId')) : '';
     return c.json({
-      ornaments: page.map((r, i) => ({ displayName: r.name_hidden ? anon : r.display_name, hidden: r.name_hidden, score: r.score, slot: first + i, createdAt: r.created_at })),
+      ornaments: page.map((r, i) => ({ ...(t.owner_id === c.get('userId') ? { id: r.id } : {}), displayName: r.name_hidden ? anon : r.display_name, hidden: r.name_hidden, score: r.score, slot: first + i, createdAt: r.created_at })),
       nextCursor: rows.length > q.limit && last ? encodeCursor(last.score, last.ts, last.id, first + page.length - 1) : null,
     });
   });

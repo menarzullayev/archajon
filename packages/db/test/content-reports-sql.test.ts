@@ -38,4 +38,11 @@ describe('0024 content_reports', () => {
     await expect(sql.unsafe(SQL_FILE)).rejects.toThrow();
     await sql.end();
   }, 120_000);
+
+  it('the SQL test file bites: without the target-shape check a job report without a job id is accepted', async () => {
+    const sql = await migrated('mig_content_reports_shape');
+    await sql.unsafe('alter table core.content_reports drop constraint content_reports_target_shape');
+    await expect(sql.unsafe(SQL_FILE)).rejects.toThrow();
+    await sql.end();
+  }, 120_000);
 });

@@ -345,3 +345,55 @@ test('home shows the level progress; deleting a tree warns about data loss and c
   expect(seen.posts.filter((p) => p.path.includes('/trees'))).toEqual([]);
   await expect(page.getByRole('heading', { name: 'Archa sozlamalari' })).toBeVisible();
 });
+
+const OWNER = { ...TREE, ornaments: [{ id: 41, displayName: 'Dilnoza', hidden: false, score: 8, slot: 0 }] };
+const openBauble = async (page: import('@playwright/test').Page) => { await page.goto(`/${launchHash()}`); await page.getByRole('button', { name: /Dilnoza/ }).click(); await page.getByRole('button', { name: "Sharni o'chirish" }).click(); };
+
+test('owner deletes a guess after a confirm step, then restores it', async ({ page }) => {
+  let gone = false;
+  const seen = await mockApi(page, { ...AUTH, 'GET /v1/me/balance': { json: { balance: 0 } },
+    'GET /v1/trees/me': () => ({ json: gone ? { ...OWNER, ornaments: [] } : OWNER }),
+    'DELETE /v1/guesses/41': () => { gone = true; return { json: { deleted: true } }; },
+    'POST /v1/guesses/41/restore': () => { gone = false; return { json: { restored: true } }; } });
+  await openBauble(page);
+  await expect(page.getByText("Dilnoza osgan sharni o'chirasizmi?", { exact: false })).toBeVisible();
+  expect(seen.posts.filter((x) => x.path !== '/v1/auth')).toEqual([]);   // nothing sent before the confirm
+  await page.getByRole('button', { name: 'Tasdiqlash' }).click();
+  await expect(page.getByText("Dilnoza ning shari o'chirildi")).toBeVisible();
+  await expect(page.getByRole('button', { name: /Dilnoza · 8/ })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Qaytarish' }).click();
+  await expect(page.getByText('Shar qaytarildi', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Dilnoza · 8/ })).toBeVisible();
+  expect(seen.posts.map((p) => p.path).filter((x) => x !== '/v1/auth')).toEqual(['/v1/guesses/41', '/v1/guesses/41/restore']); // delete then restore
+});
+
+for (const [name, code, status, text] of [['a delete', 'FORBIDDEN', 403, "Bu amalga ruxsat yo'q."], ['an expired restore', 'RESTORE_EXPIRED', 410, 'Muddati tugagan.']] as const) test(`guess ${name} shows the API error`, async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/trees/me': { json: OWNER },
+    'DELETE /v1/guesses/41': code === 'FORBIDDEN' ? { status, json: { error: code } } : { json: { deleted: true } },
+    'POST /v1/guesses/41/restore': { status, json: { error: code } } });
+  await openBauble(page);
+  await page.getByRole('button', { name: 'Tasdiqlash' }).click();
+  if (code === 'RESTORE_EXPIRED') await page.getByRole('button', { name: 'Qaytarish' }).click();
+  await expect(page.getByText(text, { exact: true })).toBeVisible();
+});
+
+test('AI result: report with a reason; an API error is shown and the sheet stays', async ({ page }) => {
+  let fail = true;
+  const seen = await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me': { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', hasTree: true } }, 'GET /v1/jobs/j1': { json: { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: 'Archa yonadi', hasFile: false, refunded: false } },
+    'POST /v1/content-reports': () => (fail ? { status: 404, json: { error: 'NOT_FOUND' } } : { status: 201, json: { id: 1, created: true } }) });
+  await page.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
+  await page.goto(`/${launchHash()}`);
+  await page.locator('nav a').nth(4).click(); await page.locator('main ul button').nth(1).click(); await page.locator('main > div > button').last().click();
+  await page.getByRole('listitem').first().getByRole('button').click();
+  await page.getByRole('button', { name: 'Shikoyat qilish' }).click();
+  await expect(page.getByRole('button', { name: 'Yuborish' })).toBeDisabled();
+  await page.getByRole('radio', { name: 'Boshqa' }).click();
+  await page.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(page.getByText('Topilmadi.')).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  fail = false;
+  await page.getByRole('button', { name: 'Yuborish' }).click();
+  await expect(page.getByText('Shikoyat yuborildi', { exact: true })).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  expect(seen.posts.at(-1)).toEqual({ path: '/v1/content-reports', body: { targetKind: 'job', jobId: 'j1', lang: 'uz', reason: 'other' } });
+});

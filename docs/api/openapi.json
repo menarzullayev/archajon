@@ -2903,6 +2903,12 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "id": {
+                            "description": "Guess id, only for the tree owner",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -3125,6 +3131,12 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "id": {
+                            "description": "Guess id, only for the tree owner",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -4293,6 +4305,12 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "id": {
+                            "description": "Guess id, only for the tree owner",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "displayName": {
                             "type": "string"
                           },
@@ -6420,7 +6438,7 @@
         "tags": [
           "moderation"
         ],
-        "summary": "Report an error in a question, a translation or a bot text (idempotent per reporter and target; created=false when the same report is already open)",
+        "summary": "Report an error in a question, a translation, a bot text or the result of the caller's own AI job (idempotent per reporter and target; created=false when the same report is already open)",
         "operationId": "postV1ContentReports",
         "security": [
           {
@@ -6439,7 +6457,8 @@
                     "enum": [
                       "question",
                       "translation",
-                      "bot_text"
+                      "bot_text",
+                      "job"
                     ]
                   },
                   "questionId": {
@@ -6450,6 +6469,11 @@
                   "textKey": {
                     "type": "string",
                     "pattern": "^[a-z0-9_.]{1,100}$"
+                  },
+                  "jobId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
                   "lang": {
                     "type": "string",

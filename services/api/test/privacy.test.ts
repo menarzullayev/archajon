@@ -116,7 +116,8 @@ describe('hidden guesser name', () => {
     const third = await mkUser(env, 3, 'Third');
     for (const token of [owner, third, guest]) {
       const v = await call(env, 'GET', `/v1/trees/${treeId}`, { token });
-      expect(v.json.ornaments).toEqual([{ displayName: 'Anonim', hidden: true, score: 10, slot: 0 }]);
+      // the guess id (W5b) goes to the tree owner only; it is the row id, never the guesser's user id
+      expect(v.json.ornaments).toEqual([{ ...(token === owner ? { id: expect.any(Number) } : {}), displayName: 'Anonim', hidden: true, score: 10, slot: 0 }]);
       expect(v.text).not.toContain('Secret Sam');
       const o = await call(env, 'GET', `/v1/trees/${treeId}/ornaments`, { token });
       expect(o.json.ornaments[0]).toMatchObject({ displayName: 'Anonim', hidden: true });

@@ -19,6 +19,7 @@ import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { ShareSheet } from '../ui/ShareSheet.tsx';
 import { BootError, EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
+import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
 /** For tests: start a fresh app run. */
@@ -34,7 +35,8 @@ export function Home() {
   const friendTree = parseTreeParam(launch.startParam);
   const daily = useDaily(boot.status === 'ready' && !tree.error);
   const [sharing, setSharing] = useState(false);
-  const [open, setOpen] = useState<{ displayName: string; score: number; slot: number } | null>(null);
+  const [open, setOpen] = useState<{ id?: number | undefined; displayName: string; score: number; slot: number } | null>(null);
+  const [removed, setRemoved] = useState<Removed[]>([]);
   useEffect(() => {
     // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2)
     const target = friendTree ? `/g/${friendTree}` : launch.startParam === 'letters' ? '/letters' : null;
@@ -81,17 +83,21 @@ export function Home() {
               </li>
             ))}</ul>
           )}
+          <RemovedGuesses items={removed} onRestored={(id) => setRemoved((x) => x.filter((r) => r.id !== id))} />
         </div>
       </Screen>
       <Nav />
       <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (
-          <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
-            <BaubleAvatar name={open.displayName} slot={open.slot} size={56} />
-            <p className="m-0 min-w-0 flex-1 font-heading text-h4 font-bold">{t('uiGuessResult', { score: open.score })}</p>
-            <Ring percent={open.score * 10} />
-          </div>
+          <>
+            <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
+              <BaubleAvatar name={open.displayName} slot={open.slot} size={56} />
+              <p className="m-0 min-w-0 flex-1 font-heading text-h4 font-bold">{t('uiGuessResult', { score: open.score })}</p>
+              <Ring percent={open.score * 10} />
+            </div>
+            {open.id !== undefined && <DeleteGuess key={open.id} id={open.id} name={open.displayName} onDeleted={(r) => { setRemoved((x) => [...x.filter((y) => y.id !== r.id), r]); setOpen(null); }} />}
+          </>
         )}
       </Sheet>
     </>

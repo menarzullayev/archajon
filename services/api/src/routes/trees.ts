@@ -54,8 +54,8 @@ interface TreeRow { id: string; title: string; topic: string; level: string; own
 
 /** Public tree view. Never contains correct answers or the owner's id. */
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
-  const ornaments = await sql<{ display_name: string; name_hidden: boolean; score: number; slot: number }[]>`
-    select display_name, name_hidden, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
+  const ornaments = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; slot: number }[]>`
+    select id, display_name, name_hidden, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
     from core.guesses where tree_id = ${t.id} and deleted_at is null
     order by score desc, created_at, id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
   const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
@@ -65,7 +65,8 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     // the privacy setting is the owner's business; everybody else only learns whether guesses are open
     visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
     guessCount: n,
-    ornaments: ornaments.map((o) => ({ displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot })),
+    // `id` (to delete or restore a guess) only for the tree's owner; nobody else learns guess ids
+    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot })),
   };
 }
 

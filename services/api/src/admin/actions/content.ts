@@ -9,8 +9,8 @@ export const content = [
     name: 'content.reports_list', risk: 'low', roles: ['owner', 'moderator', 'support', 'viewer'],
     input: z.strictObject({ status: z.enum(['new', 'reviewed', 'fixed', 'dismissed']).default('new'), limit: z.number().int().min(1).max(100).default(50) }),
     async run(c, i) {
-      const rows = await c.sql`select id, target_kind, question_id, text_key, lang, reason, left(comment, 120) as comment, status, created_at from core.content_reports where status = ${i.status} order by id limit ${i.limit}`;
-      return { reports: rows.map((r) => ({ id: r.id, targetKind: r.target_kind, questionId: r.question_id, textKey: r.text_key, lang: r.lang, reason: r.reason, comment: r.comment, status: r.status, createdAt: r.created_at })) };
+      const rows = await c.sql`select id, target_kind, question_id, text_key, job_id, lang, reason, left(comment, 120) as comment, status, created_at from core.content_reports where status = ${i.status} order by id limit ${i.limit}`;
+      return { reports: rows.map((r) => ({ id: r.id, targetKind: r.target_kind, questionId: r.question_id, textKey: r.text_key, jobId: r.job_id, lang: r.lang, reason: r.reason, comment: r.comment, status: r.status, createdAt: r.created_at })) };
     },
   }),
   defineAction({

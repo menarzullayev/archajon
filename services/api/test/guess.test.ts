@@ -178,7 +178,28 @@ describe('ornaments and leaderboards', () => {
     expect((await call(env, 'GET', `/v1/trees/${treeId}/ornaments?offset=-1`, { token: owner })).status).toBe(400);
     expect((await call(env, 'GET', '/v1/trees/6f1b2d3e-1111-4222-8333-444455556666/ornaments', { token: owner })).status).toBe(404);
     // the tree view shows the same ornaments
-    expect((await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner })).json.ornaments[0]).toEqual({ displayName: 'N3', hidden: false, score: 10, slot: 0 });
+    expect((await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner })).json.ornaments[0]).toEqual({ id: expect.any(Number), displayName: 'N3', hidden: false, score: 10, slot: 0 });
+  });
+
+  it('only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none', async () => {
+    const g = await mkUser(env, 20), other = await mkUser(env, 21);
+    expect((await guess(g, guessBody(CORRECT, 'Dilnoza'))).status).toBe(201);
+    const [row] = await env.admin`select id from core.guesses where tree_id = ${treeId}`;
+    const id = Number(row!.id);
+    const views = async (token: string) => [
+      (await call(env, 'GET', `/v1/trees/${treeId}`, { token })).json.ornaments,
+      (await call(env, 'GET', `/v1/trees/${treeId}/ornaments`, { token })).json.ornaments,
+    ];
+    for (const o of await views(owner)) expect(o).toEqual([expect.objectContaining({ id, displayName: 'Dilnoza' })]);
+    expect((await call(env, 'GET', '/v1/trees/me', { token: owner })).json.ornaments[0].id).toBe(id);
+    // the guesser and a stranger never learn the id, not even of their own guess
+    for (const token of [g, other]) for (const o of await views(token)) { expect(o[0]).not.toHaveProperty('id'); expect(JSON.stringify(o)).not.toContain(`"id":${id}`); }
+    // the id works with the delete and restore routes, and a deleted guess leaves the list
+    expect((await call(env, 'DELETE', `/v1/guesses/${id}`, { token: owner })).json).toEqual({ deleted: true });
+    expect((await views(owner))[1]).toEqual([]);
+    expect((await call(env, 'POST', `/v1/guesses/${id}/restore`, { token: owner })).json).toEqual({ restored: true });
+    expect((await views(owner))[1]).toHaveLength(1);
+    expect((await call(env, 'DELETE', `/v1/guesses/${id}`, { token: other })).status).toBe(403);
   });
 
   it('day scope counts only the last 24 h; limit capped and validated', async () => {

@@ -51,6 +51,17 @@ for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px wide phone
   }
 });
 
+// The two W5 sheets (guess delete confirm, AI report) must not scroll sideways at 320 px, also in the long-text and right-to-left looks.
+for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px sheets, ${lang}`, () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  for (const name of ['guess-delete', 'ai-report']) test(name, async ({ page }) => {
+    await chooseLook(page, 'dark', lang);
+    await SHEETS.find((x) => x.name === name)!.open(page);
+    await settle(page);
+    expect(await overflowing(page)).toEqual([]);
+  });
+});
+
 // Real-phone finding: "Maktublar" was cut to "Maktub…". No tab label may be clipped or wrapped in any of the seven languages at 320 px.
 for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) test(`tab bar labels fit at 320 px, ${lang}`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
