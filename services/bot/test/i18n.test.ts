@@ -16,7 +16,7 @@ describe('languages', () => {
   });
   it('ru and en are real translations: a key is never silently the Uzbek text (except emoji-only/identical-by-nature)', () => {
     for (const l of ['ru', 'en'] as const) {
-      const same = keys.filter((k) => k !== 'btnVideo' /* the word is "Video" in uz and en */ && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
+      const same = keys.filter((k) => k !== 'btnVideo' /* the word is "Video" in uz and en */ && k !== 'uiShareTelegram' /* the brand name */ && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
       expect(same, `${l} falls back to uz for`).toEqual([]);
     }
   });
