@@ -14,6 +14,7 @@ vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, ret
 
 const { I18nProvider } = await import('../i18n/index.tsx');
 const { Letters, WriteLetter } = await import('./Letters.tsx');
+const { Home } = await import('./Home.tsx');
 const { Promo, SendPoints, Refund, Transactions, shortRef, packStars } = await import('./Money.tsx');
 const { TreeSettings } = await import('./TreeSettings.tsx');
 const { AiNew, AiJob } = await import('./Ai.tsx');
@@ -32,7 +33,7 @@ function mount(initial: string) {
   const router = createMemoryRouter([
     { path: '/letters', element: <Letters /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
     { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> }, { path: '/transactions', element: <Transactions /> }, { path: '/wallet', element: <p>wallet</p> },
-    { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <p>home</p> }, { path: '/profile', element: <p>profile</p> },
+    { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <Home /> }, { path: '/profile', element: <p>profile</p> },
     { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
   ], { initialEntries: [initial] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -290,5 +291,99 @@ describe('transaction history', () => {
     expect(packStars('purchase_pack', 5)).toBe(19);
     expect(packStars('purchase_pack', 7)).toBeUndefined();
     expect(packStars('referral', 5)).toBeUndefined();
+  });
+});
+
+describe('owner deletes and restores a guess (W5)', () => {
+  const GID = 41;
+  const TREE_OWN = { ...TREE, ornaments: [{ id: GID, displayName: 'Dilnoza', hidden: false, score: 8, slot: 0 }, { displayName: 'Jasur', hidden: false, score: 5, slot: 1 }] };
+  const open = async (name: string) => { mount('/home'); fireEvent.click(await screen.findByRole('button', { name: new RegExp(name) })); await screen.findByRole('dialog'); };
+  const REMOVED = "Dilnoza ning shari o'chirildi";
+
+  it('asks first (nothing is sent), deletes with the confirm, offers Restore, and restores', async () => {
+    let gone = false;
+    h.handler = route({
+      'GET /v1/trees/me': () => json(gone ? { ...TREE_OWN, ornaments: TREE_OWN.ornaments.slice(1) } : TREE_OWN),
+      [`DELETE /v1/guesses/${GID}`]: () => { gone = true; return json({ deleted: true }); },
+      [`POST /v1/guesses/${GID}/restore`]: () => { gone = false; return json({ restored: true }); },
+    });
+    await open('Dilnoza');
+    fireEvent.click(screen.getByRole('button', { name: "Sharni o'chirish" }));
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);          // the confirm step comes first
+    fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
+    expect(screen.getByRole('button', { name: "Sharni o'chirish" })).toBeTruthy();   // cancel goes back, still nothing sent
+    fireEvent.click(screen.getByRole('button', { name: "Sharni o'chirish" }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
+    await screen.findByText(REMOVED);
+    expect(calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toEqual([`/v1/guesses/${GID}`]);
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Dilnoza/ })).toBeNull());   // the bauble left the list
+    fireEvent.click(screen.getByRole('button', { name: 'Qaytarish' }));
+    await waitFor(() => expect(screen.queryByText(REMOVED)).toBeNull());
+    await screen.findByRole('button', { name: /Dilnoza/ });
+    expect(calls.some((c) => c.method === 'POST' && c.path === `/v1/guesses/${GID}/restore`)).toBe(true);
+  });
+
+  it('a guess without an id (another person\'s tree or a stranger) has no delete button', async () => {
+    h.handler = route({ 'GET /v1/trees/me': () => json(TREE_OWN) });
+    await open('Jasur');
+    expect(screen.queryByRole('button', { name: "Sharni o'chirish" })).toBeNull();
+  });
+
+  it('a delete that fails says why and keeps the sheet, so the person can retry', async () => {
+    h.handler = route({ 'GET /v1/trees/me': () => json(TREE_OWN), [`DELETE /v1/guesses/${GID}`]: () => json({ error: 'FORBIDDEN' }, 403) });
+    await open('Dilnoza');
+    fireEvent.click(screen.getByRole('button', { name: "Sharni o'chirish" }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
+    await screen.findByText("Bu amalga ruxsat yo'q.");
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    expect(screen.queryByText(REMOVED)).toBeNull();
+  });
+
+  it.each([['RESTORE_EXPIRED', 410, 'Muddati tugagan.', false], ['RESTORE_CONFLICT', 409, "Hozir bu amalni bajarib bo'lmaydi.", true], ['RATE_LIMITED', 429, 'Juda tez-tez. Birozdan keyin urinib ko\'ring.', true]] as const)(
+    'restore error %s shows its text; an expired one drops the Restore button, the others keep it for a retry', async (code, status, text, keeps) => {
+      h.handler = route({ 'GET /v1/trees/me': () => json(TREE_OWN), [`DELETE /v1/guesses/${GID}`]: () => json({ deleted: true }), [`POST /v1/guesses/${GID}/restore`]: () => json({ error: code }, status) });
+      await open('Dilnoza');
+      fireEvent.click(screen.getByRole('button', { name: "Sharni o'chirish" }));
+      fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
+      fireEvent.click(await screen.findByRole('button', { name: 'Qaytarish' }));
+      await screen.findByText(text);
+      await waitFor(() => expect(!!screen.queryByText(REMOVED)).toBe(keeps));
+    });
+});
+
+describe('report the result of an AI job (W5)', () => {
+  const JOB = { id: 'j1', kind: 'poem', state: 'done', createdAt: 'x', finishedAt: 'y', text: 'Archa yonadi', hasFile: false, refunded: false };
+  const openSheet = async () => { mount('/ai/job/j1'); fireEvent.click(await screen.findByRole('button', { name: 'Shikoyat qilish' })); await screen.findByRole('dialog'); };
+
+  it('needs a reason, then posts the job report with the language and the trimmed comment', async () => {
+    h.handler = route({ 'GET /v1/jobs/j1': () => json(JOB), 'POST /v1/content-reports': () => json({ id: 3, created: true }, 201) });
+    await openSheet();
+    const send = screen.getByRole('button', { name: 'Yuborish' });
+    expect(send.hasAttribute('disabled')).toBe(true);                       // no reason yet
+    fireEvent.click(screen.getByRole('radio', { name: 'Haqoratli yoki nomaqbul' }));
+    fireEvent.change(screen.getByLabelText('Izoh (ixtiyoriy)'), { target: { value: '  yomon so\'z  ' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
+    await screen.findByText('Shikoyat yuborildi');
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ targetKind: 'job', jobId: 'j1', lang: 'uz', reason: 'offensive', comment: "yomon so'z" });
+    await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('an API error is shown in the sheet and the person can try again; a running or failed job has no Report button', async () => {
+    let fail = true;
+    h.handler = route({ 'GET /v1/jobs/j1': () => json(JOB), 'POST /v1/content-reports': () => (fail ? json({ error: 'NOT_FOUND' }, 404) : json({ id: 3, created: false }, 201)) });
+    await openSheet();
+    fireEvent.click(screen.getByRole('radio', { name: 'Boshqa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
+    await screen.findByText('Topilmadi.');
+    expect(screen.getByRole('dialog')).toBeTruthy();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
+    await screen.findByText('Shikoyat yuborildi');
+    expect((calls.find((c) => c.method === 'POST')!.body as { comment?: string }).comment).toBeUndefined();   // empty comment is not sent
+    cleanup();
+    h.handler = route({ 'GET /v1/jobs/j1': () => json({ ...JOB, state: 'running', text: null }) });
+    mount('/ai/job/j1');
+    await screen.findByRole('heading');
+    expect(screen.queryByRole('button', { name: 'Shikoyat qilish' })).toBeNull();
   });
 });

@@ -16,14 +16,14 @@ beforeEach(async () => {
 });
 const post = (token: string | undefined, body: unknown) => call(env, 'POST', '/v1/content-reports', { ...(token ? { token } : {}), body });
 const q = { targetKind: 'question', questionId: 1, lang: 'ru', reason: 'typo' };
-const rows = async () => env.admin`select reporter_id, target_kind, question_id, text_key, lang, reason, comment, status from core.content_reports order by id`;
+const rows = async () => env.admin`select reporter_id, target_kind, question_id, text_key, job_id, lang, reason, comment, status from core.content_reports order by id`;
 
 describe('POST /v1/content-reports', () => {
   it('stores a question report for the caller, status new', async () => {
     const r = await post(u1, { ...q, comment: '  extra space  ' });
     expect(r.status).toBe(201);
     expect(r.json).toEqual({ id: expect.any(Number), created: true });
-    expect(await rows()).toEqual([{ reporter_id: 1, target_kind: 'question', question_id: 1, text_key: null, lang: 'ru', reason: 'typo', comment: 'extra space', status: 'new' }]);
+    expect(await rows()).toEqual([{ reporter_id: 1, target_kind: 'question', question_id: 1, text_key: null, job_id: null, lang: 'ru', reason: 'typo', comment: 'extra space', status: 'new' }]);
   });
 
   it('stores translation and bot_text reports', async () => {
@@ -82,6 +82,35 @@ describe('POST /v1/content-reports', () => {
   });
 });
 
+describe('job reports (the result of the caller\'s own AI job)', () => {
+  const mkJob = async (uid: number) => (await env.admin`insert into jobs.jobs(user_id, kind, params, state, idempotency_key) values (${uid}, 'poem', '{}'::jsonb, 'done', ${`k-${uid}-${Math.random()}`}) returning id`)[0]!['id'] as string;
+  const jr = (jobId: string, extra: object = {}) => ({ targetKind: 'job', jobId, lang: 'uz', reason: 'offensive', ...extra });
+
+  it('stores a report for the owner of the job; the same open report is idempotent', async () => {
+    const job = await mkJob(1);
+    const a = await post(u1, jr(job, { comment: 'bad words' }));
+    expect(a).toMatchObject({ status: 201, json: { created: true } });
+    expect(await rows()).toEqual([{ reporter_id: 1, target_kind: 'job', question_id: null, text_key: null, job_id: job, lang: 'uz', reason: 'offensive', comment: 'bad words', status: 'new' }]);
+    expect((await post(u1, jr(job, { reason: 'other' }))).json).toEqual({ id: a.json.id, created: false });
+    expect(await rows()).toHaveLength(1);
+    expect((await post(u1, jr(await mkJob(1)))).json.created).toBe(true); // another job is another target
+  });
+
+  it('answers 404 for another person\'s job and for an unknown job, and stores nothing', async () => {
+    const theirs = await mkJob(2);
+    expect(await post(u1, jr(theirs))).toMatchObject({ status: 404, json: { error: 'NOT_FOUND' } });
+    expect((await post(u1, jr('6f1b2d3e-1111-4222-8333-444455556666'))).status).toBe(404);
+    expect(await rows()).toHaveLength(0);
+  });
+
+  it('is visible to the admin list and the digest with the job id', async () => {
+    const job = await mkJob(1);
+    await post(u1, jr(job));
+    const [r] = await env.admin`select id, target_kind, job_id from core.content_reports where status = 'new'`;
+    expect(r).toMatchObject({ target_kind: 'job', job_id: job });
+  });
+});
+
 describe('ContentReportBody (negative cases)', () => {
   const bad: [string, unknown][] = [
     ['unknown targetKind', { ...q, targetKind: 'user' }],
@@ -102,6 +131,12 @@ describe('ContentReportBody (negative cases)', () => {
     ['questionId string', { ...q, questionId: '1' }],
     ['questionId above int4', { ...q, questionId: 2_147_483_648 }],
     ['extra field', { ...q, reporterId: 2 }],
+    ['job without jobId', { targetKind: 'job', lang: 'ru', reason: 'typo' }],
+    ['job with questionId', { targetKind: 'job', jobId: '6f1b2d3e-1111-4222-8333-444455556666', questionId: 1, lang: 'ru', reason: 'typo' }],
+    ['job with textKey', { targetKind: 'job', jobId: '6f1b2d3e-1111-4222-8333-444455556666', textKey: 'a.b', lang: 'ru', reason: 'typo' }],
+    ['job with a non-uuid jobId', { targetKind: 'job', jobId: '123', lang: 'ru', reason: 'typo' }],
+    ['question with jobId', { ...q, jobId: '6f1b2d3e-1111-4222-8333-444455556666' }],
+    ['bot_text with jobId', { targetKind: 'bot_text', textKey: 'a.b', jobId: '6f1b2d3e-1111-4222-8333-444455556666', lang: 'ru', reason: 'typo' }],
   ];
   it.each(bad)('schema rejects %s', (_n, body) => expect(ContentReportBody.safeParse(body).success).toBe(false));
   it.each(bad)('API answers 400 INVALID_BODY for %s and stores nothing', async (_n, body) => {

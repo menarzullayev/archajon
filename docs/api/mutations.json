@@ -2086,6 +2086,54 @@
         "test/timezone.test.ts"
       ],
       "why": "changing your zone would move everybody's wishes"
+    },
+    {
+      "id": "AP24-job-owner-check-off",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": "if (!j) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "if (false) throw new ApiError(404, \"NOT_FOUND\");",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "a person could file a report against another person's AI job, or an unknown job id would reach the database"
+    },
+    {
+      "id": "AP24-job-shape-unchecked",
+      "cap": "AP24",
+      "file": "services/api/src/routes/content-reports.ts",
+      "find": "if (b.targetKind === 'job') return b.jobId !== undefined && b.questionId === undefined && b.textKey === undefined;",
+      "replace": "if (b.targetKind === 'job') return true;",
+      "pkg": "services/api",
+      "tests": [
+        "test/content-reports.test.ts"
+      ],
+      "why": "a job report without its job id (or with a question id) would reach the database check and answer 500"
+    },
+    {
+      "id": "AP08-ornament-id-to-all",
+      "cap": "AP08",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "...(t.owner_id === viewerId ? { id: o.id } : {}),",
+      "replace": "id: o.id,",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts"
+      ],
+      "why": "every visitor would learn guess ids of somebody else's tree"
+    },
+    {
+      "id": "AP08-ornaments-list-id-to-all",
+      "cap": "AP08",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "...(t.owner_id === c.get('userId') ? { id: r.id } : {}),",
+      "replace": "id: r.id,",
+      "pkg": "services/api",
+      "tests": [
+        "test/guess.test.ts"
+      ],
+      "why": "every visitor would learn guess ids through the ornaments list"
     }
   ]
 }

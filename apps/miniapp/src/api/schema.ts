@@ -473,7 +473,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Report an error in a question, a translation or a bot text (idempotent per reporter and target; created=false when the same report is already open) */
+        /** Report an error in a question, a translation, a bot text or the result of the caller's own AI job (idempotent per reporter and target; created=false when the same report is already open) */
         post: operations["postV1ContentReports"];
         delete?: never;
         options?: never;
@@ -2350,6 +2350,8 @@ export interface operations {
                         acceptsGuesses: boolean;
                         guessCount: number;
                         ornaments: {
+                            /** @description Guess id, only for the tree owner */
+                            id?: number;
                             displayName: string;
                             hidden: boolean;
                             score: number;
@@ -2445,6 +2447,8 @@ export interface operations {
                         acceptsGuesses: boolean;
                         guessCount: number;
                         ornaments: {
+                            /** @description Guess id, only for the tree owner */
+                            id?: number;
                             displayName: string;
                             hidden: boolean;
                             score: number;
@@ -3043,6 +3047,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         ornaments: {
+                            /** @description Guess id, only for the tree owner */
+                            id?: number;
                             displayName: string;
                             hidden: boolean;
                             score: number;
@@ -4153,9 +4159,11 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    targetKind: "question" | "translation" | "bot_text";
+                    targetKind: "question" | "translation" | "bot_text" | "job";
                     questionId?: number;
                     textKey?: string;
+                    /** Format: uuid */
+                    jobId?: string;
                     /** @enum {string} */
                     lang: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     /** @enum {string} */

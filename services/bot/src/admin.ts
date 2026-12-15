@@ -107,7 +107,7 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
     const { reports } = await read(ctx, 'content.reports_list', { status: 'new' });
     if (reports.length === 0) await say(ctx, tx(ctx, 'adminNone'));
     for (const r of reports.slice(0, MAX_ITEMS)) {
-      await say(ctx, tx(ctx, 'adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? '', reason: r.reason }), reportButtons(ctx, r.id));
+      await say(ctx, tx(ctx, 'adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), reportButtons(ctx, r.id));
     }
   };
   const reportButtons = (ctx: Context, id: number): Button[][] => [[{ text: t(L(ctx), 'btnAdminFixed'), callbackData: `adm:cf:${id}` }, { text: t(L(ctx), 'btnAdminDismiss'), callbackData: `adm:cd:${id}` }]];
@@ -275,7 +275,7 @@ export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send:
     if (cur) {
       for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.chargeId), reason: r.reason ?? '' }), [[{ text: t(lang, 'btnAdminApprove'), callbackData: `adm:ra:${r.id}` }, { text: t(lang, 'btnAdminReject'), callbackData: `adm:rr:${r.id}` }]]); pushed++; }
       for (const f of poll.flags) { await o.send(o.ownerId, T('adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), [[{ text: t(lang, 'btnAdminFlagYes'), callbackData: `adm:fc:${f.id}` }, { text: t(lang, 'btnAdminFlagNo'), callbackData: `adm:fd:${f.id}` }]]); pushed++; }
-      for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? '', reason: r.reason }), [[{ text: t(lang, 'btnAdminFixed'), callbackData: `adm:cf:${r.id}` }, { text: t(lang, 'btnAdminDismiss'), callbackData: `adm:cd:${r.id}` }]]); pushed++; }
+      for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), [[{ text: t(lang, 'btnAdminFixed'), callbackData: `adm:cf:${r.id}` }, { text: t(lang, 'btnAdminDismiss'), callbackData: `adm:cd:${r.id}` }]]); pushed++; }
       for (const s of poll.failedSchedules) { await o.send(o.ownerId, T('adminPushSchedule', { name: s.name, error: s.lastError ?? '' })); pushed++; }
     }
     const today = now().toISOString().slice(0, 10);

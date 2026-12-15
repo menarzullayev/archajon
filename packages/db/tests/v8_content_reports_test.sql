@@ -67,4 +67,29 @@ begin
   exception when foreign_key_violation then null; end;
   begin perform core.file_content_report(9851, 'question', qid, null, 'ru', 'typo', repeat('x', 501)); raise exception 'function accepted a 501-char comment';
   exception when check_violation then null; end;
+
+  -- 0038: the result of an AI job is a target (job kind): idempotent per reporter, another reporter or a closed report is separate
+  declare j uuid := gen_random_uuid(); j2 uuid := gen_random_uuid(); r2 record;
+  begin
+    select * into r2 from core.file_content_report(9851, 'job', null, null, 'ru', 'offensive', 'bad poem', j);
+    assert r2.created, 'job report is created';
+    first_id := r2.id;
+    select * into r2 from core.file_content_report(9851, 'job', null, null, 'ru', 'other', null, j);
+    assert not r2.created and r2.id = first_id, 'the same open job report is returned';
+    select * into r2 from core.file_content_report(9851, 'job', null, null, 'ru', 'other', null, j2);
+    assert r2.created, 'another job is another target';
+    select * into r2 from core.file_content_report(9852, 'job', null, null, 'ru', 'other', null, j);
+    assert r2.created, 'another reporter files their own job report';
+    update core.content_reports set status = 'dismissed' where id = first_id;
+    select * into r2 from core.file_content_report(9851, 'job', null, null, 'ru', 'offensive', null, j);
+    assert r2.created and r2.id <> first_id, 'after dismissal a new job report can be filed';
+    begin insert into core.content_reports(reporter_id, target_kind, lang, reason) values (9851, 'job', 'ru', 'typo'); raise exception 'job without job_id';
+    exception when check_violation then null; end;
+    begin insert into core.content_reports(reporter_id, target_kind, question_id, job_id, lang, reason) values (9851, 'job', q2, gen_random_uuid(), 'en', 'typo'); raise exception 'job with question_id';
+    exception when check_violation then null; end;
+    begin insert into core.content_reports(reporter_id, target_kind, question_id, job_id, lang, reason) values (9851, 'question', q2, gen_random_uuid(), 'en', 'typo'); raise exception 'question with job_id';
+    exception when check_violation then null; end;
+    begin insert into core.content_reports(reporter_id, target_kind, text_key, job_id, lang, reason) values (9851, 'bot_text', 'a.b', gen_random_uuid(), 'en', 'typo'); raise exception 'bot_text with job_id';
+    exception when check_violation then null; end;
+  end;
 end $$;

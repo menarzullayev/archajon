@@ -18,7 +18,10 @@ import { Icon, type IconName } from '../ui/icons.tsx';
 import { ChoiceRow, Field } from '../ui/Option.tsx';
 import * as Radio from '@radix-ui/react-radio-group';
 import { Screen } from '../ui/Screen.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
 import { EmptyState, ErrorState } from '../ui/States.tsx';
+import { errorView } from '../api/errors.ts';
+import { useToast } from '../ui/Toast.tsx';
 
 type Kind = 'poem' | 'ai_image' | 'ai_video' | 'greeting_video';
 const KINDS: { kind: Kind; slug: string; label: Key; icon: IconName; cost: number }[] = [
@@ -94,6 +97,34 @@ export function AiNew() {
   );
 }
 
+const REPORT_REASONS = [['offensive', 'uiReportOffensive'], ['wrong_meaning', 'uiReportWrong'], ['typo', 'uiReportTypo'], ['other', 'uiReportOther']] as const;
+
+/** Report the result of the person's own AI job (POST /v1/content-reports, kind job): a reason, an optional comment. The API answers 404 for a job that is not theirs. */
+function ReportJob({ jobId }: { jobId: string }) {
+  const { t, lang } = useI18n();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState<(typeof REPORT_REASONS)[number][0] | ''>('');
+  const [comment, setComment] = useState('');
+  const send = useMutation({
+    mutationFn: () => unwrap(api.POST('/v1/content-reports', { body: { targetKind: 'job', jobId, lang, reason: reason as (typeof REPORT_REASONS)[number][0], ...(comment.trim() ? { comment: comment.trim() } : {}) } })),
+    onSuccess: () => { haptic.notify('success'); toast(t('uiReportSent'), 'success'); setOpen(false); setReason(''); setComment(''); },
+    onError: () => haptic.notify('error'),
+  });
+  return (
+    <>
+      <Button variant="text" icon="alert" onClick={() => setOpen(true)}>{t('uiReport')}</Button>
+      <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) send.reset(); }} title={t('uiReportTitle')}>
+        <h3 className="m-0 text-h4">{t('uiReportReason')}</h3>
+        <Radio.Root value={reason} onValueChange={(v) => setReason(v as typeof reason)} aria-label={t('uiReportReason')} className="flex flex-col gap-2">{REPORT_REASONS.map(([v, k]) => <ChoiceRow key={v} value={v}>{t(k)}</ChoiceRow>)}</Radio.Root>
+        <Field id="report-comment" label={t('uiReportComment')} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} />
+        {send.error && <p role="alert" className="m-0 text-danger">{t(errorView(send.error).body)}</p>}
+        <Button variant="accent" disabled={reason === ''} busy={send.isPending} onClick={() => { if (!send.isPending) send.mutate(); }}>{t('uiSend')}</Button>
+      </Sheet>
+    </>
+  );
+}
+
 /** Stitch 59 + 62: one job, polled until it is done or failed; a failed one says the points came back. */
 export function AiJob() {
   const { t } = useI18n();
@@ -107,6 +138,7 @@ export function AiJob() {
           {...(j.state === 'done' ? {} : { hint: t(j.state === 'failed' ? (j.refunded ? 'uiAiFailed' : 'uiAiFailedNoRefund') : 'uiAiRunning') })}>
           {j.state === 'done' && j.text && <Card className="w-full whitespace-pre-wrap break-words text-start">{j.text}</Card>}
           {j.state === 'done' && !j.text && j.hasFile && <p className="m-0 text-muted">{t('uiAiFileSoon')}</p>}
+          {j.state === 'done' && <ReportJob jobId={j.id} />}
         </Screen>
       )}</Q>
     </Authed>
