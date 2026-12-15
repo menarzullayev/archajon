@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { POINT_COSTS } from '@archajon/shared/prices';
 import { Navigate, useNavigate, useParams } from 'react-router';
@@ -18,12 +19,14 @@ export function LetterView() {
   const id = Number(useParams().id);
   const q = useQuery({ ...lettersQuery(api) });
   const { unlock, del } = useLetterActions();
+  const deleting = useRef(false);
   return (
     <Authed>
       <Back to="/letters" />
       <Q q={q} rows={2}>{(d) => {
         const l = (d.letters as Letter[]).find((x) => x.id === id);
-        if (!l) return <Navigate to="/letters" replace />;
+        // the list refreshes right after a delete and the letter is gone: leave with the same 'deleted' note, or the restore box would be lost
+        if (!l) return <Navigate to="/letters" replace state={deleting.current ? { deleted: id } : null} />;
         if (!l.opened || l.body === undefined) {
           return (
             <Screen title={t('uiLetterLocked', { l: l.hintLetter ?? '?' })} hint={t('uiLetterOpensNY')} footer={<Button variant="ghost" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>} />
@@ -33,7 +36,7 @@ export function LetterView() {
           <Screen
             title={t('uiLetterFrom', { name: l.authorName ?? '' })}
             hint={fmtDate(lang, l.createdAt, { dateStyle: 'long', timeStyle: 'short' })}
-            footer={<Button variant="text" icon="close" disabled={del.isPending} onClick={() => del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }) })}>{t('uiDelete')}</Button>}
+            footer={<Button variant="text" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
           >
             <Card className="flex flex-col gap-3">
               <p className="m-0 text-lg whitespace-pre-wrap break-words">{l.body}</p>
