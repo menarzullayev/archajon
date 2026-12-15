@@ -28,6 +28,7 @@ const MATRIX: Record<string, { risk: 'low' | 'medium' | 'high'; roles: R[] }> = 
   'finance.refund_reject': { risk: 'medium', roles: [O, F] },
   'finance.flags_list': { risk: 'low', roles: [O, F] },
   'finance.flag_review': { risk: 'medium', roles: [O, F] },
+  'finance.marathon_flag_review': { risk: 'medium', roles: [O, F] },
   'finance.report_revenue': { risk: 'low', roles: [O, F, V] },
   'finance.report_subscriptions': { risk: 'low', roles: [O, F, V] },
   'finance.points_adjust': { risk: 'high', roles: [O] },

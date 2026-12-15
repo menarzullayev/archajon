@@ -7,6 +7,7 @@ import { List } from '../ui/List.tsx';
 import { useTabs } from '../ui/useTabs.tsx';
 
 interface Refund { id: number; telegramChargeId: string; userId: number; reason: string | null; status: string; createdAt: string }
+interface MarathonFlag { id: number; ownerId: number; marathonId: number; day: string; reason: string; details: Record<string, number>; status: string; createdAt: string }
 interface Flag { id: number; userId: number; kind: string; score: number; status: string; createdAt: string }
 interface Promo { code: string; rewardPoints: number; maxUses: number | null; used: number; validTo: string | null; active: boolean }
 const today = () => new Date().toISOString().slice(0, 10);
@@ -34,6 +35,10 @@ function Flags() {
       <List<Flag> name="finance.flags_list" base={{ status }} pick={(r: { flags: Flag[] }) => r.flags} rowKey={(r) => r.id}
         cols={[{ h: t('id'), c: (r) => `#${r.id}` }, { h: t('user'), c: (r) => r.userId }, { h: t('fnFlagKind'), c: (r) => r.kind }, { h: t('fnScore'), c: (r) => r.score }, { h: t('date'), c: (r) => fmt(r.createdAt) },
           { h: '', c: (r) => status === 'open' && <Row><Act name="finance.flag_review" input={{ id: r.id, status: 'confirmed' }} title={`${t('fnConfirmFlag')} #${r.id}`}>{t('fnConfirmFlag')}</Act><Act name="finance.flag_review" input={{ id: r.id, status: 'dismissed' }} title={`${t('fnDismiss')} #${r.id}`} variant="ghost">{t('fnDismiss')}</Act></Row> }]} />
+      <h3 className="mt-4 text-sm font-semibold">{t('fnMarathonFlags')}</h3>
+      <List<MarathonFlag> name="finance.flags_list" base={{ status }} pick={(r: { marathonFlags?: MarathonFlag[] }) => r.marathonFlags ?? []} rowKey={(r) => r.id}
+        cols={[{ h: t('id'), c: (r) => `#${r.id}` }, { h: t('user'), c: (r) => r.ownerId }, { h: t('date'), c: (r) => r.day }, { h: t('fnFlagKind'), c: (r) => r.reason }, { h: t('fnScore'), c: (r) => Object.entries(r.details).map(([k, v]) => `${k} ${v}`).join(', ') },
+          { h: '', c: (r) => status === 'open' && <Row><Act name="finance.marathon_flag_review" input={{ id: r.id, status: 'confirmed' }} title={`${t('fnConfirmFlag')} #${r.id}`}>{t('fnConfirmFlag')}</Act><Act name="finance.marathon_flag_review" input={{ id: r.id, status: 'dismissed' }} title={`${t('fnDismiss')} #${r.id}`} variant="ghost">{t('fnDismiss')}</Act></Row> }]} />
     </>
   );
 }

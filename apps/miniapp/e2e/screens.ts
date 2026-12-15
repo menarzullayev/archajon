@@ -18,6 +18,29 @@ async function answerQuestions(page: Page, n: number) {
   for (let i = 0; i < n; i++) { await page.getByRole('radio').first().click(); await accent(page).click(); }
 }
 
+const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', hasTree: true };
+const JOB = { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: "Archa yonadi, qor yog'adi,\nYangi yil quvonch olib keladi.", hasFile: false, refunded: false };
+const EXTRA: Record<string, { status?: number; json: unknown }> = {
+  'GET /v1/me': { json: ME },
+  'GET /v1/me/entitlements': { json: { pro: { active: false }, items: [] } },
+  'GET /v1/me/export': { json: { exports: [{ id: 'e1', status: 'ready', requestedAt: '2026-12-14T10:00:00Z', readyAt: '2026-12-14T10:05:00Z', expiresAt: null }] } },
+  'GET /v1/me/deletion': { json: { status: 'none' } },
+  'GET /v1/me/moderation': { json: { actions: [{ id: 1, kind: 'warning', targetKind: 'tree', reason: 'spam', expiresAt: null, createdAt: '2026-12-10T00:00:00Z', appealStatus: null }] } },
+  'GET /v1/trees/me/letters': { json: { letters: [{ id: 1, opened: true, body: 'Yangi yil muborak! Sog\'lik va baxt tilayman.', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-14T10:00:00Z' }, { id: 2, opened: false, hintLetter: 'J', createdAt: '2026-12-14T11:00:00Z' }] } },
+  'GET /v1/jobs/j1': { json: JOB },
+};
+/** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
+const profileRow = (row: number | null, ready: string) => async (p: Page) => {
+  await onboarded(p);
+  await p.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
+  await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
+  await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
+  await p.locator('nav a').nth(4).click();
+  if (row !== null) await p.locator('main ul button').nth(row).click();
+  await p.locator(ready).first().waitFor();
+};
+const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.locator(ready).first().waitFor(); };
+
 /** `freshLang`: the language step must still be pending (no stored language), so only the Uzbek look exists for it. */
 export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean }
 export const SCREENS: ShotScreen[] = [
@@ -30,8 +53,33 @@ export const SCREENS: ShotScreen[] = [
   { name: 'guess-name', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, [`GET /v1/trees/${TREE_ID}`]: { json: { ...LONG_TREE, isOwner: false } }, [`GET /v1/trees/${TREE_ID}/quiz`]: { json: QUIZ }, 'GET /v1/me': { json: { id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', hasTree: false } } }); await p.goto(`/${launchHash(`tree_${TREE_ID}`)}`); await accent(p).click(); await answerQuestions(p, 10); await p.locator('input').waitFor(); } },
   { name: 'guess-result', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, [`GET /v1/trees/${TREE_ID}`]: { json: { ...LONG_TREE, isOwner: false } }, [`GET /v1/trees/${TREE_ID}/quiz`]: { json: QUIZ }, 'GET /v1/me': { json: { id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', hasTree: false } }, [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 9, correctAnswers: [], level: 'plain', guessCount: 5 } } }); await p.goto(`/${launchHash(`tree_${TREE_ID}`)}`); await accent(p).click(); await answerQuestions(p, 10); await accent(p).click(); await p.getByTestId('confetti').waitFor({ state: 'attached' }); } },
   { name: 'board', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(1).click(); await p.getByRole('listitem').first().waitFor(); } },
-  { name: 'store', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(2).click(); await p.getByRole('listitem').first().waitFor(); } },
+  { name: 'store', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(3).click(); await p.getByRole('listitem').first().waitFor(); } },
+  { name: 'profile', open: profileRow(null, 'main ul button') },
+  { name: 'letters', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(2).click(); await p.getByRole('listitem').first().waitFor(); } },
+  { name: 'wallet', open: profileRow(0, 'main ul button') },
+  { name: 'promo', open: afterWallet(1, 'input') },
+  { name: 'send-points', open: afterWallet(2, 'input') },
+  { name: 'refund', open: afterWallet(3, 'input') },
+  { name: 'pro', open: afterWallet(4, 'button[data-variant=accent]') },
+  { name: 'ai-hub', open: profileRow(1, 'main ul button') },
+  { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('listitem').first().waitFor(); } },
+  { name: 'achievements', open: profileRow(2, 'main ul li') },
+  { name: 'region', open: profileRow(3, '[role=radio]') },
+  { name: 'settings', open: profileRow(4, '[role=radio]') },
+  { name: 'data', open: profileRow(5, 'main section button') },
+  { name: 'help', open: profileRow(6, 'h1') },
+  { name: 'about', open: profileRow(7, 'main ul a') },
+  { name: 'blocked', open: profileRow(8, 'textarea') },
+  { name: 'tree-settings', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('main button[title]').first().click(); await p.getByRole('radio').first().waitFor(); } },
   { name: 'maintenance', open: async (p) => { await onboarded(p); await mockApi(p, { ...AUTH, 'GET /v1/trees/me': { status: 503, json: { error: 'NOT_CONFIGURED' } } }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
+];
+
+/** Sheets: how to open each one from a fresh start; the visual spec snapshots them open (dark/light, uz/ru) and runs axe. */
+export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
+  { name: 'purchase', open: async (p) => { await SCREENS.find((s) => s.name === 'store')!.open(p); await p.getByRole('listitem').first().getByRole('button').click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'share', open: async (p) => { await SCREENS.find((s) => s.name === 'home-tree')!.open(p); await p.locator('main button[data-variant=accent]').first().click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'own-question', open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'delete-confirm', open: async (p) => { await SCREENS.find((s) => s.name === 'tree-settings')!.open(p); await p.locator('main button[data-variant=ghost]').last().click(); await p.getByRole('dialog').waitFor(); } },
 ];
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */

@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 200 * kB], // app shell, router, query, Telegram SDK, Radix kit (dialog/toast/progress); raised from 180, see docs/miniapp/STATUS.md
+  ['index-', '.js', 215 * kB], // app shell, router, query, Telegram SDK, Radix kit, all 5 language dictionaries; raised 180 -> 200 (design) -> 215 (166 new texts x 5 languages ~ +14 kB; screens themselves are lazy chunks), see docs/miniapp/STATUS.md
   ['TreeScene-', '.js', 260 * kB], // lazy: three.js + r3f
   ['index-', '.css', 12 * kB],
 ];

@@ -410,7 +410,8 @@
         "action": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/admin/actions/finance.ts::name: 'finance.points_adjust'"
+            "grep:services/api/src/admin/actions/finance.ts::name: 'finance.points_adjust'",
+            "grep:services/api/src/admin/actions/finance.ts::name: 'finance.marathon_flag_review'"
           ]
         },
         "permission": {

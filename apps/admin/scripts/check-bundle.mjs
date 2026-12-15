@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 170 * kB], // entry: React 19, router, query, Telegram SDK, shared i18n + errors (all 5 languages), shell, login; measured 157 kB, screens are lazy chunks
+  ['index-', '.js', 180 * kB], // entry: React 19, router, query, Telegram SDK, shared i18n + errors (all 5 languages), shell, login; measured 157 kB, 174.5 kB after the Mini App screens added 166 shared texts x 5 languages (the admin bundles the whole shared dictionary); screens are lazy chunks
   ['*', '.js', 40 * kB], // every lazy screen chunk
   ['index-', '.css', 10 * kB],
 ];

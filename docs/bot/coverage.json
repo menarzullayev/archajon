@@ -1739,6 +1739,165 @@
           ]
         }
       }
+    },
+    {
+      "id": "B26",
+      "name": "To'lov qayta urinish navbati: successful_payment ledgerga o'tmasa yo'qolmaydi (bot.pending_payments, 0029)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::queue.enqueuePaid(input, PAY_GRACE_SECONDS)",
+            "grep:services/bot/src/pay-queue.ts::export function createPayWorker"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/pay-queue.test.ts::an unreadable stored payload is retried like any failure and never reaches the ledger",
+            "test:packages/db/tests/v12_bot_payment_queue_test.sql::a pending pre_checkout must be rejected"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "ichki: navbatni faqat bot jarayoni va uning DB roli (archajon_bot) ishlatadi; tashqi kirish yo'li yo'q, owner xabari faqat OWNER_CHAT_ID ga ketadi"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/pay-queue.test.ts::survives: the user is told it is delayed",
+            "test:packages/db/test/bot-payment-queue-sql.test.ts::the SQL test file passes on a fresh database"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "yangi foydalanuvchi matni yo'q: 'payDelayed' va 'paidThanks' B07 da tekshirilgan; egasiga xabar texnik (inglizcha), tilga bog'liq emas"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/pay-queue.test.ts::is stored BEFORE the ledger is called, credited once and marked done",
+            "test:services/bot/test/pay-queue.test.ts::a failing worker backs off, and only the attempt cap marks it failed",
+            "test:services/bot/test/pay-queue.test.ts::the owner is told once about a permanently failed item",
+            "test:services/bot/test/pay-queue.test.ts::a ledger failure is refused to the user, recorded as expired and never retried"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/pay-queue.test.ts::the inline attempt and the worker racing on one payment credit it once",
+            "test:services/bot/test/pay-queue.test.ts::two workers over one table never take the same item",
+            "test:services/bot/test/pay-queue.test.ts::stays one row and is credited once"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B26-not-stored-first",
+            "mutation:B26-never-done",
+            "mutation:B26-done-before-ledger",
+            "mutation:B26-no-attempt-cap",
+            "mutation:B26-no-backoff-cap",
+            "mutation:B26-alert-lost-on-failure",
+            "mutation:B26-alert-repeats",
+            "mutation:B26-pre-checkout-not-recorded",
+            "mutation:B26-unreadable-sent",
+            "mutation:B26-health-no-depth",
+            "mutation:B26-queue-down-silent"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::bot.pending_payments",
+            "grep:docs/bot/TESTING.md::To'lov navbati"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/pay-queue.test.ts::a payment stored by a process that died before calling the ledger is credited by the next process",
+            "test:services/bot/test/pay-queue.test.ts::a payment whose worker died in the middle of the ledger call is taken again after the lease and credited once",
+            "test:services/bot/test/pay-queue.test.ts::reports pending and failed counts and the age of the oldest waiting payment",
+            "grep:services/bot/src/main.ts::createPayWorker"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B27",
+      "name": "Haqiqiy botga smoke (BOT_SMOKE=1): /start+animatsiya, til, /privacy, /stop, deep link; soxta Bot API serverga qarshi `pnpm check` da",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "file:services/bot/smoke/scenarios.ts",
+            "file:services/bot/smoke/real-bot.smoke.ts"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/smoke-harness.test.ts::a wrong token fails and the error never contains the token",
+            "grep:services/bot/smoke/real-bot.smoke.ts::BLOCKED"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "token va chat id faqat muhitdan o'qiladi, hech qayerga yozilmaydi/chiqarilmaydi (test: token xato matniga tushmaydi); ledger va API soxta, haqiqiy pul/o'yin ma'lumotiga tegmaydi",
+          "evidence": []
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/smoke-harness.test.ts::the animation reaches the server as sendAnimation with a web_app button",
+            "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/smoke/scenarios.ts::language switch: the choice is answered"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/smoke/scenarios.ts::/start sends the first message with a web_app button and the language buttons",
+            "grep:services/bot/smoke/scenarios.ts::/privacy answers with the policy link",
+            "grep:services/bot/smoke/scenarios.ts::/stop confirms and offers one button",
+            "grep:services/bot/smoke/scenarios.ts::deep link tree_<uuid> greets with the owner name"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "ketma-ket stsenariylar, umumiy holat yo'q (har stsenariy yangi bot nusxasi va xotira holati)",
+          "evidence": []
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B27-resume-button",
+            "mutation:B27-animation-caption",
+            "mutation:B27-lang-reshow"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/TESTING.md::BOT_SMOKE_ANIMATION"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/smoke-harness.test.ts::when Telegram refuses the delivery the scenario FAILS",
+            "test:services/bot/test/smoke-harness.test.ts::without an animation configured the animation scenario says NOT TESTED"
+          ]
+        }
+      }
     }
   ]
 }

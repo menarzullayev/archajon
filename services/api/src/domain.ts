@@ -1,10 +1,23 @@
 import { EventSchemas, type EventPayload, type EventTopic } from '@archajon/shared';
 import type postgres from 'postgres';
+import { pickLang, t } from '@archajon/shared';
+import type { Sql } from './db.ts';
 
 export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'team'] as const;
 /** Team trees are a separate (later) feature; a personal tree may not use topic 'team'. */
 export const PERSONAL_TOPICS = TREE_TOPICS.filter((t) => t !== 'team') as unknown as readonly [string, ...string[]];
 export const LANGS = ['uz', 'ru', 'en'] as const;
+
+/** ARCHA.35: link = guessable and ranked, unlisted = guessable by link but never ranked, closed = no new guesses (and not ranked). */
+export const VISIBILITIES = ['link', 'unlisted', 'closed'] as const;
+export type Visibility = (typeof VISIBILITIES)[number];
+/** The name a hidden guess is stored under (the typed name is never kept); readers get the label in THEIR language instead. */
+export const HIDDEN_NAME = 'Anonim';
+/** The label a reader sees for a hidden name, in the reader's language. */
+export async function anonLabel(sql: Sql, userId: number): Promise<string> {
+  const [u] = await sql<{ language_code: string }[]>`select language_code from core.users where id = ${userId}`;
+  return t(pickLang(u?.language_code), 'uiAnonName');
+}
 
 export const QUESTIONS_PER_TREE = 10;
 export const MAX_CUSTOM_QUESTIONS = 3;

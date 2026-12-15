@@ -14,7 +14,11 @@
 - `allowed-updates.test.ts`: `ALLOWED_UPDATES` (`src/webhook.ts`) yagona ro'yxat; `bot.ts` ichidagi har bir `bot.on(...)`/`bot.command(...)` turi shu ro'yxatda bo'lishi shart, `chat_member` ham. `setWebhook` shu ro'yxat, `secret_token` va maxfiy yo'l URL bilan chaqiriladi.
 - `ledger-contract.test.ts`: bot -> `httpLedger` -> **haqiqiy** `services/ledger` ilovasi -> haqiqiy baza. Eski JSON payload va yangi `inv:<uuid>`; HMAC formati `${timestamp}.${rawBody}` (ledger faqat shuni qabul qiladi, boshqa tartibdagi imzo 401, 31 soniya eski imzo 401).
 - `race.test.ts`: bir xil update 50 parallel; bir xil to'lov (charge) 25 xil update bilan parallel; 20 xil to'lov parallel; ledger uzilishi; 40 parallel pre-checkout (yarmi noto'g'ri narx); 20 parallel yordam xabari = aniq 5 ta.
+- `pay-queue.test.ts`: to'lov qayta urinish navbati (B26): avval saqlash, kechikkan ledger, backoff, 12 urinish chegarasi, egaga xabar, qayta ishga tushish, takroriy yetkazish, poyga, `/health`. `smoke-harness.test.ts`: smoke stsenariylari soxta Bot API serverga qarshi (B27).
 - `validation.test.ts`, `permissions.test.ts`, `i18n.test.ts`, `config.test.ts`, `payment-recovery.test.ts`.
+
+## To'lov navbati (`bot.pending_payments`)
+To'lov ledgerga o'tmasa endi navbatda saqlanadi va bot o'zi qayta urinadi; to'liq tavsif va qo'lda tiklash: `docs/bot/STATUS.md` "B26". `replay-paid` faqat navbat ham ishlamasa yoki `failed` qatorni tiklash uchun kerak.
 
 ## To'lov ledgerga yetmasa: `replay-paid`
 `successful_payment` da ledger qayta urinishlardan keyin ham javob bermasa, bot foydalanuvchiga "kechikdi" deydi va logga bitta qator yozadi: `ledger paid failed after retries; replay with scripts/replay-paid.ts: {json}`. Telegram bu update'ni qayta yubormaydi, shuning uchun operator to'lovni o'zi qayta yuboradi (ledger charge id bo'yicha idempotent: ikki marta yuborish zararsiz, `duplicate:true` qaytadi):
@@ -30,12 +34,16 @@ Kalit va token qatorga yozilmaydi; JSON'da faqat foydalanuvchi id, charge id, pa
 ```powershell
 $env:BOT_SMOKE = '1'
 $env:BOT_SMOKE_TOKEN = '<test bot tokeni>'        # BotFather'dagi ALOHIDA test bot, jonli bot emas
-$env:BOT_SMOKE_CHAT_ID = '<o'zingizning chat id>'  # botga avval /start yozgan bo'lishingiz kerak
+$env:BOT_SMOKE_CHAT_ID = "<o'zingizning chat id>"  # botga avval /start yozgan bo'lishingiz kerak
 pnpm --filter @archajon/bot smoke
 ```
+- Stsenariylar (`services/bot/smoke/scenarios.ts`): `/start` (web_app tugma, til tugmalari); `/start` animatsiya bilan; til almashtirish (`lang:ru:s`, keyin `/privacy` ruscha); `/privacy` (havola, eksport va o'chirish tugmalari); `/stop` va qayta yoqish tugmasi; `tree_<uuid>` deep link (egasining ismi bilan salomlashuv). Bot kodi haqiqiy, ledger va API soxta, holat xotirada (hech narsa saqlanmaydi, hech qanday pul/o'yin ma'lumotiga tegilmaydi).
+- Animatsiyani tekshirish uchun qo'shimcha: `$env:BOT_SMOKE_ANIMATION = '<file_id yoki https URL>'`. Bo'lmasa shu stsenariy `NOT TESTED: ...` deb yoziladi (o'tdi deb sanalmaydi). Telegram animatsiyani rad etsa bot matnga o'tadi va stsenariy **yiqiladi**.
+- Natija sizning chatingizda ko'rinadi: har stsenariy uchun botdan xabar keladi (`/start` pitch, `/privacy`, `/stop` ...). Bu kutilgan; ular testning qismi. Token va chat id hech qayerga chiqarilmaydi.
+- Shu stsenariylar `pnpm check` ichida mahalliy soxta Bot API serverga qarshi ham yuradi (`test/smoke-harness.test.ts`), shuning uchun harness o'zi tokensiz tekshirilgan; haqiqiy Telegram bilan tekshirilmagan qismini egasi shu buyruq bilan yopadi.
 - env berilmasa: `SKIPPED: real-bot smoke test (...)`, testlar "skipped", chiqish kodi 0.
 - `BOT_SMOKE=1`, lekin token/chat id yo'q yoki noto'g'ri: `BLOCKED: ...` va birinchi test yiqiladi (o'tgan deb hisoblanmaydi).
-- Tekshiradi: `getMe` (token to'g'ri), `getWebhookInfo` (agar webhook o'rnatilgan bo'lsa, `allowed_updates` ichida `ALLOWED_UPDATES` hammasi bor, `chat_member` ham; URL chiqarilmaydi), `/start` namunasi haqiqiy bot kodidan o'tib sizning chatingizga haqiqiy xabar bo'lib keladi (web_app tugma + `style`; Telegram rad etsa test yiqiladi), inline namunasi haqiqiy API'ga yetib boradi (eskirgan id uchun Telegram xato qaytarishi kutiladi).
+- Tekshiradi: `getMe` (token to'g'ri), `getWebhookInfo` (agar webhook o'rnatilgan bo'lsa, `allowed_updates` ichida `ALLOWED_UPDATES` hammasi bor, `chat_member` ham; URL chiqarilmaydi), yuqoridagi 6 stsenariy haqiqiy bot kodidan o'tib sizning chatingizga haqiqiy xabar bo'lib keladi (web_app tugma + `style`; Telegram rad etsa test yiqiladi), inline namunasi haqiqiy API'ga yetib boradi (eskirgan id uchun Telegram xato qaytarishi kutiladi).
 - ledger va API soxta: pul va o'yin ma'lumotiga tegmaydi.
 
 ### Haqiqiy namunalarni yozib olish (fixtures)

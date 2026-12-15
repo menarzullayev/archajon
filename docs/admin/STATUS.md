@@ -1,6 +1,6 @@
 # Holat: admin vositalari (ARCHA.30, A1 admin API + A2 egasi bot buyruqlari)
 
-**Xulosa: A1 (admin API) va A2 (egasi bot buyruqlari) qurildi va o'lchandi. 56 ta amal, 5 rol, 3 xavf darajasi; rol x amal matritsasi qo'lda yozilgan va koddagi jadval bilan solishtiriladi. Natijalar (buyruq va son) pastdagi "Nima tekshirildi" jadvalida. Veb-panel (A3/A4), Telegram OIDC kirishi va TOTP bu ishga kirmaydi (TOTP egasi qarori bilan o'chirilgan).**
+**Xulosa: A1 (admin API) va A2 (egasi bot buyruqlari) qurildi va o'lchandi. 57 ta amal, 5 rol, 3 xavf darajasi; rol x amal matritsasi qo'lda yozilgan va koddagi jadval bilan solishtiriladi. Natijalar (buyruq va son) pastdagi "Nima tekshirildi" jadvalida. Veb-panel (A3/A4), Telegram OIDC kirishi va TOTP bu ishga kirmaydi (TOTP egasi qarori bilan o'chirilgan).**
 
 ## Nima tekshirildi (haqiqiy buyruqlar)
 | Tekshiruv | Natija |
@@ -45,6 +45,7 @@ O = owner, M = moderator, S = support, V = viewer, F = finance. Bot eshigidan ha
 | `finance.refund_reject` | medium | ha |  |  |  | ha |
 | `finance.flags_list` | low | ha |  |  |  | ha |
 | `finance.flag_review` | medium | ha |  |  |  | ha |
+| `finance.marathon_flag_review` | medium | ha |  |  |  | ha |
 | `finance.report_revenue` | low | ha |  |  | ha | ha |
 | `finance.report_subscriptions` | low | ha |  |  | ha | ha |
 | `finance.points_adjust` | high | ha |  |  |  |  |

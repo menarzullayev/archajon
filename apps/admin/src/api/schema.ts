@@ -34,6 +34,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/oidc": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Web login for staff: exchange a Log In With Telegram (OIDC, PKCE) authorization code for a session token; 503 until the Client ID/Secret are configured */
+        post: operations["postV1AuthOidc"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -191,6 +208,23 @@ export interface paths {
         patch: operations["patchV1TreesId"];
         trace?: never;
     };
+    "/v1/trees/{id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Owner only: link (guessable and ranked), unlisted (guessable by link, never ranked) or closed (no new guesses; the owner can reopen) */
+        put: operations["putV1TreesIdVisibility"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trees/{id}/quiz": {
         parameters: {
             query?: never;
@@ -217,7 +251,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Submit answers; the server scores them */
+        /** Submit answers; the server scores them. hideName=true: the name is not stored and readers see a localized "Anonim" */
         post: operations["postV1TreesIdGuess"];
         delete?: never;
         options?: never;
@@ -1026,6 +1060,123 @@ export interface operations {
             };
         };
     };
+    postV1AuthOidc: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                    codeVerifier: string;
+                    /** Format: uri */
+                    redirectUri: string;
+                    nonce: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        token: string;
+                        expiresIn: number;
+                        user: {
+                            id: number;
+                            firstName: string;
+                            languageCode: string;
+                            region: string | null;
+                            isNew: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description error codes: INVALID_JSON, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: OIDC_UNAVAILABLE */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_CONFIGURED */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getV1Me: {
         parameters: {
             query?: never;
@@ -1810,6 +1961,8 @@ export interface operations {
                     title: string;
                     /** @enum {string} */
                     topic: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport";
+                    /** @enum {string} */
+                    visibility?: "link" | "unlisted" | "closed";
                     questions: ({
                         questionId: number;
                         correct: number;
@@ -1926,9 +2079,12 @@ export interface operations {
                         level: "plain" | "silver" | "gold" | "diamond";
                         ownerName: string;
                         isOwner: boolean;
+                        visibility: ("link" | "unlisted" | "closed") | null;
+                        acceptsGuesses: boolean;
                         guessCount: number;
                         ornaments: {
                             displayName: string;
+                            hidden: boolean;
                             score: number;
                             slot: number;
                         }[];
@@ -2018,9 +2174,12 @@ export interface operations {
                         level: "plain" | "silver" | "gold" | "diamond";
                         ownerName: string;
                         isOwner: boolean;
+                        visibility: ("link" | "unlisted" | "closed") | null;
+                        acceptsGuesses: boolean;
                         guessCount: number;
                         ornaments: {
                             displayName: string;
+                            hidden: boolean;
                             score: number;
                             slot: number;
                         }[];
@@ -2283,6 +2442,106 @@ export interface operations {
             };
         };
     };
+    putV1TreesIdVisibility: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    visibility: "link" | "unlisted" | "closed";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        /** @enum {string} */
+                        visibility: "link" | "unlisted" | "closed";
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID, INVALID_JSON, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED, NOT_OWNER */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getV1TreesIdQuiz: {
         parameters: {
             query?: never;
@@ -2336,7 +2595,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED, TREE_CLOSED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2395,7 +2654,8 @@ export interface operations {
             content: {
                 "application/json": {
                     answers: number[];
-                    displayName: string;
+                    displayName?: string;
+                    hideName?: boolean;
                 };
             };
         };
@@ -2436,7 +2696,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, OWN_TREE */
+            /** @description error codes: BANNED, OWN_TREE, TREE_CLOSED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2517,6 +2777,7 @@ export interface operations {
                     "application/json": {
                         ornaments: {
                             displayName: string;
+                            hidden: boolean;
                             score: number;
                             slot: number;
                             createdAt: string;

@@ -2,7 +2,7 @@ import { NavLink } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { Icon, type IconName } from './icons.tsx';
 
-const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavStore', IconName][] = [['/home', 'uiNavTree', 'tree'], ['/board', 'uiNavBoard', 'podium'], ['/store', 'uiNavStore', 'store']];
+const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavLetters' | 'uiNavStore' | 'uiNavProfile', IconName][] = [['/home', 'uiNavTree', 'tree'], ['/board', 'uiNavBoard', 'podium'], ['/letters', 'uiNavLetters', 'mail'], ['/store', 'uiNavStore', 'store'], ['/profile', 'uiNavProfile', 'user']];
 
 /** Bottom tab bar: 64 px, icon over label, the active tab sits in a raised pill with gold text. */
 export function Nav() {
@@ -10,7 +10,7 @@ export function Nav() {
   return (
     <nav aria-label={t('uiNavLabel')} className="sticky bottom-0 z-10 mt-4 flex h-tabbar items-stretch gap-1 border-t border-line bg-bg py-1">
       {ITEMS.map(([to, k, icon]) => (
-        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-sm font-semibold ${isActive ? 'bg-surface-2 text-accent-text' : 'text-muted'}`}>
+        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-xs font-semibold ${isActive ? 'bg-surface-2 text-accent-text' : 'text-muted'}`}>
           <Icon name={icon} size={22} /><span className="max-w-full truncate">{t(k)}</span>
         </NavLink>
       ))}

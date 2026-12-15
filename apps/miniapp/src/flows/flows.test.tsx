@@ -100,6 +100,21 @@ describe('A3 guess flow (friend deep link)', () => {
     await screen.findByRole('heading', { name: 'Natija: 7 / 10' });
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ answers: Array(10).fill(0), displayName: 'Anonim' });
   });
+  it('result: level chip, one review row per question marking the wrong ones, wish and gift actions', async () => {
+    h.handler = table({ [`POST /v1/trees/${ID}/guess`]: () => json({ score: 9, correctAnswers: [0, 0, 0, 0, 0, 0, 0, 0, 0, 3], level: 'silver', guessCount: 3 }, 201) });
+    mount(`/g/${ID}`);
+    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' });
+    click('Boshlash');
+    for (let n = 1; n <= 10; n++) await answerAndNext(n);
+    await screen.findByLabelText('Shar ustidagi ismingiz');
+    fireEvent.click(screen.getByRole('button', { name: 'Sharimni osish' }));
+    await screen.findByRole('heading', { name: 'Natija: 9 / 10' });
+    expect(screen.getByText('Archa darajasi: Kumush')).toBeTruthy();
+    expect(screen.getAllByText(/^Sizniki: A\./)).toHaveLength(10);
+    expect(screen.getAllByText(/To'g'ri javob: /)).toHaveLength(1); // only question 10 was wrong (answered A, right is D)
+    expect(screen.getByRole('button', { name: 'Tilak yozish' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Egasiga sovg\'a' })).toBeTruthy();
+  });
   it('says so when the friend already hung a bauble, and maps an API error to the shared text', async () => {
     h.handler = table({ [`GET /v1/trees/${ID}/quiz`]: () => json({ treeId: ID, title: 'x', alreadyGuessed: true, questions: [] }) });
     mount(`/g/${ID}`);
@@ -107,7 +122,7 @@ describe('A3 guess flow (friend deep link)', () => {
     cleanup();
     h.handler = table({ [`GET /v1/trees/${ID}`]: () => json({ error: 'NOT_FOUND' }, 404) });
     mount(`/g/${ID}`);
-    await screen.findByText('Topilmadi.');
+    await screen.findByRole('heading', { name: 'Archa topilmadi' });
   });
   it('rejects a malformed tree id without calling the API', async () => {
     h.handler = table();
@@ -125,6 +140,7 @@ describe('store (Stars)', () => {
     mount('/store');
     await screen.findByText('5 ball', { selector: 'p' });
     fireEvent.click(screen.getByRole('button', { name: /Sotib olish: 5 ball/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^To'lash:/ }));
     await screen.findByText("To'lov qabul qilindi");
     await screen.findByText('10 ball', { selector: 'p' });
     expect(h.pay).toHaveBeenCalledWith('https://t.me/$abc');
@@ -136,6 +152,7 @@ describe('store (Stars)', () => {
     mount('/store');
     await screen.findByText('5 ball', { selector: 'p' });
     fireEvent.click(screen.getByRole('button', { name: /Sotib olish: 10 ball/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^To'lash:/ }));
     await screen.findByText("To'lov bekor qilindi");
     expect(calls.filter((c) => c.path === '/v1/me/balance')).toHaveLength(1);
   });
@@ -144,6 +161,7 @@ describe('store (Stars)', () => {
     mount('/store');
     await screen.findByText('5 ball', { selector: 'p' });
     fireEvent.click(screen.getByRole('button', { name: /Sotib olish: 5 ball/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^To'lash:/ }));
     await screen.findByText("To'lov amalga oshmadi");
     expect(h.pay).not.toHaveBeenCalled();
   });

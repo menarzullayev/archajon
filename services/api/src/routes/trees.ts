@@ -2,8 +2,8 @@ import type { Hono } from 'hono';
 import { z } from 'zod';
 import type { Sql } from '../db.ts';
 import {
-  LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
-  TREE_TOPICS, emit, levelFor,
+  HIDDEN_NAME, LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
+  TREE_TOPICS, VISIBILITIES, anonLabel, emit, levelFor,
 } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { trackSafe } from '../funnel.ts';
@@ -23,6 +23,7 @@ export const CreateTree = z
   .strictObject({
     title: z.string().trim().min(1).max(32),
     topic: z.enum(PERSONAL_TOPICS),
+    visibility: z.enum(VISIBILITIES).optional(),
     questions: z.array(z.union([QuestionRef, CustomQuestion])).length(QUESTIONS_PER_TREE),
   })
   .refine((t) => t.questions.filter((q) => 'body' in q).length <= MAX_CUSTOM_QUESTIONS)
@@ -31,6 +32,7 @@ export const CreateTree = z
     return new Set(ids).size === ids.length;
   });
 
+export const VisibilityBody = z.strictObject({ visibility: z.enum(VISIBILITIES) });
 export const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
 
 export const QuestionsQuery = z.object({
@@ -39,28 +41,35 @@ export const QuestionsQuery = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(10),
 });
 
-export const GuessBody = z.strictObject({
-  answers: z.array(option).length(QUESTIONS_PER_TREE),
-  displayName: z.string().trim().min(1).max(32),
-});
+/** hideName: the guess keeps the guesser's id but every reader sees "Anonim" instead of a name; the name is then not needed and not stored. */
+export const GuessBody = z
+  .strictObject({
+    answers: z.array(option).length(QUESTIONS_PER_TREE),
+    displayName: z.string().trim().min(1).max(32).optional(),
+    hideName: z.boolean().optional(),
+  })
+  .refine((b) => b.hideName === true || b.displayName !== undefined);
 
-interface TreeRow { id: string; title: string; topic: string; level: string; owner_id: number; owner_name: string }
+interface TreeRow { id: string; title: string; topic: string; level: string; owner_id: number; owner_name: string; visibility: string }
 
 /** Public tree view. Never contains correct answers or the owner's id. */
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
-  const ornaments = await sql<{ display_name: string; score: number; slot: number }[]>`
-    select display_name, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
+  const ornaments = await sql<{ display_name: string; name_hidden: boolean; score: number; slot: number }[]>`
+    select display_name, name_hidden, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
     from core.guesses where tree_id = ${t.id} and deleted_at is null
     order by score desc, created_at, id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
   const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
+  const anon = ornaments.some((o) => o.name_hidden) ? await anonLabel(sql, viewerId) : '';
   return {
     id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,
+    // the privacy setting is the owner's business; everybody else only learns whether guesses are open
+    visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
     guessCount: n,
-    ornaments: ornaments.map((o) => ({ displayName: o.display_name, score: o.score, slot: o.slot })),
+    ornaments: ornaments.map((o) => ({ displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot })),
   };
 }
 
-const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, u.first_name as owner_name`;
+const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, t.visibility, u.first_name as owner_name`;
 
 export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
   app.get('/v1/questions', async (c) => {
@@ -82,7 +91,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
 
     const id = await sql.begin(async (tx) => {
       const [tree] = await tx<{ id: string }[]>`
-        insert into core.trees (owner_id, title, topic) values (${uid}, ${b.title}, ${b.topic})
+        insert into core.trees (owner_id, title, topic, visibility) values (${uid}, ${b.title}, ${b.topic}, ${b.visibility ?? 'link'})
         on conflict do nothing returning id`;
       // trees_one_personal_per_user (partial UNIQUE) is the single source of truth for "one tree per user"
       if (!tree) throw new ApiError(409, 'TREE_EXISTS');
@@ -142,13 +151,26 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
     return c.json({ id, title: b.title });
   });
 
+  // ARCHA.35: only the owner changes who may guess and where the tree is listed; closing is reversible (PUT link again)
+  app.put('/v1/trees/:id/visibility', async (c) => {
+    const uid = c.get('userId');
+    const id = treeIdParam(c);
+    const b = await parseBody(c, VisibilityBody);
+    const [t] = await sql<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} and deleted_at is null`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');
+    await sql`update core.trees set visibility = ${b.visibility} where id = ${id} and owner_id = ${uid} and deleted_at is null`;
+    return c.json({ id, visibility: b.visibility });
+  });
+
   app.get('/v1/trees/:id/quiz', async (c) => {
     const uid = c.get('userId');
     const id = treeIdParam(c);
-    const [t] = await sql<{ title: string; guessed: boolean }[]>`
-      select title, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
+    const [t] = await sql<{ title: string; visibility: string; guessed: boolean }[]>`
+      select title, visibility, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
       from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
+    if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
     // correct_option is deliberately not selected
     const qs = await sql<{ position: number; id: number; body: string; options: string[] }[]>`
       select tq.position::int as position, q.id, q.body, q.options
@@ -161,12 +183,14 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
     const uid = c.get('userId');
     const id = treeIdParam(c);
     const b = await parseBody(c, GuessBody);
+    const hidden = b.hideName === true;
 
     const out = await sql.begin(async (tx) => {
       // Row lock serialises guesses per tree so the level is computed from every committed guess.
-      const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${id} and deleted_at is null for update`;
+      const [t] = await tx<{ owner_id: number; visibility: string }[]>`select owner_id, visibility from core.trees where id = ${id} and deleted_at is null for update`;
       if (!t) throw new ApiError(404, 'NOT_FOUND');
       if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
+      if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
 
       const correct = await tx<{ correct_option: number }[]>`
         select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
@@ -176,8 +200,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
 
       // the partial UNIQUE (tree_id, guesser_id) where deleted_at is null decides duplicates
       const ins = await tx`
-        insert into core.guesses (tree_id, guesser_id, display_name, score, answers)
-        values (${id}, ${uid}, ${b.displayName}, ${score}, ${tx.json(b.answers)})
+        insert into core.guesses (tree_id, guesser_id, display_name, name_hidden, score, answers)
+        values (${id}, ${uid}, ${hidden ? HIDDEN_NAME : b.displayName!}, ${hidden}, ${score}, ${tx.json(b.answers)})
         on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
       if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
 

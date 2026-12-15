@@ -68,10 +68,13 @@ test('share sheet shows the t.me link and copies it; profile lists friends best 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE } });
   await page.goto(`/${launchHash()}`);
+  await page.getByRole('button', { name: "Do'stlarga yuborish" }).first().click();
   await expect(page.getByLabel('Havolani nusxalash').first()).toHaveValue(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
   await page.getByRole('button', { name: 'Havolani nusxalash' }).click();
   await expect(page.getByText('Nusxalandi').first()).toBeVisible(); // Radix also keeps a hidden live-region copy for screen readers
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
+  await page.getByRole('dialog').getByRole('button', { name: 'Yopish' }).click(); // Escape would first dismiss the toast that has focus
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   const friends = await page.getByRole('listitem').allTextContents();
   expect(friends.indexOf('Dilnoza · 9')).toBeLessThan(friends.indexOf('Jasur · 7'));
 });
@@ -98,6 +101,7 @@ test('store: buys a Stars pack through openInvoice and the balance updates', asy
   await page.getByRole('link', { name: 'Ballar' }).click();
   await expect(page.getByText('5 ball', { exact: true }).first()).toBeVisible();
   await page.getByRole('button', { name: /Sotib olish: 5 ball/ }).click();
+  await page.getByRole('button', { name: /^To'lash:/ }).click();
   await expect(page.getByText("To'lov qabul qilindi").first()).toBeVisible();
   await expect(page.locator('p', { hasText: /^10 ball$/ })).toBeVisible();
   expect(seen.posts.find((p) => p.path === '/v1/invoices')!.body).toEqual({ itemId: 'pack_5' });
