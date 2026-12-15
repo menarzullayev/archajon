@@ -5,3 +5,5 @@ dist/
 !.env.example
 *.log
 .secrets/
+test-results/
+playwright-report/

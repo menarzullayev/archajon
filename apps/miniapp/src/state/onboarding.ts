@@ -1,0 +1,27 @@
+import { useSyncExternalStore } from 'react';
+import { store } from './storage.ts';
+
+export type AgeBand = 'u13' | '13' | '16' | '18';
+export interface Onboarding { consent: boolean; age: Exclude<AgeBand, 'u13'> | null }
+const KEY = 'archajon.onboarding';
+const empty: Onboarding = { consent: false, age: null };
+
+let state: Onboarding = read();
+const listeners = new Set<() => void>();
+function read(): Onboarding {
+  try {
+    const v = JSON.parse(store.get(KEY) ?? 'null') as Partial<Onboarding> | null;
+    return { consent: v?.consent === true, age: v?.age === '13' || v?.age === '16' || v?.age === '18' ? v.age : null };
+  } catch { return empty; }
+}
+export function setOnboarding(patch: Partial<Onboarding>) {
+  state = { ...state, ...patch };
+  store.set(KEY, JSON.stringify(state));
+  listeners.forEach((f) => f());
+}
+/** Under-13 answers are never stored (the stop screen promises it): this only resets what was stored before. */
+export function resetOnboarding() { state = empty; store.del(KEY); listeners.forEach((f) => f()); }
+export const useOnboarding = () => useSyncExternalStore((fn) => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => state);
+/** The first onboarding step still open, or null when the user can enter the app. */
+export const nextStep = (o: Onboarding, langChosen: boolean): '/language' | '/consent' | '/age' | null =>
+  !langChosen ? '/language' : !o.consent ? '/consent' : o.age === null ? '/age' : null;
