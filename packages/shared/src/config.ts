@@ -13,7 +13,8 @@ export function publicUrl(base: string, path: string): string {
 
 /** Deep links always derive from config, never from literals. */
 export const links = {
-  miniApp: (base: string) => publicUrl(base, '/'),
+  // the API serves the built Mini App under /app/ (services/api MINIAPP_DIST_DIR); `/` is not routed to it by the tunnel (a real phone showed 'Failed to load')
+  miniApp: (base: string) => publicUrl(base, '/app/'),
   webhook: (base: string, secretPath: string) => publicUrl(base, `/tg/${secretPath}`),
   tree: (botUsername: string, treeId: string) => `https://t.me/${botUsername}?startapp=tree_${treeId}`,
 };

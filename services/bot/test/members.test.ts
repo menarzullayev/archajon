@@ -36,9 +36,9 @@ describe('/sir (membership confirmation)', () => {
   it('/start sir_<chat> in private opens the Mini App on that group; a malformed payload is a plain start', async () => {
     await h.deliver(msg('/start sir_-1001'));
     const b = h.tg.sent.at(-1)!.buttons![0]![0] as { webApp: string };
-    expect(b.webApp).toBe(`${BASE}/?startapp=g_-1001`);
+    expect(b.webApp).toBe(`${BASE}/app/?startapp=g_-1001`);
     await h.deliver(msg('/start sir_abc;drop'));
-    expect((h.tg.sent.at(-1)!.buttons![0]![0] as { webApp: string }).webApp).toBe(`${BASE}/`);
+    expect((h.tg.sent.at(-1)!.buttons![0]![0] as { webApp: string }).webApp).toBe(`${BASE}/app/`);
   });
 });
 

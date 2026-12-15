@@ -61,7 +61,7 @@ describe('domain config (ARCHA.10: one place)', () => {
   it('accepts https without trailing slash and builds links from it', () => {
     const base = 'https://archajon.bugvector.uz';
     expect(BaseConfig.safeParse({ PUBLIC_BASE_URL: base }).success).toBe(true);
-    expect(links.miniApp(base)).toBe('https://archajon.bugvector.uz/');
+    expect(links.miniApp(base)).toBe('https://archajon.bugvector.uz/app/');
     expect(links.webhook('https://archajon.uz', 's3cret')).toBe('https://archajon.uz/tg/s3cret');
   });
   it('rejects http, trailing slash and relative paths (negatives)', () => {

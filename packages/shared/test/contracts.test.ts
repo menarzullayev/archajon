@@ -73,7 +73,7 @@ describe('prices and point rules', () => {
 describe('config, links, regions', () => {
   it('links derive from the base: mini app, webhook and tree deep link', () => {
     const b = 'https://example.test';
-    expect(links.miniApp(b)).toBe('https://example.test/');
+    expect(links.miniApp(b)).toBe('https://example.test/app/');
     expect(links.webhook(b, 'abc123')).toBe('https://example.test/tg/abc123');
     expect(links.tree('archajon_bot', U)).toBe(`https://t.me/archajon_bot?startapp=tree_${U}`);
     expect(publicUrl(b, '/x')).toBe('https://example.test/x');
