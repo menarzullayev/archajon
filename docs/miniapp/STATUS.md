@@ -164,6 +164,7 @@ Belgilar: **done** = Stitch ekraniga moslab qurildi, haqiqiy API hook'lari bilan
 - **Admin:** `ADMIN_DICTS` ga `tr`, `ar` (to'liq tarjima); `kk`/`tg` admin chromida rus matnini ko'rsatadi (xato matnlari tanlangan tilda). Admin tanlagichi `LANG_NAMES`.
 - **Bundle (W6, ARCHA.51):** miniapp asosiy JS chegarasi 222 -> **230 kB** (haqiqiy 226.3: 41 yangi matn x 7 til ~ +4.3 kB; QR kutubxonasi va rasm chizish kodi alohida lazy bo'lak, chegaradan tashqarida).
 - **Bundle:** miniapp asosiy JS chegarasi 215 -> **222 kB** (tr+ar lug'ati va ko'plik/bidi kodi ~ +3.7 kB gzip; tartib: sabab shu yerda). Admin chegarasi 180 -> **195 kB** (W5 da 196 kB: umumiy lug'atga 18 matn) (haqiqiy 191.7: admin lug'ati tr+ar to'liq tarjimasi + umumiy lug'at).
+- **Bundle (ARCHA.51c, W7):** miniapp asosiy JS chegarasi 224 -> **229 kB** (kunlik sovg'a/vazifa/taklif: 32 yangi matn x 7 til ~ +2.7 kB gzip; `Tasks` ekrani lazy chunk, asosiy bundlega faqat Home tugmasi va 7 til matni kirdi).
 - **Snapshot:** `visual.spec.ts` ga `tr` va `ar` (dark/light) qo'shildi: 28 ekran x 4 yangi ko'rinish + 4 sheet x 4 + 320 px (ru, tr, ar) + til tanlagich testi; axe va gorizontal overflow tekshiruvi hammasida. Yangilangan eski snapshotlar: `settings-*-uz/ru`, `sheet-language-*-uz` (til ro'yxati 5 -> 7 qator).
 
 ## W1: haqiqiy telefon sinovi topilmalari (branch `fix/w1-real-device-findings`, ARCHA.38-49)

@@ -9,6 +9,7 @@ export const DB_ERROR_MAP: Record<string, ApiError['status'] | undefined> = {
   AJ_BAD_KIND: 400, AJ_BAD_MODERATION_TARGET: 400,
   AJ_EXPORT_RATE_LIMIT: 429, AJ_BAD_TIMEZONE: 400, AJ_TIMEZONE_LIMIT: 429,
   AJ_BAD_JOB: 400, AJ_JOB_KEY_REUSED: 409,
+  AJ_ALREADY_CLAIMED: 409, AJ_CLAIM_TOO_SOON: 429, AJ_TASK_NOT_TODAY: 404, AJ_TASK_INCOMPLETE: 409, AJ_TREE_REQUIRED: 409, AJ_FEATURE_OFF: 404,
 };
 
 /** Runs a database call and turns known domain errors into ApiError; anything else is rethrown untouched (and becomes a plain 500). */

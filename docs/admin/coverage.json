@@ -1441,6 +1441,72 @@
           ]
         }
       }
+    },
+    {
+      "id": "AD21",
+      "name": "retention.daily sozlamasi (W7, ARCHA.51c): system.config_set / system.config_list ro'yxatida; faqat egasi, ikki bosqichli, qat'iy shakl va chegaralar (ledger zaxira limitlari ichida)",
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/system.ts::'retention.daily'",
+            "test:services/api/test/admin-domain.test.ts::ARCHA.51c: retention.daily is editable"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/test/admin-matrix.test.ts::'system.config_set'"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::ARCHA.51c: retention.daily is editable"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "a configuration of amounts, no personal data"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0011_global_privacy.sql::app_config_audit"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::ARCHA.51c: retention.daily is editable"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "the generic system.config_set action; no separate admin screen"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::ARCHA.51c: retention.daily is editable",
+            "test:services/api/test/retention.test.ts::amounts come from app_config"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD21-gift-bound",
+            "mutation:AD21-target-zero",
+            "mutation:AD21-not-whitelisted"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD21"
+          ]
+        }
+      }
     }
   ]
 }

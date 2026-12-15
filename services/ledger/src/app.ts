@@ -296,6 +296,14 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     });
   });
 
+  // ARCHA.51c: what a person earned from referrals (counts and points only; never who). The API asks for the SESSION user only.
+  app.get('/v1/referrals/:userId', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('userId'));
+    if (!id.success) return bad(c);
+    const [r] = await sql<{ n: string; pts: string }[]>`select count(*) as n, coalesce(sum(delta), 0) as pts from ledger.entries where user_id = ${id.data} and reason = 'referral' and delta > 0`;
+    return c.json({ userId: id.data, credited: Number(r?.n ?? 0), points: Number(r?.pts ?? 0) });
+  });
+
   app.post('/v1/stars/pre-checkout', async (c) => {
     const b = body(c, PreCheckoutBody);
     if (!b) return bad(c);

@@ -6,7 +6,7 @@ import { readSnapshot, snapshotPath, UPDATE, writeSnapshot } from './snapshot.js
 
 // The HTTP contract of services/ledger: every exported zod schema of ledger.ts plus its enums. Same rules as the events:
 // a breaking change to a request/response needs a new endpoint version, not an edit in place.
-const SCHEMAS = ['ApplyEntryRequest', 'ApplyEntryResponse', 'InvoicePayload', 'ReferralRequest', 'ReferralResponse', 'InvoiceRequest', 'InvoiceResponse', 'PromoRedeemRequest', 'TransferRequest', 'RefundRequestInput', 'RefundRequestByPaymentInput', 'RefundDecisionInput', 'SpendRequest', 'SpendResponse', 'SpendRefundRequest', 'EntitlementsResponse'] as const;
+const SCHEMAS = ['ApplyEntryRequest', 'ApplyEntryResponse', 'InvoicePayload', 'ReferralRequest', 'ReferralResponse', 'InvoiceRequest', 'InvoiceResponse', 'PromoRedeemRequest', 'TransferRequest', 'RefundRequestInput', 'RefundRequestByPaymentInput', 'RefundDecisionInput', 'SpendRequest', 'SpendResponse', 'SpendRefundRequest', 'EntitlementsResponse', 'ReferralSummaryResponse'] as const;
 const current = {
   schemas: Object.fromEntries(SCHEMAS.map((n) => [n, z.toJSONSchema((shared as unknown as Record<string, z.ZodType>)[n]!)])),
   enums: { LEDGER_REASONS: shared.LEDGER_REASONS, ENTRY_REASONS: shared.ENTRY_REASONS, CREDIT_ONLY_ENTRY_REASONS: shared.CREDIT_ONLY_ENTRY_REASONS, LEDGER_ERRORS: shared.LEDGER_ERRORS },

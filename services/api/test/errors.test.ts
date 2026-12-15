@@ -14,6 +14,7 @@ describe('database error map', () => {
       AJ_RESTORE_CONFLICT: 409, AJ_REPORT_NOT_OPEN: 409, AJ_APPEAL_NOT_APPEALABLE: 409, AJ_APPEAL_EXISTS: 409, AJ_APPEAL_ALREADY_DECIDED: 409,
       AJ_BAD_KIND: 400, AJ_BAD_MODERATION_TARGET: 400, AJ_EXPORT_RATE_LIMIT: 429,
       AJ_BAD_JOB: 400, AJ_JOB_KEY_REUSED: 409, AJ_BAD_TIMEZONE: 400, AJ_TIMEZONE_LIMIT: 429,
+      AJ_ALREADY_CLAIMED: 409, AJ_CLAIM_TOO_SOON: 429, AJ_TASK_NOT_TODAY: 404, AJ_TASK_INCOMPLETE: 409, AJ_TREE_REQUIRED: 409, AJ_FEATURE_OFF: 404,
     };
     // the table above is the specification: nothing may be added to or dropped from the map without changing it
     expect(Object.fromEntries(Object.entries(DB_ERROR_MAP))).toEqual(expected);

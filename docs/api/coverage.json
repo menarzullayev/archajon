@@ -3583,6 +3583,118 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP45",
+      "name": "Retention (W7, ARCHA.51c): GET /v1/me/daily (kunlik sovg'a, seriya, 3 vazifa, progress hodisalardan), POST /v1/me/daily/gift, POST /v1/me/daily/tasks/claim (kuniga bir marta, foydalanuvchi vaqt zonasi bo'yicha kun, zona o'zgarishi kunni qayta ochmaydi, ledger orqali, miqdor app_config'da), GET /v1/me/referrals (faqat sonlar); migratsiya 0037; docs/ledger/RETENTION-DESIGN.md",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/daily.ts::/v1/me/daily/gift",
+            "grep:services/api/src/routes/daily.ts::/v1/me/referrals"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::rejects bodies that are not a catalogue code",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::is behind the session: no token 401",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::a second claim the same local day is refused",
+            "test:services/api/test/retention.test.ts::an incomplete task cannot be claimed",
+            "test:services/api/test/retention.test.ts::changing the zone cannot reopen the day",
+            "test:services/api/test/retention.test.ts::needs a tree"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::first claim: 1 point, streak 1",
+            "test:services/api/test/retention.test.ts::streak grows on consecutive local days",
+            "test:services/api/test/retention.test.ts::claims each completed task once",
+            "test:services/api/test/retention.test.ts::progress counts only confirmed events",
+            "test:services/api/test/retention.test.ts::counts opens"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/screens/Tasks.tsx::/v1/me/daily/gift",
+            "test:apps/miniapp/e2e/flows.spec.ts::gift: one claim sends one POST even on a double tap"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::the day is the person",
+            "test:services/api/test/retention.test.ts::amounts come from app_config",
+            "test:services/api/test/retention.test.ts::a wish counts once per tree",
+            "test:services/api/test/retention.test.ts::a task claim after a zone change inside 24 h",
+            "test:services/api/test/retention.test.ts::a ledger that is down does not lose the grant"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/retention.test.ts::20 parallel taps give exactly one grant",
+            "test:services/api/test/retention.test.ts::20 parallel claims of one completed task",
+            "grep:packages/db/migrations/0037_retention.sql::for update"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP45-gift-twice",
+            "mutation:AP45-streak-never-resets",
+            "mutation:AP45-milestone-bonus-lost",
+            "mutation:AP45-zone-guard-removed",
+            "mutation:AP45-tree-not-required",
+            "mutation:AP45-task-not-today-ignored",
+            "mutation:AP45-task-progress-ignored",
+            "mutation:AP45-task-cap-removed",
+            "mutation:AP45-deleted-guess-counts",
+            "mutation:AP45-banned-guesser-counts",
+            "mutation:AP45-wish-per-tree-off",
+            "mutation:AP45-day-window-wide",
+            "mutation:AP45-ledger-key-not-stable",
+            "mutation:AP45-never-marked-paid",
+            "mutation:AP45-ledger-error-bubbles",
+            "mutation:AP45-open-not-recorded",
+            "mutation:AP45-own-open-counts",
+            "mutation:AP45-erased-joined-counts",
+            "mutation:AP45-rewards-error-bubbles",
+            "mutation:AP45-erase-trigger-dropped",
+            "mutation:AP45-config-ignored"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/me/daily/gift",
+            "grep:docs/api/openapi.json::CLAIM_TOO_SOON",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP45"
+          ]
+        }
+      }
     }
   ]
 }

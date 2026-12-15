@@ -1592,6 +1592,30 @@
         "test/wish-opening.test.ts"
       ],
       "why": "the same wishes would be looked at again every minute"
+    },
+    {
+      "id": "W27-gift-reason",
+      "cap": "W27",
+      "file": "services/worker/src/rewards.ts",
+      "find": "daily_gift: 'daily_gift',",
+      "replace": "daily_gift: 'achievement',",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "an unpaid daily gift would be booked under the wrong reason (and the wrong earn limit)"
+    },
+    {
+      "id": "W27-task-reason",
+      "cap": "W27",
+      "file": "services/worker/src/rewards.ts",
+      "find": "daily_task: 'daily_task' }",
+      "replace": "daily_task: 'achievement' }",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "an unpaid daily task would be booked under the wrong reason"
     }
   ]
 }

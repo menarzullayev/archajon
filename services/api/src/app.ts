@@ -15,6 +15,7 @@ import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
+import { registerDaily } from './routes/daily.ts';
 import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
 import { registerJobs } from './routes/jobs.ts';
@@ -234,6 +235,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerSecrets(app, deps);
   registerInvoices(app, deps);
   registerBilling(app, deps);
+  registerDaily(app, deps);
   registerConsent(app, deps);
   registerJobs(app, deps);
   registerAdmin(app, deps);

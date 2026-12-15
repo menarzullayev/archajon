@@ -2182,6 +2182,258 @@
         "test/board.test.ts"
       ],
       "why": "a board nobody refreshes any more would be served forever"
+    },
+    {
+      "id": "AP45-gift-twice",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "if v_found and st.last_day >= today then raise exception 'AJ_ALREADY_CLAIMED' using errcode = 'AJ011'; end if;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the gift could be claimed again and again on the same local day (the unique claim row would then be the only guard)"
+    },
+    {
+      "id": "AP45-streak-never-resets",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "case when v_found and st.last_day = today - 1 then st.streak + 1 else 1 end",
+      "replace": "case when v_found then st.streak + 1 else 1 end",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a missed day would not break the streak"
+    },
+    {
+      "id": "AP45-milestone-bonus-lost",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "pts := (cfg #>> '{gift,points}')::int + bonus;",
+      "replace": "pts := (cfg #>> '{gift,points}')::int;",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "milestone days would pay the base amount only"
+    },
+    {
+      "id": "AP45-zone-guard-removed",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "if v_found and tzat is not null and tzat > st.last_at and now() < st.last_at + interval '24 hours' then",
+      "replace": "if false then",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "changing the time zone would reopen the day (a second gift inside 24 hours)"
+    },
+    {
+      "id": "AP45-tree-not-required",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "if (cfg #>> '{gift,require_tree}')::boolean is true and not exists(select 1 from core.trees where owner_id = p_user and kind = 'personal' and deleted_at is null) then",
+      "replace": "if false then",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "accounts with no tree (cheap fake accounts) would get the gift"
+    },
+    {
+      "id": "AP45-task-not-today-ignored",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "if not (p_code = any (core.daily_task_codes(today))) then raise exception 'AJ_TASK_NOT_TODAY' using errcode = 'AJ011'; end if;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a task that is not one of today's three could be claimed"
+    },
+    {
+      "id": "AP45-task-progress-ignored",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "if core.daily_task_progress(p_user, p_code, today, tz) < tg then raise exception 'AJ_TASK_INCOMPLETE' using errcode = 'AJ011'; end if;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a task could be claimed without doing it"
+    },
+    {
+      "id": "AP45-task-cap-removed",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "and (select count(*) from core.daily_claims where user_id = p_user and kind = 'task' and created_at > now() - interval '24 hours') >= 3 then",
+      "replace": "and (select count(*) from core.daily_claims where user_id = p_user and kind = 'task' and created_at > now() - interval '24 hours') >= 99 then",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a zone change could open a second set of tasks"
+    },
+    {
+      "id": "AP45-deleted-guess-counts",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "where g.guesser_id = p_user and g.deleted_at is null and t.deleted_at is null and t.owner_id <> p_user and g.created_at >= a and g.created_at < b;",
+      "replace": "where g.guesser_id = p_user and t.deleted_at is null and t.owner_id <> p_user and g.created_at >= a and g.created_at < b;",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a deleted guess would still count towards a task"
+    },
+    {
+      "id": "AP45-banned-guesser-counts",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "and u.deleted_at is null and u.banned_at is null and g.created_at >= a and g.created_at < b;",
+      "replace": "and g.created_at >= a and g.created_at < b;",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a blocked or erased account could complete a friend's task"
+    },
+    {
+      "id": "AP45-wish-per-tree-off",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "select count(distinct l.tree_id) into n from core.letters l",
+      "replace": "select count(l.tree_id) into n from core.letters l",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "ten wishes on one tree would count as ten"
+    },
+    {
+      "id": "AP45-day-window-wide",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "declare a timestamptz := p_day::timestamp at time zone p_tz; b timestamptz := (p_day + 1)::timestamp at time zone p_tz; n integer;",
+      "replace": "declare a timestamptz := (p_day - 1)::timestamp at time zone p_tz; b timestamptz := (p_day + 1)::timestamp at time zone p_tz; n integer;",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "yesterday's events would count for today's task"
+    },
+    {
+      "id": "AP45-ledger-key-not-stable",
+      "cap": "AP45",
+      "file": "services/api/src/routes/daily.ts",
+      "find": "idempotencyKey: `daily:${kind === 'daily_gift' ? 'gift' : 'task'}:${uid}:${ref}`",
+      "replace": "idempotencyKey: `daily:${kind === 'daily_gift' ? 'gift' : 'task'}:${uid}:${ref}:${Math.random()}`",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a retry (or the worker) would book the same grant a second time"
+    },
+    {
+      "id": "AP45-never-marked-paid",
+      "cap": "AP45",
+      "file": "services/api/src/routes/daily.ts",
+      "find": "      await sql`select core.mark_reward_paid(${kind}, ${uid}, ${ref})`;\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a paid claim would stay owed and the worker would pay it again"
+    },
+    {
+      "id": "AP45-ledger-error-bubbles",
+      "cap": "AP45",
+      "file": "services/api/src/routes/daily.ts",
+      "find": "    } catch {\n      return { paid: false, balance: null };\n    }",
+      "replace": "    } catch (e) {\n      throw e;\n    }",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a ledger outage would lose the person's claim answer instead of saving it for the worker"
+    },
+    {
+      "id": "AP45-open-not-recorded",
+      "cap": "AP45",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "    await sql`select core.record_tree_open(${t.id}, ${c.get('userId')})`.catch(() => undefined);\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "referral numbers would never count an opened link"
+    },
+    {
+      "id": "AP45-own-open-counts",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "select t.id, p_viewer from core.trees t where t.id = p_tree and t.owner_id <> p_viewer and t.deleted_at is null",
+      "replace": "select t.id, p_viewer from core.trees t where t.id = p_tree and t.deleted_at is null",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the owner opening their own tree would count as an invited person"
+    },
+    {
+      "id": "AP45-erased-joined-counts",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "with j as (select id from core.users where referrer_id = p_user and deleted_at is null),",
+      "replace": "with j as (select id from core.users where referrer_id = p_user),",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "erased accounts would still be counted in the referral numbers"
+    },
+    {
+      "id": "AP45-rewards-error-bubbles",
+      "cap": "AP45",
+      "file": "services/api/src/routes/daily.ts",
+      "find": "await ledger.referralSummary(uid).then((x) => ({ credited: x.credited, points: x.points }), () => null);",
+      "replace": "await ledger.referralSummary(uid).then((x) => ({ credited: x.credited, points: x.points }));",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the whole referral screen would fail when the ledger is down"
+    },
+    {
+      "id": "AP45-erase-trigger-dropped",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "create trigger users_erase_retention after update of deleted_at on core.users",
+      "replace": "create trigger users_erase_retention after update of last_seen_at on core.users",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "deleting an account would leave the streak and claims behind"
+    },
+    {
+      "id": "AP45-config-ignored",
+      "cap": "AP45",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "select coalesce(core.get_config('retention.daily'), '{",
+      "replace": "select coalesce(null::jsonb, '{",
+      "pkg": "services/api",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "amounts would be fixed in the migration instead of app_config"
     }
   ]
 }
