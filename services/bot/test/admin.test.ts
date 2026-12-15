@@ -329,7 +329,7 @@ describe('ARCHA.30: notifications of the admin kinds', () => {
     expect(alert.text).toBe(t('uz', 'nAdminLimit').replace('{action}', 'users.ban').replace('{actor}', '102').replace('{limit}', '50/3600s'));
     const bc = render({ id: 2, userId: 1, kind: 'broadcast', payload: { lang: 'ru', text: 'С Новым годом!' } }, BASE)!;
     expect(bc.text).toBe('С Новым годом!');
-    expect(bc.buttons![0]![0]).toMatchObject({ webApp: `${BASE}/` });
+    expect(bc.buttons![0]![0]).toMatchObject({ webApp: `${BASE}/app/` });
     const done: { id: number; status: string }[] = [];
     const store: NotificationsPort = { claim: async () => [{ id: 1, userId: 1, kind: 'broadcast', payload: { text: 'hello' } }, { id: 2, userId: 1, kind: 'admin_alert', payload: { code: 'limit_hit' } }], finish: async (id, status) => { done.push({ id, status }); } };
     await createNotifier({ store, tg: new FakeTelegram(), baseUrl: BASE, isOff: async () => true }).drain();

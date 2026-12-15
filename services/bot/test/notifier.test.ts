@@ -26,7 +26,7 @@ describe('notification sender', () => {
     const ru = tg.sent.find((s) => s.chatId === 5101)!, en = tg.sent.find((s) => s.chatId === 5102)!;
     expect(ru.text).toContain('Ваши данные готовы');
     expect(en.text).toContain('moderator decision');
-    expect((en.buttons![0]![0] as { webApp: string }).webApp).toBe(`${BASE}/?startapp=decision_7`);
+    expect((en.buttons![0]![0] as { webApp: string }).webApp).toBe(`${BASE}/app/?startapp=decision_7`);
     expect((await status(a!)).status).toBe('sent');
     expect((await status(b!)).status).toBe('sent');
     expect(await notifier.drain()).toBe(0);   // nothing is sent twice
