@@ -11,6 +11,7 @@ import { payInvoice, type PayResult } from '../flows/share.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
+import { Nav } from '../ui/Nav.tsx';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
@@ -38,6 +39,7 @@ export function Wallet() {
           {LINKS.map(([to, icon, k]) => <li key={to} className="list-none"><Button variant="ghost" icon={icon} onClick={() => navigate(to)}>{t(k)}</Button></li>)}
         </ul>
       </Screen>
+      <Nav />
     </Authed>
   );
 }

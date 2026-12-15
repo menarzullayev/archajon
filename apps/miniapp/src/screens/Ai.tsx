@@ -10,6 +10,7 @@ import type { Key } from '../i18n/translate.ts';
 import { rememberJob, savedJobs } from '../state/jobs.ts';
 import { haptic } from '../telegram/index.ts';
 import { ScenePine } from '../ui/art.tsx';
+import { Nav } from '../ui/Nav.tsx';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
@@ -50,6 +51,7 @@ export function AiHub() {
         </ul>
         <Button variant="ghost" icon="clock" onClick={() => navigate('/ai/history')}>{t('uiAiHistory')}</Button>
       </Screen>
+      <Nav />
     </Authed>
   );
 }
@@ -164,6 +166,7 @@ export function AiHistory() {
           </ul>
         )}
       </Screen>
+      <Nav />
     </Authed>
   );
 }

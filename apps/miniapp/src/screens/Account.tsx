@@ -85,6 +85,7 @@ export function Settings() {
         </Card>
         <LegalLinks />
       </Screen>
+      <Nav />
     </Authed>
   );
 }
