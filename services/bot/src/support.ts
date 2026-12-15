@@ -71,7 +71,7 @@ export function pgSupport(sql: Sql, ring: KeyRing) {
       return sql.begin(async (tx) => {
         const [t] = await tx<{ user_id: number }[]>`select user_id from bot.support_tickets where id = ${ticketId} for update`;
         if (!t) return null;
-        const { enc, keyId } = encryptField(ring, text, aad(ticketId));
+        const { enc, keyId } = encryptField(ring, text, aad(Number(ticketId)));
         await tx`insert into bot.support_messages(ticket_id, author, body_enc, key_id) values (${ticketId}, 'staff', ${enc}, ${keyId})`;
         await tx`update bot.support_tickets set status = 'answered', updated_at = now() where id = ${ticketId}`;
         return Number(t.user_id);

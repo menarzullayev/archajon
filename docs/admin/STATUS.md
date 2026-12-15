@@ -3,7 +3,18 @@
 **Xulosa: A1 (admin API) va A2 (egasi bot buyruqlari) qurildi va o'lchandi. 56 ta amal, 5 rol, 3 xavf darajasi; rol x amal matritsasi qo'lda yozilgan va koddagi jadval bilan solishtiriladi. Natijalar (buyruq va son) pastdagi "Nima tekshirildi" jadvalida. Veb-panel (A3/A4), Telegram OIDC kirishi va TOTP bu ishga kirmaydi (TOTP egasi qarori bilan o'chirilgan).**
 
 ## Nima tekshirildi (haqiqiy buyruqlar)
-<!--CHECKS-->
+| Tekshiruv | Natija |
+|---|---|
+| `pnpm check` | PASSED: shared 82, content 85, db 39, bot 256, ledger 136 (+1 ataylab o'tkazilgan), worker 152, api 345 (+1 o'tkazilgan: kechikish testi); typecheck yashil |
+| `pnpm ledger:coverage --strict` / `api:` / `bot:` / `shared:` / `admin:` | PASSED: 202/202, 229/229, 204/204, 223/223, 160/160 katak dalilli |
+| `node packages/db/scripts/mutate-shared.mjs` | PASSED: 72/72 ushlandi |
+| `node packages/db/scripts/mutate-bot.mjs` | 89/90, omon qolgani `B05-support-aad` (qidiruv matni yangi kodda 2 marta uchradi, matn aniqlashtirildi), `--only B05-support-aad` 1/1 ushlandi; hisobot shu natija bilan to'ldirildi (to'liq qayta yurgizilmadi) |
+| `pnpm admin:mutate` | 60/61, omon qolgani `AD05-ban-self-allowed` (o'zini bloklash tekshiruvi ortiqcha: amal bajaruvchi doim xodim, `TARGET_IS_STAFF` uni ham ushlaydi); ortiqcha tekshiruv va mutatsiya olib tashlandi, hisobot 60/60 |
+| `pnpm api:mutate` | 62/67, 5 tasi "find topilmadi" (sessiya tekshiruvi va HMAC kodi ko'chirilgan); mutatsiya matnlari yangilandi, `--only AP02` 8/8 va `--only AP20` 3/3 ushlandi; hisobot shu bilan to'ldirildi |
+| `bash packages/db/scripts/run-sql-tests.sh` (hsm, vaqtinchalik baza) | PASSED (birinchi yurishda yiqildi: yangi SQL testlar analytics qatorlarini qoldirgan, tozalash qo'shildi) |
+| OpenAPI | `docs/api/openapi.json` qayta yaratildi, drift testi o'tdi |
+| ER diagramma | `docs/db/*.mmd` qayta yaratildi; PNG SKIPPED (`mermaid-cli` yo'q) |
+| `pnpm --filter @archajon/bot smoke` | SKIPPED: haqiqiy test bot yo'q (token egasida) |
 
 ## Qanday ishlaydi
 - **Bitta eshik:** `services/api/src/admin/runner.ts` (`runAdmin`). Ikki kirish yo'li bor: veb-panel sessiyasi `POST /v1/admin/actions` (rol `core.admin_users` dan o'qiladi) va egasi boti `POST /internal/admin/actions` (HMAC). Bot faqat "kim"ni aytadi; **API rolni o'zi bazadan o'qiydi va bot eshigidan faqat `owner` o'tadi**, shuning uchun noto'g'ri yoki buzilgan bot hech kimga ortiqcha huquq bera olmaydi.

@@ -91,8 +91,8 @@
       "id": "AP02-token-expiry",
       "cap": "AP02",
       "file": "services/api/src/auth.ts",
-      "find": "return Math.floor(nowMs / 1000) < p.exp ? p.uid : null;",
-      "replace": "return p.uid;",
+      "find": "return Math.floor(nowMs / 1000) < p.exp ? { uid: p.uid, iat: p.iat } : null;",
+      "replace": "return { uid: p.uid, iat: p.iat };",
       "pkg": "services/api",
       "tests": [
         "test/auth.test.ts",
@@ -129,7 +129,7 @@
       "id": "AP02-missing-user",
       "cap": "AP02",
       "file": "services/api/src/app.ts",
-      "find": "if (!u) throw new ApiError(401, 'UNAUTHORIZED');",
+      "find": "if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');",
       "replace": "if (false) throw new ApiError(401, \"UNAUTHORIZED\");",
       "pkg": "services/api",
       "tests": [
@@ -556,7 +556,7 @@
     {
       "id": "AP20-hmac-compare",
       "cap": "AP20",
-      "file": "services/api/src/routes/internal.ts",
+      "file": "services/api/src/internal-auth.ts",
       "find": "return timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(sign(key, ts, raw), 'hex'));",
       "replace": "return true;",
       "pkg": "services/api",
@@ -569,7 +569,7 @@
     {
       "id": "AP20-hmac-window",
       "cap": "AP20",
-      "file": "services/api/src/routes/internal.ts",
+      "file": "services/api/src/internal-auth.ts",
       "find": "Math.abs(nowMs / 1000 - Number(ts)) > WINDOW_SEC",
       "replace": "Math.abs(nowMs / 1000 - Number(ts)) > 1e12",
       "pkg": "services/api",
@@ -582,9 +582,9 @@
     {
       "id": "AP20-hmac-body",
       "cap": "AP20",
-      "file": "services/api/src/routes/internal.ts",
-      "find": "if (!verified(config.INTERNAL_HMAC_KEY, c, raw, now()))",
-      "replace": "if (!verified(config.INTERNAL_HMAC_KEY, c, '', now()))",
+      "file": "services/api/src/internal-auth.ts",
+      "find": "if (!verifiedInternal(key, c, raw, nowMs)) throw",
+      "replace": "if (!verifiedInternal(key, c, '', nowMs)) throw",
       "pkg": "services/api",
       "tests": [
         "test/security.test.ts",

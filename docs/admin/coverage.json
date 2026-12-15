@@ -390,7 +390,6 @@
           "status": "ok",
           "evidence": [
             "mutation:AD05-ban-staff-allowed",
-            "mutation:AD05-ban-self-allowed",
             "mutation:AD05-revoke-ignored",
             "mutation:AD05-force-deletion-no-force"
           ]

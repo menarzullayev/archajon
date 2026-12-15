@@ -71,5 +71,6 @@ begin
   assert has_function_privilege('archajon_core', 'core.track_event(text,text,jsonb)', 'execute'), 'core service may call track_event';
   assert not has_function_privilege('archajon_bot', 'core.track_event(text,text,jsonb)', 'execute'), 'ARCHA.32: the bot role cannot write analytics directly (it goes through the API)';
   assert not has_function_privilege('archajon_ledger', 'core.track_event(text,text,jsonb)', 'execute'), 'ledger role cannot either';
+  delete from analytics.events where user_hash = repeat('a', 64);
   raise notice 'ARCHA.32 first start: PASS';
 end $$;

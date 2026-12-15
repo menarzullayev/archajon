@@ -45,7 +45,7 @@
           "status": "ok",
           "evidence": [
             "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string",
-            "test:services/bot/test/bot.test.ts::language falls back to uz for unknown codes"
+            "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code"
           ]
         },
         "test": {
@@ -1339,7 +1339,7 @@
         "auth": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::10 commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected"
+            "test:services/bot/test/first-start.test.ts::commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected"
           ]
         },
         "port": {
@@ -1485,7 +1485,7 @@
           "status": "ok",
           "evidence": [
             "test:services/bot/test/first-start.test.ts::the Telegram adapter sends the animation with caption and markup, retries without colour/icon on a 400, and maps 403 to BlockedError",
-            "test:services/bot/test/fixtures.test.ts::start.json: the sample is understood and reaches the expected port call"
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
           ]
         },
         "i18n": {

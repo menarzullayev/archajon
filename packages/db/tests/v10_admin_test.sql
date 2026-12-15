@@ -77,5 +77,10 @@ begin
   -- revoking sessions is a column the API reads
   update core.users set sessions_revoked_at = now() where id = 9803;
   assert (select sessions_revoked_at is not null from core.users where id = 9803), 'sessions_revoked_at exists';
+  -- leave nothing behind for the analytics and jobs tests that run after this file
+  delete from analytics.events where user_hash in (repeat('b', 64), repeat('c', 64));
+  delete from analytics.daily_aggregates where metric = 'test_metric';
+  delete from jobs.schedules where name = 'test.admin.win';
+  delete from jobs.backup_runs where kind = 'dump' and detail is null and at > now() - interval '1 hour';
   raise notice 'ARCHA.30 admin: PASS';
 end $$;

@@ -512,18 +512,6 @@
       "why": "an administrator could be banned through the tools"
     },
     {
-      "id": "AD05-ban-self-allowed",
-      "cap": "AD05",
-      "file": "services/api/src/admin/actions/users.ts",
-      "find": "if (id === c.actor.userId) throw new ApiError(409, 'TARGET_IS_STAFF');\n  const [s]",
-      "replace": "const [s]",
-      "pkg": "services/api",
-      "tests": [
-        "test/admin-privacy-limits.test.ts"
-      ],
-      "why": "a moderator could ban themselves (or an owner)"
-    },
-    {
       "id": "AD05-revoke-ignored",
       "cap": "AD05",
       "file": "services/api/src/app.ts",

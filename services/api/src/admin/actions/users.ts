@@ -11,7 +11,6 @@ const exists = async (c: AdminCtx, id: number) => {
 };
 /** Nobody bans an administrator through the tools (an owner could lock the others out); roles change only through admin.role_set. */
 const notStaff = async (c: AdminCtx, id: number) => {
-  if (id === c.actor.userId) throw new ApiError(409, 'TARGET_IS_STAFF');
   const [s] = await c.sql`select 1 from core.admin_users where user_id = ${id}`;
   if (s) throw new ApiError(409, 'TARGET_IS_STAFF');
 };

@@ -11,7 +11,7 @@
         "test/validation.test.ts > input validation > /start payload tree_------------------------------------ is a plain start: no tree param, API not asked",
         "test/validation.test.ts > input validation > /start payload tree_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA is a plain start: no tree param, API not asked"
       ],
-      "seconds": 9.5
+      "seconds": 6.8
     },
     {
       "id": "B01-tree-api-down",
@@ -21,7 +21,7 @@
         "/start tree_<uuid> still works when the API is down",
         "test/bot.test.ts > commands > /start tree_<uuid> still works when the API is down"
       ],
-      "seconds": 7.1
+      "seconds": 6.5
     },
     {
       "id": "B02-group-webapp",
@@ -31,7 +31,7 @@
         "a group /archa never uses a web_app button",
         "test/bot.test.ts > commands > a group /archa never uses a web_app button"
       ],
-      "seconds": 5.7
+      "seconds": 4.1
     },
     {
       "id": "B03-callback-unanswered",
@@ -43,30 +43,36 @@
         "test/bot.test.ts > commands > /lang buttons: choosing a language answers the callback and switches replies",
         "test/bot.test.ts > commands > stale / unknown callback data is still answered"
       ],
-      "seconds": 9.5
+      "seconds": 4.2
     },
     {
       "id": "B03-lang-whitelist",
       "cap": "B03",
-      "caught": false,
-      "failedTests": [],
-      "seconds": 7.9
+      "caught": true,
+      "failedTests": [
+        "/lang (not from the first message) stores it too but does not resend the first message; an unknown language changes nothing",
+        "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > /lang (not from the first message) stores it too but does not resend the first message; an unknown language changes nothing"
+      ],
+      "seconds": 6.6
     },
     {
       "id": "B04-unknown-private-only",
       "cap": "B04",
-      "caught": false,
-      "error": "find-not-unique"
+      "caught": true,
+      "failedTests": [
+        "unknown command in private chat -> hint; in a group -> silence",
+        "text sent in a group is never captured by a pending support step of the same user",
+        "in a group the bot answers only commands it owns: plain text and unknown commands get silence",
+        "test/bot.test.ts > commands > unknown command in private chat -> hint; in a group -> silence",
+        "test/permissions.test.ts > who may do what (permissions) > text sent in a group is never captured by a pending support step of the same user"
+      ],
+      "seconds": 6
     },
     {
       "id": "B05-support-aad",
       "cap": "B05",
       "caught": true,
-      "failedTests": [
-        "the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
-        "test/support.test.ts > payment support intake > the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database"
-      ],
-      "seconds": 4.8
+      "failedTests": []
     },
     {
       "id": "B05-support-private-only",
@@ -76,7 +82,7 @@
         "20 parallel /paysupport in a group never create state or tickets",
         "test/permissions.test.ts > who may do what (permissions) > 20 parallel /paysupport in a group never create state or tickets"
       ],
-      "seconds": 7.5
+      "seconds": 5.6
     },
     {
       "id": "B05-support-stale-step",
@@ -86,7 +92,7 @@
         "a stale step (older than 30 minutes) does not capture a message",
         "test/support.test.ts > payment support intake > a stale step (older than 30 minutes) does not capture a message"
       ],
-      "seconds": 6.8
+      "seconds": 5.4
     },
     {
       "id": "B05-support-too-long",
@@ -96,7 +102,7 @@
         "at most 5 messages per hour; too long messages are refused before storage; groups never start intake",
         "test/support.test.ts > payment support intake > at most 5 messages per hour; too long messages are refused before storage; groups never start intake"
       ],
-      "seconds": 7.1
+      "seconds": 6.2
     },
     {
       "id": "B05-support-step-kept",
@@ -106,20 +112,20 @@
         "the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
         "test/support.test.ts > payment support intake > the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database"
       ],
-      "seconds": 9
+      "seconds": 6.8
     },
     {
       "id": "B06-accept-all",
       "cap": "B06",
       "caught": true,
       "failedTests": [
-        "40 parallel queries, half with the wrong price: exactly the right ones are accepted and every query is answered once",
         "pre_checkout rejected by the ledger -> ok:false with the ledger message",
+        "40 parallel queries, half with the wrong price: exactly the right ones are accepted and every query is answered once",
         "pre-checkout: right price accepted; wrong price, another user's payload, unknown pack and garbage refused with the ledger's message",
         "pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused",
         "test/bot.test.ts > payments > pre_checkout rejected by the ledger -> ok:false with the ledger message"
       ],
-      "seconds": 7.5
+      "seconds": 7.2
     },
     {
       "id": "B06-fail-open",
@@ -131,7 +137,7 @@
         "test/bot.test.ts > payments > ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working",
         "test/race.test.ts > pre_checkout under parallel load > a ledger outage during 30 parallel queries refuses all of them safely (none left hanging, none accepted)"
       ],
-      "seconds": 5.5
+      "seconds": 7
     },
     {
       "id": "B06-amount-dropped",
@@ -140,11 +146,11 @@
       "failedTests": [
         "40 parallel queries, half with the wrong price: exactly the right ones are accepted and every query is answered once",
         "pre_checkout ok -> answered ok, payload forwarded to the ledger",
-        "pre_checkout_query.json: the sample is understood and reaches the expected port call",
-        "pre_checkout_query-inv.json: the sample is understood and reaches the expected port call",
-        "pre-checkout: right price accepted; wrong price, another user's payload, unknown pack and garbage refused with the ledger's message"
+        "pre-checkout: right price accepted; wrong price, another user's payload, unknown pack and garbage refused with the ledger's message",
+        "pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused",
+        "pre_checkout_query.json: the sample is understood and reaches the expected port call"
       ],
-      "seconds": 5.3
+      "seconds": 6.2
     },
     {
       "id": "B06-payload-dropped",
@@ -157,7 +163,7 @@
         "pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused",
         "pre_checkout_query.json: the sample is understood and reaches the expected port call"
       ],
-      "seconds": 6.1
+      "seconds": 5.5
     },
     {
       "id": "B06-reason-lost",
@@ -167,7 +173,7 @@
         "pre_checkout rejected by the ledger -> ok:false with the ledger message",
         "test/bot.test.ts > payments > pre_checkout rejected by the ledger -> ok:false with the ledger message"
       ],
-      "seconds": 5.4
+      "seconds": 6.1
     },
     {
       "id": "B07-amount-changed",
@@ -180,7 +186,7 @@
         "successful_payment -> ledger.paid with charge id, then thanks",
         "successful_payment credits the pack once; the same charge in a new update credits nothing more"
       ],
-      "seconds": 7.4
+      "seconds": 10.3
     },
     {
       "id": "B07-wrong-user",
@@ -193,7 +199,7 @@
         "successful_payment credits the pack once; the same charge in a new update credits nothing more",
         "a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 8.8
+      "seconds": 8.5
     },
     {
       "id": "B07-charge-id",
@@ -206,7 +212,7 @@
         "successful_payment credits the pack once; the same charge in a new update credits nothing more",
         "successful_payment credits the invoice item once and marks the invoice paid; a replay is a duplicate"
       ],
-      "seconds": 8.3
+      "seconds": 8.1
     },
     {
       "id": "B07-no-retry",
@@ -216,7 +222,7 @@
         "ledger failing once is retried; failing always -> user told it is delayed, no crash",
         "test/bot.test.ts > payments > ledger failing once is retried; failing always -> user told it is delayed, no crash"
       ],
-      "seconds": 7.9
+      "seconds": 9.9
     },
     {
       "id": "B07-silent-failure",
@@ -226,7 +232,7 @@
         "ledger failing once is retried; failing always -> user told it is delayed, no crash",
         "test/bot.test.ts > payments > ledger failing once is retried; failing always -> user told it is delayed, no crash"
       ],
-      "seconds": 8.8
+      "seconds": 9
     },
     {
       "id": "B07-subscription-dropped",
@@ -238,7 +244,7 @@
         "test/fixtures.test.ts > recorded Telegram update samples (test/fixtures/telegram) > successful_payment-subscription.json: the sample is understood and reaches the expected port call",
         "test/ledger-contract.test.ts > legacy JSON payload (kind/item/user), through the whole bot > a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 7.2
+      "seconds": 10.5
     },
     {
       "id": "B08-finish-sent",
@@ -248,7 +254,7 @@
         "claims what is due, sends it in the stored language with an open-app button, and marks it sent",
         "test/notifier.test.ts > notification sender > claims what is due, sends it in the stored language with an open-app button, and marks it sent"
       ],
-      "seconds": 7.9
+      "seconds": 5.1
     },
     {
       "id": "B08-blocked-not-marked",
@@ -258,7 +264,7 @@
         "a user who blocked the bot is marked blocked and never retried; other failures are retried later and give up after 5 tries",
         "test/notifier.test.ts > notification sender > a user who blocked the bot is marked blocked and never retried; other failures are retried later and give up after 5 tries"
       ],
-      "seconds": 8.7
+      "seconds": 5.8
     },
     {
       "id": "B09-refund-notice-wrong-text",
@@ -268,7 +274,7 @@
         "a refund notice exists in every language and carries no button",
         "test/notifier.test.ts > render > a refund notice exists in every language and carries no button"
       ],
-      "seconds": 9.8
+      "seconds": 4.7
     },
     {
       "id": "B09-unknown-kind-sent",
@@ -280,7 +286,7 @@
         "test/notifier.test.ts > notification sender > notifications that are not due yet wait (quiet hours / retry delay); unknown kinds are failed, not sent",
         "test/notifier.test.ts > render > relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so"
       ],
-      "seconds": 8.7
+      "seconds": 6
     },
     {
       "id": "B10-other-users-tree",
@@ -290,7 +296,7 @@
         "user with a tree -> share result with links.tree, small cache",
         "test/bot.test.ts > inline mode > user with a tree -> share result with links.tree, small cache"
       ],
-      "seconds": 8.3
+      "seconds": 7.8
     },
     {
       "id": "B10-cache-time",
@@ -300,7 +306,7 @@
         "user with a tree -> share result with links.tree, small cache",
         "test/bot.test.ts > inline mode > user with a tree -> share result with links.tree, small cache"
       ],
-      "seconds": 8.5
+      "seconds": 6.1
     },
     {
       "id": "B11-sir-private",
@@ -310,7 +316,7 @@
         "in a private chat it only explains; nothing is recorded",
         "test/members.test.ts > /sir (membership confirmation) > in a private chat it only explains; nothing is recorded"
       ],
-      "seconds": 6.3
+      "seconds": 5.9
     },
     {
       "id": "B11-present-wrong",
@@ -320,7 +326,7 @@
         "status left (is_member=undefined) -> present=false",
         "test/members.test.ts > chat_member updates > status left (is_member=undefined) -> present=false"
       ],
-      "seconds": 7.7
+      "seconds": 5.9
     },
     {
       "id": "B11-member-user",
@@ -333,7 +339,7 @@
         "status restricted (is_member=true) -> present=true",
         "status restricted (is_member=false) -> present=false"
       ],
-      "seconds": 7
+      "seconds": 6.3
     },
     {
       "id": "B12-limit-off",
@@ -345,7 +351,7 @@
         "test/race.test.ts > rate limit of support intake under parallel load > 20 parallel submissions of one user store exactly 5; a different user is not affected",
         "test/support.test.ts > payment support intake > at most 5 messages per hour; too long messages are refused before storage; groups never start intake"
       ],
-      "seconds": 8.3
+      "seconds": 6.5
     },
     {
       "id": "B12-limit-key-shared",
@@ -355,7 +361,7 @@
         "20 parallel submissions of one user store exactly 5; a different user is not affected",
         "test/race.test.ts > rate limit of support intake under parallel load > 20 parallel submissions of one user store exactly 5; a different user is not affected"
       ],
-      "seconds": 9.5
+      "seconds": 6.6
     },
     {
       "id": "B13-hmac-accept-any",
@@ -367,7 +373,7 @@
         "test/bot.test.ts > POST /internal/notify > bad HMAC -> 401 and nothing sent",
         "test/bot.test.ts > POST /internal/notify > signature over a different body, and a stale timestamp, are rejected"
       ],
-      "seconds": 9.9
+      "seconds": 7.2
     },
     {
       "id": "B13-hmac-window",
@@ -377,7 +383,7 @@
         "signature over a different body, and a stale timestamp, are rejected",
         "test/bot.test.ts > POST /internal/notify > signature over a different body, and a stale timestamp, are rejected"
       ],
-      "seconds": 8.3
+      "seconds": 6.2
     },
     {
       "id": "B13-hmac-format",
@@ -390,7 +396,7 @@
         "successful_payment credits the pack once; the same charge in a new update credits nothing more",
         "a subscription carries its expiration date to the ledger"
       ],
-      "seconds": 7.7
+      "seconds": 6.7
     },
     {
       "id": "B13-notify-https",
@@ -403,7 +409,7 @@
         "test/bot.test.ts > POST /internal/notify > invalid body -> 400 (after a valid signature)",
         "test/validation.test.ts > input validation > POST /internal/notify body > non-https button -> 400 and nothing sent"
       ],
-      "seconds": 7.3
+      "seconds": 5.8
     },
     {
       "id": "B13-notify-blocked",
@@ -413,7 +419,7 @@
         "blocked user -> {sent:false, reason:\"blocked\"}",
         "test/bot.test.ts > POST /internal/notify > blocked user -> {sent:false, reason:\"blocked\"}"
       ],
-      "seconds": 7
+      "seconds": 5.2
     },
     {
       "id": "B14-dedupe-off",
@@ -426,7 +432,7 @@
         "same update replayed -> paid once; same charge in a new update -> harmless duplicate",
         "test/bot.test.ts > dedupe > replayed update_id is processed once"
       ],
-      "seconds": 8.3
+      "seconds": 8
     },
     {
       "id": "B14-header-skipped",
@@ -439,7 +445,7 @@
         "test/bot.test.ts > webhook security > wrong secret header -> 401, nothing processed",
         "test/bot.test.ts > webhook security > missing secret header -> 401"
       ],
-      "seconds": 8.5
+      "seconds": 7.3
     },
     {
       "id": "B14-path-skipped",
@@ -449,7 +455,7 @@
         "wrong path secret -> 404",
         "test/bot.test.ts > webhook security > wrong path secret -> 404"
       ],
-      "seconds": 8.1
+      "seconds": 6.6
     },
     {
       "id": "B14-oversize",
@@ -459,7 +465,7 @@
         "a body over 1 MB is acknowledged but not processed",
         "test/validation.test.ts > input validation > webhook body > a body over 1 MB is acknowledged but not processed"
       ],
-      "seconds": 5.2
+      "seconds": 6.4
     },
     {
       "id": "B15-drop-chat-member",
@@ -471,7 +477,7 @@
         "test/allowed-updates.test.ts > allowed_updates > every update type a handler listens for is in ALLOWED_UPDATES",
         "test/allowed-updates.test.ts > allowed_updates > chat_member is requested from Telegram (it is not delivered by default)"
       ],
-      "seconds": 6.7
+      "seconds": 6.3
     },
     {
       "id": "B15-no-secret-token",
@@ -481,7 +487,7 @@
         "setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL",
         "test/allowed-updates.test.ts > allowed_updates > setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL"
       ],
-      "seconds": 5
+      "seconds": 7.6
     },
     {
       "id": "B16-health-always-ok",
@@ -491,7 +497,7 @@
         "database down -> 503 {ok:false, db:\"down\"}",
         "test/validation.test.ts > GET /health > database down -> 503 {ok:false, db:\"down\"}"
       ],
-      "seconds": 4.5
+      "seconds": 8.6
     },
     {
       "id": "B17-start-param",
@@ -501,7 +507,7 @@
         "/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains",
         "test/bot.test.ts > commands > /qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
       ],
-      "seconds": 5.5
+      "seconds": 9.3
     },
     {
       "id": "B18-blocked-mapping",
@@ -511,7 +517,7 @@
         "grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
         "test/bot.test.ts > HTTP port implementations (no network: fakes only) > grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
       ],
-      "seconds": 7.6
+      "seconds": 8.8
     },
     {
       "id": "B18-no-style-retry",
@@ -521,7 +527,7 @@
         "grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
         "test/bot.test.ts > HTTP port implementations (no network: fakes only) > grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
       ],
-      "seconds": 6
+      "seconds": 7.6
     },
     {
       "id": "B21-utf16-offset",
@@ -533,7 +539,7 @@
         "test/custom-emoji.test.ts > custom emoji entities > surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
         "test/custom-emoji.test.ts > custom emoji entities > unknown emoji and plain text are left alone; entities never overlap and stay in order"
       ],
-      "seconds": 5.9
+      "seconds": 8.6
     },
     {
       "id": "B21-icon-label-kept",
@@ -546,7 +552,7 @@
         "test/custom-emoji.test.ts > button icons > a leading pack emoji becomes the icon and is removed from the label",
         "test/custom-emoji.test.ts > button icons > no icon when the emoji is not first, unknown, or would leave an empty label"
       ],
-      "seconds": 5.6
+      "seconds": 8.8
     },
     {
       "id": "B21-flag-default-on",
@@ -558,7 +564,7 @@
         "test/custom-emoji.test.ts > grammyTelegram with CUSTOM_EMOJI > off (default): no entities, no icons, labels untouched",
         "test/custom-emoji.test.ts > grammyTelegram with CUSTOM_EMOJI > inline results: entities in message_text content and icons in buttons; plain when off"
       ],
-      "seconds": 6.5
+      "seconds": 8.7
     },
     {
       "id": "B22-animation-fallback",
@@ -568,7 +574,7 @@
         "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
         "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text"
       ],
-      "seconds": 7.2
+      "seconds": 7.9
     },
     {
       "id": "B22-blocked-retried",
@@ -578,7 +584,7 @@
         "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
         "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text"
       ],
-      "seconds": 11.2
+      "seconds": 7.8
     },
     {
       "id": "B22-name-length",
@@ -588,7 +594,7 @@
         "a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters",
         "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters"
       ],
-      "seconds": 14.8
+      "seconds": 6.8
     },
     {
       "id": "B22-source-referral",
@@ -598,14 +604,17 @@
         "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
         "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain"
       ],
-      "seconds": 8.7
+      "seconds": 7.3
     },
     {
       "id": "B22-uz-default",
       "cap": "B22",
-      "caught": false,
-      "failedTests": [],
-      "seconds": 12.7
+      "caught": true,
+      "failedTests": [
+        "a broken state store does not stop the bot and the person sees uz",
+        "test/first-start.test.ts > ARCHA.32: Uzbek is also the answer when the stored language cannot be read > a broken state store does not stop the bot and the person sees uz"
+      ],
+      "seconds": 6.1
     },
     {
       "id": "B03-lang-not-stored",
@@ -618,7 +627,7 @@
         "a language change does not erase an open payment-support step",
         "language_changed is tracked with the language only; a failing API never breaks the answer"
       ],
-      "seconds": 13
+      "seconds": 4.3
     },
     {
       "id": "B03-first-message-not-resent",
@@ -628,7 +637,7 @@
         "a language button on the first message stores it, shows the first message again in that language and tells the account",
         "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > a language button on the first message stores it, shows the first message again in that language and tells the account"
       ],
-      "seconds": 9.6
+      "seconds": 5.7
     },
     {
       "id": "B03-step-clobbered",
@@ -638,7 +647,7 @@
         "a language change does not erase an open payment-support step",
         "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > a language change does not erase an open payment-support step"
       ],
-      "seconds": 9.1
+      "seconds": 7.3
     },
     {
       "id": "B03-uz-default",
@@ -651,7 +660,7 @@
         "\"how it works\" answers with the three short steps and the same primary button",
         "first message = animation with the pitch as caption and the same buttons; no separate text message"
       ],
-      "seconds": 10.8
+      "seconds": 6.6
     },
     {
       "id": "B20-limit-off",
@@ -661,7 +670,7 @@
         "10 commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected",
         "test/first-start.test.ts > ARCHA.32: abuse > 10 commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected"
       ],
-      "seconds": 10.9
+      "seconds": 7.1
     },
     {
       "id": "B20-fail-closed",
@@ -671,7 +680,7 @@
         "the limit fails open: if the rate-limit store is broken the bot still answers",
         "test/first-start.test.ts > ARCHA.32: abuse > the limit fails open: if the rate-limit store is broken the bot still answers"
       ],
-      "seconds": 9
+      "seconds": 6.1
     },
     {
       "id": "B20-key-shared",
@@ -684,7 +693,7 @@
         "without an owner name (hidden, or the API is down) the greeting is the generic \"your friend made a tree\"; an unknown tree says so",
         "a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters"
       ],
-      "seconds": 6.3
+      "seconds": 5.7
     },
     {
       "id": "B20-bot-answered",
@@ -694,7 +703,7 @@
         "a bot (is_bot) gets no answer, no event and no stored state",
         "test/first-start.test.ts > ARCHA.32: abuse > a bot (is_bot) gets no answer, no event and no stored state"
       ],
-      "seconds": 5.1
+      "seconds": 6.2
     },
     {
       "id": "B24-ban-ignored",
@@ -706,7 +715,7 @@
         "test/first-start.test.ts > ARCHA.32: a banned person > gets one short neutral message with the appeal link; only /privacy and /help work",
         "test/first-start.test.ts > ARCHA.32: a banned person > their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
       ],
-      "seconds": 9.2
+      "seconds": 6.7
     },
     {
       "id": "B24-group-answered",
@@ -716,7 +725,7 @@
         "their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason",
         "test/first-start.test.ts > ARCHA.32: a banned person > their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
       ],
-      "seconds": 14.7
+      "seconds": 4.7
     },
     {
       "id": "B24-allowed-commands",
@@ -728,7 +737,7 @@
         "test/first-start.test.ts > ARCHA.32: a banned person > gets one short neutral message with the appeal link; only /privacy and /help work",
         "test/first-start.test.ts > ARCHA.32: a banned person > their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
       ],
-      "seconds": 9
+      "seconds": 3.7
     },
     {
       "id": "B24-fail-closed",
@@ -741,7 +750,7 @@
         "the button turns them back on (stored + account) and answers with the quiet-hours promise",
         "/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
       ],
-      "seconds": 10.2
+      "seconds": 6
     },
     {
       "id": "B24-callback-acts",
@@ -751,7 +760,7 @@
         "their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason",
         "test/first-start.test.ts > ARCHA.32: a banned person > their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
       ],
-      "seconds": 8.9
+      "seconds": 7.4
     },
     {
       "id": "B23-stop-not-stored",
@@ -763,7 +772,7 @@
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > /stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > /stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
       ],
-      "seconds": 10.5
+      "seconds": 9.3
     },
     {
       "id": "B23-changed-always",
@@ -775,7 +784,7 @@
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > /stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > pgState.setNotifyOff reports whether the value changed and never touches lang or step"
       ],
-      "seconds": 8.4
+      "seconds": 7.7
     },
     {
       "id": "B23-opt-out-always",
@@ -785,7 +794,7 @@
         "/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > /stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back"
       ],
-      "seconds": 8.3
+      "seconds": 6.9
     },
     {
       "id": "B23-resume-not-stored",
@@ -795,7 +804,7 @@
         "the button turns them back on (stored + account) and answers with the quiet-hours promise",
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > the button turns them back on (stored + account) and answers with the quiet-hours promise"
       ],
-      "seconds": 8.3
+      "seconds": 6.6
     },
     {
       "id": "B23-api-not-told",
@@ -805,7 +814,7 @@
         "/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
         "test/first-start.test.ts > ARCHA.32: /stop switches every value notification off, one button switches them back on > /stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back"
       ],
-      "seconds": 7.2
+      "seconds": 7.8
     },
     {
       "id": "B23-notifier-ignores-stop",
@@ -815,7 +824,7 @@
         "guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent",
         "test/first-start.test.ts > ARCHA.32: the notifier honours /stop at send time, but only for value notifications > guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent"
       ],
-      "seconds": 7.7
+      "seconds": 7.2
     },
     {
       "id": "B23-transactional-silenced",
@@ -825,7 +834,7 @@
         "guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent",
         "test/first-start.test.ts > ARCHA.32: the notifier honours /stop at send time, but only for value notifications > guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent"
       ],
-      "seconds": 7.8
+      "seconds": 6.6
     },
     {
       "id": "B23-cancel-status",
@@ -835,7 +844,7 @@
         "guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent",
         "test/first-start.test.ts > ARCHA.32: the notifier honours /stop at send time, but only for value notifications > guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent"
       ],
-      "seconds": 8.4
+      "seconds": 5.8
     },
     {
       "id": "B25-track-throws",
@@ -845,7 +854,7 @@
         "track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)",
         "test/first-start.test.ts > ARCHA.32: the HTTP port to the API > track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)"
       ],
-      "seconds": 9.7
+      "seconds": 4.6
     },
     {
       "id": "B25-language-event-missing",
@@ -855,7 +864,131 @@
         "language_changed is tracked with the language only; a failing API never breaks the answer",
         "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > language_changed is tracked with the language only; a failing API never breaks the answer"
       ],
-      "seconds": 6.2
+      "seconds": 4.4
+    },
+    {
+      "id": "B19-owner-gate",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "every admin command from anybody else is just an unknown command, and the API is never called",
+        "the owner in a group gets nothing (not even the \"unknown command\" of the private chat), and the API is never called",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > every admin command from anybody else is just an unknown command, and the API is never called",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > the owner in a group gets nothing (not even the \"unknown command\" of the private chat), and the API is never called"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "B19-private-only",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "the owner in a group gets nothing (not even the \"unknown command\" of the private chat), and the API is never called",
+        "buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > the owner in a group gets nothing (not even the \"unknown command\" of the private chat), and the API is never called",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "B19-owner-id-unchecked",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "every admin command from anybody else is just an unknown command, and the API is never called",
+        "buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered",
+        "the confirm button releases the token; the cancel button drops it; a press from another chat does nothing",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > every admin command from anybody else is just an unknown command, and the API is never called",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered"
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "B19-button-owner-gate",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered",
+        "the confirm button releases the token; the cancel button drops it; a press from another chat does nothing",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered",
+        "test/admin.test.ts > ARCHA.30 A2: commands ask the API, and anything that changes something asks for a confirmation button first > the confirm button releases the token; the cancel button drops it; a press from another chat does nothing"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B19-prepare-dropped",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "/ban asks the API to PREPARE (never to run) and shows the preview with a confirm and a cancel button carrying the API's own token",
+        "decision buttons prepare the matching action with a fixed reason and show the confirmation",
+        "the other prepare-and-confirm commands send the right action and input",
+        "test/admin.test.ts > ARCHA.30 A2: commands ask the API, and anything that changes something asks for a confirmation button first > /ban asks the API to PREPARE (never to run) and shows the preview with a confirm and a cancel button carrying the API's own token",
+        "test/admin.test.ts > ARCHA.30 A2: commands ask the API, and anything that changes something asks for a confirmation button first > decision buttons prepare the matching action with a fixed reason and show the confirmation"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B19-button-reason-empty",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "decision buttons prepare the matching action with a fixed reason and show the confirmation",
+        "test/admin.test.ts > ARCHA.30 A2: commands ask the API, and anything that changes something asks for a confirmation button first > decision buttons prepare the matching action with a fixed reason and show the confirmation"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "B19-first-pass-dumps",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "B19-summary-every-pass",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons",
+        "the daily summary is sent once a day, only after the configured hour",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > the daily summary is sent once a day, only after the configured hour"
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "B19-cursor-not-advanced",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > the first pass only records where things stand (no backlog dump, no summary); later passes push each new item exactly once with its decision buttons"
+      ],
+      "seconds": 3.3
+    },
+    {
+      "id": "B19-owner-rate-limited",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "the owner is not rate limited in chat: 25 commands in a minute are all answered",
+        "test/admin.test.ts > ARCHA.30 A2: only the owner, only in a private chat > the owner is not rate limited in chat: 25 commands in a minute are all answered"
+      ],
+      "seconds": 3.9
+    },
+    {
+      "id": "B19-support-unsigned",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "every route needs a valid signature (none, wrong key, stale) and answers 401 before touching the database",
+        "test/admin.test.ts > ARCHA.30: the support side the API reads and answers through (internal, HMAC) > every route needs a valid signature (none, wrong key, stale) and answers 401 before touching the database"
+      ],
+      "seconds": 5.9
     }
   ]
 }
