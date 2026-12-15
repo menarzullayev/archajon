@@ -5,5 +5,5 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   use: { baseURL: 'http://127.0.0.1:4173', ...devices['Pixel 7'], locale: 'uz-UZ' },
-  webServer: { command: 'pnpm build && pnpm preview --host 127.0.0.1 --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: !process.env.CI, timeout: 120_000 },
+  webServer: { env: { VITE_BOT_USERNAME: 'archajon_test_bot' }, command: 'pnpm build && pnpm preview --host 127.0.0.1 --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: !process.env.CI, timeout: 120_000 },
 });

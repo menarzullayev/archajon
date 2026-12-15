@@ -1,0 +1,40 @@
+import type { Page } from '@playwright/test';
+
+// Mocked Telegram + mocked API for the flow specs. No real Telegram, no real server: this proves the Mini App's own behaviour
+// (screens, requests it sends, error handling), not the initData signature (services/api tests) and not a device.
+export const TREE_ID = '11111111-1111-4111-8111-111111111111';
+export const bank = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, body: `Savol ${i + 1}?`, options: ['a', 'b', 'c', 'd'] }));
+export const TREE = { id: TREE_ID, title: 'Anvarning archasi', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 2,
+  ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Jasur', score: 7, slot: 1 }] };
+
+export function launchHash(startParam?: string): string {
+  const init = `query_id=AAH&user=%7B%22id%22%3A7%2C%22first_name%22%3A%22Anvar%22%2C%22language_code%22%3A%22uz%22%7D&auth_date=1700000000${startParam ? `&start_param=${startParam}` : ''}&signature=c2ln&hash=00`;
+  return `#tgWebAppData=${encodeURIComponent(init)}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
+}
+
+/** Language chosen and consent + age stored, so a spec starts on the screen it tests. */
+export async function onboarded(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('archajon.lang', 'uz');
+    localStorage.setItem('archajon.onboarding', JSON.stringify({ consent: true, age: '18' }));
+    localStorage.setItem('archajon.muted', '1');
+  });
+}
+
+export interface Seen { posts: { path: string; body: unknown }[] }
+type Reply = { status?: number; json: unknown; delayMs?: number };
+/** Routes /v1/* to `table` ("METHOD /v1/path" -> reply or function); anything else answers 404 NOT_FOUND. */
+export async function mockApi(page: Page, table: Record<string, Reply | (() => Reply)>): Promise<Seen> {
+  const seen: Seen = { posts: [] };
+  await page.route('**/v1/**', async (r) => {
+    const req = r.request();
+    const path = new URL(req.url()).pathname;
+    if (req.method() !== 'GET') seen.posts.push({ path, body: req.postDataJSON() });
+    const hit = table[`${req.method()} ${path}`];
+    const reply = typeof hit === 'function' ? hit() : hit ?? { status: 404, json: { error: 'NOT_FOUND' } };
+    if (reply.delayMs) await new Promise((res) => setTimeout(res, reply.delayMs));
+    await r.fulfill({ status: reply.status ?? 200, json: reply.json });
+  });
+  return seen;
+}
+export const AUTH: Record<string, Reply> = { 'POST /v1/auth': { json: { token: 'sess.sig', expiresIn: 3600, user: { id: 7, firstName: 'Anvar', languageCode: 'uz', region: null, isNew: false } } } };

@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { setOnboarding, type AgeBand } from '../state/onboarding.ts';
+import { recordAge } from '../state/compliance.ts';
+import type { AgeBand } from '../state/onboarding.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -15,10 +16,10 @@ export function Age() {
   const navigate = useNavigate();
   const [band, setBand] = useState<AgeBand | null>(null);
   useBackButton(() => navigate('/consent', { replace: true }));
-  const go = () => {
-    if (band === 'u13') { navigate('/under-13', { replace: true }); return; } // nothing is stored for under-13
-    setOnboarding({ age: band });
-    navigate('/home', { replace: true });
+  const go = async () => {
+    if (band === null) return;
+    await recordAge(band);
+    navigate(band === 'u13' ? '/under-13' : '/home', { replace: true }); // nothing is stored for under-13
   };
   return (
     <Screen title={t('uiAgeTitle')} hint={t('uiAgeHint')} footer={<Button disabled={band === null} onClick={go}>{t('uiContinue')}</Button>}>
