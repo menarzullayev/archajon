@@ -312,6 +312,8 @@ export const kk: Record<Key, string> = {
   uiHelpOpenBot: "Ботты ашу",
   uiAboutTitle: "Қосымша туралы",
   uiAboutBody: "Archajon: жаңа жылдық шырша ойыны. Достарың сені қаншалық біледі?",
+  uiLegalPrivacy: "Құпиялылық саясаты",
+  uiLegalTerms: "Пайдалану шарттары",
   uiVersion: "Нұсқа {v}",
   uiBlockedTitle: "Аккаунт шектелген",
   uiBlockedBody: "Ереже бұзылғандықтан шектеу қойылды. Қате деп ойласаң, апелляция жібер.",

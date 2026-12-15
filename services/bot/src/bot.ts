@@ -224,7 +224,7 @@ export function createBot(d: BotDeps): Bot {
   });
   bot.command('privacy', (ctx) => {
     const l = langOf(ctx);
-    const url = `${d.baseUrl}/privacy`;
+    const url = `${d.baseUrl}/privacy/${l}`;   // the policy in the person's language (served by the API, LEGAL_DIST_DIR)
     // ARCHA.32: the policy, and where the person exports or deletes their data (in the Mini App, which has the real login)
     const rows: Button[][] = [[{ text: t(l, 'btnPrivacy'), url }]];
     if (isPrivate(ctx)) rows.push([{ text: t(l, 'btnExport'), webApp: app('export') }], [{ text: t(l, 'btnDelete'), webApp: app('delete') }]);

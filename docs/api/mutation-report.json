@@ -1614,6 +1614,128 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502"
       ],
       "seconds": 21.1
+    },
+    {
+      "id": "AP41-lang-query-ignored",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz",
+        "/<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches",
+        "test/legal.test.ts > language choice > ?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz",
+        "test/legal.test.ts > /privacy and /terms > /<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches"
+      ],
+      "seconds": 4.6
+    },
+    {
+      "id": "AP41-lang-unchecked",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system",
+        "test/legal.test.ts > /privacy and /terms > an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "AP41-csp-script-inline",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "/<kind>/<lang> serves the page: type, no-cache, ETag, language, strict CSP, nosniff",
+        "test/legal.test.ts > /privacy and /terms > /<kind>/<lang> serves the page: type, no-cache, ETag, language, strict CSP, nosniff"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "AP41-accept-q-ignored",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz",
+        "test/legal.test.ts > language choice > ?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "AP41-etag-ignored",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "answers If-None-Match with 304 and HEAD without a body",
+        "test/legal.test.ts > /privacy and /terms > answers If-None-Match with 304 and HEAD without a body"
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "AP41-redirect-cached",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "/<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches",
+        "test/legal.test.ts > /privacy and /terms > /<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "AP41-off-when-unset",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "test/legal.test.ts [ test/legal.test.ts ]",
+        "test/legal.test.ts [ test/legal.test.ts ]"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "AP41-html-not-escaped",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "headings, paragraphs, lists, tables, bold, code and e-mail links; everything else is escaped",
+        "test/legal.test.ts > markdown renderer > headings, paragraphs, lists, tables, bold, code and e-mail links; everything else is escaped"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "AP41-rtl-dropped",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "a page has no script, no inline style, no external request; RTL for Arabic; a switcher to every language; the other document linked",
+        "test/legal.test.ts > markdown renderer > a page has no script, no inline style, no external request; RTL for Arabic; a switcher to every language; the other document linked"
+      ],
+      "seconds": 5.8
+    },
+    {
+      "id": "AP41-version-unchecked",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "problemsOf catches a missing version, a leftover marker and a missing title",
+        "test/legal.test.ts > the published texts in legal/ > problemsOf catches a missing version, a leftover marker and a missing title"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "AP41-dark-scheme-dropped",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "the stylesheet uses the design tokens, follows prefers-color-scheme and makes no request",
+        "test/legal.test.ts > markdown renderer > the stylesheet uses the design tokens, follows prefers-color-scheme and makes no request"
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "AP41-consent-default-old",
+      "cap": "AP41",
+      "caught": true,
+      "failedTests": [
+        "the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION",
+        "test/legal.test.ts > the published texts in legal/ > the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION"
+      ],
+      "seconds": 5.5
     }
   ]
 }

@@ -308,7 +308,7 @@ describe('ARCHA.32: a banned person', () => {
       expect(last().buttons, cmd).toEqual([[{ text: t('uz', 'btnAppeal'), webApp: miniApp('appeal'), style: 'primary' }]]);
     }
     await h.deliver(msg('/privacy', { from: me }));
-    expect(last().text).toContain(`${BASE}/privacy`);
+    expect(last().text).toContain(`${BASE}/privacy/uz`);
     await h.deliver(msg('/help', { from: me }));
     expect(last().text).toBe(t('uz', 'help'));
     expect(await stateRow(me.id)).toBeUndefined();   // /stop and /lang did nothing

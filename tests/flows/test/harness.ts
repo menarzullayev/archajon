@@ -2,6 +2,7 @@
 // Only two things are faked: Telegram's HTTP API (globalThis.fetch for api.telegram.org) and the AI providers (worker ports).
 // Service-to-service calls are real requests into the other service's Hono app; the HMAC is signed by the real client code
 // and verified by the real ledger, so a wrong key or body would fail here exactly as in production.
+import { LEGAL_VERSION } from '@archajon/shared';
 import { createHmac } from 'node:crypto';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -175,7 +176,7 @@ export async function signup(f: Flows, id: number, startParam?: string, o: { bar
 }
 export async function acceptLegalAndAge(f: Flows, p: Person, band = '18plus') {
   for (const kind of ['terms', 'privacy'] as const) {
-    const r = await call(f, 'POST', '/v1/me/consents', { token: p.token, body: { kind, version: 'v1', granted: true } });
+    const r = await call(f, 'POST', '/v1/me/consents', { token: p.token, body: { kind, version: LEGAL_VERSION, granted: true } });
     if (r.status !== 201) throw new Error(`consent ${kind}: ${r.status} ${r.text}`);
   }
   return call(f, 'PUT', '/v1/me/age', { token: p.token, body: { band } });

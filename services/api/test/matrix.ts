@@ -1,4 +1,5 @@
 import { createHmac } from 'node:crypto';
+import { LEGAL_VERSION } from '@archajon/shared';
 import { OPS, type Op } from '../src/openapi.ts';
 import { call, type Env } from './helpers.ts';
 
@@ -33,7 +34,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },
   'post /v1/trees/:id/letters': { body: 'happy new year' },
   'post /v1/reports': { targetKind: 'letter', targetId: '1', reason: 'abuse' },
-  'post /v1/me/consents': { kind: 'terms', version: 'v1', granted: true },
+  'post /v1/me/consents': { kind: 'terms', version: LEGAL_VERSION, granted: true },
   'put /v1/me/age': { band: '18plus' },
   'post /v1/jobs': { kind: 'poem', params: { prompt: 'about friends', language: 'uz' }, idempotencyKey: 'matrix-key-0001' },
   'post /v1/content-reports': { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo' },

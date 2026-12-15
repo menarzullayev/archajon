@@ -1810,6 +1810,150 @@
         "test/sources.test.ts"
       ],
       "why": "the event would carry a made-up source"
+    },
+    {
+      "id": "AP41-lang-query-ignored",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "if (isLang(query)) return query;",
+      "replace": "if (false) return query;",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "?lang=xx would be ignored and the person would get the wrong language"
+    },
+    {
+      "id": "AP41-lang-unchecked",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "return isLang(lang) ? send(",
+      "replace": "return true ? send(",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "an unchecked language segment would reach the disk and could climb out of the legal directory"
+    },
+    {
+      "id": "AP41-csp-script-inline",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "\"default-src 'none'; style-src 'self'; base-uri",
+      "replace": "\"default-src 'none'; script-src 'unsafe-inline'; style-src 'self'; base-uri",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "a legal page would allow injected inline scripts"
+    },
+    {
+      "id": "AP41-accept-q-ignored",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "sort((a, b) => b.q - a.q || a.i - b.i)",
+      "replace": "sort((a, b) => a.i - b.i)",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "the first listed language would win over the one the person prefers"
+    },
+    {
+      "id": "AP41-etag-ignored",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "if (c.req.header('if-none-match') === etag)",
+      "replace": "if (false)",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "every visit would download the whole text again"
+    },
+    {
+      "id": "AP41-redirect-cached",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "'cache-control': 'private, no-cache'",
+      "replace": "'cache-control': 'public, max-age=86400'",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "a shared cache would send one person's language to everyone"
+    },
+    {
+      "id": "AP41-off-when-unset",
+      "cap": "AP41",
+      "file": "services/api/src/routes/legal.ts",
+      "find": "if (!config.LEGAL_DIST_DIR) return;",
+      "replace": "if (false) return;",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "the route would not be optional: the API could not start without the legal build"
+    },
+    {
+      "id": "AP41-html-not-escaped",
+      "cap": "AP41",
+      "file": "services/api/src/legal-render.ts",
+      "find": ".replace(/</g, '&lt;')",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "markup in a text would be taken as HTML"
+    },
+    {
+      "id": "AP41-rtl-dropped",
+      "cap": "AP41",
+      "file": "services/api/src/legal-render.ts",
+      "find": "dir=\"${dirOf(lang)}\"",
+      "replace": "dir=\"ltr\"",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "the Arabic text would be laid out left to right"
+    },
+    {
+      "id": "AP41-version-unchecked",
+      "cap": "AP41",
+      "file": "services/api/src/legal-render.ts",
+      "find": "if (!md.includes(`: ${LEGAL_VERSION}`))",
+      "replace": "if (false)",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "a text with the old version could be published while people accept the new one"
+    },
+    {
+      "id": "AP41-dark-scheme-dropped",
+      "cap": "AP41",
+      "file": "services/api/src/legal-render.ts",
+      "find": "@media (prefers-color-scheme:dark)",
+      "replace": "@media (prefers-color-scheme:light)",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "the pages would stay light in a dark phone theme"
+    },
+    {
+      "id": "AP41-consent-default-old",
+      "cap": "AP41",
+      "file": "services/api/src/config.ts",
+      "find": "CONSENT_TERMS_VERSION: z.string().min(1).max(32).default(LEGAL_VERSION)",
+      "replace": "CONSENT_TERMS_VERSION: z.string().min(1).max(32).default('v1')",
+      "pkg": "services/api",
+      "tests": [
+        "test/legal.test.ts"
+      ],
+      "why": "people would accept a version of the terms that is not the published one"
     }
   ]
 }

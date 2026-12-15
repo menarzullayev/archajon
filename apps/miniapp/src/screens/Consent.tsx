@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { PRIVACY_URL, TERMS_URL } from '../config.ts';
+import { legalUrl, openLegal, type LegalKind } from '../flows/legal.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { recordConsent } from '../state/compliance.ts';
 import { nextStep, useOnboarding } from '../state/onboarding.ts';
@@ -13,10 +13,11 @@ import { CheckRow } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
-function Box({ id, label, href, checked, onChange }: { id: string; label: string; href: string; checked: boolean; onChange: (v: boolean) => void }) {
+function Box({ id, label, kind, checked, onChange }: { id: string; label: string; kind: LegalKind; checked: boolean; onChange: (v: boolean) => void }) {
+  const { lang } = useI18n();
   return (
     <CheckRow card id={id} checked={checked} onChange={onChange}>
-      {label} <a href={href} target="_blank" rel="noreferrer" className="inline-flex min-h-6 min-w-6 items-center align-middle text-accent-text" aria-label={`${label} (link)`}><Icon name="arrowRight" size={18} className="-rotate-45" /></a>
+      {label} <a href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className="inline-flex min-h-6 min-w-6 items-center align-middle text-accent-text" aria-label={`${label} (link)`}><Icon name="arrowRight" size={18} className="-rotate-45" /></a>
     </CheckRow>
   );
 }
@@ -35,8 +36,8 @@ export function Consent() {
   };
   return (
     <Authed><Screen art={<TreeArt animate={false} className="h-36 self-center" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
-      <Box id="consent-privacy" label={t('uiConsentPrivacy')} href={PRIVACY_URL} checked={privacy} onChange={setPrivacy} />
-      <Box id="consent-terms" label={t('uiConsentTerms')} href={TERMS_URL} checked={terms} onChange={setTerms} />
+      <Box id="consent-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
+      <Box id="consent-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
     </Screen></Authed>
   );
 }

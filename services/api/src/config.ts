@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '@archajon/shared';
 import { z } from 'zod';
 
 const Env = z.object({
@@ -13,13 +14,15 @@ const Env = z.object({
   /** where the worker writes user data exports (exports/<id>.json); without it the download route answers 503 */
   MEDIA_DIR: z.string().min(1).optional(),
   /** ARCHA.32: the version of each legal text a person must accept; bump it when the text changes and everybody is asked again. */
-  CONSENT_TERMS_VERSION: z.string().min(1).max(32).default('v1'),
-  CONSENT_PRIVACY_VERSION: z.string().min(1).max(32).default('v1'),
+  CONSENT_TERMS_VERSION: z.string().min(1).max(32).default(LEGAL_VERSION),
+  CONSENT_PRIVACY_VERSION: z.string().min(1).max(32).default(LEGAL_VERSION),
   CONSENT_MARKETING_VERSION: z.string().min(1).max(32).default('v1'),
   /** the built Mini App (apps/miniapp/dist); served under /app/. Unset = the API serves no static files at all. */
   MINIAPP_DIST_DIR: z.string().min(1).optional(),
   /** built apps/admin served under /admin/ (same rules as MINIAPP_DIST_DIR); unset = off */
   ADMIN_DIST_DIR: z.string().min(1).optional(),
+  /** the built legal pages (pnpm --filter @archajon/api build:legal -> services/api/legal-dist), served as /privacy and /terms; unset = off */
+  LEGAL_DIST_DIR: z.string().min(1).optional(),
   /** where the bot's internal admin routes (support tickets) live */
   BOT_URL: z.string().url().default('http://127.0.0.1:8032'),
   /** ARCHA.30: most points the manual-adjustment tool may move in one UTC day, in total (each call is also capped at 500) */
