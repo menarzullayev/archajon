@@ -1242,47 +1242,80 @@
     },
     {
       "id": "B19",
-      "name": "Admin bot buyruqlari (/refunds, /flags, admin_adjust)",
+      "name": "Admin bot buyruqlari (ARCHA.30 A2): /admin /refunds /flags /user /ban /unban /reports /appeals /support /stats /flags_on /flags_off /promo /broadcast /system, tugmali qarorlar, pushlar, kunlik xulosa; faqat OWNER_CHAT_ID, shaxsiy chat",
+      "moneyCritical": true,
       "cells": {
         "handler": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin.ts::export function registerAdminCommands"
+          ]
         },
         "input": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::wrong usage never reaches the API: it answers with the usage line"
+          ]
         },
         "auth": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::every admin command from anybody else is just an unknown command, and the API is never called",
+            "test:services/bot/test/admin.test.ts::buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered"
+          ]
         },
         "port": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::signs",
+            "test:services/bot/test/admin.test.ts::a reply is stored encrypted as a staff message"
+          ]
         },
         "i18n": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key",
+            "test:services/bot/test/admin.test.ts::the owner"
+          ]
         },
         "test": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/ban asks the API to PREPARE",
+            "test:services/bot/test/admin.test.ts::the first pass only records where things stand"
+          ]
         },
         "race": {
           "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "why": "the owner is one person; the API serialises confirmations atomically (AD02: two releases at the very same moment, exactly one runs)"
         },
         "mutation": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "mutation:B19-owner-gate",
+            "mutation:B19-private-only",
+            "mutation:B19-owner-id-unchecked",
+            "mutation:B19-button-owner-gate",
+            "mutation:B19-prepare-dropped",
+            "mutation:B19-button-reason-empty",
+            "mutation:B19-first-pass-dumps",
+            "mutation:B19-summary-every-pass",
+            "mutation:B19-cursor-not-advanced",
+            "mutation:B19-owner-rate-limited",
+            "mutation:B19-support-unsigned"
+          ]
         },
         "docs": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B19"
+          ]
         },
         "ops": {
-          "status": "na",
-          "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/config.ts::OWNER_CHAT_ID"
+          ]
         }
       }
     },

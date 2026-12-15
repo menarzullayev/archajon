@@ -987,6 +987,138 @@
         "test/first-start.test.ts"
       ],
       "why": "language_changed would never be recorded"
+    },
+    {
+      "id": "B19-owner-gate",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "if (!isOwner(ctx)) return next();",
+      "replace": "/* open to everybody */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "any user could run the admin commands"
+    },
+    {
+      "id": "B19-private-only",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private' && ctx.from?.id === d.ownerId;",
+      "replace": "const isOwner = (ctx: Context) => ctx.from?.id === d.ownerId;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the owner could run admin commands in a group"
+    },
+    {
+      "id": "B19-owner-id-unchecked",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private' && ctx.from?.id === d.ownerId;",
+      "replace": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private';",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "anybody in a private chat could run admin commands"
+    },
+    {
+      "id": "B19-button-owner-gate",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "if (!isOwner(ctx)) return;   // a forwarded or stale button in any other chat does nothing (the finally answers it)",
+      "replace": "/* every press accepted */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a forwarded confirmation button would work for anybody"
+    },
+    {
+      "id": "B19-prepare-dropped",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const r = await d.admin.call({ name, input, reason, prepare: true });",
+      "replace": "const r = await d.admin.call({ name, input, reason });",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a medium action would run without the confirmation button"
+    },
+    {
+      "id": "B19-button-reason-empty",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const BUTTON_REASON = 'owner decision via bot';",
+      "replace": "const BUTTON_REASON = '';",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "decision buttons would send no reason"
+    },
+    {
+      "id": "B19-first-pass-dumps",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "    if (cur) {\n      for (const r of poll.refunds)",
+      "replace": "    if (true as boolean) {\n      for (const r of poll.refunds)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the first pass would dump the whole backlog into the chat"
+    },
+    {
+      "id": "B19-summary-every-pass",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "&& cur.summaryDay !== today) {",
+      "replace": ") {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the daily summary would be sent on every pass after the hour"
+    },
+    {
+      "id": "B19-cursor-not-advanced",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "refund: max(cur?.refund ?? 0, poll.refunds),",
+      "replace": "refund: cur?.refund ?? 0,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the same refund request would be pushed on every pass"
+    },
+    {
+      "id": "B19-owner-rate-limited",
+      "cap": "B19",
+      "file": "services/bot/src/bot.ts",
+      "find": "const isOwner = ctx.from?.id === d.admin?.ownerId;",
+      "replace": "const isOwner = false as boolean;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the owner would be rate limited like a stranger"
+    },
+    {
+      "id": "B19-support-unsigned",
+      "cap": "B19",
+      "file": "services/bot/src/admin-internal.ts",
+      "find": ") ? raw : null;",
+      "replace": ") || true ? raw : null;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the support routes would answer unsigned requests"
     }
   ]
 }

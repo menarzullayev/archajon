@@ -4,7 +4,9 @@
   "license": "MIT OR Apache-2.0 OR AGPL-3.0-only",
   "type": "module",
   "packageManager": "pnpm@12.23.0",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "typecheck": "pnpm -r typecheck",
     "ledger:coverage": "node packages/db/scripts/ledger-coverage.mjs",
@@ -14,7 +16,9 @@
     "shared:coverage": "node packages/db/scripts/shared-coverage.mjs",
     "shared:mutate": "node packages/db/scripts/mutate-shared.mjs",
     "test": "pnpm -r test",
-    "check": "pnpm typecheck && pnpm test"
+    "check": "pnpm typecheck && pnpm test",
+    "admin:coverage": "node packages/db/scripts/admin-coverage.mjs",
+    "admin:mutate": "node packages/db/scripts/mutate-ledger.mjs --dir docs/admin"
   },
   "devDependencies": {
     "typescript": "^7.0.0",
