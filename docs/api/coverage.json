@@ -2823,7 +2823,7 @@
           "evidence": [
             "test:services/api/test/gate.test.ts::consent without an age is AGE_REQUIRED; consent first, then age, opens the API",
             "test:services/api/test/gate.test.ts::an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent",
-            "test:services/api/test/gate.test.ts::every gate error is a 403 listed in the error table with a text in all five languages"
+            "test:services/api/test/gate.test.ts::every gate error is a 403 listed in the error table with a text in all seven languages"
           ]
         },
         "effect": {
@@ -3106,7 +3106,7 @@
         "validation": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk and tg; another language is still 400",
+            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk, tg, tr and ar; another language is still 400",
             "test:services/api/test/jobs.test.ts::accepts Kazakh and Tajik as the language of a poem and a greeting"
           ]
         },
@@ -3117,7 +3117,7 @@
         "errors": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk and tg; another language is still 400"
+            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk, tg, tr and ar; another language is still 400"
           ]
         },
         "effect": {
@@ -3138,7 +3138,7 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/languages.test.ts::the API list is the shared list of five"
+            "test:services/api/test/languages.test.ts::the API list is the shared list of seven"
           ]
         },
         "race": {

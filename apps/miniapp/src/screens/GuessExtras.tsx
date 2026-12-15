@@ -20,7 +20,7 @@ export function ReviewList({ questions, answers, correct }: { questions: Q[]; an
   const { t } = useI18n();
   if (correct.length !== questions.length) return null;
   return (
-    <section aria-label={t('uiReviewTitle')} className="flex w-full flex-col gap-2 text-left">
+    <section aria-label={t('uiReviewTitle')} className="flex w-full flex-col gap-2 text-start">
       <h2 className="text-h4">{t('uiReviewTitle')}</h2>
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {questions.map((q, i) => {

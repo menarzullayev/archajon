@@ -73,7 +73,7 @@ describe('initData exchange (signIn)', () => {
 });
 
 describe('error mapping', () => {
-  it('every code in packages/shared ERRORS maps to a text that exists in all five languages', () => {
+  it('every code in packages/shared ERRORS maps to a text that exists in all seven languages', () => {
     for (const code of Object.keys(ERRORS)) for (const l of LANGS) expect(DICTS[l][errorKey(code)]?.trim(), `${code}/${l}`).toBeTruthy();
   });
   it('maps known codes to their shared text key, network to the offline text, unknown codes to the generic one', () => {

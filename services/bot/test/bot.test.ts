@@ -131,8 +131,8 @@ describe('commands', () => {
     await h.deliver(msg('/privacy', { chat: 'group' }));
     expect(last().buttons).toHaveLength(1);   // no data-rights buttons in a group chat
   });
-  it('kk and tg exist once chosen', async () => {
-    for (const [l, word] of [['kk', 'Көмек'], ['tg', 'Кумак']] as const) {
+  it('kk, tg, tr and ar exist once chosen', async () => {
+    for (const [l, word] of [['kk', 'Көмек'], ['tg', 'Кумак'], ['tr', 'Yardım'], ['ar', 'مساعدة']] as const) {
       const me = { ...U, id: uid() };
       await pgState(h.sql).setLang(me.id, l);
       await h.deliver(msg('/help', { from: me }));
@@ -142,7 +142,7 @@ describe('commands', () => {
   it('/lang buttons: choosing a language answers the callback and switches replies', async () => {
     const me = { ...U, id: uid() };
     await h.deliver(msg('/lang', { from: me }));
-    expect(last().buttons!.length).toBe(5);
+    expect(last().buttons!.length).toBe(7);
     await h.deliver({ update_id: uid(), callback_query: { id: 'cb1', from: me, chat_instance: 'x', data: 'lang:ru', message: msg('/lang', { from: me }).message } });
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'cb1' });
     await h.deliver(msg('/help', { from: me }));

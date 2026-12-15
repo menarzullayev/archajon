@@ -14,7 +14,7 @@ export function ShareSheet({ treeId, ownerName }: { treeId: string; ownerName: s
   const copy = async () => { if (await copyText(link)) toast(t('uiCopied')); };
   return (
     <section aria-label={t('uiShare')} className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-(--radius-base) border border-line bg-surface p-1.5 pl-4">
+      <div className="flex items-center gap-2 rounded-(--radius-base) border border-line bg-surface p-1.5 ps-4">
         <Icon name="link" size={18} className="shrink-0 text-muted" />
         <input readOnly value={link} aria-label={t('uiCopyLink')} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
         <Button variant="primary" icon="copy" className="!min-h-12 !w-auto !px-4 !text-sm" onClick={() => void copy()}>{t('uiCopyLink')}</Button>

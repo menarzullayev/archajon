@@ -78,7 +78,7 @@ export function Users() {
       {hits.data && ((hits.data.users ?? []).length === 0 ? <Empty text={t('usNotFound')} /> : (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {(hits.data.users ?? []).map((u) => (
-            <li key={u.id}><button type="button" onClick={() => setSel(u.id)} className="flex min-h-12 w-full items-center justify-between rounded-(--radius-base) border border-line bg-surface px-3 text-left">
+            <li key={u.id}><button type="button" onClick={() => setSel(u.id)} className="flex min-h-12 w-full items-center justify-between rounded-(--radius-base) border border-line bg-surface px-3 text-start">
               <span>#{u.id} · {u.name ?? '—'} {u.username ? `@${u.username}` : ''}</span>{u.banned && <Badge tone="bad">{t('usBanned')}</Badge>}</button></li>
           ))}
         </ul>

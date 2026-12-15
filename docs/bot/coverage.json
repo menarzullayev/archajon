@@ -172,7 +172,7 @@
         "i18n": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/i18n.test.ts::uz, ru, en, kk and tg are all offered",
+            "test:services/bot/test/i18n.test.ts::uz, ru, en, kk, tg, tr and ar are all offered",
             "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian",
             "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code"
           ]
@@ -1498,7 +1498,7 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg)",
+            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg, tr, ar)",
             "test:services/bot/test/first-start.test.ts::pressing /start again sends exactly the same message and changes nothing stored (idempotent)",
             "test:services/bot/test/first-start.test.ts::\"how it works\" answers with the three short steps and the same primary button"
           ]

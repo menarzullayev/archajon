@@ -3,11 +3,11 @@ import { expect, test, type Page } from '@playwright/test';
 import { SCREENS, SHEETS, chooseLook } from './screens.ts';
 
 // Visual regression (Playwright screenshots, motion frozen by reducedMotion) + axe accessibility on every key screen,
-// in dark and light, Uzbek and Russian (Russian is the long-text stress test). Baselines: e2e/visual.spec.ts-snapshots/.
+// in dark and light, Uzbek, Russian (the long-text stress test), Turkish and Arabic (right to left: dir/lang on the root, mirrored layout). Baselines: e2e/visual.spec.ts-snapshots/.
 // Update after an intended design change: pnpm --filter @archajon/miniapp e2e -- visual --update-snapshots
 test.use({ reducedMotion: 'reduce' });
 
-const LOOKS = [['dark', 'uz'], ['light', 'uz'], ['dark', 'ru'], ['light', 'ru']] as const;
+const LOOKS = [['dark', 'uz'], ['light', 'uz'], ['dark', 'ru'], ['light', 'ru'], ['dark', 'tr'], ['light', 'tr'], ['dark', 'ar'], ['light', 'ar']] as const;
 
 async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
@@ -27,6 +27,7 @@ for (const [theme, lang] of LOOKS) {
         await screen.open(page);
         await settle(page);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        if (!screen.freshLang) { await expect(page.locator('html')).toHaveAttribute('lang', lang); await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr'); }
         expect(await overflowing(page)).toEqual([]);
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
         expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
@@ -36,12 +37,12 @@ for (const [theme, lang] of LOOKS) {
   });
 }
 
-test.describe('320 px wide phone, Russian', () => {
+for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px wide phone, ${lang}`, () => {
   test.use({ viewport: { width: 320, height: 640 } });
   // the densest screens: long Russian text must wrap or truncate, never scroll sideways
   for (const name of ['home-tree', 'board', 'store', 'create-question', 'guess-name', 'consent', 'profile', 'letters', 'ai-hub', 'wallet', 'tree-settings']) {
     test(name, async ({ page }) => {
-      await chooseLook(page, 'dark', 'ru');
+      await chooseLook(page, 'dark', lang);
       await SCREENS.find((s) => s.name === name)!.open(page);
       await settle(page);
       expect(await overflowing(page)).toEqual([]);
@@ -88,3 +89,18 @@ for (const [theme, lang] of LOOKS) {
     });
   }
 }
+
+// The picker offers all seven languages by their own names; Arabic flips the whole page to right to left.
+test('language sheet: seven native names, choosing Arabic sets lang=ar dir=rtl', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await SCREENS.find((s) => s.name === 'home-tree')!.open(page);
+  await page.getByRole('button', { name: /^Til: UZ$/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveText(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية'].map((n) => new RegExp(n)));
+  await page.getByRole('radio', { name: 'العربية' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
+  expect(await page.evaluate(() => localStorage.getItem('archajon.lang'))).toBe('ar');
+});

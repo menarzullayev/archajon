@@ -34,10 +34,17 @@ Spoken everyday register ("siz", not bookish); ASCII apostrophe in o' g' ma'no; 
 ### en (English, international / Uzbek diaspora)
 British spelling already used in the bank (Mum, favourite, maths): keep it. Idioms an English speaker would actually say; glosses for local items only if the item is clear from context (pilaf, samsa, manty, dastarkhan are kept). Avoid US-only or UK-only slang.
 
+### tr (Turkish, Turkey)
+"Siz" form, modern spoken register, no bureaucratic phrasing; Turkish has no grammatical gender, so no gender trap. Check ç ğ ı İ ö ş ü (dotless/dotted i), suffix harmony (-ler/-lar, -e/-a), question particle (mi/mı/mu/mü) spacing. Local colour: çay, simit, börek, mangal, pazar, dolmuş, tavla, Karadeniz/Ege are fine; religious festivals (bayram), prayer, raki/meyhane are not.
+
+### ar (Modern Standard Arabic, Arab world)
+Simple written MSA, no dialect words, not one country's colour only (qahwa, shay bil-na'na', hummus, falafel, shawarma, kunafa are pan-Arab). Arabic marks gender in "you" and in first-person verbs of "I": prefer wording that works for any player (nouns, "ما ...", present tense first person which is gender-neutral for verbs like أدفع/أذهب); a few masculine-generic forms remain (accepted, listed below). No digits and no Latin letters in the text. No religious wording (prayer, Eid, Ramadan, blessings) and no Valentine's Day wording (contested in parts of the region).
+
 ## Review log
 | Date | Scope | Checked | Changed |
 |---|---|---|---|
 | 2026-12-15 | ru +76, en +164 new questions (ids ru 225-300 range per topic, en 137-300 per topic) | each item read against the checklist at writing time, then `review-report` + forbidden tripwire + schema + seed twice | `review-report` flagged 0 errors, warnings read (below); typos fixed while writing (one wrong verb form, gendered past tense replaced) |
+| 2026-12-15 | tr 300 + ar 300 new questions (ARCHA.36, owner waived the native review; AI-written, 50 per topic) | AI wrote them in 12 batches; then `review-report` (0 errors), forbidden-word tripwire, schema, seed twice on PostgreSQL, a second read for religion/politics/alcohol wording | tr: bayram options removed (family-tr-007/027/038), "seçim" wording (friends-tr-007, classmates-tr-026) and "hiçbiri" options (5) rewritten; ar: sweetheart-ar-028 typo fixed, sweetheart-ar-026 made gender-neutral, sweetheart-ar-038 Valentine's wording removed |
 | 2026-12-15 | existing ru (224) and en (136), full read | checklist + `review-report` | 19 edits below |
 | 2026-12-15 | existing uz (365) | `review-report` only (no rewrite; out of scope) | none |
 
@@ -86,3 +93,11 @@ All keys now present in kk and tg (no more uz fallback). AI translation, same re
 | Date | Scope | Checked | Changed |
 |---|---|---|---|
 | 2026-12-15 | kk 300, tg 300 new | schema, review-report, forbidden tripwire, seed twice; no human read | tg friends-034 options, tg classmates-002 rewritten |
+
+## Open items for the native editor (tr, ar; ARCHA.36)
+- Native review was waived by the owner: every tr/ar question and every tr/ar UI text (shared dictionary, admin dictionary, invoices, poem prompt, greeting video) is AI-written and unreviewed.
+- ar: a few bodies/options still use masculine-generic forms (e.g. friends-ar-049 "أنا متعب"); a native editor should decide whether feminine variants are needed.
+- ar: the plural forms in `packages/shared/src/i18n/index.ts` (`PLURALS.ar`) cover seven count texts (baubles, points, unlock cost, send limit, progress); the wording of "كرة زينة" for a bauble and "نقطة" for a point is the AI's choice.
+- ar/tr: the product's central object is a New-Year tree ("شجرة رأس السنة", "Yılbaşı ağacı"). In Turkey that is a secular custom; in parts of the Middle East a decorated tree can read as a Christmas symbol. This is a product/cultural question, not a translation one: owner or local editor to confirm the wording.
+- tr: "süs topu" is used for a bauble; a Turkish editor may prefer "top" or "süs".
+- both: same-template near-duplicates flagged by `review-report` as warnings (e.g. friends-ar-012 / sweetheart-ar-028 "who picks the restaurant", colleagues-tr-028 / classmates-tr-016) are accepted like in the other languages.

@@ -67,7 +67,7 @@ describe.each(LANGS)('questions.%s.json', (lang) => {
     for (const q of qs) expect(containsForbidden(lang, [q.body, ...q.options].join(' ')), q.id).toBeNull();
   });
   it('has no option like "all of the above" / "none"', () => {
-    const bad = /barcha(si)?\b.*yuqorida|hech biri|ничего из|всё вышеперечисленное|none of the above|all of the above|ешқайсысы|барлығы да|жоғарыдағылардың бәрі|ҳеҷ кадом|ҳамаи боло/i;
+    const bad = /barcha(si)?\b.*yuqorida|hech biri|ничего из|всё вышеперечисленное|none of the above|all of the above|ешқайсысы|барлығы да|жоғарыдағылардың бәрі|ҳеҷ кадом|ҳамаи боло|hiçbiri|hepsi birden|yukarıdakilerin|لا شيء مما|كل ما سبق|جميع ما سبق|لا أحد مما/i;
     for (const q of qs) for (const o of q.options) expect(bad.test(o), `${q.id}: ${o}`).toBe(false);
   });
 });

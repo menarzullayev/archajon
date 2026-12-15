@@ -1,11 +1,11 @@
 # services/bot: Telegram bot (AGENT BRIEF)
 
 **Egalik:** `services/bot/**`. Yozish: schema `bot` (faqat update dedupe). Mantiq YO'Q: api/ledger ni chaqiradi.
-**Kirish:** `packages/shared`, `ARCHITECTURE.md`, the BotFather texts (5 languages), `BOT_TOKEN`, `WEBHOOK_SECRET`.
+**Kirish:** `packages/shared`, `ARCHITECTURE.md`, the BotFather texts (7 languages: `docs/bot/BOTFATHER-LANGUAGES.md`), `BOT_TOKEN`, `WEBHOOK_SECRET`.
 
 ## Qilinadi
 grammY webhook (`links.webhook(PUBLIC_BASE_URL, secret)`, `secret_token` sarlavhasi tekshiriladi, 200 ni tez qaytaradi, ishlov fonda), update_id dedupe.
-- 10 buyruq (5 languages), `/privacy` (mandatory) va Telegram standart/maxsus siyosat havolasi.
+- 10 buyruq (7 languages: uz, ru, en, kk, tg, tr, ar), `/privacy` (mandatory) va Telegram standart/maxsus siyosat havolasi.
 - Rangli tugmalar + custom emoji, Rich Messages, Ephemeral (guruh), Guest mode, inline rejim (archani do'stga yuborish), private-chat topic'lar (sozlama kod tayyor bo'lgach yoqiladi), streaming (`sendMessageDraft`).
 - `pre_checkout_query` -> ledger (10 s ichida), `successful_payment` -> ledger. Eski ilovalar uchun matnli zaxira.
 - Outbox iste'molchisi: `guess.submitted.v1` (egasiga xabar), `job.finished.v1` (natijani yuborish), `payment.paid.v1`.

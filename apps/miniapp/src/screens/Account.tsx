@@ -48,7 +48,7 @@ export function Profile() {
         )}</Q>
         <ul className="m-0 flex flex-col gap-2 p-0">
           {ROWS.map(([to, icon, k]) => (
-            <li key={to} className="list-none"><button type="button" onClick={() => navigate(to)} className="press flex min-h-row w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-left"><Icon name={icon} className="text-accent-text" /><span className="min-w-0 flex-1 truncate font-semibold">{t(k)}</span><Icon name="arrowRight" size={20} className="text-muted" /></button></li>
+            <li key={to} className="list-none"><button type="button" onClick={() => navigate(to)} className="press flex min-h-row w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-start"><Icon name={icon} className="text-accent-text" /><span className="min-w-0 flex-1 truncate font-semibold">{t(k)}</span><Icon name="arrowRight" size={20} className="text-muted" /></button></li>
           ))}
         </ul>
       </Screen>
@@ -57,7 +57,7 @@ export function Profile() {
   );
 }
 
-/** Stitch 53: language (all five), sound, theme. Language lives on this device and is saved to the API (PUT /v1/me, all five). */
+/** Stitch 53: language (all seven), sound, theme. Language lives on this device and is saved to the API (PUT /v1/me, all seven). */
 export function Settings() {
   const { t, lang, setLang } = useI18n();
   const muted = useMuted();
@@ -76,11 +76,11 @@ export function Settings() {
         <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
         <Card className="flex items-center justify-between gap-3">
           <label htmlFor="sound" className="min-w-0 font-semibold">{t('uiSoundLabel')}</label>
-          <Switch.Root id="sound" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+          <Switch.Root id="sound" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
         </Card>
         <Card className="flex items-center justify-between gap-3">
           <label htmlFor="theme" className="min-w-0 font-semibold">{t('uiThemeLabel')}</label>
-          <Switch.Root id="theme" checked={!dark} onCheckedChange={(c) => { const n = c ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('archajon.theme', n); } catch { /* ignore */ } setDark(!c); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+          <Switch.Root id="theme" checked={!dark} onCheckedChange={(c) => { const n = c ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('archajon.theme', n); } catch { /* ignore */ } setDark(!c); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
         </Card>
       </Screen>
     </Authed>

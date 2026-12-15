@@ -18,7 +18,9 @@ describe('admin i18n', () => {
   it('picks uz by default and fills placeholders, keeping a missing one visible', () => {
     expect(toAdminLang('de')).toBe('uz');
     expect(toAdminLang('ru-RU')).toBe('ru');
-    expect(toAdminLang('kk')).toBe('uz');   // kk/tg are partial overlays in the shared dictionary: the admin has uz/ru/en
+    expect(toAdminLang('kk')).toBe('kk');   // every product language is selectable; kk/tg show the Russian staff text
+    expect(toAdminLang('tr-TR')).toBe('tr');
+    expect(toAdminLang('ar-EG')).toBe('ar');
     expect(fill('{n} x {m}', { n: 1 })).toBe('1 x {m}');
   });
   it('maps every admin error code to a shared message in uz, ru and en', () => {
