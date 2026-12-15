@@ -87,3 +87,10 @@ jobs:
       # Visual baselines are committed for win32 only: on Linux missing ones are written (not compared);
       # axe, overflow and flow assertions still run.
       - run: pnpm --filter @archajon/${{ matrix.app }} exec playwright test --update-snapshots=missing --shard=${{ matrix.shard }}
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-traces-${{ matrix.app }}-${{ strategy.job-index }}
+          path: apps/${{ matrix.app }}/test-results
+          retention-days: 7
+          if-no-files-found: ignore
