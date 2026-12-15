@@ -24,6 +24,8 @@ export const regionKey = (r: string): Key | null => ((REGIONS as readonly string
 /** Stitch 06: country (names from the browser's Intl data, search), the time zone (device zone, changeable from the Intl list) and,
  *  for Uzbekistan, the region that the regional ranking needs. The API has no country field: the country only decides whether the region list shows. */
 const COUNTRIES = ['UZ', 'KZ', 'TJ', 'KG', 'TM', 'RU', 'TR'] as const;
+// Chromium ships no Uzbek region names (Intl answers with the bare code or English), so Uzbek uses its own names
+const UZ_NAMES: Record<string, string> = { UZ: "O'zbekiston", KZ: "Qozog'iston", TJ: 'Tojikiston', KG: "Qirg'iziston", TM: 'Turkmaniston', RU: 'Rossiya', TR: 'Turkiya' };
 const ZONE_LIST_MAX = 60;
 const allZones = (): string[] => {
   const zones = (Intl as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
@@ -53,7 +55,7 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
   const [zoneOpen, setZoneOpen] = useState(false);
   const [zoneQuery, setZoneQuery] = useState('');
   const names = useMemo(() => new Intl.DisplayNames([lang], { type: 'region' }), [lang]);
-  const name = (code: string) => (code === 'other' ? t('uiCountryOther') : (names.of(code) ?? code));
+  const name = (code: string) => (code === 'other' ? t('uiCountryOther') : (lang === 'uz' ? UZ_NAMES[code] : undefined) ?? names.of(code) ?? code);
   const q = query.trim().toLocaleLowerCase(lang);
   const shown = [...COUNTRIES, 'other'].filter((c) => name(c).toLocaleLowerCase(lang).includes(q));
   const zoneNow = zone ?? saved.timezone;
