@@ -57,12 +57,12 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 ## Ochiq ishlar (turi bo'yicha)
 | # | Ish | Turi | Holat | Nima kerak |
 |---|---|---|---|---|
-| 1 | `successful_payment` da ledger uzoq vaqt javob bermasa to'lov faqat logda qoladi (qayta urinish xotirada: 0,5+2+5 s; bot qayta ishga tushsa yoki 7,5 s dan keyin yo'qoladi). `replay-paid` qo'lda tiklaydi, avtomatik emas | kod | ochiq | doimiy navbat: yangi migratsiya (`bot.pending_payments`) + qayta urinuvchi sikl; doimiy bazaga tegmaslik uchun alohida PR |
+| 1 | ~~`successful_payment` da ledger javob bermasa to'lov faqat logda qoladi~~ | yopildi | to'lov qayta urinish navbati (`bot.pending_payments`, migratsiya 0029): pastda "B26" |
 | 2 | ~~Til tanlovi xotirada~~ | yopildi | ARCHA.32: `bot.user_state.lang` (pastda) | |
 | 3 | ~~Oddiy buyruqlar uchun umumiy tezlik chegarasi (B20)~~ | yopildi | ARCHA.32: 10 buyruq/daqiqa | |
 | 4 | ~~Admin bot buyruqlari (B19)~~ | yopildi | ARCHA.30 A2 (veb-panel A3/A4 alohida) | |
 | 5 | Namunalar (fixtures) hujjatdan qo'lda yozilgan, jonli botdan yozib olinmagan | egasi bilan | ochiq | `TESTING.md` "Haqiqiy namunalarni yozib olish"; shu bilan birga smoke test |
-| 6 | Haqiqiy test botga smoke test **ishga tushirilmadi** (`SKIPPED`: env yo'q) | tashqi (token) | blokda | egasi `BOT_SMOKE=1` va test bot tokeni, o'z chat id'si bilan ishga tushiradi |
+| 6 | Haqiqiy test botga smoke **ishga tushirilmadi** (`SKIPPED`: env yo'q). Stsenariylar tayyor (B27, pastda), soxta Bot API serverga qarshi o'tdi | tashqi (token) | blokda | egasi `BOT_SMOKE=1`, test bot tokeni va o'z chat id'si bilan ishga tushiradi (`docs/bot/TESTING.md`) |
 | 7 | Deploy muhiti: `SET_WEBHOOK_ON_START=1` (yoki qo'lda `setWebhook`), bot guruhlarda administrator bo'lishi (`chat_member` uchun) | deploy/muhit | ochiq | deploy bosqichida |
 | 8 | API tomoni (`/internal/users/:id/tree`, `/internal/trees/:id`, `/internal/groups/:id/members`) shartnomasi bu PR'da faqat bot tomonidan tekshirilgan (port formati); haqiqiy API ilovasiga qarshi shartnoma testi `api-coverage` PR'idan keyin | kod | ochiq | API PR'i birlashgach `ledger-contract` kabi test |
 
@@ -100,3 +100,23 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 
 ## ARCHA.30 A2: egasi buyruqlari (B19)
 Bot admin kuchiga ega emas: u egasining id'sini API'ga aytadi, **rolni, matritsani, sababni, tasdiqni va limitni API hal qiladi** (`docs/admin/STATUS.md`). Bot tomonida: `src/admin.ts` (buyruqlar, tugmalar, push kuzatuvchisi), `src/admin-port.ts` (HMAC port), `src/admin-internal.ts` (API so'raydigan support marshrutlari). Egasi bo'lmagan odam yoki guruhdagi egasi uchun bu buyruqlar yo'q kabi (oddiy "noma'lum buyruq" yoki jimlik). `bot.on('callback_query')` dan oldin `adm:*` tugmalari ro'yxatdan o'tadi; token 64 baytdan oshmaydi. Testlar: `test/admin.test.ts` (31 ta); mutatsiyalar: `B19-*` (11 ta).
+
+## To'lov qayta urinish navbati va smoke harness (B26, B27)
+| Id | Imkoniyat | Pul/xavfsizlik |
+|---|---|---|
+| B26 | `successful_payment` ledgerga o'tmasa yo'qolmaydi: to'lov ledger chaqirilishidan **oldin** `bot.pending_payments` ga yoziladi (migratsiya 0029), keyin bot ichidagi ishchi (`createPayWorker`) qayta urinadi | $ |
+| B27 | `BOT_SMOKE=1` haqiqiy bot smoke harness va uning soxta Bot API serverga qarshi nusxasi | |
+
+**Qanday ishlaydi (B26).** Telegram `successful_payment` ni qayta yubormaydi, shuning uchun bot avval qatorni yozadi (`paid:<telegram charge id>`, birlamchi kalit: bir to'lov bir qator), keyin ilgarigidek joyida 3 marta urinadi (0,5+2+5 s). Joyida bo'lmasa foydalanuvchiga "kechikdi" deyiladi va qator navbatda qoladi; ishchi har 5 s da navbatni ko'radi (yangi to'lovga 60 s imkon beriladi, joyidagi urinish tugashi uchun). Qayta urinish: 5 s, 10 s, 20 s ... eng ko'pi 1 soat; **12 urinishdan** keyin (taxminan 5 soat) qator `failed` bo'ladi va egasiga (`OWNER_CHAT_ID`) bitta xabar ketadi (user id va charge id; token va payload yo'q). Xabar yuborilmasa (Telegram uzilgan) keyingi o'tishda qayta uriniladi, `alerted_at` qo'yilgach hech qachon takrorlanmaydi. Ledger charge id bo'yicha idempotent, shuning uchun joyidagi urinish, ishchi, qayta ishga tushirish yoki takroriy yetkazish **ikki marta hisoblamaydi** (testlar haqiqiy ledger bilan balansni tekshiradi).
+
+- **Qayta ishga tushish:** qator "sending" holatida 120 s ijara bilan olinadi; ishchi o'lsa ijara tugagach boshqa nusxa uni oladi. Urinish soni olishda sanaladi, shuning uchun ishchini har safar yiqitadigan qator ham 12 da to'xtaydi.
+- **`pre_checkout_query`:** Telegram javobni 10 s ichida kutadi, keyinroq qayta urinish ma'nosiz. Ledger xato bersa bot xavfsiz rad etadi (avvalgidek) va faqat `expired` qatori yozadi (egasi ko'rishi uchun), hech qachon qayta yuborilmaydi.
+- **`/health`:** navbat berilsa javobda `paymentQueue: { pending, failed, oldestPendingSeconds, expiredPreCheckout24h }` bor. `ok` hamon faqat bazaga bog'liq (navbat to'lib qolishi botni "o'lik" qilmaydi); `failed > 0` yoki `oldestPendingSeconds` katta bo'lsa egasi ko'rishi kerak.
+- **`failed` qatorni qo'lda tiklash:** logda emas, jadvalda to'liq `payload` bor: `select payload from bot.pending_payments where key = 'paid:<charge id>'` natijasini `services/bot/scripts/replay-paid.ts` ga bering (idempotent). Tiklangach qatorni `status = 'done'` ga o'tkazing. Navbat ham ishlamasa (baza yo'q) eski yo'l: logdagi `replay with scripts/replay-paid.ts` qatori.
+- **Cheklov:** `done`/`expired` qatorlar hozircha o'chirilmaydi (kichik, audit uchun). Retention (`bot.processed_updates` kabi) keyinroq kerak bo'lsa alohida migratsiya.
+- **Tekshirilgan:** `pnpm check`, `services/bot/test/pay-queue.test.ts` (saqlash tartibi, kechikkan ledger, backoff va chegara, egaga xabar, buzuq payload, ishchi o'lishi (ikki holat), takroriy yetkazish, ishchi bilan poyga, ikki ishchi, pre_checkout, /health), SQL testlar (`packages/db/tests/v12_bot_payment_queue_test.sql`, embedded PG), mutatsiyalar `B26-*` (11 ta).
+- **Tekshirilmagan:** hsm doimiy bazasiga migratsiya 0029 qo'llanmadi (deployda `migrate` bilan qo'llanadi); `main.ts` ulanishi (pgPayQueue + createPayWorker + egaga xabar) jonli muhitda ishga tushirilmadi, faqat tip tekshiruvi va testlar.
+
+**Smoke harness (B27).** `services/bot/smoke/scenarios.ts`: 6 stsenariy (`/start`; `/start` animatsiya bilan; til almashtirish; `/privacy`; `/stop` va qayta yoqish; `tree_<uuid>` deep link). Ular haqiqiy bot kodi va haqiqiy `grammyTelegram` porti orqali ishlaydi; ledger/API soxta. Ikki joyda yuradi: (1) `test/smoke-harness.test.ts` ichida mahalliy soxta Bot API serverga qarshi (`pnpm check`, token kerak emas), (2) `BOT_SMOKE=1` bilan haqiqiy Telegram'ga qarshi (faqat egasi). Animatsiya stsenariysi `BOT_SMOKE_ANIMATION` bo'lmasa "NOT TESTED" deb chiqadi (o'tdi deb emas).
+- **Tekshirilgan:** soxta serverga qarshi 6 stsenariy o'tdi; Telegram rad etsa (403, animatsiya 400) stsenariy **yiqiladi**; noto'g'ri token xato matniga tushmaydi; mutatsiyalar `B27-*` (3 ta).
+- **Tekshirilmagan:** haqiqiy Telegram bilan hech narsa (token egasida). Haqiqiy serverda `sendAnimation` uchun file_id/URL qabul qilinishi, `web_app` tugma uslubi (`style`) va callback id lar ancha farq qilishi mumkin: shu uchun egasi ishga tushiradi.

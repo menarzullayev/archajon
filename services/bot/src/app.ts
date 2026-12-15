@@ -5,7 +5,7 @@ import type { Sql } from 'postgres';
 import { z } from 'zod';
 import { safeEqual, verifyInternal } from './hmac.js';
 import { registerSupportAdmin } from './admin-internal.js';
-import { BlockedError, type Button, type StatePort, type TelegramPort } from './ports.js';
+import { BlockedError, type Button, type PayQueuePort, type StatePort, type TelegramPort } from './ports.js';
 import type { SupportStaff } from './support.js';
 
 export interface AppDeps {
@@ -18,6 +18,8 @@ export interface AppDeps {
   /** ARCHA.30: the support tickets the API reads and answers for the staff (only with FIELD_KEYS, like the intake) */
   supportStaff?: SupportStaff;
   state?: StatePort;
+  /** Shown on /health: how many payments wait for the ledger and how many gave up. */
+  payQueue?: PayQueuePort;
 }
 
 const MAX_BODY = 1_000_000;
@@ -48,7 +50,7 @@ export function createApp(d: AppDeps) {
   app.get('/health', async (c) => {
     try {
       await d.sql`select 1`;
-      return c.json({ ok: true, db: 'up' });
+      return c.json({ ok: true, db: 'up', ...(d.payQueue ? { paymentQueue: await d.payQueue.stats() } : {}) });
     } catch {
       return c.json({ ok: false, db: 'down' }, 503);
     }

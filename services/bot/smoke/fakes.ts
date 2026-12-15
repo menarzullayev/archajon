@@ -1,4 +1,4 @@
-import type { ApiPort, LedgerPort } from '../src/ports.js';
+import type { ApiPort, LedgerPort, TreeSummary } from '../src/ports.js';
 
 /** The smoke test talks to the real Telegram only; ledger and API stay fake so no money or game data is touched. */
 export class FakeLedgerForSmoke implements LedgerPort {
@@ -6,8 +6,10 @@ export class FakeLedgerForSmoke implements LedgerPort {
   async paid() { return { duplicate: true }; }
 }
 export class FakeApiForSmoke implements ApiPort {
+  /** one known tree for the deep-link scenario */
+  constructor(private tree?: TreeSummary & { ownerId: number }) {}
   async getTreeByOwner() { return null; }
-  async getTree() { return null; }
+  async getTree(id: string) { return this.tree && this.tree.treeId === id ? this.tree : null; }
   async confirmMember() {}
   async userStatus() { return { exists: false, banned: false, language: null, notificationsOn: true }; }
   async setLanguage() { return false; }
