@@ -1,0 +1,33 @@
+// Bundle-size budget (gzip bytes) for the built Mini App: fails the build when a chunk grows past its limit.
+// Raise a limit only with a reason in docs/miniapp/STATUS.md. Run: node scripts/check-bundle.mjs (after `vite build`).
+import { readdirSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+const kB = 1000;
+/** [file prefix, extension, max gzip bytes] */
+export const BUDGETS = [
+  ['index-', '.js', 180 * kB], // app shell, router, query, Telegram SDK
+  ['TreeScene-', '.js', 260 * kB], // lazy: three.js + r3f
+  ['index-', '.css', 12 * kB],
+];
+
+/** `files` is [{ name, gzip }]; returns one line per broken or missing budget. */
+export function checkBudget(files, budgets = BUDGETS) {
+  const out = [];
+  for (const [prefix, ext, max] of budgets) {
+    const hits = files.filter((f) => f.name.startsWith(prefix) && f.name.endsWith(ext));
+    if (hits.length === 0) out.push(`missing: no ${prefix}*${ext} in the build (budget cannot be checked)`);
+    for (const f of hits) if (f.gzip > max) out.push(`over budget: ${f.name} is ${f.gzip} B gzip, limit ${max} B`);
+  }
+  return out;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const dir = new URL('../dist/assets/', import.meta.url);
+  const files = readdirSync(dir).filter((n) => /\.(js|css)$/.test(n)).map((name) => ({ name, gzip: gzipSync(readFileSync(new URL(name, dir))).length }));
+  for (const f of files) console.log(`${f.name}  ${(f.gzip / kB).toFixed(1)} kB gzip`);
+  const problems = checkBudget(files);
+  if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
+  console.log('bundle budget: ok');
+}

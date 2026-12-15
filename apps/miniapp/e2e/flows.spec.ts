@@ -1,0 +1,130 @@
+import { expect, test } from '@playwright/test';
+import { AUTH, TREE, TREE_ID, bank, launchHash, mockApi, onboarded } from './harness.ts';
+
+const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
+
+test.beforeEach(async ({ page }) => { await onboarded(page); });
+
+test('create flow: topic, 10 questions, resume after reload, name, tree appears on home', async ({ page }) => {
+  let created = false;
+  const seen = await mockApi(page, {
+    ...AUTH,
+    'GET /v1/trees/me': () => (created ? { json: TREE } : NO_TREE),
+    'GET /v1/questions': { json: { questions: bank } },
+    'POST /v1/trees': () => { created = true; return { status: 201, json: { id: TREE_ID } }; },
+  });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('button', { name: 'Archamni yasash' }).click();
+  await page.getByRole('button', { name: "Do'stlar" }).click();
+  await expect(page.getByRole('heading', { name: 'Savol 1 / 10' })).toBeFocused(); // focus moves to the new screen's title
+  await page.getByRole('radio', { name: 'b' }).click();
+  await page.getByRole('button', { name: 'Keyingi' }).click();
+  await expect(page.getByRole('heading', { name: 'Savol 2 / 10' })).toBeVisible();
+
+  await page.reload(); // the Mini App is closed and reopened: the draft is still there
+  await page.getByRole('button', { name: 'Archamni yasash' }).click();
+  await expect(page.getByRole('heading', { name: 'Savol 2 / 10' })).toBeVisible();
+  for (let n = 2; n <= 10; n++) {
+    await expect(page.getByRole('progressbar', { name: `Savol ${n} / 10` })).toBeVisible();
+    await page.getByRole('radio', { name: 'c' }).click();
+    await page.getByRole('button', { name: 'Keyingi' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Archang tayyor' })).toBeVisible();
+  await expect(page.getByTestId('tree').locator('canvas, svg').first()).toBeVisible(); // WebGL tree or the 2D fallback
+  await expect(page.getByRole('button', { name: 'Archani yaratish' })).toBeDisabled();
+  await page.getByLabel('Archa nomi').fill('Anvarning archasi');
+  await page.getByRole('button', { name: 'Archani yaratish' }).click();
+  await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();
+  const post = seen.posts.find((p) => p.path === '/v1/trees')!.body as { questions: { questionId: number; correct: number }[] };
+  expect(post).toMatchObject({ title: 'Anvarning archasi', topic: 'friends' });
+  expect(post.questions.map((q) => q.correct)).toEqual([1, ...Array(9).fill(2)]);
+});
+
+test('guess flow from a friend deep link: greeting, questions, hidden name, result', async ({ page }) => {
+  const seen = await mockApi(page, {
+    ...AUTH,
+    'GET /v1/trees/me': NO_TREE,
+    [`GET /v1/trees/${TREE_ID}`]: { json: { ...TREE, isOwner: false } },
+    [`GET /v1/trees/${TREE_ID}/quiz`]: { json: { treeId: TREE_ID, title: 'x', alreadyGuessed: false, questions: bank.map((q) => ({ position: q.id - 1, ...q })) } },
+    'GET /v1/me': { json: { id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', hasTree: false } },
+    [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 8, correctAnswers: [], level: 'plain', guessCount: 3 } },
+  });
+  await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
+  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' })).toBeVisible();
+  await page.getByRole('button', { name: 'Boshlash' }).click();
+  for (let n = 1; n <= 10; n++) {
+    await expect(page.getByRole('heading', { name: `Savol ${n} / 10` })).toBeVisible();
+    await page.getByRole('radio', { name: 'd' }).click();
+    await page.getByRole('button', { name: 'Keyingi' }).click();
+  }
+  await expect(page.getByLabel('Shar ustidagi ismingiz')).toHaveValue('Dilnoza');
+  await page.getByRole('checkbox', { name: 'Ismimni yashirish' }).click();
+  await page.getByRole('button', { name: 'Sharimni osish' }).click();
+  await expect(page.getByRole('heading', { name: 'Natija: 8 / 10' })).toBeVisible();
+  expect(seen.posts.find((p) => p.path.endsWith('/guess'))!.body).toEqual({ answers: Array(10).fill(3), displayName: 'Anonim' });
+});
+
+test('share sheet shows the t.me link and copies it; profile lists friends best first', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE } });
+  await page.goto(`/${launchHash()}`);
+  await expect(page.getByLabel('Havolani nusxalash').first()).toHaveValue(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
+  await page.getByRole('button', { name: 'Havolani nusxalash' }).click();
+  await expect(page.getByText('Nusxalandi')).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
+  const friends = await page.getByRole('listitem').allTextContents();
+  expect(friends.indexOf('Dilnoza · 9')).toBeLessThan(friends.indexOf('Jasur · 7'));
+});
+
+test('store: buys a Stars pack through openInvoice and the balance updates', async ({ page }) => {
+  // The mocked Telegram app answers web_app_open_invoice with invoice_closed(paid), like the real client does.
+  await page.addInitScript(() => {
+    (window as unknown as { TelegramWebviewProxy: unknown }).TelegramWebviewProxy = {
+      postEvent(name: string, data: string) {
+        if (name !== 'web_app_open_invoice') return;
+        const { slug } = JSON.parse(data) as { slug: string };
+        setTimeout(() => window.dispatchEvent(new MessageEvent('message', { source: window, data: JSON.stringify({ eventType: 'invoice_closed', eventData: { slug, status: 'paid' } }) })), 30);
+      },
+    };
+  });
+  let balance = 5;
+  const seen = await mockApi(page, {
+    ...AUTH,
+    'GET /v1/trees/me': { json: TREE },
+    'GET /v1/me/balance': () => ({ json: { balance } }),
+    'POST /v1/invoices': () => { balance = 10; return { status: 201, json: { invoiceId: 'i1', link: 'https://t.me/$AbCdEf123', stars: 19, expiresAt: '2030-01-01T00:00:00Z' } }; },
+  });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('link', { name: 'Ballar' }).click();
+  await expect(page.getByText('5 ball', { exact: true }).first()).toBeVisible();
+  await page.getByRole('button', { name: /Sotib olish: 5 ball/ }).click();
+  await expect(page.getByText("To'lov qabul qilindi")).toBeVisible();
+  await expect(page.locator('p', { hasText: /^10 ball$/ })).toBeVisible();
+  expect(seen.posts.find((p) => p.path === '/v1/invoices')!.body).toEqual({ itemId: 'pack_5' });
+});
+
+test('leaderboard, offline banner, maintenance screen and the loading skeleton', async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await mockApi(page, {
+    ...AUTH,
+    'GET /v1/trees/me': { json: TREE, delayMs: 800 },
+    'GET /v1/leaderboard': { json: { scope: 'day', computedAt: null, entries: [{ rank: 1, treeId: TREE_ID, title: 'Anvarning archasi', level: 'plain', ownerName: 'Anvar', guessCount: 2, isMe: true }] } },
+  });
+  await page.goto(`/${launchHash()}`);
+  const skeleton = page.getByRole('status', { name: 'Yuklanmoqda…' });
+  await expect(skeleton).toBeVisible();
+  expect(await skeleton.locator('div').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // prefers-reduced-motion
+  await page.getByRole('link', { name: 'Reyting' }).click();
+  await expect(page.getByText(/· Siz/)).toBeVisible();
+  await context.setOffline(true);
+  await expect(page.getByRole('alert')).toHaveText("Internet yo'q");
+  await context.setOffline(false);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('maintenance: a 503 from the API shows the maintenance screen with a retry', async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { status: 503, json: { error: 'NOT_CONFIGURED' } } });
+  await page.goto(`/${launchHash()}`);
+  await expect(page.getByRole('heading', { name: 'Texnik ishlar' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Qayta urinish' })).toBeVisible();
+});
