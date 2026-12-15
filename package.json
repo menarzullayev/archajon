@@ -17,6 +17,7 @@
     "shared:coverage": "node packages/db/scripts/shared-coverage.mjs",
     "shared:mutate": "node packages/db/scripts/mutate-shared.mjs",
     "test": "pnpm -r test",
+    "monitor:test": "vitest run --root ops/monitor",
     "check": "pnpm typecheck && pnpm test && pnpm build",
     "build": "pnpm -r --if-present build",
     "e2e": "pnpm --filter @archajon/miniapp e2e && pnpm --filter @archajon/admin e2e",
