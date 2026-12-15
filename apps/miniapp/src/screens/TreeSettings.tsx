@@ -14,9 +14,9 @@ import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { ChoiceRow, Field } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
-import { Sheet } from '../ui/Sheet.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { titleOk } from '../flows/draft.ts';
+import { ConfirmDialog, DangerButton } from './profile/parts.tsx';
 
 const VIS_KEYS: Record<Visibility, Key> = { link: 'uiVisLink', unlisted: 'uiVisUnlisted', closed: 'uiVisClosed' };
 
@@ -60,11 +60,8 @@ export function TreeSettings() {
               <Radio.Root value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)} aria-label={t('uiVisibility')} className="flex flex-col gap-2">
                 {VISIBILITIES.map((v) => <ChoiceRow key={v} value={v}>{t(VIS_KEYS[v])}</ChoiceRow>)}
               </Radio.Root>
-              <Button variant="ghost" icon="alert" className="mt-3" onClick={() => setAsk(true)}>{t('uiDeleteTree')}</Button>
-              <Sheet open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')}>
-                <p role="alert" className="m-0 rounded-(--radius-base) border border-danger p-3 font-semibold">{t('uiDeleteTreeWarn', { n: d.guessCount })}</p>
-                <Button variant="accent" disabled={remove.isPending} onClick={() => remove.mutate()}>{t('uiDelete')}</Button>
-              </Sheet>
+              <div className="mt-3"><DangerButton onClick={() => setAsk(true)}>{t('uiDeleteTree')}</DangerButton></div>
+              <ConfirmDialog open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')} warn={t('uiDeleteTreeWarn', { n: d.guessCount })} onConfirm={() => remove.mutate()} busy={remove.isPending} />
             </>
           );
         }}</Q>
