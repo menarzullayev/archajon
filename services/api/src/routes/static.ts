@@ -22,10 +22,15 @@ const TYPES: Record<string, string> = {
 // Vite names built assets assets/<name>-<hash>.<ext>: the hash changes with the content, so they can be cached for a year
 const HASHED = /^assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;
 
-/** Serves the built Mini App under /app/ when MINIAPP_DIST_DIR is set. Not a Hono route (`app.use`): it is not part of the JSON API and not in the OpenAPI document. */
+/** Serves the built Mini App under /app/ (MINIAPP_DIST_DIR) and the admin app under /admin/ (ADMIN_DIST_DIR); each is off when its directory is unset. Not Hono routes (`app.use`): not part of the JSON API and not in the OpenAPI document. */
 export function registerStatic(app: Hono<AppEnv>, { config }: Deps): void {
-  if (!config.MINIAPP_DIST_DIR) return;
-  const root = resolve(config.MINIAPP_DIST_DIR);
+  mountStatic(app, '/app', config.MINIAPP_DIST_DIR);
+  mountStatic(app, '/admin', config.ADMIN_DIST_DIR);
+}
+
+function mountStatic(app: Hono<AppEnv>, prefix: '/app' | '/admin', distDir: string | undefined): void {
+  if (!distDir) return;
+  const root = resolve(distDir);
   const rootReal = realpath(root);   // resolved once; a missing dist directory makes every request answer 404 instead of crashing the API
 
   const headers = (type: string, cache: string, etag: string): Record<string, string> => ({
@@ -43,9 +48,9 @@ export function registerStatic(app: Hono<AppEnv>, { config }: Deps): void {
 
   const handler = async (c: Context<AppEnv>) => {
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') return c.json({ error: 'NOT_FOUND' }, 404);
-    if (c.req.path === '/app') return c.redirect('/app/', 308);
+    if (c.req.path === prefix) return c.redirect(`${prefix}/`, 308);
     let rel: string;
-    try { rel = decodeURIComponent(c.req.path.slice('/app/'.length)); } catch { return c.json({ error: 'NOT_FOUND' }, 404); }
+    try { rel = decodeURIComponent(c.req.path.slice(prefix.length + 1)); } catch { return c.json({ error: 'NOT_FOUND' }, 404); }
     if (rel.includes('\0') || rel.includes('\\') || rel.split('/').includes('..')) return c.json({ error: 'NOT_FOUND' }, 404);
     let file = rel === '' ? null : await find(rel);
     // SPA fallback only for page routes (no file extension): a missing asset must stay a 404, not an HTML page that fails to parse as a script
@@ -58,5 +63,5 @@ export function registerStatic(app: Hono<AppEnv>, { config }: Deps): void {
     if (c.req.header('if-none-match') === etag) return new Response(null, { status: 304, headers: h });
     return new Response(c.req.method === 'HEAD' ? null : body, { headers: h });
   };
-  app.use('/app/*', handler);   // Hono's `/app/*` also matches `/app` itself
+  app.use(`${prefix}/*`, handler);   // Hono's `<prefix>/*` also matches `<prefix>` itself
 }
