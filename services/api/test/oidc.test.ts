@@ -228,7 +228,7 @@ describe('the Telegram port (token exchange and key set over HTTP)', () => {
 
 describe('diagnoseIdToken (server log text only)', () => {
   it('names the failing check without printing the token, the nonce or the id', () => {
-    const key = newKey();
+    const key = newKey('k1');
     const t = signJwt(key, { ...goodClaims(1_000_000, STAFF), nonce: 'someone-elses-nonce-value', aud: 'other-client', id: 'not-a-number' as never });
     const text = diagnoseIdToken(t, { clientId: CLIENT_ID, nonce: NONCE, nowMs: 1_000_000 });
     expect(text).toContain('aud=mismatch(other-client)');
