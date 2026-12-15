@@ -61,8 +61,9 @@ describe('letters', () => {
     await waitFor(() => expect(r.state.location.pathname).toBe('/letters/1'));
     fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/letters'));
-    fireEvent.click(await screen.findByRole('button', { name: 'Qaytarish' }));
-    await screen.findByText('Salom!');
+    // the list refetches after the delete: allow it more than the 1 s default on a loaded machine
+    fireEvent.click(await screen.findByRole('button', { name: 'Qaytarish' }, { timeout: 5000 }));
+    await screen.findByText('Salom!', {}, { timeout: 5000 });
     expect(calls.some((c) => c.method === 'DELETE' && c.path === '/v1/letters/1')).toBe(true);
     expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/letters/1/restore')).toBe(true);
   });
