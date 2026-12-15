@@ -1,11 +1,12 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { z } from 'zod';
+import { LANGS } from '@archajon/shared';
 
 /** Thrown for errors a retry cannot fix (bad params, path escape). The runner fails the job at once. */
 export class PermanentError extends Error {}
 
-const Language = z.enum(['uz', 'ru', 'en']);
+const Language = z.enum(LANGS);
 
 /** Letters/marks/digits, space, apostrophes, hyphen. No dots, slashes, colons, control characters. */
 const Name = z.string().trim().min(1).max(32).regex(/^[\p{L}][\p{L}\p{M}\p{N} '’ʻ‘`-]*$/u, 'unsafe characters');

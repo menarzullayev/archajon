@@ -162,12 +162,16 @@
                         "isNew"
                       ],
                       "additionalProperties": false
+                    },
+                    "restricted": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "token",
                     "expiresIn",
-                    "user"
+                    "user",
+                    "restricted"
                   ],
                   "additionalProperties": false
                 }
@@ -211,7 +215,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -363,12 +367,16 @@
                         "isNew"
                       ],
                       "additionalProperties": false
+                    },
+                    "restricted": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "token",
                     "expiresIn",
-                    "user"
+                    "user",
+                    "restricted"
                   ],
                   "additionalProperties": false
                 }
@@ -583,7 +591,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -680,7 +688,9 @@
                     "enum": [
                       "uz",
                       "ru",
-                      "en"
+                      "en",
+                      "kk",
+                      "tg"
                     ]
                   }
                 },
@@ -753,7 +763,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1004,7 +1014,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1167,7 +1177,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1349,7 +1359,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1461,7 +1471,9 @@
                             "enum": [
                               "uz",
                               "ru",
-                              "en"
+                              "en",
+                              "kk",
+                              "tg"
                             ]
                           }
                         },
@@ -1579,7 +1591,9 @@
                             "enum": [
                               "uz",
                               "ru",
-                              "en"
+                              "en",
+                              "kk",
+                              "tg"
                             ]
                           }
                         },
@@ -1676,7 +1690,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1749,6 +1763,381 @@
           },
           "502": {
             "description": "error codes: PAYMENT_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "The caller's own jobs, newest first, keyset pagination (cursor = nextCursor of the previous page)",
+        "operationId": "getV1Jobs",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "jobs": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "poem",
+                              "ai_image",
+                              "ai_video",
+                              "greeting_video"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "queued",
+                              "running",
+                              "done",
+                              "failed"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "finishedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "hasFile": {
+                            "type": "boolean"
+                          },
+                          "refunded": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "state",
+                          "createdAt",
+                          "finishedAt",
+                          "hasFile",
+                          "refunded"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "jobs",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_QUERY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/{id}/file": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Download the image or video of one of the caller's finished jobs (another person's job, a job without a file or a swept file answers 404)",
+        "operationId": "getV1JobsIdFile",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_ID",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error codes: NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "error codes: NOT_CONFIGURED",
             "content": {
               "application/json": {
                 "schema": {
@@ -1896,7 +2285,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2009,7 +2398,9 @@
               "enum": [
                 "uz",
                 "ru",
-                "en"
+                "en",
+                "kk",
+                "tg"
               ]
             }
           },
@@ -2107,7 +2498,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2336,7 +2727,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2547,7 +2938,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2787,7 +3178,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -2966,7 +3357,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, NOT_OWNER",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER",
             "content": {
               "application/json": {
                 "schema": {
@@ -3118,7 +3509,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -3307,7 +3698,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, NOT_OWNER",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER",
             "content": {
               "application/json": {
                 "schema": {
@@ -3506,7 +3897,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, TREE_CLOSED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, TREE_CLOSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -3715,7 +4106,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, OWN_TREE, TREE_CLOSED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, OWN_TREE, TREE_CLOSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -3957,7 +4348,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4184,7 +4575,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4365,7 +4756,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, OWN_TREE",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, OWN_TREE",
             "content": {
               "application/json": {
                 "schema": {
@@ -4562,7 +4953,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -4727,7 +5118,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, NOT_OWNER",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER",
             "content": {
               "application/json": {
                 "schema": {
@@ -4917,7 +5308,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION",
             "content": {
               "application/json": {
                 "schema": {
@@ -5106,7 +5497,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -5259,7 +5650,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION",
             "content": {
               "application/json": {
                 "schema": {
@@ -5448,7 +5839,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -5601,7 +5992,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION",
             "content": {
               "application/json": {
                 "schema": {
@@ -5828,7 +6219,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -5943,7 +6334,9 @@
                     "enum": [
                       "uz",
                       "ru",
-                      "en"
+                      "en",
+                      "kk",
+                      "tg"
                     ]
                   },
                   "reason": {
@@ -6034,7 +6427,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -6986,7 +7379,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7149,7 +7542,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, APPEAL_FORBIDDEN",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, APPEAL_FORBIDDEN",
             "content": {
               "application/json": {
                 "schema": {
@@ -7321,7 +7714,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7457,7 +7850,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7563,7 +7956,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7695,7 +8088,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7836,7 +8229,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7963,7 +8356,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -8193,7 +8586,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, NOT_MEMBER",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_MEMBER",
             "content": {
               "application/json": {
                 "schema": {
@@ -8366,7 +8759,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, NOT_MEMBER",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_MEMBER",
             "content": {
               "application/json": {
                 "schema": {
@@ -8548,7 +8941,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -8658,6 +9051,226 @@
         }
       }
     },
+    "/v1/me/transactions": {
+      "get": {
+        "tags": [
+          "billing"
+        ],
+        "summary": "The caller's points history, newest first, keyset pagination (cursor = nextCursor of the previous page); chargeId is set on purchases",
+        "operationId": "getV1MeTransactions",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "transactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "delta": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "balanceAfter": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "reason": {
+                            "type": "string"
+                          },
+                          "chargeId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "delta",
+                          "balanceAfter",
+                          "reason",
+                          "chargeId",
+                          "createdAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "nextCursor": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "transactions",
+                    "nextCursor"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_QUERY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "error codes: PAYMENT_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me/balance": {
       "get": {
         "tags": [
@@ -8711,7 +9324,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -8850,7 +9463,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9019,7 +9632,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, PROMO_REGION",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, PROMO_REGION",
             "content": {
               "application/json": {
                 "schema": {
@@ -9237,7 +9850,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9466,7 +10079,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {
@@ -9632,7 +10245,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {

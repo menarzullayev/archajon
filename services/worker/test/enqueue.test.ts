@@ -55,6 +55,7 @@ describe('jobs.enqueue: the door the API uses', () => {
   // what the door must refuse and accept; the same table is run through zod (params.ts), the worker's full check
   const GOOD = [
     ['poem', { prompt: 'a fox', language: 'uz' }], ['poem', { prompt: 'a'.repeat(500), language: 'ru' }],
+    ['poem', { prompt: 'x', language: 'kk' }], ['greeting_video', { name: 'Ali', recipientKind: 'friend', language: 'tg' }],
     ['ai_image', { prompt: 'x' }], ['ai_image', { prompt: 'x', inputPath: 'inputs/a.jpg' }], ['ai_video', { prompt: 'x', inputPath: 'inputs/a.jpg' }],
     ['greeting_video', { name: 'Ali', recipientKind: 'friend', language: 'en' }], ['greeting_video', { name: 'n'.repeat(32), recipientKind: 'teacher', language: 'uz' }],
   ] as const;

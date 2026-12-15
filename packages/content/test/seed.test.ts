@@ -65,3 +65,13 @@ describe('seed against real PostgreSQL', () => {
     expect(original?.options).toEqual(row?.options);
   });
 });
+
+describe('seed for chosen languages only (kk + tg for a database that already has uz/ru/en)', () => {
+  it('writes only the asked languages and no Uzbek translation variants', () => {
+    const sqlText = buildSeedSql(undefined, ['kk', 'tg']);
+    const inserts = sqlText.split('\n').filter((l) => l.startsWith('INSERT INTO core.questions'));
+    expect(inserts.length).toBeGreaterThanOrEqual(600);
+    expect(inserts.every((l) => /SELECT '[a-z]+', '(kk|tg)', /.test(l))).toBe(true);
+    expect(sqlText).not.toContain('question_translations');
+  });
+});

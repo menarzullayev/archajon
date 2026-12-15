@@ -1280,6 +1280,90 @@
         "test/providers.test.ts"
       ],
       "why": "a never-finishing video would be delivered as an empty file"
+    },
+    {
+      "id": "W23-claim-ignores-erased",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "and not exists (select 1 from jobs.erased_users e where e.user_id = j0.user_id)",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/erased-jobs.test.ts"
+      ],
+      "why": "the worker would run a job that appears after a child was erased (the provider receives the prompt)"
+    },
+    {
+      "id": "W23-result-kept",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "update jobs.jobs set params = '{}'::jsonb, result = null where user_id = p_user and (params <> '{}'::jsonb or result is not null);",
+      "replace": "update jobs.jobs set params = '{}'::jsonb where user_id = p_user and params <> '{}'::jsonb;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/erased-jobs.test.ts"
+      ],
+      "why": "the generated text of an erased person would stay in jobs.jobs.result"
+    },
+    {
+      "id": "W23-running-not-stopped",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "where user_id = p_user and state in ('queued', 'running');",
+      "replace": "where user_id = p_user and state in ('queued');",
+      "pkg": "services/worker",
+      "tests": [
+        "test/erased-jobs.test.ts"
+      ],
+      "why": "a job in flight would still save its result for an erased person"
+    },
+    {
+      "id": "W23-marker-not-written",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "if p_permanent then insert into jobs.erased_users",
+      "replace": "if false then insert into jobs.erased_users",
+      "pkg": "services/worker",
+      "tests": [
+        "test/erased-jobs.test.ts"
+      ],
+      "why": "a child could get new jobs run after the erasure"
+    },
+    {
+      "id": "W23-files-skip-jobs",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "perform jobs.erase_user_jobs(p_user, false);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/erased-jobs.test.ts"
+      ],
+      "why": "an ordinary account deletion would leave its jobs queued and their results stored"
+    },
+    {
+      "id": "W23-declare-age-forgets-jobs",
+      "cap": "W23",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "perform jobs.erase_user_jobs(p_user, true);",
+      "replace": "",
+      "pkg": "packages/db",
+      "tests": [
+        "test/erase-jobs-sql.test.ts"
+      ],
+      "why": "under-13 would again leave a window where the worker can run the child's queued job"
+    },
+    {
+      "id": "W02-language-kk-tg",
+      "cap": "W02",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "not in ('uz','ru','en','kk','tg')",
+      "replace": "not in ('uz','ru','en')",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "a Kazakh or Tajik poem or greeting would be refused at the door"
     }
   ]
 }

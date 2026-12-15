@@ -10,14 +10,14 @@ describe('under-13 declaration', () => {
   it('wipes the account, revokes the session, refuses a new login, and the deletion reaches the other schemas through the worker', async () => {
     const child = await signup(f, uid());
     const friend = await signup(f, uid());
-    for (const kind of ['terms', 'privacy'] as const) await call(f, 'POST', '/v1/me/consents', { token: child.token, body: { kind, version: 'v1', granted: true } });
-    // no age yet: the account exists, and a tree was made before the gate (the wipe must take it away)
+    // the API gate (FLOWS-2) lets only a person with an age create things: the child's tree and job were made while an age was on file; the age is taken back so under13 can still be declared (data from before the gate existed)
     const tree = await createTree(f, child);
     await buyPack(f, child.id, 'pack_5');
     const pointsBefore = await balanceOf(f, child.id);
     await call(f, 'POST', `/v1/trees/${tree}/guess`, { token: friend.token, body: { answers: Array(10).fill(0), displayName: 'Friend' } });
     const job = await call(f, 'POST', '/v1/jobs', { token: child.token, body: { kind: 'poem', params: { prompt: 'x', language: 'uz' }, idempotencyKey: `kid-${child.id}-01` } });
     expect(job.status).toBe(202);
+    await f.admin`update core.users set age_band = null, age_confirmed_at = null where id = ${child.id}`;
 
     const r = await call(f, 'PUT', '/v1/me/age', { token: child.token, body: { band: 'under13' } });
     expect(r.status).toBe(200);
@@ -51,7 +51,7 @@ describe('under-13 declaration', () => {
   });
 
   it('an adult who is older than 13 keeps everything: the same endpoint with 16_17 deletes nothing, and the age cannot be changed afterwards', async () => {
-    const p = await signup(f, uid());
+    const p = await signup(f, uid(), undefined, { bare: true });
     const r = await acceptLegalAndAge(f, p, '16_17');
     expect(r.json).toMatchObject({ band: '16_17', allowed: true, blocked: false });
     const tree = await createTree(f, p);

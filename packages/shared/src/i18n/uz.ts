@@ -63,6 +63,8 @@ export const uz = {
   errUnauthorized: 'Kirish talab qilinadi. Ilovani qayta oching.',
   errBanned: 'Hisobingiz cheklangan.',
   errForbidden: 'Bu amalga ruxsat yo\'q.',
+  errConsentRequired: 'Avval foydalanish shartlari va maxfiylik siyosatini qabul qiling.',
+  errAgeRequired: 'Avval yoshingizni ko\'rsating.',
   errNotFound: 'Topilmadi.',
   errInvalid: 'So\'rov noto\'g\'ri. Qaytadan urinib ko\'ring.',
   errConflict: 'Hozir bu amalni bajarib bo\'lmaydi.',

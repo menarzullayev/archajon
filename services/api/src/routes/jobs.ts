@@ -1,9 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { stat } from 'node:fs/promises';
+import { join } from 'node:path';
+import { Readable } from 'node:stream';
 import type { Hono } from 'hono';
 import { z } from 'zod';
+import { LANGS } from '@archajon/shared';
 import { dbCall } from '../db-errors.ts';
 import { ApiError } from '../errors.ts';
-import { treeIdParam, parseBody, type AppEnv, type Deps } from '../http.ts';
+import { treeIdParam, parseBody, parseQuery, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
 
 /** AI/video jobs a person may start in one hour. Own budget on top of the general per-user limits: every job costs real provider money. */
@@ -12,7 +17,7 @@ export const JOBS_PER_HOUR = 20;
 // Client-facing params. Same rules as services/worker/src/params.ts (test/jobs.test.ts compares both on a table of samples),
 // with ONE difference on purpose: `inputPath` is not accepted here. A path chosen by the client would let it feed any file of the server
 // to an AI provider; the selfie upload route (a later feature) will set the path itself.
-const Language = z.enum(['uz', 'ru', 'en']);
+const Language = z.enum(LANGS);
 const Name = z.string().trim().min(1).max(32).regex(/^[\p{L}][\p{L}\p{M}\p{N} '’ʻ‘`-]*$/u);
 const Prompt = z.string().trim().min(1).max(500).refine((s) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s));
 export const JobParams = {
@@ -34,7 +39,10 @@ export const JobBody = z.discriminatedUnion('kind', [
 /** The ledger item that pays for a job kind. A poem has no price in the ledger: it is free (open question for the owner). */
 export const JOB_ITEM: Record<keyof typeof JobParams, string | null> = { poem: null, ai_image: 'ai_image', ai_video: 'ai_video', greeting_video: 'video_greeting' };
 
-export function registerJobs(app: Hono<AppEnv>, { sql, ledger }: Deps): void {
+export const JobsQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: z.string().uuid().optional() });
+const FILE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4' };
+
+export function registerJobs(app: Hono<AppEnv>, { sql, ledger, config }: Deps): void {
   app.post('/v1/jobs', async (c) => {
     const uid = c.get('userId');
     const b = await parseBody(c, JobBody);
@@ -75,5 +83,31 @@ export function registerJobs(app: Hono<AppEnv>, { sql, ledger }: Deps): void {
       select * from jobs.job_status(${c.get('userId')}, ${id}::uuid)`;
     if (!j) throw new ApiError(404, 'NOT_FOUND');
     return c.json({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, text: j.result_text, hasFile: j.has_file, refunded: j.refunded });
+  });
+
+  // API-GAPS #16: the caller's own jobs, newest first. `cursor` is the `nextCursor` of the previous page.
+  app.get('/v1/jobs', async (c) => {
+    const q = parseQuery(c, JobsQuery);
+    const rows = await dbCall(() => sql<{ job_id: string; kind: string; state: string; created_at: Date; finished_at: Date | null; has_file: boolean; refunded: boolean }[]>`
+      select * from jobs.job_list(${c.get('userId')}, ${q.limit + 1}, ${q.cursor ?? null}::uuid)`);
+    const page = rows.slice(0, q.limit);
+    return c.json({
+      jobs: page.map((j) => ({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, hasFile: j.has_file, refunded: j.refunded })),
+      nextCursor: rows.length > q.limit ? page[page.length - 1]!.job_id : null,
+    });
+  });
+
+  // The finished image/video of the caller's own job. The path comes from the database row (written by the worker), never from the request.
+  app.get('/v1/jobs/:id/file', async (c) => {
+    const id = treeIdParam(c);
+    const [f] = await sql<{ path: string }[]>`select path from jobs.job_file(${c.get('userId')}, ${id}::uuid)`;
+    if (!f) throw new ApiError(404, 'NOT_FOUND');
+    if (!config.MEDIA_DIR) throw new ApiError(503, 'NOT_CONFIGURED');
+    const m = /^out\/([0-9a-f-]{36})\.(png|jpg|mp4)$/.exec(f.path);
+    if (!m || m[1] !== id) throw new ApiError(404, 'NOT_FOUND');
+    const full = join(config.MEDIA_DIR, f.path);
+    const info = await stat(full).catch(() => null);
+    if (!info?.isFile()) throw new ApiError(404, 'NOT_FOUND');   // the file was swept after its retention
+    return new Response(Readable.toWeb(createReadStream(full)) as ReadableStream, { headers: { 'content-type': FILE_TYPES[m[2]!]!, 'content-length': String(info.size), 'content-disposition': `attachment; filename="archajon-${id.slice(0, 8)}.${m[2]}"`, 'cache-control': 'no-store' } });
   });
 }

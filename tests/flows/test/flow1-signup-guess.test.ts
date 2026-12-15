@@ -8,7 +8,7 @@ afterAll(async () => { await f.close(); });
 
 describe('signup -> tree -> friend guess -> points -> leaderboard', () => {
   it('runs end to end and every point lands in the ledger exactly once', async () => {
-    const owner = await signup(f, uid());
+    const owner = await signup(f, uid(), undefined, { bare: true });
     expect(owner.isNew).toBe(true);
     const consent = await call(f, 'GET', '/v1/me/consents', { token: owner.token });
     expect(consent.json).toMatchObject({ accepted: false, age: { band: null, allowed: false } });

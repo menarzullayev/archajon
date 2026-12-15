@@ -1581,6 +1581,187 @@
         "test/visibility-flags-sql.test.ts"
       ],
       "why": "every winner with one referred guesser would be flagged"
+    },
+    {
+      "id": "AP35-consent-check-removed",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "if (!u.consented) throw new ApiError(403, 'CONSENT_REQUIRED');",
+      "replace": "if (false) throw new ApiError(403, 'CONSENT_REQUIRED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "a person who never accepted the terms could use the whole API"
+    },
+    {
+      "id": "AP35-age-required-removed",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "if (u.age_band === null) throw new ApiError(403, 'AGE_REQUIRED');",
+      "replace": "if (false) throw new ApiError(403, 'AGE_REQUIRED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "a person with no declared age could use the whole API"
+    },
+    {
+      "id": "AP35-age-restricted-removed",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "if (u.age_band !== null && !u.age_ok) throw new ApiError(403, 'AGE_RESTRICTED');",
+      "replace": "if (false) throw new ApiError(403, 'AGE_RESTRICTED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "a person under the age rule of their country could use the API"
+    },
+    {
+      "id": "AP35-stale-version-counts",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "(k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION})",
+      "replace": "(k.kind = 'terms')",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "consent to an old version of the terms would still open the API"
+    },
+    {
+      "id": "AP35-revoked-counts",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "where k.user_id = u.id and k.granted",
+      "replace": "where k.user_id = u.id",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "a revoked consent would still count as accepted"
+    },
+    {
+      "id": "AP35-admin-gated",
+      "cap": "AP35",
+      "file": "services/api/src/app.ts",
+      "find": "|content-reports|admin\\/.+)$/",
+      "replace": "|content-reports)$/",
+      "pkg": "services/api",
+      "tests": [
+        "test/gate.test.ts"
+      ],
+      "why": "staff would be locked out of the admin routes until they accept the player terms"
+    },
+    {
+      "id": "AP36-restricted-flag-false",
+      "cap": "AP36",
+      "file": "services/api/src/app.ts",
+      "find": "restricted: result.restricted,",
+      "replace": "restricted: false,",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a blocked person would not be told the session is restricted (the Mini App would show broken screens instead of the appeal)"
+    },
+    {
+      "id": "AP36-banned-login-refused",
+      "cap": "AP36",
+      "file": "services/api/src/app.ts",
+      "find": "// #15: a blocked person still gets a session, but the /v1/* middleware lets it reach only BANNED_MAY (the decision, the appeal, the data rights)",
+      "replace": "if (row.banned_at) throw new ApiError(403, 'BANNED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a blocked person would get no token and could never reach the appeal"
+    },
+    {
+      "id": "AP37-other-user",
+      "cap": "AP37",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "const r = await ledger.entries(c.get('userId'), q.limit, q.cursor);",
+      "replace": "const r = await ledger.entries(Number(c.req.query('userId') ?? c.get('userId')), q.limit, q.cursor);",
+      "pkg": "services/api",
+      "tests": [
+        "test/transactions.test.ts"
+      ],
+      "why": "anyone could read another person's points history"
+    },
+    {
+      "id": "AP37-cursor-dropped",
+      "cap": "AP37",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "q.limit, q.cursor);",
+      "replace": "q.limit);",
+      "pkg": "services/api",
+      "tests": [
+        "test/transactions.test.ts"
+      ],
+      "why": "the second page would repeat the first"
+    },
+    {
+      "id": "AP38-file-owner",
+      "cap": "AP38",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "where j.id = p_id and j.user_id = p_user and j.state = 'done' and j.result ? 'file'",
+      "replace": "where j.id = p_id and j.state = 'done' and j.result ? 'file'",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs-list-file.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "anyone who knows a job id could download another person's picture or video"
+    },
+    {
+      "id": "AP38-file-path-id",
+      "cap": "AP38",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "if (!m || m[1] !== id) throw",
+      "replace": "if (!m) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs-list-file.test.ts"
+      ],
+      "why": "a job row that points at another job's file would serve it"
+    },
+    {
+      "id": "AP38-cursor-owner",
+      "cap": "AP38",
+      "file": "packages/db/migrations/0030_erase_jobs_on_deletion.sql",
+      "find": "where a.id = p_after and a.user_id = p_user)",
+      "replace": "where a.id = p_after)",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs-list-file.test.ts"
+      ],
+      "why": "a cursor made from another person's job id would reveal where it sits in time"
+    },
+    {
+      "id": "AP39-api-list-three",
+      "cap": "AP39",
+      "file": "services/api/src/domain.ts",
+      "find": "export { LANGS } from '@archajon/shared';",
+      "replace": "export const LANGS = ['uz', 'ru', 'en'] as const;",
+      "pkg": "services/api",
+      "tests": [
+        "test/languages.test.ts"
+      ],
+      "why": "Kazakh and Tajik people could not save their language or read their question bank"
+    },
+    {
+      "id": "AP39-invoice-list-three",
+      "cap": "AP39",
+      "file": "services/api/src/routes/invoices.ts",
+      "find": "import { LANGS } from '@archajon/shared';",
+      "replace": "const LANGS = ['uz', 'ru', 'en'] as const;",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a Kazakh or Tajik buyer would get an Uzbek invoice"
     }
   ]
 }

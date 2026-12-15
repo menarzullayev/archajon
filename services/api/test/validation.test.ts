@@ -120,6 +120,8 @@ describe('query strings', () => {
     'get /v1/trees/:id/ornaments': ['?limit=0', '?limit=51', '?limit=x', '?offset=-1', '?offset=10001', '?offset=1.5'],
     'get /v1/leaderboard': ['', '?scope=zz', '?scope=day&limit=0', '?scope=day&limit=51', '?scope=day&limit=x'],
     'get /v1/admin/appeals': ['?status=zz', '?limit=0', '?limit=101', '?limit=x'],
+    'get /v1/me/transactions': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
+    'get /v1/jobs': ['?limit=0', '?limit=51', '?limit=x', '?cursor=nope'],
   };
   it('query parameters out of range are refused with INVALID_QUERY', async () => {
     for (const [key, qs] of Object.entries(Q)) {

@@ -82,6 +82,8 @@ export const ERRORS = {
   NOT_MEMBER: e(403, 'errNotMember', 'api'),
   // ARCHA.32 consent + age gate, ARCHA.28 jobs
   AGE_RESTRICTED: e(403, 'errForbidden', 'api'),
+  CONSENT_REQUIRED: e(403, 'errConsentRequired', 'api'),
+  AGE_REQUIRED: e(403, 'errAgeRequired', 'api'),
   AGE_ALREADY_SET: e(409, 'errAlreadyDone', 'api'),
   CONSENT_VERSION_STALE: e(409, 'errConflict', 'api'),
   JOB_KEY_REUSED: e(409, 'errConflict', 'api', 'db'),

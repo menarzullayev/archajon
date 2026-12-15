@@ -64,6 +64,8 @@ export const en: Record<Key, string> = {
   errUnauthorized: 'Sign-in is required. Reopen the app.',
   errBanned: 'Your account is restricted.',
   errForbidden: 'You are not allowed to do this.',
+  errConsentRequired: 'Please accept the terms and privacy policy first.',
+  errAgeRequired: 'Please tell us your age first.',
   errNotFound: 'Not found.',
   errInvalid: 'Invalid request. Please try again.',
   errConflict: 'This cannot be done right now.',

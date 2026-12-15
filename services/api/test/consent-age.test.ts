@@ -1,7 +1,7 @@
 // ARCHA.32: consent (terms/privacy/marketing, versioned, append-only, revocable) and the age gate (under13 stores nothing identifying).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { funnelHash } from '../src/funnel.ts';
-import { call, initDataFor, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { call, initDataFor, grantGate, makeEnv, mkFreshUser, mkTree, reset, seedQuestions, type Env } from './helpers.ts';
 
 const PEPPER = 'funnel-pepper-0123456789-0123456789-abcdef';
 let env: Env;
@@ -13,7 +13,7 @@ beforeEach(async () => {
   await env.admin`truncate analytics.events`;
   await env.admin`delete from core.deletion_requests`;
   await seedQuestions(env, 30);
-  u = await mkUser(env, 1, 'Alisher'); other = await mkUser(env, 2, 'Other');
+  u = await mkFreshUser(env, 1, 'Alisher'); other = await mkFreshUser(env, 2, 'Other');
 });
 const consent = (token: string | undefined, body: unknown) => call(env, 'POST', '/v1/me/consents', { ...(token ? { token } : {}), body });
 const age = (token: string | undefined, band: unknown) => call(env, 'PUT', '/v1/me/age', { ...(token ? { token } : {}), body: { band } });
@@ -143,9 +143,12 @@ describe('age gate', () => {
   });
 
   it('under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band', async () => {
-    const guest = await mkUser(env, 3, 'Guest');
+    const guest = await mkFreshUser(env, 3, 'Guest');
+    // the API gate (FLOWS-2) closes tree and letter creation until consent + age exist: set the scene with both, then take the age back so under13 can still be declared
+    await grantGate(env, 1); await grantGate(env, 3);
     const tree = await mkTree(env, u);
     await call(env, 'POST', `/v1/trees/${tree}/letters`, { token: guest, body: { body: 'happy new year' } });
+    await env.admin`update core.users set age_band = null, age_confirmed_at = null where id in (1, 3)`;
     await env.admin`update core.users set username = 'alisher_u', last_name = 'Karimov', region = 'samarqand', referrer_id = 2 where id = 1`;
     await env.admin`insert into core.user_settings(user_id) values (1) on conflict do nothing`;
     await consent(u, { kind: 'terms', version: '2026-12', granted: true });

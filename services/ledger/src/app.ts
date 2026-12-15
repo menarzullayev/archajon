@@ -3,7 +3,7 @@ import { Hono, type Context } from 'hono';
 import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
-  ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
+  ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, EntriesQuery, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
   PromoRedeemRequest, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
@@ -272,6 +272,28 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (!id.success) return bad(c);
     const rows = await sql<{ balance: string }[]>`select balance from ledger.accounts where user_id = ${id.data}`;
     return c.json({ userId: id.data, balance: Number(rows[0]?.balance ?? 0) });
+  });
+
+  // API-GAPS #13: the person's own entries, newest first, keyset by id (`cursor` = the `nextCursor` of the previous page). The API asks for the SESSION user only.
+  app.get('/v1/entries/:userId', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('userId'));
+    const q = EntriesQuery.safeParse(c.req.query());
+    if (!id.success || !q.success) return bad(c);
+    const rows = await sql<{ id: string; delta: string; balance_after: string; reason: string; idempotency_key: string; created_at: Date }[]>`
+      select id, delta, balance_after, reason, idempotency_key, created_at from ledger.entries
+       where user_id = ${id.data} and (${q.data.cursor ?? null}::bigint is null or id < ${q.data.cursor ?? null}::bigint)
+       order by id desc limit ${q.data.limit + 1}`;
+    const page = rows.slice(0, q.data.limit);
+    return c.json({
+      userId: id.data,
+      entries: page.map((r) => ({
+        id: Number(r.id), delta: Number(r.delta), balanceAfter: Number(r.balance_after), reason: r.reason,
+        // the Telegram charge id the person needs for a refund request (only purchases carry one)
+        chargeId: r.idempotency_key.startsWith('tgcharge:') ? r.idempotency_key.slice('tgcharge:'.length) : null,
+        createdAt: r.created_at.toISOString(),
+      })),
+      nextCursor: rows.length > q.data.limit ? Number(page[page.length - 1]!.id) : null,
+    });
   });
 
   app.post('/v1/stars/pre-checkout', async (c) => {

@@ -1,4 +1,4 @@
-import { PRICES_VERSION } from '@archajon/shared';
+import { LANGS, PRICES_VERSION } from '@archajon/shared';
 import { z } from 'zod';
 import { ApiError } from '../../errors.ts';
 import { defineAction } from '../types.ts';
@@ -47,7 +47,7 @@ export const extras = [
   // one broadcast a day, only after the second step; it goes through the same notification queue as everything else (quiet hours, 3 a day, /stop)
   defineAction({
     name: 'extras.broadcast', risk: 'high', roles: ['owner'],
-    input: z.strictObject({ text: z.string().trim().min(1).max(1000), lang: z.enum(['uz', 'ru', 'en']).nullable().default(null) }), target: (i) => ['broadcast', i.lang ?? 'all'],
+    input: z.strictObject({ text: z.string().trim().min(1).max(1000), lang: z.enum(LANGS).nullable().default(null) }), target: (i) => ['broadcast', i.lang ?? 'all'],
     async run(c, i) {
       await c.limit('broadcast', 86_400, 1);
       const [b] = await c.sql<{ id: number }[]>`insert into core.admin_broadcasts(created_by, text, lang) values (${c.actor.userId}, ${i.text}, ${i.lang}) returning id`;

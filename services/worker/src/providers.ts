@@ -14,7 +14,7 @@ async function call(url: string, init: RequestInit, timeoutMs: number): Promise<
 }
 
 const poemPrompt = (p: { prompt: string; language: string }) =>
-  `Write a short, warm New Year poem (4-8 lines) in ${{ uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English' }[p.language]}. Topic: ${p.prompt}. Output only the poem.`;
+  `Write a short, warm New Year poem (4-8 lines) in ${{ uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English', kk: 'Kazakh (Cyrillic script)', tg: 'Tajik (Cyrillic script)' }[p.language]}. Topic: ${p.prompt}. Output only the poem.`;
 
 export function openaiLlm(apiKey: string, model = 'gpt-4o-mini'): LlmPort {
   return {

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
-import { useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useBoot } from '../boot.tsx';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -10,8 +10,11 @@ import { BootError, ErrorState, Skeleton } from './States.tsx';
 /** Children render only after the Telegram sign-in finished, so their queries never run without a token. */
 export function Authed({ children }: { children: ReactNode }) {
   const { boot, retry } = useBoot();
+  const { pathname } = useLocation();
   if (boot.status === 'pending') return <Skeleton />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
+  // a blocked person's session reaches only the decision and the appeal: every other screen sends them there
+  if (boot.restricted && pathname !== '/blocked') return <Navigate to="/blocked" replace />;
   return <>{children}</>;
 }
 

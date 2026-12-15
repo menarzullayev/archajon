@@ -43,6 +43,7 @@ Qatlamlar: handler, kirish tekshiruvi (input), rol/ruxsat (har bir jadval o'z sx
 | W20 | Ledger reconciliation va fraud scan alertlari | $ |
 | W21 | Hayot sikli va sozlama: env tekshiruvi, `/health`, yumshoq to'xtatish | |
 | W22 | Provayder mijozlari (OpenAI, Gemini) va Remotion render | |
+| W23 | **O'chirilgan odamning AI ishlari** (FLOWS-3, migratsiya 0030): `jobs.erase_user_jobs` navbatdagi/ishlayotgan ishni to'xtatadi (`failed`, `error='erased'`, hodisasiz, qaytarishsiz), `params` va `result` ni bo'shatadi; `core.declare_age(under13)` buni o'sha tranzaksiyada chaqiradi va odamni `jobs.erased_users` ga yozadi, `jobs.claim` bunday odam ishini hech qachon olmaydi; oddiy o'chirishda `erase_user_files` ham chaqiradi (doimiy belgisiz) | $ |
 
 ## ARCHA.28 qarorlari: qanday amalga oshirildi
 1. **Job yaratish yo'li** (migratsiya `0022_jobs_enqueue.sql`). `jobs.enqueue(user, kind, params, idempotency_key, spend_key, id)` (`security definer`): faqat `archajon_core` (API roli) chaqira oladi, `jobs.jobs` ga jadval huquqi yo'q; kalit takrorlansa o'sha job qaytadi (`created=false`), boshqa foydalanuvchi/tur bilan takrorlansa `AJ020`; har bir tur uchun parametrlar eshikda tekshiriladi (zod `params.ts` bilan bir xil natija, test jadvali ikkalasiga beriladi); `spend_key` jobda saqlanadi (qaytarish uchun). **API HTTP route'i `services/api` ga tegishli, shuning uchun yozilmadi: spetsifikatsiya pastda.**

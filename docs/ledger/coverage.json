@@ -302,7 +302,8 @@
           "evidence": [
             "mutation:L05-open-cap",
             "mutation:L05-ttl",
-            "mutation:L05-no-invoice-lock"
+            "mutation:L05-no-invoice-lock",
+            "mutation:L05-kk-title"
           ]
         },
         "docs": {
@@ -1725,6 +1726,67 @@
         "ops": {
           "status": "na",
           "why": "no scheduled work"
+        }
+      }
+    },
+    {
+      "id": "L29",
+      "name": "Hisob tarixi: GET /v1/entries/:userId (API-GAPS #13), keyset, faqat o'sha odamning yozuvlari, xarid uchun chargeId",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0002_ledger.sql::create index ledger_entries_user_idx"
+          ]
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "oddiy select (ledger_entries_user_idx bo'yicha)"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::app.get('/v1/entries/:userId'",
+            "test:services/ledger/test/entries.test.ts::refuses a bad id, limit or cursor, and a call without a valid signature"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/ledger-client.ts::/v1/entries/"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/entries.test.ts::lists only that person",
+            "test:services/ledger/test/entries.test.ts::is empty for a person with no history"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/entries.test.ts::pages by cursor without gaps or repeats"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L29-other-users",
+            "mutation:L29-oldest-first",
+            "mutation:L29-raw-key"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/FLOWS.md::GET /v1/entries/:userId"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
         }
       }
     }

@@ -1,6 +1,8 @@
+import type { Lang } from '@archajon/shared';
+
 export interface LlmPort {
   /** Returns the generated text. Must throw on provider errors. */
-  generate(req: { prompt: string; language: 'uz' | 'ru' | 'en' }): Promise<{ text: string }>;
+  generate(req: { prompt: string; language: Lang }): Promise<{ text: string }>;
 }
 export interface ImagePort {
   generate(req: { prompt: string; inputPath?: string }): Promise<{ bytes: Uint8Array; ext: 'png' | 'jpg' }>;

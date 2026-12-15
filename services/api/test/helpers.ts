@@ -67,6 +67,15 @@ export class FakeLedger implements LedgerClient {
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     return { invoiceId: '11111111-2222-4333-8444-555555555555', link: `https://t.me/$fake-${req.itemId}`, stars: 35, expiresAt: '2030-01-01T00:00:00.000Z' };
   }
+  entriesAsked: { userId: number; limit: number; cursor?: number | undefined }[] = [];
+  entriesRows: import('@archajon/shared').EntriesResponse['entries'] = [];
+  async entries(userId: number, limit: number, cursor?: number) {
+    this.entriesAsked.push({ userId, limit, cursor });
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    const rows = this.entriesRows.filter((r) => cursor === undefined || r.id < cursor).slice(0, limit + 1);
+    const page = rows.slice(0, limit);
+    return { userId, entries: page, nextCursor: rows.length > limit ? page[page.length - 1]!.id : null };
+  }
   async creditReferral(a: { referrerId: number; newUserId: number }): Promise<void> {
     this.calls.push(a);
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
@@ -100,6 +109,8 @@ export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.audit_log, core.notifications, core.rate_limit_counters`;
   env.ledger.calls = [];
   env.ledger.fail = false;
+  env.ledger.entriesAsked = [];
+  env.ledger.entriesRows = [];
   env.ledger.invoices = [];
   env.ledger.spends = [];
   env.ledger.cancels = [];
@@ -148,13 +159,28 @@ export async function call(env: Env, method: string, path: string, o: { token?: 
 
 export async function login(env: Env, user: TgUser, startParam?: string) {
   const r = await call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, user), ...(startParam ? { startParam } : {}) } });
+  if (r.status === 200) await grantGate(env, user.id).catch(() => {});
   return { ...r, token: r.json?.token as string };
 }
 
-/** Inserts a user directly and returns a valid session token (for tests that are not about login). */
-export async function mkUser(env: Env, id: number, name = `User${id}`, region?: string): Promise<string> {
+/** Inserts a user who has NOT accepted the terms or declared an age (FLOWS-2: the API gate refuses them everywhere but the gate routes) and returns a session token. */
+export async function mkFreshUser(env: Env, id: number, name = `User${id}`, region?: string): Promise<string> {
   await env.admin`insert into core.users (id, first_name, region) values (${id}, ${name}, ${region ?? null}) on conflict do nothing`;
   return signSession(id, env.clock.ms, 900, SESSION_KEY);
+}
+
+/** Records terms + privacy at the version the env requires and an adult age band, straight in the database. */
+export async function grantGate(env: Env, id: number): Promise<void> {
+  await env.admin`insert into core.user_consents (user_id, kind, version, granted) values (${id}, 'terms', ${env.config.CONSENT_TERMS_VERSION}, true), (${id}, 'privacy', ${env.config.CONSENT_PRIVACY_VERSION}, true)`;
+  await env.admin`update core.users set age_band = '18plus', age_confirmed_at = now() where id = ${id} and age_band is null`;
+}
+
+/** Inserts a user who passed the consent and age gate and returns a valid session token (for tests that are not about the gate). */
+export async function mkUser(env: Env, id: number, name = `User${id}`, region?: string): Promise<string> {
+  const token = await mkFreshUser(env, id, name, region);
+  const [has] = await env.admin`select 1 from core.user_consents where user_id = ${id} limit 1`;
+  if (!has) await grantGate(env, id);
+  return token;
 }
 
 export async function seedQuestions(env: Env, n = 30, topic = 'friends', lang = 'uz'): Promise<void> {

@@ -158,7 +158,7 @@ describe('PUT /v1/me', () => {
     const t = await mkUser(env, 1);
     expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'samarqand', languageCode: 'ru' } })).json).toEqual({ region: 'samarqand', languageCode: 'ru' });
     expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'en' } })).json).toEqual({ region: 'samarqand', languageCode: 'en' });
-    for (const body of [{ region: 'mars' }, { languageCode: 'kk' }, {}, { region: 'buxoro', isAdmin: true }, { region: 5 }]) {
+    for (const body of [{ region: 'mars' }, { languageCode: 'de' }, {}, { region: 'buxoro', isAdmin: true }, { region: 5 }]) {
       expect((await call(env, 'PUT', '/v1/me', { token: t, body })).status).toBe(400);
     }
     expect((await call(env, 'GET', '/v1/me', { token: t })).json).toMatchObject({ region: 'samarqand', languageCode: 'en', hasTree: false });

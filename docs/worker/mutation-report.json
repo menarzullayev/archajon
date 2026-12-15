@@ -1138,6 +1138,76 @@
         "one refused prize (earn limit) is left unmarked and logged without stopping the others"
       ],
       "seconds": 12.2
+    },
+    {
+      "id": "W23-claim-ignores-erased",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "a job that appears after the erasure is never claimed; another user's job is",
+        "test/erased-jobs.test.ts > erased users > a job that appears after the erasure is never claimed; another user's job is"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "W23-result-kept",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "an ordinary deletion empties and stops jobs but is not permanent: the same id may run jobs again",
+        "test/erased-jobs.test.ts > erased users > an ordinary deletion empties and stops jobs but is not permanent: the same id may run jobs again"
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "W23-running-not-stopped",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "a job already running when the person is erased keeps neither its result nor a finished event",
+        "test/erased-jobs.test.ts > erased users > a job already running when the person is erased keeps neither its result nor a finished event"
+      ],
+      "seconds": 4.6
+    },
+    {
+      "id": "W23-marker-not-written",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "a job that appears after the erasure is never claimed; another user's job is",
+        "test/erased-jobs.test.ts > erased users > a job that appears after the erasure is never claimed; another user's job is"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "W23-files-skip-jobs",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "an ordinary deletion empties and stops jobs but is not permanent: the same id may run jobs again",
+        "test/erased-jobs.test.ts > erased users > an ordinary deletion empties and stops jobs but is not permanent: the same id may run jobs again"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "W23-declare-age-forgets-jobs",
+      "cap": "W23",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/erase-jobs-sql.test.ts > 0030 erase jobs of erased users (FLOWS-3) > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "W02-language-kk-tg",
+      "cap": "W02",
+      "caught": true,
+      "failedTests": [
+        "accepts every valid shape and refuses every invalid one, exactly as zod does",
+        "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
+      ],
+      "seconds": 5.8
     }
   ]
 }

@@ -183,7 +183,9 @@
           "enum": [
             "uz",
             "ru",
-            "en"
+            "en",
+            "kk",
+            "tg"
           ]
         },
         "treeId": {

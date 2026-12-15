@@ -82,3 +82,15 @@ describe('error mapping', () => {
     expect(errorKey('NOT_A_REAL_CODE')).toBe('errInternal');
   });
 });
+
+describe('blocked person (API-GAPS #15)', () => {
+  it('a restricted session still stores its token and tells the caller to open the appeal screen', async () => {
+    const { api } = mocked(() => json(200, { token: 'sess.sig', expiresIn: 3600, user, restricted: true }));
+    expect(await signIn(api, SECRET_INIT_DATA)).toEqual({ ...user, restricted: true });
+    expect(getToken()).toBe('sess.sig');
+  });
+  it('an ordinary session carries no restricted flag', async () => {
+    const { api } = mocked(() => json(200, { token: 't', expiresIn: 1, user, restricted: false }));
+    expect(await signIn(api, SECRET_INIT_DATA)).toEqual(user);
+  });
+});

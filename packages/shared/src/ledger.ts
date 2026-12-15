@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LANGS } from './i18n/index.js';
 
 /** Internal HTTP contract of services/ledger. Callers must send a stable idempotency key; replays return the original result. */
 export const LEDGER_REASONS = [
@@ -54,7 +55,7 @@ export type ReferralResponse = z.infer<typeof ReferralResponse>;
 export const InvoiceRequest = z.strictObject({
   userId: z.number().int().positive(),
   itemId: z.string().regex(/^[a-z0-9_]{2,40}$/),
-  lang: z.enum(['uz', 'ru', 'en']).default('uz'),
+  lang: z.enum(LANGS).default('uz'),
   treeId: z.string().uuid().optional(),
   ownerId: z.number().int().positive().optional(),
 });
@@ -94,3 +95,16 @@ export const EntitlementsResponse = z.object({
   items: z.array(z.object({ id: z.string(), source: z.enum(['points', 'stars', 'subscription', 'gift']) })),
 });
 export type EntitlementsResponse = z.infer<typeof EntitlementsResponse>;
+
+/** GET /v1/entries/:userId (API -> ledger): one page of a person's points history, newest first. `cursor` = `nextCursor` of the previous page. */
+export const EntriesQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: z.coerce.number().int().positive().optional() });
+export const EntriesResponse = z.object({
+  userId: z.number().int().positive(),
+  entries: z.array(z.object({
+    id: z.number().int().positive(), delta: z.number().int(), balanceAfter: z.number().int().min(0), reason: z.string(),
+    /** the Telegram payment id (what POST /v1/me/refund-requests needs); null for anything that was not a purchase */
+    chargeId: z.string().nullable(), createdAt: z.string(),
+  })),
+  nextCursor: z.number().int().positive().nullable(),
+});
+export type EntriesResponse = z.infer<typeof EntriesResponse>;

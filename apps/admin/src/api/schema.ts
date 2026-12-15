@@ -111,10 +111,28 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** The caller's own jobs, newest first, keyset pagination (cursor = nextCursor of the previous page) */
+        get: operations["getV1Jobs"];
         put?: never;
         /** Start an AI or video job: price from the ledger, idempotent on idempotencyKey (a retry returns the same job and never charges twice), 20 per hour */
         post: operations["postV1Jobs"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/jobs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download the image or video of one of the caller's finished jobs (another person's job, a job without a file or a swept file answers 404) */
+        get: operations["getV1JobsIdFile"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -654,6 +672,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's points history, newest first, keyset pagination (cursor = nextCursor of the previous page); chargeId is set on purchases */
+        get: operations["getV1MeTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/balance": {
         parameters: {
             query?: never;
@@ -1000,6 +1035,7 @@ export interface operations {
                             region: string | null;
                             isNew: boolean;
                         };
+                        restricted: boolean;
                     };
                 };
             };
@@ -1025,7 +1061,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1095,6 +1131,7 @@ export interface operations {
                             region: string | null;
                             isNew: boolean;
                         };
+                        restricted: boolean;
                     };
                 };
             };
@@ -1213,7 +1250,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1261,7 +1298,7 @@ export interface operations {
                     /** @enum {string} */
                     region?: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
                     /** @enum {string} */
-                    languageCode?: "uz" | "ru" | "en";
+                    languageCode?: "uz" | "ru" | "en" | "kk" | "tg";
                 };
             };
         };
@@ -1300,7 +1337,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1392,7 +1429,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1479,7 +1516,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1577,7 +1614,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1590,6 +1627,98 @@ export interface operations {
             };
             /** @description error codes: AGE_ALREADY_SET */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1Jobs: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        jobs: {
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            kind: "poem" | "ai_image" | "ai_video" | "greeting_video";
+                            /** @enum {string} */
+                            state: "queued" | "running" | "done" | "failed";
+                            createdAt: string;
+                            finishedAt: string | null;
+                            hasFile: boolean;
+                            refunded: boolean;
+                        }[];
+                        nextCursor: string | null;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_QUERY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1638,7 +1767,7 @@ export interface operations {
                     params: {
                         prompt: string;
                         /** @enum {string} */
-                        language: "uz" | "ru" | "en";
+                        language: "uz" | "ru" | "en" | "kk" | "tg";
                     };
                     idempotencyKey: string;
                 } | {
@@ -1663,7 +1792,7 @@ export interface operations {
                         /** @enum {string} */
                         recipientKind: "friend" | "family" | "colleague" | "teacher";
                         /** @enum {string} */
-                        language: "uz" | "ru" | "en";
+                        language: "uz" | "ru" | "en" | "kk" | "tg";
                     };
                     idempotencyKey: string;
                 };
@@ -1706,7 +1835,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1752,6 +1881,105 @@ export interface operations {
             };
             /** @description error codes: PAYMENT_UNAVAILABLE */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1JobsIdFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description error codes: INVALID_ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_CONFIGURED */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1817,7 +2045,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -1867,7 +2095,7 @@ export interface operations {
         parameters: {
             query?: {
                 topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "team";
-                lang?: "uz" | "ru" | "en";
+                lang?: "uz" | "ru" | "en" | "kk" | "tg";
                 limit?: number;
             };
             header?: never;
@@ -1913,7 +2141,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2009,7 +2237,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2102,7 +2330,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2208,7 +2436,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2298,7 +2526,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2396,7 +2624,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, NOT_OWNER */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2496,7 +2724,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, NOT_OWNER */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2595,7 +2823,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, TREE_CLOSED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, TREE_CLOSED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2696,7 +2924,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, OWN_TREE, TREE_CLOSED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, OWN_TREE, TREE_CLOSED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2808,7 +3036,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -2911,7 +3139,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3008,7 +3236,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, OWN_TREE */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, OWN_TREE */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3099,7 +3327,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3192,7 +3420,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, NOT_OWNER */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_OWNER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3304,7 +3532,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3416,7 +3644,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3506,7 +3734,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3618,7 +3846,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3708,7 +3936,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, FORBIDDEN, REMOVED_BY_MODERATION */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, FORBIDDEN, REMOVED_BY_MODERATION */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3829,7 +4057,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -3890,7 +4118,7 @@ export interface operations {
                     questionId?: number;
                     textKey?: string;
                     /** @enum {string} */
-                    lang: "uz" | "ru" | "en";
+                    lang: "uz" | "ru" | "en" | "kk" | "tg";
                     /** @enum {string} */
                     reason: "translation_error" | "wrong_meaning" | "offensive" | "typo" | "other";
                     comment?: string;
@@ -3932,7 +4160,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4404,7 +4632,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4491,7 +4719,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, APPEAL_FORBIDDEN */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, APPEAL_FORBIDDEN */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4596,7 +4824,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4665,7 +4893,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4732,7 +4960,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4816,7 +5044,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4885,7 +5113,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -4962,7 +5190,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5090,7 +5318,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, NOT_MEMBER */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_MEMBER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5187,7 +5415,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, NOT_MEMBER */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_MEMBER */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5286,7 +5514,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5354,6 +5582,105 @@ export interface operations {
             };
         };
     };
+    getV1MeTransactions: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        transactions: {
+                            id: number;
+                            delta: number;
+                            balanceAfter: number;
+                            reason: string;
+                            chargeId: string | null;
+                            createdAt: string;
+                        }[];
+                        nextCursor: number | null;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_QUERY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYMENT_UNAVAILABLE */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     getV1MeBalance: {
         parameters: {
             query?: never;
@@ -5385,7 +5712,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5467,7 +5794,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5562,7 +5889,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED, PROMO_REGION */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, PROMO_REGION */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5681,7 +6008,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5811,7 +6138,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -5912,7 +6239,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: BANNED */
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
                 headers: {
                     [name: string]: unknown;
