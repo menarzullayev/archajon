@@ -895,6 +895,42 @@
         "test/funnel.test.ts"
       ],
       "why": "event names would change without a snapshot / new-version review"
+    },
+    {
+      "id": "FN02-src-uppercase",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "export const SOURCE_CODE = /^[a-z0-9_]{1,32}$/;",
+      "replace": "export const SOURCE_CODE = /^[a-zA-Z0-9_]{1,32}$/;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "differently cased source codes would be valid"
+    },
+    {
+      "id": "FN02-src-length",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "export const SOURCE_CODE = /^[a-z0-9_]{1,32}$/;",
+      "replace": "export const SOURCE_CODE = /^[a-z0-9_]{1,33}$/;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "a 33-character code would pass the funnel schema and fail in the database"
+    },
+    {
+      "id": "FN02-src-required",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "const src = z.string().regex(SOURCE_CODE).optional();",
+      "replace": "const src = z.string().regex(SOURCE_CODE);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "every start and tree_created event would need a source (a breaking change)"
     }
   ]
 }

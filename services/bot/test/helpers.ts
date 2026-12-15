@@ -84,6 +84,9 @@ export class FakeApi implements ApiPort {
   events: { userId: number; name: string; props: Record<string, unknown> }[] = [];
   async setLanguage(userId: number, lang: string) { this.languages.push({ userId, lang }); return this.status.has(userId); }
   async setNotifications(userId: number, on: boolean) { this.switches.push({ userId, on }); return this.status.has(userId); }
+  sources: { userId: number; src: string }[] = [];
+  failSource = false;
+  async recordSource(userId: number, src: string) { if (this.failSource) throw new Error('api down'); this.sources.push({ userId, src }); return true; }
   async track(userId: number, name: string, props: Record<string, unknown>) { this.events.push({ userId, name, props }); }
 }
 

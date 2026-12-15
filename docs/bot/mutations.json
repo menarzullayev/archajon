@@ -1287,6 +1287,90 @@
         "test/smoke-harness.test.ts"
       ],
       "why": "choosing a language on the first message would not show it again in that language"
+    },
+    {
+      "id": "B28-src-uppercase",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "const START_SRC = /^src_([a-z0-9_]{1,32})$/;",
+      "replace": "const START_SRC = /^src_([a-zA-Z0-9_]{1,32})$/;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a differently cased link would create a second source in the report"
+    },
+    {
+      "id": "B28-src-too-long",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "const START_SRC = /^src_([a-z0-9_]{1,32})$/;",
+      "replace": "const START_SRC = /^src_([a-z0-9_]{1,64})$/;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a code longer than 32 would be sent to the API (and refused there)"
+    },
+    {
+      "id": "B28-ref-id-kept",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "?? (START_REF.test(arg) ? 'ref' : undefined);",
+      "replace": "?? (START_REF.test(arg) ? arg : undefined);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the referrer's id would be stored as the source"
+    },
+    {
+      "id": "B28-group-records",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (uid && src && isPrivate(ctx))",
+      "replace": "if (uid && src)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a /start typed in a group would record a source"
+    },
+    {
+      "id": "B28-not-recorded",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "void d.api.recordSource(uid, src).catch(() => {});",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "no source would ever be stored"
+    },
+    {
+      "id": "B28-event-without-src",
+      "cap": "B28",
+      "file": "services/bot/src/bot.ts",
+      "find": "...(src ? { src } : {}) });",
+      "replace": "});",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the start event would not say where the person came from"
+    },
+    {
+      "id": "B28-port-body",
+      "cap": "B28",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "/source`, { src }, 2000)",
+      "replace": "/source`, { src: 'x' }, 2000)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the API would get a different code than the bot saw"
     }
   ]
 }

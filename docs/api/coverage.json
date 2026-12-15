@@ -3163,6 +3163,87 @@
           "why": "kk/tg savollarini yuklash: `build:seed -- --langs kk,tg` (docs/api/STATUS.md 4-band)"
         }
       }
+    },
+    {
+      "id": "AP40",
+      "name": "Marketing manbasi: POST /internal/users/:id/source (bot, HMAC) va tree_created hodisasidagi `src`",
+      "securityCritical": false,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/internal.ts::/internal/users/:id/source"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::refuses %j and stores nothing",
+            "test:services/api/test/sources.test.ts::32 characters of [a-z0-9_] are accepted"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::a bad id is 400, a missing or wrong signature is 401"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::refuses %j and stores nothing",
+            "test:services/api/test/sources.test.ts::event may carry src; a malformed src is refused"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::stores the code of a person who has no account yet, once",
+            "test:services/api/test/sources.test.ts::and no other prop is added",
+            "test:services/api/test/sources.test.ts::a person without a source writes the event exactly as before"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::/source`",
+            "test:services/bot/test/first-start.test.ts::recordSource posts only the code"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v13_achievements_sources_test.sql::0032: the first source wins",
+            "test:packages/db/tests/v13_achievements_sources_test.sql::0032: a code outside [a-z0-9_]{1,32} is refused"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0032_source_tracking.sql::on conflict (user_id) do nothing"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP40-first-start-not-kept",
+            "mutation:AP40-route-regex-off",
+            "mutation:AP40-event-src-dropped",
+            "mutation:AP40-tree-created-lookup",
+            "mutation:AP25-tree-created-missing"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/internal/users/{id}/source"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "migratsiya 0032 (yangi jadval, hsm ga faqat egasi roziligi bilan); sozlama yo'q"
+        }
+      }
     }
   ]
 }

@@ -49,6 +49,7 @@ O = owner, M = moderator, S = support, V = viewer, F = finance. Bot eshigidan ha
 | `finance.report_revenue` | low | ha |  |  | ha | ha |
 | `finance.report_subscriptions` | low | ha |  |  | ha | ha |
 | `finance.points_adjust` | high | ha |  |  |  |  |
+| `marketing.sources_report` | low | ha |  |  | ha | ha |
 | `content.reports_list` | low | ha | ha | ha | ha |  |
 | `content.report_status` | medium | ha | ha |  |  |  |
 | `content.question_hide` | medium | ha | ha |  |  |  |
@@ -112,6 +113,7 @@ Qatlamlar: amal (action), ruxsat (permission), tasdiq/sabab (confirm), maxfiylik
 | AD16 | Ledger admin tomoni: promo kod, obuna hisoboti, narx katalogi sinxroni $ |
 | AD17 | Sessiyalarni bekor qilish $ |
 | AD18 | Ma'lumotlar bazasi (migratsiya 0026) $ |
+| AD19 | **marketing.sources_report**: manba kodi bo'yicha start / archa / xarid (migratsiya 0032 `core.source_report`), risk low, owner+finance+viewer, audit bilan; ta'rif `docs/api/STATUS.md` 5-band | |
 
 ## Bot buyruqlari (A2, faqat `OWNER_CHAT_ID`, faqat shaxsiy chat)
 `/admin` (menyu), `/refunds`, `/flags` (firibgarlik), `/user <id|@username>` (maskalangan karta + "ko'rsatish" tugmasi), `/ban <id|@u> <soat|perm> <sabab>`, `/unban <id|@u> <sabab>`, `/reports`, `/appeals`, `/support [id]`, `/reply <id> <matn>`, `/charge <id> <chargeId>`, `/stats`, `/flags_on|/flags_off <kalit> <sabab>`, `/promo [new KOD ball [maks [kun]] | off KOD]`, `/broadcast <matn>`, `/adjust <id> <±ball> <sabab>`, `/prices`, `/system`. O'zgartiruvchi har buyruq avval API'dan tayyorlashni so'raydi (`prepare`), "Tasdiqlash / Bekor qilish" tugmalari API'ning o'z tokenini tashiydi. Egasi bo'lmagan odamga bu buyruqlar oddiy "noma'lum buyruq". Egasi chatda tezlik chegarasi va ban tekshiruvidan ozod.

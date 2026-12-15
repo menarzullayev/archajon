@@ -14,5 +14,6 @@ export class FakeApiForSmoke implements ApiPort {
   async userStatus() { return { exists: false, banned: false, language: null, notificationsOn: true }; }
   async setLanguage() { return false; }
   async setNotifications() { return false; }
+  async recordSource() { return false; }
   async track() {}
 }

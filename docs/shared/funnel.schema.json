@@ -10,6 +10,10 @@
           "deep_link",
           "referral"
         ]
+      },
+      "src": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,32}$"
       }
     },
     "required": [
@@ -83,7 +87,12 @@
   "tree_created.v1": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
-    "properties": {},
+    "properties": {
+      "src": {
+        "type": "string",
+        "pattern": "^[a-z0-9_]{1,32}$"
+      }
+    },
     "additionalProperties": false
   },
   "first_share.v1": {

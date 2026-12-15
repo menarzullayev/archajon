@@ -32,6 +32,8 @@ const MATRIX: Record<string, { risk: 'low' | 'medium' | 'high'; roles: R[] }> = 
   'finance.report_revenue': { risk: 'low', roles: [O, F, V] },
   'finance.report_subscriptions': { risk: 'low', roles: [O, F, V] },
   'finance.points_adjust': { risk: 'high', roles: [O] },
+  // marketing
+  'marketing.sources_report': { risk: 'low', roles: [O, F, V] },
   // content
   'content.reports_list': { risk: 'low', roles: [O, M, S, V] },
   'content.report_status': { risk: 'medium', roles: [O, M] },

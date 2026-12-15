@@ -106,7 +106,7 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { s
 
 export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.users, core.questions, core.outbox, core.groups restart identity cascade`;
-  await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.audit_log, core.notifications, core.rate_limit_counters`;
+  await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.audit_log, core.notifications, core.rate_limit_counters, core.user_sources, core.source_purchases`;
   env.ledger.calls = [];
   env.ledger.fail = false;
   env.ledger.entriesAsked = [];

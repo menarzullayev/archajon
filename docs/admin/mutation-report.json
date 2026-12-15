@@ -659,6 +659,89 @@
         "test/admin-endpoints.test.ts > ARCHA.30 ledger admin side: the price catalogue follows the deployed PRICES_VERSION > drift is corrected by closing the old row and opening a new one (history kept, no overlap) and audited with the changes"
       ],
       "seconds": 4.4
+    },
+    {
+      "id": "AD19-refunded-counted",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "groups starts, trees and purchases per source for the range, refunded purchases not counted",
+        "test/sources.test.ts > admin action marketing.sources_report > groups starts, trees and purchases per source for the range, refunded purchases not counted"
+      ],
+      "seconds": 16.3
+    },
+    {
+      "id": "AD19-last-day-lost",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "a day is a Tashkent day with both ends inclusive: from = to = today sees a start made now; a deleted tree is not counted",
+        "test/sources.test.ts > admin action marketing.sources_report > a day is a Tashkent day with both ends inclusive: from = to = today sees a start made now; a deleted tree is not counted"
+      ],
+      "seconds": 16.8
+    },
+    {
+      "id": "AD19-deleted-trees-counted",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "a day is a Tashkent day with both ends inclusive: from = to = today sees a start made now; a deleted tree is not counted",
+        "test/sources.test.ts > admin action marketing.sources_report > a day is a Tashkent day with both ends inclusive: from = to = today sees a start made now; a deleted tree is not counted"
+      ],
+      "seconds": 16.9
+    },
+    {
+      "id": "AD19-erase-source-kept",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "deleting the account removes the source and its purchases (nothing else of the person is kept here)",
+        "test/sources.test.ts > admin action marketing.sources_report > deleting the account removes the source and its purchases (nothing else of the person is kept here)"
+      ],
+      "seconds": 19.4
+    },
+    {
+      "id": "AD19-erase-purchases-kept",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "deleting the account removes the source and its purchases (nothing else of the person is kept here)",
+        "test/sources.test.ts > admin action marketing.sources_report > deleting the account removes the source and its purchases (nothing else of the person is kept here)"
+      ],
+      "seconds": 20.4
+    },
+    {
+      "id": "AD19-roles-widened",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "moderator and support may not read it; the others may",
+        "every action has the same risk level and the same roles as written here; the five roles are exactly the ones of the migration",
+        "support against all 58 actions",
+        "GET /v1/admin/actions lists exactly the actions of the caller's role with their risk; a stranger gets 403",
+        "test/admin-matrix.test.ts > the matrix written here equals the matrix in the code > every action has the same risk level and the same roles as written here; the five roles are exactly the ones of the migration"
+      ],
+      "seconds": 31
+    },
+    {
+      "id": "AD19-range-cap-off",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "refuses a range of 367 days",
+        "test/sources.test.ts > admin action marketing.sources_report > refuses a range of 367 days"
+      ],
+      "seconds": 18.9
+    },
+    {
+      "id": "AD19-bad-date-accepted",
+      "cap": "AD19",
+      "caught": true,
+      "failedTests": [
+        "refuses a date that does not exist",
+        "test/sources.test.ts > admin action marketing.sources_report > refuses a date that does not exist"
+      ],
+      "seconds": 23.2
     }
   ]
 }

@@ -1,20 +1,41 @@
 // Bugs the flows found. Each is described in docs/flows/FINDINGS.md under the id in the test name.
 // A finding that is still open is skipped by default (FLOWS_KNOWN=1 runs it and it FAILS until fixed); a fixed one is an ordinary test.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { balanceOf, boot, call, createTree, known, seedQuestions, signup, uid, CORRECT, type Flows } from './harness.ts';
+import { balanceOf, boot, call, createTree, seedQuestions, signup, uid, CORRECT, type Flows } from './harness.ts';
 
 let f: Flows;
 beforeAll(async () => { f = await boot(); await seedQuestions(f); });
 afterAll(async () => { await f.close(); });
 
 describe('known findings', () => {
-  known('FLOWS-1: creating a tree awards the first_tree achievement and the worker pays its point (today nothing ever awards an achievement)', async () => {
+  it('FLOWS-1 (fixed, owner option A): creating a tree grants first_tree and the worker pays its point, once', async () => {
     const u = await signup(f, uid());
     await createTree(f, u);
     await f.worker.pump();
     await f.worker.payRewards();
     expect(await f.admin`select 1 from core.user_achievements where user_id = ${u.id} and code = 'first_tree'`).toHaveLength(1);
     expect(await balanceOf(f, u.id)).toBe(1);
+    await f.worker.pump(); await f.worker.payRewards();            // replayed: nothing more is granted or paid
+    expect(await balanceOf(f, u.id)).toBe(1);
+  });
+
+  it('FLOWS-1 (fixed): five friends guessing walk the owner up first_tree, silver_tree and five_friends (4 points); each friend gets first_guess for 0; a guess pays the owner nothing by itself', async () => {
+    const owner = await signup(f, uid());
+    const treeId = await createTree(f, owner);
+    const friends = [await signup(f, uid()), await signup(f, uid()), await signup(f, uid()), await signup(f, uid()), await signup(f, uid())];
+    for (const [i, fr] of friends.entries()) {
+      expect((await call(f, 'POST', `/v1/trees/${treeId}/guess`, { token: fr.token, body: { answers: CORRECT, displayName: `Do'st${i}` } })).status).toBe(201);
+      await f.worker.pump(); await f.worker.payRewards();
+      expect(await balanceOf(f, owner.id), `after guess ${i + 1}`).toBe([1, 1, 2, 2, 4][i]);   // first_tree 1; silver at the 3rd guesser (+1); five_friends at the 5th (+2)
+    }
+    expect((await f.admin`select code from core.user_achievements where user_id = ${owner.id} order by code`).map((r) => r.code)).toEqual(['first_tree', 'five_friends', 'silver_tree']);
+    for (const fr of friends) {
+      expect((await f.admin`select code from core.user_achievements where user_id = ${fr.id}`).map((r) => r.code)).toEqual(['first_guess']);
+      expect(await balanceOf(f, fr.id)).toBe(0);
+    }
+    await f.worker.pump(); await f.worker.payRewards();
+    expect(await balanceOf(f, owner.id)).toBe(4);
+    expect((await f.admin`select count(*)::int as n from ledger.entries where user_id = ${owner.id} and reason = 'achievement'`)[0]!.n).toBe(3);
   });
 
   it('FLOWS-2 (fixed): the API refuses to create a tree before terms+privacy are accepted and an age is declared', async () => {

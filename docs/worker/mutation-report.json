@@ -1208,6 +1208,155 @@
         "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
       ],
       "seconds": 5.8
+    },
+    {
+      "id": "W24-five-friends-threshold",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "a guess that was deleted does not count toward five_friends",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess that was deleted does not count toward five_friends"
+      ],
+      "seconds": 11.7
+    },
+    {
+      "id": "W24-gold-at-silver",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "id": "W24-first-guess-to-owner",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "the owner's own tree level counts: a gold tree grants silver_tree too when the events arrive late",
+        "a guess that was deleted does not count toward five_friends",
+        "a deleted account is granted nothing, and an event of a deleted tree grants no level",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree"
+      ],
+      "seconds": 12.4
+    },
+    {
+      "id": "W24-any-code",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "streak_7 and midnight_open are refused by the grant function itself, and an unknown event topic is refused",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > streak_7 and midnight_open are refused by the grant function itself, and an unknown event topic is refused"
+      ],
+      "seconds": 12.5
+    },
+    {
+      "id": "W24-tree-event-ignored",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "tree.created grants first_tree to the owner; a repeated event changes nothing",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > tree.created grants first_tree to the owner; a repeated event changes nothing"
+      ],
+      "seconds": 12.9
+    },
+    {
+      "id": "W24-guess-event-ignored",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "the owner's own tree level counts: a gold tree grants silver_tree too when the events arrive late",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > the owner's own tree level counts: a gold tree grants silver_tree too when the events arrive late"
+      ],
+      "seconds": 17.5
+    },
+    {
+      "id": "W24-deleted-tree-levels",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a deleted account is granted nothing, and an event of a deleted tree grants no level",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a deleted account is granted nothing, and an event of a deleted tree grants no level"
+      ],
+      "seconds": 11.3
+    },
+    {
+      "id": "W24-deleted-user-granted",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a deleted account is granted nothing, and an event of a deleted tree grants no level",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a deleted account is granted nothing, and an event of a deleted tree grants no level"
+      ],
+      "seconds": 17.5
+    },
+    {
+      "id": "W24-deleted-guess-counted",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "a guess that was deleted does not count toward five_friends",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess that was deleted does not count toward five_friends"
+      ],
+      "seconds": 15.9
+    },
+    {
+      "id": "W24-grant-not-idempotent",
+      "cap": "W24",
+      "caught": true,
+      "failedTests": [
+        "tree.created grants first_tree to the owner; a repeated event changes nothing",
+        "a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > tree.created grants first_tree to the owner; a repeated event changes nothing",
+        "test/achievements-sources.test.ts > FLOWS-1: achievements are granted from the outbox events, once > a guess grants first_guess (0 points) to the guesser and nothing to the owner; the ladder silver / five_friends / gold follows the tree"
+      ],
+      "seconds": 13.2
+    },
+    {
+      "id": "W25-purchase-event-ignored",
+      "cap": "W25",
+      "caught": true,
+      "failedTests": [
+        "a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing",
+        "test/achievements-sources.test.ts > marketing source purchases from the ledger events > a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "id": "W25-refund-not-marked",
+      "cap": "W25",
+      "caught": true,
+      "failedTests": [
+        "a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing",
+        "test/achievements-sources.test.ts > marketing source purchases from the ledger events > a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing"
+      ],
+      "seconds": 16.7
+    },
+    {
+      "id": "W25-purchase-without-source",
+      "cap": "W25",
+      "caught": true,
+      "failedTests": [
+        "a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing",
+        "test/achievements-sources.test.ts > marketing source purchases from the ledger events > a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing"
+      ],
+      "seconds": 11.2
+    },
+    {
+      "id": "W25-charge-twice",
+      "cap": "W25",
+      "caught": true,
+      "failedTests": [
+        "a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing",
+        "test/achievements-sources.test.ts > marketing source purchases from the ledger events > a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing"
+      ],
+      "seconds": 9.5
     }
   ]
 }
