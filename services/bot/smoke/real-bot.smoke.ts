@@ -1,13 +1,11 @@
 // Manual smoke test against a REAL test bot. Runs only with BOT_SMOKE=1 (see docs/bot/TESTING.md); `pnpm check` never runs it.
-//   BOT_SMOKE=1  BOT_SMOKE_TOKEN=<test bot token>  BOT_SMOKE_CHAT_ID=<your own chat id>  [BOT_SMOKE_BASE_URL=https://...]
+//   BOT_SMOKE=1  BOT_SMOKE_TOKEN=<test bot token>  BOT_SMOKE_CHAT_ID=<your own chat id>  [BOT_SMOKE_BASE_URL=https://...] [BOT_SMOKE_ANIMATION=<file_id or https URL>]
 // The token and chat id are read from the environment and are never printed or written anywhere.
 import { Bot } from 'grammy';
 import { describe, expect, it } from 'vitest';
-import { createBot } from '../src/bot.js';
 import { grammyTelegram, rawCall } from '../src/http-ports.js';
 import { ALLOWED_UPDATES } from '../src/webhook.js';
-import { FakeApiForSmoke, FakeLedgerForSmoke } from './fakes.js';
-import start from '../test/fixtures/telegram/start.json' with { type: 'json' };
+import { SCENARIOS } from './scenarios.js';
 import inlineQuery from '../test/fixtures/telegram/inline_query.json' with { type: 'json' };
 
 const on = process.env['BOT_SMOKE'] === '1';
@@ -32,17 +30,13 @@ describe.skipIf(!on)('real test bot', () => {
     if (!info.url) return console.log('no webhook is set on this bot: nothing to compare');
     expect(info.allowed_updates ?? [], 'allowed_updates on the live webhook').toEqual(expect.arrayContaining([...ALLOWED_UPDATES]));
   });
-  it('/start sample goes through the real bot code and Telegram accepts the reply (web_app button with style)', async () => {
-    const real = grammyTelegram(new Bot(token).api);
-    let delivered = 0; let failure: string | undefined;
-    const tg = { ...real, sendMessage: async (...x: Parameters<typeof real.sendMessage>) => { try { await real.sendMessage(...x); delivered++; } catch (e) { failure = e instanceof Error ? e.name : 'error'; throw e; } } };
-    const bot = createBot({ token, username: 'smoke_bot', baseUrl, tg, ledger: new FakeLedgerForSmoke(), api: new FakeApiForSmoke() });
-    const update = structuredClone(start) as typeof start;
-    update.message.chat.id = chatId; update.message.from.id = chatId;
-    await bot.handleUpdate(update as never);
-    expect(failure, 'Telegram refused the reply').toBeUndefined();
-    expect(delivered).toBe(1);
-  });
+  // The same scenarios the fake-server test runs in `pnpm check`, now through the real Telegram. The bot code is the real code; ledger and API are fakes.
+  for (const sc of SCENARIOS) {
+    it(sc.name, async () => {
+      const note = await sc.run({ tg: grammyTelegram(new Bot(token).api), chatId, baseUrl, animation: process.env['BOT_SMOKE_ANIMATION'] });
+      if (note) console.log(note);
+    });
+  }
   it('the inline sample produces a valid answerInlineQuery payload (Telegram rejects stale ids with 400, which the port tolerates only for callbacks)', async () => {
     const tg = grammyTelegram(new Bot(token).api);
     await expect(tg.answerInlineQuery(String(inlineQuery.inline_query.id), [{ id: 'x', title: 't', text: 'm' }], 1)).rejects.toThrow();   // the sample id is not live: Telegram must answer with an error, proving the call reached the real API

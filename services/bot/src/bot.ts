@@ -3,8 +3,9 @@ import { z } from 'zod';
 import { links, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type StatePort, type TelegramPort } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort } from './ports.js';
 import { memoryState } from './state.js';
+import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
 import type { AdminPort } from './admin-port.js';
 
@@ -19,6 +20,8 @@ export interface BotDeps {
   support?: SupportPort;
   /** Backoff between attempts to report a successful payment to the ledger. */
   payRetryDelaysMs?: number[];
+  /** Durable queue for payments the ledger could not take at once (bot.pending_payments). Absent: process memory only (tests); production passes pgPayQueue. */
+  payQueue?: PayQueuePort;
   /** The bot's own memory (language, /stop switch, command rate limit). Absent: process memory only (tests); production passes pgState. */
   state?: StatePort;
   /** ARCHA.32: Telegram file_id or https URL of the first-message animation. Absent: text only. */
@@ -36,6 +39,8 @@ const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 export const COMMANDS_PER_MINUTE = 10;
 const START_REF = /^ref_(\d{1,20})$/;
 const STATUS_TIMEOUT_MS = 700;
+/** The queue worker leaves a fresh payment alone this long: the handler is still trying inline (up to 3 x 15 s ledger timeout plus the backoff). */
+const PAY_GRACE_SECONDS = 60;
 /** A banned person may still read the policy and the help: nothing else. */
 const BANNED_COMMANDS = new Set(['privacy', 'help']);
 
@@ -57,6 +62,7 @@ export function createBot(d: BotDeps): Bot {
   });
   const delays = d.payRetryDelaysMs ?? [500, 2000, 5000];
   const state = d.state ?? memoryState();
+  const queue = d.payQueue ?? memoryPayQueue();
   // ARCHA.32: everyone sees Uzbek first; the language a person chooses is stored (bot.user_state) and loaded once per update by the middleware below.
   const loaded = new WeakMap<object, Lang>();
   const langOf = (ctx: Context): Lang => loaded.get(ctx.update) ?? 'uz';
@@ -263,13 +269,14 @@ export function createBot(d: BotDeps): Bot {
   bot.on('pre_checkout_query', async (ctx) => {
     const q = ctx.preCheckoutQuery;
     const l = langOf(ctx);
+    const input = { userId: q.from.id, invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency: q.currency };
     try {
-      const r = await withTimeout(
-        d.ledger.preCheckout({ userId: q.from.id, invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency: q.currency }), 8000);
+      const r = await withTimeout(d.ledger.preCheckout(input), 8000);
       if (r.ok) await d.tg.answerPreCheckoutQuery(q.id, true);
       else await d.tg.answerPreCheckoutQuery(q.id, false, r.error);
     } catch {
-      // Ledger down or slow: refuse safely, the user can retry.
+      // Ledger down or slow: refuse safely, the user can retry. Telegram allows 10 s, so this cannot be retried later; it is only recorded.
+      await queue.notePreCheckout(q.id, input).catch(() => {});
       await d.tg.answerPreCheckoutQuery(q.id, false, t(l, 'preCheckoutError'));
     }
   });
@@ -284,17 +291,26 @@ export function createBot(d: BotDeps): Bot {
       ...(p.subscription_expiration_date ? { subscriptionExpirationDate: p.subscription_expiration_date } : {}),
       ...(p.is_recurring ? { isRecurring: true } : {}),
     };
+    // Store it BEFORE the first ledger call: Telegram never redelivers a successful_payment, so a crash from here on must not lose it.
+    let queued = false;
+    try {
+      await queue.enqueuePaid(input, PAY_GRACE_SECONDS);   // false = this charge is already queued (a duplicate delivery): still one row, and the ledger call below is idempotent
+      queued = true;
+    } catch (e) {
+      console.error('payment queue unavailable, trying the ledger directly:', e instanceof Error ? e.name : 'unknown');
+    }
     for (let i = 0; ; i++) {
       try {
         await d.ledger.paid(input);
+        if (queued) await queue.done(`paid:${input.telegramChargeId}`).catch(() => {});   // if this fails the worker repeats a harmless idempotent call
         return void (await reply(ctx, t(l, 'paidThanks')));
       } catch {
         if (i >= delays.length) break;
         await sleep(delays[i]!);
       }
     }
-    // Telegram will not redeliver. The log line carries everything the ledger needs, so an operator can replay it with scripts/replay-paid.ts (the ledger is idempotent).
-    console.error('ledger paid failed after retries; replay with scripts/replay-paid.ts:', JSON.stringify(input));
+    // The queue worker keeps trying (capped exponential backoff) and tells the owner if it gives up. Without a queue the log line carries everything for scripts/replay-paid.ts (the ledger is idempotent).
+    if (!queued) console.error('ledger paid failed after retries; replay with scripts/replay-paid.ts:', JSON.stringify(input));
     await reply(ctx, t(l, 'payDelayed'));
   });
 

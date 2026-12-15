@@ -171,8 +171,8 @@
       "id": "B06-amount-dropped",
       "cap": "B06",
       "file": "services/bot/src/bot.ts",
-      "find": "totalAmount: q.total_amount, currency: q.currency }), 8000)",
-      "replace": "totalAmount: 1, currency: q.currency }), 8000)",
+      "find": "totalAmount: q.total_amount, currency: q.currency };",
+      "replace": "totalAmount: 1, currency: q.currency };",
       "pkg": "services/bot",
       "tests": [
         "test/bot.test.ts",
@@ -1119,6 +1119,174 @@
         "test/admin.test.ts"
       ],
       "why": "the support routes would answer unsigned requests"
+    },
+    {
+      "id": "B26-not-stored-first",
+      "cap": "B26",
+      "file": "services/bot/src/bot.ts",
+      "find": "await queue.enqueuePaid(input, PAY_GRACE_SECONDS);",
+      "replace": "/* not stored */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a crash right after the payment arrives would lose it: it must be stored before the first ledger call"
+    },
+    {
+      "id": "B26-never-done",
+      "cap": "B26",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (queued) await queue.done(",
+      "replace": "if (false as boolean) await queue.done(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a credited payment would stay in the queue and be sent again forever"
+    },
+    {
+      "id": "B26-done-before-ledger",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "await o.ledger.paid(it.input);\n        await o.queue.done(it.key);",
+      "replace": "await o.queue.done(it.key);\n        await o.ledger.paid(it.input);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a payment would be marked done although the ledger never took it"
+    },
+    {
+      "id": "B26-no-attempt-cap",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "maxAttempts: 12,",
+      "replace": "maxAttempts: 1_000_000,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a payment that can never be sent would retry forever and the owner would never hear"
+    },
+    {
+      "id": "B26-no-backoff-cap",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "capSeconds: 3600,",
+      "replace": "capSeconds: 3_600_000,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "the wait between attempts would grow without bound"
+    },
+    {
+      "id": "B26-alert-lost-on-failure",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "try { await o.alert(it); await o.queue.alerted(it.key); }",
+      "replace": "try { await o.queue.alerted(it.key); await o.alert(it); }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "when Telegram is down the owner would never be told about a failed payment"
+    },
+    {
+      "id": "B26-alert-repeats",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "try { await o.alert(it); await o.queue.alerted(it.key); }",
+      "replace": "try { await o.alert(it); }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "the owner would be told about the same failed payment every pass"
+    },
+    {
+      "id": "B26-pre-checkout-not-recorded",
+      "cap": "B26",
+      "file": "services/bot/src/bot.ts",
+      "find": "await queue.notePreCheckout(q.id, input).catch(() => {});",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a refused pre_checkout (ledger down) would leave no trace"
+    },
+    {
+      "id": "B26-unreadable-sent",
+      "cap": "B26",
+      "file": "services/bot/src/pay-queue.ts",
+      "find": "if (!it.input) throw new Error('unreadable payload');",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "a corrupt stored payload would be sent to the ledger"
+    },
+    {
+      "id": "B26-health-no-depth",
+      "cap": "B26",
+      "file": "services/bot/src/app.ts",
+      "find": "...(d.payQueue ? { paymentQueue: await d.payQueue.stats() } : {})",
+      "replace": "...{}",
+      "pkg": "services/bot",
+      "tests": [
+        "test/pay-queue.test.ts"
+      ],
+      "why": "/health would not show how many payments wait"
+    },
+    {
+      "id": "B26-queue-down-silent",
+      "cap": "B26",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!queued) console.error(",
+      "replace": "if (false as boolean) console.error(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/payment-recovery.test.ts"
+      ],
+      "why": "with the queue down a lost payment would leave no replay line in the log"
+    },
+    {
+      "id": "B27-resume-button",
+      "cap": "B27",
+      "file": "services/bot/src/bot.ts",
+      "find": "[[{ text: t(l, 'btnResume'), callbackData: 'notif:on' }]]",
+      "replace": "[[{ text: t(l, 'btnResume'), callbackData: 'notif:off' }]]",
+      "pkg": "services/bot",
+      "tests": [
+        "test/smoke-harness.test.ts"
+      ],
+      "why": "/stop would offer a button that does not turn notifications back on"
+    },
+    {
+      "id": "B27-animation-caption",
+      "cap": "B27",
+      "file": "services/bot/src/bot.ts",
+      "find": "return await d.tg.sendAnimation(chatId, d.startAnimation, t(l, 'startPitch'), buttons);",
+      "replace": "return await d.tg.sendAnimation(chatId, d.startAnimation, '', buttons);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/smoke-harness.test.ts"
+      ],
+      "why": "the first-message animation would go out without its text"
+    },
+    {
+      "id": "B27-lang-reshow",
+      "cap": "B27",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (m[2] && cb.message && isPrivate(ctx)) await sendFirst(ctx, l);",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/smoke-harness.test.ts"
+      ],
+      "why": "choosing a language on the first message would not show it again in that language"
     }
   ]
 }

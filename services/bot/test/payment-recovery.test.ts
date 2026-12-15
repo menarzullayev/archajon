@@ -10,13 +10,15 @@ import { HMAC_KEY, U, setup, uid } from './helpers.js';
 const lsql = postgres(inject('ledgerUrl'), { max: 5, onnotice: () => {} });
 const ledgerApp = createLedgerApp({ sql: lsql, hmacKey: HMAC_KEY, telegram: { refundStarPayment: async () => {}, setSubscriptionCanceled: async () => {}, createInvoiceLink: async () => 'https://t.me/$x' } as never });
 const viaApp = (async (url: string | URL | Request, init?: RequestInit) => ledgerApp.request(new URL(String(url)).pathname, init)) as typeof fetch;
-const h = setup({ payRetryDelaysMs: [0] });
+// the payment queue itself is down here: the old path (log line + replay-paid) is the last resort
+const brokenQueue = new Proxy({}, { get: () => async () => { throw new Error('queue down'); } }) as never;
+const h = setup({ payRetryDelaysMs: [0], payQueue: brokenQueue });
 afterAll(async () => { await h.sql.end(); await lsql.end(); });
 beforeEach(() => { h.ledger.paidCalls.length = 0; h.tg.sent.length = 0; });
 
 const PACK = POINT_PACKS.find((p) => p.id === 'pack_10')!;
 
-describe('a payment the ledger could not take', () => {
+describe('a payment the ledger could not take (and the queue is down too)', () => {
   it('is logged with everything needed to replay it, the replay credits it once, and the log never holds the bot token', async () => {
     const me = { ...U, id: uid() };
     const err = vi.spyOn(console, 'error').mockImplementation(() => {});

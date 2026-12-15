@@ -77,3 +77,23 @@ export interface StatePort {
   /** True when the call is allowed (counted in fixed windows; bot.hit_rate_limit in production). */
   hit(key: string, windowSeconds: number, max: number): Promise<boolean>;
 }
+
+export interface QueuedPayment { key: string; userId: number; attempts: number; input: PaidInput }
+export interface PayQueueStats { pending: number; failed: number; oldestPendingSeconds: number | null; expiredPreCheckout24h: number }
+
+/** Durable retry queue for payments the ledger could not take right away (bot.pending_payments in production). */
+export interface PayQueuePort {
+  /** Stores the payment before the first ledger call; false when this charge is already queued (a duplicate delivery). `graceSeconds`: the worker leaves it alone while the handler tries inline. */
+  enqueuePaid(i: PaidInput, graceSeconds: number): Promise<boolean>;
+  /** A pre_checkout_query whose ledger call failed: only recorded, it cannot be retried after the 10 s Telegram allows. */
+  notePreCheckout(queryId: string, i: PreCheckoutInput): Promise<void>;
+  done(key: string): Promise<void>;
+  /** Takes the due items (counting the attempt). */
+  claim(n: number): Promise<QueuedPayment[]>;
+  /** The attempt failed: 'pending' (retry later, capped exponential backoff) or 'failed' (attempt cap reached). */
+  retry(key: string, error: string): Promise<'pending' | 'failed' | null>;
+  /** Failed items the owner has not been told about; `alerted` marks one as told. */
+  unalerted(n: number): Promise<QueuedPayment[]>;
+  alerted(key: string): Promise<void>;
+  stats(): Promise<PayQueueStats>;
+}
