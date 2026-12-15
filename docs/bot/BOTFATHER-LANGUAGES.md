@@ -18,6 +18,7 @@ maktub - tilaklar
 qorbobo - guruhda o'yin
 lang - til
 paysupport - to'lov yordami
+feedback - fikr bildirish
 stop - bildirishnomalarni o'chirish
 privacy - maxfiylik
 ```

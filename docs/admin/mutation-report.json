@@ -742,6 +742,56 @@
         "test/sources.test.ts > admin action marketing.sources_report > refuses a date that does not exist"
       ],
       "seconds": 23.2
+    },
+    {
+      "id": "AD20-active-one-day",
+      "cap": "AD20",
+      "caught": true,
+      "failedTests": [
+        "active = did something (tree, guess, wish); \"2+ days\" needs two different Tashkent days; a person who only opened the app is not active",
+        "test/daily-report.test.ts > core.daily_report() > active = did something (tree, guess, wish); \"2+ days\" needs two different Tashkent days; a person who only opened the app is not active"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "AD20-refunded-purchases",
+      "cap": "AD20",
+      "caught": true,
+      "failedTests": [
+        "groups by source: beta_ codes first, people without a source as \"-\", purchases without refunded ones; the JSON holds no names",
+        "test/daily-report.test.ts > core.daily_report() > groups by source: beta_ codes first, people without a source as \"-\", purchases without refunded ones; the JSON holds no names"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "AD20-window-off",
+      "cap": "AD20",
+      "caught": true,
+      "failedTests": [
+        "counts users, trees, guesses for the last 24 hours and in total; deleted trees and guesses are not counted",
+        "test/daily-report.test.ts > core.daily_report() > counts users, trees, guesses for the last 24 hours and in total; deleted trees and guesses are not counted"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "AD20-deleted-guesses",
+      "cap": "AD20",
+      "caught": true,
+      "failedTests": [
+        "counts users, trees, guesses for the last 24 hours and in total; deleted trees and guesses are not counted",
+        "test/daily-report.test.ts > core.daily_report() > counts users, trees, guesses for the last 24 hours and in total; deleted trees and guesses are not counted"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "AD20-failed-all-time",
+      "cap": "AD20",
+      "caught": true,
+      "failedTests": [
+        "errors: failed notifications of the last 24 hours only",
+        "test/daily-report.test.ts > core.daily_report() > errors: failed notifications of the last 24 hours only"
+      ],
+      "seconds": 7.5
     }
   ]
 }

@@ -84,3 +84,45 @@ describe('payment support intake', () => {
     await expect(support.messages(other!.id)).rejects.toThrow();
   });
 });
+
+describe('W4 /feedback', () => {
+  it('without a key ring /feedback says it is not available and stores nothing', async () => {
+    await h.deliver(msg('/feedback'));
+    expect(h.tg.sent.at(-1)!.text).toContain('not available');
+    await h.deliver(msg('my idea'));
+    expect((await h.sql`select count(*)::int as n from bot.support_messages`)[0]!.n).toBe(0);
+  });
+
+  it('the next private text becomes an ENCRYPTED topic `other` ticket; the owner can read it and answer it like a support message', async () => {
+    expect(await say('/feedback')).toContain('encrypted');
+    expect(await say('please add a night theme for the tree 4242')).toContain('received');
+    const rows = await h.sql`select m.body, m.body_enc, m.key_id, t.topic, t.user_id, t.id as tid from bot.support_messages m join bot.support_tickets t on t.id = m.ticket_id`;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ body: null, topic: 'other', user_id: String(U.id) });
+    expect(Buffer.from(rows[0]!.body_enc as Buffer).includes('night theme')).toBe(false);
+    expect((await support.ticket(rows[0]!.tid as number))!.thread[0]!.body).toBe('please add a night theme for the tree 4242');
+    expect(await support.staffReply(rows[0]!.tid as number, 'thanks, planned')).toBe(U.id);
+    expect((await support.list('answered')).map((t) => t.topic)).toEqual(['other']);
+  });
+
+  it('feedback and payment support keep separate tickets and separate hourly limits; /cancel stops either', async () => {
+    await say('/paysupport'); await say('pay problem');
+    await say('/feedback'); await say('feedback one');
+    const topics = (await h.sql`select topic from bot.support_tickets order by id`).map((r) => r.topic);
+    expect(topics).toEqual(['payment', 'other']);
+    for (let i = 0; i < 4; i++) { await say('/feedback'); expect(await say(`f${i}`)).toContain('received'); }   // 5 feedback messages in total
+    await say('/feedback');
+    expect(await say('f6')).toContain('At most 5');
+    await say('/paysupport');
+    expect(await say('still can ask for payment help')).toContain('received');   // not locked out
+    await say('/feedback');
+    expect(await say('/cancel')).toContain('Cancelled');
+    expect((await h.sql`select count(*)::int as n from bot.user_state where step is not null and user_id = ${U.id}`)[0]!.n).toBe(0);
+  });
+
+  it('a group chat never starts feedback intake', async () => {
+    await w.deliver(msg('/feedback', { chat: 'group' }));
+    expect((await h.sql`select count(*)::int as n from bot.user_state where step is not null`)[0]!.n).toBe(0);
+    expect(w.tg.sent.at(-1)!.text).toContain('not available');
+  });
+});

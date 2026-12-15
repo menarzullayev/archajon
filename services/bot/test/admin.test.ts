@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { parseKeyRing, t } from '@archajon/shared';
-import { createAdminWatcher, pgCursor, shortRef, type AdminCursor } from '../src/admin.js';
+import { createAdminWatcher, formatDailyReport, pgCursor, shortRef, type AdminCursor } from '../src/admin.js';
 import { AdminCallError, httpAdmin, type AdminPort, type AdminRequest, type AdminResult } from '../src/admin-port.js';
 import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
@@ -41,6 +41,12 @@ function boot() {
 }
 beforeEach(async () => { await sql`delete from bot.user_state`; await sql`delete from bot.rate_limit_counters`; });
 
+const REPORT = {
+  users: { total: 120, h24: 14 }, trees: { total: 80, h24: 9 }, guesses: { total: 300, h24: 41 }, active: { total: 70, h24: 33, twoDays: 21 },
+  wishes: { written: 50, written24: 6, pending: 44, opened: 6, pushSent: 5, pushWaiting: 1, pushFailed: 0 }, errors: { failedSchedules: 1, notificationsFailed24h: 2 },
+  money: { recent: { count: 3, stars: 57 }, total: { count: 8, stars: 190 }, refunds: { count: 1, stars: 19 }, refundRequests: 2 },
+  sources: [{ source: 'beta_anna', users: 30, users24: 5, trees: 20, guesses: 90, purchases: 2 }, { source: '-', users: 90, users24: 9, trees: 60, guesses: 210, purchases: 6 }],
+};
 const LONG = 'stxn_AbCdEfGhIjKlMnOp_0123';   // a Telegram payment id: only first 8 + last 4 may reach the owner's chat
 it('W1-6: shortRef keeps first 8 and last 4 of a long id and never the whole of a short one', () => {
   expect(shortRef(LONG)).toBe('stxn_AbC…0123');
@@ -260,7 +266,7 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
       if (this.down) throw new AdminCallError(0, 'UNAVAILABLE');
       if (req.name === 'inbox.poll') { this.polls.push(req.input!); return { status: 'done', action: 'inbox.poll', result: this.poll }; }
       this.summaryCalls++;
-      return { status: 'done', action: 'inbox.summary', result: { newUsers: 12, refundRequests: 1, openFlags: 2, contentReports: 3, appeals: 4, openTickets: 5, failedSchedules: 0 } };
+      return { status: 'done', action: 'inbox.summary', result: { newUsers: 12, refundRequests: 1, openFlags: 2, contentReports: 3, appeals: 4, openTickets: 5, failedSchedules: 0, report: REPORT } };
     }
   }
   const ownerId = 6661;
@@ -302,11 +308,44 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
     const later = at('2026-12-15T05:00:00Z');
     await later.pass();
     expect(early.admin.summaryCalls).toBe(1);
-    expect(early.tg.sent.at(-1)!.text).toContain('12'); expect(early.tg.sent.at(-1)!.text).toContain(t('uz', 'adminSummary').split('\n')[0]!);
+    expect(early.tg.sent.at(-2)!.text).toContain('12'); expect(early.tg.sent.at(-2)!.text).toContain(t('uz', 'adminSummary').split('\n')[0]!);
     await later.pass();
     expect(early.admin.summaryCalls).toBe(1);   // once a day
     await at('2026-12-16T05:00:00Z').pass();
     expect(early.admin.summaryCalls).toBe(2);
+  });
+  it('W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown', async () => {
+    const x = mk(new Date('2026-12-15T05:00:00Z'));
+    await x.w.pass();
+    await sql`update bot.user_state set data = jsonb_set(data, '{adminCursor,summaryDay}', '"2026-12-14"') where user_id = ${ownerId}`;
+    const w = createAdminWatcher({ ownerId, admin: x.admin, send: (c, tx, b) => x.tg.sendMessage(c, tx, b), store: x.store, now: () => new Date('2026-12-15T05:00:00Z'), summaryHourUtc: 4, payQueue: async () => ({ pending: 2, failed: 1, oldestPendingSeconds: 600 }) });
+    await w.pass();
+    const report = x.tg.sent.at(-1)!.text;
+    expect(x.tg.sent).toHaveLength(2);
+    expect(report).toContain('Kunlik hisobot, 2026-12-15'); expect(report).toContain('14 / 120'); expect(report).toContain('2+ kun faol: 21');
+    expect(report).toContain('3 (57 ⭐) / 8 (190 ⭐)'); expect(report).toContain('tilaklar'.slice(0, 0) + 'kutilmoqda 44, ochilgan 6'); expect(report).toContain('2 / 1 (10 min)');
+    expect(report).toContain('beta_anna: +5 / 30 · 20 · 90 · 2'); expect(report.indexOf('beta_anna')).toBeLessThan(report.indexOf('-: +9'));
+    await w.pass();
+    expect(x.tg.sent).toHaveLength(2);   // once a day
+    // the report send fails: the summary day stays stored, nothing is repeated in the next minute
+    await sql`update bot.user_state set data = jsonb_set(data, '{adminCursor,summaryDay}', '"2026-12-14"') where user_id = ${ownerId}`;
+    let n = 0; const logs: string[] = [];
+    const flaky = createAdminWatcher({ ownerId, admin: x.admin, send: async (c, tx, b) => { if (++n === 1) throw new Error('telegram down'); await x.tg.sendMessage(c, tx, b); }, store: x.store, now: () => new Date('2026-12-15T05:00:00Z'), summaryHourUtc: 4, log: (m) => logs.push(m) });
+    await expect(flaky.pass()).rejects.toThrow('telegram down');   // the summary itself could not be sent
+    await flaky.pass();
+    expect(n).toBe(1);   // the day was stored first: nothing is repeated
+    expect((await x.store.load())!.summaryDay).toBe('2026-12-15');
+  });
+  it('W4: the report text exists in all seven languages, has no unfilled placeholder, stays under 4096 characters with 500 sources, and survives missing money and queue', () => {
+    for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+      const txt = formatDailyReport(lang, '2026-12-15', REPORT, { pending: 0, failed: 0, oldestPendingSeconds: null });
+      expect(txt, lang).not.toMatch(/\{\w+\}/); expect(txt, lang).toContain('beta_anna');
+    }
+    const many = { ...REPORT, sources: Array.from({ length: 500 }, (_, i) => ({ source: `beta_${'x'.repeat(40)}${i}`, users: 9999, users24: 999, trees: 9999, guesses: 99999, purchases: 999 })) };
+    const big = formatDailyReport('ru', '2026-12-15', many, null);
+    expect(big.length).toBeLessThanOrEqual(4096); expect(big.endsWith('…')).toBe(true);
+    const bare = formatDailyReport('uz', '2026-12-15', { ...REPORT, money: null }, null);
+    expect(bare).toContain('Sotib olishlar (kecha+bugun / jami): - (- ⭐) / - (- ⭐)'); expect(bare).toContain('to\'lov navbati (kutmoqda / xato): -');
   });
   it('an API that is down makes the pass fail loudly (so the timer logs it) and changes no cursor', async () => {
     const x = mk(new Date('2026-12-15T10:00:00Z'));

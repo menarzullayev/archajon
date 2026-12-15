@@ -124,3 +124,7 @@ Bot admin kuchiga ega emas: u egasining id'sini API'ga aytadi, **rolni, matritsa
 
 ## B29: tilaklar ochildi push'i (W2)
 `render` yangi `letters_opened` kindini 7 tilda chizadi (`nLettersOpened` + `{n}` = ochilgan tilaklar soni, `btnOpenWishes` tugmasi -> `?startapp=letters`). `SILENT_KINDS` ovozsiz (`TelegramPort.sendMessage(..., { silent: true })` -> `disable_notification: true`), `STOP_KINDS` `/stop` dan keyin yuborishda ham tekshiriladi, `drain` to'liq paket qaytsa yana oladi (bir o'tishda 200 paketgacha) va ovozsiz xabarlar orasida 40-50 ms kutadi (~25 xabar/soniya). Navbat, qayta urinish va 403 = `blocked` mavjud mantiq. Navbatga yozish va jadval: `docs/worker/STATUS.md` W26.
+
+## B30: /feedback (W4)
+`/feedback` (faqat shaxsiy chat, FIELD_KEYS bo'lsa) keyingi matnni support xabari kabi **shifrlab** saqlaydi, mavzu `other` (to'lov yordami `payment` bilan aralashmaydi). Soatiga 5 xabar, to'lov yordamidan alohida hisoblanadi. Egasi `/support` da ko'radi, `/reply <id> <matn>` bilan javob beradi (foydalanuvchi o'z tilida oladi). `/cancel` ikkalasini ham bekor qiladi. Matn 7 tilda (`feedbackAsk`, `feedbackOff`), `/help` da ko'rsatilgan. Egasiga alohida push yo'q: kunlik xulosada "Yordam xabarlari" soni ko'rinadi.
+**B19 (kunlik hisobot):** `formatDailyReport` va watcher'ning bir martalik yuborilishi: mutatsiyalar B19-report-*.

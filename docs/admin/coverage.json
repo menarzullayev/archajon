@@ -1367,6 +1367,80 @@
           ]
         }
       }
+    },
+    {
+      "id": "AD20",
+      "name": "Kunlik hisobot (W4, ARCHA.47): inbox.summary.report = core.daily_report() (24 soat/jami: foydalanuvchi, archa, taxmin, faol 1+ va 2+ kun, tilaklar va push, xatolar, manba bo'yicha) + ledger puli; bot egasiga kuniga bir marta yuboradi; migratsiya 0035",
+      "moneyCritical": false,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/platform.ts::core.daily_report()",
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/test/admin-matrix.test.ts::'inbox.summary'"
+          ]
+        },
+        "confirm": {
+          "status": "na",
+          "why": "past xavfli o'qish (risk low): tasdiq kerak emas"
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/daily-report.test.ts::groups by source"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::W4: the report text exists in all seven languages"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin.ts::formatDailyReport",
+            "test:services/bot/test/admin.test.ts::W4: the daily report follows the summary once a day"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/daily-report.test.ts::counts users, trees, guesses",
+            "test:services/api/test/daily-report.test.ts::active = did something",
+            "test:services/api/test/daily-report.test.ts::wishes: written / pending / opened",
+            "test:services/api/test/daily-report.test.ts::errors: failed notifications"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD20-active-one-day",
+            "mutation:AD20-refunded-purchases",
+            "mutation:AD20-window-off",
+            "mutation:AD20-deleted-guesses",
+            "mutation:AD20-failed-all-time"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD20"
+          ]
+        }
+      }
     }
   ]
 }

@@ -233,7 +233,32 @@ export function pgCursor(sql: Sql, ownerId: number): CursorStore {
   };
 }
 
-export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send: AdminDeps['send']; store: CursorStore; lang?: Lang; summaryHourUtc?: number; now?: () => Date; log?: (m: string) => void }) {
+export interface PayQueueHealth { pending: number; failed: number; oldestPendingSeconds: number | null }
+const SRC_LINE_MAX = 60;
+/** W4 (ARCHA.47): the daily report text. Counts only (no person). Stays under Telegram's 4096 characters: the source list is cut line by line, never in the middle. */
+export function formatDailyReport(lang: Lang, day: string, r: any, pq: PayQueueHealth | null): string {
+  const n = (v: unknown) => (typeof v === 'number' || typeof v === 'string' ? Number(v) : 0);
+  const m = r.money as { recent: { count: number; stars: number }; total: { count: number; stars: number }; refunds: { count: number; stars: number }; refundRequests: number | null } | null;
+  const queue = pq ? `${pq.pending} / ${pq.failed}${pq.oldestPendingSeconds === null ? '' : ` (${Math.round(pq.oldestPendingSeconds / 60)} min)`}` : '-';
+  const head = fill(t(lang, 'adminDailyReport'), {
+    day, u24: n(r.users.h24), u: n(r.users.total), t24: n(r.trees.h24), t: n(r.trees.total), g24: n(r.guesses.h24), g: n(r.guesses.total),
+    a24: n(r.active.h24), a: n(r.active.total), a2: n(r.active.twoDays),
+    p24: m ? m.recent.count : '-', s24: m ? m.recent.stars : '-', p: m ? m.total.count : '-', s: m ? m.total.stars : '-',
+    rf: m ? m.refunds.count : '-', rfs: m ? m.refunds.stars : '-', rq: m?.refundRequests ?? '-',
+    ww: n(r.wishes.written), wp: n(r.wishes.pending), wo: n(r.wishes.opened), ws: n(r.wishes.pushSent), wq: n(r.wishes.pushWaiting), wf: n(r.wishes.pushFailed),
+    fs: n(r.errors.failedSchedules), nf: n(r.errors.notificationsFailed24h), pq: queue,
+  });
+  const lines: string[] = [];
+  let size = head.length;
+  for (const x of r.sources as { source: string; users: number; users24: number; trees: number; guesses: number; purchases: number }[]) {
+    const line = `${String(x.source).slice(0, 32)}: +${n(x.users24)} / ${n(x.users)} · ${n(x.trees)} · ${n(x.guesses)} · ${n(x.purchases)}`.slice(0, SRC_LINE_MAX);
+    if (size + line.length + 1 > 3900) { lines.push('…'); break; }
+    lines.push(line); size += line.length + 1;
+  }
+  return `${head}\n${lines.join('\n')}`;
+}
+
+export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send: AdminDeps['send']; store: CursorStore; payQueue?: () => Promise<PayQueueHealth>; lang?: Lang; summaryHourUtc?: number; now?: () => Date; log?: (m: string) => void }) {
   const lang = o.lang ?? 'uz'; const now = o.now ?? (() => new Date()); const hour = o.summaryHourUtc ?? 4;   // 04:00 UTC = 09:00 in Tashkent
   const T = (k: Key, v: Record<string, string | number> = {}) => fill(t(lang, k), v);
   async function pass(): Promise<{ pushed: number }> {
@@ -256,8 +281,12 @@ export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send:
     const today = now().toISOString().slice(0, 10);
     if (cur && now().getUTCHours() >= hour && cur.summaryDay !== today) {
       const s = await call('inbox.summary', {});
+      // at most once a day: the day is stored BEFORE anything is sent, so a crash or a failed send loses a report instead of repeating it
+      await o.store.save({ ...next, summaryDay: today });
       await o.send(o.ownerId, T('adminSummary', { users: s.newUsers, refunds: s.refundRequests ?? '-', flags: s.openFlags ?? '-', reports: s.contentReports, appeals: s.appeals, tickets: s.openTickets ?? '-', failed: s.failedSchedules }));
       next.summaryDay = today; pushed++;
+      try { await o.send(o.ownerId, formatDailyReport(lang, today, s.report, o.payQueue ? await o.payQueue().catch(() => null) : null)); pushed++; }
+      catch (e) { (o.log ?? (() => {}))(`daily report not sent (${e instanceof Error ? e.name : 'error'})`); }
     } else if (!cur) next.summaryDay = today;   // no summary on the first pass of a day that has already started
     await o.store.save(next);
     return { pushed };

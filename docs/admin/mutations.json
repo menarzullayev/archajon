@@ -825,6 +825,66 @@
         "test/sources.test.ts"
       ],
       "why": "a date that does not exist (2026-02-30) would reach the database and fail with a 500"
+    },
+    {
+      "id": "AD20-active-one-day",
+      "cap": "AD20",
+      "file": "packages/db/migrations/0035_daily_report.sql",
+      "find": "(select count(*) from per_user where days >= 2)",
+      "replace": "(select count(*) from per_user where days >= 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/daily-report.test.ts"
+      ],
+      "why": "the Go/No-Go 'active 2+ days' number would equal plain active"
+    },
+    {
+      "id": "AD20-refunded-purchases",
+      "cap": "AD20",
+      "file": "packages/db/migrations/0035_daily_report.sql",
+      "find": "and sp.refunded_at is null) as purchases",
+      "replace": ") as purchases",
+      "pkg": "services/api",
+      "tests": [
+        "test/daily-report.test.ts"
+      ],
+      "why": "refunded purchases would count as revenue of a source"
+    },
+    {
+      "id": "AD20-window-off",
+      "cap": "AD20",
+      "file": "packages/db/migrations/0035_daily_report.sql",
+      "find": "'h24', (select count(*) from core.users where created_at > now() - interval '24 hours'))",
+      "replace": "'h24', (select count(*) from core.users))",
+      "pkg": "services/api",
+      "tests": [
+        "test/daily-report.test.ts"
+      ],
+      "why": "'new users in 24 hours' would be the total"
+    },
+    {
+      "id": "AD20-deleted-guesses",
+      "cap": "AD20",
+      "file": "packages/db/migrations/0035_daily_report.sql",
+      "find": "'guesses', jsonb_build_object('total', (select count(*) from core.guesses where deleted_at is null)",
+      "replace": "'guesses', jsonb_build_object('total', (select count(*) from core.guesses)",
+      "pkg": "services/api",
+      "tests": [
+        "test/daily-report.test.ts"
+      ],
+      "why": "removed guesses would still be counted"
+    },
+    {
+      "id": "AD20-failed-all-time",
+      "cap": "AD20",
+      "file": "packages/db/migrations/0035_daily_report.sql",
+      "find": "where status = 'failed' and created_at > now() - interval '24 hours')",
+      "replace": "where status = 'failed')",
+      "pkg": "services/api",
+      "tests": [
+        "test/daily-report.test.ts"
+      ],
+      "why": "old failed notifications would be reported as today's errors"
     }
   ]
 }

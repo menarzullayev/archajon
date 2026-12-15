@@ -218,6 +218,12 @@ export function createBot(d: BotDeps): Bot {
     await d.support.begin(ctx.from.id);
     return reply(ctx, t(langOf(ctx), 'supportAsk'));
   });
+  // W4: free-form feedback, stored and answered like a support message (topic `other`; the owner reads it with /support and answers with /reply)
+  bot.command('feedback', async (ctx) => {
+    if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'feedbackOff'));
+    await d.support.begin(ctx.from.id, 'feedback');
+    return reply(ctx, t(langOf(ctx), 'feedbackAsk'));
+  });
   bot.command('cancel', async (ctx) => {
     if (d.support && isPrivate(ctx) && ctx.from && await d.support.cancel(ctx.from.id)) return reply(ctx, t(langOf(ctx), 'supportCancelled'));
     return reply(ctx, t(langOf(ctx), 'unknown'));

@@ -1302,7 +1302,10 @@
             "mutation:B19-summary-every-pass",
             "mutation:B19-cursor-not-advanced",
             "mutation:B19-owner-rate-limited",
-            "mutation:B19-support-unsigned"
+            "mutation:B19-support-unsigned",
+            "mutation:B19-report-too-long",
+            "mutation:B19-report-day-after-send",
+            "mutation:B19-report-no-queue"
           ]
         },
         "docs": {
@@ -2031,6 +2034,71 @@
           "status": "ok",
           "evidence": [
             "grep:docs/bot/STATUS.md::B29"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "sozlama yo'q"
+        }
+      }
+    },
+    {
+      "id": "B30",
+      "name": "/feedback (W4): keyingi matn shifrlangan `other` mavzusidagi support xabari bo'ladi, egasi /support va /reply bilan o'qiydi/javob beradi; soatiga 5 xabar (to'lov yordamidan alohida); 7 tilda; guruhda yo'q",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('feedback'",
+            "test:services/bot/test/support.test.ts::the next private text becomes an ENCRYPTED topic `other` ticket"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::a group chat never starts feedback intake"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi kirish yo'li yo'q: mavjud support jadvallari va /reply"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/support.ts::support:feedback"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::without a key ring /feedback says it is not available",
+            "test:services/bot/test/support.test.ts::feedback and payment support keep separate tickets"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "har foydalanuvchining bitta qadami; bir vaqtdagi yuborishni bot.hit_rate_limit va ticket qulfi ushlaydi (mavjud B-qator)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B30-topic-payment",
+            "mutation:B30-shared-limit",
+            "mutation:B30-group-allowed"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B30"
           ]
         },
         "ops": {

@@ -1455,6 +1455,78 @@
         "test/bot.test.ts"
       ],
       "why": "the silent flag would never reach Telegram"
+    },
+    {
+      "id": "B30-topic-payment",
+      "cap": "B30",
+      "file": "services/bot/src/support.ts",
+      "find": "TOPIC[st?.step as keyof typeof TOPIC] ?? 'payment'",
+      "replace": "'payment'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "feedback would land in the payment tickets and merge with payment problems"
+    },
+    {
+      "id": "B30-shared-limit",
+      "cap": "B30",
+      "file": "services/bot/src/support.ts",
+      "find": "topic !== 'other' ? `support:${userId}` : `feedback:${userId}`",
+      "replace": "`support:${userId}`",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "a feedback flood would lock a person out of payment help"
+    },
+    {
+      "id": "B30-group-allowed",
+      "cap": "B30",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'feedbackOff'));",
+      "replace": "if (!d.support || !ctx.from) return reply(ctx, t(langOf(ctx), 'feedbackOff'));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/support.test.ts"
+      ],
+      "why": "/feedback in a group would start a private intake step"
+    },
+    {
+      "id": "B19-report-too-long",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "if (size + line.length + 1 > 3900)",
+      "replace": "if (false as boolean)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a long source list would push the daily report over Telegram's 4096 characters and it would not arrive"
+    },
+    {
+      "id": "B19-report-day-after-send",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "await o.store.save({ ...next, summaryDay: today });",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a failed send would repeat the daily report every minute"
+    },
+    {
+      "id": "B19-report-no-queue",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "fs: n(r.errors.failedSchedules), nf: n(r.errors.notificationsFailed24h), pq: queue,",
+      "replace": "fs: n(r.errors.failedSchedules), nf: n(r.errors.notificationsFailed24h), pq: '-',",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the payment queue health would never reach the owner"
     }
   ]
 }
