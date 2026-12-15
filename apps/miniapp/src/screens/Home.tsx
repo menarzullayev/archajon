@@ -34,8 +34,10 @@ export function Home() {
   const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState<{ displayName: string; score: number; slot: number } | null>(null);
   useEffect(() => {
-    if (boot.status === 'ready' && friendTree && !deepLinkHandled) { deepLinkHandled = true; navigate(`/g/${friendTree}`, { replace: true }); }
-  }, [boot.status, friendTree, navigate]);
+    // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2)
+    const target = friendTree ? `/g/${friendTree}` : launch.startParam === 'letters' ? '/letters' : null;
+    if (boot.status === 'ready' && target && !deepLinkHandled) { deepLinkHandled = true; navigate(target, { replace: true }); }
+  }, [boot.status, friendTree, launch.startParam, navigate]);
   if (boot.status === 'pending' || (boot.status === 'ready' && tree.isPending)) return <Skeleton />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') {

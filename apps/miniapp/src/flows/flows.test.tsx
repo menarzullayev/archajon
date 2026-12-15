@@ -35,7 +35,7 @@ const route = (table: Record<string, () => Response | Promise<Response>>): Handl
 function mount(initial: string) {
   const router = createMemoryRouter([
     { path: '/create', element: <Create /> }, { path: '/g/:id', element: <Guess /> }, { path: '/store', element: <Store /> },
-    { path: '/home', element: <Home /> }, { path: '/board', element: <Board /> },
+    { path: '/home', element: <Home /> }, { path: '/board', element: <Board /> }, { path: '/letters', element: <div>letters-screen</div> },
   ], { initialEntries: [initial] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={qc}><I18nProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
@@ -198,6 +198,15 @@ describe('home, profile and states', () => {
     h.handler = route({ 'GET /v1/trees/me': none, [`GET /v1/trees/${ID}`]: () => json({ error: 'NOT_FOUND' }, 404) });
     const router = mount('/home');
     await waitFor(() => expect(router.state.location.pathname).toBe(`/g/${ID}`));
+  });
+  it('W2: the wish-opening push button (startapp=letters) opens the wishes once per app start', async () => {
+    h.handler = route({ 'GET /v1/trees/me': none });
+    h.launch.startParam = 'letters';
+    const router = mount('/home');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/letters'));
+    router.navigate('/home');
+    await screen.findByText('Sening archang hali yo\'q');
+    expect(router.state.location.pathname).toBe('/home');   // not again on the next visit
   });
   it('an owner without guesses sees the empty state; with guesses sees them best first', async () => {
     const tree = { id: ID, title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 0, ornaments: [] as { displayName: string; score: number; slot: number }[] };

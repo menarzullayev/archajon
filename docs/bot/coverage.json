@@ -1967,6 +1967,77 @@
           "why": "sozlama yo'q"
         }
       }
+    },
+    {
+      "id": "B29",
+      "name": "Tilaklar ochildi push'i (W2): kind letters_opened, OVOZSIZ (disable_notification), /stop dan keyin yuborilmaydi, ~25 xabar/soniya, 7 tilda matn, 'Tilaklarni ochish' Mini App tugmasi (startapp=letters)",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/notifier.ts::case 'letters_opened'",
+            "test:services/bot/test/notifier.test.ts::is sent SILENTLY"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::the wishes-opened text exists in all seven languages"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi kirish yo'li yo'q: mavjud core.notification_claim/finish"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::disable_notification",
+            "test:services/bot/test/bot.test.ts::grammyTelegram: silent sends disable_notification"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::the wishes-opened text exists in all seven languages"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::skips a person who pressed /stop after it was queued",
+            "test:services/bot/test/notifier.test.ts::drains a burst bigger than one batch"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::two senders at once never send the same notification"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B29-not-silent",
+            "mutation:B29-stop-ignored",
+            "mutation:B29-no-pace",
+            "mutation:B29-no-deeplink",
+            "mutation:B29-single-batch",
+            "mutation:B29-http-not-silent"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B29"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "sozlama yo'q"
+        }
+      }
     }
   ]
 }

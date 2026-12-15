@@ -60,6 +60,14 @@ export const HANDLERS: Record<string, Handler> = {
       return rows.length;
     },
   },
+  'core.notify_opened_letters': {
+    run: async (c) => {
+      const rows = await c.port.query('core', 'select o_user_id, o_count, o_queued from core.notify_opened_letters()');
+      const queued = rows.filter((r) => r['o_queued'] === true).length;
+      if (rows.length > 0) c.log(`wishes opened: ${rows.length} owner(s), ${queued} push(es) queued`);   // counts only, never ids
+      return queued;
+    },
+  },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
   'ledger.run_reconciliation': {
     run: async (c) => {

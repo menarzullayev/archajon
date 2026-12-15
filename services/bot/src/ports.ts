@@ -62,7 +62,8 @@ export class BlockedError extends Error {
 
 /** Thin wrapper over bot.api so handlers are testable. */
 export interface TelegramPort {
-  sendMessage(chatId: number, text: string, buttons?: Button[][]): Promise<void>;
+  /** `silent`: Bot API disable_notification (no sound or vibration on the phone). */
+  sendMessage(chatId: number, text: string, buttons?: Button[][], opts?: { silent?: boolean }): Promise<void>;
   /** ARCHA.32 first message: an animation (file_id or https URL) with the text as caption. */
   sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<void>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;

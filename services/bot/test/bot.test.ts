@@ -346,6 +346,18 @@ describe('HTTP port implementations (no network: fakes only)', () => {
     const blocked = grammyTelegram({ sendMessage: async () => { throw tgErr(403); } } as never);
     await expect(blocked.sendMessage(1, 'x')).rejects.toMatchObject({ name: 'BlockedError' });
   });
+  it('grammyTelegram: silent sends disable_notification (also after a retry); normal sends do not', async () => {
+    const calls: Record<string, unknown>[] = [];
+    let n = 0;
+    const api = { sendMessage: async (_c: number, _t: string, o: Record<string, unknown>) => { calls.push(o); if (n++ === 2) throw tgErr(400); } } as never;
+    const tg = grammyTelegram(api);
+    await tg.sendMessage(1, 'x', undefined, { silent: true });
+    await tg.sendMessage(1, 'x');
+    await tg.sendMessage(1, 'x', [[{ text: 'a', url: 'https://e.test', style: 'danger' }]], { silent: true });   // 2nd call fails with 400 -> retried
+    expect(calls[0]!['disable_notification']).toBe(true);
+    expect(calls[1]!['disable_notification']).toBeUndefined();
+    expect(calls.slice(2).every((c) => c['disable_notification'] === true)).toBe(true);
+  });
   it('rawCall error never contains the token', async () => {
     const f = (async () => { throw new Error('connect https://api.telegram.org/botSECRETTOKEN/x'); }) as unknown as typeof fetch;
     await expect(rawCall('SECRETTOKEN', 'setMySettings', {}, f)).rejects.not.toThrow(/SECRETTOKEN/);

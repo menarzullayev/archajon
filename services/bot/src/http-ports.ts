@@ -106,10 +106,11 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
   const emoji = opts.customEmoji === true;
   // `style` is newer than grammY's types; cast, and retry without style/custom emoji if Telegram rejects the request.
   return {
-    async sendMessage(chatId, text, buttons) {
+    async sendMessage(chatId, text, buttons, opts) {
       const send = (rich: boolean) => {
         const entities = rich ? entitiesOf(text, emoji) : [];
         return api.sendMessage(chatId, text, {
+          ...(opts?.silent ? { disable_notification: true } : {}),
           ...(entities.length ? { entities } : {}),
           ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
         });

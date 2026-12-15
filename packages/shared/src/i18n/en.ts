@@ -20,6 +20,7 @@ export const en: Record<Key, string> = {
   nModRestrict: '⚠️ A moderator decision concerns you. If you disagree, you can appeal it.', nModRelief: '✅ The earlier decision was reversed.',
   nAppealAccepted: '✅ Your appeal was accepted: the decision was reversed.', nAppealRejected: 'Your appeal was reviewed: the decision stands.',
   nExportReady: '📦 Your data is ready. The download link works for 7 days.', nExportFailed: '❌ We could not prepare your data. Please request it again later.',
+  nLettersOpened: "🎄 Happy New Year! Your wishes box is open. Wishes: {n}.", btnOpenWishes: "🎁 Open the wishes",
   nGiftReceived: '🎁 Your tree received a gift!', nGuessReceived: '🎯 Someone took your quiz. See the result.',
   nJobDone: '✨ Your order is ready.', nJobFailed: '❌ The order could not be completed. Your points will be returned.', btnDecision: '📋 View the decision', btnYourData: '📦 My data',
   sirGroup: '🤫 I confirmed you are a member of this group. Tap the button to open the anonymous secrets.', sirOpen: '🤫 Group secrets', sirPrivate: 'Send this command in a group: the bot will confirm you are a member.', btnSir: '🤫 Open secrets',

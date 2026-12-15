@@ -39,6 +39,7 @@ export function render(n: QueuedNotification, baseUrl: string): { text: string; 
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
+    case 'letters_opened': return { text: t(l, 'nLettersOpened').replace('{n}', String(Math.max(0, Math.trunc(Number(p['count']) || 0)))), buttons: open(t(l, 'btnOpenWishes'), 'letters') };
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;
   }
@@ -46,26 +47,40 @@ export function render(n: QueuedNotification, baseUrl: string): { text: string; 
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
 export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast'];
+/** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
+export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened'];
+/** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */
+export const SILENT_KINDS: readonly string[] = ['letters_opened'];
+const PACE_MS = 40;
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean> }) {
+export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean> }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
     let sent = 0;
-    for (const n of await o.store.claim(o.batch ?? 20)) {
-      try {
-        const r = render(n, o.baseUrl);
-        if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
-        if (o.isOff && VALUE_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
-        await o.tg.sendMessage(n.userId, r.text, r.buttons);
-        await o.store.finish(n.id, 'sent');
-        sent++;
-      } catch (e) {
-        if (e instanceof BlockedError) { await o.store.finish(n.id, 'blocked', 'bot blocked by the user').catch(() => {}); continue; }
-        // class name only: messages from fetch/grammY can embed the bot token URL
-        log(`notification ${n.id} not sent (${e instanceof Error ? e.name : 'error'})`);
-        await o.store.finish(n.id, 'failed', e instanceof Error ? e.name : 'error').catch(() => {});
+    const size = o.batch ?? 20;
+    // keep claiming while full batches come back (a burst of wish pushes is thousands of rows); the cap keeps one pass finite
+    for (let pass = 0; pass < 200; pass++) {
+      const batch = await o.store.claim(size);
+      for (const n of batch) {
+        try {
+          const r = render(n, o.baseUrl);
+          if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
+          if (o.isOff && STOP_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
+          const silent = SILENT_KINDS.includes(n.kind);
+          await o.tg.sendMessage(n.userId, r.text, r.buttons, silent ? { silent: true } : undefined);
+          await o.store.finish(n.id, 'sent');
+          sent++;
+          if (silent) await (o.pace ?? (() => sleep(PACE_MS + Math.random() * 10)))();
+        } catch (e) {
+          if (e instanceof BlockedError) { await o.store.finish(n.id, 'blocked', 'bot blocked by the user').catch(() => {}); continue; }   // 403: chat gone or bot blocked, never retried
+          // class name only: messages from fetch/grammY can embed the bot token URL
+          log(`notification ${n.id} not sent (${e instanceof Error ? e.name : 'error'})`);
+          await o.store.finish(n.id, 'failed', e instanceof Error ? e.name : 'error').catch(() => {});
+        }
       }
+      if (batch.length < size) break;
     }
     return sent;
   }
