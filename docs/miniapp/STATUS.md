@@ -27,7 +27,7 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 | a11y | `ui/Screen.tsx`, `ui/contrast.test.ts` | sarlavhaga fokus, label/aria, progressbar, WCAG AA kontrast testi (ikki mavzu), `prefers-reduced-motion` |
 | Bundle chegarasi | `scripts/check-bundle.mjs` | `pnpm build` ichida: asosiy JS <= 180 kB, TreeScene <= 260 kB, CSS <= 12 kB (gzip) |
 | 3D archa | `src/tree/*` | r3f: konuslar, yulduz, API ornamentlari spiralda; lazy; WebGL yo'q bo'lsa 2D SVG zaxira |
-| Testlar | `src/**/*.test.ts(x)`, `e2e/*.spec.ts` | 80 vitest (mantiq + komponent oqimlari, soxta API) + 8 Playwright (soxta Telegram + soxta API) |
+| Testlar | `src/**/*.test.ts(x)`, `e2e/*.spec.ts` | 81 vitest (mantiq + komponent oqimlari, soxta API) + 8 Playwright (soxta Telegram + soxta API) |
 
 ## Tekshirildi (haqiqiy buyruqlar)
 | Tekshiruv | Natija |
