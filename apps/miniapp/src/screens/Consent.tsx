@@ -35,9 +35,11 @@ export function Consent() {
     navigate(nextStep({ ...onboarding, consent: true }, chosen) ?? '/home', { replace: true });
   };
   return (
-    <Authed><Screen art={<TreeArt animate={false} className="h-36 self-center" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
+    <Authed><Screen art={<TreeArt animate={false} className="h-52 self-center" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
+      <p className="m-0 rounded-(--radius-base) bg-surface p-4 text-sm text-muted">{t('uiConsentNote')}</p>
       <Box id="consent-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
       <Box id="consent-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
+      <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
     </Screen></Authed>
   );
 }

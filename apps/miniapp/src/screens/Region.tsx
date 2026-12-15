@@ -1,13 +1,17 @@
 import * as Radio from '@radix-ui/react-radio-group';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { useMe } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
+import { deviceTimezone } from '../api/timezone.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
+import { Button } from '../ui/Button.tsx';
+import { Icon } from '../ui/icons.tsx';
 import { ChoiceRow } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { ErrorState } from '../ui/States.tsx';
@@ -17,28 +21,98 @@ export const REGIONS = ['toshkent_sh', 'toshkent_v', 'samarqand', 'buxoro', 'xor
 export type Region = (typeof REGIONS)[number];
 export const regionKey = (r: string): Key | null => ((REGIONS as readonly string[]).includes(r) ? (`uiRegion_${r}` as Key) : null);
 
-/** Stitch 06 + 33: pick the region (PUT /v1/me); the regional ranking needs it. */
+/** Stitch 06: country (names from the browser's Intl data, search), the time zone (device zone, changeable from the Intl list) and,
+ *  for Uzbekistan, the region that the regional ranking needs. The API has no country field: the country only decides whether the region list shows. */
+const COUNTRIES = ['UZ', 'KZ', 'TJ', 'KG', 'TM', 'RU', 'TR'] as const;
+const ZONE_LIST_MAX = 60;
+const allZones = (): string[] => {
+  const zones = (Intl as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
+  return zones.length ? zones : [deviceTimezone() ?? 'UTC'];
+};
+
+/** Stitch 06 + 33: country, time zone and region in one save (PUT /v1/me). */
 export function RegionPick() {
-  const { t } = useI18n();
-  const navigate = useNavigate();
-  const toast = useToast();
-  const qc = useQueryClient();
   const me = useMe(true);
-  const save = useMutation({
-    mutationFn: (region: Region) => unwrap(api.PUT('/v1/me', { body: { region } })),
-    onSuccess: async () => { haptic.notify('success'); toast(t('uiRegionSaved'), 'success'); await qc.invalidateQueries({ queryKey: ['me'] }); await qc.invalidateQueries({ queryKey: ['leaderboard'] }); navigate('/board', { replace: true }); },
-  });
-  if (save.error) return <ErrorState error={save.error} onRetry={() => save.reset()} />;
   return (
     <Authed>
       <Back to="/profile" />
-      <Screen title={t('uiRegionTitle')} hint={t('uiRegionHint')}>
-        <Q q={me}>{(m) => (
-          <Radio.Root value={m.region ?? ''} onValueChange={(v) => save.mutate(v as Region)} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
+      <Q q={me} rows={6}>{(m) => <RegionForm saved={{ region: m.region as Region | null, timezone: m.timezone }} />}</Q>
+    </Authed>
+  );
+}
+
+function RegionForm({ saved }: { saved: { region: Region | null; timezone: string } }) {
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [country, setCountry] = useState<string>('UZ');
+  const [query, setQuery] = useState('');
+  const [region, setRegion] = useState<Region | null>(null);
+  const [zone, setZone] = useState<string | null>(null);
+  const [zoneOpen, setZoneOpen] = useState(false);
+  const [zoneQuery, setZoneQuery] = useState('');
+  const names = useMemo(() => new Intl.DisplayNames([lang], { type: 'region' }), [lang]);
+  const name = (code: string) => (code === 'other' ? t('uiCountryOther') : (names.of(code) ?? code));
+  const q = query.trim().toLocaleLowerCase(lang);
+  const shown = [...COUNTRIES, 'other'].filter((c) => name(c).toLocaleLowerCase(lang).includes(q));
+  const zoneNow = zone ?? saved.timezone;
+  const zoneMatches = useMemo(() => allZones().filter((z) => z.toLocaleLowerCase('en').includes(zoneQuery.trim().toLocaleLowerCase('en'))).slice(0, ZONE_LIST_MAX), [zoneQuery]);
+  const regionNow = region ?? saved.region;
+  const device = deviceTimezone() ?? '';
+  const detectedUz = device === 'Asia/Tashkent' || device === 'Asia/Samarkand';
+
+  const save = useMutation({
+    mutationFn: async () => {
+      const body: { region?: Region; timezone?: string } = {};
+      if (country === 'UZ' && region && region !== saved.region) body.region = region;
+      if (zone && zone !== saved.timezone) body.timezone = zone;
+      if (Object.keys(body).length) await unwrap(api.PUT('/v1/me', { body }));
+    },
+    onSuccess: async () => { haptic.notify('success'); toast(t('uiRegionSaved'), 'success'); await qc.invalidateQueries({ queryKey: ['me'] }); await qc.invalidateQueries({ queryKey: ['leaderboard'] }); navigate('/board', { replace: true }); },
+  });
+  if (save.error) return <ErrorState error={save.error} onRetry={() => save.reset()} />;
+
+  return (
+    <Screen title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button variant="accent" busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
+      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
+        className="min-h-(--size-input) w-full rounded-(--radius-base) border border-primary bg-surface px-4 text-lg outline-none focus-visible:border-accent" />
+      <Radio.Root value={country} onValueChange={setCountry} aria-label={t('uiWhereFrom')} className="flex flex-col gap-2">
+        {shown.map((c) => (
+          <ChoiceRow key={c} value={c}
+            leading={<span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-ink">{c === 'other' ? <Icon name="globe" size={20} /> : c}</span>}
+            badge={c === 'UZ' && detectedUz ? <span className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent-text">{t('uiAutoDetected')}</span> : undefined}>
+            {name(c)}
+          </ChoiceRow>
+        ))}
+      </Radio.Root>
+
+      <div className="flex items-center justify-between gap-3 rounded-(--radius-base) bg-surface px-4 py-3">
+        <p className="m-0 text-sm text-muted">{t('uiTimezoneLine', { zone: zoneNow.replaceAll('_', ' ') })}</p>
+        <button type="button" onClick={() => setZoneOpen((o) => !o)} aria-expanded={zoneOpen} className="press min-h-12 px-2 font-semibold text-accent-text">{t('uiChange')}</button>
+      </div>
+      {zoneOpen && (
+        <div className="flex flex-col gap-2">
+          <input type="search" value={zoneQuery} onChange={(e) => setZoneQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
+            className="min-h-(--size-input) w-full rounded-(--radius-base) border border-primary bg-surface px-4 text-lg outline-none focus-visible:border-accent" />
+          <ul className="m-0 flex max-h-64 list-none flex-col gap-1 overflow-y-auto p-0">
+            {zoneMatches.map((z) => (
+              <li key={z}><button type="button" aria-pressed={z === zoneNow} onClick={() => setZone(z)} className={`press min-h-10 w-full rounded-(--radius-base) border px-3 text-start text-sm ${z === zoneNow ? 'border-accent bg-surface-2' : 'border-transparent'}`}>{z.replaceAll('_', ' ')}</button></li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {country === 'UZ' ? (
+        <>
+          <p className="m-0 font-semibold">{t('uiRegionTitle')}</p>
+          <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region)} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
             {REGIONS.map((r) => <ChoiceRow key={r} value={r}>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
           </Radio.Root>
-        )}</Q>
-      </Screen>
-    </Authed>
+        </>
+      ) : (
+        <p className="m-0 text-sm text-muted">{t('uiRegionOnlyUz')}</p>
+      )}
+    </Screen>
   );
 }

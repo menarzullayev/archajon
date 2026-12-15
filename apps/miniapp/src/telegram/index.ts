@@ -6,6 +6,13 @@ export interface TelegramLaunch {
   startParam: string | null;
   /** Telegram's own colour scheme, from the launch theme params. */
   scheme: 'dark' | 'light' | null;
+  /** The user's Telegram app language (user.language_code). A hint only: the app never switches language by itself. */
+  language: string | null;
+}
+
+/** Telegram's language code from the signed initData `user` field; null when absent or unreadable. */
+export function telegramLanguage(initData: string | null): string | null {
+  try { return (JSON.parse(new URLSearchParams(initData ?? '').get('user') ?? 'null') as { language_code?: string } | null)?.language_code ?? null; } catch { return null; }
 }
 
 /** Relative luminance of a #rrggbb colour: below 0.5 counts as dark. */
@@ -25,7 +32,7 @@ export function initTelegram(): TelegramLaunch {
   try { initData = retrieveRawInitData() ?? null; } catch { /* no launch params */ }
   try { scheme = schemeFromBg(retrieveLaunchParams().tgWebAppThemeParams?.bg_color); } catch { /* no theme */ }
   const params = initData ? new URLSearchParams(initData) : null;
-  return { initData, startParam: params?.get('start_param') ?? null, scheme };
+  return { initData, startParam: params?.get('start_param') ?? null, scheme, language: telegramLanguage(initData) };
 }
 
 /** Fills --tg-viewport-* (safe-area insets) and expands the app; a no-op outside Telegram. */
