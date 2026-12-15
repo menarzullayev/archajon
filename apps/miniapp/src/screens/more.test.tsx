@@ -14,7 +14,7 @@ vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, ret
 
 const { I18nProvider } = await import('../i18n/index.tsx');
 const { Letters, WriteLetter } = await import('./Letters.tsx');
-const { Promo, SendPoints, Refund } = await import('./Money.tsx');
+const { Promo, SendPoints, Refund, Transactions, shortRef, packStars } = await import('./Money.tsx');
 const { TreeSettings } = await import('./TreeSettings.tsx');
 const { AiNew, AiJob } = await import('./Ai.tsx');
 const { RegionPick } = await import('./Region.tsx');
@@ -31,7 +31,7 @@ const route = (table: Record<string, () => Response>) => async (req: Request) =>
 function mount(initial: string) {
   const router = createMemoryRouter([
     { path: '/letters', element: <Letters /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
-    { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> },
+    { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> }, { path: '/transactions', element: <Transactions /> }, { path: '/wallet', element: <p>wallet</p> },
     { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <p>home</p> }, { path: '/profile', element: <p>profile</p> },
     { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
   ], { initialEntries: [initial] });
@@ -62,7 +62,7 @@ describe('letters', () => {
     mount('/letters');
     await screen.findByText(/Hali maktub yo'q/);
     cleanup();
-    h.handler = route({ 'GET /v1/trees/me/letters': () => json({ error: 'INTERNAL' }, 500) });
+    h.handler = route({ 'GET /v1/trees/me/letters': () => json({ error: 'RATE_LIMITED' }, 429) });
     mount('/letters');
     await screen.findByRole('button', { name: 'Qayta urinish' }, { timeout: 5000 }); // a 5xx is retried twice first
   });
@@ -234,5 +234,61 @@ describe('region and data', () => {
     await screen.findByText(/O'chirish so'raldi/);
     fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await screen.findByRole('button', { name: "Hisobni o'chirish" });
+  });
+});
+
+describe('transaction history', () => {
+  const tx = (id: number, delta: number, reason: string, chargeId: string | null = null) => ({ id, delta, balanceAfter: 10, reason, chargeId, createdAt: '2026-12-15T10:00:00.000Z' });
+  const page = (req: Request, pages: Record<string, unknown>) => json(pages[new URL(req.url).searchParams.get('cursor') ?? 'first']);
+  it('shows points and Stars of a pack, only a short payment reference, and loads the next page by cursor', async () => {
+    const seen: (string | null)[] = [];
+    h.handler = (req) => { seen.push(new URL(req.url).searchParams.get('cursor')); return page(req, {
+      first: { transactions: [tx(30, 25, 'purchase_pack', 'ch_ABCDEFGHIJ123456'), tx(29, -3, 'spend_ai_image')], nextCursor: 29 },
+      29: { transactions: [tx(28, 5, 'referral')], nextCursor: null } }); };
+    mount('/transactions');
+    await screen.findByText('+25 ball');
+    expect(screen.getByText('82 ⭐')).toBeTruthy();                 // pack_25 costs 82 Stars
+    expect(screen.getByText('To\'lov №123456')).toBeTruthy();       // last 6 characters only
+    expect(document.body.textContent).not.toContain('ABCDEFGHIJ');   // never the full charge id
+    expect(screen.getByText('−3 ball')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: "Yana ko'rsatish" }));
+    await screen.findByText("Do'st taklifi");
+    expect(seen).toEqual([null, '29']);
+    expect(screen.queryByRole('button', { name: "Yana ko'rsatish" })).toBeNull(); // last page: nothing more to load
+  });
+  it('an empty history says so', async () => {
+    h.handler = () => json({ transactions: [], nextCursor: null });
+    mount('/transactions');
+    await screen.findByText("Hali harakat yo'q");
+  });
+  it('a failing first page shows the error state and retry loads it', async () => {
+    let fail = true;
+    h.handler = () => (fail ? json({ error: 'RATE_LIMITED' }, 429) : json({ transactions: [tx(1, 5, 'signup_bonus')], nextCursor: null }));
+    mount('/transactions');
+    const retry = await screen.findByRole('button', { name: 'Qayta urinish' });
+    fail = false;
+    fireEvent.click(retry);
+    await screen.findByText('Xush kelibsiz bonusi');
+  });
+  it('a failing next page keeps the rows and offers a retry', async () => {
+    let fail = true;
+    h.handler = (req) => (new URL(req.url).searchParams.get('cursor') && fail ? json({ error: 'RATE_LIMITED' }, 429) : page(req, { first: { transactions: [tx(2, 5, 'promo_redeem')], nextCursor: 1 }, 1: { transactions: [tx(1, 5, 'signup_bonus')], nextCursor: null } }));
+    mount('/transactions');
+    fireEvent.click(await screen.findByRole('button', { name: "Yana ko'rsatish" }));
+    await screen.findByRole('alert');
+    expect(screen.getByText('Promokod')).toBeTruthy();
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Qayta urinish' }));
+    await screen.findByText('Xush kelibsiz bonusi');
+  });
+  it('an unknown reason falls back to "Boshqa"; short ref and Stars helpers', async () => {
+    h.handler = () => json({ transactions: [tx(1, 2, 'something_new')], nextCursor: null });
+    mount('/transactions');
+    await screen.findByText('Boshqa');
+    expect(shortRef('abcdef123456')).toBe('123456');
+    expect(shortRef('abc')).toBe('abc');
+    expect(packStars('purchase_pack', 5)).toBe(19);
+    expect(packStars('purchase_pack', 7)).toBeUndefined();
+    expect(packStars('referral', 5)).toBeUndefined();
   });
 });

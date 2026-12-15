@@ -21,8 +21,8 @@ import { Shell } from './ui/Shell.tsx';
 const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(load); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
 const Account = (n: 'Profile' | 'Settings' | 'DataScreen' | 'Help' | 'About' | 'Blocked') => page(() => import('./screens/Account.tsx').then((m) => ({ default: m[n] })));
 const Profile = Account('Profile'), Settings = Account('Settings'), DataScreen = Account('DataScreen'), Help = Account('Help'), About = Account('About'), Blocked = Account('Blocked');
-const Money = (n: 'Wallet' | 'Promo' | 'SendPoints' | 'Refund' | 'Pro') => page(() => import('./screens/Money.tsx').then((m) => ({ default: m[n] })));
-const Wallet = Money('Wallet'), Promo = Money('Promo'), SendPoints = Money('SendPoints'), Refund = Money('Refund'), Pro = Money('Pro');
+const Money = (n: 'Wallet' | 'Promo' | 'SendPoints' | 'Refund' | 'Pro' | 'Transactions') => page(() => import('./screens/Money.tsx').then((m) => ({ default: m[n] })));
+const Wallet = Money('Wallet'), Promo = Money('Promo'), SendPoints = Money('SendPoints'), Refund = Money('Refund'), Pro = Money('Pro'), Transactions = Money('Transactions');
 const Ai = (n: 'AiHub' | 'AiNew' | 'AiJob' | 'AiHistory') => page(() => import('./screens/Ai.tsx').then((m) => ({ default: m[n] })));
 const AiHub = Ai('AiHub'), AiNew = Ai('AiNew'), AiJob = Ai('AiJob'), AiHistory = Ai('AiHistory');
 const Letters = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.Letters })));
@@ -57,6 +57,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/send', element: <SendPoints /> },
       { path: '/refund', element: <Refund /> },
       { path: '/pro', element: <Pro /> },
+      { path: '/transactions', element: <Transactions /> },
       { path: '/settings', element: <Settings /> },
       { path: '/data', element: <DataScreen /> },
       { path: '/help', element: <Help /> },
