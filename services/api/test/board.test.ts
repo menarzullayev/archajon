@@ -116,6 +116,15 @@ describe('region and friends boards', () => {
     expect(small.json.entries).toHaveLength(1);
     expect(small.json.me.rank).toBe(3);
   });
+
+  it('friends: an unlisted or closed friend tree is never ranked, whatever the period', async () => {
+    await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A!, body: { visibility: 'unlisted' } });
+    await call(env, 'PUT', `/v1/trees/${tree.B}/visibility`, { token: tok.B!, body: { visibility: 'closed' } });
+    for (const period of ['today', 'week', 'all']) {
+      const r = await board('C', `category=friends&period=${period}`);
+      expect(ranks(r).map((x) => x[0]), period).toEqual(['C']);   // only C's own listed tree is left
+    }
+  });
 });
 
 describe('query rules and compatibility', () => {
