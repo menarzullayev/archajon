@@ -1364,6 +1364,174 @@
         "test/enqueue.test.ts"
       ],
       "why": "a Kazakh or Tajik poem or greeting would be refused at the door"
+    },
+    {
+      "id": "W24-five-friends-threshold",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "if friends >= 5 then",
+      "replace": "if friends >= 4 then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "four friends would already earn five_friends (2 points too early)"
+    },
+    {
+      "id": "W24-gold-at-silver",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "if lvl in ('gold','diamond') then",
+      "replace": "if lvl in ('silver','gold','diamond') then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a silver tree would earn gold_tree (3 points too early)"
+    },
+    {
+      "id": "W24-first-guess-to-owner",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "if core.grant_achievement(p_guesser, 'first_guess')",
+      "replace": "if core.grant_achievement(p_owner, 'first_guess')",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "the owner would get the friend's first_guess instead of the friend"
+    },
+    {
+      "id": "W24-any-code",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "if p_code not in ('first_tree','first_guess','five_friends','silver_tree','gold_tree') then",
+      "replace": "if false then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "streak_7 and midnight_open (no definition) could be granted"
+    },
+    {
+      "id": "W24-tree-event-ignored",
+      "cap": "W24",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, null)', [e.topic, t.ownerId, t.treeId]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "creating a tree would never grant first_tree"
+    },
+    {
+      "id": "W24-guess-event-ignored",
+      "cap": "W24",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, $4::bigint)', [e.topic, g.ownerId, g.treeId, g.guesserId]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a guess would never grant first_guess, five_friends, silver_tree or gold_tree"
+    },
+    {
+      "id": "W24-deleted-tree-levels",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "select level into lvl from core.trees where id = p_tree and owner_id = p_owner and deleted_at is null;",
+      "replace": "select level into lvl from core.trees where id = p_tree and owner_id = p_owner;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a deleted tree would still earn silver_tree / gold_tree"
+    },
+    {
+      "id": "W24-deleted-user-granted",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "select u.id, p_code from core.users u where u.id = p_user and u.deleted_at is null",
+      "replace": "select u.id, p_code from core.users u where u.id = p_user",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "an erased account would get an achievement row (and points) again"
+    },
+    {
+      "id": "W24-deleted-guess-counted",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "where t.owner_id = p_owner and t.deleted_at is null and g.deleted_at is null;",
+      "replace": "where t.owner_id = p_owner and t.deleted_at is null;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "removed guesses would count toward five_friends"
+    },
+    {
+      "id": "W24-grant-not-idempotent",
+      "cap": "W24",
+      "file": "packages/db/migrations/0031_achievements_by_name.sql",
+      "find": "on conflict (user_id, code) do nothing;",
+      "replace": ";",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a repeated event would fail or grant (and pay) a second time"
+    },
+    {
+      "id": "W25-purchase-event-ignored",
+      "cap": "W25",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await q('core', 'select core.record_source_purchase($1::bigint, $2, $3::integer)', [p.userId, p.chargeId, p.stars]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "purchases would never reach the per-source report"
+    },
+    {
+      "id": "W25-refund-not-marked",
+      "cap": "W25",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await q('core', 'select core.refund_source_purchase($1)', [p.chargeId]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a refunded purchase would still count as revenue of its source"
+    },
+    {
+      "id": "W25-purchase-without-source",
+      "cap": "W25",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "select p_charge, p_user, p_stars where exists (select 1 from core.user_sources where user_id = p_user)",
+      "replace": "select p_charge, p_user, p_stars",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "purchases of people with no source would be stored too (data kept without a reason)"
+    },
+    {
+      "id": "W25-charge-twice",
+      "cap": "W25",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "on conflict (charge_id) do nothing;",
+      "replace": ";",
+      "pkg": "services/worker",
+      "tests": [
+        "test/achievements-sources.test.ts"
+      ],
+      "why": "a redelivered payment event would fail or count the purchase twice"
     }
   ]
 }

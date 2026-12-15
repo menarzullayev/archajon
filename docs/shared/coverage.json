@@ -1810,6 +1810,58 @@
           ]
         }
       }
+    },
+    {
+      "id": "FN02",
+      "name": "Funnel: start_pressed va tree_created ixtiyoriy `src` (manba kodi, [a-z0-9_]{1,32}); versiya o'zgarmaydi (buzmaydigan qo'shimcha)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/funnel.ts::export const SOURCE_CODE",
+            "grep:docs/shared/funnel.schema.json::\"src\""
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::...(src ? { src } : {})",
+            "grep:services/api/src/routes/trees.ts::src ? { src } : {}"
+          ]
+        },
+        "consumer": {
+          "status": "na",
+          "why": "analytics.events ga yoziladi; manba hisoboti core.user_sources dan (AD19)"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/funnel.test.ts::every sample: valid ones parse, invalid ones are rejected, and no event is missing samples",
+            "grep:docs/shared/funnel-samples.json::\"src\": \"tg\""
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/funnel-samples.json::\"src\": \"TG\"",
+            "test:packages/shared/test/funnel.test.ts::no schema changed in a breaking way"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:FN02-src-uppercase",
+            "mutation:FN02-src-length",
+            "mutation:FN02-src-required"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::FN02"
+          ]
+        }
+      }
     }
   ]
 }

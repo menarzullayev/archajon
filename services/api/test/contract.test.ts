@@ -130,6 +130,7 @@ describe('response contract', () => {
     await hit('get', '/internal/users/:id/status', { internal: true, path: { id: '2' } });
     await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
     await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
+    await hit('post', '/internal/users/:id/source', { internal: true, path: { id: '2' }, body: { src: 'tg' } });
     await hit('post', '/internal/funnel', { internal: true, body: { userId: 2, name: 'start_pressed', props: { source: 'plain' } } });
     await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'a secret to keep' } });
     await hit('get', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' } });

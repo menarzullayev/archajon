@@ -32,15 +32,17 @@ describe('outbox reactions', () => {
     await outboxHandler('core', port)({ id: 2, topic: 'guess.submitted.v1', payload: { treeId: ID, ownerId: 7, guesserId: 8, score: 9 } });
     await outboxHandler('jobs', port)({ id: 3, topic: 'job.finished.v1', payload: { jobId: ID, userId: 7, ok: true } });
     await outboxHandler('ledger', port)({ id: 4, topic: 'gift.paid.v1', payload: { orderId: ID, treeId: ID, senderId: 8, ownerId: 7, giftId: 'star', stars: 50 } });
-    expect(calls[0]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9 }), `guess:${ID}:8`]);
-    expect(calls[1]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
-    expect(calls[2]!.params).toEqual([ID, ID, 8, 'star', 50]);
+    expect(calls[0]!.params).toEqual(['guess.submitted.v1', 7, ID, 8]);   // FLOWS-1: the achievements first, then the notification
+    expect(calls[1]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9 }), `guess:${ID}:8`]);
+    expect(calls[2]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
+    expect(calls[3]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.every((c) => c.schema === 'core')).toBe(true);
   });
   it('a refunded payment is announced to the user once (the key is the charge)', async () => {
     const { port, calls } = fakePort();
     await outboxHandler('ledger', port)({ id: 8, topic: 'payment.refunded.v1', payload: { userId: 7, chargeId: 'ch-1', kind: 'points_pack', stars: 19 } });
-    expect(calls[0]!.params).toEqual([7, 'payment_refunded', JSON.stringify({ kind: 'points_pack', stars: 19 }), 'refund:ch-1']);
+    expect(calls[0]!.params).toEqual(['ch-1']);   // the per-source purchase is marked refunded
+    expect(calls[1]!.params).toEqual([7, 'payment_refunded', JSON.stringify({ kind: 'points_pack', stars: 19 }), 'refund:ch-1']);
   });
   it('a rejected refund request is announced to the user once', async () => {
     const { port, calls } = fakePort();
@@ -55,7 +57,9 @@ describe('outbox reactions', () => {
   });
   it('other topics are ignored; a malformed payload throws so it is retried and eventually dead-lettered', async () => {
     const { port, calls } = fakePort();
-    await outboxHandler('core', port)({ id: 5, topic: 'tree.created.v1', payload: {} });
+    await outboxHandler('core', port)({ id: 5, topic: 'points.changed.v1', payload: {} });
+    expect(calls).toHaveLength(0);
+    await expect(outboxHandler('core', port)({ id: 5, topic: 'tree.created.v1', payload: {} })).rejects.toThrow();
     expect(calls).toHaveLength(0);
     await expect(outboxHandler('core', port)({ id: 6, topic: 'user.deleted.v1', payload: { userId: 'x' } })).rejects.toThrow();
     expect(calls).toHaveLength(0);   // nothing was half-done

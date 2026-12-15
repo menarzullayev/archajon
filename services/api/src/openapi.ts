@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ADMIN_ROLES } from './admin/types.ts';
 import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
-import { FunnelBody, LanguageBody, Member, NotificationsBody } from './routes/internal.ts';
+import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from './routes/internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
@@ -110,6 +110,7 @@ export const Responses = {
   userStatus: z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean() }),
   updated: z.object({ updated: z.boolean() }),
   tracked: z.object({ tracked: z.boolean() }),
+  sourceRecorded: z.object({ recorded: z.boolean() }),
   adminActions: z.object({ role: z.enum(ADMIN_ROLES), actions: z.array(z.object({ name: z.string(), risk: z.enum(['low', 'medium', 'high']), reveals: z.string().nullable() })) }),
   adminResult: z.discriminatedUnion('status', [
     z.object({ status: z.literal('done'), action: z.string(), result: z.unknown() }),
@@ -234,6 +235,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/internal/users/:id/status', tag: 'internal', summary: 'Ban, language and notification switch of a user, without creating one (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.userStatus, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/language', tag: 'internal', summary: 'The language the person chose in the bot (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: LanguageBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/notifications', tag: 'internal', summary: '/stop and turn-back-on: the notification master switch (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: NotificationsBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'post', path: '/internal/users/:id/source', tag: 'internal', summary: 'The first marketing source of a person, from /start src_<code> (bot, HMAC; recorded=false when the person already has one; no account needed)', auth: 'hmac', params: { id: 'integer' }, body: SourceBody, status: 200, response: Responses.sourceRecorded, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/funnel', tag: 'internal', summary: 'One anonymised funnel event of the first-start flow (bot, HMAC; tracked=false when ANON_PEPPER is not set)', auth: 'hmac', body: FunnelBody, status: 200, response: Responses.tracked, errors: { ...E(400, 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
 ];
 

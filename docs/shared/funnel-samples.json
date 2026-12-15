@@ -1,11 +1,11 @@
 {
   "note": "Append-only. Real-looking props of every funnel event (ARCHA.32). `valid` must keep parsing with the current schema; `invalid` must keep being rejected. A breaking change needs a new .vN name.",
-  "start_pressed.v1": { "valid": [{ "source": "plain" }, { "source": "deep_link" }, { "source": "referral" }], "invalid": [{ "source": "ad" }, {}, { "source": "plain", "userId": 1 }] },
+  "start_pressed.v1": { "valid": [{ "source": "plain" }, { "source": "deep_link" }, { "source": "referral" }, { "source": "plain", "src": "tg" }, { "source": "referral", "src": "ref" }, { "source": "plain", "src": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }], "invalid": [{ "source": "ad" }, {}, { "source": "plain", "userId": 1 }, { "source": "plain", "src": "TG" }, { "source": "plain", "src": "" }, { "source": "plain", "src": "a-b" }, { "source": "plain", "src": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" }] },
   "language_changed.v1": { "valid": [{ "lang": "uz" }, { "lang": "ru" }, { "lang": "en" }], "invalid": [{ "lang": "xx" }, {}] },
   "miniapp_opened.v1": { "valid": [{}], "invalid": [{ "userId": 1 }] },
   "consent_given.v1": { "valid": [{ "kind": "terms" }, { "kind": "privacy" }], "invalid": [{ "kind": "cookies" }, {}] },
   "age_band.v1": { "valid": [{ "band": "under13" }, { "band": "13_15" }, { "band": "16_17" }, { "band": "18plus" }], "invalid": [{ "band": "12" }, { "band": "u13" }, { "band": 13 }] },
-  "tree_created.v1": { "valid": [{}], "invalid": [{ "treeId": "x" }] },
+  "tree_created.v1": { "valid": [{}, { "src": "yt" }], "invalid": [{ "treeId": "x" }, { "src": "Ig" }, { "src": 7 }] },
   "first_share.v1": { "valid": [{}], "invalid": [{ "chatId": 1 }] },
   "notifications_opt_out.v1": { "valid": [{}], "invalid": [{ "reason": "spam" }] }
 }

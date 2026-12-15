@@ -118,7 +118,9 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
       await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
       return tree.id;
     });
-    await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', {});
+    // the funnel event carries the person's marketing source (the code only) when there is one; a failed lookup never fails the request
+    const src = await sql<{ source: string }[]>`select source from core.user_sources where user_id = ${uid}`.then((r) => r[0]?.source, () => undefined);
+    await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', src ? { src } : {});
     return c.json({ id }, 201);
   });
 

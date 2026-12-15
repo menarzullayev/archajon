@@ -24,9 +24,7 @@ const NO_PRODUCER: Partial<Record<EventTopic, string>> = {
 /** Topics written but intentionally not consumed by any service. */
 const NO_CONSUMER: Partial<Record<EventTopic, string>> = {
   'user.registered.v1': 'audit/analytics stream; no service reacts yet',
-  'tree.created.v1': 'audit/analytics stream; no service reacts yet',
   'points.changed.v1': 'audit/analytics stream; the balance is read from the ledger, not from events',
-  'payment.paid.v1': 'audit/analytics stream; the paid payment is already applied inside the ledger transaction',
   'user.deletion_requested.v1': 'deletion runs on the scheduler (core.process_due_deletions in worker/scheduler.ts) over core.deletion_requests, not on the event; the event is the audit trail',
   'job.requested.v1': 'no producer yet (see NO_PRODUCER)',
 };

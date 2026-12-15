@@ -38,6 +38,8 @@ const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 /** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
 export const COMMANDS_PER_MINUTE = 10;
 const START_REF = /^ref_(\d{1,20})$/;
+/** Marketing source (shared SOURCE_CODE rule, lowercase only): /start src_<code>. ref_<id> counts as the source 'ref' (the id is never stored). */
+const START_SRC = /^src_([a-z0-9_]{1,32})$/;
 const STATUS_TIMEOUT_MS = 700;
 /** The queue worker leaves a fresh payment alone this long: the handler is still trying inline (up to 3 x 15 s ledger timeout plus the backoff). */
 const PAY_GRACE_SECONDS = 60;
@@ -153,7 +155,10 @@ export function createBot(d: BotDeps): Bot {
       return reply(ctx, name ? t(l, 'startTreeNamed').replace('{name}', name) : t(l, 'startTree'), [[open(ctx, t(l, 'btnGuess'), `tree_${treeId}`)]]);
     }
     // No payload, a referral, or a malformed one: the first message (idempotent: pressing /start again sends the same message).
-    if (uid) track(uid, 'start_pressed', { source: START_REF.test(arg) ? 'referral' : 'plain' });
+    const src = START_SRC.exec(arg)?.[1] ?? (START_REF.test(arg) ? 'ref' : undefined);
+    // the first start of a person keeps its source (the API ignores later ones); analytics must never hold up the reply
+    if (uid && src && isPrivate(ctx)) void d.api.recordSource(uid, src).catch(() => {});
+    if (uid) track(uid, 'start_pressed', { source: START_REF.test(arg) ? 'referral' : 'plain', ...(src ? { src } : {}) });
     if (!isPrivate(ctx)) return reply(ctx, t(l, 'startPitch'), [[open(ctx, t(l, 'btnMakeTree'))]]);
     return sendFirst(ctx, l);
   });

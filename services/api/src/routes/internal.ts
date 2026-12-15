@@ -5,11 +5,12 @@ import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
 import { track } from '../funnel.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
-import { FunnelEvents, type FunnelEventName } from '@archajon/shared';
+import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
+export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE) });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -96,6 +97,14 @@ export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps):
         select u.id, ${b.on}, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz') from core.users u where u.id = ${uid} and u.deleted_at is null
       on conflict (user_id) do update set notify_all = ${b.on}, updated_at = now() returning 1`;
     return c.json({ updated: r.length > 0 });
+  });
+
+  // the bot saw /start src_<code> (or ref_<id> as 'ref'): the FIRST source of a person is kept, a later one changes nothing. No account is needed or created.
+  app.post('/internal/users/:id/source', async (c) => {
+    const uid = userId(c);
+    const b = await json(c, SourceBody);
+    const [r] = await sql<{ recorded: boolean }[]>`select core.record_source(${uid}, ${b.src}) as recorded`;
+    return c.json({ recorded: r!.recorded });
   });
 
   // funnel events from the bot: the id is anonymised here (ANON_PEPPER) and only schema-checked props are stored

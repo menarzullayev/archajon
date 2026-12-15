@@ -66,6 +66,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     async setNotifications(userId, on) {
       return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/notifications`, { on }, 3000)).updated;
     },
+    async recordSource(userId, src) {
+      return z.object({ recorded: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/source`, { src }, 2000)).recorded;
+    },
     async track(userId, name, props) {
       // analytics must never hold up or break a reply
       await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/funnel`, { userId, name, props }, 2000).catch(() => {});
