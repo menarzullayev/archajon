@@ -67,7 +67,7 @@ export function Guess() {
           <Button variant="ghost" icon="star" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
           <Button variant="text" onClick={() => setReport(true)}>{t('uiReport')}</Button>
         </div>
-        <div className="w-full text-left"><ShareSheet treeId={id} ownerName={owner} /></div>
+        <div className="w-full text-start"><ShareSheet treeId={id} ownerName={owner} /></div>
         <GiftSheet treeId={id} open={gift} onOpenChange={setGift} />
         <ReportSheet treeId={id} open={report} onOpenChange={setReport} />
       </Screen>

@@ -72,6 +72,8 @@ const NAMES = {
   en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree' },
   kk: { pack: (n: number) => `${n} ұпай`, packDesc: 'Archajon: ұпай пакеті', pro: 'Archajon Pro (30 күн)', proDesc: 'Pro жазылымы, әр 30 күн сайын жаңарады', giftDesc: 'Archajon: шыршаға виртуалды сыйлық' },
   tg: { pack: (n: number) => `${n} хол`, packDesc: 'Archajon: бастаи холҳо', pro: 'Archajon Pro (30 рӯз)', proDesc: 'Обунаи Pro, ҳар 30 рӯз нав мешавад', giftDesc: 'Archajon: тӯҳфаи виртуалӣ барои арча' },
+  tr: { pack: (n: number) => `${n} puan`, packDesc: 'Archajon: puan paketi', pro: 'Archajon Pro (30 gün)', proDesc: 'Pro aboneliği, her 30 günde bir yenilenir', giftDesc: 'Archajon: ağaca sanal bir hediye' },
+  ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة' },
 } as const;
 
 export type InvoiceFailure = { code: 404 | 409 | 422 | 429 | 502; error: string };

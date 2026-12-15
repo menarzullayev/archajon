@@ -22,8 +22,8 @@ function Body() {
   const d = tree.data!, level = asLevel(d.level), n = d.guessCount, next = nextLevel(n);
   return (
     <Screen align="center" title={t('uiAchTitle')} art={<TrophyArt className="mt-2 h-28 w-28" />} hint={t('uiLevelNow', { level: t(LEVEL_KEYS[level]) })}>
-      {next ? <div className="w-full text-left"><BarProgress value={n} max={LEVEL_AT[next.level]} label={t('uiAchProgress', { level: t(LEVEL_KEYS[next.level]), n: next.need })} /><p className="mt-2 mb-0 text-muted">{t('uiAchProgress', { level: t(LEVEL_KEYS[next.level]), n: next.need })}</p></div> : <p className="m-0 font-semibold text-accent-text">{t('uiAchTop')}</p>}
-      <ul className="m-0 flex w-full flex-col gap-2 p-0 text-left">
+      {next ? <div className="w-full text-start"><BarProgress value={n} max={LEVEL_AT[next.level]} label={t('uiAchProgress', { level: t(LEVEL_KEYS[next.level]), n: next.need })} /><p className="mt-2 mb-0 text-muted">{t('uiAchProgress', { level: t(LEVEL_KEYS[next.level]), n: next.need })}</p></div> : <p className="m-0 font-semibold text-accent-text">{t('uiAchTop')}</p>}
+      <ul className="m-0 flex w-full flex-col gap-2 p-0 text-start">
         {LEVELS.map((l) => {
           const got = LEVELS.indexOf(l) <= LEVELS.indexOf(level);
           return <li key={l} className="list-none"><Card className="flex items-center gap-3 p-3"><Icon name={got ? 'checkCircle' : 'lock'} className={got ? 'text-success' : 'text-muted'} /><span className="min-w-0 flex-1 font-semibold">{t(LEVEL_KEYS[l])}</span>{l !== 'plain' && <span className="text-muted">{LEVEL_AT[l]}</span>}</Card></li>;

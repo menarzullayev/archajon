@@ -46,7 +46,7 @@ export interface Col<R> { h: string; c: (r: R) => ReactNode }
 /** One DOM for both layouts: a table from 768px up, stacked labelled cards below (see .rt in index.css). */
 export function Table<R>({ rows, cols, rowKey }: { rows: R[]; cols: Col<R>[]; rowKey: (r: R) => string | number }) {
   return (
-    <table className="rt w-full border-collapse text-left">
+    <table className="rt w-full border-collapse text-start">
       <thead><tr>{cols.map((c) => <th key={c.h} scope="col" className="border-b border-line px-2 py-2 text-sm text-muted">{c.h}</th>)}</tr></thead>
       <tbody>{rows.map((r) => <tr key={rowKey(r)}>{cols.map((c) => <td key={c.h} data-label={c.h} className="border-b border-line px-2 py-2 align-top">{c.c(r)}</td>)}</tr>)}</tbody>
     </table>

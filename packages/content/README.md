@@ -5,7 +5,7 @@ Built-in question bank for Archajon (table `core.questions`, `author_id` NULL) i
 **Review status: the Uzbek, Russian and English text has NOT been reviewed by a native editor yet.** It was drafted by an AI model. Treat wording, idiom and humour as a first draft; some Uzbek phrasings are likely unnatural. Do not ship to production before a native-speaker pass (Uzbek first).
 
 ## Layout
-- `data/questions.{uz,ru,en,kk,tg}.json` - array of `{ id, topic, body, options[4] }`.
+- `data/questions.{uz,ru,en,kk,tg,tr,ar}.json` - array of `{ id, topic, body, options[4] }`.
 - `src/schema.ts` - zod schema and constants mirroring the DB CHECKs (topics, langs, body 5-200, exactly 4 options, option 1-60 chars).
 - `src/seed.ts` - loads and validates the JSON, builds the SQL.
 - `scripts/build-seed.ts` - writes `dist/seed-questions.sql` (gitignored). Run with `node --experimental-strip-types` (Node >= 24, no tsx needed).
@@ -27,12 +27,19 @@ psql "$DATABASE_URL_ADMIN" -v ON_ERROR_STOP=1 -f packages/content/dist/seed-ques
 ```
 One transaction, 600 `INSERT ... WHERE NOT EXISTS`, safe to rerun. Needs migration 0011 (languages `kk`, `tg` are in `core.languages`) and a UTF-8 database. The API (`GET /v1/questions?lang=kk|tg`), jobs (`language`), invoices and broadcasts accept kk and tg since migration 0030.
 
+### Loading tr + ar (Turkey and Middle East, ARCHA.36; owner runs it, never against hsm from here)
+```
+pnpm --filter @archajon/content build:seed -- --langs tr,ar
+psql "$DATABASE_URL_ADMIN" -v ON_ERROR_STOP=1 -f packages/content/dist/seed-questions.tr-ar.sql
+```
+Same properties as above (one transaction, 600 `INSERT ... WHERE NOT EXISTS`, safe to rerun, UTF-8 database). `core.languages` already has `tr` and `ar` (migration 0011, `enabled = false`: no code reads that flag today).
+
 ## Seed idempotency
 No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in row with same lang AND body)`, so reruns add nothing. Consequence: editing the body of an existing question inserts a NEW row and leaves the old one; deactivate the old one (`active = false`) by hand, since questions may already be referenced by `core.tree_questions`. The target database must be UTF-8.
 
 ## Adding questions
 1. Append to the right `data/questions.<lang>.json`; id = `<topic>-<lang>-<NNN>`, next free number, never reuse or renumber.
-2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50 (ARCHA.29: >= 300 per language).
+2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50, tr 50, ar 50 (ARCHA.29: >= 300 per language).
 3. Run `test` and `build:seed`.
 
 See `REVIEW.md` for the repeatable AI review (checklist per language, `review-report`).

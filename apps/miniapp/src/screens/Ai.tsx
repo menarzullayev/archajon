@@ -42,7 +42,7 @@ export function AiHub() {
       <Screen title={t('uiAiTitle')} hint={t('uiAiHint')}>
         <ul className="m-0 flex flex-col gap-2 p-0">
           {KINDS.map((k) => (
-            <li key={k.kind} className="list-none"><button type="button" onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-left"><span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span><span className="min-w-0 flex-1 truncate font-heading text-lg font-bold">{t(k.label)}</span><Chip tone="gold">{cost(t, k.cost)}</Chip></button></li>
+            <li key={k.kind} className="list-none"><button type="button" onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-start"><span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span><span className="min-w-0 flex-1 truncate font-heading text-lg font-bold">{t(k.label)}</span><Chip tone="gold">{cost(t, k.cost)}</Chip></button></li>
           ))}
         </ul>
         <Button variant="ghost" icon="clock" onClick={() => navigate('/ai/history')}>{t('uiAiHistory')}</Button>
@@ -105,7 +105,7 @@ export function AiJob() {
       <Q q={q}>{(j) => (
         <Screen align="center" art={<ScenePine mood={j.state === 'failed' ? 'sleep' : 'night'} className="mt-2 w-48" />} title={j.state === 'done' ? t('uiAiDone') : j.state === 'failed' ? t('uiJobFailed') : t('uiJobRunning')}
           {...(j.state === 'done' ? {} : { hint: t(j.state === 'failed' ? (j.refunded ? 'uiAiFailed' : 'uiAiFailedNoRefund') : 'uiAiRunning') })}>
-          {j.state === 'done' && j.text && <Card className="w-full whitespace-pre-wrap break-words text-left">{j.text}</Card>}
+          {j.state === 'done' && j.text && <Card className="w-full whitespace-pre-wrap break-words text-start">{j.text}</Card>}
           {j.state === 'done' && !j.text && j.hasFile && <p className="m-0 text-muted">{t('uiAiFileSoon')}</p>}
         </Screen>
       )}</Q>
@@ -127,7 +127,7 @@ export function AiHistory() {
           <ul className="m-0 flex flex-col gap-2 p-0">
             {ids.map((id, i) => {
               const j = jobs[i]?.data;
-              return <li key={id} className="list-none"><button type="button" onClick={() => navigate(`/ai/job/${id}`)} className="press flex min-h-row w-full items-center justify-between gap-3 rounded-(--radius-base) bg-surface px-4 text-left"><span className="min-w-0 truncate font-semibold">{j ? t(KINDS.find((k) => k.kind === j.kind)?.label ?? 'uiAiTitle') : '…'}</span><Chip>{j ? t(STATE_KEY[j.state] ?? 'uiJobRunning') : '…'}</Chip></button></li>;
+              return <li key={id} className="list-none"><button type="button" onClick={() => navigate(`/ai/job/${id}`)} className="press flex min-h-row w-full items-center justify-between gap-3 rounded-(--radius-base) bg-surface px-4 text-start"><span className="min-w-0 truncate font-semibold">{j ? t(KINDS.find((k) => k.kind === j.kind)?.label ?? 'uiAiTitle') : '…'}</span><Chip>{j ? t(STATE_KEY[j.state] ?? 'uiJobRunning') : '…'}</Chip></button></li>;
             })}
           </ul>
         )}

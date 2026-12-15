@@ -88,7 +88,7 @@ export function WriteLetter() {
       <Screen title={t('uiWriteWish')} hint={t('uiWishHint')} footer={<Button variant="accent" icon="mail" disabled={!ok || send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
         <label htmlFor="wish" className="font-semibold">{t('uiWishLabel')}</label>
         <textarea id="wish" value={text} maxLength={500} rows={6} onChange={(e) => setText(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
-        <p aria-hidden className="m-0 text-right text-sm text-muted">{[...text].length}/500</p>
+        <p aria-hidden className="m-0 text-end text-sm text-muted">{[...text].length}/500</p>
       </Screen>
     </Authed>
   );

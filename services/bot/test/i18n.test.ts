@@ -8,8 +8,8 @@ const SRC = join(import.meta.dirname, '../src');
 const keys = Object.keys(DICTS.uz) as Parameters<typeof t>[1][];
 
 describe('languages', () => {
-  it('uz, ru, en, kk and tg are all offered', () => {
-    expect([...LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg']);
+  it('uz, ru, en, kk, tg, tr and ar are all offered', () => {
+    expect([...LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar']);
   });
   it('every language answers every key with a non-empty string', () => {
     for (const l of LANGS) for (const k of keys) expect(typeof t(l, k) === 'string' && t(l, k).trim().length > 0, `${l}.${k}`).toBe(true);

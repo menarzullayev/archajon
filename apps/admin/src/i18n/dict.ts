@@ -1,6 +1,11 @@
-// Admin-only UI text (uz default, ru, en). Error messages are NOT here: they come from @archajon/shared (one source for every client).
-export const ADMIN_LANGS = ['uz', 'ru', 'en'] as const;
-export type AdminLang = (typeof ADMIN_LANGS)[number];
+// Admin-only UI text (uz default, ru, en, tr, ar). Error messages are NOT here: they come from @archajon/shared (one source for every client).
+import { LANGS, type Lang } from '@archajon/shared/i18n';
+import { tr } from './dict.tr.ts';
+import { ar } from './dict.ar.ts';
+
+/** Every product language is selectable; kk and tg use the Russian staff text (staff chrome only; error messages come from the shared dictionary in the chosen language). */
+export const ADMIN_LANGS = LANGS;
+export type AdminLang = Lang;
 
 const uz = {
   appName: 'Archajon admin', loading: 'Yuklanmoqda…', retry: 'Qayta urinish', cancel: 'Bekor qilish', close: 'Yopish', confirm: 'Tasdiqlash', search: 'Qidirish',
@@ -112,4 +117,4 @@ const en: Dict = {
   offlineTitle: 'No connection', offlineBody: 'No internet or the server does not answer.', errorTitle: 'Error',
 };
 
-export const ADMIN_DICTS: Record<AdminLang, Dict> = { uz: uz as Dict, ru, en };
+export const ADMIN_DICTS: Record<AdminLang, Dict> = { uz: uz as Dict, ru, en, kk: ru, tg: ru, tr, ar };

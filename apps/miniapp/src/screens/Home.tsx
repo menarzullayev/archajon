@@ -44,7 +44,7 @@ export function Home() {
         <Screen align="center" title={t('uiHomeNoTree')} art={<Tree ornaments={[]} placeholders />}>
           <Button variant="accent" trailing="arrowRight" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>
           <h2 className="mt-4 self-start text-h4">{t('uiHowTitle')}</h2>
-          <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-left">
+          <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-start">
             {STEPS.map(([icon, k], i) => (
               <li key={k}><Card className="flex items-center gap-3 p-3"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={icon} size={20} /></span><span className="min-w-0">{i + 1}. {t(k)}</span></Card></li>
             ))}
@@ -61,7 +61,7 @@ export function Home() {
     <>
       <Screen align="center" title={data.title || t('uiHomeTree')} art={<Tree ornaments={data.ornaments} />}>
         <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
-        <div className="flex w-full flex-col gap-3 text-left">
+        <div className="flex w-full flex-col gap-3 text-start">
           <div className="flex items-center gap-2"><Button variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
           <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
           {friends.length === 0 ? <EmptyState text={t('uiNoGuesses')}><Button variant="ghost" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button></EmptyState> : (

@@ -1298,7 +1298,7 @@ export interface operations {
                     /** @enum {string} */
                     region?: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
                     /** @enum {string} */
-                    languageCode?: "uz" | "ru" | "en" | "kk" | "tg";
+                    languageCode?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 };
             };
         };
@@ -1767,7 +1767,7 @@ export interface operations {
                     params: {
                         prompt: string;
                         /** @enum {string} */
-                        language: "uz" | "ru" | "en" | "kk" | "tg";
+                        language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     };
                     idempotencyKey: string;
                 } | {
@@ -1792,7 +1792,7 @@ export interface operations {
                         /** @enum {string} */
                         recipientKind: "friend" | "family" | "colleague" | "teacher";
                         /** @enum {string} */
-                        language: "uz" | "ru" | "en" | "kk" | "tg";
+                        language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     };
                     idempotencyKey: string;
                 };
@@ -2095,7 +2095,7 @@ export interface operations {
         parameters: {
             query?: {
                 topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "team";
-                lang?: "uz" | "ru" | "en" | "kk" | "tg";
+                lang?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 limit?: number;
             };
             header?: never;
@@ -4118,7 +4118,7 @@ export interface operations {
                     questionId?: number;
                     textKey?: string;
                     /** @enum {string} */
-                    lang: "uz" | "ru" | "en" | "kk" | "tg";
+                    lang: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     /** @enum {string} */
                     reason: "translation_error" | "wrong_meaning" | "offensive" | "typo" | "other";
                     comment?: string;
@@ -6955,7 +6955,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    lang: "uz" | "ru" | "en" | "kk" | "tg";
+                    lang: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 };
             };
         };

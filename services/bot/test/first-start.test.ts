@@ -40,7 +40,7 @@ describe('ARCHA.32: Uzbek is also the answer when the stored language cannot be 
 });
 
 describe('ARCHA.32: the first /start message', () => {
-  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg)', async () => {
+  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg, tr, ar)', async () => {
     const me = person({ language_code: 'en' });
     await h.deliver(msg('/start', { from: me }));
     const m = last();
@@ -49,8 +49,8 @@ describe('ARCHA.32: the first /start message', () => {
     expect(m.buttons![0]).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]);
     expect(m.buttons![1]).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
     const langs = m.buttons!.slice(2).flat() as { text: string; callbackData: string }[];
-    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s']);
-    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ']);
+    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s']);
+    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية']);
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
   });
   it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {

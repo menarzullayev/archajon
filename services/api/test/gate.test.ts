@@ -99,7 +99,7 @@ describe('consent + age gate in the API', () => {
     expect((await call(env, 'GET', '/v1/me/moderation', { token: t })).status).toBe(200);
   });
 
-  it('every gate error is a 403 listed in the error table with a text in all five languages', async () => {
+  it('every gate error is a 403 listed in the error table with a text in all seven languages', async () => {
     const { ERRORS } = await import('@archajon/shared');
     for (const k of ['CONSENT_REQUIRED', 'AGE_REQUIRED', 'AGE_RESTRICTED'] as const) expect(ERRORS[k].status).toBe(403);
   });
