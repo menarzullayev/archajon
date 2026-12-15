@@ -1,0 +1,44 @@
+/* GENERATED from docs/design/tokens.json by scripts/gen-tokens.mjs. Do not edit. */
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+  --c-bg: #012727;
+  --c-surface: #0A3433;
+  --c-surface-2: #10413F;
+  --c-border: #1C5753;
+  --c-text: #DBF2F3;
+  --c-text-muted: #9CC4C4;
+  --c-primary: #157670;
+  --c-primary-contrast: #FFFFFF;
+  --c-accent: #FDBB41;
+  --c-accent-contrast: #012727;
+  --c-danger: #E4572E;
+  --c-danger-contrast: #FFFFFF;
+  --c-focus: #FDBB41;
+  --font-heading: 'Rubik Variable', system-ui, sans-serif;
+  --font-body: 'Manrope Variable', system-ui, sans-serif;
+  --size-text-min: 14px;
+  --size-touch: 48px;
+  --radius-base: 12px;
+  --radius-pill: 999px;
+  --motion-duration-fast: 200ms;
+  --motion-duration-base: 300ms;
+  --motion-duration-slow: 400ms;
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-theme='light'] {
+  color-scheme: light;
+  --c-bg: #F3FBFB;
+  --c-surface: #FFFFFF;
+  --c-surface-2: #DBF2F3;
+  --c-border: #A9CFCF;
+  --c-text: #012727;
+  --c-text-muted: #3E6564;
+  --c-primary: #0F5F5A;
+  --c-primary-contrast: #FFFFFF;
+  --c-accent: #E59A0E;
+  --c-accent-contrast: #012727;
+  --c-danger: #C4401B;
+  --c-danger-contrast: #FFFFFF;
+  --c-focus: #0F5F5A;
+}

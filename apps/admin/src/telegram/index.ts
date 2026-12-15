@@ -1,0 +1,65 @@
+import { backButton, hapticFeedback, init, miniApp, retrieveLaunchParams, retrieveRawInitData, viewport } from '@telegram-apps/sdk';
+
+export interface TelegramLaunch {
+  /** The signed initData string, or null outside Telegram. Never log it. */
+  initData: string | null;
+  startParam: string | null;
+  languageCode: string | null;
+  /** Telegram's own colour scheme, from the launch theme params. */
+  scheme: 'dark' | 'light' | null;
+}
+
+/** Relative luminance of a #rrggbb colour: below 0.5 counts as dark. */
+export function schemeFromBg(hex: string | undefined): 'dark' | 'light' | null {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
+  if (!m) return null;
+  const n = parseInt(m[1]!, 16);
+  const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
+  return lum < 0.5 ? 'dark' : 'light';
+}
+
+/** Reads the launch parameters; every SDK call is guarded because the app also opens in a plain browser. */
+export function initTelegram(): TelegramLaunch {
+  let initData: string | null = null;
+  let scheme: TelegramLaunch['scheme'] = null;
+  try { init(); } catch { /* not inside Telegram */ }
+  try { initData = retrieveRawInitData() ?? null; } catch { /* no launch params */ }
+  try { scheme = schemeFromBg(retrieveLaunchParams().tgWebAppThemeParams?.bg_color); } catch { /* no theme */ }
+  const params = initData ? new URLSearchParams(initData) : null;
+  let languageCode: string | null = null;
+  try { languageCode = params?.get('user') ? (JSON.parse(params.get('user')!) as { language_code?: string }).language_code ?? null : null; } catch { /* malformed user */ }
+  return { initData, startParam: params?.get('start_param') ?? null, languageCode, scheme };
+}
+
+/** Fills --tg-viewport-* (safe-area insets) and expands the app; a no-op outside Telegram. */
+export async function mountViewport(): Promise<void> {
+  try {
+    if (miniApp.mountSync.isAvailable()) miniApp.mountSync();
+    if (viewport.mount.isAvailable()) await viewport.mount();
+    if (viewport.bindCssVars.isAvailable()) viewport.bindCssVars();
+    if (viewport.expand.isAvailable()) viewport.expand();
+  } catch { /* older client or plain browser: env(safe-area-inset-*) still applies */ }
+}
+
+/** Shows Telegram's native back button while `onBack` is set; returns the cleanup. */
+export function bindBackButton(onBack: (() => void) | null): () => void {
+  try {
+    if (!onBack) { if (backButton.hide.isAvailable()) backButton.hide(); return () => {}; }
+    if (backButton.mount.isAvailable()) backButton.mount();
+    if (backButton.show.isAvailable()) backButton.show();
+    const off = backButton.onClick.isAvailable() ? backButton.onClick(onBack) : () => {};
+    return () => { off(); if (backButton.hide.isAvailable()) backButton.hide(); };
+  } catch { return () => {}; }
+}
+
+type Impact = 'light' | 'medium' | 'heavy' | 'rigid' | 'soft';
+export const haptic = {
+  impact(style: Impact = 'light') { try { if (hapticFeedback.impactOccurred.isAvailable()) hapticFeedback.impactOccurred(style); } catch { /* unsupported */ } },
+  notify(type: 'success' | 'warning' | 'error') { try { if (hapticFeedback.notificationOccurred.isAvailable()) hapticFeedback.notificationOccurred(type); } catch { /* unsupported */ } },
+  select() { try { if (hapticFeedback.selectionChanged.isAvailable()) hapticFeedback.selectionChanged(); } catch { /* unsupported */ } },
+};
+
+export function closeApp(): void {
+  try { if (miniApp.close.isAvailable()) { miniApp.close(); return; } } catch { /* fall through */ }
+  window.close();
+}
