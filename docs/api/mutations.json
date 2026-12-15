@@ -708,8 +708,8 @@
       "id": "AP24-kind-shape-unchecked",
       "cap": "AP24",
       "file": "services/api/src/routes/content-reports.ts",
-      "find": ".refine((b) => (b.targetKind === 'bot_text'",
-      "replace": ".refine((b) => true || (b.targetKind === 'bot_text'",
+      "find": "if (b.targetKind === 'bot_text') return b.textKey",
+      "replace": "if (true) return true; if (b.targetKind === 'bot_text') return b.textKey",
       "pkg": "services/api",
       "tests": [
         "test/content-reports.test.ts"

@@ -176,7 +176,7 @@ test('owner deletes a guess after a confirm step, then restores it', async ({ pa
   await expect(page.getByText("Dilnoza ning shari o'chirildi")).toBeVisible();
   await expect(page.getByRole('button', { name: /Dilnoza · 8/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Qaytarish' }).click();
-  await expect(page.getByText('Shar qaytarildi')).toBeVisible();
+  await expect(page.getByText('Shar qaytarildi', { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: /Dilnoza · 8/ })).toBeVisible();
   expect(seen.posts.map((p) => p.path).filter((x) => x !== '/v1/auth')).toEqual(['/v1/guesses/41', '/v1/guesses/41/restore']); // delete then restore
 });
@@ -207,7 +207,7 @@ test('AI result: report with a reason; an API error is shown and the sheet stays
   await expect(page.getByRole('dialog')).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Yuborish' }).click();
-  await expect(page.getByText('Shikoyat yuborildi')).toBeVisible();
+  await expect(page.getByText('Shikoyat yuborildi', { exact: true })).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(seen.posts.at(-1)).toEqual({ path: '/v1/content-reports', body: { targetKind: 'job', jobId: 'j1', lang: 'uz', reason: 'other' } });
 });
