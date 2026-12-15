@@ -98,7 +98,7 @@ describe('POST /v1/auth/oidc', () => {
     refused(await ok({ nonce: 'a-different-nonce-1234' }));
     refused(await ok({ nonce: undefined }));
     refused(await ok({ id: undefined }));
-    refused(await ok({ id: '9' }));
+    expect((await ok({ id: '9' })).status).toBe(200);   // the real service sends the id as a string of digits (see the describe below)
     refused(await ok({ id: -9 }));
     refused(await ok({ id: 9.5 }));
     // `sub` is Telegram's opaque id, never the user id: a token with sub = the staff id and a different id is the other person
@@ -229,12 +229,12 @@ describe('the Telegram port (token exchange and key set over HTTP)', () => {
 describe('diagnoseIdToken (server log text only)', () => {
   it('names the failing check without printing the token, the nonce or the id', () => {
     const key = newKey('k1');
-    const t = signJwt(key, { ...goodClaims(1_000_000, STAFF), nonce: 'someone-elses-nonce-value', aud: 'other-client', id: 'not-a-number' as never });
+    const t = signJwt(key, { ...goodClaims(1_000_000, STAFF), nonce: 'someone-elses-nonce-value', aud: 'other-client', id: true as never });
     const text = diagnoseIdToken(t, { clientId: CLIENT_ID, nonce: NONCE, nowMs: 1_000_000 });
     expect(text).toContain('aud=mismatch(other-client)');
     expect(text).toContain('nonce=mismatch');
-    expect(text).toContain('id_claim=string');
-    expect(text).toContain('claims_schema=id:invalid_type');
+    expect(text).toContain('id_claim=boolean');
+    expect(text).toContain('claims_schema=id:invalid_union');
     expect(text).not.toContain(t);
     expect(text).not.toContain('someone-elses-nonce-value');
     expect(text).not.toContain(NONCE);
@@ -245,6 +245,22 @@ describe('diagnoseIdToken (server log text only)', () => {
   it('a rejected token endpoint carries its HTTP status and error code as server-only detail', async () => {
     const port = telegramOidcPort({ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }, (async () => new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })) as typeof fetch);
     await expect(port.exchange({ code: 'c', codeVerifier: VERIFIER, redirectUri: REDIRECT })).rejects.toMatchObject({ kind: 'REJECTED', detail: 'token endpoint 400 invalid_grant' });
+  });
+});
+
+describe('the Telegram id claim', () => {
+  it('a login works when Telegram sends the id as a string of digits (what the real service does)', async () => {
+    tg.token = signJwt(tg.key, { ...goodClaims(env.clock.ms, STAFF), id: String(STAFF) as never });
+    const r = await login();
+    expect(r.status).toBe(200);
+  });
+  it.each(['', '0', '-5', '12abc', ' 9', '9.5', '1e3', '9'.repeat(17)])('a string id %j is refused', async (bad) => {
+    tg.token = signJwt(tg.key, { ...goodClaims(env.clock.ms, STAFF), id: bad as never });
+    refused(await login());
+  });
+  it.each([true, null, [9], { v: 9 }, 9.5, 0, -9] as const)('a non-id value %j is refused', async (bad) => {
+    tg.token = signJwt(tg.key, { ...goodClaims(env.clock.ms, STAFF), id: bad as never });
+    refused(await login());
   });
 });
 
