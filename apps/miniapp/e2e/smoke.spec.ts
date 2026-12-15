@@ -32,15 +32,15 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
   await mute.click();
   await expect(page.getByRole('switch', { name: 'Ovozni yoqish' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Davom etishdan oldin' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Davom etish' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: 'Davom etish', exact: true })).toBeDisabled();
   await page.getByRole('checkbox', { name: /Maxfiylik siyosati/ }).click();
   await page.getByRole('checkbox', { name: /Foydalanish shartlari/ }).click();
-  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
   await page.getByRole('radio', { name: '18 va undan katta' }).click();
-  await page.getByRole('button', { name: 'Davom etish' }).click();
+  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();
   await expect(page.getByTestId('tree')).toBeVisible();
@@ -55,6 +55,6 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
 
 test('outside Telegram (no launch params) the user sees the open-in-Telegram message, not a crash', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Davom etish' }).click(); // language; consent needs a session, so the open-in-Telegram message replaces it
+  await page.getByRole('button', { name: 'Davom etish', exact: true }).click(); // language; consent needs a session, so the open-in-Telegram message replaces it
   await expect(page.getByText(/Telegram ichida oching/)).toBeVisible();
 });
