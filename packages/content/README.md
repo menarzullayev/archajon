@@ -5,7 +5,7 @@ Built-in question bank for Archajon (table `core.questions`, `author_id` NULL) i
 **Review status: the Uzbek, Russian and English text has NOT been reviewed by a native editor yet.** It was drafted by an AI model. Treat wording, idiom and humour as a first draft; some Uzbek phrasings are likely unnatural. Do not ship to production before a native-speaker pass (Uzbek first).
 
 ## Layout
-- `data/questions.{uz,ru,en}.json` - array of `{ id, topic, body, options[4] }`.
+- `data/questions.{uz,ru,en,kk,tg}.json` - array of `{ id, topic, body, options[4] }`.
 - `src/schema.ts` - zod schema and constants mirroring the DB CHECKs (topics, langs, body 5-200, exactly 4 options, option 1-60 chars).
 - `src/seed.ts` - loads and validates the JSON, builds the SQL.
 - `scripts/build-seed.ts` - writes `dist/seed-questions.sql` (gitignored). Run with `node --experimental-strip-types` (Node >= 24, no tsx needed).
@@ -24,7 +24,7 @@ No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in
 
 ## Adding questions
 1. Append to the right `data/questions.<lang>.json`; id = `<topic>-<lang>-<NNN>`, next free number, never reuse or renumber.
-2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50 (ARCHA.29: >= 300 per language).
+2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50 (ARCHA.29: >= 300 per language).
 3. Run `test` and `build:seed`.
 
 See `REVIEW.md` for the repeatable AI review (checklist per language, `review-report`).

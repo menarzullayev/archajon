@@ -58,3 +58,31 @@ Editing a body of an already-seeded question inserts a new row (see README); the
 - uz warnings: same-template pairs (friends-uz-015/family-uz-034/classmates-uz-015, friends-uz-016/sweetheart-uz-010, friends-uz-030/sweetheart-uz-055, family-uz-019/032) are fine; sport-uz-004/023, 017/037, 020/046, 037/058 are same-opening, different question. sport-uz-058 option "Shug'ullanaman" and sport-uz-004 options are not grammatically parallel.
 - ru: many existing school questions use masculine past forms (classmates-*: «Любил», «Ездил», «Рисовал»); rewrite needed to be gender-neutral.
 - all languages: humour, idiom and cultural fit are AI judgement only.
+
+## kk and tg banks (2026-12-15): NOT native-reviewed
+Kazakh (kk, Cyrillic, 300 questions) and Tajik (tg, Cyrillic, 300 questions) were written by an AI in six topic batches and merged. No native speaker has read them. Automated gates only: schema, duplicate/similarity (`review-report`), forbidden-word tripwire (`test/forbidden.ts`, kk and tg lists added), seed twice on embedded PostgreSQL. Gates caught and fixed: tg friends-034 (emoji-only options) and tg classmates-002 (same question as friends-003, reworded).
+Register: formal "сіз" (kk) and "шумо" (tg), like the ru bank's «Вы»; neither language marks gender, so the gendered-past problem of ru does not exist here.
+Accepted `review-report` warnings: same-template pairs about different people/places (friends-kk-007/sweetheart-kk-003, sport-kk-002/025, sweetheart-tg-002/colleagues-tg-049, friends-tg-020/039, sweetheart-tg-004/012, classmates-tg-010/014) and 5 body-length outliers (sport-tg-002/027/047, sweetheart-kk-039/042).
+
+### Items for a native speaker (the writers flagged these as doubtful; the rest is unchecked too)
+- kk friends: 005, 011, 019, 024, 026, 033, 041, 042, 043, 045, 047, 048 (034/049 and 022/038 may overlap in meaning)
+- kk sweetheart: 003, 009, 017, 029, 039, 041, 042, 043, 046, 049
+- kk family: 007, 022 ("Шашу шашу" wording), 026, 027, 029, 040, 045, 048
+- kk colleagues: 005, 011, 017, 020, 029, 033, 038 (option grammar), 042
+- kk classmates: 006, 013, 014, 017, 025, 026, 028, 032, 036, 040, 043, 046
+- kk sport: 006, 008, 009, 013, 031, 032, 034, 042, 049
+- tg friends: 009, 019, 022, 030, 038, 044, 047, 048 (034 now "emoji + word" options: check)
+- tg sweetheart: 005, 007, 017, 026 (mixes "шумо" and "ӯ"), 029, 034, 039 (body probably ungrammatical), 042, 044, 045 (mix "шумо" with "we" forms)
+- tg family: 003, 013, 021, 022, 027, 030, 037, 041
+- tg colleagues: 011, 025, 034, 042, 045
+- tg classmates: 003, 012, 013, 024, 025, 026, 027 ("ассотсиатсия"), 036, 046 (option 4), 048 (option 3)
+- tg sport: 002, 007, 008, 015, 017, 018, 026, 027, 028, 030, 031, 032, 034, 036, 039, 040, 042, 044, 045, 047, 050 (026, 027, 047 may need rewriting)
+Also for the native editor: the tripwire lists for kk/tg are substring lists written by an AI (kk "сыра " has a trailing space to avoid "тапсыра-"; "арақ" can hide inside words: it did in tg colleagues-026 and was reworded). Read for religion/blessing wording and politics the lists cannot see. Humour, idiom and local colour (Наурыз/Навруз, Shymbulak, plov/oshi palav) are AI judgement only.
+
+### UI texts (packages/shared/src/i18n kk.ts, tg.ts)
+All keys now present in kk and tg (no more uz fallback). AI translation, same register as ru (informal "сен"/"ту" for the game, formal "сіз"/"шумо" for payments, errors and moderation). Santa is "Аяз ата" (kk) and "Бобои Барфӣ" (tg); the tree is "шырша" (kk) and "арча" (tg). Neither language inflects nouns after numerals, so no plural forms are needed ("{n} ұпай", "{n} хол"). Admin UI (apps/admin dict) is staff-only and stays uz/ru/en.
+
+## Review log (kk, tg)
+| Date | Scope | Checked | Changed |
+|---|---|---|---|
+| 2026-12-15 | kk 300, tg 300 new | schema, review-report, forbidden tripwire, seed twice; no human read | tg friends-034 options, tg classmates-002 rewritten |

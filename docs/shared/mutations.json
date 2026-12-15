@@ -765,16 +765,28 @@
       "why": "a Russian user would get no text for a temporary error"
     },
     {
-      "id": "I18N01-kk-no-fallback",
+      "id": "I18N01-kk-missing-key",
       "cap": "I18N01",
       "file": "packages/shared/src/i18n/kk.ts",
-      "find": "  ...uz,\n",
+      "find": "  uiNavLabel: 'Негізгі бөлімдер',\n",
       "replace": "",
       "pkg": "packages/shared",
       "tests": [
         "test/i18n.test.ts"
       ],
-      "why": "Kazakh users would lose every key that is not translated"
+      "why": "Kazakh users would get a missing text (undefined) for a key"
+    },
+    {
+      "id": "I18N01-tg-missing-key",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/tg.ts",
+      "find": "  uiNavLabel: 'Бахшҳои асосӣ',\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "Tajik users would get a missing text (undefined) for a key"
     },
     {
       "id": "I18N01-en-copy",
