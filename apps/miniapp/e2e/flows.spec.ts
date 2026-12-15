@@ -158,6 +158,8 @@ for (const [name, reply, expected] of [
   await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me/transactions': reply });
   await toHistory(page);
   await expect(page.getByText(expected)).toBeVisible({ timeout: 15_000 }); // a 5xx is retried twice before the error state shows
+});
+
 // ARCHA.51c retention: daily gift, daily tasks, referral numbers. The server decides the day and the progress; these specs prove what the screen sends and shows.
 import { DAILY, REFERRALS } from './harness.ts';
 const homeWithTasks = (extra: Record<string, { status?: number; json: unknown; delayMs?: number } | (() => { status?: number; json: unknown; delayMs?: number })> = {}) => ({

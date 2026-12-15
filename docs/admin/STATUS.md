@@ -161,3 +161,5 @@ Pushlar (har daqiqada API'dan so'raladi, kursor `bot.user_state.data.adminCursor
 
 ## AD21: retention.daily sozlamasi (W7, ARCHA.51c)
 `system.config_set` / `system.config_list` endi `retention.daily` ni ham biladi (kunlik sovg'a ballari, seriya bonuslari, vazifa maqsad va ballari, yoqish/o'chirish). Faqat egasi, ikki bosqichli; chegaralar ledger zaxira limitlari ichida (sovg'a <= 5+7, vazifa <= 2, maqsad 1-10). Admin UI da alohida ekran yo'q: ro'yxat/tahrir mavjud umumiy sozlamalar amali orqali.
+
+**Bundle (W7):** admin asosiy JS chegarasi 196 -> **199 kB** (umumiy lug'atga 32 retention matni x 7 til, o'lchangan 198.3 kB).
