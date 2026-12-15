@@ -18,7 +18,7 @@ afterAll(async () => { await env.close(); });
 // A owns everything; B is the attacker; C is an ordinary friend of A who wrote a letter and a guess on A's tree.
 const MARK = { name: 'Alisher-Marker-A', title: 'Marker-Tree-A', letter: 'secret-letter-body-of-C', guess: 'Marker-Guess-C' };
 let a: string, b: string, c: string, staff: string;
-let treeId: string, letterId: number, guessId: number, exportId: string, actionId: number;
+let jobId: string, treeId: string, letterId: number, guessId: number, exportId: string, actionId: number;
 beforeEach(async () => {
   await reset(env);
   await env.admin`delete from core.group_members`;
@@ -35,6 +35,7 @@ beforeEach(async () => {
   writeFileSync(join(media, 'exports', `${exportId}.json`), JSON.stringify({ userId: 1, marker: MARK.name }));
   await env.admin`update core.data_exports set status = 'ready', ready_at = now(), expires_at = now() + interval '6 days', asset_path = ${`exports/${exportId}.json`}, bytes = 10 where id = ${exportId}`;
   await call(env, 'POST', '/v1/me/deletion', { token: a });
+  jobId = (await call(env, 'POST', '/v1/jobs', { token: a, body: { kind: 'poem', params: { prompt: 'Marker-Prompt-A', language: 'uz' }, idempotencyKey: 'idor-key-00001' } })).json.jobId;
   actionId = (await call(env, 'POST', '/v1/admin/moderation', { token: staff, body: { kind: 'warn', targetKind: 'user', targetId: '1', reason: 'a warning about the marker user' } })).json.id;
 });
 
@@ -63,6 +64,7 @@ const MATRIX: Record<string, Attempt> = {
     after: async () => { expect((await env.admin`select deleted_at from core.guesses where id = ${guessId}`)[0]!.deleted_at).not.toBeNull(); await env.admin`update core.guesses set deleted_at = null where id = ${guessId}`; } },
   'post /v1/letters/:id/unlock': { ...forbidden('NOT_OWNER'), run: () => call(env, 'POST', `/v1/letters/${letterId}/unlock`, { token: b }),
     after: async () => expect(env.ledger.spends).toEqual([]) },
+  'get /v1/jobs/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/jobs/${jobId}`, { token: b }) },
   'get /v1/me/export/:id/download': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/me/export/${exportId}/download`, { token: b }) },
   'post /v1/moderation/:id/appeal': { ...forbidden('APPEAL_FORBIDDEN'), run: () => call(env, 'POST', `/v1/moderation/${actionId}/appeal`, { token: b, body: { body: 'I am not the person affected by this' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.moderation_appeals`)[0]!.n).toBe(0) },
@@ -84,6 +86,7 @@ describe('IDOR matrix: a second user against the first user\'s resources', () =>
     await env.admin`update core.trees set deleted_at = null where id = ${treeId}`;
     expect((await call(env, 'PATCH', `/v1/trees/${treeId}`, { token: a, body: { title: 'owner edit' } })).status).toBe(200);
     expect((await call(env, 'DELETE', `/v1/letters/${letterId}`, { token: a })).json).toEqual({ deleted: true });
+    expect((await call(env, 'GET', `/v1/jobs/${jobId}`, { token: a })).json).toMatchObject({ id: jobId, kind: 'poem', state: 'queued' });
   });
 
   it('operations open to any signed-in user on purpose leak no private data', async () => {
@@ -102,7 +105,7 @@ describe('IDOR matrix: a second user against the first user\'s resources', () =>
   });
 
   it('user-scoped reads never contain data of another user', async () => {
-    const reads: [string, string][] = [['GET', '/v1/me'], ['GET', '/v1/trees/me'], ['GET', '/v1/trees/me/letters'], ['GET', '/v1/me/deletion'], ['GET', '/v1/me/export'], ['GET', '/v1/me/moderation'], ['GET', '/v1/me/balance'], ['GET', '/v1/me/entitlements']];
+    const reads: [string, string][] = [['GET', '/v1/me'], ['GET', '/v1/trees/me'], ['GET', '/v1/trees/me/letters'], ['GET', '/v1/me/deletion'], ['GET', '/v1/me/export'], ['GET', '/v1/me/moderation'], ['GET', '/v1/me/balance'], ['GET', '/v1/me/entitlements'], ['GET', '/v1/me/consents']];
     for (const [m, p] of reads) {
       const r = await call(env, m, p, { token: b });
       expect(r.text, `${m} ${p} as B`).not.toMatch(new RegExp(`${MARK.name}|${MARK.title}|${MARK.letter}|${MARK.guess}|${exportId}`));

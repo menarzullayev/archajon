@@ -4,11 +4,13 @@ import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody } from './routes/internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
-import { BoardQuery, LimitQuery } from './routes/leaderboard.ts';
+import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
 import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
 import { ReportBody } from './routes/content.ts';
+import { AgeBody, ConsentBody } from './routes/consent.ts';
 import { ContentReportBody } from './routes/content-reports.ts';
+import { JobBody } from './routes/jobs.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
 import { CreateTree, EditTree, GuessBody, QuestionsQuery } from './routes/trees.ts';
@@ -52,6 +54,7 @@ const letter = z.union([
   z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), createdAt: date }),
 ]);
 const adminAction = z.object({ id: z.number().int() });
+const decision = z.object({ version: z.string(), granted: z.boolean(), at: date }).nullable();
 
 export const Responses = {
   health: z.object({ ok: z.boolean(), db: z.enum(['up', 'down']) }),
@@ -67,7 +70,7 @@ export const Responses = {
   treeEdited: z.object({ id: treeId, title: z.string() }),
   quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
-  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int(), createdAt: date })) }),
+  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
   leaderboard: z.object({
     scope: z.enum(['day', 'region', 'friends']), computedAt: date.nullable(),
     entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
@@ -107,6 +110,19 @@ export const Responses = {
     z.object({ status: z.literal('pending'), token: z.string().uuid(), expiresAt: date, action: z.string(), risk: z.enum(['low', 'medium', 'high']), preview: z.unknown() }),
     z.object({ status: z.literal('cancelled') }),
   ]),
+  consents: z.object({
+    required: z.object({ terms: z.string(), privacy: z.string(), marketing: z.string() }),
+    consents: z.object({ terms: decision, privacy: decision, marketing: decision }),
+    accepted: z.boolean(),
+    age: z.object({ band: z.enum(['under13', '13_15', '16_17', '18plus']).nullable(), allowed: z.boolean() }),
+  }),
+  consentRecorded: z.object({ id: z.number().int(), created: z.boolean() }),
+  age: z.object({ band: z.enum(['under13', '13_15', '16_17', '18plus']), allowed: z.boolean(), blocked: z.boolean() }),
+  jobAccepted: z.object({ jobId: z.string().uuid(), created: z.boolean(), charged: z.number().int() }),
+  job: z.object({
+    id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']),
+    createdAt: date, finishedAt: date.nullable(), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean(),
+  }),
   ok,
 };
 
@@ -119,6 +135,14 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED') } },
   { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region and/or language', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
+  { method: 'get', path: '/v1/me/consents', tag: 'consent', summary: 'Required legal text versions, the latest decision per kind, whether terms and privacy are accepted at the required version, and the age band', auth: 'session', status: 200, response: Responses.consents },
+  { method: 'post', path: '/v1/me/consents', tag: 'consent', summary: 'Record accepting or revoking terms, privacy or marketing at the required version (append-only; created=false when the latest decision is the same)', auth: 'session', body: ConsentBody, status: 201, response: Responses.consentRecorded,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(409, 'CONSENT_VERSION_STALE') } },
+  { method: 'put', path: '/v1/me/age', tag: 'consent', summary: 'Declare the age band once; under13 wipes the account (blocked=true) and the session dies; a different band later is refused', auth: 'session', body: AgeBody, status: 200, response: Responses.age,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(409, 'AGE_ALREADY_SET') } },
+  { method: 'post', path: '/v1/jobs', tag: 'jobs', summary: 'Start an AI or video job: price from the ledger, idempotent on idempotencyKey (a retry returns the same job and never charges twice), 20 per hour', auth: 'session', body: JobBody, status: 202, response: Responses.jobAccepted,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_JOB'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/jobs/:id', tag: 'jobs', summary: 'State of one of the caller\'s own jobs (another person\'s job answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.job, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
   { method: 'post', path: '/v1/trees', tag: 'trees', summary: 'Create the caller\'s personal tree', auth: 'session', body: CreateTree, status: 201, response: Responses.treeCreated,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'UNKNOWN_QUESTION'), ...E(409, 'TREE_EXISTS') } },
@@ -129,7 +153,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/trees/:id/quiz', tag: 'guesses', summary: 'The quiz of a tree (no correct answers)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.quiz, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'post', path: '/v1/trees/:id/guess', tag: 'guesses', summary: 'Submit answers; the server scores them', auth: 'session', params: { id: 'uuid' }, body: GuessBody, status: 201, response: Responses.guess,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
-  { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: LimitQuery, status: 200, response: Responses.ornaments,
+  { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: OrnamentsQuery, status: 200, response: Responses.ornaments,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Day / region / friends board', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
   { method: 'post', path: '/v1/trees/:id/letters', tag: 'letters', summary: 'Write a wish letter to a tree owner', auth: 'session', params: { id: 'uuid' }, body: LetterBody, status: 201, response: Responses.letterSent,

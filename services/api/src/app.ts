@@ -14,7 +14,10 @@ import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
+import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
+import { registerJobs } from './routes/jobs.ts';
+import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
@@ -44,8 +47,11 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     c.header('x-content-type-options', 'nosniff');
     c.header('referrer-policy', 'no-referrer');
     c.header('strict-transport-security', 'max-age=31536000; includeSubDomains');
-    c.header('x-frame-options', 'DENY');
-    c.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    // the Mini App files (routes/static.ts) bring their own CSP, which allows Telegram's web clients to frame them; frame-ancestors replaces x-frame-options there
+    if (!c.res.headers.has('content-security-policy')) {
+      c.header('x-frame-options', 'DENY');
+      c.header('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+    }
     if (!c.res.headers.has('cache-control')) c.header('cache-control', 'no-store');
   });
 
@@ -97,8 +103,10 @@ export function createApp(deps: Deps): Hono<AppEnv> {
         on conflict (id) do update
           set username = excluded.username, first_name = excluded.first_name,
               is_premium = excluded.is_premium, last_seen_at = now()
+          where core.users.age_band is distinct from 'under13'
         returning (xmax = 0) as inserted, region, language_code, banned_at`;
-      if (!row) throw new Error('upsert returned no row');
+      // ARCHA.32: a person who declared under 13 is wiped (core.declare_age) and must not get an account back: the conflict update above is skipped for them
+      if (!row) throw new ApiError(403, 'AGE_RESTRICTED');
       if (row.banned_at) throw new ApiError(403, 'BANNED');
       if (row.inserted) await emit(tx, 'user.registered.v1', { userId: user.id, referrerId });
       return { row, referrerId };
@@ -169,7 +177,10 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerSecrets(app, deps);
   registerInvoices(app, deps);
   registerBilling(app, deps);
+  registerConsent(app, deps);
+  registerJobs(app, deps);
   registerAdmin(app, deps);
   registerInternal(app, deps);
+  registerStatic(app, deps);
   return app;
 }
