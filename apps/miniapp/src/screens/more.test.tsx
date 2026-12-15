@@ -207,7 +207,7 @@ describe('tree settings', () => {
     fireEvent.click(screen.getByRole('button', { name: "Archani o'chirish" }));
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false); // not yet: the sheet asks first
     expect((await screen.findByRole('alert')).textContent).toMatch(new RegExp(`Diqqat: ${TREE.guessCount} ta shar`)); // the data-loss warning names what is lost
-    fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
+    fireEvent.click(await screen.findByRole('button', { name: "Ha, o'chirish" }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
   });
   it('closing the delete sheet deletes nothing', async () => {
@@ -215,7 +215,7 @@ describe('tree settings', () => {
     const r = mount('/tree/settings');
     fireEvent.click(await screen.findByRole('button', { name: "Archani o'chirish" }));
     await screen.findByRole('alert');
-    fireEvent.click(screen.getByRole('button', { name: 'Yopish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
     expect(r.state.location.pathname).toBe('/tree/settings');
@@ -279,7 +279,7 @@ describe('region and data', () => {
     mount('/data');
     fireEvent.click(await screen.findByRole('button', { name: "Hisobni o'chirish" }));
     expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/me/deletion')).toBe(false);
-    fireEvent.click(await screen.findByRole('button', { name: 'Tasdiqlash' }));
+    fireEvent.click(await screen.findByRole('button', { name: "Ha, o'chirish" }));
     await screen.findByText(/O'chirish so'raldi/);
     fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await screen.findByRole('button', { name: "Hisobni o'chirish" });
