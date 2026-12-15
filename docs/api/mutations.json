@@ -168,8 +168,8 @@
       "id": "AP02-ip-limit-off",
       "cap": "AP02",
       "file": "services/api/src/app.ts",
-      "find": "if (ip) await hit(c,",
-      "replace": "if (false) await hit(c,",
+      "find": "if (ip) await hit(c, `auth:${ip.slice(0, 64)}`, limits.authPerIp);\n    const body = await parseBody(c, AuthBody);",
+      "replace": "if (false) await hit(c, `auth:${ip.slice(0, 64)}`, limits.authPerIp);\n    const body = await parseBody(c, AuthBody);",
       "pkg": "services/api",
       "tests": [
         "test/limits.test.ts",
@@ -632,8 +632,8 @@
       "id": "AP22-patch-owner",
       "cap": "AP22",
       "file": "services/api/src/routes/trees.ts",
-      "find": "if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');",
-      "replace": "if (false) throw new ApiError(403, 'NOT_OWNER');",
+      "find": "if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');\n    // owner re-checked",
+      "replace": "if (false) throw new ApiError(403, 'NOT_OWNER');\n    // owner re-checked",
       "pkg": "services/api",
       "tests": [
         "test/idor.test.ts",
@@ -1172,6 +1172,415 @@
         "test/pagination.test.ts"
       ],
       "why": "a request mixing both paging styles would be accepted and give a surprising slice"
+    },
+    {
+      "id": "AP31-closed-guess-allowed",
+      "cap": "AP31",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "throw new ApiError(403, 'OWN_TREE');\n      if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');",
+      "replace": "throw new ApiError(403, 'OWN_TREE');",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "a closed tree would keep taking guesses: the owner's \"stop\" would do nothing"
+    },
+    {
+      "id": "AP31-closed-quiz-open",
+      "cap": "AP31",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "    if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');\n    // correct_option",
+      "replace": "    // correct_option",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "a closed tree would still hand out its quiz"
+    },
+    {
+      "id": "AP31-visibility-any-user",
+      "cap": "AP31",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "    if (t.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');\n    await sql`update core.trees set visibility",
+      "replace": "    await sql`update core.trees set visibility",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "anybody could close or hide anybody's tree"
+    },
+    {
+      "id": "AP31-visibility-exposed",
+      "cap": "AP31",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "visibility: t.owner_id === viewerId ? t.visibility : null,",
+      "replace": "visibility: t.visibility,",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "everybody would learn the owner's privacy setting"
+    },
+    {
+      "id": "AP31-unlisted-ranked",
+      "cap": "AP31",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (",
+      "replace": "where t.kind = 'personal' and t.deleted_at is null and t.owner_id in (",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "an unlisted or closed tree would appear in the friends board"
+    },
+    {
+      "id": "AP31-region-unfiltered",
+      "cap": "AP31",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "join core.trees t on t.owner_id = u.id and t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link'\n        left join",
+      "replace": "join core.trees t on t.owner_id = u.id and t.kind = 'personal' and t.deleted_at is null\n        left join",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "an unlisted tree would appear in the live region board"
+    },
+    {
+      "id": "AP31-cache-board-unfiltered",
+      "cap": "AP31",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "join core.trees t on t.id = lc.tree_id and t.deleted_at is null and t.visibility = 'link' join",
+      "replace": "join core.trees t on t.id = lc.tree_id and t.deleted_at is null join",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "a tree hidden after the last refresh would stay on the cached board for up to 15 minutes"
+    },
+    {
+      "id": "AP31-sql-day-board-all",
+      "cap": "AP31",
+      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "find": "join core.trees t on t.id = c.tree_id where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link') x",
+      "replace": "join core.trees t on t.id = c.tree_id where t.kind = 'personal' and t.deleted_at is null) x",
+      "pkg": "packages/db",
+      "tests": [
+        "test/visibility-flags-sql.test.ts"
+      ],
+      "why": "the cached day board would list unlisted and closed trees"
+    },
+    {
+      "id": "AP32-name-stored",
+      "cap": "AP32",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "${hidden ? HIDDEN_NAME : b.displayName!}",
+      "replace": "${b.displayName ?? HIDDEN_NAME}",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "the name a guesser asked to hide would still be stored"
+    },
+    {
+      "id": "AP32-flag-not-stored",
+      "cap": "AP32",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "${hidden ? HIDDEN_NAME : b.displayName!}, ${hidden}, ${score}",
+      "replace": "${hidden ? HIDDEN_NAME : b.displayName!}, false, ${score}",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "the database would not know the name is hidden: readers see the stored text, not the localized label"
+    },
+    {
+      "id": "AP32-tree-view-leak",
+      "cap": "AP32",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "displayName: o.name_hidden ? anon : o.display_name,",
+      "replace": "displayName: o.display_name,",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "the tree view would show the stored placeholder instead of the label in the reader's language"
+    },
+    {
+      "id": "AP32-ornaments-leak",
+      "cap": "AP32",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "displayName: r.name_hidden ? anon : r.display_name,",
+      "replace": "displayName: r.display_name,",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "the ornaments list would not localize the label"
+    },
+    {
+      "id": "AP32-name-required",
+      "cap": "AP32",
+      "file": "services/api/src/routes/trees.ts",
+      "find": ".refine((b) => b.hideName === true || b.displayName !== undefined);",
+      "replace": ".refine(() => true);",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "a guess without a name and without hiding it would reach the database (500)"
+    },
+    {
+      "id": "AP32-letter-hint-leak",
+      "cap": "AP32",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "n?.hidden ? null : Array.from",
+      "replace": "Array.from",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "the first letter of a hidden name would still be a hint on the letter"
+    },
+    {
+      "id": "AP32-letter-author-leak",
+      "cap": "AP32",
+      "file": "services/api/src/routes/letters.ts",
+      "find": "authorName: r.name_hidden ? anon : r.author_name,",
+      "replace": "authorName: r.author_name,",
+      "pkg": "services/api",
+      "tests": [
+        "test/privacy.test.ts"
+      ],
+      "why": "an opened letter would not show the owner's-language label"
+    },
+    {
+      "id": "AP33-signature-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "if (!signedBySomeKey) return null;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "anybody could mint an id_token and log in as staff"
+    },
+    {
+      "id": "AP33-nonce-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "if (!safeEqual(c.data.nonce, o.nonce)) return null;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "a token captured from another login could be replayed"
+    },
+    {
+      "id": "AP33-audience-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "if (!aud.includes(o.clientId)) return null;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "a token issued to another Telegram app would log in here"
+    },
+    {
+      "id": "AP33-expiry-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "if (c.data.exp <= nowS || c.data.iat > nowS + SKEW_SECONDS) return null;",
+      "replace": "if (c.data.iat > nowS + SKEW_SECONDS) return null;",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "an expired id_token would still log in"
+    },
+    {
+      "id": "AP33-issuer-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "iss: z.literal(ISSUER),",
+      "replace": "iss: z.string(),",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "a token from another issuer would be accepted"
+    },
+    {
+      "id": "AP33-alg-any",
+      "cap": "AP33",
+      "file": "services/api/src/oidc.ts",
+      "find": "alg: z.literal('RS256')",
+      "replace": "alg: z.string()",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "algorithm confusion: the header would choose how the token is checked"
+    },
+    {
+      "id": "AP33-redirect-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": "    if (!redirects.includes(body.redirectUri)) throw new ApiError(401, 'UNAUTHORIZED');\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "the API would exchange codes against any redirect URI the browser names"
+    },
+    {
+      "id": "AP33-admin-role-unchecked",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": "from core.users u join core.admin_users a on a.user_id = u.id",
+      "replace": "from core.users u left join core.admin_users a on a.user_id = u.id",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "any Telegram user could get a session through the web login"
+    },
+    {
+      "id": "AP33-ban-ignored",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": "    if (u.banned_at) throw new ApiError(403, 'BANNED');\n    await sql`update core.users set last_seen_at",
+      "replace": "    await sql`update core.users set last_seen_at",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "a banned staff member could still log in on the web"
+    },
+    {
+      "id": "AP33-ttl-wrong",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": "signSession(u.id, now(), config.ADMIN_SESSION_TTL_SECONDS, config.SESSION_KEY)",
+      "replace": "signSession(u.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY)",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "staff sessions would live as long as a player session (or longer than configured)"
+    },
+    {
+      "id": "AP33-unconfigured-open",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": " || redirects.length === 0 || !deps.oidc) throw new ApiError(503, 'NOT_CONFIGURED');",
+      "replace": " || !deps.oidc) throw new ApiError(503, 'NOT_CONFIGURED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "without a redirect list the route would not say it is switched off"
+    },
+    {
+      "id": "AP33-unavailable-as-401",
+      "cap": "AP33",
+      "file": "services/api/src/app.ts",
+      "find": "      if (e instanceof OidcError && e.kind === 'UNAVAILABLE') throw new ApiError(502, 'OIDC_UNAVAILABLE');\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/oidc.test.ts"
+      ],
+      "why": "a Telegram outage would look like a wrong code"
+    },
+    {
+      "id": "AP34-review-twice",
+      "cap": "AP34",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "where id = ${i.id} and status = 'open' returning id",
+      "replace": "where id = ${i.id} returning id",
+      "pkg": "services/api",
+      "tests": [
+        "test/marathon-flags.test.ts"
+      ],
+      "why": "a decided flag could be decided again and its audit trail rewritten"
+    },
+    {
+      "id": "AP34-review-actor-lost",
+      "cap": "AP34",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "reviewed_by = ${c.actor.userId}",
+      "replace": "reviewed_by = null",
+      "pkg": "services/api",
+      "tests": [
+        "test/marathon-flags.test.ts"
+      ],
+      "why": "nobody would be on record as having decided a flag"
+    },
+    {
+      "id": "AP34-list-all-statuses",
+      "cap": "AP34",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "from core.marathon_flags f join core.marathons m on m.id = f.marathon_id where f.status = ${i.status} order by",
+      "replace": "from core.marathon_flags f join core.marathons m on m.id = f.marathon_id where true order by",
+      "pkg": "services/api",
+      "tests": [
+        "test/marathon-flags.test.ts"
+      ],
+      "why": "the open list would also show decided flags"
+    },
+    {
+      "id": "AP34-sql-closer-never-flags",
+      "cap": "AP34",
+      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "find": "    perform core.flag_marathon(m.id);\n",
+      "replace": "",
+      "pkg": "packages/db",
+      "tests": [
+        "test/visibility-flags-sql.test.ts"
+      ],
+      "why": "closing a marathon would never flag anybody"
+    },
+    {
+      "id": "AP34-sql-fresh-threshold",
+      "cap": "AP34",
+      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "find": "where p.fresh >= 5 and p.fresh * 10 >= p.total * 6",
+      "replace": "where p.fresh >= 1",
+      "pkg": "packages/db",
+      "tests": [
+        "test/visibility-flags-sql.test.ts"
+      ],
+      "why": "every small cohort with one new account would be flagged"
+    },
+    {
+      "id": "AP34-sql-burst-threshold",
+      "cap": "AP34",
+      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "find": "where p.burst >= 10",
+      "replace": "where p.burst >= 1",
+      "pkg": "packages/db",
+      "tests": [
+        "test/visibility-flags-sql.test.ts"
+      ],
+      "why": "every winner would be flagged for a burst"
+    },
+    {
+      "id": "AP34-sql-referrer-threshold",
+      "cap": "AP34",
+      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "find": "where r.top_ref >= 5 and r.top_ref * 10 >= p.total * 6",
+      "replace": "where r.top_ref >= 1",
+      "pkg": "packages/db",
+      "tests": [
+        "test/visibility-flags-sql.test.ts"
+      ],
+      "why": "every winner with one referred guesser would be flagged"
     }
   ]
 }

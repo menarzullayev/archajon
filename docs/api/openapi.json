@@ -267,6 +267,243 @@
         }
       }
     },
+    "/v1/auth/oidc": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Web login for staff: exchange a Log In With Telegram (OIDC, PKCE) authorization code for a session token; 503 until the Client ID/Secret are configured",
+        "operationId": "postV1AuthOidc",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "codeVerifier": {
+                    "type": "string",
+                    "minLength": 43,
+                    "maxLength": 128,
+                    "pattern": "^[A-Za-z0-9\\-._~]+$"
+                  },
+                  "redirectUri": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "format": "uri"
+                  },
+                  "nonce": {
+                    "type": "string",
+                    "minLength": 16,
+                    "maxLength": 128
+                  }
+                },
+                "required": [
+                  "code",
+                  "codeVerifier",
+                  "redirectUri",
+                  "nonce"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    },
+                    "expiresIn": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "user": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "firstName": {
+                          "type": "string"
+                        },
+                        "languageCode": {
+                          "type": "string"
+                        },
+                        "region": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "isNew": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "firstName",
+                        "languageCode",
+                        "region",
+                        "isNew"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "token",
+                    "expiresIn",
+                    "user"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_JSON, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "error codes: OIDC_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "error codes: NOT_CONFIGURED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/me": {
       "get": {
         "tags": [
@@ -1961,6 +2198,14 @@
                       "sport"
                     ]
                   },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "link",
+                      "unlisted",
+                      "closed"
+                    ]
+                  },
                   "questions": {
                     "minItems": 10,
                     "maxItems": 10,
@@ -2211,6 +2456,24 @@
                     "isOwner": {
                       "type": "boolean"
                     },
+                    "visibility": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "link",
+                            "unlisted",
+                            "closed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acceptsGuesses": {
+                      "type": "boolean"
+                    },
                     "guessCount": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -2223,6 +2486,9 @@
                         "properties": {
                           "displayName": {
                             "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
                           },
                           "score": {
                             "type": "integer",
@@ -2237,6 +2503,7 @@
                         },
                         "required": [
                           "displayName",
+                          "hidden",
                           "score",
                           "slot"
                         ],
@@ -2251,6 +2518,8 @@
                     "level",
                     "ownerName",
                     "isOwner",
+                    "visibility",
+                    "acceptsGuesses",
                     "guessCount",
                     "ornaments"
                   ],
@@ -2409,6 +2678,24 @@
                     "isOwner": {
                       "type": "boolean"
                     },
+                    "visibility": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "link",
+                            "unlisted",
+                            "closed"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "acceptsGuesses": {
+                      "type": "boolean"
+                    },
                     "guessCount": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -2421,6 +2708,9 @@
                         "properties": {
                           "displayName": {
                             "type": "string"
+                          },
+                          "hidden": {
+                            "type": "boolean"
                           },
                           "score": {
                             "type": "integer",
@@ -2435,6 +2725,7 @@
                         },
                         "required": [
                           "displayName",
+                          "hidden",
                           "score",
                           "slot"
                         ],
@@ -2449,6 +2740,8 @@
                     "level",
                     "ownerName",
                     "isOwner",
+                    "visibility",
+                    "acceptsGuesses",
                     "guessCount",
                     "ornaments"
                   ],
@@ -2899,6 +3192,195 @@
         }
       }
     },
+    "/v1/trees/{id}/visibility": {
+      "put": {
+        "tags": [
+          "trees"
+        ],
+        "summary": "Owner only: link (guessable and ranked), unlisted (guessable by link, never ranked) or closed (no new guesses; the owner can reopen)",
+        "operationId": "putV1TreesIdVisibility",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "link",
+                      "unlisted",
+                      "closed"
+                    ]
+                  }
+                },
+                "required": [
+                  "visibility"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "visibility": {
+                      "type": "string",
+                      "enum": [
+                        "link",
+                        "unlisted",
+                        "closed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "visibility"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_ID, INVALID_JSON, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED, NOT_OWNER",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error codes: NOT_FOUND",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/trees/{id}/quiz": {
       "get": {
         "tags": [
@@ -3024,7 +3506,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED",
+            "description": "error codes: BANNED, TREE_CLOSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -3103,7 +3585,7 @@
         "tags": [
           "guesses"
         ],
-        "summary": "Submit answers; the server scores them",
+        "summary": "Submit answers; the server scores them. hideName=true: the name is not stored and readers see a localized \"Anonim\"",
         "operationId": "postV1TreesIdGuess",
         "security": [
           {
@@ -3142,11 +3624,13 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 32
+                  },
+                  "hideName": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
-                  "answers",
-                  "displayName"
+                  "answers"
                 ],
                 "additionalProperties": false
               }
@@ -3231,7 +3715,7 @@
             }
           },
           "403": {
-            "description": "error codes: BANNED, OWN_TREE",
+            "description": "error codes: BANNED, OWN_TREE, TREE_CLOSED",
             "content": {
               "application/json": {
                 "schema": {
@@ -3393,6 +3877,9 @@
                           "displayName": {
                             "type": "string"
                           },
+                          "hidden": {
+                            "type": "boolean"
+                          },
                           "score": {
                             "type": "integer",
                             "minimum": -9007199254740991,
@@ -3409,6 +3896,7 @@
                         },
                         "required": [
                           "displayName",
+                          "hidden",
                           "score",
                           "slot",
                           "createdAt"

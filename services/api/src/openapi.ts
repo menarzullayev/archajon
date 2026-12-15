@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { ADMIN_ROLES } from './admin/types.ts';
 import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
-import { AuthBody, MeBody } from './app.ts';
+import { AuthBody, MeBody, OidcBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody } from './routes/internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
@@ -13,7 +13,8 @@ import { ContentReportBody } from './routes/content-reports.ts';
 import { JobBody } from './routes/jobs.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
-import { CreateTree, EditTree, GuessBody, QuestionsQuery } from './routes/trees.ts';
+import { CreateTree, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
+import { VISIBILITIES } from './domain.ts';
 
 /**
  * The single list of HTTP operations. docs/api/openapi.json is generated from it (`pnpm --filter @archajon/api openapi`), the request
@@ -44,7 +45,8 @@ const ok = z.object({ ok: z.literal(true) });
 const treeId = z.string().uuid();
 const tree = z.object({
   id: treeId, title: z.string(), topic: z.string(), level: z.enum(['plain', 'silver', 'gold', 'diamond']), ownerName: z.string(), isOwner: z.boolean(),
-  guessCount: z.number().int(), ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int() })),
+  visibility: z.enum(VISIBILITIES).nullable(), acceptsGuesses: z.boolean(),
+  guessCount: z.number().int(), ornaments: z.array(z.object({ displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int() })),
 });
 const deleted = z.object({ deleted: z.boolean() });
 const restored = z.object({ restored: z.boolean() });
@@ -68,9 +70,10 @@ export const Responses = {
   treeCreated: z.object({ id: treeId }),
   tree,
   treeEdited: z.object({ id: treeId, title: z.string() }),
+  treeVisibility: z.object({ id: treeId, visibility: z.enum(VISIBILITIES) }),
   quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
-  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
+  ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
   leaderboard: z.object({
     scope: z.enum(['day', 'region', 'friends']), computedAt: date.nullable(),
     entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
@@ -133,6 +136,8 @@ export const OPS: Op[] = [
   { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
   { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'post', path: '/v1/auth/oidc', tag: 'auth', summary: 'Web login for staff: exchange a Log In With Telegram (OIDC, PKCE) authorization code for a session token; 503 until the Client ID/Secret are configured', auth: 'none', body: OidcBody, status: 200, response: Responses.auth,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'OIDC_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region and/or language', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
   { method: 'get', path: '/v1/me/consents', tag: 'consent', summary: 'Required legal text versions, the latest decision per kind, whether terms and privacy are accepted at the required version, and the age band', auth: 'session', status: 200, response: Responses.consents },
@@ -150,9 +155,11 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/trees/:id', tag: 'trees', summary: 'Public tree view', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.tree, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'patch', path: '/v1/trees/:id', tag: 'trees', summary: 'Rename the caller\'s tree', auth: 'session', params: { id: 'uuid' }, body: EditTree, status: 200, response: Responses.treeEdited,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
-  { method: 'get', path: '/v1/trees/:id/quiz', tag: 'guesses', summary: 'The quiz of a tree (no correct answers)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.quiz, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
-  { method: 'post', path: '/v1/trees/:id/guess', tag: 'guesses', summary: 'Submit answers; the server scores them', auth: 'session', params: { id: 'uuid' }, body: GuessBody, status: 201, response: Responses.guess,
-    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
+  { method: 'put', path: '/v1/trees/:id/visibility', tag: 'trees', summary: 'Owner only: link (guessable and ranked), unlisted (guessable by link, never ranked) or closed (no new guesses; the owner can reopen)', auth: 'session', params: { id: 'uuid' }, body: VisibilityBody, status: 200, response: Responses.treeVisibility,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_JSON', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/v1/trees/:id/quiz', tag: 'guesses', summary: 'The quiz of a tree (no correct answers)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.quiz, errors: { ...idErr, ...E(403, 'TREE_CLOSED'), ...E(404, 'NOT_FOUND') } },
+  { method: 'post', path: '/v1/trees/:id/guess', tag: 'guesses', summary: 'Submit answers; the server scores them. hideName=true: the name is not stored and readers see a localized "Anonim"', auth: 'session', params: { id: 'uuid' }, body: GuessBody, status: 201, response: Responses.guess,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'TREE_CLOSED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
   { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: OrnamentsQuery, status: 200, response: Responses.ornaments,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Day / region / friends board', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },

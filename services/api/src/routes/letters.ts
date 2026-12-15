@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
+import { anonLabel } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { parseBody, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 import { LedgerError } from '../ledger-client.ts';
@@ -15,10 +16,12 @@ export function registerLetters(app: Hono<AppEnv>, { sql, ledger }: Deps): void 
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
     // hint = first letter of the name the author is known by on this tree (guess name, else Telegram first name)
-    const [n] = await sql<{ name: string }[]>`
-      select coalesce((select display_name from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null), first_name) as name
+    // a guess with a hidden name gives no hint either (ARCHA.35)
+    const [n] = await sql<{ name: string; hidden: boolean }[]>`
+      select coalesce((select display_name from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null), first_name) as name,
+             coalesce((select name_hidden from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null), false) as hidden
       from core.users where id = ${uid}`;
-    const hint = Array.from((n?.name ?? '').trim().toUpperCase())[0] ?? null;
+    const hint = n?.hidden ? null : Array.from((n?.name ?? '').trim().toUpperCase())[0] ?? null;
     const [row] = await sql<{ id: number; created_at: Date }[]>`
       insert into core.letters (tree_id, author_id, body, hint_letter) values (${id}, ${uid}, ${b.body}, ${hint})
       returning id, created_at`;
@@ -55,19 +58,20 @@ export function registerLetters(app: Hono<AppEnv>, { sql, ledger }: Deps): void 
     const [t] = await sql<{ id: string }[]>`select id from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // The body is nulled in SQL before opens_at (DB clock), so no code path can leak it early.
-    const rows = await sql<{ id: number; hint_letter: string | null; created_at: Date; opens_at: Date; opened: boolean; body: string | null; author_name: string | null }[]>`
+    const rows = await sql<{ id: number; hint_letter: string | null; created_at: Date; opens_at: Date; opened: boolean; body: string | null; author_name: string | null; name_hidden: boolean | null }[]>`
       select l.id, l.hint_letter, l.created_at, l.opens_at, core.letter_is_open(l.id) as opened,
              case when core.letter_is_open(l.id) then l.body end as body,
-             case when core.letter_is_open(l.id) then coalesce(g.display_name, u.first_name) end as author_name
+             case when core.letter_is_open(l.id) then coalesce(g.display_name, u.first_name) end as author_name, g.name_hidden
       from core.letters l
       left join core.guesses g on g.tree_id = l.tree_id and g.guesser_id = l.author_id and g.deleted_at is null
       join core.users u on u.id = l.author_id
       where l.tree_id = ${t.id} and l.deleted_at is null
       order by l.created_at, l.id limit 500`;
+    const anon = rows.some((r) => r.opened && r.name_hidden) ? await anonLabel(sql, uid) : '';
     return c.json({
       letters: rows.map((r) =>
         r.opened
-          ? { id: r.id, opened: true, body: r.body, authorName: r.author_name, hintLetter: r.hint_letter, createdAt: r.created_at }
+          ? { id: r.id, opened: true, body: r.body, authorName: r.name_hidden ? anon : r.author_name, hintLetter: r.hint_letter, createdAt: r.created_at }
           : { id: r.id, opened: false, hintLetter: r.hint_letter, createdAt: r.created_at },
       ),
     });

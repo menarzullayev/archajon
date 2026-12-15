@@ -2429,6 +2429,371 @@
           "why": "no scheduled or operational work belongs to this capability"
         }
       }
+    },
+    {
+      "id": "AP31",
+      "name": "Archa maxfiyligi (ARCHA.35): PUT /v1/trees/:id/visibility, yaratishda visibility; link | unlisted | closed; yopiq archaga taxmin/viktorina yo'q, reytinglarda faqat link",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/trees.ts::app.put('/v1/trees/:id/visibility'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::a tree can be created unlisted or closed, and an unknown value is refused",
+            "test:services/api/test/privacy.test.ts::only the owner changes it; the answer says which value is stored",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::only the owner changes it; the answer says which value is stored",
+            "test:services/api/test/idor.test.ts::'put /v1/trees/:id/visibility'",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
+            "test:services/api/test/privacy.test.ts::only the owner changes it; the answer says which value is stored"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::every tree is \"link\" by default and the owner (only) sees the setting",
+            "test:services/api/test/privacy.test.ts::unlisted: guessable by link, levels still count",
+            "test:services/api/test/privacy.test.ts::a guess made before closing stays, and closing does not undo it",
+            "test:services/api/test/privacy.test.ts::day, region and friends hide unlisted and closed trees (live queries)",
+            "test:services/api/test/privacy.test.ts::the cached boards are filtered too, also when a tree changed after the last refresh",
+            "test:services/api/test/privacy.test.ts::a tree that is listed again shows up again",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: the day board holds the link tree only",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: the region board holds the link tree only"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "the Mini App privacy choice (apps/miniapp Create screen, API-GAPS #3) is built by the miniapp session; the contract is docs/api/openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: an unknown visibility is refused",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: visibility cannot be null"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the guess locks the tree row (for update) and reads visibility under the lock, so a guess either sees the tree closed or is committed before the close; no counter or money depends on the order"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP31-closed-guess-allowed",
+            "mutation:AP31-closed-quiz-open",
+            "mutation:AP31-visibility-any-user",
+            "mutation:AP31-visibility-exposed",
+            "mutation:AP31-unlisted-ranked",
+            "mutation:AP31-region-unfiltered",
+            "mutation:AP31-cache-board-unfiltered",
+            "mutation:AP31-sql-day-board-all"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/trees/{id}/visibility\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work; the day/region boards read visibility on every refresh (core.refresh_leaderboard)"
+        }
+      }
+    },
+    {
+      "id": "AP32",
+      "name": "Ismni yashirish (ARCHA.35): POST /v1/trees/:id/guess da hideName; guesser id saqlanadi, o'qishda ism yo'q, o'quvchi tilida \"Anonim\" belgisi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/trees.ts::app.post('/v1/trees/:id/guess'",
+            "grep:services/api/src/routes/trees.ts::hideName: z.boolean().optional()"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::a name is needed unless the name is hidden",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::a name is needed unless the name is hidden",
+            "test:services/api/test/privacy.test.ts::a hidden and a shown guess side by side; the second guess of the same person is still refused"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
+            "test:services/api/test/privacy.test.ts::the label is in the language of the reader",
+            "test:services/api/test/privacy.test.ts::a hidden and a shown guess side by side; the second guess of the same person is still refused",
+            "test:services/api/test/privacy.test.ts::letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
+            "test:services/api/test/privacy.test.ts::the admin side still knows who wrote it (the id is kept for abuse handling)"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "the Mini App guess screen (API-GAPS #2) is built by the miniapp session; the contract is docs/api/openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/privacy.test.ts::a name is needed unless the name is hidden",
+            "test:services/api/test/privacy.test.ts::the label is in the language of the reader"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "one guess per person per tree is decided by the partial unique index exactly as before; hiding the name adds no shared state"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP32-name-stored",
+            "mutation:AP32-flag-not-stored",
+            "mutation:AP32-tree-view-leak",
+            "mutation:AP32-ornaments-leak",
+            "mutation:AP32-name-required",
+            "mutation:AP32-letter-hint-leak",
+            "mutation:AP32-letter-author-leak"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"hidden\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work belongs to this capability"
+        }
+      }
+    },
+    {
+      "id": "AP33",
+      "name": "Veb-kirish (ARCHA.35): POST /v1/auth/oidc: Log In With Telegram (OIDC, kod + PKCE), id_token RS256 JWKS bilan, iss/aud/exp/iat/nonce; faqat admin roli bor odam; TG_OIDC_* bo'lmasa 503",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::app.post('/v1/auth/oidc'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/oidc.test.ts::PKCE verifier and nonce shape are enforced before anything is sent to Telegram",
+            "test:services/api/test/oidc.test.ts::every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/oidc.test.ts::every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims",
+            "test:services/api/test/oidc.test.ts::a person without an admin role is refused like any other failure, and nothing is created",
+            "test:services/api/test/oidc.test.ts::the second allowed redirect URI works, an unlisted one never reaches Telegram"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/oidc.test.ts::Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502",
+            "test:services/api/test/oidc.test.ts::503 NOT_CONFIGURED until the Client ID, Secret and redirect list are all set (the body is still validated first)",
+            "test:services/api/test/oidc.test.ts::a banned staff member gets BANNED, a person who declared under 13 or a deleted account gets nothing"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/oidc.test.ts::a verified staff member gets a 1-hour session that works on the staff routes; the code, verifier and redirect go to Telegram unchanged",
+            "test:services/api/test/oidc.test.ts::a revoked session stays revoked: a token issued before \"revoke sessions\" is dead, a new login works",
+            "test:services/api/test/oidc.test.ts::posts the code with PKCE and Basic auth to the token endpoint and returns the id_token",
+            "test:services/api/test/oidc.test.ts::keys: cached for an hour, refetched when forced or expired, a stale set survives an outage but a forced refresh does not hide it"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/admin/src/auth/oidc.ts::POST /v1/auth/oidc {code, codeVerifier, redirectUri, nonce}"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/oidc.test.ts::a nonce the browser did not send is refused even when the token is genuine (replay of a token from another login)",
+            "test:services/api/test/oidc.test.ts::a signing key Telegram rotated in is found by one forced refresh; without a match the refresh happens once and the login fails",
+            "test:services/api/test/oidc.test.ts::verifyIdToken refuses a key that is not RSA or not for signing, and tolerates a key that cannot be imported",
+            "test:services/api/test/oidc.test.ts::is limited per client address like /v1/auth"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the code is single-use at Telegram and the route writes only last_seen_at; two parallel logins each get their own token"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP33-signature-unchecked",
+            "mutation:AP33-nonce-unchecked",
+            "mutation:AP33-audience-unchecked",
+            "mutation:AP33-expiry-unchecked",
+            "mutation:AP33-issuer-unchecked",
+            "mutation:AP33-alg-any",
+            "mutation:AP33-redirect-unchecked",
+            "mutation:AP33-admin-role-unchecked",
+            "mutation:AP33-ban-ignored",
+            "mutation:AP33-ttl-wrong",
+            "mutation:AP33-unconfigured-open",
+            "mutation:AP33-unavailable-as-401"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/auth/oidc\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/config.ts::TG_OIDC_CLIENT_SECRET",
+            "grep:docs/api/STATUS.md::TG_OIDC_CLIENT_ID"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AP34",
+      "name": "Marafon firibgarlik belgisi (ARCHA.35): core.flag_marathon (yangi akkaunt / bir referrer / bir daqiqada ko'p taxmin) faqat belgilaydi; finance.flags_list ko'rsatadi, finance.marathon_flag_review hal qiladi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/finance.ts::name: 'finance.marathon_flag_review'",
+            "grep:packages/db/migrations/0028_visibility_hidename_marathon_flags.sql::create function core.flag_marathon"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/marathon-flags.test.ts::a flag is decided once: a second review, an unknown id and a bad status change nothing"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/marathon-flags.test.ts::needs a reason, and only owner and finance may review",
+            "test:services/api/test/admin-matrix.test.ts::every action has the same risk level and the same roles as written here; the five roles are exactly the ones of the migration"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/marathon-flags.test.ts::a flag is decided once: a second review, an unknown id and a bad status change nothing"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/marathon-flags.test.ts::the list shows open flags with counts only, newest first, and follows the status filter",
+            "test:services/api/test/marathon-flags.test.ts::confirming records who and when; the flag leaves the open list; nobody is banned or paid",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: X is flagged for fresh accounts and one referrer",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: Y is flagged for a burst only (old accounts, no referrer)",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: Z (old accounts, spread out) is not flagged",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: W (only 4 fresh accounts, below the minimum) is not flagged",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: flagging does not take a reward away",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: a flag holds counts, no ids or names"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/admin/src/screens/Finance.tsx::finance.marathon_flag_review"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: a reviewed flag must say when",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: one flag per marathon, owner and reason"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: closing twice does not flag twice",
+            "test:packages/db/tests/v12_visibility_marathon_flags_test.sql::0028: a second pass adds nothing"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP34-review-twice",
+            "mutation:AP34-review-actor-lost",
+            "mutation:AP34-list-all-statuses",
+            "mutation:AP34-sql-closer-never-flags",
+            "mutation:AP34-sql-fresh-threshold",
+            "mutation:AP34-sql-burst-threshold",
+            "mutation:AP34-sql-referrer-threshold"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/admin/actions\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0028_visibility_hidename_marathon_flags.sql::perform core.flag_marathon(m.id);",
+            "grep:packages/db/migrations/0023_marathon_close.sql::insert into jobs.schedules(name, cron, next_run_at) values ('core.close_marathons'"
+          ]
+        }
+      }
     }
   ]
 }
