@@ -88,7 +88,7 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 | Tekshiruv | Natija |
 |---|---|
 | `pnpm check` (ildiz: typecheck + test + build, hamma paket) | PASSED: miniapp 97/97, admin 30/30, shared 82, content 85, db 51, ledger 136 (+1 o'tkazilgan), bot 256, worker 247, api 397 (+1 o'tkazilgan); ikkala bundle chegarasi ok |
-| `pnpm e2e` (ildiz: miniapp + admin Playwright) | PASSED: miniapp 60 (8 oqim + 44 snapshot/axe/overflow + 2 sheet + 2 harakat + 6 ta 320px ... jami 60), admin 11 |
+| `pnpm e2e` (ildiz: miniapp + admin Playwright) | PASSED: miniapp 60 (jumladan 44 snapshot+axe+overflow, 6 ta 320px, 2 sheet, 2 harakat), admin 11 |
 | Axe (WCAG 2 A/AA, 2.1) | 0 buzilish, 11 ekran x 4 ko'rinish + 2 sheet x 2 mavzu; topilgan va tuzatilgan: `meta-viewport` (`user-scalable=no`), `label-content-name-mismatch` (til tugmasi) |
 | Gorizontal overflow (uz, ru, 412px; ru 320px) | PASSED |
 | Admin | tokenlar umumiy: `tokens.css` qayta generatsiya qilindi, brend testi `coral` ga o'tdi, `danger` tugma matni endi `text-danger-ink` (qorong'i mavzuda oq matn yangi `danger` da AA bo'lmasdi) |
