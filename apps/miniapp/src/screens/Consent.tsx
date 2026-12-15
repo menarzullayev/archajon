@@ -3,7 +3,8 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { PRIVACY_URL, TERMS_URL } from '../config.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { nextStep, setOnboarding, useOnboarding } from '../state/onboarding.ts';
+import { recordConsent } from '../state/compliance.ts';
+import { nextStep, useOnboarding } from '../state/onboarding.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -26,7 +27,7 @@ export function Consent() {
   const [privacy, setPrivacy] = useState(onboarding.consent);
   const [terms, setTerms] = useState(onboarding.consent);
   useBackButton(() => navigate('/language', { replace: true }));
-  const go = () => { setOnboarding({ consent: true }); navigate(nextStep({ ...onboarding, consent: true }, chosen) ?? '/home', { replace: true }); };
+  const go = async () => { await recordConsent(); navigate(nextStep({ ...onboarding, consent: true }, chosen) ?? '/home', { replace: true }); };
   return (
     <Screen title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
       <Box id="consent-privacy" label={t('uiConsentPrivacy')} href={PRIVACY_URL} checked={privacy} onChange={setPrivacy} />

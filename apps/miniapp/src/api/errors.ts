@@ -11,3 +11,11 @@ export function errorKey(code: string): Key {
   if (code === 'NETWORK') return 'uiOfflineBody';
   return (ERRORS as Record<string, ErrorInfo | undefined>)[code]?.i18n ?? 'errInternal';
 }
+
+/** What an error screen says: offline, maintenance (503 / not configured) or the code's shared text. */
+export function errorView(e: unknown): { title: Key; body: Key } {
+  const code = e instanceof ApiFailure ? e.code : 'INTERNAL';
+  if (code === 'NETWORK') return { title: 'uiOfflineTitle', body: 'uiOfflineBody' };
+  if (e instanceof ApiFailure && (e.status === 503 || code === 'NOT_CONFIGURED')) return { title: 'uiMaintenanceTitle', body: 'uiMaintenanceBody' };
+  return { title: 'uiErrorTitle', body: errorKey(code) };
+}

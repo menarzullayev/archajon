@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./i18n": "./src/i18n/index.ts", "./errors": "./src/errors.ts" },
+  "exports": { ".": "./src/index.ts", "./i18n": "./src/i18n/index.ts", "./errors": "./src/errors.ts", "./prices": "./src/prices.ts" },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
