@@ -8,6 +8,14 @@ export const LimitQuery = z.object({
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(MAX_LIST_LIMIT),
   offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
+/** Ornaments: `cursor` (the `nextCursor` of the previous page) replaces `offset`: it has no depth limit and stays correct while new guesses arrive. */
+export const OrnamentsQuery = LimitQuery.extend({ cursor: z.string().max(200).optional() })
+  .refine((q) => q.cursor === undefined || !('offset' in q && q.offset !== 0));
+const Cursor = z.tuple([z.number().int().min(0), z.string().regex(/^[0-9][0-9 :.+TZ-]{9,39}$/), z.number().int().positive(), z.number().int().min(0)]);
+const encodeCursor = (score: number, ts: string, id: number, slot: number) => Buffer.from(JSON.stringify([score, ts, id, slot])).toString('base64url');
+function decodeCursor(raw: string): z.infer<typeof Cursor> {
+  try { return Cursor.parse(JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'))); } catch { throw new ApiError(400, 'INVALID_QUERY'); }
+}
 export const BoardQuery = z.object({ scope: z.enum(['day', 'region', 'friends']), limit: LimitQuery.shape.limit });
 
 interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number }
@@ -15,14 +23,23 @@ interface Row { id: string; title: string; level: string; owner_name: string; ow
 export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/trees/:id/ornaments', async (c) => {
     const id = treeIdParam(c);
-    const q = parseQuery(c, LimitQuery);
+    const q = parseQuery(c, OrnamentsQuery);
+    const cur = q.cursor === undefined ? null : decodeCursor(q.cursor);
     const [t] = await sql`select 1 from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
-    // served by guesses_tree_score_idx (tree_id, score desc, created_at)
-    const rows = await sql<{ display_name: string; score: number; created_at: Date }[]>`
-      select display_name, score::int as score, created_at from core.guesses where tree_id = ${id} and deleted_at is null
-      order by score desc, created_at, id limit ${q.limit} offset ${q.offset}`;
-    return c.json({ ornaments: rows.map((r, i) => ({ displayName: r.display_name, score: r.score, slot: q.offset + i, createdAt: r.created_at })) });
+    // served by guesses_tree_score_idx (tree_id, score desc, created_at); one row more than asked tells whether a next page exists
+    const rows = await sql<{ id: number; display_name: string; score: number; created_at: Date; ts: string }[]>`
+      select id, display_name, score::int as score, created_at, created_at::text as ts from core.guesses
+      where tree_id = ${id} and deleted_at is null
+        and (${cur === null} or score < ${cur?.[0] ?? 0} or (score = ${cur?.[0] ?? 0} and (created_at, id) > (${cur?.[1] ?? '1970-01-01'}::timestamptz, ${cur?.[2] ?? 0})))
+      order by score desc, created_at, id limit ${q.limit + 1} offset ${cur === null ? q.offset : 0}`;
+    const page = rows.slice(0, q.limit);
+    const first = cur === null ? q.offset : cur[3] + 1;
+    const last = page[page.length - 1];
+    return c.json({
+      ornaments: page.map((r, i) => ({ displayName: r.display_name, score: r.score, slot: first + i, createdAt: r.created_at })),
+      nextCursor: rows.length > q.limit && last ? encodeCursor(last.score, last.ts, last.id, first + page.length - 1) : null,
+    });
   });
 
   /**

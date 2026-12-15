@@ -52,6 +52,11 @@ describe('response contract', () => {
     await hit('get', '/v1/me', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
     await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
+    await hit('get', '/v1/me/consents', { token: guest });
+    await hit('post', '/v1/me/consents', { token: guest, body: { kind: 'terms', version: 'v1', granted: true } });
+    await hit('put', '/v1/me/age', { token: guest, body: { band: '18plus' } });
+    const job = await hit('post', '/v1/jobs', { token: guest, body: { kind: 'poem', params: { prompt: 'about friends', language: 'uz' }, idempotencyKey: 'contract-key-001' } });
+    await hit('get', '/v1/jobs/:id', { token: guest, path: { id: job.json.jobId } });
 
     // tree, quiz, guess, boards
     const create = await hit('post', '/v1/trees', { token: owner, body: { title: 'Archa', topic: 'friends', questions: CORRECT.map((c, i) => ({ questionId: i + 1, correct: c })) } });

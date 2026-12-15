@@ -835,6 +835,343 @@
         "test/first-start.test.ts"
       ],
       "why": "tree_created would never be recorded"
+    },
+    {
+      "id": "AP26-version-unchecked",
+      "cap": "AP26",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "if (b.version !== required[b.kind]) throw new ApiError(409, 'CONSENT_VERSION_STALE');",
+      "replace": "if (false) throw new ApiError(409, 'CONSENT_VERSION_STALE');",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "a person could accept a text version that does not exist or is outdated"
+    },
+    {
+      "id": "AP26-accepted-any",
+      "cap": "AP26",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "accepted: ok('terms') && ok('privacy')",
+      "replace": "accepted: ok('terms') || ok('privacy')",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "the Mini App would let a person in who accepted only one of the two texts"
+    },
+    {
+      "id": "AP26-old-version-counts",
+      "cap": "AP26",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "consents[k]?.granted === true && consents[k]!.version === required[k]",
+      "replace": "consents[k]?.granted === true",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "a consent to an old text would still count after the text changed"
+    },
+    {
+      "id": "AP26-funnel-on-revoke",
+      "cap": "AP26",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "if (r!.created && b.granted) await trackSafe",
+      "replace": "if (r!.created) await trackSafe",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "revoking would be counted as consent given in the funnel"
+    },
+    {
+      "id": "AP27-locked-unchecked",
+      "cap": "AP27",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "if (r!.result === 'locked') throw new ApiError(409, 'AGE_ALREADY_SET');",
+      "replace": "if (false) throw new ApiError(409, 'AGE_ALREADY_SET');",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "a person could try age bands until one passes"
+    },
+    {
+      "id": "AP27-blocked-as-ok",
+      "cap": "AP27",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "if (r!.result === 'blocked') return c.json({ band: b.band, allowed: false, blocked: true });",
+      "replace": "if (false) return c.json({ band: b.band, allowed: false, blocked: true });",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "the under-13 answer would say blocked=false and the app would let the child continue"
+    },
+    {
+      "id": "AP27-login-gate-off",
+      "cap": "AP27",
+      "file": "services/api/src/app.ts",
+      "find": "where core.users.age_band is distinct from 'under13'",
+      "replace": "where true",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "a child wiped as under 13 could log in again and the row would be filled with their name again"
+    },
+    {
+      "id": "AP27-track-every-call",
+      "cap": "AP27",
+      "file": "services/api/src/routes/consent.ts",
+      "find": "if (r!.result === 'ok') await trackSafe",
+      "replace": "if (r!.result !== 'locked') await trackSafe",
+      "pkg": "services/api",
+      "tests": [
+        "test/consent-age.test.ts"
+      ],
+      "why": "a repeated answer would be counted again in the funnel"
+    },
+    {
+      "id": "AP28-spend-skipped",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "    if (item) {\n      try {\n        const s = await ledger.spend(",
+      "replace": "    if (false) {\n      try {\n        const s = await ledger.spend(",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "AI jobs would run for free"
+    },
+    {
+      "id": "AP28-no-refund",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "if (chargedNow) await ledger.refundSpend",
+      "replace": "if (false) await ledger.refundSpend",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "a person charged for a job that was never created would not get the points back"
+    },
+    {
+      "id": "AP28-refund-duplicate",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "if (chargedNow) await ledger.refundSpend",
+      "replace": "if (item) await ledger.refundSpend",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "a retry that fails would refund the first job, which still runs: a free job"
+    },
+    {
+      "id": "AP28-rate-limit-off",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "if (!lim!.ok) { c.header('retry-after', '3600');",
+      "replace": "if (false) { c.header('retry-after', '3600');",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "one person could start unlimited paid-by-provider jobs"
+    },
+    {
+      "id": "AP28-key-without-user",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "const key = `job:${uid}:${b.idempotencyKey}`;",
+      "replace": "const key = `job:${b.idempotencyKey}`;",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "two people sending the same key would share one job and one charge"
+    },
+    {
+      "id": "AP28-input-path-allowed",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "ai_image: z.strictObject({ prompt: Prompt }),",
+      "replace": "ai_image: z.strictObject({ prompt: Prompt, inputPath: z.string().optional() }),",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "a client could point an AI job at any file of the server"
+    },
+    {
+      "id": "AP28-video-item-swapped",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "ai_video: 'ai_video',",
+      "replace": "ai_video: 'ai_image',",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "a 35-point video would be sold at the image price"
+    },
+    {
+      "id": "AP28-poem-charged",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "{ poem: null,",
+      "replace": "{ poem: 'ai_image',",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts"
+      ],
+      "why": "poems would silently cost points (price decision belongs to the owner)"
+    },
+    {
+      "id": "AP28-owner-unchecked",
+      "cap": "AP28",
+      "file": "services/api/src/routes/jobs.ts",
+      "find": "select * from jobs.job_status(${c.get('userId')}, ${id}::uuid)",
+      "replace": "select * from jobs.job_status(${1}, ${id}::uuid)",
+      "pkg": "services/api",
+      "tests": [
+        "test/jobs.test.ts",
+        "test/idor.test.ts"
+      ],
+      "why": "one person could read another person's job"
+    },
+    {
+      "id": "AP29-symlink-escape",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "if (!real || (real !== base && !real.startsWith(base + sep))) return null;",
+      "replace": "if (!real) return null;",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "a link inside the dist directory could serve any file of the server"
+    },
+    {
+      "id": "AP29-spa-for-assets",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "extname(rel) === '') file = await find('index.html');",
+      "replace": "true) file = await find('index.html');",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "a missing script would answer with an HTML page and fail with a parse error instead of a 404"
+    },
+    {
+      "id": "AP29-immutable-for-all",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "const cache = HASHED.test(rel) ?",
+      "replace": "const cache = true ?",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "index.html would be cached for a year and users would never get a new version"
+    },
+    {
+      "id": "AP29-frame-ancestors",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "\"frame-ancestors https://web.telegram.org https://*.web.telegram.org https://telegram.org\"",
+      "replace": "\"frame-ancestors 'none'\"",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "Telegram web could not show the Mini App"
+    },
+    {
+      "id": "AP29-script-unsafe-inline",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "\"script-src 'self' https://telegram.org\"",
+      "replace": "\"script-src 'self' 'unsafe-inline' https://telegram.org\"",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "injected inline scripts would run in the Mini App"
+    },
+    {
+      "id": "AP29-api-csp-overwrites",
+      "cap": "AP29",
+      "file": "services/api/src/app.ts",
+      "find": "if (!c.res.headers.has('content-security-policy')) {",
+      "replace": "if (true) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "the API default CSP and x-frame-options DENY would replace the Mini App CSP and block framing"
+    },
+    {
+      "id": "AP29-etag-ignored",
+      "cap": "AP29",
+      "file": "services/api/src/routes/static.ts",
+      "find": "if (c.req.header('if-none-match') === etag)",
+      "replace": "if (false)",
+      "pkg": "services/api",
+      "tests": [
+        "test/static.test.ts"
+      ],
+      "why": "every visit would download the whole page again"
+    },
+    {
+      "id": "AP30-cursor-slot",
+      "cap": "AP30",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "const first = cur === null ? q.offset : cur[3] + 1;",
+      "replace": "const first = cur === null ? q.offset : 0;",
+      "pkg": "services/api",
+      "tests": [
+        "test/pagination.test.ts"
+      ],
+      "why": "ornaments on the next page would be placed on the same slots as the first page"
+    },
+    {
+      "id": "AP30-next-cursor-off",
+      "cap": "AP30",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "nextCursor: rows.length > q.limit && last ?",
+      "replace": "nextCursor: false && last ?",
+      "pkg": "services/api",
+      "tests": [
+        "test/pagination.test.ts"
+      ],
+      "why": "the client could never reach the second page"
+    },
+    {
+      "id": "AP30-tiebreak",
+      "cap": "AP30",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "and (created_at, id) > (",
+      "replace": "and (created_at, id) >= (",
+      "pkg": "services/api",
+      "tests": [
+        "test/pagination.test.ts"
+      ],
+      "why": "the last ornament of a page would be repeated on the next page"
+    },
+    {
+      "id": "AP30-offset-with-cursor",
+      "cap": "AP30",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "q.cursor === undefined || !('offset' in q && q.offset !== 0)",
+      "replace": "true",
+      "pkg": "services/api",
+      "tests": [
+        "test/pagination.test.ts"
+      ],
+      "why": "a request mixing both paging styles would be accepted and give a surprising slice"
     }
   ]
 }

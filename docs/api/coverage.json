@@ -1773,7 +1773,8 @@
             "mutation:AP22-patch-owner",
             "mutation:AP22-trees-me-scope",
             "mutation:AP22-export-list-scope",
-            "mutation:AP22-deletion-scope"
+            "mutation:AP22-deletion-scope",
+            "mutation:AP28-owner-unchecked"
           ]
         },
         "openapi": {
@@ -2013,6 +2014,419 @@
           "evidence": [
             "grep:docs/api/STATUS.md::ANON_PEPPER"
           ]
+        }
+      }
+    },
+    {
+      "id": "AP26",
+      "name": "Rozilik (ARCHA.32): GET|POST /v1/me/consents: shartlar, maxfiylik, marketing; versiyali, qo'shiladigan jurnal, bekor qilinadi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/consent.ts::app.get('/v1/me/consents'",
+            "grep:services/api/src/routes/consent.ts::app.post('/v1/me/consents'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::only the version the server requires is accepted: an old or invented one is 409 CONSENT_VERSION_STALE and nothing is stored",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::needs a session",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one",
+            "test:services/api/test/consent-age.test.ts::is per person: another user sees none of it and cannot be written to through a body field"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::only the version the server requires is accepted: an old or invented one is 409 CONSENT_VERSION_STALE and nothing is stored"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::terms + privacy at the required version make accepted=true; marketing alone does not",
+            "test:services/api/test/consent-age.test.ts::the same decision again writes nothing (created=false, same id); a changed decision appends a row, the log is never edited",
+            "test:services/api/test/consent-age.test.ts::a consent given to an OLDER version of the text no longer counts: accepted=false until the required version is accepted",
+            "test:services/api/test/consent-age.test.ts::records the funnel event consent_given (anonymised id, kind only) on a new grant, not on a repeat and not on a revoke",
+            "test:packages/db/tests/v11_consent_age_jobs_test.sql::0027: the legal document is linked"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "no caller exists yet: the Mini App screens that call this are being built (apps/miniapp, another session); the contract is docs/api/openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::starts empty: nothing accepted, the required versions come from the server, age unknown",
+            "test:services/api/test/consent-age.test.ts::links the published legal document of the person"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::the API role can append but not rewrite or delete the log (privileges), and parallel identical taps create one row"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP26-version-unchecked",
+            "mutation:AP26-accepted-any",
+            "mutation:AP26-old-version-counts",
+            "mutation:AP26-funnel-on-revoke"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/me/consents\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work belongs to this capability"
+        }
+      }
+    },
+    {
+      "id": "AP27",
+      "name": "Yosh darvozasi (ARCHA.32): PUT /v1/me/age; <13 hech narsa saqlanmaydi, qayta kirish yopiladi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/consent.ts::app.put('/v1/me/age'",
+            "grep:services/api/src/app.ts::AGE_RESTRICTED"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::refuses an unknown band and extra fields without touching the account",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::refuses an unknown band and extra fields without touching the account",
+            "test:services/api/test/consent-age.test.ts::a person cannot touch another person",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::stores the band once; the same band again is fine, a different one is 409 AGE_ALREADY_SET (no trying bands until one passes)",
+            "test:services/api/test/consent-age.test.ts::under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band",
+            "test:services/api/test/consent-age.test.ts::allowed follows the country rule: with a stricter rule for the person",
+            "test:services/api/test/consent-age.test.ts::under13 is final: no other band can be declared afterwards, and a pending deletion request does not stop the wipe",
+            "test:packages/db/tests/v11_consent_age_jobs_test.sql::0027: under13 consents are gone"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "no caller exists yet: the Mini App screens that call this are being built (apps/miniapp, another session); the contract is docs/api/openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/consent-age.test.ts::records the funnel event age_band for an allowed band, once",
+            "test:packages/db/test/consent-age-jobs-sql.test.ts::the SQL test file passes on a fresh database"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "one row locked with for update inside declare_age; the answer of a second parallel call is \"same\" or \"locked\" by construction (v11 SQL test covers the sequence)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP27-locked-unchecked",
+            "mutation:AP27-blocked-as-ok",
+            "mutation:AP27-login-gate-off",
+            "mutation:AP27-track-every-call"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/me/age\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work belongs to this capability"
+        }
+      }
+    },
+    {
+      "id": "AP28",
+      "name": "AI/video ishlar (ARCHA.28): POST /v1/jobs (narx ledgerdan, idempotent, soatiga 20), GET /v1/jobs/:id (faqat egasi)",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/jobs.ts::app.post('/v1/jobs'",
+            "grep:services/api/src/routes/jobs.ts::app.get('/v1/jobs/:id'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::validates kind, params and key; the client cannot choose a file path, an id, a price or another user",
+            "test:services/api/test/jobs.test.ts::the client schemas agree with the worker",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::needs a session",
+            "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::refuses without enough points: 409 INSUFFICIENT_POINTS and no job is created",
+            "test:services/api/test/jobs.test.ts::a ledger that reports KEY_REUSED is 409 JOB_KEY_REUSED; any other ledger failure is 502 PAYMENT_UNAVAILABLE and creates no job",
+            "test:services/api/test/jobs.test.ts::the same key under another kind is refused: 409 JOB_KEY_REUSED and no second job"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::a paid job: the ledger charges the caller for the right item under the job key, then the job is queued with that key as its spend key",
+            "test:services/api/test/jobs.test.ts::each kind pays its own ledger item; a poem has no price and never calls the ledger (spend_key stays null)",
+            "test:services/api/test/jobs.test.ts::a retry with the same key returns the same job, created=false, and is not charged again",
+            "test:services/api/test/jobs.test.ts::when the job cannot be created after a fresh charge, the charge is given back under the same key",
+            "test:services/api/test/jobs.test.ts::a duplicate spend (a retry whose job already exists) is never refunded when the enqueue fails",
+            "test:services/api/test/jobs.test.ts::the owner sees the state: queued, then done with the poem text, or a file flag; no params, path, cost or error text"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/outbox-consumer.ts::spend_key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::is limited to JOBS_PER_HOUR per person; the budget is not shared with another person",
+            "test:services/api/test/jobs.test.ts::the same key of two different people is two different jobs (the key carries the user id)",
+            "test:services/api/test/jobs.test.ts::the API role has no table access to jobs: only the two functions"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::a retry with the same key returns the same job, created=false, and is not charged again",
+            "test:packages/db/tests/v8_worker_test.sql::V8 JOBS ENQUEUE"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP28-spend-skipped",
+            "mutation:AP28-no-refund",
+            "mutation:AP28-refund-duplicate",
+            "mutation:AP28-rate-limit-off",
+            "mutation:AP28-key-without-user",
+            "mutation:AP28-input-path-allowed",
+            "mutation:AP28-video-item-swapped",
+            "mutation:AP28-poem-charged",
+            "mutation:AP28-owner-unchecked"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"/v1/jobs\"",
+            "grep:docs/api/openapi.json::\"/v1/jobs/{id}\"",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs.test.ts::a failed paid job says refunded=true, hides the error text; a failed free one says refunded=false"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AP29",
+      "name": "Mini App statik xizmati: /app/* (MINIAPP_DIST_DIR), SPA fallback, kesh, CSP/frame-ancestors Telegram web uchun",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/static.ts::app.use('/app/*', handler)"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/static.test.ts::cannot leave the directory: dot segments, encoded dots, backslashes, NUL and symlinks"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "public static files: no session, no user data; the page itself calls /v1 with the Telegram initData"
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/static.test.ts::SPA fallback: a page route without extension returns index.html (no-cache); a missing file with an extension is a 404, never HTML",
+            "test:services/api/test/static.test.ts::a missing dist directory does not crash the API: every /app/ request is a 404 and /health still works"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/static.test.ts::serves index.html at /app/ with no-cache, an ETag, the right type and nosniff",
+            "test:services/api/test/static.test.ts::hashed assets are cached for a year as immutable; other files are revalidated",
+            "test:services/api/test/static.test.ts::CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options",
+            "test:services/api/test/static.test.ts::answers If-None-Match with 304 and HEAD without a body"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/main.ts::createApp"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/static.test.ts::the JSON API keeps its strict headers (no framing at all) next to the Mini App",
+            "test:services/api/test/static.test.ts::is off when MINIAPP_DIST_DIR is unset: /app/ is the JSON 404 like any unknown path"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "read-only files; nothing to serialise"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP29-symlink-escape",
+            "mutation:AP29-spa-for-assets",
+            "mutation:AP29-immutable-for-all",
+            "mutation:AP29-frame-ancestors",
+            "mutation:AP29-script-unsafe-inline",
+            "mutation:AP29-api-csp-overwrites",
+            "mutation:AP29-etag-ignored"
+          ]
+        },
+        "openapi": {
+          "status": "na",
+          "why": "not part of the JSON API: static files are not documented operations; the drift test sees them as method ALL and ignores them (openapi.test.ts)"
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/config.ts::MINIAPP_DIST_DIR",
+            "grep:docs/api/STATUS.md::MINIAPP_DIST_DIR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AP30",
+      "name": "Keyset-sahifalash: GET /v1/trees/:id/ornaments?cursor= (nextCursor), offset eskicha ishlaydi",
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/leaderboard.ts::nextCursor"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/pagination.test.ts::refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/pagination.test.ts::refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape",
+            "test:services/api/test/pagination.test.ts::skips deleted guesses and answers 404 for a deleted or unknown tree"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/pagination.test.ts::walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
+            "test:services/api/test/pagination.test.ts::nextCursor is null exactly on the last page, also when the total is a multiple of the limit",
+            "test:services/api/test/pagination.test.ts::offset still works as before, and now also returns nextCursor that continues from the same place"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "no caller exists yet: the Mini App screens that call this are being built (apps/miniapp, another session); the contract is docs/api/openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/pagination.test.ts::a cursor from one tree does not leak another tree: the tree id of the path always decides"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/pagination.test.ts::a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)"
+          ]
+        },
+        "mutation": {
+          "status": "na",
+          "why": "not money or security critical: ornaments are public tree data; the same rows the offset path returned"
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::nextCursor",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work belongs to this capability"
         }
       }
     }

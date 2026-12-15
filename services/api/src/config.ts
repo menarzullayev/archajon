@@ -12,6 +12,12 @@ const Env = z.object({
   ANON_PEPPER: z.string().min(32).optional(),
   /** where the worker writes user data exports (exports/<id>.json); without it the download route answers 503 */
   MEDIA_DIR: z.string().min(1).optional(),
+  /** ARCHA.32: the version of each legal text a person must accept; bump it when the text changes and everybody is asked again. */
+  CONSENT_TERMS_VERSION: z.string().min(1).max(32).default('v1'),
+  CONSENT_PRIVACY_VERSION: z.string().min(1).max(32).default('v1'),
+  CONSENT_MARKETING_VERSION: z.string().min(1).max(32).default('v1'),
+  /** the built Mini App (apps/miniapp/dist); served under /app/. Unset = the API serves no static files at all. */
+  MINIAPP_DIST_DIR: z.string().min(1).optional(),
   /** where the bot's internal admin routes (support tickets) live */
   BOT_URL: z.string().url().default('http://127.0.0.1:8032'),
   /** ARCHA.30: most points the manual-adjustment tool may move in one UTC day, in total (each call is also capped at 500) */
