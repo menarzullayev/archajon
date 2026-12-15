@@ -45,20 +45,22 @@ export function Wallet() {
 /** Stitch 51 (POST /v1/me/promo). */
 export function Promo() {
   const { t } = useI18n();
-  const toast = useToast();
   const qc = useQueryClient();
   const [code, setCode] = useState('');
+  // the result stays on screen as a row (the same text the old toast carried), so it can be read again
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
   const apply = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/promo', { body: { code: code.trim() } })),
-    onSuccess: async (r) => { haptic.notify(r.duplicate ? 'warning' : 'success'); toast(t(r.duplicate ? 'uiPromoDup' : 'uiPromoDone', { n: r.balance }), r.duplicate ? 'error' : 'success'); setCode(''); await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
-    onError: () => { haptic.notify('error'); toast(t('uiErrorTitle'), 'error'); },
+    onSuccess: async (r) => { haptic.notify(r.duplicate ? 'warning' : 'success'); setResult({ ok: !r.duplicate, text: t(r.duplicate ? 'uiPromoDup' : 'uiPromoDone', { n: r.balance }) }); setCode(''); await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
+    onError: () => { haptic.notify('error'); setResult(null); },
   });
   return (
     <Authed>
       <Back to="/wallet" />
       <Screen title={t('uiPromoTitle')} footer={<Button variant="accent" disabled={code.trim().length < 2 || apply.isPending} onClick={() => apply.mutate()}>{t('uiPromoApply')}</Button>}>
-        <Field id="promo" label={t('uiPromoLabel')} value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" onChange={(e) => setCode(e.target.value)} />
+        <Field id="promo" label={t('uiPromoLabel')} value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" onChange={(e) => { setCode(e.target.value); setResult(null); }} />
         {apply.error && <ErrorLine e={apply.error} />}
+        {result && <p role="status" className={`m-0 flex items-center gap-2 rounded-(--radius-base) bg-surface p-3 font-semibold ${result.ok ? 'text-success' : 'text-muted'}`}><span aria-hidden><Icon name={result.ok ? 'checkCircle' : 'alert'} /></span>{result.text}</p>}
       </Screen>
     </Authed>
   );
@@ -72,7 +74,7 @@ export function SendPoints() {
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
   const [key] = useState(() => `send-${crypto.randomUUID()}`);
-  const toId = Number(to), n = Number(amount);
+  const toId = Number(to), n = Number(amount) || 0;
   const ok = Number.isInteger(toId) && toId > 0 && Number.isInteger(n) && n >= 1 && n <= SEND_POINTS_DAILY_LIMIT;
   const send = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/transfers', { body: { toUserId: toId, amount: n, key } })),
@@ -83,7 +85,14 @@ export function SendPoints() {
       <Back to="/wallet" />
       <Screen title={t('uiSendTitle')} footer={<Button variant="accent" icon="share" disabled={!ok || send.isPending || send.isSuccess} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
         <Field id="to" label={t('uiRecipientId')} inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value.replace(/\D/g, ''))} />
-        <Field id="amount" label={t('uiAmount')} hint={t('uiSendLimit', { n: SEND_POINTS_DAILY_LIMIT })} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} />
+        <div className="flex items-end gap-2">
+          <StepBtn label={t('uiSendStepDown')} sign="−" disabled={n <= 1} onClick={() => setAmount(String(Math.max(1, n - 1)))} />
+          <div className="min-w-0 flex-1"><Field id="amount" label={t('uiAmount')} hint={t('uiSendLimit', { n: SEND_POINTS_DAILY_LIMIT })} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} /></div>
+          <StepBtn label={t('uiSendStepUp')} sign="+" disabled={n >= SEND_POINTS_DAILY_LIMIT} onClick={() => setAmount(String(Math.min(SEND_POINTS_DAILY_LIMIT, Math.max(1, n + 1))))} />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {QUICK_AMOUNTS.map((v) => <button key={v} type="button" aria-pressed={n === v} onClick={() => setAmount(String(v))} className={`press min-h-12 rounded-full px-4 text-sm font-semibold ${n === v ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'}`}>{t('uiBalance', { n: v })}</button>)}
+        </div>
         {send.error && <ErrorLine e={send.error} />}
       </Screen>
     </Authed>
@@ -144,10 +153,12 @@ export function Pro() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiProTitle')} hint={t('uiProBody')}>
+      <Screen title={t('uiProTitle')}>
         <Q q={q}>{(e) => (
           <Card tone="raised" className="flex flex-col gap-3">
             <p className="m-0 font-heading text-h3 font-bold">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
+            {/* the benefit list: today the one benefit the product states (standard designs included) */}
+            <p className="m-0 flex items-start gap-2"><span aria-hidden className="mt-0.5 text-success"><Icon name="checkCircle" /></span>{t('uiProBody')}</p>
             {e.pro.active
               ? <><p className="m-0 flex items-center gap-2 font-semibold text-success"><Icon name="checkCircle" />{t('uiProActive')}</p><Button variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('uiProCancel')}</Button></>
               : <Button variant="accent" trailing="star" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(); }}>{t('uiProSubscribe')}</Button>}
@@ -162,6 +173,23 @@ function ErrorLine({ e }: { e: unknown }) {
   const { t } = useI18n();
   return <p role="alert" className="m-0 text-danger">{t(errorView(e).body)}</p>;
 }
+
+/** Stitch 52 quick amounts (all within SEND_POINTS_DAILY_LIMIT). */
+const QUICK_AMOUNTS = [5, 10, 20, 50] as const;
+
+/** Round −/+ button beside the amount field (48 px touch target, accessible name from `label`). */
+function StepBtn({ label, sign, disabled, onClick }: { label: string; sign: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="press flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface font-heading text-2xl font-bold text-ink disabled:opacity-40">
+      <span aria-hidden>{sign}</span>
+    </button>
+  );
+}
+
+/** Stitch 51/52 filter-chip group for the history (aria-pressed chips, 48 px). */
+const TX_FILTERS = ['all', 'in', 'out'] as const;
+type TxFilter = (typeof TX_FILTERS)[number];
+const TX_FILTER_KEY: Record<TxFilter, Key> = { all: 'uiTxFilterAll', in: 'uiTxFilterIn', out: 'uiTxFilterOut' };
 
 const TX_REASON: Record<string, Key> = {
   purchase_pack: 'uiTxPurchase', subscription_grant: 'uiTxPro', referral: 'uiTxReferral', signup_bonus: 'uiTxSignup', daily_marathon: 'uiTxReward', achievement: 'uiTxReward',
@@ -183,7 +211,10 @@ export function Transactions() {
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     retry: (n, e) => !(e instanceof ApiFailure && e.status >= 400 && e.status < 500) && n < 2,
   });
+  const [filter, setFilter] = useState<TxFilter>('all');
   const rows = q.data?.pages.flatMap((p) => p.transactions) ?? [];
+  // filters the loaded rows by direction: delta > 0 is money in, delta < 0 is money out
+  const shown = rows.filter((r) => filter === 'all' || (filter === 'in' ? r.delta > 0 : r.delta < 0));
   const when = (iso: string) => new Date(iso).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }); // device time zone
   if (q.isPending) return <Authed><Back to="/wallet" /><Screen title={t('uiTxHistory')}><Skeleton rows={5} /></Screen></Authed>;
   if (q.error && rows.length === 0) return <Authed><Back to="/wallet" /><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Authed>;
@@ -191,9 +222,14 @@ export function Transactions() {
     <Authed>
       <Back to="/wallet" />
       <Screen title={t('uiTxHistory')} hint={t('uiTxHint')}>
-        {rows.length === 0 ? <EmptyState text={t('uiTxEmpty')} /> : (
+        {rows.length > 0 && (
+          <div role="group" aria-label={t('uiTxHistory')} className="flex flex-wrap gap-2">
+            {TX_FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`press min-h-12 rounded-full px-4 text-sm font-semibold ${filter === f ? 'bg-accent text-accent-ink' : 'bg-surface text-ink'}`}>{t(TX_FILTER_KEY[f])}</button>)}
+          </div>
+        )}
+        {rows.length === 0 ? <EmptyState text={t('uiTxEmpty')} /> : shown.length === 0 ? <EmptyState text={t('uiTxFilterEmpty')} /> : (
           <ul className="m-0 flex flex-col gap-2 p-0">
-            {rows.map((r) => {
+            {shown.map((r) => {
               const stars = packStars(r.reason, r.delta);
               return (
                 <li key={r.id} className="list-none">
