@@ -1,10 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '@archajon/shared/prices';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '@archajon/shared/prices';
 import * as Radio from '@radix-ui/react-radio-group';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
-import { errorView } from '../api/errors.ts';
+import { ApiFailure, errorView } from '../api/errors.ts';
 import { balanceQuery, entitlementsQuery } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { payInvoice, type PayResult } from '../flows/share.ts';
@@ -17,13 +17,14 @@ import { Card } from '../ui/Card.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
 import { ChoiceRow, Field } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
+import { EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
 const PAY_MSG: Record<PayResult, Key> = { paid: 'uiPaid', cancelled: 'uiPayCancelled', failed: 'uiPayFailed', pending: 'uiPayPending' };
 
-const LINKS: [string, IconName, Key][] = [['/store', 'store', 'uiStoreTitle'], ['/promo', 'sparkles', 'uiPromoTitle'], ['/send', 'share', 'uiSendTitle'], ['/refund', 'refresh', 'uiRefundTitle'], ['/pro', 'star', 'uiProTitle']];
+const LINKS: [string, IconName, Key][] = [['/store', 'store', 'uiStoreTitle'], ['/promo', 'sparkles', 'uiPromoTitle'], ['/send', 'share', 'uiSendTitle'], ['/refund', 'refresh', 'uiRefundTitle'], ['/pro', 'star', 'uiProTitle'], ['/transactions', 'clock', 'uiTxHistory']];
 
-/** Stitch 48: balance and the money actions. A transaction list needs an API route that does not exist yet (API-GAPS.md #13). */
+/** Stitch 48: balance and the money actions. The history is /transactions. */
 export function Wallet() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -160,4 +161,61 @@ export function Pro() {
 function ErrorLine({ e }: { e: unknown }) {
   const { t } = useI18n();
   return <p role="alert" className="m-0 text-danger">{t(errorView(e).body)}</p>;
+}
+
+const TX_REASON: Record<string, Key> = {
+  purchase_pack: 'uiTxPurchase', subscription_grant: 'uiTxPro', referral: 'uiTxReferral', signup_bonus: 'uiTxSignup', daily_marathon: 'uiTxReward', achievement: 'uiTxReward',
+  promo_redeem: 'uiTxPromo', transfer_in: 'uiTxReceived', transfer_out: 'uiTxSent', refund: 'uiTxRefund', admin_adjust: 'uiTxAdmin', spend_letter_unlock: 'uiTxLetter',
+  spend_design: 'uiTxSpent', spend_video: 'uiTxSpent', spend_ai_image: 'uiTxSpent', spend_ai_video: 'uiTxSpent', spend_retry: 'uiTxSpent',
+};
+/** Only the last 6 characters of a Telegram charge id are shown: enough to recognise a receipt, not enough to quote it. */
+export const shortRef = (chargeId: string) => chargeId.slice(-6);
+/** Stars of a pack purchase come from the price list (the API row carries points only). */
+export const packStars = (reason: string, delta: number) => (reason === 'purchase_pack' ? POINT_PACKS.find((p) => p.points === delta)?.stars : undefined);
+
+/** Stitch 49: points history (GET /v1/me/transactions, keyset: nextCursor of one page is the cursor of the next). */
+export function Transactions() {
+  const { t, lang } = useI18n();
+  const q = useInfiniteQuery({
+    queryKey: ['me', 'transactions'],
+    initialPageParam: undefined as number | undefined,
+    queryFn: ({ pageParam }) => unwrap(api.GET('/v1/me/transactions', { params: { query: { limit: 20, ...(pageParam ? { cursor: pageParam } : {}) } } })),
+    getNextPageParam: (last) => last.nextCursor ?? undefined,
+    retry: (n, e) => !(e instanceof ApiFailure && e.status >= 400 && e.status < 500) && n < 2,
+  });
+  const rows = q.data?.pages.flatMap((p) => p.transactions) ?? [];
+  const when = (iso: string) => new Date(iso).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }); // device time zone
+  if (q.isPending) return <Authed><Back to="/wallet" /><Screen title={t('uiTxHistory')}><Skeleton rows={5} /></Screen></Authed>;
+  if (q.error && rows.length === 0) return <Authed><Back to="/wallet" /><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Authed>;
+  return (
+    <Authed>
+      <Back to="/wallet" />
+      <Screen title={t('uiTxHistory')} hint={t('uiTxHint')}>
+        {rows.length === 0 ? <EmptyState text={t('uiTxEmpty')} /> : (
+          <ul className="m-0 flex flex-col gap-2 p-0">
+            {rows.map((r) => {
+              const stars = packStars(r.reason, r.delta);
+              return (
+                <li key={r.id} className="list-none">
+                  <Card className="flex items-center justify-between gap-3 p-3">
+                    <span className="flex min-w-0 flex-col">
+                      <span className="truncate font-semibold">{t(TX_REASON[r.reason] ?? 'uiTxOther')}</span>
+                      <span className="text-sm text-muted">{when(r.createdAt)}</span>
+                      {r.chargeId && <span className="text-sm text-muted">{t('uiTxRef', { ref: shortRef(r.chargeId) })}</span>}
+                    </span>
+                    <span className="flex shrink-0 flex-col items-end">
+                      <span className={`font-heading font-bold ${r.delta > 0 ? 'text-success' : 'text-ink'}`}>{r.delta > 0 ? '+' : '−'}{t('uiBalance', { n: Math.abs(r.delta) })}</span>
+                      {stars !== undefined && <span className="text-sm text-muted">{stars} ⭐</span>}
+                    </span>
+                  </Card>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {q.error && <p role="alert" className="m-0 text-danger">{t(errorView(q.error).body)}</p>}
+        {(q.hasNextPage || (q.error && rows.length > 0)) && <Button variant="ghost" busy={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>{q.error ? t('uiRetry') : t('uiTxMore')}</Button>}
+      </Screen>
+    </Authed>
+  );
 }

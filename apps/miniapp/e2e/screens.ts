@@ -28,6 +28,7 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me/moderation': { json: { actions: [{ id: 1, kind: 'warning', targetKind: 'tree', reason: 'spam', expiresAt: null, createdAt: '2026-12-10T00:00:00Z', appealStatus: null }] } },
   'GET /v1/trees/me/letters': { json: { letters: [{ id: 1, opened: true, body: 'Yangi yil muborak! Sog\'lik va baxt tilayman.', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-14T10:00:00Z' }, { id: 2, opened: false, hintLetter: 'J', createdAt: '2026-12-14T11:00:00Z' }] } },
   'GET /v1/jobs/j1': { json: JOB },
+  'GET /v1/me/transactions': { json: { transactions: [{ id: 5, delta: 25, balanceAfter: 40, reason: 'purchase_pack', chargeId: 'ch_ABCDEFGHIJ123456', createdAt: '2026-12-15T10:00:00Z' }, { id: 4, delta: -3, balanceAfter: 15, reason: 'spend_ai_image', chargeId: null, createdAt: '2026-12-14T10:00:00Z' }, { id: 3, delta: 5, balanceAfter: 18, reason: 'referral', chargeId: null, createdAt: '2026-12-13T10:00:00Z' }], nextCursor: 3 } },
   'GET /v1/me/payments': { json: { payments: [{ id: 9, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00Z' }, { id: 8, stars: 35, points: 10, requested: true, createdAt: '2026-12-14T10:00:00Z' }], nextCursor: null } },
 };
 /** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
@@ -62,6 +63,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'send-points', open: afterWallet(2, 'input') },
   { name: 'refund', open: afterWallet(3, '[role=radio]') },
   { name: 'pro', open: afterWallet(4, 'button[data-variant=accent]') },
+  { name: 'transactions', open: afterWallet(5, 'main ul li') },
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('listitem').first().waitFor(); } },
   { name: 'achievements', open: profileRow(2, 'main ul li') },

@@ -132,3 +132,30 @@ test('maintenance: a 503 from the API shows the maintenance screen with a retry'
   await expect(page.getByRole('heading', { name: 'Texnik ishlar' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Qayta urinish' })).toBeVisible();
 });
+
+const TX = (id: number, delta: number, reason: string, chargeId: string | null = null) => ({ id, delta, balanceAfter: 10, reason, chargeId, createdAt: '2026-12-15T10:00:00Z' });
+const toHistory = async (page: import('@playwright/test').Page) => { await page.goto(`/${launchHash()}`); await page.locator('nav a').nth(4).click(); await page.locator('main ul button').nth(0).click(); await page.getByRole('button', { name: 'Hamyon tarixi' }).click(); };
+
+test('wallet history: rows with points, Stars and a short payment reference; "show more" loads the next page', async ({ page }) => {
+  let second = false;
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 40 } },
+    'GET /v1/me/transactions': () => (second ? { json: { transactions: [TX(1, 5, 'signup_bonus')], nextCursor: null } } : { json: { transactions: [TX(3, 25, 'purchase_pack', 'ch_ABCDEFGHIJ123456'), TX(2, -3, 'spend_ai_image')], nextCursor: 2 } }) });
+  await toHistory(page);
+  await expect(page.getByText('+25 ball')).toBeVisible();
+  await expect(page.getByText('82 ⭐')).toBeVisible();
+  await expect(page.getByText("To'lov №123456")).toBeVisible();
+  await expect(page.locator('body')).not.toContainText('ABCDEFGHIJ');
+  second = true;
+  await page.getByRole('button', { name: "Yana ko'rsatish" }).click();
+  await expect(page.getByText('Xush kelibsiz bonusi')).toBeVisible();
+  await expect(page.getByRole('button', { name: "Yana ko'rsatish" })).toHaveCount(0);
+});
+
+for (const [name, reply, expected] of [
+  ['an empty list says so', { json: { transactions: [], nextCursor: null } }, "Hali harakat yo'q"],
+  ['an API error shows the error state with a retry', { status: 500, json: { error: 'INTERNAL' } }, 'Qayta urinish'],
+] as const) test(`wallet history: ${name}`, async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me/transactions': reply });
+  await toHistory(page);
+  await expect(page.getByText(expected)).toBeVisible({ timeout: 15_000 }); // a 5xx is retried twice before the error state shows
+});

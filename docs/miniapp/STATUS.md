@@ -162,7 +162,7 @@ Belgilar: **done** = Stitch ekraniga moslab qurildi, haqiqiy API hook'lari bilan
 - **RTL:** `<html lang dir>` `document.documentElement` orqali (`I18nProvider`, ikkala ilova); `text-left/right`, `ml-auto`, `pl-4`, `md:border-r` mantiqiy variantlarga (`text-start/end`, `ms-auto`, `ps-4`, `md:border-e`); yo'nalishli ikonkalar (`back`, `arrowRight`) `rtl:-scale-x-100`; Switch tumbler `rtl:` variant; harflar orasi (`letter-spacing`) RTL'da 0; shrift: Rubik (Arab subsetli, allaqachon bundle'da) + tizim Arab shriftlari, yangi fayl yo'q. Raqamlar va brend (`Archajon`, `Telegram`, `Stars`) `translate()` ichida bidi izolyatlariga o'raladi. r3f/SVG san'ati o'zgarmadi.
 - **Ko'plik:** arabcha 6 ko'plik shakli (`PLURALS.ar` + `tn()` @archajon/shared); `translate()` `{n}` son bo'lsa o'zi tanlaydi. Turk/uz/kk/tg bitta shakl (son + ot).
 - **Admin:** `ADMIN_DICTS` ga `tr`, `ar` (to'liq tarjima); `kk`/`tg` admin chromida rus matnini ko'rsatadi (xato matnlari tanlangan tilda). Admin tanlagichi `LANG_NAMES`.
-- **Bundle:** miniapp asosiy JS chegarasi 215 -> **222 kB** (tr+ar lug'ati va ko'plik/bidi kodi ~ +3.7 kB gzip; tartib: sabab shu yerda). Admin chegarasi 180 -> **195 kB** (haqiqiy 191.7: admin lug'ati tr+ar to'liq tarjimasi + umumiy lug'at).
+- **Bundle:** miniapp asosiy JS chegarasi 215 -> **222 kB** (tr+ar lug'ati va ko'plik/bidi kodi ~ +3.7 kB gzip; tartib: sabab shu yerda). Admin chegarasi 180 -> **195 kB** (W5 da 196 kB: umumiy lug'atga 18 matn) (haqiqiy 191.7: admin lug'ati tr+ar to'liq tarjimasi + umumiy lug'at).
 - **Snapshot:** `visual.spec.ts` ga `tr` va `ar` (dark/light) qo'shildi: 28 ekran x 4 yangi ko'rinish + 4 sheet x 4 + 320 px (ru, tr, ar) + til tanlagich testi; axe va gorizontal overflow tekshiruvi hammasida. Yangilangan eski snapshotlar: `settings-*-uz/ru`, `sheet-language-*-uz` (til ro'yxati 5 -> 7 qator).
 
 ## W1: haqiqiy telefon sinovi topilmalari (branch `fix/w1-real-device-findings`, ARCHA.38-49)
@@ -174,3 +174,10 @@ Manba: `launch/TEST-LOG-real-device.md` (Android, 2026-12-15). Olti topilma tuza
 5. **Dublikat so'rov matni.** `ALREADY_REQUESTED` endi `errRefundAlreadyRequested` ("Bu to'lov uchun qaytarish so'rovi allaqachon yuborilgan.") yetti tilda.
 6. **Egasi pushi.** `adminPushRefund` to'lov raqamini `shortRef` bilan qisqartiradi (dastlabki 8 + oxirgi 4 belgi); to'liq qiymat admin panelda qoladi.
 Qamrov: AP42, L30, B19-refund-push-full-id mutatsiyalari; e2e snapshotlar faqat pastki panel o'zgargan ekranlarda yangilandi.
+
+## W5 (ARCHA.50): API da yo'q Mini App imkoniyatlari (branch `claude/w5-miniapp-gaps-d12d7e`)
+Topshiriq 4 ta edi; **faqat 1 tasi qurildi, 3 tasi API bo'shlig'i sabab qurilmadi** (serverga tegilmadi, topshiriq shuni talab qildi).
+- **Qurildi: hamyon tarixi** (`GET /v1/me/transactions`). Hamyon -> "Hamyon tarixi" (`/transactions`, `Money.tsx` `Transactions`): keyset bilan "Yana ko'rsatish", yuklanish/bo'sh/xato holatlari, keyingi sahifa xatosida qatorlar qoladi va "Qayta urinish" chiqadi; sana qurilma vaqt zonasi va ilova tilida; summa ball bilan (+/−), ball paketi uchun Stars narxlar jadvalidan (`POINT_PACKS`; API qatorida Stars yo'q); to'lov raqami faqat oxirgi 6 belgi (`shortRef`), to'liq `chargeId` DOM da yo'q. 18 yangi matn x 7 til (`uiTx*`). Cheklov: Stars faqat paket sotib olishda ko'rinadi (Pro obuna va boshqa qatorlarda API Stars bermaydi).
+- **Qurilmadi: egasi taxminni o'chirish/tiklash** va **AI natijani xabar qilish**: API-GAPS.md #21 va #22 (taxmin `id` si hech bir javobda yo'q; `content-reports` AI ish maqsadini qabul qilmaydi).
+- **Bundle:** asosiy JS chegarasi 222 -> **224 kB** (18 matn x 7 til ~ +0.9 kB gzip; ekran o'zi lazy chunk).
+- **Testlar:** `more.test.tsx` 5 ta (sahifalash/kursor, bo'sh, birinchi sahifa xatosi + retry, keyingi sahifa xatosi + retry, noma'lum sabab, `shortRef`, `packStars`); e2e `flows.spec.ts` 3 ta (qatorlar+yana, bo'sh, xato), `visual.spec.ts`: `transactions` 8 ko'rinishda (axe + overflow + snapshot) va 320 px (ru, tr, ar).
