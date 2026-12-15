@@ -1,4 +1,6 @@
 import { EventSchemas, consumeOutbox, type OutboxEvent, type OutboxSource } from '@archajon/shared';
+import { alertOwner, type AlertCtx } from './alerts.js';
+import { LedgerHttpError, type LedgerRefund } from './rewards.js';
 import type { MaintenancePort, Schema } from './scheduler.js';
 
 const CONSUMER = 'worker';
@@ -7,7 +9,36 @@ const CONSUMER = 'worker';
  * The worker is the hub for events that need a reaction in ANOTHER schema (no service may touch a foreign schema, so each call goes
  * through that schema's own role). Every handler is idempotent: delivery is at-least-once.
  */
-export function outboxHandler(source: Schema, port: MaintenancePort) {
+export interface OutboxDeps {
+  /** gives the points of a failed job back (POST /v1/spend/refund); without it a failed paid job fails loudly instead of keeping the user's points */
+  refund?: LedgerRefund | undefined;
+  /** where owner alerts go; without it a failed job's alert fails loudly */
+  alert?: AlertCtx | undefined;
+  now?: () => number;
+}
+
+/** A job ended failed: give the points back (exactly once: the spend key is the ledger's idempotency key), tell the user, tell the owner. */
+async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => Promise<Record<string, unknown>[]>, j: { jobId: string; userId: number }, d: OutboxDeps): Promise<void> {
+  const [job] = await q('jobs', 'select kind, spend_key from jobs.jobs where id = $1', [j.jobId]);
+  const spendKey = job?.['spend_key'] ? String(job['spend_key']) : null;
+  let refunded: { credited: number } | null = null;
+  let refundNote = spendKey ? 'refund pending' : 'nothing was charged';
+  if (spendKey) {
+    if (!d.refund) throw new Error('LEDGER_URL / INTERNAL_HMAC_KEY not configured: a failed paid job cannot be refunded');
+    try { refunded = await d.refund({ userId: j.userId, idempotencyKey: spendKey }); refundNote = 'points refunded'; }
+    catch (e) {
+      // 404 = the ledger has no such charge: retrying cannot help, so the user is told the job failed and the owner is told why
+      if (!(e instanceof LedgerHttpError && e.status === 404)) throw e;
+      refundNote = 'refund impossible: the ledger has no such charge';
+    }
+  }
+  if (refunded) await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_failed_refunded', JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}`]);
+  else await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: false }), `job:${j.jobId}`]);
+  // names only: the kind and the outcome, never the prompt or the user
+  await alertOwner(d.alert ?? {}, `job_failed:${String(job?.['kind'] ?? 'unknown')}`, `an AI job (${String(job?.['kind'] ?? 'unknown')}) ended failed: ${refundNote}`, (d.now ?? Date.now)());
+}
+
+export function outboxHandler(source: Schema, port: MaintenancePort, deps: OutboxDeps = {}) {
   const q = (schema: Schema, sql: string, params: unknown[]) => port.query(schema, sql, params);
   return async (e: OutboxEvent): Promise<void> => {
     if (source === 'core' && e.topic === 'user.deleted.v1') {
@@ -21,6 +52,7 @@ export function outboxHandler(source: Schema, port: MaintenancePort) {
       await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score }), `guess:${g.treeId}:${g.guesserId}`]);
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
+      if (!j.ok) return jobFailed(q, j, deps);
       await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
     } else if (source === 'ledger' && e.topic === 'payment.refunded.v1') {
       const p = EventSchemas['payment.refunded.v1'].parse(e.payload);
@@ -42,13 +74,13 @@ export function outboxHandler(source: Schema, port: MaintenancePort) {
 export type OutboxSourceFactory = (schema: 'core' | 'ledger' | 'jobs') => OutboxSource | null;
 
 /** One pass over the three producer outboxes. A source whose database URL is not configured is skipped, not failed. */
-export async function pumpOutboxes(o: { sources: OutboxSourceFactory; port: MaintenancePort; log: (m: string) => void }) {
+export async function pumpOutboxes(o: { sources: OutboxSourceFactory; port: MaintenancePort; log: (m: string) => void; deps?: OutboxDeps | undefined }) {
   const total = { handled: 0, failed: 0, deadLettered: 0 };
   for (const schema of ['core', 'jobs', 'ledger'] as const) {
     const source = o.sources(schema);
     if (!source) continue;
     try {
-      const r = await consumeOutbox({ source, consumer: CONSUMER, handler: outboxHandler(schema, o.port), log: o.log });
+      const r = await consumeOutbox({ source, consumer: CONSUMER, handler: outboxHandler(schema, o.port, o.deps), log: o.log });
       total.handled += r.handled; total.failed += r.failed; total.deadLettered += r.deadLettered;
     } catch (e) {
       o.log(`outbox ${schema}: pass failed (${e instanceof Error ? e.message.slice(0, 120) : 'error'})`);

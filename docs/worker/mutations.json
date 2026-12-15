@@ -1,0 +1,1285 @@
+{
+  "note": "Each mutation breaks one rule. packages/db/scripts/mutate-worker.mjs applies it, runs the listed tests and demands that they fail.",
+  "mutations": [
+    {
+      "id": "W01-lock-expiry-direction",
+      "cap": "W01",
+      "file": "packages/db/migrations/0003_jobs_bot.sql",
+      "find": "locked_at < now() - make_interval(secs => p_lock_seconds))",
+      "replace": "locked_at < now() + make_interval(secs => p_lock_seconds))",
+      "pkg": "services/worker",
+      "tests": [
+        "test/race.test.ts",
+        "test/runner.test.ts"
+      ],
+      "why": "a job that is still being worked on would be handed to a second worker (double provider cost, double result)"
+    },
+    {
+      "id": "W01-attempt-not-counted",
+      "cap": "W01",
+      "file": "packages/db/migrations/0003_jobs_bot.sql",
+      "find": "set state = 'running', attempts = j.attempts + 1, locked_by = p_worker, locked_at = now()",
+      "replace": "set state = 'running', attempts = j.attempts, locked_by = p_worker, locked_at = now()",
+      "pkg": "services/worker",
+      "tests": [
+        "test/race.test.ts",
+        "test/runner.test.ts"
+      ],
+      "why": "a job that keeps killing workers would never run out of attempts"
+    },
+    {
+      "id": "W02-key-reuse",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "if v_old.user_id <> p_user or v_old.kind <> p_kind then",
+      "replace": "if false then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "another user could take over somebody else's job by guessing the key"
+    },
+    {
+      "id": "W02-duplicate-created-flag",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "return query select v_old.id, false;",
+      "replace": "return query select v_old.id, true;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "a repeated request would look like a new job and could be charged twice by the caller"
+    },
+    {
+      "id": "W02-prompt-length",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "char_length(btrim(p_params->>'prompt')) not between 1 and 500",
+      "replace": "char_length(btrim(p_params->>'prompt')) not between 1 and 5000",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "huge prompts would reach the paid provider"
+    },
+    {
+      "id": "W02-unknown-keys",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "if not v_key = any(v_allowed) then",
+      "replace": "if false then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "arbitrary keys would be stored in job params"
+    },
+    {
+      "id": "W02-public-revoke",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "revoke all on function jobs.enqueue(bigint, text, jsonb, text, text, uuid) from public;",
+      "replace": "select 1;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "every database role could create jobs"
+    },
+    {
+      "id": "W02-language",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "p_params->>'language' not in ('uz','ru','en')",
+      "replace": "p_params->>'language' not in ('uz','ru','en','de')",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "an unsupported language would be accepted at the door"
+    },
+    {
+      "id": "W02-coalesce-id",
+      "cap": "W02",
+      "file": "packages/db/migrations/0022_jobs_enqueue.sql",
+      "find": "values (coalesce(p_id, gen_random_uuid()), p_user,",
+      "replace": "values (p_id, p_user,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "a caller that passes no id would get a not-null error instead of a job"
+    },
+    {
+      "id": "W04-strict-params",
+      "cap": "W04",
+      "file": "services/worker/src/params.ts",
+      "find": "poem: z.strictObject({ prompt: Prompt, language: Language }),",
+      "replace": "poem: z.object({ prompt: Prompt, language: Language }),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts",
+        "test/params.test.ts"
+      ],
+      "why": "unknown params would be silently accepted by the worker"
+    },
+    {
+      "id": "W04-name-chars",
+      "cap": "W04",
+      "file": "services/worker/src/params.ts",
+      "find": "const Name = z.string().trim().min(1).max(32).regex(/^[\\p{L}][\\p{L}\\p{M}\\p{N} '’ʻ‘`-]*$/u, 'unsafe characters');",
+      "replace": "const Name = z.string().trim().min(1).max(32);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts",
+        "test/job-refund.test.ts",
+        "test/params.test.ts"
+      ],
+      "why": "a name with path or markup characters would reach the renderer"
+    },
+    {
+      "id": "W04-path-escape",
+      "cap": "W04",
+      "file": "services/worker/src/params.ts",
+      "find": "if (rel === '' || rel === '..' || rel.startsWith(`..${sep}`) || isAbsolute(rel)) throw new PermanentError('path escapes allowed directory');",
+      "replace": "if (rel === '' || isAbsolute(rel)) throw new PermanentError('path escapes allowed directory');",
+      "pkg": "services/worker",
+      "tests": [
+        "test/params.test.ts",
+        "test/runner.test.ts"
+      ],
+      "why": "a job could read a file outside the inputs folder"
+    },
+    {
+      "id": "W04-prompt-length",
+      "cap": "W04",
+      "file": "services/worker/src/params.ts",
+      "find": "const Prompt = z.string().trim().min(1).max(500)",
+      "replace": "const Prompt = z.string().trim().min(1).max(5000)",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "prompt limit differs between the door and the worker"
+    },
+    {
+      "id": "W03-output-name",
+      "cap": "W03",
+      "file": "services/worker/src/handlers.ts",
+      "find": "if (!UUID.test(jobId)) throw new PermanentError('bad job id');",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/params.test.ts",
+        "test/survivors.test.ts"
+      ],
+      "why": "an output file name could be built from a non-uuid id"
+    },
+    {
+      "id": "W03-empty-poem",
+      "cap": "W03",
+      "file": "services/worker/src/handlers.ts",
+      "find": "if (!text.trim()) throw new Error('empty completion');",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/survivors.test.ts"
+      ],
+      "why": "an empty poem would be delivered as success"
+    },
+    {
+      "id": "W03-cost",
+      "cap": "W03",
+      "file": "services/worker/src/runner.ts",
+      "find": "finished_at = now(), cost_micro_usd = ${costFor(job.kind)}",
+      "replace": "finished_at = now(), cost_micro_usd = 0",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts"
+      ],
+      "why": "unit economics would show no provider cost"
+    },
+    {
+      "id": "W05-final-failure-event",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "const payload = finishedEvent(job, false);",
+      "replace": "const payload = finishedEvent(job, true);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/job-refund.test.ts"
+      ],
+      "why": "a failed job would announce success: no refund, wrong message"
+    },
+    {
+      "id": "W05-extra-attempt",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "const final = e instanceof PermanentError || job.attempts >= job.max_attempts;",
+      "replace": "const final = e instanceof PermanentError || job.attempts > job.max_attempts;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/job-refund.test.ts"
+      ],
+      "why": "one attempt more than allowed would be paid to the provider"
+    },
+    {
+      "id": "W05-permanent-retried",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "const final = e instanceof PermanentError || job.attempts >= job.max_attempts;",
+      "replace": "const final = job.attempts >= job.max_attempts;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/job-refund.test.ts"
+      ],
+      "why": "a bad request would be retried until attempts ran out"
+    },
+    {
+      "id": "W05-backoff",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "const delay = Math.min(config.backoffBaseSeconds * 2 ** (job.attempts - 1), MAX_BACKOFF_SECONDS);",
+      "replace": "const delay = Math.min(config.backoffBaseSeconds, MAX_BACKOFF_SECONDS);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts"
+      ],
+      "why": "retries would hammer the provider at a constant rate"
+    },
+    {
+      "id": "W05-exhausted-guard",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "if (job.attempts > job.max_attempts) throw new PermanentError('attempts exhausted (worker lock expired repeatedly)');",
+      "replace": "if (job.attempts > job.max_attempts + 100) throw new PermanentError('attempts exhausted (worker lock expired repeatedly)');",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts"
+      ],
+      "why": "a job that keeps killing workers would run forever"
+    },
+    {
+      "id": "W05-stale-owner-done",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "finished_at = now(), cost_micro_usd = ${costFor(job.kind)}\n        where id = ${job.id} and state = 'running' and locked_by = ${config.workerId} returning id",
+      "replace": "finished_at = now(), cost_micro_usd = ${costFor(job.kind)}\n        where id = ${job.id} returning id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/race.test.ts"
+      ],
+      "why": "a worker that lost its lock could overwrite the result of the one that took over"
+    },
+    {
+      "id": "W05-stale-owner-retry",
+      "cap": "W05",
+      "file": "services/worker/src/runner.ts",
+      "find": "update jobs.jobs set state = 'queued', error = ${message}, run_after = now() + make_interval(secs => ${delay})\n        where id = ${job.id} and state = 'running' and locked_by = ${config.workerId}",
+      "replace": "update jobs.jobs set state = 'queued', error = ${message}, run_after = now() + make_interval(secs => ${delay})\n        where id = ${job.id}",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts",
+        "test/survivors.test.ts"
+      ],
+      "why": "a stale worker could re-queue a job another worker already finished"
+    },
+    {
+      "id": "W06-type-allowed",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "if (!o.allowedMime.has(mime)) return verdict('blocked', mime, `type ${mime} is not allowed here`);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts",
+        "test/media-scan.test.ts"
+      ],
+      "why": "a video would pass as a selfie / a picture as a voice message"
+    },
+    {
+      "id": "W06-script-markers",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "if (SCRIPT_MARKERS.some((re) => re.test(text))) return verdict('blocked', mime, 'embedded script markers');",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts"
+      ],
+      "why": "a picture with an embedded script would pass"
+    },
+    {
+      "id": "W06-size-limit",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "if (bytes.byteLength > o.maxBytes) return verdict('blocked', null, `larger than ${o.maxBytes} bytes`);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts"
+      ],
+      "why": "oversized uploads would reach the provider"
+    },
+    {
+      "id": "W06-blocked-hash",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "const [bad] = await sql`select 1 from jobs.job_inputs where sha256 = ${v.sha256} and scan_status = 'blocked' limit 1`;",
+      "replace": "const bad = undefined as unknown;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts"
+      ],
+      "why": "a file that was blocked once would pass when it is sent again"
+    },
+    {
+      "id": "W06-engine-infected",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "if (r.infected) return verdict('blocked', mime, `engine: ${r.name ?? 'infected'}`.slice(0, 200));",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts",
+        "test/media-scan.test.ts"
+      ],
+      "why": "an infected file would be called clean"
+    },
+    {
+      "id": "W06-clamd-fail-closed",
+      "cap": "W06",
+      "file": "services/worker/src/clamd.ts",
+      "find": "reject(new Error(`clamd answered: ${r.slice(0, 120) || 'nothing'}`));",
+      "replace": "resolve({ infected: false });",
+      "pkg": "services/worker",
+      "tests": [
+        "test/clamd.test.ts"
+      ],
+      "why": "a clamd error or an empty answer would count as \"clean\""
+    },
+    {
+      "id": "W06-blocked-final",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "if (row?.scan_status === 'blocked') return;   // blocked is final",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts",
+        "test/survivors.test.ts"
+      ],
+      "why": "a blocked verdict could later be overwritten by a clean one"
+    },
+    {
+      "id": "W06-pending-skip-locked",
+      "cap": "W06",
+      "file": "services/worker/src/scan.ts",
+      "find": "order by id limit ${o.limit ?? 20} for update skip locked`;",
+      "replace": "order by id limit ${o.limit ?? 20}`;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scan.test.ts",
+        "test/survivors.test.ts"
+      ],
+      "why": "two scanners would take the same row"
+    },
+    {
+      "id": "W07-failed-branch",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "if (!j.ok) return jobFailed(q, j, deps);",
+      "replace": "if (false) return jobFailed(q, j, deps);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "a failed job would never give the points back"
+    },
+    {
+      "id": "W07-refund-key",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await d.refund({ userId: j.userId, idempotencyKey: spendKey })",
+      "replace": "await d.refund({ userId: j.userId, idempotencyKey: j.jobId })",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "the ledger would not find the spend (wrong key) or refund the wrong one"
+    },
+    {
+      "id": "W07-outage-swallowed",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "if (!(e instanceof LedgerHttpError && e.status === 404)) throw e;",
+      "replace": "if (false) throw e;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "a ledger outage would be treated as \"no charge\": the user is told, the points stay lost"
+    },
+    {
+      "id": "W07-no-client-silent",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "if (!d.refund) throw new Error('LEDGER_URL / INTERNAL_HMAC_KEY not configured: a failed paid job cannot be refunded');",
+      "replace": "if (!d.refund) return;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "without a ledger connection a failed paid job would silently keep the points"
+    },
+    {
+      "id": "W07-notice-key",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}`]",
+      "replace": "JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}:${Math.random()}`]",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "a re-delivered event would notify the user twice"
+    },
+    {
+      "id": "W07-404-permanent",
+      "cap": "W07",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "if (spendKey) {\n    if (!d.refund)",
+      "replace": "if (false) {\n    if (!d.refund)",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "a paid job would never be refunded"
+    },
+    {
+      "id": "W07-refund-signature",
+      "cap": "W07",
+      "file": "services/worker/src/rewards.ts",
+      "find": "'x-internal-signature': createHmac('sha256', hmacKey).update(`${ts}.${raw}`).digest('hex') },",
+      "replace": "'x-internal-signature': createHmac('sha256', hmacKey).update(raw).digest('hex') },",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts",
+        "test/rewards.test.ts"
+      ],
+      "why": "the ledger would reject every call from the worker (wrong signing layout)"
+    },
+    {
+      "id": "W08-deleted-cascade",
+      "cap": "W08",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "await q('jobs', 'select jobs.erase_user_files($1)', [userId]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "a deleted account's files would stay on disk"
+    },
+    {
+      "id": "W08-guess-key",
+      "cap": "W08",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "`guess:${g.treeId}:${g.guesserId}`]",
+      "replace": "`guess:${g.treeId}:${e.id}`]",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "a repeated delivery would notify the owner twice"
+    },
+    {
+      "id": "W08-jsonb-cast",
+      "cap": "W08",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received'",
+      "replace": "select core.enqueue_notification($1, $2, $3::jsonb, $4)', [g.ownerId, 'guess_received'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/real-roles.test.ts"
+      ],
+      "why": "the notification payload would be stored as a JSON string, unreadable for the bot"
+    },
+    {
+      "id": "W08-dead-letter",
+      "cap": "W08",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "const r = await consumeOutbox({ source, consumer: CONSUMER, handler: outboxHandler(schema, o.port, o.deps), log: o.log });",
+      "replace": "const r = await consumeOutbox({ source, consumer: CONSUMER, handler: outboxHandler(schema, o.port), log: o.log });",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "pumping would run without the refund client"
+    },
+    {
+      "id": "W09-throttle-length",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": "const THROTTLE_MS = 6 * 3600_000;",
+      "replace": "const THROTTLE_MS = 60 * 3600_000;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "alerts would stop for 60 hours instead of 6"
+    },
+    {
+      "id": "W09-throttle-boundary",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": "now - last < THROTTLE_MS",
+      "replace": "now - last <= THROTTLE_MS",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "the alert is held one tick longer than 6 hours"
+    },
+    {
+      "id": "W09-no-throttle",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": "if (last !== undefined && now - last < THROTTLE_MS) return false;",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts",
+        "test/job-refund.test.ts"
+      ],
+      "why": "the owner would get a message for every failure"
+    },
+    {
+      "id": "W09-token-leak",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": ".catch(() => { throw new Error('telegram request failed'); });",
+      "replace": ".catch((e) => { throw e; });",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "the Telegram token (inside the URL) would reach logs and jobs.schedules.last_error"
+    },
+    {
+      "id": "W09-http-status",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": "if (!res.ok) throw new Error(`owner alert failed (HTTP ${res.status})`);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "an alert that Telegram refused would count as sent"
+    },
+    {
+      "id": "W09-config-missing",
+      "cap": "W09",
+      "file": "services/worker/src/alerts.ts",
+      "find": "if (!c.botToken || !c.ownerChatId) throw",
+      "replace": "if (!c.botToken && !c.ownerChatId) throw",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts",
+        "test/job-refund.test.ts"
+      ],
+      "why": "a half-configured alert would be sent to nobody and not fail"
+    },
+    {
+      "id": "W09-schedule-alert",
+      "cap": "W09",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "if (error !== null) error = await alertScheduleFailure(ctx, due.name, error, now().getTime());",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "schedule failures would not reach the owner"
+    },
+    {
+      "id": "W09-alert-text-names-only",
+      "cap": "W09",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "`schedule ${name} failed (details: jobs.schedules.last_error)`",
+      "replace": "`schedule ${name} failed: ${error}`",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "error text (which may carry data) would be sent in a chat message"
+    },
+    {
+      "id": "W09-silent-when-unconfigured",
+      "cap": "W09",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "return error.includes(why.slice(0, 40)) ? error : `${error}; ${why}`;",
+      "replace": "return error;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/alerts.test.ts"
+      ],
+      "why": "a failure with an undeliverable alert would hide the fact that the alert did not go out"
+    },
+    {
+      "id": "W09-job-alert-kind",
+      "cap": "W09",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "`job_failed:${String(job?.['kind'] ?? 'unknown')}`",
+      "replace": "`job_failed`",
+      "pkg": "services/worker",
+      "tests": [
+        "test/job-refund.test.ts"
+      ],
+      "why": "a failed poem would silence the alert of a failed video"
+    },
+    {
+      "id": "W10-lease-direction",
+      "cap": "W10",
+      "file": "packages/db/migrations/0013_gap_audit.sql",
+      "find": "(s.locked_at is null or s.locked_at < now() - make_interval(secs => p_lease_seconds))",
+      "replace": "(s.locked_at is null or s.locked_at < now() + make_interval(secs => p_lease_seconds))",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts",
+        "test/race.test.ts"
+      ],
+      "why": "a schedule that is still running would be started again by another worker"
+    },
+    {
+      "id": "W10-lease-owner",
+      "cap": "W10",
+      "file": "packages/db/migrations/0013_gap_audit.sql",
+      "find": "where name = p_name and locked_by = p_worker;",
+      "replace": "where name = p_name;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/race.test.ts",
+        "test/scheduler.test.ts"
+      ],
+      "why": "a worker that lost its lease could still finish the schedule"
+    },
+    {
+      "id": "W10-bad-cron-retry",
+      "cap": "W10",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "next = new Date(now().getTime() + 3600_000);",
+      "replace": "next = new Date(now().getTime() + 1_000);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts"
+      ],
+      "why": "a broken cron would make the schedule fire every second"
+    },
+    {
+      "id": "W10-failure-recorded",
+      "cap": "W10",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "await o.sql`select jobs.finish_schedule(${due.name}, ${o.workerId}, ${error === null}, ${error}, ${next})`;",
+      "replace": "await o.sql`select jobs.finish_schedule(${due.name}, ${o.workerId}, ${true}, ${null}, ${next})`;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts",
+        "test/alerts.test.ts"
+      ],
+      "why": "every failure would be recorded as ok"
+    },
+    {
+      "id": "W10-cron-dom-dow",
+      "cap": "W10",
+      "file": "services/worker/src/cron.ts",
+      "find": "c.dom.has(p.day) || c.dow.has(p.dow);",
+      "replace": "c.dom.has(p.day) && c.dow.has(p.dow);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/cron.test.ts"
+      ],
+      "why": "a schedule restricted by day-of-month and weekday would almost never run"
+    },
+    {
+      "id": "W10-handler-missing",
+      "cap": "W10",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "if (!h) error = `no handler for schedule \"${due.name}\"`;",
+      "replace": "if (!h) error = null;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts"
+      ],
+      "why": "a schedule without code would count as done"
+    },
+    {
+      "id": "W11-statement",
+      "cap": "W11",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "'core.purge_soft_deleted': { schema: 'core', statement: 'select * from core.purge_soft_deleted()' },",
+      "replace": "'core.purge_soft_deleted': { schema: 'core', statement: 'select 1' },",
+      "pkg": "services/worker",
+      "tests": [
+        "test/scheduler.test.ts"
+      ],
+      "why": "a schedule would run a different (or empty) statement and still report ok"
+    },
+    {
+      "id": "W12-window-floor",
+      "cap": "W12",
+      "file": "services/worker/src/retention.ts",
+      "find": "v >= 1 ? Math.floor(v) : fallback",
+      "replace": "v >= 0 ? Math.floor(v) : fallback",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "a retention of 0 days would wipe the data at once"
+    },
+    {
+      "id": "W12-fallback-on-error",
+      "cap": "W12",
+      "file": "services/worker/src/retention.ts",
+      "find": "  } catch {\n    return fallback;",
+      "replace": "  } catch (e) {\n    throw e;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "an unreachable settings table would stop every purge"
+    },
+    {
+      "id": "W13-ciphertext-leak",
+      "cap": "W13",
+      "file": "services/worker/src/exports.ts",
+      "find": "delete (m as { body_enc?: unknown }).body_enc;",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/exports.test.ts"
+      ],
+      "why": "ciphertext would be written into the user's export"
+    },
+    {
+      "id": "W13-no-key-ring",
+      "cap": "W13",
+      "file": "services/worker/src/exports.ts",
+      "find": "if (!ring) throw new Error('FIELD_KEYS is not configured: cannot decrypt support messages');",
+      "replace": "if (!ring) continue;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/exports.test.ts"
+      ],
+      "why": "support messages would be exported as ciphertext or dropped silently"
+    },
+    {
+      "id": "W13-expire-name-check",
+      "cap": "W13",
+      "file": "services/worker/src/exports.ts",
+      "find": "if (!/^exports\\/[0-9a-f-]{36}\\.json$/.test(rel)) {",
+      "replace": "if (false) {",
+      "pkg": "services/worker",
+      "tests": [
+        "test/exports.test.ts"
+      ],
+      "why": "expiry would delete files whose names it does not recognise"
+    },
+    {
+      "id": "W13-per-tick",
+      "cap": "W13",
+      "file": "services/worker/src/exports.ts",
+      "find": "const MAX_PER_TICK = 5;",
+      "replace": "const MAX_PER_TICK = 500;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/exports.test.ts"
+      ],
+      "why": "a burst of requests would hold one tick for minutes"
+    },
+    {
+      "id": "W14-5xx-retry",
+      "cap": "W14",
+      "file": "services/worker/src/media-scan.ts",
+      "find": "if (res.status >= 400 && res.status < 500) return null;",
+      "replace": "if (res.status >= 400) return null;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/media-scan.test.ts",
+        "test/survivors2.test.ts"
+      ],
+      "why": "a Telegram outage would block good files"
+    },
+    {
+      "id": "W14-size-cap",
+      "cap": "W14",
+      "file": "services/worker/src/media-scan.ts",
+      "find": "if ((j.result?.file_size ?? 0) > MEDIA_MAX_BYTES) return null;",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/media-scan.test.ts"
+      ],
+      "why": "files over 20 MB would be downloaded into memory"
+    },
+    {
+      "id": "W14-kind-match",
+      "cap": "W14",
+      "file": "services/worker/src/media-scan.ts",
+      "find": "voice: new Set(['audio/ogg']),",
+      "replace": "voice: new Set(['audio/ogg', 'image/jpeg']),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/media-scan.test.ts",
+        "test/survivors2.test.ts"
+      ],
+      "why": "a picture would be accepted as a voice message"
+    },
+    {
+      "id": "W14-postponed",
+      "cap": "W14",
+      "file": "services/worker/src/media-scan.ts",
+      "find": "c.log(`media ${id}: scan postponed (${e instanceof Error ? e.message.slice(0, 120) : 'error'})`);",
+      "replace": "await c.port.query('core', 'select core.record_media_scan($1, $2, $3, $4, $5)', [id, 'blocked', null, null, 'error']);",
+      "pkg": "services/worker",
+      "tests": [
+        "test/media-scan.test.ts"
+      ],
+      "why": "a temporary failure would block a good file for good"
+    },
+    {
+      "id": "W15-escape-marked",
+      "cap": "W15",
+      "file": "services/worker/src/files-sweep.ts",
+      "find": "if (!(e instanceof Error) || !/escapes/.test(e.message)) continue;",
+      "replace": "continue;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "an escaping path would come back every pass"
+    },
+    {
+      "id": "W15-janitor-age",
+      "cap": "W15",
+      "file": "services/worker/src/janitor.ts",
+      "find": "now - s.mtimeMs > maxAgeMs",
+      "replace": "now - s.mtimeMs < maxAgeMs",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts"
+      ],
+      "why": "fresh selfies would be deleted and old ones kept"
+    },
+    {
+      "id": "W16-star-price-guard",
+      "cap": "W16",
+      "file": "services/worker/src/rates.ts",
+      "find": "if (!(usdPerStar > 0.001 && usdPerStar < 0.1)) throw new Error",
+      "replace": "if (false) throw new Error",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "a typo in the Star price would publish absurd prices"
+    },
+    {
+      "id": "W16-too-few",
+      "cap": "W16",
+      "file": "services/worker/src/rates.ts",
+      "find": "if (Object.keys(out).length < 5) throw",
+      "replace": "if (Object.keys(out).length < 0) throw",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "a broken feed would overwrite the rates with almost nothing"
+    },
+    {
+      "id": "W17-reason",
+      "cap": "W17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "reason: kind === 'marathon' ? 'daily_marathon' : 'achievement'",
+      "replace": "reason: kind === 'marathon' ? 'achievement' : 'daily_marathon'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "prizes would be booked under the wrong earn limit"
+    },
+    {
+      "id": "W17-all-failed",
+      "cap": "W17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "if (failed > 0 && paid === 0) throw",
+      "replace": "if (false) throw",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "a ledger outage would show as a quiet success"
+    },
+    {
+      "id": "W17-key",
+      "cap": "W17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "idempotencyKey: String(r['key'])",
+      "replace": "idempotencyKey: String(r['ref'])",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts",
+        "test/marathon.test.ts"
+      ],
+      "why": "a repeated payout would pay twice (or the wrong prize would be skipped)"
+    },
+    {
+      "id": "W17-mark-after-credit",
+      "cap": "W17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "await c.port.query('core', 'select core.mark_reward_paid($1, $2, $3)', [kind, Number(r['user_id']), String(r['ref'])]);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts",
+        "test/marathon.test.ts"
+      ],
+      "why": "a paid prize would be paid again on every run"
+    },
+    {
+      "id": "W18-rank1",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "when p_rank = 1 then 50",
+      "replace": "when p_rank = 1 then 60",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "first place would exceed the daily earn limit"
+    },
+    {
+      "id": "W18-top100",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "where r.rk <= 100;",
+      "replace": "where r.rk <= 101;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a 101st winner would get a place"
+    },
+    {
+      "id": "W18-self-guess",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "and g.deleted_at is null and g.guesser_id <> t.owner_id",
+      "replace": "and g.deleted_at is null",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "owners could win by guessing their own tree"
+    },
+    {
+      "id": "W18-deleted-guess",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "and g.deleted_at is null and g.guesser_id <> t.owner_id",
+      "replace": "and g.guesser_id <> t.owner_id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "deleted guesses would still score"
+    },
+    {
+      "id": "W18-day-end",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "g.created_at < ((p_day + 1)::timestamp at time zone p_tz)",
+      "replace": "g.created_at <= ((p_day + 1)::timestamp at time zone p_tz)",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a guess made exactly at midnight would count for two days"
+    },
+    {
+      "id": "W18-time-zone",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "g.created_at >= (p_day::timestamp at time zone p_tz)",
+      "replace": "g.created_at >= (p_day::timestamp at time zone 'UTC')",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "the day would be cut in UTC instead of the owner's local day"
+    },
+    {
+      "id": "W18-tie-break",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "order by s.score desc, s.tree_created, s.tree_id",
+      "replace": "order by s.score desc, s.tree_created desc, s.tree_id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "on equal scores the younger tree would win"
+    },
+    {
+      "id": "W18-day-over",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "(x.day + 1)::timestamp at time zone x.timezone <= now()",
+      "replace": "x.day::timestamp at time zone x.timezone <= now()",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a day that is still going on would be closed"
+    },
+    {
+      "id": "W18-no-lock",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "order by x.day, x.id for update skip locked",
+      "replace": "order by x.day, x.id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts",
+        "test/survivors2.test.ts"
+      ],
+      "why": "two workers would both close the same marathon"
+    },
+    {
+      "id": "W18-status",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "update core.marathons set status = 'closed' where id = m.id;",
+      "replace": "update core.marathons set status = 'open' where id = m.id;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a closed marathon would be closed again and again"
+    },
+    {
+      "id": "W18-lookback-guard",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "p_lookback > 30 then raise",
+      "replace": "p_lookback > 3000 then raise",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a typo could scan the whole history"
+    },
+    {
+      "id": "W18-deleted-owner",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "join core.users u on u.id = t.owner_id and u.deleted_at is null and u.timezone = p_tz",
+      "replace": "join core.users u on u.id = t.owner_id and u.timezone = p_tz",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "a deleted account would win a prize"
+    },
+    {
+      "id": "W18-reward-tiers",
+      "cap": "W18",
+      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "find": "when p_rank = 1 then 50 when p_rank <= 3 then 30 when p_rank <= 10 then 15 else 5 end;",
+      "replace": "when p_rank = 1 then 50 when p_rank <= 3 then 30 when p_rank <= 10 then 30 else 5 end;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "ranks 4-10 would get the wrong prize"
+    },
+    {
+      "id": "W18-handler-log",
+      "cap": "W18",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "for (const r of rows) c.log(`marathon ${String(r['o_day'])} ${String(r['o_timezone'])} closed, ${String(r['o_winners'])} prize(s)`);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon.test.ts"
+      ],
+      "why": "closing would leave no trace in the worker log"
+    },
+    {
+      "id": "W19-missing-in-ledger",
+      "cap": "W19",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "if (!p) r.missingInLedger.push(id);   // Telegram took the Stars, nothing was delivered: the worst case",
+      "replace": "if (!p) { /* ignored */ }",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "money taken by Telegram but not delivered would go unnoticed"
+    },
+    {
+      "id": "W19-grace",
+      "cap": "W19",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "nowSec - p.createdAt > GRACE_SECONDS",
+      "replace": "nowSec - p.createdAt > -1",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "a payment we just recorded would be reported as missing at Telegram"
+    },
+    {
+      "id": "W19-incomplete",
+      "cap": "W19",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "result.ok && complete",
+      "replace": "result.ok",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts",
+        "test/survivors2.test.ts"
+      ],
+      "why": "a truncated Telegram list would be journaled as a clean day"
+    },
+    {
+      "id": "W19-alert",
+      "cap": "W19",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "  if (!result.ok) {\n    const parts",
+      "replace": "  if (false) {\n    const parts",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts",
+        "test/real-flows.test.ts"
+      ],
+      "why": "differences would be journaled but the owner never told"
+    },
+    {
+      "id": "W19-token-error",
+      "cap": "W19",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": ".catch(() => { throw new Error('telegram request failed'); });\n    const j",
+      "replace": ".catch((e) => { throw e; });\n    const j",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts",
+        "test/survivors2.test.ts"
+      ],
+      "why": "the token would leak through an error message"
+    },
+    {
+      "id": "W20-fraud-alert",
+      "cap": "W20",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "if (n > 0) await alertOwner(c, `fraud_${n}`",
+      "replace": "if (n > 99999) await alertOwner(c, `fraud_${n}`",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "new fraud flags would wait for somebody to look"
+    },
+    {
+      "id": "W20-recon-alert",
+      "cap": "W20",
+      "file": "services/worker/src/scheduler.ts",
+      "find": "      if (n > 0) {\n        const names",
+      "replace": "      if (n > 99999) {\n        const names",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "failed reconciliation checks would not be reported"
+    },
+    {
+      "id": "W21-health-only-localhost",
+      "cap": "W21",
+      "file": "services/worker/src/health.ts",
+      "find": "server.listen(port, '127.0.0.1', () => resolve(server));",
+      "replace": "server.listen(port, '0.0.0.0', () => resolve(server));",
+      "pkg": "services/worker",
+      "tests": [
+        "test/runner.test.ts"
+      ],
+      "why": "the health endpoint would be open to the network"
+    },
+    {
+      "id": "W21-hmac-length",
+      "cap": "W21",
+      "file": "services/worker/src/config.ts",
+      "find": "INTERNAL_HMAC_KEY: z.string().min(32).optional(),",
+      "replace": "INTERNAL_HMAC_KEY: z.string().min(1).optional(),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/config.test.ts"
+      ],
+      "why": "a weak signing key would be accepted"
+    },
+    {
+      "id": "W21-owner-positive",
+      "cap": "W21",
+      "file": "services/worker/src/config.ts",
+      "find": "OWNER_CHAT_ID: z.coerce.number().int().positive().optional(),",
+      "replace": "OWNER_CHAT_ID: z.coerce.number().int().optional(),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/config.test.ts"
+      ],
+      "why": "a group id (negative) would be taken as the owner address"
+    },
+    {
+      "id": "W22-provider-key-header",
+      "cap": "W22",
+      "file": "services/worker/src/providers.ts",
+      "find": "headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json' },\n        body: JSON.stringify({ model, messages",
+      "replace": "headers: { authorization: `Bearer ${apiKey}`, 'content-type': 'application/json', 'x-key': apiKey },\n        body: JSON.stringify({ model, messages",
+      "pkg": "services/worker",
+      "tests": [
+        "test/providers.test.ts"
+      ],
+      "why": "never used as a tripwire: the key may only ever be in one header"
+    },
+    {
+      "id": "W22-error-body-cut",
+      "cap": "W22",
+      "file": "services/worker/src/providers.ts",
+      "find": "(await res.text()).slice(0, 200)",
+      "replace": "(await res.text())",
+      "pkg": "services/worker",
+      "tests": [
+        "test/providers.test.ts"
+      ],
+      "why": "a provider error page of any size would be stored in jobs.error"
+    },
+    {
+      "id": "W22-video-timeout",
+      "cap": "W22",
+      "file": "services/worker/src/providers.ts",
+      "find": "throw new Error('video generation timed out');",
+      "replace": "return { bytes: new Uint8Array() };",
+      "pkg": "services/worker",
+      "tests": [
+        "test/providers.test.ts"
+      ],
+      "why": "a never-finishing video would be delivered as an empty file"
+    }
+  ]
+}

@@ -53,6 +53,13 @@ export const HANDLERS: Record<string, Handler> = {
   'jobs.purge_expired': { run: (c) => purge(c, 'jobs', 'jobs.purge_expired', [['retention.job_events_days', 90], ['retention.jobs_days', 180]]) },
   'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
   'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },
+  'core.close_marathons': {
+    run: async (c) => {
+      const rows = await c.port.query('core', 'select o_marathon_id, o_day::text as o_day, o_timezone, o_winners from core.close_marathons()');
+      for (const r of rows) c.log(`marathon ${String(r['o_day'])} ${String(r['o_timezone'])} closed, ${String(r['o_winners'])} prize(s)`);
+      return rows.length;
+    },
+  },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
   'ledger.run_reconciliation': {
     run: async (c) => {
@@ -95,6 +102,18 @@ export interface SchedulerOpts {
   fetch?: typeof fetch;
 }
 
+/**
+ * Every schedule failure reaches the owner (ARCHA.28 #3): the text holds the schedule NAME only (never the error text, which may carry data),
+ * once per 6 hours per schedule. If the alert itself cannot be sent the reason is appended to last_error, so the failure stays loud there.
+ */
+async function alertScheduleFailure(c: HandlerCtx, name: string, error: string, nowMs: number): Promise<string> {
+  try { await alertOwner(c, `schedule:${name}`, `schedule ${name} failed (details: jobs.schedules.last_error)`, nowMs); return error; }
+  catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    return error.includes(why.slice(0, 40)) ? error : `${error}; ${why}`;
+  }
+}
+
 export interface TickResult { ran: string[]; failed: string[] }
 
 export function createScheduler(o: SchedulerOpts) {
@@ -108,11 +127,12 @@ export function createScheduler(o: SchedulerOpts) {
       const [due] = await o.sql<{ name: string; cron: string; timezone: string }[]>`select * from jobs.claim_schedule(${o.workerId}, ${lease})`;
       if (!due) return res;
       let error: string | null = null;
+      const ctx: HandlerCtx = { port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, ownerChatId: o.ownerChatId, credit: o.credit, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) };
       const h = HANDLERS[due.name];
       if (!h) error = `no handler for schedule "${due.name}"`;
       else {
         try {
-          if ('run' in h) await h.run({ port: o.port, sql: o.sql, mediaDir: o.mediaDir ?? '', log: o.log, ring: o.ring, botToken: o.botToken, ownerChatId: o.ownerChatId, credit: o.credit, engine: o.engine, ...(o.fetch ? { fetch: o.fetch } : {}) });
+          if ('run' in h) await h.run(ctx);
           else await o.port.query(h.schema, h.statement);
         } catch (e) { error = e instanceof Error ? e.message : String(e); }
       }
@@ -122,6 +142,7 @@ export function createScheduler(o: SchedulerOpts) {
         next = new Date(now().getTime() + 3600_000);
         error = `${error ? `${error}; ` : ''}${e instanceof Error ? e.message : String(e)}`;
       }
+      if (error !== null) error = await alertScheduleFailure(ctx, due.name, error, now().getTime());
       await o.sql`select jobs.finish_schedule(${due.name}, ${o.workerId}, ${error === null}, ${error}, ${next})`;
       (error === null ? res.ran : res.failed).push(due.name);
       o.log(error === null ? `schedule ${due.name} ok, next ${next.toISOString()}` : `schedule ${due.name} FAILED: ${error}`);

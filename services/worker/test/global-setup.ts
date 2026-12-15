@@ -13,6 +13,12 @@ import type { TestProject } from 'vitest/node';
 declare module 'vitest' {
   export interface ProvidedContext {
     jobsUrl: string;
+    coreUrl: string;
+    ledgerUrl: string;
+    botUrl: string;
+    analyticsUrl: string;
+    /** the database owner (setup of other schemas' data only; never what the code under test uses) */
+    adminUrl: string;
   }
 }
 
@@ -57,11 +63,17 @@ export default async function setup(project: TestProject) {
     for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
       await admin.unsafe(readFileSync(join(migDir, f), 'utf8'));
     }
-    for (const role of ['core', 'ledger', 'jobs', 'bot']) {
+    for (const role of ['core', 'ledger', 'jobs', 'bot', 'analytics']) {
       await admin.unsafe(`alter role archajon_${role} password '${rolePassword}'`);
     }
     await admin.end();
-    project.provide('jobsUrl', `postgres://archajon_jobs:${rolePassword}@127.0.0.1:${port}/archajon`);
+    const url = (role: string) => `postgres://archajon_${role}:${rolePassword}@127.0.0.1:${port}/archajon`;
+    project.provide('jobsUrl', url('jobs'));
+    project.provide('coreUrl', url('core'));
+    project.provide('ledgerUrl', url('ledger'));
+    project.provide('botUrl', url('bot'));
+    project.provide('analyticsUrl', url('analytics'));
+    project.provide('adminUrl', `postgres://postgres:${adminPassword}@127.0.0.1:${port}/archajon`);
   } catch (e) {
     await stop();
     rmSync(dir, { recursive: true, force: true });

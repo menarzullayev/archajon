@@ -1,7 +1,9 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type postgres from 'postgres';
+import postgres from 'postgres';
+import { createHmac } from 'node:crypto';
+import { pgMaintenance, type Schema } from '../src/scheduler.js';
 import type { WorkerConfig } from '../src/config.js';
 import type { Ports } from '../src/ports.js';
 
@@ -46,3 +48,19 @@ export const outbox = (sql: postgres.Sql) => sql`select * from jobs.outbox order
 
 /** The smallest bytes that the upload scanner accepts as a JPEG (magic bytes + a little body). */
 export const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]), Buffer.from('JFIF fake picture body')]);
+
+// ---- real databases, one pool per schema role (the way production connects) ----
+export const HMAC_KEY = 'h'.repeat(40);
+export const quiet = (url: string, max = 10) => postgres(url, { max, onnotice: () => {} });
+/** The production MaintenancePort over real pools: each schema on ITS OWN role. */
+export const realPort = (urls: Partial<Record<Schema, string>>, jobs: postgres.Sql) => pgMaintenance(urls, jobs, (u) => postgres(u, { max: 6, onnotice: () => {} }));
+/** Signed headers exactly as the ledger expects: HMAC-SHA256 over `${timestamp}.${rawBody}`. */
+export const signedHeaders = (raw: string, key = HMAC_KEY) => {
+  const ts = String(Math.floor(Date.now() / 1000));
+  return { 'content-type': 'application/json', 'x-internal-timestamp': ts, 'x-internal-signature': createHmac('sha256', key).update(`${ts}.${raw}`).digest('hex') };
+};
+// the clock at load time keeps ids of different test files apart (files run one after another and take seconds)
+const uidBase = Date.now();
+let uidSeq = 0;
+/** A user id no other test uses (tests share one database). */
+export const uid = () => uidBase + ++uidSeq;

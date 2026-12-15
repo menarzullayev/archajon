@@ -1,0 +1,1479 @@
+{
+ "note": "Every 'ok' cell must point at evidence that exists; run `pnpm worker:coverage` (add --strict for the 100% gate). moneyCritical = money, security or privacy rows: they must also have a mutation proof.",
+ "layers": [
+  "handler",
+  "input",
+  "role",
+  "idempotency",
+  "retry",
+  "race",
+  "mutation",
+  "ops",
+  "docs"
+ ],
+ "capabilities": [
+  {
+   "id": "W01",
+   "name": "Job queue: jobs.claim, lock expiry, crash recovery",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/runner.ts::jobs.claim",
+      "test:services/worker/test/runner.test.ts::two runners never process the same job"
+     ]
+    },
+    "input": {
+     "status": "na",
+     "why": "claim takes the worker id, a count and a lock time chosen by the worker itself: no user input reaches it"
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::the API role can call enqueue and nothing else",
+      "grep:packages/db/tests/v2_roles_test.sql::jobs reads ledger"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::processing the same claimed job twice leaves one output file and one outbox row"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::a job locked by a crashed worker is re-claimed after the lock expires, not before",
+      "test:services/worker/test/runner.test.ts::a job that keeps expiring its lock is failed once attempts are exhausted"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/race.test.ts::40 parallel claims by 8 workers",
+      "test:services/worker/test/race.test.ts::taken over by exactly one of 12 racing workers",
+      "test:services/worker/test/race.test.ts::a lock that has NOT expired is never taken over",
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT JOB CLAIM PASS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W01-lock-expiry-direction",
+      "mutation:W01-attempt-not-counted"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/race.test.ts::the outcome cannot be written",
+      "grep:services/worker/src/runner.ts::could not record outcome"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W01"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W02",
+   "name": "jobs.enqueue: the door the API creates AI jobs through (spend key, validation)",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::creates a queued job with the default attempts and remembers the spend key",
+      "test:services/worker/test/enqueue.test.ts::an enqueued job is picked up and finished by the runner",
+      "test:packages/db/tests/v8_worker_test.sql::V8 JOBS ENQUEUE PASS"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::accepts every valid shape and refuses every invalid one, exactly as zod does",
+      "test:services/worker/test/enqueue.test.ts::structural refusals",
+      "test:packages/db/tests/v8_worker_test.sql::oversized params"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::the API role can call enqueue and nothing else",
+      "test:services/worker/test/enqueue.test.ts::no other role may enqueue",
+      "test:packages/db/tests/v8_worker_test.sql::core reads jobs.jobs",
+      "test:packages/db/tests/v8_worker_test.sql::core wrote jobs.jobs directly"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::the same key again returns the same job",
+      "test:packages/db/tests/v8_worker_test.sql::the same key returns the same job"
+     ]
+    },
+    "retry": {
+     "status": "na",
+     "why": "one SQL statement: it commits or fails as a whole; repeating the call with the same key is the idempotency above"
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/enqueue.test.ts::race: 30 identical requests create one job",
+      "test:services/worker/test/enqueue.test.ts::race: 30 different requests create 30 jobs"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W02-key-reuse",
+      "mutation:W02-duplicate-created-flag",
+      "mutation:W02-prompt-length",
+      "mutation:W02-unknown-keys",
+      "mutation:W02-public-revoke",
+      "mutation:W02-language",
+      "mutation:W02-coalesce-id"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled work; the API route that calls it is an open item in STATUS.md (services/api is not part of this change)"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W02"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W03",
+   "name": "Job runner: poem, ai_image, ai_video, greeting_video; outputs, cost, selfie cleanup",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::poem: done, result, cost, finished_at, one valid outbox event",
+      "test:services/worker/test/runner.test.ts::greeting_video: output named by job id",
+      "test:services/worker/test/runner.test.ts::ai_video with selfie: done and selfie deleted",
+      "test:services/worker/test/config.test.ts::every job kind has a cost"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::absolute selfie path outside inputs fails",
+      "test:services/worker/test/runner.test.ts::missing selfie file is a permanent failure"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/tests/v2_roles_test.sql::jobs reads ledger",
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::processing the same claimed job twice leaves one output file and one outbox row"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::provider failure: queued with exponential backoff, then failed + outbox ok:false once"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::two runners never process the same job",
+      "test:services/worker/test/runner.test.ts::the loop picks up work by itself and respects the concurrency limit"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W03-output-name",
+      "mutation:W03-empty-poem",
+      "mutation:W03-cost"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::graceful stop lets a running job finish and claims nothing afterwards",
+      "test:services/worker/test/runner.test.ts::deleted after final failure"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W03"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W04",
+   "name": "Job params and path confinement (zod, resolveInside)",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/params.test.ts::accepts valid params for every kind"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/params.test.ts::error message names fields, never values",
+      "test:services/worker/test/params.test.ts::rejects a sibling directory sharing the prefix",
+      "test:services/worker/test/enqueue.test.ts::the door checks structure only"
+     ]
+    },
+    "role": {
+     "status": "na",
+     "why": "pure validation: no database or role involved"
+    },
+    "idempotency": {
+     "status": "na",
+     "why": "pure function: same input, same answer"
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::absolute selfie path outside inputs fails",
+      "test:services/worker/test/job-refund.test.ts::an unsafe parameter that passed the door fails the job for good"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "pure function: nothing shared"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W04-strict-params",
+      "mutation:W04-name-chars",
+      "mutation:W04-path-escape",
+      "mutation:W04-prompt-length"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "no scheduled or operational work"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W04"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W05",
+   "name": "Retry, backoff and the final failure; stale workers cannot overwrite a newer state",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::provider failure: queued with exponential backoff, then failed + outbox ok:false once"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::missing selfie file is a permanent failure"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::a stale worker cannot overwrite a re-queued retry state",
+      "test:services/worker/test/runner.test.ts::a stale worker finishing after another worker re-claimed and finished changes nothing"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::kept while a retry is still pending",
+      "test:services/worker/test/runner.test.ts::a job that keeps expiring its lock is failed once attempts are exhausted",
+      "test:services/worker/test/job-refund.test.ts::a job that fails once and then succeeds is never refunded"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/race.test.ts::a worker that is slow past its lock finishes AFTER another worker did",
+      "test:services/worker/test/runner.test.ts::two runners never process the same job"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W05-final-failure-event",
+      "mutation:W05-extra-attempt",
+      "mutation:W05-permanent-retried",
+      "mutation:W05-backoff",
+      "mutation:W05-exhausted-guard",
+      "mutation:W05-stale-owner-done",
+      "mutation:W05-stale-owner-retry"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/race.test.ts::the outcome cannot be written"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W05"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W06",
+   "name": "Input scan gate: selfie checks, blocked hashes, pending-input scanner, clamd client",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scan.test.ts::records a clean verdict and keeps the file",
+      "test:services/worker/test/scan.test.ts::decides rows registered as pending"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scan.test.ts::recognises the real type from magic bytes, not from a name",
+      "test:services/worker/test/scan.test.ts::rejects a path that escapes the inputs folder",
+      "test:services/worker/test/scan.test.ts::blocks, deletes the file and fails permanently"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scan.test.ts::a hash blocked earlier stops an otherwise clean-looking file"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scan.test.ts::a missing file is a permanent error",
+      "test:services/worker/test/clamd.test.ts::fails closed"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scan.test.ts::two scanners at once never take the same row"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W06-type-allowed",
+      "mutation:W06-script-markers",
+      "mutation:W06-size-limit",
+      "mutation:W06-blocked-hash",
+      "mutation:W06-engine-infected",
+      "mutation:W06-clamd-fail-closed",
+      "mutation:W06-blocked-final",
+      "mutation:W06-pending-skip-locked"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/clamd.test.ts::a clamd that never answers times out instead of hanging a job"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W06"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W07",
+   "name": "Automatic refund of a failed AI job (ledger refund by spend key) and the user notice job_failed_refunded",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::refunds the spend key once, notifies the user with job_failed_refunded",
+      "test:services/worker/test/job-refund.test.ts::a failed AI job gets its points back exactly once"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::a malformed payload throws so it is retried and eventually dead-lettered",
+      "test:services/worker/test/job-refund.test.ts::a job whose row is already gone"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::posts the key to /v1/spend/refund signed over",
+      "test:services/worker/test/job-refund.test.ts::a failed AI job gets its points back exactly once"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::delivered twice: the ledger is asked with the same key both times",
+      "test:services/worker/test/job-refund.test.ts::a failed AI job gets its points back exactly once, the user is notified once, and a second delivery changes nothing"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::a ledger outage (5xx or network) throws",
+      "test:services/worker/test/job-refund.test.ts::the ledger says \"no such charge\" (404)",
+      "test:services/worker/test/job-refund.test.ts::no ledger connection: a failed PAID job fails loudly"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::40 parallel deliveries of the same failed-job event refund once"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W07-failed-branch",
+      "mutation:W07-refund-key",
+      "mutation:W07-outage-swallowed",
+      "mutation:W07-no-client-silent",
+      "mutation:W07-notice-key",
+      "mutation:W07-404-permanent",
+      "mutation:W07-refund-signature"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/job-refund.test.ts::owner address missing: the alert fails loudly",
+      "test:services/worker/test/job-refund.test.ts::the alert is throttled per job kind"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W07"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W08",
+   "name": "Outbox reactions: account deletion cascade, guess/job/payment/gift events become notifications",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::user.deleted: the person is erased from bot, jobs and ledger too",
+      "test:services/worker/test/maintenance.test.ts::guess, job and gift events become notifications / gifts with idempotent keys"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::other topics are ignored; a malformed payload throws"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::user.deleted reaches bot, jobs and ledger, each on its own role",
+      "test:services/worker/test/real-roles.test.ts::a real JSON OBJECT"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::delivered again: no second notification",
+      "test:services/worker/test/real-roles.test.ts::gift paid and gift refunded work against the real core"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::a pass skips a source that is not configured and reports failures per source",
+      "test:services/worker/test/maintenance.test.ts::a refunded payment is announced to the user once"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/race.test.ts::6 parallel passes over 25 job events handle every event exactly once",
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT OUTBOX CLAIM PASS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W08-deleted-cascade",
+      "mutation:W08-guess-key",
+      "mutation:W08-jsonb-cast",
+      "mutation:W08-dead-letter"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::account deletion cascade, end to end"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W08"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W09",
+   "name": "Owner alerts: every schedule failure and every failed job, once per 6 h per key, names only",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner its NAME only",
+      "test:services/worker/test/alerts.test.ts::sends to the owner chat through the bot token"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::the text is cut to 1000 characters",
+      "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner its NAME only"
+     ]
+    },
+    "role": {
+     "status": "na",
+     "why": "the alert goes through the Telegram Bot API with the bot token; no database role"
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::the same schedule failing again within 6 hours does not message again",
+      "test:services/worker/test/job-refund.test.ts::the alert is throttled per job kind"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::a failed delivery is not remembered as sent",
+      "test:services/worker/test/alerts.test.ts::Telegram being down while a schedule fails"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "the throttle is per process (one worker process): see the open item \"alert throttle survives a restart\" in STATUS.md"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W09-throttle-length",
+      "mutation:W09-throttle-boundary",
+      "mutation:W09-no-throttle",
+      "mutation:W09-token-leak",
+      "mutation:W09-http-status",
+      "mutation:W09-config-missing",
+      "mutation:W09-schedule-alert",
+      "mutation:W09-alert-text-names-only",
+      "mutation:W09-silent-when-unconfigured",
+      "mutation:W09-job-alert-kind"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::no owner address or token configured: the failure is NOT silent",
+      "test:services/worker/test/alerts.test.ts::a schedule without a handler also alerts"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W09"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W10",
+   "name": "Scheduler engine: claim_schedule / finish_schedule, cron in time zones, leases, bad cron",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scheduler.test.ts::a tick runs every due schedule once",
+      "test:services/worker/test/scheduler.test.ts::every schedule seeded by the migration has a handler"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/cron.test.ts::accepts lists, ranges, steps and rejects nonsense",
+      "test:services/worker/test/cron.test.ts::rejects an unknown time zone",
+      "test:services/worker/test/cron.test.ts::an impossible date fails instead of looping forever"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::a schedule sent to the WRONG role is refused by the database",
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scheduler.test.ts::a tick runs every due schedule once, records success",
+      "test:services/worker/test/race.test.ts::finishing a schedule after losing the lease is refused"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scheduler.test.ts::a schedule without a handler or with a broken cron fails visibly and retries in an hour",
+      "test:services/worker/test/scheduler.test.ts::a lease that was never finished is taken over after it expires"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scheduler.test.ts::three workers ticking at the same time run each schedule exactly once",
+      "test:services/worker/test/race.test.ts::taken over by exactly one of 10 racing workers",
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT SCHEDULE CLAIM PASS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W10-lease-direction",
+      "mutation:W10-lease-owner",
+      "mutation:W10-bad-cron-retry",
+      "mutation:W10-failure-recorded",
+      "mutation:W10-cron-dom-dow",
+      "mutation:W10-handler-missing"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner",
+      "test:services/worker/test/scheduler.test.ts::a failing handler is recorded, does not stop the others"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W10"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W11",
+   "name": "Maintenance SQL schedules: purge, partitions, rollup, subscriptions, deletions, leaderboard (each on its own role)",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules",
+      "test:services/worker/test/scheduler.test.ts::a tick runs every due schedule once"
+     ]
+    },
+    "input": {
+     "status": "na",
+     "why": "no input: each schedule sends one fixed statement"
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules",
+      "test:services/worker/test/real-roles.test.ts::a schedule sent to the WRONG role is refused by the database"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::the deletion schedule erases the account in core",
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT DELETION SWEEP PASS"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/scheduler.test.ts::a failing handler is recorded, does not stop the others"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT DELETION SWEEP PASS",
+      "test:services/worker/test/scheduler.test.ts::three workers ticking at the same time"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W11-statement"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W11"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W12",
+   "name": "Retention windows read from app_config (a bad value can never wipe data)",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::the purge of each schema gets its own windows in order"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::anything that is not a number >= 1 falls back"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "na",
+     "why": "a purge deletes rows older than the window: a second run finds nothing new"
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::anything that is not a number >= 1 falls back"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "one worker runs a schedule at a time (W10 lease); two purges would delete the same old rows once"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W12-window-floor",
+      "mutation:W12-fallback-on-error"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::every schedule that purges reads its windows from core"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W12"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W13",
+   "name": "Data export build and expiry (four schemas, decrypted support messages, private file)",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/exports.test.ts::writes one private JSON file with all four schemas and records the size",
+      "test:services/worker/test/real-flows.test.ts::builds one private file from all four schemas"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/exports.test.ts::decrypts support messages for the user and never leaves ciphertext or key ids in the file",
+      "test:services/worker/test/exports.test.ts::deletes the files of expired exports and ignores names it does not recognise"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::data export, end to end"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT EXPORT CLAIM PASS",
+      "test:services/worker/test/exports.test.ts::builds at most 5 per tick"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/exports.test.ts::a failing schema fails the export (no half-empty file), records the reason, and the next export still runs"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT EXPORT CLAIM PASS",
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT EXPORT LIMIT PASS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W13-ciphertext-leak",
+      "mutation:W13-no-key-ring",
+      "mutation:W13-expire-name-check",
+      "mutation:W13-per-tick"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::expiry deletes the file",
+      "test:services/worker/test/exports.test.ts::encrypted messages without a key ring fail the export"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W13"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W14",
+   "name": "Letter media scan (Telegram download, real type vs declared kind, antivirus engine)",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/media-scan.test.ts::a voice that really is Ogg and a video that really is MP4 are clean",
+      "test:services/worker/test/real-flows.test.ts::letter media scan, end to end"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/media-scan.test.ts::the real type must match the declared kind",
+      "test:services/worker/test/media-scan.test.ts::4xx and too-big files are \"not available\""
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::a voice message is downloaded, checked against the declared kind and recorded in core"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0015_cache_media_export_members.sql::where id = p_media and scan_status = 'pending'"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/media-scan.test.ts::a Telegram outage leaves the file pending for a later tick",
+      "test:services/worker/test/media-scan.test.ts::the antivirus engine decides; if it is down the file stays pending"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/scripts/remote-sql-tests.sh::CONCURRENT MEDIA CLAIM PASS"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W14-5xx-retry",
+      "mutation:W14-size-cap",
+      "mutation:W14-kind-match",
+      "mutation:W14-postponed"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/media-scan.test.ts::downloads through getFile then the file URL, without ever putting the token in an error"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W14"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W15",
+   "name": "File sweep and janitor (expired outputs, selfies, erased users' files)",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::deletes the files and marks them",
+      "test:services/worker/test/real-flows.test.ts::removes a file whose retention passed and marks it deleted"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::a path outside MEDIA_DIR is never touched but is still marked"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::file sweep, end to end"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::files_to_delete"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/closing-and-paying.test.ts::the row is left unmarked (it comes back on the next pass)"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "removing a file twice is harmless (force) and marking it is an idempotent update"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W15-escape-marked",
+      "mutation:W15-janitor-age"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::removes selfies and abandoned temp files older than 24h",
+      "test:services/worker/test/runner.test.ts::tolerates a missing media dir"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W15"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W16",
+   "name": "Exchange-rate refresh (two feeds, sanity checks, written through the ledger)",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::per_star = USD per Star x the USD rate"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::refuses a silly Star price; refuses a feed with too few currencies"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "na",
+     "why": "set_rates replaces the current rates: running twice leaves the same table"
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::falls back to the second feed"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "one worker runs a schedule at a time (W10 lease)"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W16-star-price-guard",
+      "mutation:W16-too-few"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/maintenance.test.ts::can be switched off"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W16"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W17",
+   "name": "Prize payout through the ledger (achievements and marathon), signed HMAC client",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::credits every owed prize with its key and reason",
+      "test:services/worker/test/marathon.test.ts::pays every prize once with the daily_marathon reason"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::signs ${timestamp}.${body} with the shared key",
+      "test:services/worker/test/rewards.test.ts::an error answer throws with the status and the error code only"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::closing -> paying: payRewards through the REAL ledger"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::a prize the ledger already booked (duplicate) is still marked paid",
+      "test:services/worker/test/marathon.test.ts::paying again changes nothing"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::one refused prize (earn limit) is left unmarked",
+      "test:services/worker/test/marathon.test.ts::a prize the ledger refuses (daily earn limit 50) stays owed"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/closing-and-paying.test.ts::every prize is credited exactly once and every one is marked paid"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W17-reason",
+      "mutation:W17-all-failed",
+      "mutation:W17-key",
+      "mutation:W17-mark-after-credit"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/rewards.test.ts::without a ledger connection it fails loudly"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W17"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W18",
+   "name": "Daily marathon closer: core.close_marathons, ranking, prizes 50/30/15/5, local day, schedule core.close_marathons",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::guesses on the local day, ranks by score then older tree",
+      "test:packages/db/tests/v8_worker_test.sql::V8 MARATHON CLOSE PASS",
+      "test:services/worker/test/marathon.test.ts::the worker schedule core.close_marathons"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::a look-back outside 1..30 days is refused",
+      "test:services/worker/test/marathon.test.ts::a user who deleted their account or a deleted tree earns nothing",
+      "test:packages/db/tests/v8_worker_test.sql::lookback 0 accepted"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::closing the marathon (SQL function through the worker role)",
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/tests/v8_worker_test.sql::second run closes nothing",
+      "test:services/worker/test/marathon.test.ts::a closed marathon is never recomputed"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/closing-and-paying.test.ts::a day that ended two days ago and was never closed is closed on the next run",
+      "test:services/worker/test/marathon.test.ts::a day that is not over is left open"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::12 parallel closers: the marathon is closed once"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W18-rank1",
+      "mutation:W18-top100",
+      "mutation:W18-self-guess",
+      "mutation:W18-deleted-guess",
+      "mutation:W18-day-end",
+      "mutation:W18-time-zone",
+      "mutation:W18-tie-break",
+      "mutation:W18-day-over",
+      "mutation:W18-no-lock",
+      "mutation:W18-status",
+      "mutation:W18-lookback-guard",
+      "mutation:W18-deleted-owner",
+      "mutation:W18-reward-tiers",
+      "mutation:W18-handler-log"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/marathon.test.ts::logs each closed marathon (counts only)"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W18"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W19",
+   "name": "Daily Telegram Stars vs ledger reconciliation, journal and alert",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::a clean day is journaled as ok and nobody is bothered",
+      "test:services/worker/test/real-flows.test.ts::Stars reconciliation on the ledger role"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::only invoice payments from users count; transactions outside the window are ignored",
+      "test:services/worker/test/ledger-integrity.test.ts::reads every page until a short one"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-flows.test.ts::journals a clean day as ok in ledger.reconciliation_runs"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::the same alert is sent once per 6 hours"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::stops at the page cap and says it is incomplete; a Telegram error never leaks the token"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "one worker runs a daily schedule at a time (W10 lease); the journal row is an insert"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W19-missing-in-ledger",
+      "mutation:W19-grace",
+      "mutation:W19-incomplete",
+      "mutation:W19-alert",
+      "mutation:W19-token-error"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::a difference is journaled as failed and the owner gets one message with counts only",
+      "test:services/worker/test/ledger-integrity.test.ts::without a bot token it fails"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W19"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W20",
+   "name": "Ledger reconciliation and fraud-scan schedules alert the owner",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::reconciliation and fraud scan alert only when something is wrong"
+     ]
+    },
+    "input": {
+     "status": "na",
+     "why": "no input: both functions run inside the ledger"
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/real-roles.test.ts::one tick over all schedules"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::the same alert is sent once per 6 hours"
+     ]
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::without an owner address the alert fails loudly"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "one worker runs a schedule at a time (W10 lease)"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W20-fraud-alert",
+      "mutation:W20-recon-alert"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/ledger-integrity.test.ts::reconciliation and fraud scan alert only when something is wrong"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W20"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W21",
+   "name": "Lifecycle and configuration: env validation, /health on 127.0.0.1, graceful stop",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::GET /health answers on 127.0.0.1 and nothing else does",
+      "test:services/worker/test/config.test.ts::needs only the jobs database and the media folder"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/config.test.ts::a missing or malformed variable stops the start and the error names variables, never values"
+     ]
+    },
+    "role": {
+     "status": "na",
+     "why": "no database role: process configuration"
+    },
+    "idempotency": {
+     "status": "na",
+     "why": "no state"
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::graceful stop lets a running job finish and claims nothing afterwards"
+     ]
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/runner.test.ts::the loop picks up work by itself and respects the concurrency limit"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W21-health-only-localhost",
+      "mutation:W21-hmac-length",
+      "mutation:W21-owner-positive"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/main.ts::httpLedgerRefund",
+      "grep:services/worker/src/main.ts::process.on('SIGTERM'"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W21"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W22",
+   "name": "Provider clients (OpenAI, Gemini text/image/video) and the Remotion greeting render",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/providers.test.ts::OpenAI: key in the Authorization header only",
+      "test:services/worker/test/providers.test.ts::submits, polls until done, then downloads the clip"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/providers.test.ts::an HTTP error becomes \"provider HTTP <status>",
+      "test:services/worker/test/providers.test.ts::no image in the answer is an error"
+     ]
+    },
+    "role": {
+     "status": "na",
+     "why": "no database role: outbound HTTPS with the provider key in a header"
+    },
+    "idempotency": {
+     "status": "na",
+     "why": "a provider call is not repeated inside one attempt; repeating is the job retry (W05)"
+    },
+    "retry": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/providers.test.ts::failure modes: no operation, provider error (message cut), no video in a finished operation, never finishing"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "stateless clients"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W22-provider-key-header",
+      "mutation:W22-error-body-cut",
+      "mutation:W22-video-timeout"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/render.test.ts::renders a real 15-frame h264 clip"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W22"
+     ]
+    }
+   }
+  }
+ ]
+}
