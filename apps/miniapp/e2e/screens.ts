@@ -33,13 +33,15 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me/payments': { json: { payments: [{ id: 9, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00Z' }, { id: 8, stars: 35, points: 10, requested: true, createdAt: '2026-12-14T10:00:00Z' }], nextCursor: null } },
 };
 /** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
+// the profile page is grouped rows now (Stitch 53): pick a row by its Uzbek label, in the order the tests used to count them
+const PROFILE_ROWS = ['Hamyon', 'AI studiya', 'Yutuqlar', 'Viloyatingiz', 'Til', "Ma'lumotlarim", 'Yordam', 'Ilova haqida', 'Hisob cheklangan'];
 const profileRow = (row: number | null, ready: string) => async (p: Page) => {
   await onboarded(p);
   await p.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
   await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
   await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
   await p.locator('nav a').nth(4).click();
-  if (row !== null) await p.locator('main ul button').nth(row).click();
+  if (row !== null) await p.locator('main').getByRole('button', { name: new RegExp(`^${PROFILE_ROWS[row]}`) }).click();
   await p.locator(ready).first().waitFor();
 };
 const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.locator(ready).first().waitFor(); };
