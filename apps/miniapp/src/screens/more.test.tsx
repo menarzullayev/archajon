@@ -14,6 +14,7 @@ vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, ret
 
 const { I18nProvider } = await import('../i18n/index.tsx');
 const { Letters, WriteLetter } = await import('./Letters.tsx');
+const { LetterView } = await import('./letters/LetterView.tsx');
 const { Home } = await import('./Home.tsx');
 const { Promo, SendPoints, Refund, Transactions, shortRef, packStars } = await import('./Money.tsx');
 const { TreeSettings } = await import('./TreeSettings.tsx');
@@ -31,7 +32,7 @@ const route = (table: Record<string, () => Response>) => async (req: Request) =>
 };
 function mount(initial: string) {
   const router = createMemoryRouter([
-    { path: '/letters', element: <Letters /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
+    { path: '/letters', element: <Letters /> }, { path: '/letters/:id', element: <LetterView /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
     { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> }, { path: '/transactions', element: <Transactions /> }, { path: '/wallet', element: <p>wallet</p> },
     { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <Home /> }, { path: '/profile', element: <p>profile</p> },
     { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
@@ -45,6 +46,26 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 1, ornaments: [] };
 
 describe('letters', () => {
+  it('the sent tab says the list is not in the API yet; a letter opens, deletes, and the box offers restore', async () => {
+    let deleted = false;
+    h.handler = route({
+      'GET /v1/trees/me/letters': () => json({ letters: deleted ? [] : [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-15T10:00:00Z' }] }),
+      'DELETE /v1/letters/1': () => { deleted = true; return json({ deleted: true }); },
+      'POST /v1/letters/1/restore': () => { deleted = false; return json({ restored: true }); },
+    });
+    const r = mount('/letters');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Yuborilgan' }));
+    expect(screen.getByText(/Yuborilgan maktublar ro'yxati hali mavjud emas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Kelgan' }));
+    fireEvent.click(await screen.findByRole('link', { name: /Dilnoza/ }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/letters/1'));
+    fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/letters'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Qaytarish' }));
+    await screen.findByText('Salom!');
+    expect(calls.some((c) => c.method === 'DELETE' && c.path === '/v1/letters/1')).toBe(true);
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/letters/1/restore')).toBe(true);
+  });
   it('lists an open and a sealed letter; unlocking a sealed one posts to the API and reloads', async () => {
     let opened = false;
     h.handler = route({

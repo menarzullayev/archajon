@@ -1,68 +1,84 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { POINT_COSTS } from '@archajon/shared/prices';
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { lettersQuery } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { haptic } from '../telegram/index.ts';
-import { Button } from '../ui/Button.tsx';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
+import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
 import { Nav } from '../ui/Nav.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { EmptyState, ErrorState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
+import { fmtDate, useLetterActions, type Letter } from './letters/letters.ts';
 
-type Letter = { id: number; opened: boolean; hintLetter: string | null; createdAt: string; body?: string; authorName?: string };
-
-/** Stitch 39 + 40: letters left on my tree. Sealed ones open on New Year, or now for points (POST /v1/letters/{id}/unlock). */
+/** Stitch 39: the incoming box (Kelgan) and the sent tab. Sealed letters open on New Year, or now for points (POST /v1/letters/{id}/unlock). */
 export function Letters() {
-  const { t } = useI18n();
-  const qc = useQueryClient();
-  const toast = useToast();
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  const deleted = (useLocation().state as { deleted?: number } | null)?.deleted;
+  const [tab, setTab] = useState<'in' | 'out'>('in');
   const q = useQuery({ ...lettersQuery(api) });
-  const unlock = useMutation({
-    mutationFn: (id: number) => unwrap(api.POST('/v1/letters/{id}/unlock', { params: { path: { id } } })),
-    onSuccess: async () => { haptic.notify('success'); toast(t('uiLetterOpened'), 'success'); await qc.invalidateQueries({ queryKey: ['letters'] }); await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
-    onError: () => toast(t('uiPayFailed'), 'error'),
-  });
-  const del = useMutation({
-    mutationFn: (id: number) => unwrap(api.DELETE('/v1/letters/{id}', { params: { path: { id } } })),
-    onSuccess: async () => { toast(t('uiLetterDeleted'), 'success'); await qc.invalidateQueries({ queryKey: ['letters'] }); },
-    onError: () => toast(t('uiErrorTitle'), 'error'),
-  });
+  const { unlock, restore } = useLetterActions();
   return (
     <Authed>
-      <Screen title={t('uiLettersTitle')} hint={t('uiLettersHint')}>
-        <Q q={q} rows={3}>{(d) => {
-          const letters = d.letters as Letter[];
-          if (letters.length === 0) return <EmptyState text={t('uiLettersEmpty')} />;
-          return (
-            <ul className="m-0 flex flex-col gap-3 p-0">
-              {letters.map((l) => (
-                <li key={l.id} className="list-none">
-                  <Card tone={l.opened ? 'surface' : 'raised'} className="flex flex-col gap-2">
-                    {l.opened && l.body !== undefined ? (
-                      <>
-                        <p className="m-0 flex items-center gap-2 text-sm font-semibold text-accent-text"><Icon name="mail" size={18} />{t('uiLetterFrom', { name: l.authorName ?? '' })}</p>
-                        <p className="m-0 whitespace-pre-wrap break-words">{l.body}</p>
-                        <Button variant="text" icon="close" disabled={del.isPending} onClick={() => del.mutate(l.id)}>{t('uiDelete')}</Button>
-                      </>
-                    ) : (
-                      <>
-                        <p className="m-0 flex items-center gap-2"><Icon name="lock" size={18} className="text-muted" />{t('uiLetterLocked', { l: l.hintLetter ?? '?' })}</p>
-                        <Button variant="ghost" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>
-                      </>
-                    )}
+      <Screen title={t('uiLettersTitle')} hint={t('uiLettersHint')} footer={tab === 'in' ? <Button variant="accent" icon="mail" onClick={() => navigate('/')}>{t('uiLetterWrite')}</Button> : undefined}>
+        <div role="tablist" className="grid grid-cols-2 gap-1 rounded-full bg-surface p-1">
+          {(['in', 'out'] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`press min-h-11 rounded-full text-sm font-semibold ${tab === k ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(k === 'in' ? 'uiLetterTabIncoming' : 'uiLetterTabSent')}</button>
+          ))}
+        </div>
+        {tab === 'out' ? <EmptyState text={t('uiLetterSentSoon')} /> : (
+          <Q q={q} rows={3}>{(d) => {
+            const letters = d.letters as Letter[];
+            return (
+              <>
+                {deleted !== undefined && (
+                  <Card tone="raised" className="flex flex-col gap-2">
+                    <p className="m-0">{t('uiLetterDeleted')}</p>
+                    <Button variant="ghost" icon="refresh" disabled={restore.isPending} onClick={() => restore.mutate(deleted, { onSuccess: () => navigate('/letters', { replace: true }) })}>{t('uiLetterRestore')}</Button>
                   </Card>
-                </li>
-              ))}
-            </ul>
-          );
-        }}</Q>
+                )}
+                {letters.length === 0 ? <EmptyState text={t('uiLettersEmpty')} /> : (
+                  <ul className="m-0 flex flex-col gap-3 p-0">
+                    {letters.map((l) => {
+                      const name = (l.opened ? l.authorName : l.hintLetter) ?? '';
+                      return (
+                        <li key={l.id} className="list-none">
+                          <Card tone={l.opened ? 'surface' : 'raised'} className="flex flex-col gap-2">
+                            <div className="flex items-start gap-3">
+                              <span aria-hidden className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-surface-2 font-semibold text-ink">
+                                {name.trim().charAt(0).toUpperCase() || '?'}
+                                {!l.opened && <span className="absolute -end-1 -bottom-1 flex h-5 w-5 items-center justify-center rounded-full bg-accent text-accent-ink"><Icon name="lock" size={12} /></span>}
+                              </span>
+                              {l.opened && l.body !== undefined ? (
+                                <Link to={`/letters/${l.id}`} className="press flex min-w-0 flex-1 flex-col gap-1 text-ink no-underline">
+                                  <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{l.authorName}</span><time className="shrink-0 text-sm text-muted">{fmtDate(lang, l.createdAt)}</time></span>
+                                  <span className="line-clamp-2 break-words text-muted">{l.body}</span>
+                                </Link>
+                              ) : (
+                                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                  <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{t('uiLetterLocked', { l: l.hintLetter ?? '?' })}</span><time className="shrink-0 text-sm text-muted">{fmtDate(lang, l.createdAt)}</time></span>
+                                  <span className="text-sm text-muted">{t('uiLetterOpensNY')}</span>
+                                </div>
+                              )}
+                            </div>
+                            {!l.opened && <Button variant="ghost" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>}
+                          </Card>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </>
+            );
+          }}</Q>
+        )}
       </Screen>
       <Nav />
     </Authed>
