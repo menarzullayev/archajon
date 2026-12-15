@@ -22,10 +22,11 @@ if (only) list = list.filter((m) => m.id === only || m.cap === only);
 
 function runTests(pkg, files) {
   const t = Date.now();
-  const r = spawnSync('npx', ['vitest', 'run', ...files], { cwd: join(ROOT, pkg), shell: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync('npx', ['vitest', 'run', ...files], { cwd: join(ROOT, pkg), shell: true, encoding: 'utf8', timeout: 240_000, killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 });
   const out = `${r.stdout}\n${r.stderr}`;
   const failed = [...out.matchAll(/^\s*(?:×|✗|FAIL)\s+(.+?)(?:\s+\d+ms)?$/gm)].map((m) => m[1].trim()).slice(0, 5);
-  return { code: r.status, seconds: Math.round((Date.now() - t) / 100) / 10, failed, tail: out.slice(-400) };
+  // a mutation that makes the code loop forever is caught by the time limit (status null)
+  return { code: r.status ?? (r.error ? 124 : 1), seconds: Math.round((Date.now() - t) / 100) / 10, failed, tail: out.slice(-400) };
 }
 
 // 1. the untouched code must pass, otherwise "the tests failed" proves nothing
