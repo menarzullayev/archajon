@@ -80,6 +80,11 @@ export const ERRORS = {
   NOT_OWNER: e(403, 'errNotOwner', 'api'),
   FEATURE_OFF: e(404, 'errFeatureOff', 'api'),
   NOT_MEMBER: e(403, 'errNotMember', 'api'),
+  // ARCHA.32 consent + age gate, ARCHA.28 jobs
+  AGE_RESTRICTED: e(403, 'errForbidden', 'api'),
+  AGE_ALREADY_SET: e(409, 'errAlreadyDone', 'api'),
+  CONSENT_VERSION_STALE: e(409, 'errConflict', 'api'),
+  JOB_KEY_REUSED: e(409, 'errConflict', 'api', 'db'),
   // database words (AJ_<CODE>), see DB_ERROR_MAP in services/api/src/db-errors.ts
   TARGET_NOT_FOUND: e(404, 'errNotFound', 'db'),
   APPEAL_NOT_FOUND: e(404, 'errNotFound', 'db'),
@@ -96,6 +101,7 @@ export const ERRORS = {
   BAD_KIND: e(400, 'errInvalid', 'db'),
   BAD_MODERATION_TARGET: e(400, 'errInvalid', 'db'),
   EXPORT_RATE_LIMIT: e(429, 'errRateLimited', 'db'),
+  BAD_JOB: e(400, 'errInvalid', 'db'),
   // bot: never an HTTP answer, only text the bot sends (keys exist in the i18n source)
   BOT_PRECHECKOUT_FAILED: e(null, 'preCheckoutError', 'bot'),
   BOT_TEMPORARY: e(null, 'tempError', 'bot'),

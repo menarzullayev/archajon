@@ -8,6 +8,7 @@ export const DB_ERROR_MAP: Record<string, ApiError['status'] | undefined> = {
   AJ_RESTORE_CONFLICT: 409, AJ_REPORT_NOT_OPEN: 409, AJ_APPEAL_NOT_APPEALABLE: 409, AJ_APPEAL_EXISTS: 409, AJ_APPEAL_ALREADY_DECIDED: 409,
   AJ_BAD_KIND: 400, AJ_BAD_MODERATION_TARGET: 400,
   AJ_EXPORT_RATE_LIMIT: 429,
+  AJ_BAD_JOB: 400, AJ_JOB_KEY_REUSED: 409,
 };
 
 /** Runs a database call and turns known domain errors into ApiError; anything else is rethrown untouched (and becomes a plain 500). */

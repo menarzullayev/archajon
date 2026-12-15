@@ -13,6 +13,7 @@ describe('database error map', () => {
       AJ_RESTORE_EXPIRED: 410, AJ_APPEAL_WINDOW_CLOSED: 410,
       AJ_RESTORE_CONFLICT: 409, AJ_REPORT_NOT_OPEN: 409, AJ_APPEAL_NOT_APPEALABLE: 409, AJ_APPEAL_EXISTS: 409, AJ_APPEAL_ALREADY_DECIDED: 409,
       AJ_BAD_KIND: 400, AJ_BAD_MODERATION_TARGET: 400, AJ_EXPORT_RATE_LIMIT: 429,
+      AJ_BAD_JOB: 400, AJ_JOB_KEY_REUSED: 409,
     };
     // the table above is the specification: nothing may be added to or dropped from the map without changing it
     expect(Object.fromEntries(Object.entries(DB_ERROR_MAP))).toEqual(expected);
