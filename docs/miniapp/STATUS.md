@@ -39,7 +39,7 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 ## Ochiq ishlar va cheklovlar (halol)
 - **Ekranlar:** Stitch'da faqat ~16 ekran bor; qolganlari brif (`stitch/BRIEF-EKRANLAR.md`) va `tokens.json` bo'yicha oddiy, funksional ko'rinishda qurilgan. Stitch ko'rinishiga mos vizual sayqal (animatsiya, rasmlar, davlat/o'quvchi/bloklangan/texnik-ish alohida ekranlari) hali yo'q.
 - **Rozilik va yosh serverga yozilmaydi:** marshrutlar `main` da hali yo'q (api-gaps sessiyasi qo'shadi); adapter tayyor, `src/state/compliance.ts` tanasini almashtirish kifoya.
-- **Maxfiylik/shartlar havolalari** (`/legal/privacy`, `/legal/terms`) joyi belgilangan, sahifalar yo'q.
+- **Maxfiylik/shartlar havolalari**: rozilik ekrani, "Sozlamalar" va "Ilova haqida" `/privacy/<til>` va `/terms/<til>` ni Telegram `openLink` bilan mutlaq URL orqali ochadi (sahifalarni API beradi, `docs/ops/LEGAL-PAGES.md`).
 - **Musiqa fayli yo'q:** `public/audio/theme.mp3` repoda emas (manba: tayyor bepul kutubxona, licence: owner checks); fayl bo'lmasa o'ynatish jim o'tadi, o'chirgich ishlaydi. Ovoz effektlari hali yo'q.
 - **Bundle:** asosiy JS gzip ~164 kB, `TreeScene` ~241 kB (lazy), CSS ~8 kB; chegaralar qo'yildi (yuqorida). Kadr vaqti chegarasi (ARCHA.33) hali yo'q.
 - **TypeScript 5 (faqat `apps/miniapp`):** `openapi-typescript` TS 7 (ildiz) bilan ishlamaydi (JS compiler API yo'q), shuning uchun ilovada `typescript@5` mahalliy. Ildizda TS 7 qoladi.
@@ -101,7 +101,7 @@ Belgilar: **done** = Stitch ekraniga moslab qurildi, haqiqiy API hook'lari bilan
 |---|---|---|---|
 | 01-05, 09, 11, 12, 14, 18, 20, 24, 25, 27, 32, 43 | oldingi PR | done | (dizayn PR'i) |
 | 06 | hudud / vaqt zonasi | partial | hudud: `/region` (`PUT /v1/me`); vaqt zonasi uchun API maydoni yo'q (#5) |
-| 07 | maxfiylik o'quvchi | partial | "Ilova haqida" da `/legal/privacy`, `/legal/terms` havolalari; ilova ichida o'quvchi yo'q (matn sahifalari serverda, #1) |
+| 07 | maxfiylik o'quvchi | partial | rozilik, Sozlamalar va "Ilova haqida" da `/privacy/<til>`, `/terms/<til>` havolalari (`openLink`); ilova ichida o'quvchi yo'q, matn sahifalari API da |
 | 08 | bloklangan / apellyatsiya | partial | `/blocked` (Profil ichida): cheklovlar + apellyatsiya; bloklangan odam token ololmaydi (#15) |
 | 10 | do'st havolasi tanishtiruvi | done | 24 (salomlashish) bilan bir xil oqim; alohida ekran yo'q |
 | 13 | archa nomi + dizayn + ochiq/yopiq | partial | nom + maxfiylik (`link/unlisted/closed`) archa sozlamalarida; maxfiylik so'rovi adapter orqali (#3); dizayn tanlash needs-API (#17) |

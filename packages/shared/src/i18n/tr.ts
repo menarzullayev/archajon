@@ -310,6 +310,8 @@ export const tr: Record<Key, string> = {
   uiHelpOpenBot: "Botu aç",
   uiAboutTitle: "Hakkında",
   uiAboutBody: "Archajon: bir yılbaşı ağacı oyunu. Arkadaşların seni ne kadar iyi tanıyor?",
+  uiLegalPrivacy: "Gizlilik politikası",
+  uiLegalTerms: "Kullanım koşulları",
   uiVersion: "Sürüm {v}",
   uiBlockedTitle: "Hesap kısıtlandı",
   uiBlockedBody: "Kuralların ihlal edilmesi nedeniyle kısıtlama uygulandı. Bir hata varsa itiraz gönderin.",

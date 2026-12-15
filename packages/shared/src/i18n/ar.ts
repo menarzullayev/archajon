@@ -310,6 +310,8 @@ export const ar: Record<Key, string> = {
   uiHelpOpenBot: "فتح البوت",
   uiAboutTitle: "حول",
   uiAboutBody: "Archajon: لعبة شجرة رأس السنة. ما مدى معرفة أصدقائك بك؟",
+  uiLegalPrivacy: "سياسة الخصوصية",
+  uiLegalTerms: "شروط الاستخدام",
   uiVersion: "الإصدار {v}",
   uiBlockedTitle: "الحساب مقيّد",
   uiBlockedBody: "تم تطبيق قيد بسبب مخالفة القواعد. إذا كان ذلك خطأ، أرسل اعتراضًا.",

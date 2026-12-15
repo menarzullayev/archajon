@@ -4,12 +4,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { I18nProvider } from '../i18n/index.tsx';
 import { resetOnboarding } from '../state/onboarding.ts';
+import { About } from './Account.tsx';
 import { Age } from './Age.tsx';
 import { Consent } from './Consent.tsx';
 import { Under13 } from './Under13.tsx';
 
 // FLOWS-2: the screens now call the API (through state/compliance.ts); the sign-in is ready and the API is a recorder that answers like the server
 const seen: { method: string; path: string; body?: unknown }[] = [];
+const legal = vi.hoisted(() => ({ opened: [] as string[][] }));
+vi.mock('../flows/legal.ts', async (orig) => ({ ...(await orig<typeof import('../flows/legal.ts')>()), openLegal: (kind: string, lang: string) => { legal.opened.push([kind, lang]); } }));
 vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, retry: () => {}, launch: { startParam: null } }) }));
 vi.mock('../api/index.ts', () => ({
   api: {
@@ -21,12 +24,12 @@ vi.mock('../api/index.ts', () => ({
 
 function mount(initial: string) {
   const router = createMemoryRouter([
-    { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> }, { path: '/language', element: <p>language</p> },
+    { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> }, { path: '/language', element: <p>language</p> },
   ], { initialEntries: [initial] });
   render(<I18nProvider telegramLang="uz"><RouterProvider router={router} /></I18nProvider>);
   return router;
 }
-beforeEach(() => { seen.length = 0; localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });
+beforeEach(() => { seen.length = 0; legal.opened.length = 0; localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });
 afterEach(cleanup);
 
 describe('first-flow screens (Uzbek copy)', () => {
@@ -41,6 +44,21 @@ describe('first-flow screens (Uzbek copy)', () => {
     fireEvent.click(go);
     await waitFor(() => expect(r.state.location.pathname).toBe('/age'));
     expect(seen.filter((c) => c.method === 'POST').map((c) => c.body)).toEqual([{ kind: 'terms', version: 'v1', granted: true }, { kind: 'privacy', version: 'v1', granted: true }]);
+  });
+  it('consent: both links lead to the published page of the chosen language and open through openLegal, not as a plain navigation', () => {
+    mount('/consent');
+    for (const [name, kind] of [[/Maxfiylik siyosati/, 'privacy'], [/Foydalanish shartlari/, 'terms']] as const) {
+      const a = screen.getAllByRole('link').find((l) => name.test(l.getAttribute('aria-label') ?? ''))!;
+      expect(a.getAttribute('href')).toBe(`${window.location.origin}/${kind}/uz`);
+      expect(fireEvent.click(a)).toBe(false);   // default prevented: Telegram opens it
+    }
+    expect(legal.opened).toEqual([['privacy', 'uz'], ['terms', 'uz']]);
+  });
+  it('about: the privacy policy and terms of use are listed with their own labels and open the same way', () => {
+    mount('/about');
+    fireEvent.click(screen.getByRole('link', { name: 'Maxfiylik siyosati' }));
+    fireEvent.click(screen.getByRole('link', { name: 'Foydalanish shartlari' }));
+    expect(legal.opened).toEqual([['privacy', 'uz'], ['terms', 'uz']]);
   });
   it('age 13-15 is stored and enters the app', async () => {
     const r = mount('/age');

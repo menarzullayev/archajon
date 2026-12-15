@@ -6,11 +6,12 @@ import { useNavigate } from 'react-router';
 import { audio, useMuted } from '../audio/index.tsx';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
-import { API_BASE, BOT_USERNAME, PRIVACY_URL, TERMS_URL } from '../config.ts';
+import { API_BASE, BOT_USERNAME } from '../config.ts';
 import { deletionQuery, exportsQuery, moderationQuery, useMe } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { getToken } from '../api/session.ts';
 import { useBoot } from '../boot.tsx';
+import { legalUrl, openLegal } from '../flows/legal.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { LANG_NAMES, LANGS, type Key, type Lang } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
@@ -82,6 +83,7 @@ export function Settings() {
           <label htmlFor="theme" className="min-w-0 font-semibold">{t('uiThemeLabel')}</label>
           <Switch.Root id="theme" checked={!dark} onCheckedChange={(c) => { const n = c ? 'light' : 'dark'; document.documentElement.dataset.theme = n; try { localStorage.setItem('archajon.theme', n); } catch { /* ignore */ } setDark(!c); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
         </Card>
+        <LegalLinks />
       </Screen>
     </Authed>
   );
@@ -144,6 +146,16 @@ export function Help() {
   );
 }
 
+/** The published privacy policy and terms of use in the person's language: opened with Telegram's openLink (an absolute URL on the API origin). */
+function LegalLinks() {
+  const { t, lang } = useI18n();
+  return (
+    <ul className="m-0 flex flex-col gap-2 p-0">
+      {([['privacy', 'uiLegalPrivacy'], ['terms', 'uiLegalTerms']] as const).map(([kind, k]) => <li key={kind} className="list-none"><a href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className="press flex min-h-row items-center gap-3 rounded-(--radius-base) bg-surface px-4 font-semibold"><Icon name="link" className="text-accent-text" />{t(k)}</a></li>)}
+    </ul>
+  );
+}
+
 /** Stitch 56. */
 export function About() {
   const { t } = useI18n();
@@ -151,9 +163,7 @@ export function About() {
     <Authed>
       <Back />
       <Screen title={t('uiAboutTitle')} hint={t('uiAboutBody')}>
-        <ul className="m-0 flex flex-col gap-2 p-0">
-          {([[PRIVACY_URL, 'uiConsentPrivacy'], [TERMS_URL, 'uiConsentTerms']] as const).map(([href, k]) => <li key={href} className="list-none"><a href={href} target="_blank" rel="noreferrer" className="press flex min-h-row items-center gap-3 rounded-(--radius-base) bg-surface px-4 font-semibold"><Icon name="link" className="text-accent-text" />{t(k)}</a></li>)}
-        </ul>
+        <LegalLinks />
         <p className="m-0 text-sm text-muted">{t('uiVersion', { v: __APP_VERSION__ })}</p>
       </Screen>
     </Authed>

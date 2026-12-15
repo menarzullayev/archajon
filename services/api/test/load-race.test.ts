@@ -1,6 +1,7 @@
 // Parallel scenarios against the real app and a real PostgreSQL. Each one states the invariant that must hold after the storm.
 // The ledger is a fake here (its own concurrency is proven in services/ledger/test/load-race.test.ts); what is proven here is what the API does
 // around it: one idempotency key per purchase, one row per fact, exact limits.
+import { LEGAL_VERSION } from '@archajon/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { levelFor } from '../src/domain.ts';
 import { CORRECT, call, guessBody, initDataFor, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
@@ -92,7 +93,7 @@ describe('one tree under load', () => {
     expect(tally(logins)).toEqual({ 200: N });
     const tokens = logins.map((r) => r.json.token as string);
     // FLOWS-2: the whole flow now starts with the gate, through the real routes
-    for (const kind of ['terms', 'privacy']) expect(tally(await all(N, (i) => call(env, 'POST', '/v1/me/consents', { token: tokens[i]!, body: { kind, version: 'v1', granted: true } })))).toEqual({ 201: N });
+    for (const kind of ['terms', 'privacy']) expect(tally(await all(N, (i) => call(env, 'POST', '/v1/me/consents', { token: tokens[i]!, body: { kind, version: LEGAL_VERSION, granted: true } })))).toEqual({ 201: N });
     expect(tally(await all(N, (i) => call(env, 'PUT', '/v1/me/age', { token: tokens[i]!, body: { band: '18plus' } })))).toEqual({ 200: N });
     const made = await all(N, (i) => call(env, 'POST', '/v1/trees', { token: tokens[i]!, body: { title: `T${i}`, topic: 'friends', questions: CORRECT.map((c, k) => ({ questionId: k + 1, correct: c })) } }));
     expect(tally(made)).toEqual({ 201: N });

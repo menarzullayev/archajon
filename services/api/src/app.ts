@@ -17,6 +17,7 @@ import { registerContent } from './routes/content.ts';
 import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
 import { registerJobs } from './routes/jobs.ts';
+import { registerLegal } from './routes/legal.ts';
 import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
@@ -235,5 +236,6 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerAdmin(app, deps);
   registerInternal(app, deps);
   registerStatic(app, deps);
+  registerLegal(app, deps);
   return app;
 }

@@ -7,3 +7,4 @@ export * from './outbox.js';
 export * from './errors.js';
 export * from './i18n/index.js';
 export * from './funnel.js';
+export * from './legal.js';

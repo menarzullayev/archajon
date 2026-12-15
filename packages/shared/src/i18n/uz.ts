@@ -313,6 +313,8 @@ export const uz = {
   uiHelpOpenBot: "Botni ochish",
   uiAboutTitle: "Ilova haqida",
   uiAboutBody: "Archajon: yangi yil archasi o'yini. Do'stlaring seni qanchalik taniydi?",
+  uiLegalPrivacy: "Maxfiylik siyosati",
+  uiLegalTerms: "Foydalanish shartlari",
   uiVersion: "Versiya {v}",
   uiBlockedTitle: "Hisob cheklangan",
   uiBlockedBody: "Qoidalar buzilgani uchun cheklov qo'yildi. Qaror noto'g'ri deb o'ylasangiz, apellyatsiya yuboring.",

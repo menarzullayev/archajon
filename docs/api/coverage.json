@@ -3244,6 +3244,95 @@
           "why": "migratsiya 0032 (yangi jadval, hsm ga faqat egasi roziligi bilan); sozlama yo'q"
         }
       }
+    },
+    {
+      "id": "AP41",
+      "name": "Huquqiy matnlar sahifasi: GET /privacy, /terms (?lang, Accept-Language, uz) va /<kind>/<lang> (LEGAL_DIST_DIR), legal/*.md dan statik HTML",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/legal.ts::app.get(`/${kind}/:lang`"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/legal.test.ts::an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system",
+            "test:services/api/test/legal.test.ts::?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "public legal pages: no session, no user data"
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/legal.test.ts::an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system",
+            "test:services/api/test/legal.test.ts::is off when LEGAL_DIST_DIR is unset, and a missing build answers 404 without crashing the API"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/legal.test.ts::/<kind>/<lang> serves the page: type, no-cache, ETag, language, strict CSP, nosniff",
+            "test:services/api/test/legal.test.ts::/<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches",
+            "test:services/api/test/legal.test.ts::answers If-None-Match with 304 and HEAD without a body",
+            "test:services/api/test/legal.test.ts::the stylesheet is served under both kinds, as CSS, revalidated"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::registerLegal(app, deps)"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/legal.test.ts::exist for every kind and language, carry the current version, have no draft marker and the same structure as English",
+            "test:services/api/test/legal.test.ts::the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION",
+            "test:services/api/test/legal.test.ts::a page has no script, no inline style, no external request; RTL for Arabic; a switcher to every language; the other document linked",
+            "test:services/api/test/legal.test.ts::headings, paragraphs, lists, tables, bold, code and e-mail links; everything else is escaped",
+            "test:services/api/test/legal.test.ts::the stylesheet uses the design tokens, follows prefers-color-scheme and makes no request"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "read-only files; nothing to serialise"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP41-lang-query-ignored",
+            "mutation:AP41-lang-unchecked",
+            "mutation:AP41-csp-script-inline",
+            "mutation:AP41-accept-q-ignored",
+            "mutation:AP41-etag-ignored",
+            "mutation:AP41-redirect-cached",
+            "mutation:AP41-off-when-unset",
+            "mutation:AP41-html-not-escaped",
+            "mutation:AP41-rtl-dropped",
+            "mutation:AP41-version-unchecked",
+            "mutation:AP41-dark-scheme-dropped",
+            "mutation:AP41-consent-default-old"
+          ]
+        },
+        "openapi": {
+          "status": "na",
+          "why": "not part of the JSON API: HTML pages are not documented operations (the drift test ignores non-/v1 routes)"
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/config.ts::LEGAL_DIST_DIR",
+            "grep:docs/ops/LEGAL-PAGES.md::LEGAL_DIST_DIR",
+            "grep:docs/api/STATUS.md::LEGAL_DIST_DIR"
+          ]
+        }
+      }
     }
   ]
 }

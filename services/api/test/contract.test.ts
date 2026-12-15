@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { parseKeyRing } from '@archajon/shared';
+import { LEGAL_VERSION, parseKeyRing } from '@archajon/shared';
 import { OPS } from '../src/openapi.ts';
 import { CORRECT, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 import { internalCall, opKey, urlOf } from './matrix.ts';
@@ -57,7 +57,7 @@ describe('response contract', () => {
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
     await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
     await hit('get', '/v1/me/consents', { token: guest });
-    await hit('post', '/v1/me/consents', { token: guest, body: { kind: 'terms', version: 'v1', granted: true } });
+    await hit('post', '/v1/me/consents', { token: guest, body: { kind: 'terms', version: LEGAL_VERSION, granted: true } });
     await hit('put', '/v1/me/age', { token: guest, body: { band: '18plus' } });
     const job = await hit('post', '/v1/jobs', { token: guest, body: { kind: 'poem', params: { prompt: 'about friends', language: 'uz' }, idempotencyKey: 'contract-key-001' } });
     await hit('get', '/v1/jobs/:id', { token: guest, path: { id: job.json.jobId } });

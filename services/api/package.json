@@ -6,6 +6,8 @@
   "scripts": {
     "start": "tsx src/main.ts",
     "openapi": "node scripts/gen-openapi.mjs",
+    "build:legal": "tsx scripts/build-legal.ts",
+    "build": "pnpm build:legal",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

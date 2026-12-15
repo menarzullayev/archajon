@@ -123,13 +123,21 @@ describe('commands', () => {
       await pgState(h.sql).setLang(me.id, code);
       await h.deliver(msg('/privacy', { from: me }));
       expect(last().text).toContain(word);
-      expect(last().text).toContain(`${BASE}/privacy`);
-      expect(last().buttons![0]![0]).toMatchObject({ url: `${BASE}/privacy` });
+      expect(last().text).toContain(`${BASE}/privacy/${code}`);   // the page of the person's own language
+      expect(last().buttons![0]![0]).toMatchObject({ url: `${BASE}/privacy/${code}` });
       expect(last().buttons![1]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=export` });
       expect(last().buttons![2]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=delete` });
     }
     await h.deliver(msg('/privacy', { chat: 'group' }));
     expect(last().buttons).toHaveLength(1);   // no data-rights buttons in a group chat
+  });
+  it('/privacy links /privacy/<lang> for every supported language, kk tg tr ar included', async () => {
+    for (const code of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+      const me = { ...U, id: uid() };
+      await pgState(h.sql).setLang(me.id, code);
+      await h.deliver(msg('/privacy', { from: me }));
+      expect(last().buttons![0]![0], code).toMatchObject({ url: `${BASE}/privacy/${code}` });
+    }
   });
   it('kk, tg, tr and ar exist once chosen', async () => {
     for (const [l, word] of [['kk', 'Көмек'], ['tg', 'Кумак'], ['tr', 'Yardım'], ['ar', 'مساعدة']] as const) {

@@ -312,6 +312,8 @@ export const tg: Record<Key, string> = {
   uiHelpOpenBot: "Кушодани бот",
   uiAboutTitle: "Дар бораи барнома",
   uiAboutBody: "Archajon: бозии арчаи Соли нав. Дӯстонат туро то чӣ андоза мешиносанд?",
+  uiLegalPrivacy: "Сиёсати махфият",
+  uiLegalTerms: "Шартҳои истифода",
   uiVersion: "Версия {v}",
   uiBlockedTitle: "Ҳисоб маҳдуд шудааст",
   uiBlockedBody: "Маҳдудият барои вайрон кардани қоида гузошта шуд. Агар хато бошад, апелляция фиристед.",

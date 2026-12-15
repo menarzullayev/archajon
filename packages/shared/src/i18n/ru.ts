@@ -313,6 +313,8 @@ export const ru: Record<Key, string> = {
   uiHelpOpenBot: "Открыть бота",
   uiAboutTitle: "О приложении",
   uiAboutBody: "Archajon: новогодняя игра с ёлкой. Насколько друзья тебя знают?",
+  uiLegalPrivacy: "Политика конфиденциальности",
+  uiLegalTerms: "Условия использования",
   uiVersion: "Версия {v}",
   uiBlockedTitle: "Аккаунт ограничен",
   uiBlockedBody: "Ограничение наложено за нарушение правил. Если это ошибка, отправьте апелляцию.",
