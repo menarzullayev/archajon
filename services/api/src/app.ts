@@ -5,6 +5,7 @@ import { REGIONS } from '@archajon/shared';
 import { signSession, validateInitData, verifySessionToken } from './auth.ts';
 import { LANGS, emit } from './domain.ts';
 import { trackSafe } from './funnel.ts';
+import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
@@ -40,8 +41,8 @@ export const OidcBody = z.strictObject({
   nonce: z.string().min(16).max(128),
 });
 export const MeBody = z
-  .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional() })
-  .refine((b) => b.region !== undefined || b.languageCode !== undefined);
+  .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
+  .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined);
 
 export function createApp(deps: Deps): Hono<AppEnv> {
   const { sql, config, ledger, now } = deps;
@@ -108,14 +109,14 @@ export function createApp(deps: Deps): Hono<AppEnv> {
         if (t && t.owner_id !== user.id) referrerId = t.owner_id;
       }
       // language_code is only set on insert (always uz: ARCHA.32, never Telegram's language) so a later PUT /v1/me or bot choice is not overwritten at the next login.
-      const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; banned_at: Date | null }[]>`
+      const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; timezone: string; banned_at: Date | null }[]>`
         insert into core.users (id, username, first_name, language_code, is_premium, referrer_id)
         values (${user.id}, ${user.username}, ${user.firstName}, 'uz', ${user.isPremium}, ${referrerId})
         on conflict (id) do update
           set username = excluded.username, first_name = excluded.first_name,
               is_premium = excluded.is_premium, last_seen_at = now()
           where core.users.age_band is distinct from 'under13'
-        returning (xmax = 0) as inserted, region, language_code, banned_at`;
+        returning (xmax = 0) as inserted, region, language_code, timezone, banned_at`;
       // ARCHA.32: a person who declared under 13 is wiped (core.declare_age) and must not get an account back: the conflict update above is skipped for them
       if (!row) throw new ApiError(403, 'AGE_RESTRICTED');
       // #15: a blocked person still gets a session, but the /v1/* middleware lets it reach only BANNED_MAY (the decision, the appeal, the data rights)
@@ -137,7 +138,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     return c.json({
       token,
       expiresIn: config.SESSION_TTL_SECONDS,
-      user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, isNew: result.row.inserted },
+      user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, timezone: result.row.timezone, isNew: result.row.inserted },
       restricted: result.restricted,
     });
   });
@@ -204,21 +205,23 @@ export function createApp(deps: Deps): Hono<AppEnv> {
 
   app.get('/v1/me', async (c) => {
     const uid = c.get('userId');
-    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; has_tree: boolean }[]>`
-      select id, first_name, username, region, language_code,
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean }[]>`
+      select id, first_name, username, region, language_code, timezone,
              exists(select 1 from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null) as has_tree
       from core.users where id = ${uid}`;
     if (!u) throw new ApiError(404, 'NOT_FOUND');
-    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, hasTree: u.has_tree });
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree });
   });
 
   app.put('/v1/me', async (c) => {
     const uid = c.get('userId');
     const b = await parseBody(c, MeBody);
-    const [u] = await sql<{ region: string | null; language_code: string }[]>`
+    // the device time zone (W3): validated, rate limited and applied to the owner's closed wishes by one database function
+    if (b.timezone !== undefined) await dbCall(() => sql`select * from core.set_user_timezone(${uid}, ${b.timezone!})`);
+    const [u] = await sql<{ region: string | null; language_code: string; timezone: string }[]>`
       update core.users set region = coalesce(${b.region ?? null}, region), language_code = coalesce(${b.languageCode ?? null}, language_code)
-      where id = ${uid} returning region, language_code`;
-    return c.json({ region: u?.region ?? null, languageCode: u?.language_code });
+      where id = ${uid} returning region, language_code, timezone`;
+    return c.json({ region: u?.region ?? null, languageCode: u?.language_code, timezone: u?.timezone });
   });
 
   registerTrees(app, deps);

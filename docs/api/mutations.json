@@ -1990,6 +1990,102 @@
         "test/invoices.test.ts"
       ],
       "why": "a refund request naming no payment, or two, would reach the ledger"
+    },
+    {
+      "id": "AP43-timezone-ignored",
+      "cap": "AP43",
+      "file": "services/api/src/app.ts",
+      "find": "if (b.timezone !== undefined) await dbCall(() => sql`select * from core.set_user_timezone(${uid}, ${b.timezone!})`);",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "the device zone would never be saved"
+    },
+    {
+      "id": "AP43-auth-no-timezone",
+      "cap": "AP43",
+      "file": "services/api/src/app.ts",
+      "find": "timezone: result.row.timezone, isNew",
+      "replace": "isNew",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "the Mini App could not tell whether its zone is already saved and would send it on every start"
+    },
+    {
+      "id": "AP43-moves-announced",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": "and l.open_notified_at is null and l.opens_at > now()",
+      "replace": "and l.opens_at > now()",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "a wish that was already announced could be moved again"
+    },
+    {
+      "id": "AP43-moves-into-past",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": "and core.next_new_year(p_tz, l.created_at) > now() and core.next_new_year(p_tz, l.created_at) <> l.opens_at",
+      "replace": "and core.next_new_year(p_tz, l.created_at) <> l.opens_at",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "a zone change could open a closed wish early"
+    },
+    {
+      "id": "AP43-moves-twice",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": " and l.reschedule_count < 1\n",
+      "replace": "\n",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "a wish could be moved on every zone change (opened early by hopping between zones)"
+    },
+    {
+      "id": "AP43-limit-removed",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": "if v_n >= p_max_per_day then raise exception 'AJ_TIMEZONE_LIMIT' using errcode = 'AJ011'; end if;",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "two devices with different zones would flip the zone without end"
+    },
+    {
+      "id": "AP43-moves-unlocked",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": "     and not exists (select 1 from core.letter_unlocks k where k.letter_id = l.id);",
+      "replace": ";",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "a wish the owner paid to open early could be moved"
+    },
+    {
+      "id": "AP43-moves-others",
+      "cap": "AP43",
+      "file": "packages/db/migrations/0034_device_timezone.sql",
+      "find": "where t.id = l.tree_id and t.owner_id = p_user\n     and l.open_notified_at",
+      "replace": "where t.id = l.tree_id\n     and l.open_notified_at",
+      "pkg": "services/api",
+      "tests": [
+        "test/timezone.test.ts"
+      ],
+      "why": "changing your zone would move everybody's wishes"
     }
   ]
 }

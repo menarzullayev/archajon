@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { signIn } from './api/auth.ts';
 import { ApiFailure } from './api/errors.ts';
 import { api } from './api/index.ts';
+import { syncTimezone } from './api/timezone.ts';
 import { useI18n } from './i18n/index.tsx';
 import type { TelegramLaunch } from './telegram/index.ts';
 
@@ -19,7 +20,7 @@ export function BootProvider({ launch, children }: { launch: TelegramLaunch; chi
     if (!launch.initData) { setBoot({ status: 'no-telegram' }); return; }
     setBoot({ status: 'pending' });
     signIn(api, launch.initData, launch.startParam ?? undefined).then(
-      (u) => { if (!live) return; adopt(u.languageCode); setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }); },
+      (u) => { if (!live) return; adopt(u.languageCode); if (!('restricted' in u)) void syncTimezone(api, u.timezone); setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }); },
       (e: unknown) => live && setBoot({ status: 'error', code: e instanceof ApiFailure ? e.code : 'INTERNAL' }),
     );
     return () => { live = false; };

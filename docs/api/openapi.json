@@ -150,6 +150,9 @@
                             "null"
                           ]
                         },
+                        "timezone": {
+                          "type": "string"
+                        },
                         "isNew": {
                           "type": "boolean"
                         }
@@ -355,6 +358,9 @@
                             "null"
                           ]
                         },
+                        "timezone": {
+                          "type": "string"
+                        },
                         "isNew": {
                           "type": "boolean"
                         }
@@ -555,6 +561,9 @@
                     "languageCode": {
                       "type": "string"
                     },
+                    "timezone": {
+                      "type": "string"
+                    },
                     "hasTree": {
                       "type": "boolean"
                     }
@@ -565,6 +574,7 @@
                     "username",
                     "region",
                     "languageCode",
+                    "timezone",
                     "hasTree"
                   ],
                   "additionalProperties": false
@@ -650,7 +660,7 @@
         "tags": [
           "profile"
         ],
-        "summary": "Set region and/or language",
+        "summary": "Set region, language and/or the device time zone (IANA; moves the still closed wishes once)",
         "operationId": "putV1Me",
         "security": [
           {
@@ -694,6 +704,12 @@
                       "tr",
                       "ar"
                     ]
+                  },
+                  "timezone": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9_+\\-/]+$"
                   }
                 },
                 "additionalProperties": false
@@ -717,11 +733,15 @@
                     },
                     "languageCode": {
                       "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
                     }
                   },
                   "required": [
                     "region",
-                    "languageCode"
+                    "languageCode",
+                    "timezone"
                   ],
                   "additionalProperties": false
                 }
@@ -729,7 +749,7 @@
             }
           },
           "400": {
-            "description": "error codes: INVALID_JSON, INVALID_BODY",
+            "description": "error codes: INVALID_JSON, INVALID_BODY, BAD_TIMEZONE",
             "content": {
               "application/json": {
                 "schema": {
@@ -801,7 +821,7 @@
             }
           },
           "429": {
-            "description": "error codes: RATE_LIMITED",
+            "description": "error codes: RATE_LIMITED, TIMEZONE_LIMIT",
             "content": {
               "application/json": {
                 "schema": {
