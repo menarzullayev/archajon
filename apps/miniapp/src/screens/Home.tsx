@@ -12,6 +12,7 @@ import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
+import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Nav } from '../ui/Nav.tsx';
 import { Ring } from '../ui/Progress.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -63,6 +64,7 @@ export function Home() {
     <>
       <Screen align="center" title={data.title || t('uiHomeTree')} art={<Tree ornaments={data.ornaments} />}>
         <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
+        <LevelProgress count={data.guessCount} />
         <div className="flex w-full flex-col gap-3 text-start">
           <div className="flex items-center gap-2"><Button variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
           <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
@@ -76,7 +78,7 @@ export function Home() {
         </div>
       </Screen>
       <Nav />
-      <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} /></Sheet>
+      <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (
           <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">

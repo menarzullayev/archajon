@@ -3,11 +3,11 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const sdk = vi.hoisted(() => {
   const mk = <T extends (...a: never[]) => unknown>(f: T) => Object.assign(vi.fn(f), { isAvailable: vi.fn(() => true) });
-  return { shareURL: mk((_u: string, _t?: string) => undefined), shareStory: mk((_m: string, _o?: unknown) => undefined), openInvoice: mk(async (_l: string, _t: string) => 'paid') };
+  return { shareURL: mk((_u: string, _t?: string) => undefined), shareStory: mk((_m: string, _o?: unknown) => undefined), openInvoice: mk(async (_l: string, _t: string) => 'paid'), openTelegramLink: mk((_u: string) => undefined) };
 });
 vi.mock('@telegram-apps/sdk', () => sdk);
 vi.mock('../config.ts', () => ({ BOT_USERNAME: 'archajon_bot', STORY_MEDIA_URL: 'https://cdn.test/s.png' }));
-const { canShareStory, copyText, payInvoice, shareToChat, shareToStory, treeLink } = await import('./share.ts');
+const { canShareStory, copyText, payInvoice, saveImage, shareToChannel, shareToChat, shareToStory, treeLink } = await import('./share.ts');
 
 beforeEach(() => { for (const f of Object.values(sdk)) { f.mockClear(); f.isAvailable.mockReturnValue(true); } });
 
@@ -31,6 +31,45 @@ describe('share', () => {
     expect(await copyText('x')).toBe(false);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: vi.fn().mockResolvedValue(undefined) }, configurable: true });
     expect(await copyText('x')).toBe(true);
+  });
+});
+
+describe('post to my channel', () => {
+  it('opens Telegram\'s share picker with the link and text encoded', () => {
+    expect(shareToChannel('https://t.me/b?startapp=tree_1', 'A & B')).toBe('shared');
+    expect(sdk.openTelegramLink).toHaveBeenCalledWith('https://t.me/share/url?url=https%3A%2F%2Ft.me%2Fb%3Fstartapp%3Dtree_1&text=A%20%26%20B');
+  });
+  it('falls back to a plain tab outside Telegram, and reports unavailable when even that is blocked', () => {
+    sdk.openTelegramLink.isAvailable.mockReturnValue(false);
+    const open = vi.spyOn(window, 'open').mockReturnValue({} as Window);
+    expect(shareToChannel('L', 'T')).toBe('shared');
+    expect(open).toHaveBeenCalledWith('https://t.me/share/url?url=L&text=T', '_blank', 'noopener');
+    open.mockReturnValue(null);
+    expect(shareToChannel('L', 'T')).toBe('unavailable');
+    open.mockRestore();
+  });
+});
+
+describe('saveImage', () => {
+  const blob = new Blob(['x'], { type: 'image/png' });
+  it('uses the system share sheet when it accepts files, and treats closing it as done', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'canShare', { value: () => true, configurable: true });
+    Object.defineProperty(navigator, 'share', { value: share, configurable: true });
+    expect(await saveImage(blob, 'a.png')).toBe('shared');
+    expect(share).toHaveBeenCalledTimes(1);
+    share.mockRejectedValueOnce(new DOMException('closed', 'AbortError'));
+    expect(await saveImage(blob, 'a.png')).toBe('shared');
+  });
+  it('falls back to a download link when files cannot be shared, and to the preview when that throws', async () => {
+    Object.defineProperty(navigator, 'canShare', { value: () => false, configurable: true });
+    URL.createObjectURL = vi.fn(() => 'blob:x'); URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    expect(await saveImage(blob, 'a.png')).toBe('downloaded');
+    expect(click).toHaveBeenCalled();
+    click.mockImplementation(() => { throw new Error('blocked'); });
+    expect(await saveImage(blob, 'a.png')).toBe('preview');
+    click.mockRestore();
   });
 });
 

@@ -82,6 +82,7 @@ describe('response contract', () => {
     await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
     await hit('get', '/v1/trees/:id/ornaments', { token: guest, path: { id: treeId } });
     for (const scope of ['day', 'region', 'friends']) await hit('get', '/v1/leaderboard', { token: guest, query: `?scope=${scope}` });
+    for (const category of ['points', 'gifts', 'region', 'friends']) for (const period of ['today', 'week', 'all']) await hit('get', '/v1/leaderboard', { token: guest, query: `?category=${category}&period=${period}` });
 
     // letters
     const w1 = await hit('post', '/v1/trees/:id/letters', { token: guest, path: { id: treeId }, body: { body: 'first wish' } });

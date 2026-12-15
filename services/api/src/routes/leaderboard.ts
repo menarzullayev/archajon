@@ -16,9 +16,16 @@ const encodeCursor = (score: number, ts: string, id: number, slot: number) => Bu
 function decodeCursor(raw: string): z.infer<typeof Cursor> {
   try { return Cursor.parse(JSON.parse(Buffer.from(raw, 'base64url').toString('utf8'))); } catch { throw new ApiError(400, 'INVALID_QUERY'); }
 }
-export const BoardQuery = z.object({ scope: z.enum(['day', 'region', 'friends']), limit: LimitQuery.shape.limit });
+export const BOARD_CATEGORIES = ['friends', 'gifts', 'points', 'region'] as const;
+export const BOARD_PERIODS = ['today', 'week', 'all'] as const;
+/** Old clients send `scope` alone (unchanged answer). New clients send `category` and/or `period` (default points / all); never both kinds. */
+export const BoardQuery = z.object({
+  scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(BOARD_CATEGORIES).optional(), period: z.enum(BOARD_PERIODS).optional(), limit: LimitQuery.shape.limit,
+}).refine((q) => (q.scope !== undefined ? q.category === undefined && q.period === undefined : q.category !== undefined || q.period !== undefined));
 
-interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number }
+interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number; rank?: number }
+type Category = (typeof BOARD_CATEGORIES)[number];
+type Period = (typeof BOARD_PERIODS)[number];
 
 export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/trees/:id/ornaments', async (c) => {
@@ -50,9 +57,74 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
    *   friends = all-time guesses, trees of the caller, of people who guessed the caller's tree or whose tree the caller guessed,
    *             and of the caller's referral neighbours (referrer / referred)
    */
+  /**
+   * 0036: `category` x `period` boards. Score: points = guesses received, gifts = gifts received + sent (refunded ones do not count), region = points inside the
+   * caller's region, friends = points among the friends above. Only alive 'link' personal trees with a score above 0 are ranked. Equal scores share one rank
+   * (1, 2, 2, 4); inside a tie the older tree is listed first, then the smaller id. today = 24 h, week = 7 days. `me` is the caller's own place, also outside
+   * the listed top. Lists come from core.board_rank (5-minute cache); the own rank is 1 + the trees with a higher score in core.board_hist.
+   */
+  async function periodBoard(uid: number, category: Category, period: Period, limit: number) {
+    const since = sql`(case ${period}::text when 'today' then now() - interval '1 day' when 'week' then now() - interval '7 days' else '-infinity'::timestamptz end)`;
+    let region = '';
+    if (category === 'region') {
+      region = (await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`)[0]?.region ?? '';
+      if (!region) throw new ApiError(409, 'REGION_REQUIRED');
+    }
+    const [mine] = await sql<{ id: string; title: string; visibility: string }[]>`select id, title, visibility from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
+    const listed = mine?.visibility === 'link';
+    const score = !mine || !listed ? 0 : category === 'gifts'
+      ? (await sql<{ n: number }[]>`select (
+          (select count(*) from core.tree_gifts g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since})
+          + (select count(*) from core.tree_gifts g where g.sender_id = ${uid} and g.deleted_at is null and g.created_at >= ${since}))::int as n`)[0]!.n
+      : (await sql<{ n: number }[]>`select count(*)::int as n from core.guesses g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since}`)[0]!.n;
+    let rows: Row[];
+    let computedAt: Date | null = null;
+    let rank: number | null = null;
+    if (category === 'friends') {
+      const all = await sql<(Row & { rn: number })[]>`
+        select * from (
+          select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count,
+                 rank() over (order by count(g.id) desc)::int as rank, row_number() over (order by count(g.id) desc, t.created_at, t.id)::int as rn
+          from core.trees t join core.users u on u.id = t.owner_id join core.guesses g on g.tree_id = t.id and g.deleted_at is null and g.created_at >= ${since}
+          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (
+            select g1.guesser_id from core.guesses g1 join core.trees m on m.id = g1.tree_id where m.owner_id = ${uid} and g1.deleted_at is null and m.deleted_at is null
+            union select m2.owner_id from core.guesses g2 join core.trees m2 on m2.id = g2.tree_id where g2.guesser_id = ${uid} and g2.deleted_at is null and m2.deleted_at is null
+            union select referrer_id from core.users where id = ${uid} and referrer_id is not null
+            union select id from core.users where referrer_id = ${uid}
+            union select ${uid}::bigint)
+          group by t.id, u.id) x
+        where x.rn <= ${limit} or x.owner_id = ${uid} order by x.rn`;
+      rows = all.filter((r) => r.rn <= limit);
+      rank = all.find((r) => r.owner_id === uid)?.rank ?? null;
+    } else {
+      // a cache older than 15 minutes (cron stopped) or an empty board falls back to the live scores
+      const cached = await sql<(Row & { computed_at: Date })[]>`
+        select b.rank, t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, b.score as guess_count, b.computed_at
+        from core.board_rank b join core.trees t on t.id = b.tree_id and t.deleted_at is null and t.visibility = 'link' join core.users u on u.id = t.owner_id
+        where b.category = ${category} and b.period = ${period} and b.scope_value = ${region} and b.computed_at > now() - interval '15 minutes'
+        order by b.pos limit ${limit}`;
+      if (cached.length > 0) {
+        rows = cached; computedAt = cached[0]!.computed_at;
+        if (score > 0) rank = (await sql<{ r: number }[]>`select (1 + coalesce(sum(n) filter (where score > ${score}), 0))::int as r from core.board_hist where category = ${category} and period = ${period} and scope_value = ${region}`)[0]!.r;
+      } else {
+        rows = await sql<Row[]>`
+          select rank() over (order by x.score desc)::int as rank, t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, x.score as guess_count
+          from core.board_scores(${since}) x join core.trees t on t.id = x.tree_id join core.users u on u.id = x.owner_id
+          where x.category = ${category} and x.scope_value = ${region} order by x.score desc, x.tree_created, x.tree_id limit ${limit}`;
+        if (score > 0) rank = (await sql<{ r: number }[]>`select (1 + count(*))::int as r from core.board_scores(${since}) x where x.category = ${category} and x.scope_value = ${region} and x.score > ${score}`)[0]!.r;
+      }
+    }
+    return {
+      category, period, computedAt,
+      me: { rank: score > 0 ? rank : null, score, treeId: mine?.id ?? null, title: mine?.title ?? null, listed },
+      entries: rows.map((r) => ({ rank: r.rank!, treeId: r.id, title: r.title, level: r.level, ownerName: r.owner_name, guessCount: r.guess_count, isMe: r.owner_id === uid })),
+    };
+  }
+
   app.get('/v1/leaderboard', async (c) => {
     const uid = c.get('userId');
     const q = parseQuery(c, BoardQuery);
+    if (q.scope === undefined) return c.json(await periodBoard(uid, q.category ?? 'points', q.period ?? 'all', q.limit));
     let rows: Row[] = [];
     let computedAt: Date | null = null;
     // 0015: day/region boards are recomputed every 5 minutes (core.refresh_leaderboard). Only ids and counts are cached; names, titles and

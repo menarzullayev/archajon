@@ -1849,6 +1849,91 @@
         "test/timezone.test.ts > PUT /v1/me { timezone } > moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it"
       ],
       "seconds": 8.9
+    },
+    {
+      "id": "AP44-tie-rank",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "the cached board gives the same answer, with a computedAt",
+        "test/board.test.ts > points board (live, then cached) > the cached board gives the same answer, with a computedAt"
+      ],
+      "seconds": 13.6
+    },
+    {
+      "id": "AP44-region-mixed",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "region: only the caller's region; no region -> 409",
+        "test/board.test.ts > region and friends boards > region: only the caller's region; no region -> 409"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "AP44-refunded-gift-counts",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "gifts = received on the tree + sent by the user; refunded gifts and users without a tree do not count",
+        "test/board.test.ts > gifts board > gifts = received on the tree + sent by the user; refunded gifts and users without a tree do not count"
+      ],
+      "seconds": 15.2
+    },
+    {
+      "id": "AP44-own-rank-ties",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "the cached board gives the same answer, with a computedAt",
+        "own rank outside the listed top is still returned (limit 1)",
+        "gifts = received on the tree + sent by the user; refunded gifts and users without a tree do not count",
+        "test/board.test.ts > points board (live, then cached) > the cached board gives the same answer, with a computedAt",
+        "test/board.test.ts > points board (live, then cached) > own rank outside the listed top is still returned (limit 1)"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "id": "AP44-week-too-long",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "periods: today = 24 h, week = 7 days, all = everything; deleted guesses never count",
+        "test/board.test.ts > points board (live, then cached) > periods: today = 24 h, week = 7 days, all = everything; deleted guesses never count"
+      ],
+      "seconds": 12.2
+    },
+    {
+      "id": "AP44-unlisted-has-rank",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "a user without a ranked score gets rank null; unlisted trees are not ranked",
+        "test/board.test.ts > points board (live, then cached) > a user without a ranked score gets rank null; unlisted trees are not ranked"
+      ],
+      "seconds": 12.3
+    },
+    {
+      "id": "AP44-scope-mixed",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "scope=day&category=points is rejected",
+        "scope=day&period=week is rejected",
+        "test/board.test.ts > query rules and compatibility > scope=day&category=points is rejected",
+        "test/board.test.ts > query rules and compatibility > scope=day&period=week is rejected"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "AP44-stale-cache",
+      "cap": "AP44",
+      "caught": true,
+      "failedTests": [
+        "a cache older than 15 minutes is ignored: the live board answers",
+        "test/board.test.ts > query rules and compatibility > a cache older than 15 minutes is ignored: the live board answers"
+      ],
+      "seconds": 12
     }
   ]
 }
