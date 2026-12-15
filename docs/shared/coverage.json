@@ -1544,7 +1544,7 @@
     },
     {
       "id": "I18N01",
-      "name": "i18n: one source, every key in uz, ru, en (kk/tg overlay on uz)",
+      "name": "i18n: one source, every key in uz, ru, en, kk, tg",
       "moneyCritical": false,
       "cells": {
         "schema": {
@@ -1578,7 +1578,7 @@
         "negative": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::ru and en are real translations, not a copy of uz",
+            "test:packages/shared/test/i18n.test.ts::ru, en, kk and tg are real translations, not a copy of uz (no fallback spread)",
             "test:packages/shared/test/i18n.test.ts::no text contains a template leftover such as ${...} or an unbalanced brace"
           ]
         },
@@ -1586,7 +1586,8 @@
           "status": "ok",
           "evidence": [
             "mutation:I18N01-ru-key-missing",
-            "mutation:I18N01-kk-no-fallback",
+            "mutation:I18N01-kk-missing-key",
+            "mutation:I18N01-tg-missing-key",
             "mutation:I18N01-en-copy"
           ]
         },
@@ -1624,13 +1625,13 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::uz, ru and en carry the same {placeholders} and the same /commands in every key"
+            "test:packages/shared/test/i18n.test.ts::every language carries the same {placeholders} and the same /commands as uz in every key"
           ]
         },
         "negative": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::uz, ru and en carry the same {placeholders} and the same /commands in every key",
+            "test:packages/shared/test/i18n.test.ts::every language carries the same {placeholders} and the same /commands as uz in every key",
             "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
           ]
         },

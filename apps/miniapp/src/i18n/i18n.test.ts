@@ -12,9 +12,9 @@ describe('translate', () => {
     expect(translate('en', 'uiBaubles', { n: 12 })).toBe('12 baubles');
     expect(translate('en', 'uiBaubles', {})).toBe('{n} baubles');
   });
-  it('kk and tg fall back to uz for keys they do not translate, and translate the first-screen ones', () => {
+  it('kk and tg have their own text for every key, including the consent screen', () => {
     expect(translate('kk', 'uiTagline')).not.toBe(translate('uz', 'uiTagline'));
-    expect(translate('tg', 'uiConsentTitle')).toBe(translate('uz', 'uiConsentTitle'));
+    expect(translate('tg', 'uiConsentTitle')).not.toBe(translate('uz', 'uiConsentTitle'));
   });
   it('initialLang: stored choice beats Telegram beats browser, unknown falls to uz', () => {
     expect(initialLang('ru', 'en', 'kk')).toBe('ru');

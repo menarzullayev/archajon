@@ -17,19 +17,30 @@ describe('i18n: one source for the bot and the Mini App', () => {
       for (const k of keys) expect(t(l, k).trim().length > 0, `${l}.${k}`).toBe(true);
     }
   });
-  it('uz, ru and en carry the same {placeholders} and the same /commands in every key', () => {
+  it('every language carries the same {placeholders} and the same /commands as uz in every key', () => {
     for (const k of keys) {
-      for (const l of ['ru', 'en'] as const) {
+      for (const l of LANGS.filter((x) => x !== 'uz')) {
         expect(tokens(t(l, k), /\{\w+\}/g), `${l}.${k} placeholders`).toEqual(tokens(t('uz', k), /\{\w+\}/g));
         expect(tokens(t(l, k), /\/[a-z]+/g), `${l}.${k} commands`).toEqual(tokens(t('uz', k), /\/[a-z]+/g));
       }
     }
   });
-  it('ru and en are real translations, not a copy of uz', () => {
-    for (const l of ['ru', 'en'] as const) {
+  it('ru, en, kk and tg are real translations, not a copy of uz (no fallback spread)', () => {
+    for (const l of ['ru', 'en', 'kk', 'tg'] as const) {
       const same = keys.filter((k) => k !== 'btnVideo' && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
       expect(same, l).toEqual([]);
     }
+  });
+  it('kk and tg are written in Cyrillic: no Latin word of 4+ letters outside the brand, commands and placeholders', () => {
+    for (const l of ['kk', 'tg'] as const)
+      for (const k of keys) {
+        const text = t(l, k).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars|ID|OIDC/g, '');
+        expect(text, `${l}.${k}`).not.toMatch(/[A-Za-z]{4,}/);
+      }
+  });
+  it('kk and tg use their own letters (not copied from ru)', () => {
+    expect(Object.values(DICTS.kk).join('')).toMatch(/[әіңғүұқөһ]/);
+    expect(Object.values(DICTS.tg).join('')).toMatch(/[ғӣқӯҳҷ]/);
   });
   it('no text contains a template leftover such as ${...} or an unbalanced brace', () => {
     for (const l of LANGS) for (const k of keys) expect(t(l, k), `${l}.${k}`).not.toMatch(/\$\{|\{(?!\w+\})|(?<!\{\w{0,40})\}/);
