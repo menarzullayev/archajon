@@ -4473,7 +4473,7 @@
         "tags": [
           "guesses"
         ],
-        "summary": "Day / region / friends board",
+        "summary": "Board: legacy `scope` (day / region / friends) or `category` (points / gifts / region / friends) x `period` (today / week / all) with the caller's own rank in `me`; guessCount = the score of the category",
         "operationId": "getV1Leaderboard",
         "security": [
           {
@@ -4484,13 +4484,40 @@
           {
             "name": "scope",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
               "type": "string",
               "enum": [
                 "day",
                 "region",
                 "friends"
+              ]
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "friends",
+                "gifts",
+                "points",
+                "region"
+              ]
+            }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "week",
+                "all"
               ]
             }
           },
@@ -4522,11 +4549,79 @@
                         "friends"
                       ]
                     },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "friends",
+                        "gifts",
+                        "points",
+                        "region"
+                      ]
+                    },
+                    "period": {
+                      "type": "string",
+                      "enum": [
+                        "today",
+                        "week",
+                        "all"
+                      ]
+                    },
                     "computedAt": {
                       "type": [
                         "string",
                         "null"
                       ]
+                    },
+                    "me": {
+                      "type": "object",
+                      "properties": {
+                        "rank": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "score": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "treeId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "title": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "listed": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rank",
+                        "score",
+                        "treeId",
+                        "title",
+                        "listed"
+                      ],
+                      "additionalProperties": false
                     },
                     "entries": {
                       "type": "array",
@@ -4575,7 +4670,6 @@
                     }
                   },
                   "required": [
-                    "scope",
                     "computedAt",
                     "entries"
                   ],

@@ -62,6 +62,7 @@ export function TreeSettings() {
               </Radio.Root>
               <Button variant="ghost" icon="alert" className="mt-3" onClick={() => setAsk(true)}>{t('uiDeleteTree')}</Button>
               <Sheet open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')}>
+                <p role="alert" className="m-0 rounded-(--radius-base) border border-danger p-3 font-semibold">{t('uiDeleteTreeWarn', { n: d.guessCount })}</p>
                 <Button variant="accent" disabled={remove.isPending} onClick={() => remove.mutate()}>{t('uiDelete')}</Button>
               </Sheet>
             </>
