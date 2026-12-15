@@ -1499,7 +1499,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims",
         "test/oidc.test.ts > POST /v1/auth/oidc > a signing key Telegram rotated in is found by one forced refresh; without a match the refresh happens once and the login fails"
       ],
-      "seconds": 10.3
+      "seconds": 15.4
     },
     {
       "id": "AP33-nonce-unchecked",
@@ -1511,7 +1511,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > a nonce the browser did not send is refused even when the token is genuine (replay of a token from another login)"
       ],
-      "seconds": 11.4
+      "seconds": 15.3
     },
     {
       "id": "AP33-audience-unchecked",
@@ -1521,7 +1521,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 11.4
+      "seconds": 16.6
     },
     {
       "id": "AP33-expiry-unchecked",
@@ -1531,7 +1531,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 12.2
+      "seconds": 14.4
     },
     {
       "id": "AP33-issuer-unchecked",
@@ -1541,7 +1541,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 11.7
+      "seconds": 17.7
     },
     {
       "id": "AP33-alg-any",
@@ -1551,7 +1551,7 @@
         "every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims",
         "test/oidc.test.ts > POST /v1/auth/oidc > every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims"
       ],
-      "seconds": 11
+      "seconds": 20.3
     },
     {
       "id": "AP33-redirect-unchecked",
@@ -1561,7 +1561,7 @@
         "the second allowed redirect URI works, an unlisted one never reaches Telegram",
         "test/oidc.test.ts > POST /v1/auth/oidc > the second allowed redirect URI works, an unlisted one never reaches Telegram"
       ],
-      "seconds": 11
+      "seconds": 20.3
     },
     {
       "id": "AP33-admin-role-unchecked",
@@ -1573,7 +1573,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > a person without an admin role is refused like any other failure, and nothing is created",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 11.2
+      "seconds": 15
     },
     {
       "id": "AP33-ban-ignored",
@@ -1583,7 +1583,7 @@
         "a banned staff member gets BANNED, a person who declared under 13 or a deleted account gets nothing",
         "test/oidc.test.ts > POST /v1/auth/oidc > a banned staff member gets BANNED, a person who declared under 13 or a deleted account gets nothing"
       ],
-      "seconds": 10.9
+      "seconds": 19.7
     },
     {
       "id": "AP33-ttl-wrong",
@@ -1593,7 +1593,7 @@
         "a verified staff member gets a 1-hour session that works on the staff routes; the code, verifier and redirect go to Telegram unchanged",
         "test/oidc.test.ts > POST /v1/auth/oidc > a verified staff member gets a 1-hour session that works on the staff routes; the code, verifier and redirect go to Telegram unchanged"
       ],
-      "seconds": 14.9
+      "seconds": 20
     },
     {
       "id": "AP33-unconfigured-open",
@@ -1603,7 +1603,7 @@
         "503 NOT_CONFIGURED until the Client ID, Secret and redirect list are all set (the body is still validated first)",
         "test/oidc.test.ts > POST /v1/auth/oidc > 503 NOT_CONFIGURED until the Client ID, Secret and redirect list are all set (the body is still validated first)"
       ],
-      "seconds": 13.9
+      "seconds": 19.8
     },
     {
       "id": "AP33-unavailable-as-401",
@@ -1613,7 +1613,7 @@
         "Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502",
         "test/oidc.test.ts > POST /v1/auth/oidc > Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502"
       ],
-      "seconds": 11.2
+      "seconds": 21.1
     }
   ]
 }

@@ -69,7 +69,8 @@ const Claims = z.object({
   exp: z.number().int(),
   iat: z.number().int(),
   nonce: z.string(),
-  id: z.number().int().positive().safe(),
+  // Telegram sends the numeric user id as a JSON number in some docs and as a string of digits in practice (seen on the real service): accept both, nothing else
+  id: z.union([z.number(), z.string().regex(/^[1-9][0-9]{0,15}$/).transform(Number)]).pipe(z.number().int().positive().safe()),
   name: z.string().max(200).optional(),
 });
 export interface VerifiedLogin { telegramId: number; name: string | null }
