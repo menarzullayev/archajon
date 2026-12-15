@@ -1430,7 +1430,7 @@
       "id": "AP33-redirect-unchecked",
       "cap": "AP33",
       "file": "services/api/src/app.ts",
-      "find": "    if (!redirects.includes(body.redirectUri)) throw new ApiError(401, 'UNAUTHORIZED');\n",
+      "find": "    if (!redirects.includes(body.redirectUri)) { console.warn('oidc refused: redirect_uri is not in TG_OIDC_REDIRECT_URIS'); throw new ApiError(401, 'UNAUTHORIZED'); }\n",
       "replace": "",
       "pkg": "services/api",
       "tests": [

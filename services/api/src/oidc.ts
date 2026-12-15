@@ -12,7 +12,8 @@ const KEYS_TTL_MS = 3_600_000;
 export type OidcFailure = 'REJECTED' | 'UNAVAILABLE';
 /** REJECTED: Telegram said no (bad or used code, wrong verifier). UNAVAILABLE: Telegram could not be reached or broke. */
 export class OidcError extends Error {
-  constructor(readonly kind: OidcFailure) { super(kind); }
+  /** `detail` is only for the server log (HTTP status and Telegram's error code); it never reaches the client */
+  constructor(readonly kind: OidcFailure, readonly detail?: string) { super(kind); }
 }
 
 export type Jwk = { kty?: string; kid?: string; use?: string; [k: string]: unknown };
@@ -37,7 +38,10 @@ export function telegramOidcPort(o: { clientId: string; clientSecret: string }, 
         });
       } catch { throw new OidcError('UNAVAILABLE'); }
       if (res.status >= 500) throw new OidcError('UNAVAILABLE');
-      if (!res.ok) throw new OidcError('REJECTED');
+      if (!res.ok) {
+        const err = z.object({ error: z.string().max(60) }).safeParse(await res.json().catch(() => null));
+        throw new OidcError('REJECTED', `token endpoint ${res.status}${err.success ? ` ${err.data.error}` : ''}`);
+      }
       const j = z.object({ id_token: z.string().min(1) }).safeParse(await res.json().catch(() => null));
       if (!j.success) throw new OidcError('REJECTED');
       return j.data.id_token;
@@ -100,3 +104,29 @@ export async function verifyIdToken(token: string, o: { clientId: string; nonce:
   if (!safeEqual(c.data.nonce, o.nonce)) return null;
   return { telegramId: c.data.id, name: c.data.name?.trim() || null };
 }
+
+/**
+ * For the SERVER LOG only, after verifyIdToken refused a token: which check it most likely failed, with no token, key or personal value in the text.
+ * The client always gets the same 401; this is how the operator finds out why a real login does not work.
+ */
+export function diagnoseIdToken(token: string, o: { clientId: string; nonce: string; nowMs: number }): string {
+  const parts = token.split('.');
+  if (parts.length !== 3) return `not a JWT (${parts.length} parts)`;
+  const h = json(parts[0]!) as { alg?: unknown; kid?: unknown } | null;
+  const c = json(parts[1]!) as Record<string, unknown> | null;
+  if (!h || !c) return 'header or claims are not JSON';
+  const nowS = Math.floor(o.nowMs / 1000);
+  const aud = Array.isArray(c['aud']) ? (c['aud'] as unknown[]) : [c['aud']];
+  const issues = Claims.safeParse(c);
+  return [
+    `alg=${String(h.alg)} kid=${h.kid === undefined ? 'none' : 'set'}`,
+    `iss=${c['iss'] === ISSUER ? 'ok' : `other(${String(c['iss']).slice(0, 60)})`}`,
+    `aud=${aud.includes(o.clientId) ? 'ok' : `mismatch(${aud.map((a) => String(a).slice(0, 20)).join('|')})`}`,
+    `exp_in=${typeof c['exp'] === 'number' ? (c['exp'] as number) - nowS : 'missing'}s iat_ago=${typeof c['iat'] === 'number' ? nowS - (c['iat'] as number) : 'missing'}s`,
+    `nonce=${typeof c['nonce'] !== 'string' ? 'missing' : safeEqual(c['nonce'], o.nonce) ? 'ok' : 'mismatch'}`,
+    `id_claim=${typeof c['id']}`,
+    `claims_schema=${issues.success ? 'ok' : issues.error.issues.map((i) => `${i.path.join('.')}:${i.code}`).join(',')}`,
+    'signature=checked-by-verify (key set or signature failed if everything above is ok)',
+  ].join(' ');
+}
+
