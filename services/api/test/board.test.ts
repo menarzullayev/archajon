@@ -8,8 +8,8 @@ afterAll(async () => { await env.close(); });
 
 const tok: Record<string, string> = {};
 const tree: Record<string, string> = {};
-const guess = (from: string, to: string) => call(env, 'POST', `/v1/trees/${tree[to]}/guess`, { token: tok[from], body: guessBody([...CORRECT]) });
-const board = (as: string, query: string) => call(env, 'GET', `/v1/leaderboard?${query}`, { token: tok[as] });
+const guess = (from: string, to: string) => call(env, 'POST', `/v1/trees/${tree[to]}/guess`, { token: tok[from]!, body: guessBody([...CORRECT]) });
+const board = (as: string, query: string) => call(env, 'GET', `/v1/leaderboard?${query}`, { token: tok[as]! });
 const ranks = (r: { json: { entries: { treeId: string; rank: number; guessCount: number }[] } }) => r.json.entries.map((e) => [Object.keys(tree).find((k) => tree[k] === e.treeId), e.rank, e.guessCount]);
 let giftSeq = 0;
 const gift = (sender: string, to: string) => env.admin`insert into core.tree_gifts(id, tree_id, sender_id, gift_id, stars) values (gen_random_uuid(), ${tree[to]!}, ${Number(sender === 'D' ? 4 : sender === 'B' ? 2 : 1)}, 'candy', ${15 + giftSeq++})`;
@@ -69,7 +69,7 @@ describe('points board (live, then cached)', () => {
 
   it('a user without a ranked score gets rank null; unlisted trees are not ranked', async () => {
     expect((await board('D', 'category=points')).json.me).toEqual({ rank: null, score: 0, treeId: null, title: null, listed: false });
-    await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A, body: { visibility: 'unlisted' } });
+    await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A!, body: { visibility: 'unlisted' } });
     const r = await board('A', 'category=points');
     expect(r.json.me).toMatchObject({ rank: null, score: 0, listed: false });
     expect(ranks(r).map((x) => x[0])).not.toContain('A');

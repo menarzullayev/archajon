@@ -399,7 +399,7 @@ export const tg: Record<Key, string> = {
   uiShareQrAlt: "QR-коди истинод ба арча",
   uiShareChannel: "Ба канали худам гузоштан",
   uiShareImage: "Расм барои ҳикоя",
-  uiShareImageHint: "Расмро захира карда, ба ҳикояи Instagram, TikTok ё WhatsApp худатон гузоред: Telegram худаш ба онҷо гузошта наметавонад.",
+  uiShareImageHint: "Расмро захира карда, ба ҳикояи Инстаграм, ТикТок ё ВатсАп худатон гузоред: Telegram худаш ба онҷо гузошта наметавонад.",
   uiShareImageFail: "Расмро сохтан натавонистем",
   uiShareImageReady: "Расм омода аст: барои захира нигоҳ доред",
   uiShareImageSaved: "Расм захира шуд",

@@ -399,7 +399,7 @@ export const kk: Record<Key, string> = {
   uiShareQrAlt: "Шырша сілтемесінің QR-коды",
   uiShareChannel: "Арнама жариялау",
   uiShareImage: "Тарих үшін сурет",
-  uiShareImageHint: "Суретті сақтап, Instagram, TikTok немесе WhatsApp тарихына өзіңіз қосыңыз: Telegram оған өзі жариялай алмайды.",
+  uiShareImageHint: "Суретті сақтап, Инстаграм, ТикТок немесе ВатсАп тарихына өзіңіз қосыңыз: Telegram оған өзі жариялай алмайды.",
   uiShareImageFail: "Суретті жасау мүмкін болмады",
   uiShareImageReady: "Сурет дайын: сақтау үшін басып тұрыңыз",
   uiShareImageSaved: "Сурет сақталды",

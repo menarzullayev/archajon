@@ -218,7 +218,7 @@ test('share picture negative: no canvas -> an error message, no broken image', a
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: 'Do\'stlarga yuborish' }).first().click();
   await page.getByRole('button', { name: 'Hikoya uchun rasm' }).click();
-  await expect(page.getByText('Rasm yaratib bo\'lmadi')).toBeVisible();
+  await expect(page.getByText('Rasm yaratib bo\'lmadi').first()).toBeVisible();
   await expect(page.getByRole('img', { name: 'Hikoya uchun rasm' })).toHaveCount(0);
 });
 

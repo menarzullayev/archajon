@@ -397,7 +397,7 @@ export const ar: Record<Key, string> = {
   uiShareQrAlt: "رمز QR لرابط الشجرة",
   uiShareChannel: "انشر في قناتي",
   uiShareImage: "صورة للقصص",
-  uiShareImageHint: "احفظ الصورة وأضفها بنفسك إلى قصة Instagram أو TikTok أو WhatsApp: لا يستطيع Telegram النشر هناك نيابةً عنك.",
+  uiShareImageHint: "احفظ الصورة وأضفها بنفسك إلى قصة إنستغرام أو تيك توك أو واتساب: لا يستطيع Telegram النشر هناك نيابةً عنك.",
   uiShareImageFail: "تعذّر إنشاء الصورة",
   uiShareImageReady: "الصورة جاهزة: اضغط مطولًا لحفظها",
   uiShareImageSaved: "تم حفظ الصورة",
