@@ -494,5 +494,17 @@ export const uz = {
   uiRefNoRewards: "Ball ma'lumoti hozir mavjud emas.",
   uiRefNote: "Faqat sonlar ko'rsatiladi, ismlar yo'q.",
   uiResultTasks: "Bugungi vazifalar: {done}/{total}",
+  uiHomeHello: "Salom, {name}!",
+  uiHomeFriendsN: "{n} ta do'st",
+  uiShareShort: "Ulashish",
+  uiHomeEmptyTitle: "Archang hali bo'sh",
+  uiHomeEmpty1: "Havolani nusxalash",
+  uiHomeEmpty2: "Telegramda 3 ta do'stga yuborish",
+  uiHomeEmpty3: "Storyga qo'yish",
+  uiReadyTitle: "Archang tayyor!",
+  uiReadyHint: "Endi do'stlaringga yubor, ular seni qanchalik bilishini ko'ramiz",
+  uiReadyView: "Archamni ko'rish",
+  uiOrnFound: "{n}/10 topdi",
+  uiOrnFoundHint: "10 ta savoldan to'g'ri javoblar",
 };
 export type Key = keyof typeof uz;
