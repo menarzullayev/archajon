@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { telegramOidcPort, verifyIdToken, OidcError } from '../src/oidc.ts';
+import { diagnoseIdToken, telegramOidcPort, verifyIdToken, OidcError } from '../src/oidc.ts';
 import { verifySessionToken } from '../src/auth.ts';
 import { SESSION_KEY, call, makeEnv, mkUser, reset, type Env } from './helpers.ts';
 import { CLIENT_ID, CLIENT_SECRET, FakeOidc, NONCE, REDIRECT, VERIFIER, goodClaims, newKey, oidcOverrides, signJwt } from './oidc-fixture.ts';
@@ -225,3 +225,26 @@ describe('the Telegram port (token exchange and key set over HTTP)', () => {
     expect(await verifyIdToken(tok, o([{ ...key.jwk, n: 'AAAA' }]))).toBeNull();
   });
 });
+
+describe('diagnoseIdToken (server log text only)', () => {
+  it('names the failing check without printing the token, the nonce or the id', () => {
+    const key = newKey('k1');
+    const t = signJwt(key, { ...goodClaims(1_000_000, STAFF), nonce: 'someone-elses-nonce-value', aud: 'other-client', id: 'not-a-number' as never });
+    const text = diagnoseIdToken(t, { clientId: CLIENT_ID, nonce: NONCE, nowMs: 1_000_000 });
+    expect(text).toContain('aud=mismatch(other-client)');
+    expect(text).toContain('nonce=mismatch');
+    expect(text).toContain('id_claim=string');
+    expect(text).toContain('claims_schema=id:invalid_type');
+    expect(text).not.toContain(t);
+    expect(text).not.toContain('someone-elses-nonce-value');
+    expect(text).not.toContain(NONCE);
+  });
+  it('says so for something that is not a JWT', () => {
+    expect(diagnoseIdToken('abc', { clientId: CLIENT_ID, nonce: NONCE, nowMs: 0 })).toBe('not a JWT (1 parts)');
+  });
+  it('a rejected token endpoint carries its HTTP status and error code as server-only detail', async () => {
+    const port = telegramOidcPort({ clientId: CLIENT_ID, clientSecret: CLIENT_SECRET }, (async () => new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 })) as typeof fetch);
+    await expect(port.exchange({ code: 'c', codeVerifier: VERIFIER, redirectUri: REDIRECT })).rejects.toMatchObject({ kind: 'REJECTED', detail: 'token endpoint 400 invalid_grant' });
+  });
+});
+

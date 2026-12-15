@@ -21,7 +21,7 @@ import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
-import { OidcError, verifyIdToken } from './oidc.ts';
+import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -150,21 +150,23 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     const clientId = config.TG_OIDC_CLIENT_ID;
     const redirects = (config.TG_OIDC_REDIRECT_URIS ?? '').split(',').map((u) => u.trim()).filter(Boolean);
     if (!clientId || !config.TG_OIDC_CLIENT_SECRET || redirects.length === 0 || !deps.oidc) throw new ApiError(503, 'NOT_CONFIGURED');
-    if (!redirects.includes(body.redirectUri)) throw new ApiError(401, 'UNAUTHORIZED');
+    if (!redirects.includes(body.redirectUri)) { console.warn('oidc refused: redirect_uri is not in TG_OIDC_REDIRECT_URIS'); throw new ApiError(401, 'UNAUTHORIZED'); }
     let login;
+    let idTokenForLog = '';
     try {
       const idToken = await deps.oidc.exchange({ code: body.code, codeVerifier: body.codeVerifier, redirectUri: body.redirectUri });
+      idTokenForLog = idToken;
       login = await verifyIdToken(idToken, { clientId, nonce: body.nonce, nowMs: now(), port: deps.oidc });
     } catch (e) {
       if (e instanceof OidcError && e.kind === 'UNAVAILABLE') throw new ApiError(502, 'OIDC_UNAVAILABLE');
-      if (e instanceof OidcError) throw new ApiError(401, 'UNAUTHORIZED');
+      if (e instanceof OidcError) { console.warn(`oidc refused: ${e.detail ?? e.kind}`); throw new ApiError(401, 'UNAUTHORIZED'); }
       throw e;
     }
-    if (!login) throw new ApiError(401, 'UNAUTHORIZED');
+    if (!login) { console.warn(`oidc refused: id_token ${idTokenForLog ? diagnoseIdToken(idTokenForLog, { clientId, nonce: body.nonce, nowMs: now() }) : 'not received'}`); throw new ApiError(401, 'UNAUTHORIZED'); }
     const [u] = await sql<{ id: number; first_name: string; language_code: string; region: string | null; banned_at: Date | null }[]>`
       select u.id, u.first_name, u.language_code, u.region, u.banned_at from core.users u join core.admin_users a on a.user_id = u.id
       where u.id = ${login.telegramId} and u.deleted_at is null and u.age_band is distinct from 'under13'`;
-    if (!u) throw new ApiError(401, 'UNAUTHORIZED');
+    if (!u) { console.warn(`oidc refused: telegram id ${login.telegramId} has no live admin role`); throw new ApiError(401, 'UNAUTHORIZED'); }
     if (u.banned_at) throw new ApiError(403, 'BANNED');
     await sql`update core.users set last_seen_at = now() where id = ${u.id}`;
     const token = signSession(u.id, now(), config.ADMIN_SESSION_TTL_SECONDS, config.SESSION_KEY);
