@@ -12,6 +12,7 @@ import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
+import { registerContentReports } from './routes/content-reports.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
@@ -21,8 +22,8 @@ export const MAX_BODY_BYTES = 64 * 1024;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
-const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
-const MeBody = z
+export const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
+export const MeBody = z
   .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined);
 
@@ -157,6 +158,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerLetters(app, deps);
   registerLeaderboard(app, deps);
   registerContent(app, deps);
+  registerContentReports(app, deps);
   registerAccount(app, deps);
   registerModeration(app, deps);
   registerSecrets(app, deps);

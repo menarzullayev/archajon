@@ -24,8 +24,10 @@ No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in
 
 ## Adding questions
 1. Append to the right `data/questions.<lang>.json`; id = `<topic>-<lang>-<NNN>`, next free number, never reuse or renumber.
-2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 20, en 20.
+2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50 (ARCHA.29: >= 300 per language).
 3. Run `test` and `build:seed`.
+
+See `REVIEW.md` for the repeatable AI review (checklist per language, `review-report`).
 
 ## Review checklist
 - About the PLAYER (habit, taste, personality) so a friend can guess it; no trivia with one right answer.

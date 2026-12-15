@@ -1,0 +1,47 @@
+import { createHmac } from 'node:crypto';
+import { OPS, type Op } from '../src/openapi.ts';
+import { call, type Env } from './helpers.ts';
+
+export const INTERNAL_KEY = 'internal-hmac-key-test';
+export const UUID0 = '00000000-0000-4000-8000-000000000001';
+export const opKey = (o: Pick<Op, 'method' | 'path'>) => `${o.method} ${o.path}`;
+
+/** A concrete URL for an operation; `over` replaces named path parameters. */
+export function urlOf(o: Op, over: Record<string, string> = {}): string {
+  return o.path.replace(/:(\w+)/g, (_m, n: string) => over[n] ?? (o.params?.[n] === 'uuid' ? UUID0 : n === 'chatId' ? '-1001' : '1'));
+}
+
+export const signedHeaders = (raw: string, o: { ts?: number; key?: string; nowMs?: number } = {}) => {
+  const ts = String(o.ts ?? Math.floor((o.nowMs ?? Date.now()) / 1000));
+  return { 'x-internal-timestamp': ts, 'x-internal-signature': createHmac('sha256', o.key ?? INTERNAL_KEY).update(`${ts}.${raw}`).digest('hex') };
+};
+
+/** Calls an /internal operation with a valid signature taken at the app's clock. */
+export function internalCall(env: Env, method: string, path: string, body?: unknown, o: { ts?: number; key?: string } = {}) {
+  const raw = body === undefined ? '' : JSON.stringify(body);
+  return call(env, method, path, { ...(body === undefined ? {} : { raw }), headers: signedHeaders(raw, { ...o, nowMs: env.clock.ms }) });
+}
+
+/** A body every strict schema accepts (the request passes validation; whether the action then succeeds is not the point). */
+export const VALID_BODY: Record<string, unknown> = {
+  'post /v1/auth': { initData: 'x' },
+  'put /v1/me': { region: 'samarqand' },
+  'post /v1/trees': { title: 'Archa', topic: 'friends', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 1, correct: i % 4 })) },
+  'patch /v1/trees/:id': { title: 'New title' },
+  'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },
+  'post /v1/trees/:id/letters': { body: 'happy new year' },
+  'post /v1/reports': { targetKind: 'letter', targetId: '1', reason: 'abuse' },
+  'post /v1/content-reports': { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo' },
+  'post /v1/admin/moderation': { kind: 'warn', targetKind: 'user', targetId: '2', reason: 'testing reason' },
+  'post /v1/admin/appeals/:id/decision': { accept: true },
+  'post /v1/moderation/:id/appeal': { body: 'this decision was a mistake' },
+  'post /v1/groups/:chatId/secrets': { body: 'a secret to keep' },
+  'post /v1/invoices': { itemId: 'pack_5' },
+  'post /v1/me/promo': { code: 'WELCOME2027' },
+  'post /v1/me/transfers': { toUserId: 3, amount: 5, key: 'transfer-key-1' },
+  'post /v1/me/refund-requests': { chargeId: 'charge-1' },
+  'post /internal/groups/:chatId/members': { userId: 2, title: 'Friends', present: true },
+};
+
+export const sessionOps = OPS.filter((o) => o.auth === 'session' || o.auth === 'staff');
+export const hmacOps = OPS.filter((o) => o.auth === 'hmac');

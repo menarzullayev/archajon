@@ -607,13 +607,49 @@
       "id": "B18-no-style-retry",
       "cap": "B18",
       "file": "services/bot/src/http-ports.ts",
-      "find": "if (e instanceof GrammyError && e.error_code === 400 && buttons && hasStyle(buttons)) {",
-      "replace": "if (false && buttons && hasStyle(buttons)) {",
+      "find": "e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {",
+      "replace": "false && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {",
       "pkg": "services/bot",
       "tests": [
         "test/bot.test.ts"
       ],
       "why": "a rejected button style would drop the whole message"
+    },
+    {
+      "id": "B21-utf16-offset",
+      "cap": "B21",
+      "pkg": "services/bot",
+      "tests": [
+        "test/custom-emoji.test.ts"
+      ],
+      "file": "services/bot/src/emoji.ts",
+      "find": "offset: m.index,",
+      "replace": "offset: [...text.slice(0, m.index)].length,",
+      "why": "offsets counted in code points would put every later entity off by one per emoji, so Telegram styles the wrong characters"
+    },
+    {
+      "id": "B21-icon-label-kept",
+      "cap": "B21",
+      "pkg": "services/bot",
+      "tests": [
+        "test/custom-emoji.test.ts"
+      ],
+      "file": "services/bot/src/emoji.ts",
+      "find": "const rest = label.slice(m.length).trimStart();",
+      "replace": "const rest = label;",
+      "why": "a button would show the icon and the Unicode emoji twice"
+    },
+    {
+      "id": "B21-flag-default-on",
+      "cap": "B21",
+      "pkg": "services/bot",
+      "tests": [
+        "test/custom-emoji.test.ts"
+      ],
+      "file": "services/bot/src/http-ports.ts",
+      "find": "const emoji = opts.customEmoji === true;",
+      "replace": "const emoji = true;",
+      "why": "custom emoji would be sent even when the owner has not enabled the feature (no Premium)"
     }
   ]
 }

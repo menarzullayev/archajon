@@ -14,6 +14,8 @@ const Env = BaseConfig.extend({
   LEDGER_URL: z.string().url().default('http://127.0.0.1:8031'),
   /** `1` = register the webhook (with ALLOWED_UPDATES) with Telegram at start-up. Off by default so a staging copy never steals the live bot's webhook. */
   SET_WEBHOOK_ON_START: z.enum(['0', '1']).default('0'),
+  /** `1` = send the pack's custom emoji (entities + button icons). Needs the bot owner to have Telegram Premium; off by default, Unicode emoji stay as the fallback. */
+  CUSTOM_EMOJI: z.enum(['0', '1']).default('0'),
   API_URL: z.string().url().default('http://127.0.0.1:8030'),
 });
 export type Config = z.infer<typeof Env>;

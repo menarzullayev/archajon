@@ -1,0 +1,57 @@
+{
+  "version": "2026-12-15.1",
+  "content": {
+    "packs": [
+      {
+        "id": "pack_5",
+        "points": 5,
+        "stars": 19
+      },
+      {
+        "id": "pack_10",
+        "points": 10,
+        "stars": 35
+      },
+      {
+        "id": "pack_25",
+        "points": 25,
+        "stars": 82
+      },
+      {
+        "id": "pack_50",
+        "points": 50,
+        "stars": 155
+      },
+      {
+        "id": "pack_100",
+        "points": 100,
+        "stars": 292
+      }
+    ],
+    "costs": {
+      "design": 2,
+      "all_tree_designs": 5,
+      "all_card_designs": 3,
+      "retry": 2,
+      "video_greeting": 5,
+      "ai_image": 6,
+      "premium_3d_design": 8,
+      "letter_unlock": 3,
+      "ai_video": 35
+    },
+    "subscription": {
+      "id": "pro",
+      "stars": 59,
+      "periodSeconds": 2592000
+    },
+    "earn": {
+      "referral": 1,
+      "signup_bonus": 0
+    },
+    "limits": {
+      "sendPointsDaily": 50,
+      "maxPerPurchase": 100,
+      "refundWindowDays": 7
+    }
+  }
+}

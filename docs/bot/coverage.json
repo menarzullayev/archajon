@@ -1319,6 +1319,75 @@
      "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
     }
    }
+  },
+  {
+   "id": "B21",
+   "name": "Custom emoji (archajon_emoji, 64 ta): matn custom_emoji entity, tugma icon_custom_emoji_id, CUSTOM_EMOJI=1 bayrog'i (standart: o'chiq)",
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/bot/src/emoji.ts::export function customEmojiEntities",
+      "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/custom-emoji.test.ts::surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
+      "test:services/bot/test/custom-emoji.test.ts::unknown emoji and plain text are left alone; entities never overlap and stay in order"
+     ]
+    },
+    "auth": {
+     "status": "na",
+     "why": "no user input and no secret: emoji ids are public pack data; the flag only changes how Telegram renders the same text"
+    },
+    "port": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/custom-emoji.test.ts::on: text entities, button icon with the emoji stripped from the label, plain buttons unchanged",
+      "test:services/bot/test/custom-emoji.test.ts::Telegram rejects the rich request -> retried as plain Unicode text and plain labels"
+     ]
+    },
+    "i18n": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/custom-emoji.test.ts::every emoji used by the bot source is in the pack map or listed as intentionally plain"
+     ]
+    },
+    "test": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/custom-emoji.test.ts::a variation selector is covered by the entity whether or not the text carries it",
+      "test:services/bot/test/custom-emoji.test.ts::inline results: entities in message_text content and icons in buttons; plain when off"
+     ]
+    },
+    "race": {
+     "status": "na",
+     "why": "pure functions and a stateless adapter"
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:B21-utf16-offset",
+      "mutation:B21-icon-label-kept",
+      "mutation:B21-flag-default-on"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/bot/STATUS.md::B21",
+      "grep:services/bot/README.md::CUSTOM_EMOJI"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "test:services/bot/test/custom-emoji.test.ts::defaults to off, accepts 1, rejects anything else"
+     ]
+    }
+   }
   }
  ]
 }

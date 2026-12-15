@@ -175,7 +175,7 @@ describe('referral', () => {
     const t2 = await mkUser(env, 501, 'Second');
     const tree2 = await call(env, 'POST', '/v1/trees', { token: t2, body: { title: 'T2', topic: 'family', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 11, correct: 0 })) } });
     expect(tree2.status).toBe(201);
-    await login(env, { id: 600, first_name: 'New' }, `tree_${tree2.json.id}`);
+    expect((await login(env, { id: 600, first_name: 'New' }, `tree_${tree2.json.id}`)).status).toBe(200);   // the repeat login still works (the DB trigger would refuse a rewrite)
     const [u] = await env.admin`select referrer_id from core.users where id = 600`;
     expect(u?.referrer_id).toBe(500);
     expect(env.ledger.calls).toHaveLength(1); // no second credit

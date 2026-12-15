@@ -1,0 +1,128 @@
+import { randomBytes } from 'node:crypto';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseKeyRing } from '@archajon/shared';
+import { OPS } from '../src/openapi.ts';
+import { CORRECT, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { internalCall, opKey, urlOf } from './matrix.ts';
+
+const media = mkdtempSync(join(tmpdir(), 'archajon-contract-media-'));
+mkdirSync(join(media, 'exports'));
+const ring = parseKeyRing(JSON.stringify({ current: 1, keys: { 1: randomBytes(32).toString('base64') } }));
+let env: Env;
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media }, { secrets: { ring, pepper: 'p'.repeat(40) } }); });
+afterAll(async () => { await env.close(); });
+
+const seen = new Set<string>();
+/** Calls one documented operation and checks status and body shape against the registry (src/openapi.ts), which is also the source of docs/api/openapi.json. */
+async function hit(method: string, template: string, o: { token?: string; body?: unknown; path?: Record<string, string>; query?: string; status?: number; internal?: boolean } = {}) {
+  const op = OPS.find((x) => opKey(x) === `${method} ${template}`);
+  if (!op) throw new Error(`not documented: ${method} ${template}`);
+  const url = urlOf(op, o.path) + (o.query ?? '');
+  const r = o.internal ? await internalCall(env, method.toUpperCase(), url, o.body) : await call(env, method.toUpperCase(), url, { ...(o.token ? { token: o.token } : {}), ...(o.body !== undefined ? { body: o.body } : {}) });
+  expect(r.status, `${method} ${template} -> ${r.text}`).toBe(o.status ?? op.status);
+  if (op.response) {
+    const parsed = op.response.parse(r.json);
+    // zod strips unknown keys: if the answer had a field the registry does not describe, parsed differs from the answer
+    expect(parsed, `${method} ${template}: the answer has fields that the response schema does not describe`).toEqual(r.json);
+  }
+  seen.add(opKey(op));
+  return r;
+}
+
+describe('response contract', () => {
+  it('every documented operation answers with a body that matches its response schema', async () => {
+    await reset(env);
+    await env.admin`delete from core.group_members`;
+    await seedQuestions(env, 30);
+    const owner = await mkUser(env, 1, 'Owner', 'samarqand'); const guest = await mkUser(env, 2, 'Guest', 'samarqand'); await mkUser(env, 3, 'Third');
+    const staff = await mkUser(env, 9, 'Mod');
+    await env.admin`insert into core.admin_users(user_id, role) values (9, 'moderator')`;
+
+    // platform, auth, profile
+    const h = await hit('get', '/health');
+    expect(h.json).toEqual({ ok: true, db: 'up' });
+    const l = await call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, { id: 4, first_name: 'Newbie' }) } });
+    expect(l.status).toBe(200);
+    seen.add('post /v1/auth');
+    const { token: newbie } = { token: l.json.token as string };
+    expect(OPS.find((x) => opKey(x) === 'post /v1/auth')!.response!.parse(l.json)).toEqual(l.json);
+    await hit('get', '/v1/me', { token: newbie });
+    await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
+    await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
+
+    // tree, quiz, guess, boards
+    const create = await hit('post', '/v1/trees', { token: owner, body: { title: 'Archa', topic: 'friends', questions: CORRECT.map((c, i) => ({ questionId: i + 1, correct: c })) } });
+    const treeId = create.json.id as string;
+    await hit('get', '/v1/trees/me', { token: owner });
+    await hit('get', '/v1/trees/:id', { token: guest, path: { id: treeId } });
+    await hit('patch', '/v1/trees/:id', { token: owner, path: { id: treeId }, body: { title: 'Archa 2027' } });
+    await hit('get', '/v1/trees/:id/quiz', { token: guest, path: { id: treeId } });
+    await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
+    await hit('get', '/v1/trees/:id/ornaments', { token: guest, path: { id: treeId } });
+    for (const scope of ['day', 'region', 'friends']) await hit('get', '/v1/leaderboard', { token: guest, query: `?scope=${scope}` });
+
+    // letters
+    const w1 = await hit('post', '/v1/trees/:id/letters', { token: guest, path: { id: treeId }, body: { body: 'first wish' } });
+    const w2 = await hit('post', '/v1/trees/:id/letters', { token: guest, path: { id: treeId }, body: { body: 'second wish' } });
+    await hit('get', '/v1/trees/me/letters', { token: owner });
+    await hit('post', '/v1/letters/:id/unlock', { token: owner, path: { id: String(w1.json.id) } });
+    await env.admin`update core.letters set opens_at = now() - interval '1 day' where id = ${w2.json.id}`;
+    const opened = await hit('get', '/v1/trees/me/letters', { token: owner });
+    expect(opened.json.letters.some((x: { opened: boolean }) => x.opened)).toBe(true);
+
+    // delete and restore
+    const guessId = (await env.admin`select id from core.guesses where guesser_id = 2`)[0]!.id as number;
+    await hit('delete', '/v1/guesses/:id', { token: guest, path: { id: String(guessId) } });
+    await hit('post', '/v1/guesses/:id/restore', { token: guest, path: { id: String(guessId) } });
+    await hit('delete', '/v1/letters/:id', { token: guest, path: { id: String(w2.json.id) } });
+    await hit('post', '/v1/letters/:id/restore', { token: guest, path: { id: String(w2.json.id) } });
+
+    // reports and moderation
+    await hit('post', '/v1/reports', { token: owner, body: { targetKind: 'letter', targetId: String(w1.json.id), reason: 'abuse', details: 'rude' } });
+    await hit('post', '/v1/content-reports', { token: owner, body: { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo', comment: 'a typo' } });
+    await hit('get', '/v1/admin/reports', { token: staff });
+    const act = await hit('post', '/v1/admin/moderation', { token: staff, body: { kind: 'remove', targetKind: 'letter', targetId: String(w1.json.id), reason: 'insult in a letter' } });
+    await hit('get', '/v1/me/moderation', { token: guest });
+    const ap = await hit('post', '/v1/moderation/:id/appeal', { token: guest, path: { id: String(act.json.id) }, body: { body: 'it was a joke between friends' } });
+    await hit('get', '/v1/admin/appeals', { token: staff });
+    await hit('post', '/v1/admin/appeals/:id/decision', { token: staff, path: { id: String(ap.json.id) }, body: { accept: false, note: 'stays removed' } });
+
+    // account: deletion, export (the file is written by the worker in production)
+    await hit('post', '/v1/me/deletion', { token: newbie });
+    await hit('get', '/v1/me/deletion', { token: newbie });
+    await hit('delete', '/v1/me/deletion', { token: newbie });
+    await hit('get', '/v1/me/deletion', { token: owner });   // the "none" variant
+    const ex = await hit('post', '/v1/me/export', { token: guest });
+    await hit('get', '/v1/me/export', { token: guest });
+    await env.admin`update core.data_exports set status = 'ready', ready_at = now(), expires_at = now() + interval '6 days', asset_path = ${`exports/${ex.json.id}.json`}, bytes = 2 where id = ${ex.json.id}`;
+    writeFileSync(join(media, 'exports', `${ex.json.id}.json`), '{}');
+    await hit('get', '/v1/me/export/:id/download', { token: guest, path: { id: ex.json.id } });
+
+    // bot -> api, then the group secrets that depend on it
+    await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });
+    await hit('get', '/internal/users/:id/tree', { internal: true, path: { id: '1' } });
+    await hit('get', '/internal/trees/:id', { internal: true, path: { id: treeId } });
+    await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'a secret to keep' } });
+    await hit('get', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' } });
+
+    // money (the ledger is a fake here; its own tests live in services/ledger)
+    await hit('post', '/v1/invoices', { token: guest, body: { itemId: 'pack_5' } });
+    await hit('get', '/v1/me/balance', { token: guest });
+    await hit('get', '/v1/me/entitlements', { token: guest });
+    await hit('post', '/v1/me/promo', { token: guest, body: { code: 'WELCOME2027' } });
+    await hit('post', '/v1/me/transfers', { token: guest, body: { toUserId: 3, amount: 5, key: 'transfer-key-1' } });
+    await hit('post', '/v1/me/refund-requests', { token: guest, body: { chargeId: 'charge-1', reason: 'changed my mind' } });
+    await hit('delete', '/v1/me/subscription', { token: guest });
+
+    // last: the tree itself
+    await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });
+    await hit('post', '/v1/trees/:id/restore', { token: owner, path: { id: treeId } });
+  });
+
+  it('every documented operation was exercised by the contract scenario', () => {
+    expect(OPS.map(opKey).filter((k) => !seen.has(k))).toEqual([]);
+  });
+});

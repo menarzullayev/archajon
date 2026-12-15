@@ -15,3 +15,9 @@ grammY webhook (`links.webhook(PUBLIC_BASE_URL, secret)`, `secret_token` sarlavh
 1. Noto'g'ri `secret_token` = 401; takroriy update_id = bir marta ishlov.
 2. `/start` javobi 1 s ichida; callback hech qachon spinnerda qolmaydi (`answerCallbackQuery` doim).
 3. Token logga/xatolarga chiqmaydi. `pnpm typecheck && pnpm test` yashil.
+
+## Custom emoji (ARCHA.26.1)
+`CUSTOM_EMOJI=1` yoqilsa, bot `archajon_emoji` paketidagi 64 emojini yuboradi: matnda `custom_emoji` entity (`src/emoji.ts`, UTF-16 offset, `parse_mode` ishlatilmaydi, shuning uchun HTML `<tg-emoji>` emas entity), tugmada `icon_custom_emoji_id` (yetakchi emoji yorliqdan olib tashlanadi). Standart `CUSTOM_EMOJI=0`: faqat Unicode.
+- **Shart:** Telegram custom emojini bot yuborgan xabarlarda faqat bot EGASIDA Telegram Premium bo'lsa (yoki bot Fragment'da qo'shimcha username sotib olgan bo'lsa) ko'rsatadi. Aks holda oddiy Unicode emoji ko'rinadi: matnda Unicode belgi doim saqlanadi (zaxira). Egasida Premium bo'lgach yoqing.
+- Telegram so'rovni rad etsa (400), xabar uslubsiz/entity'siz qayta yuboriladi.
+- `src/emoji-data.ts` generatsiya qilinadi: `node services/bot/scripts/gen-emoji.mjs [pack-ids.json]`. i18n matnlari oddiy Unicode bo'lib qoladi; paketda yo'q emoji qo'shsangiz `test/custom-emoji.test.ts` yiqiladi.

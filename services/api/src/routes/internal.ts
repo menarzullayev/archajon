@@ -14,7 +14,7 @@ function verified(key: string, c: Ctx, raw: string, nowMs: number): boolean {
   return timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(sign(key, ts, raw), 'hex'));
 }
 
-const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
+export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Service-to-service endpoints for the bot. They sit outside /v1 (no session) and are protected only by the HMAC. */
