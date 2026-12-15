@@ -35,6 +35,7 @@
   --spacing-button: var(--size-button);
   --spacing-tabbar: var(--size-tabbar);
   --spacing-option: var(--size-option);
+  --spacing-row: var(--size-row);
   --text-display: var(--text-display);
   --text-h1: var(--text-h1);
   --text-h2: var(--text-h2);

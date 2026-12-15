@@ -15,7 +15,7 @@ export function launchHash(startParam?: string): string {
 /** Language chosen and consent + age stored, so a spec starts on the screen it tests. */
 export async function onboarded(page: Page) {
   await page.addInitScript(() => {
-    localStorage.setItem('archajon.lang', 'uz');
+    if (!localStorage.getItem('archajon.lang')) localStorage.setItem('archajon.lang', 'uz'); // a spec's chosen look (ru) must survive
     localStorage.setItem('archajon.onboarding', JSON.stringify({ consent: true, age: '18' }));
     localStorage.setItem('archajon.muted', '1');
   });

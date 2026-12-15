@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { createMemoryRouter, Navigate, RouterProvider } from 'react-router';
 import { BootProvider } from './boot.tsx';
 import { I18nProvider } from './i18n/index.tsx';
@@ -14,7 +14,22 @@ import { Splash } from './screens/Splash.tsx';
 import { Store } from './screens/Store.tsx';
 import { Under13 } from './screens/Under13.tsx';
 import type { TelegramLaunch } from './telegram/index.ts';
+import { Skeleton } from './ui/States.tsx';
 import { Shell } from './ui/Shell.tsx';
+
+// Screens outside the first-run and tree flow load on demand, so the main bundle stays under its budget (scripts/check-bundle.mjs).
+const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(load); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
+const Account = (n: 'Profile' | 'Settings' | 'DataScreen' | 'Help' | 'About' | 'Blocked') => page(() => import('./screens/Account.tsx').then((m) => ({ default: m[n] })));
+const Profile = Account('Profile'), Settings = Account('Settings'), DataScreen = Account('DataScreen'), Help = Account('Help'), About = Account('About'), Blocked = Account('Blocked');
+const Money = (n: 'Wallet' | 'Promo' | 'SendPoints' | 'Refund' | 'Pro') => page(() => import('./screens/Money.tsx').then((m) => ({ default: m[n] })));
+const Wallet = Money('Wallet'), Promo = Money('Promo'), SendPoints = Money('SendPoints'), Refund = Money('Refund'), Pro = Money('Pro');
+const Ai = (n: 'AiHub' | 'AiNew' | 'AiJob' | 'AiHistory') => page(() => import('./screens/Ai.tsx').then((m) => ({ default: m[n] })));
+const AiHub = Ai('AiHub'), AiNew = Ai('AiNew'), AiJob = Ai('AiJob'), AiHistory = Ai('AiHistory');
+const Letters = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.Letters })));
+const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
+const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
+const Achievements = page(() => import('./screens/Achievements.tsx').then((m) => ({ default: m.Achievements })));
+const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
 
 export function App({ launch }: { launch: TelegramLaunch }) {
   const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } }), []);
@@ -31,6 +46,26 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/g/:id', element: <Guess /> },
       { path: '/board', element: <Board /> },
       { path: '/store', element: <Store /> },
+      { path: '/tree/settings', element: <TreeSettings /> },
+      { path: '/letters', element: <Letters /> },
+      { path: '/letter/new/:treeId', element: <WriteLetter /> },
+      { path: '/profile', element: <Profile /> },
+      { path: '/region', element: <RegionPick /> },
+      { path: '/achievements', element: <Achievements /> },
+      { path: '/wallet', element: <Wallet /> },
+      { path: '/promo', element: <Promo /> },
+      { path: '/send', element: <SendPoints /> },
+      { path: '/refund', element: <Refund /> },
+      { path: '/pro', element: <Pro /> },
+      { path: '/settings', element: <Settings /> },
+      { path: '/data', element: <DataScreen /> },
+      { path: '/help', element: <Help /> },
+      { path: '/about', element: <About /> },
+      { path: '/blocked', element: <Blocked /> },
+      { path: '/ai', element: <AiHub /> },
+      { path: '/ai/new/:kind', element: <AiNew /> },
+      { path: '/ai/job/:id', element: <AiJob /> },
+      { path: '/ai/history', element: <AiHistory /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   }]), [launch.scheme]);

@@ -1,0 +1,202 @@
+// @vitest-environment jsdom
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '../ui/Toast.tsx';
+
+const h = vi.hoisted(() => ({ handler: null as unknown as (req: Request) => Response | Promise<Response> }));
+vi.mock('../api/index.ts', async () => {
+  const { createApi } = await import('../api/client.ts');
+  return { api: createApi({ baseUrl: 'http://api.test', getToken: () => 't', fetch: ((r: Request) => Promise.resolve(h.handler(r))) as unknown as typeof fetch }) };
+});
+vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, retry: () => {}, launch: { startParam: null } }) }));
+
+const { I18nProvider } = await import('../i18n/index.tsx');
+const { Letters, WriteLetter } = await import('./Letters.tsx');
+const { Promo, SendPoints, Refund } = await import('./Money.tsx');
+const { TreeSettings } = await import('./TreeSettings.tsx');
+const { AiNew, AiJob } = await import('./Ai.tsx');
+const { RegionPick } = await import('./Region.tsx');
+const { DataScreen } = await import('./Account.tsx');
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const calls: { method: string; path: string; body: unknown }[] = [];
+const route = (table: Record<string, () => Response>) => async (req: Request) => {
+  const path = new URL(req.url).pathname;
+  calls.push({ method: req.method, path, body: req.method === 'GET' || req.method === 'DELETE' ? null : await req.clone().json().catch(() => null) });
+  const f = table[`${req.method} ${path}`];
+  return f ? f() : json({ error: 'NOT_FOUND' }, 404);
+};
+function mount(initial: string) {
+  const router = createMemoryRouter([
+    { path: '/letters', element: <Letters /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
+    { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> },
+    { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <p>home</p> }, { path: '/profile', element: <p>profile</p> },
+    { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
+  ], { initialEntries: [initial] });
+  const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(<QueryClientProvider client={qc}><I18nProvider telegramLang="uz"><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
+  return router;
+}
+beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 1, ornaments: [] };
+
+describe('letters', () => {
+  it('lists an open and a sealed letter; unlocking a sealed one posts to the API and reloads', async () => {
+    let opened = false;
+    h.handler = route({
+      'GET /v1/trees/me/letters': () => json({ letters: [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: 'x' }, opened ? { id: 2, opened: true, body: 'Ochildi', authorName: 'Jasur', hintLetter: 'J', createdAt: 'x' } : { id: 2, opened: false, hintLetter: 'J', createdAt: 'x' }] }),
+      'POST /v1/letters/2/unlock': () => { opened = true; return json({ opened: true, charged: 3 }); },
+    });
+    mount('/letters');
+    await screen.findByText('Salom!');
+    expect(screen.getByText(/Yopiq maktub: J/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '3 ballga ochish' }));
+    await screen.findByText('Ochildi');
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/letters/2/unlock')).toBe(true);
+  });
+  it('an empty inbox says so; a failing API shows the error state with retry', async () => {
+    h.handler = route({ 'GET /v1/trees/me/letters': () => json({ letters: [] }) });
+    mount('/letters');
+    await screen.findByText(/Hali maktub yo'q/);
+    cleanup();
+    h.handler = route({ 'GET /v1/trees/me/letters': () => json({ error: 'INTERNAL' }, 500) });
+    mount('/letters');
+    await screen.findByRole('button', { name: 'Qayta urinish' }, { timeout: 5000 }); // a 5xx is retried twice first
+  });
+  it('writes a wish: send is disabled while empty, posts the trimmed text, then returns to the tree', async () => {
+    h.handler = route({ 'POST /v1/trees/22222222-2222-4222-8222-222222222222/letters': () => json({ id: 1, createdAt: 'x' }, 201) });
+    const r = mount('/letter/new/22222222-2222-4222-8222-222222222222');
+    const send = await screen.findByRole('button', { name: 'Yuborish' });
+    expect(send.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Tilak matni'), { target: { value: '  Yangi yil muborak  ' } });
+    fireEvent.click(send);
+    await waitFor(() => expect(r.state.location.pathname).toBe('/g/22222222-2222-4222-8222-222222222222'));
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ body: 'Yangi yil muborak' });
+  });
+});
+
+describe('money forms', () => {
+  it('promo: posts the code and shows the new balance; a duplicate says so', async () => {
+    let dup = false;
+    h.handler = route({ 'POST /v1/me/promo': () => json({ balance: 12, duplicate: dup }), 'GET /v1/me/balance': () => json({ balance: 12 }) });
+    mount('/promo');
+    const apply = await screen.findByRole('button', { name: "Qo'llash" });
+    expect(apply.hasAttribute('disabled')).toBe(true);
+    fireEvent.change(screen.getByLabelText('Kodni kiriting'), { target: { value: 'YANGIYIL' } });
+    fireEvent.click(apply);
+    await screen.findByText("Ball qo'shildi. Balans: 12");
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ code: 'YANGIYIL' });
+    dup = true;
+    fireEvent.change(screen.getByLabelText('Kodni kiriting'), { target: { value: 'YANGIYIL' } });
+    fireEvent.click(screen.getByRole('button', { name: "Qo'llash" }));
+    await screen.findByText('Bu kod allaqachon ishlatilgan. Balans: 12');
+  });
+  it('send points: rejects 0, a non-numeric id and more than the daily limit; one idempotency key per form', async () => {
+    h.handler = route({ 'POST /v1/me/transfers': () => json({ balance: 3, duplicate: false }) });
+    mount('/send');
+    const send = await screen.findByRole('button', { name: 'Yuborish' });
+    const to = screen.getByLabelText('Qabul qiluvchining Telegram ID si'), amount = screen.getByLabelText('Ball soni');
+    fireEvent.change(to, { target: { value: '42' } });
+    for (const bad of ['0', '51', '']) { fireEvent.change(amount, { target: { value: bad } }); expect(send.hasAttribute('disabled')).toBe(true); }
+    fireEvent.change(to, { target: { value: 'abc' } });
+    expect((to as HTMLInputElement).value).toBe(''); // digits only
+    fireEvent.change(to, { target: { value: '42' } });
+    fireEvent.change(amount, { target: { value: '5' } });
+    fireEvent.click(send);
+    await screen.findByText('Yuborildi. Balans: 3');
+    const body = calls.find((c) => c.method === 'POST')!.body as { toUserId: number; amount: number; key: string };
+    expect(body).toMatchObject({ toUserId: 42, amount: 5 });
+    expect(body.key).toMatch(/^send-/);
+  });
+  it('refund: sends the receipt id and the optional reason', async () => {
+    h.handler = route({ 'POST /v1/me/refund-requests': () => json({ id: 1, status: 'pending' }, 201) });
+    mount('/refund');
+    fireEvent.change(await screen.findByLabelText(/To'lov raqami/), { target: { value: 'chg_123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
+    await screen.findByText("So'rov yuborildi");
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ chargeId: 'chg_123' });
+  });
+});
+
+describe('tree settings', () => {
+  it('renames through PATCH, and asks before deleting', async () => {
+    h.handler = route({ 'GET /v1/trees/me': () => json(TREE), [`PATCH /v1/trees/${TREE.id}`]: () => json({ id: TREE.id, title: 'Yangi' }), [`DELETE /v1/trees/${TREE.id}`]: () => json({ deleted: true }) });
+    const r = mount('/tree/settings');
+    const save = await screen.findByRole('button', { name: 'Saqlash' });
+    expect(save.hasAttribute('disabled')).toBe(true); // unchanged
+    fireEvent.change(screen.getByLabelText('Archa nomi'), { target: { value: 'Yangi' } });
+    fireEvent.click(save);
+    await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ title: 'Yangi' }));
+    fireEvent.click(screen.getByRole('button', { name: "Archani o'chirish" }));
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false); // not yet: the sheet asks first
+    fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
+  });
+  it('visibility goes through the adapter route; a server without it says so instead of pretending', async () => {
+    h.handler = route({ 'GET /v1/trees/me': () => json(TREE) });
+    const fetchMock = vi.fn(async () => json({ error: 'NOT_FOUND' }, 404));
+    vi.stubGlobal('fetch', fetchMock);
+    mount('/tree/settings');
+    fireEvent.click(await screen.findByRole('radio', { name: /Faqat havola/ }));
+    await screen.findByText('Bu sozlama serverda hali yoqilmagan.');
+    expect(fetchMock).toHaveBeenCalledOnce();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toContain(`/v1/trees/${TREE.id}/visibility`);
+    expect(JSON.parse(String(init.body))).toEqual({ visibility: 'unlisted' });
+  });
+});
+
+describe('AI studio', () => {
+  it('a poem job sends the language and one idempotency key, then opens the job', async () => {
+    h.handler = route({ 'POST /v1/jobs': () => json({ jobId: 'j1', created: true, charged: 0 }, 202), 'GET /v1/jobs/j1': () => json({ id: 'j1', kind: 'poem', state: 'done', createdAt: 'x', finishedAt: 'y', text: 'Archa yonadi', hasFile: false, refunded: false }) });
+    const r = mount('/ai/new/poem');
+    fireEvent.change(await screen.findByLabelText('Nima yaratamiz?'), { target: { value: 'archa haqida' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yaratish' }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/ai/job/j1'));
+    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ kind: 'poem', params: { prompt: 'archa haqida', language: 'uz' } });
+    expect((calls.find((c) => c.method === 'POST')!.body as { idempotencyKey: string }).idempotencyKey).toMatch(/^job-/);
+    await screen.findByText('Archa yonadi');
+    expect(JSON.parse(localStorage.getItem('archajon.jobs')!)).toEqual(['j1']);
+  });
+  it('a failed job says the points came back', async () => {
+    h.handler = route({ 'GET /v1/jobs/j2': () => json({ id: 'j2', kind: 'ai_image', state: 'failed', createdAt: 'x', finishedAt: 'y', text: null, hasFile: false, refunded: true }) });
+    mount('/ai/job/j2');
+    await screen.findByText("Yaratib bo'lmadi. Sarflangan ballar qaytarildi.");
+  });
+  it('not enough points: the API error becomes the shared text', async () => {
+    h.handler = route({ 'POST /v1/jobs': () => json({ error: 'INSUFFICIENT_POINTS' }, 409) });
+    mount('/ai/new/image');
+    fireEvent.change(await screen.findByLabelText('Nima yaratamiz?'), { target: { value: 'archa' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Yaratish' }));
+    await screen.findByRole('button', { name: 'Qayta urinish' });
+  });
+});
+
+describe('region and data', () => {
+  it('region: picking one PUTs it to /v1/me', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', hasTree: false }), 'PUT /v1/me': () => json({ region: 'samarqand', languageCode: 'uz' }) });
+    const r = mount('/region');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Samarqand' }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: 'samarqand' });
+  });
+  it('account deletion is two steps (ask, confirm) and a pending one can be cancelled', async () => {
+    let pending = false;
+    h.handler = route({
+      'GET /v1/me/export': () => json({ exports: [] }),
+      'GET /v1/me/deletion': () => json(pending ? { id: 1, status: 'pending', requestedAt: 'x', graceUntil: '2027-01-14T00:00:00Z' } : { status: 'none' }),
+      'POST /v1/me/deletion': () => { pending = true; return json({ id: 1, status: 'pending', graceUntil: '2027-01-14T00:00:00Z' }, 202); },
+      'DELETE /v1/me/deletion': () => { pending = false; return json({ cancelled: true }); },
+    });
+    mount('/data');
+    fireEvent.click(await screen.findByRole('button', { name: "Hisobni o'chirish" }));
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/me/deletion')).toBe(false);
+    fireEvent.click(await screen.findByRole('button', { name: 'Tasdiqlash' }));
+    await screen.findByText(/O'chirish so'raldi/);
+    fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
+    await screen.findByRole('button', { name: "Hisobni o'chirish" });
+  });
+});

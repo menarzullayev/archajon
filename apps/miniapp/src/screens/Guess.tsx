@@ -10,7 +10,10 @@ import { guessBody, parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { haptic } from '../telegram/index.ts';
 import { Tree } from '../tree/Tree.tsx';
-import { Confetti, TrophyArt } from '../ui/art.tsx';
+import { Confetti, ScenePine, TrophyArt } from '../ui/art.tsx';
+import { Chip } from '../ui/Chip.tsx';
+import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
+import { GiftSheet, ReportSheet, ReviewList } from './GuessExtras.tsx';
 import { Button } from '../ui/Button.tsx';
 import { CheckRow, Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
@@ -33,6 +36,8 @@ export function Guess() {
   const [answers, setAnswers] = useState<(number | null)[]>(Array(10).fill(null));
   const [name, setName] = useState<string | null>(null);
   const [hide, setHide] = useState(false);
+  const [gift, setGift] = useState(false);
+  const [report, setReport] = useState(false);
   const submit = useMutation({
     mutationFn: (body: NonNullable<ReturnType<typeof guessBody>>) => unwrap(api.POST('/v1/trees/{id}/guess', { params: { path: { id: id! } }, body })),
     onSuccess: async () => { haptic.notify('success'); await qc.invalidateQueries({ queryKey: ['trees', id] }); },
@@ -41,6 +46,9 @@ export function Guess() {
   if (boot.status === 'pending' || (ready && (tree.isPending || quiz.isPending))) return <Skeleton rows={4} />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (id === null) return <ErrorState error={new ApiFailure(404, 'NOT_FOUND')} />;
+  const missing = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'NOT_FOUND');
+  if (missing) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiTreeNotFound')} hint={t('uiTreeNotFoundBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
+  if (submit.isPending) return <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiCalculating')}><Skeleton rows={1} /></Screen>;
   const err = tree.error ?? quiz.error ?? submit.error;
   if (err) return <ErrorState error={err} onRetry={tree.error || quiz.error ? () => { void tree.refetch(); void quiz.refetch(); } : () => submit.reset()} />;
   const data = tree.data!, qz = quiz.data!;
@@ -51,8 +59,17 @@ export function Guess() {
     return (
       <Screen align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={mine}
         art={<div className="relative flex w-full flex-col items-center gap-2 pt-2"><Confetti /><TrophyArt className="h-28 w-28" /><p aria-hidden className="m-0 font-heading text-display font-bold leading-none text-ink">{submit.data.score}/10</p></div>}>
+        <Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
         <Tree ornaments={tree.data!.ornaments} />
+        <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
+        <div className="flex w-full flex-col gap-2">
+          <Button variant="primary" icon="mail" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
+          <Button variant="ghost" icon="star" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
+          <Button variant="text" onClick={() => setReport(true)}>{t('uiReport')}</Button>
+        </div>
         <div className="w-full text-left"><ShareSheet treeId={id} ownerName={owner} /></div>
+        <GiftSheet treeId={id} open={gift} onOpenChange={setGift} />
+        <ReportSheet treeId={id} open={report} onOpenChange={setReport} />
       </Screen>
     );
   }

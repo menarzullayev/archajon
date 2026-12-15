@@ -6,7 +6,7 @@ import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, loadDraft, next, QUESTION_COUNT, saveDraft, titleOk, toRequest, TOPICS, withQuestions, type Draft, type Topic } from '../flows/draft.ts';
+import { answer, back, clearDraft, loadDraft, next, QUESTION_COUNT, saveDraft, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Topic } from '../flows/draft.ts';
 import { haptic } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Tree } from '../tree/Tree.tsx';
@@ -16,6 +16,7 @@ import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
+import { OwnQuestion } from './OwnQuestion.tsx';
 
 const TOPIC_KEYS: Record<Topic, Key> = { friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport' };
 
@@ -26,6 +27,7 @@ export function Create() {
   const qc = useQueryClient();
   const [resumed] = useState(() => { const d = loadDraft(); return d.questions.length > 0; });
   const [d, setD] = useState<Draft>(loadDraft);
+  const [own, setOwn] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
   useEffect(() => { saveDraft(d); }, [d]);
   useBackButton(() => { if (d.questions.length && d.index > 0) update(back); else navigate('/home', { replace: true }); });
@@ -68,8 +70,9 @@ export function Create() {
   const picked = d.answers[d.index];
   return (
     <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
-      footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button>{d.index > 0 && <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>}</>}>
+      footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><Button variant="text" icon="sparkles" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>}</>}>
       <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
+      <OwnQuestion key={d.index} open={own} onOpenChange={setOwn} onUse={(q) => update((x) => withOwn(x, q))} />
     </Screen>
   );
 }
