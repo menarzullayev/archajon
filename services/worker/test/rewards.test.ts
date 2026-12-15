@@ -27,6 +27,17 @@ describe('paying achievement and marathon prizes through the ledger', () => {
     ]);
     expect(t.marked).toEqual([['achievement', 1, 'gold_tree'], ['marathon', 2, '15']]);
   });
+  it('ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid', async () => {
+    const sent: unknown[] = [];
+    const t = ctx([{ kind: 'daily_gift', user_id: 5, ref: '2026-12-15', points: 2, key: 'daily:gift:5:2026-12-15' }, { kind: 'daily_task', user_id: 5, ref: '2026-12-15:guess_1', points: 1, key: 'daily:task:5:2026-12-15:guess_1' }],
+      async (r) => { sent.push(r); return { duplicate: false }; });
+    expect(await payRewards(t.c)).toEqual({ paid: 2, failed: 0, total: 2 });
+    expect(sent).toEqual([
+      { userId: 5, delta: 2, reason: 'daily_gift', ref: '2026-12-15', idempotencyKey: 'daily:gift:5:2026-12-15' },
+      { userId: 5, delta: 1, reason: 'daily_task', ref: '2026-12-15:guess_1', idempotencyKey: 'daily:task:5:2026-12-15:guess_1' },
+    ]);
+    expect(t.marked).toEqual([['daily_gift', 5, '2026-12-15'], ['daily_task', 5, '2026-12-15:guess_1']]);
+  });
   it('a prize the ledger already booked (duplicate) is still marked paid, so a crash between the two steps heals itself', async () => {
     const t = ctx([row('achievement', 1, 'x', 1)], async () => ({ duplicate: true }));
     expect((await payRewards(t.c)).paid).toBe(1);

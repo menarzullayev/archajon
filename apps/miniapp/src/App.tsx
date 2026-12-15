@@ -28,6 +28,7 @@ const AiHub = Ai('AiHub'), AiNew = Ai('AiNew'), AiJob = Ai('AiJob'), AiHistory =
 const Letters = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.Letters })));
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
+const Tasks = page(() => import('./screens/Tasks.tsx').then((m) => ({ default: m.Tasks })));
 const Achievements = page(() => import('./screens/Achievements.tsx').then((m) => ({ default: m.Achievements })));
 const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
 
@@ -52,6 +53,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/profile', element: <Profile /> },
       { path: '/region', element: <RegionPick /> },
       { path: '/achievements', element: <Achievements /> },
+      { path: '/tasks', element: <Tasks /> },
       { path: '/wallet', element: <Wallet /> },
       { path: '/promo', element: <Promo /> },
       { path: '/send', element: <SendPoints /> },

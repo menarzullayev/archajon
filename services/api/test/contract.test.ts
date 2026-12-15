@@ -147,6 +147,15 @@ describe('response contract', () => {
     await hit('post', '/v1/me/refund-requests', { token: guest, body: { chargeId: 'charge-1', reason: 'changed my mind' } });
     await hit('delete', '/v1/me/subscription', { token: guest });
 
+    // retention (ARCHA.51c): the owner has a tree; zero targets make today's tasks claimable without building a whole social fixture
+    await hit('get', '/v1/me/daily', { token: owner });
+    await env.admin`insert into core.app_config(key, value) values ('retention.daily', ${env.admin.json({ enabled: true, gift: { points: 1, milestones: { 3: 1 }, cycle_days: 30, require_tree: true }, tasks: { points: 1, targets: { guess_1: 0, guess_3: 0, friend_guessed: 0, friends_guessed_3: 0, wish_1: 0, high_score: 0 } } } as never)})
+                    on conflict (key, scope, scope_value) do update set value = excluded.value`;
+    await hit('post', '/v1/me/daily/gift', { token: owner });
+    const dailyNow = await call(env, 'GET', '/v1/me/daily', { token: owner });
+    await hit('post', '/v1/me/daily/tasks/claim', { token: owner, body: { code: dailyNow.json.tasks[0].code } });
+    await hit('get', '/v1/me/referrals', { token: owner });
+
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/restore', { token: owner, path: { id: treeId } });

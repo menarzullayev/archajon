@@ -1851,6 +1851,73 @@
           "why": "rejalashtirilgan ish yo'q"
         }
       }
+    },
+    {
+      "id": "L31",
+      "name": "Bepul kunlik berishlar (W7, ARCHA.51c): `daily_gift` va `daily_task` sabablari faqat kredit (POST /v1/entries), zaxira kunlik limitlari (earn_limits), pullik paketdan farqi sabab bo'yicha; GET /v1/referrals/:userId (taklif kreditlari soni va balli, faqat sonlar)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0037_retention.sql::'daily_gift','daily_task'",
+            "grep:packages/db/migrations/0037_retention.sql::('daily_gift', 30, 12)"
+          ]
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "ledger.apply_entry is unchanged: only the reason list and earn_limits rows grow (data, not code)"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::app.get('/v1/referrals/:userId'",
+            "test:services/ledger/test/retention.test.ts::is signed and validates the id"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/ledger-client.ts::/v1/referrals/"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/retention.test.ts::are credits only",
+            "test:services/ledger/test/retention.test.ts::book once per key",
+            "test:services/ledger/test/retention.test.ts::the backstop limits hold",
+            "test:services/ledger/test/retention.test.ts::counts only this person"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/retention.test.ts::book once per key",
+            "grep:packages/db/migrations/0002_ledger.sql::for update"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L31-gift-not-credit-only",
+            "mutation:L31-task-not-credit-only",
+            "mutation:L31-gift-event-limit",
+            "mutation:L31-task-day-limit",
+            "mutation:L31-reason-constraint",
+            "mutation:L31-referrals-all-reasons"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/RETENTION-DESIGN.md::daily_gift"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled work"
+        }
+      }
     }
   ]
 }

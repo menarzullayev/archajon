@@ -103,3 +103,6 @@ select * from core.notify_opened_letters();
 update core.letters set opens_at = timestamptz '2027-01-01 00:00:00+05', open_notified_at = null where id = <LETTER_ID>;
 ```
 Sinov kaliti `letters_opened:2026` (mahalliy ochilish yili), haqiqiysi `letters_opened:2027`: sinov haqiqiy push'ni to'smaydi. Asl `opens_at` qiymatini egasining vaqt zonasi bilan tiklash: `select core.next_new_year(<timezone>, now())`.
+
+## W27: kunlik sovg'a/vazifa to'lovini tugatish (W7, ARCHA.51c, migratsiya 0037)
+`core.pending_rewards()` endi bajarilmagan `core.daily_claims` ni ham qaytaradi (`kind` = `daily_gift` / `daily_task`); `ledger.pay_rewards` ularni shu sabab va API'dagi kalit bilan yozadi, `core.mark_reward_paid` belgilaydi.

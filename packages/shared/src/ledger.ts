@@ -5,6 +5,7 @@ import { LANGS } from './i18n/index.js';
 export const LEDGER_REASONS = [
   'referral', 'signup_bonus', 'purchase_pack', 'subscription_grant', 'spend_design', 'spend_video',
   'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon', 'promo_redeem', 'transfer_in', 'transfer_out', 'achievement', 'spend_letter_unlock', 'spend_ai_video',
+  'daily_gift', 'daily_task',
 ] as const;
 
 export const ApplyEntryRequest = z.object({
@@ -74,9 +75,9 @@ export const RefundRequestByPaymentInput = z.strictObject({ userId: z.number().i
 export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
 
 /** Reasons POST /v1/entries accepts. Everything else has its own endpoint (spend, paid, refund, referral, promo, transfer). */
-export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement'] as const;
+export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task'] as const;
 /** The first three are credits only; admin_adjust may go either way and is audited. */
-export const CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement'] as const;
+export const CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task'] as const;
 
 /** POST /v1/spend: the ledger prices the item itself; `idempotencyKey` is the caller's id of THIS purchase (e.g. job:<id>). */
 export const SpendRequest = z.strictObject({
@@ -122,3 +123,11 @@ export const PaymentsResponse = z.object({
   nextCursor: z.number().int().positive().nullable(),
 });
 export type PaymentsResponse = z.infer<typeof PaymentsResponse>;
+
+/** GET /v1/referrals/:userId (API -> ledger): what the person earned from referrals. Counts and points only, never who. */
+export const ReferralSummaryResponse = z.object({ userId: z.number().int().positive(), credited: z.number().int().min(0), points: z.number().int().min(0) });
+export type ReferralSummaryResponse = z.infer<typeof ReferralSummaryResponse>;
+
+/** ARCHA.51c: the daily task catalogue (docs/ledger/RETENTION-DESIGN.md). The database picks three a day; amounts and targets are app_config. */
+export const DAILY_TASK_CODES = ['guess_1', 'friend_guessed', 'guess_3', 'wish_1', 'friends_guessed_3', 'high_score'] as const;
+export type DailyTaskCode = (typeof DAILY_TASK_CODES)[number];

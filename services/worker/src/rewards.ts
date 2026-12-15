@@ -1,7 +1,7 @@
 import { createHmac } from 'node:crypto';
 import type { HandlerCtx } from './scheduler.js';
 
-export interface LedgerCredit { (r: { userId: number; delta: number; reason: 'achievement' | 'daily_marathon'; ref: string; idempotencyKey: string }): Promise<{ duplicate: boolean }> }
+export interface LedgerCredit { (r: { userId: number; delta: number; reason: 'achievement' | 'daily_marathon' | 'daily_gift' | 'daily_task'; ref: string; idempotencyKey: string }): Promise<{ duplicate: boolean }> }
 
 export class LedgerHttpError extends Error { constructor(readonly status: number, message: string) { super(message); } }
 export interface LedgerRefund { (r: { userId: number; idempotencyKey: string }): Promise<{ credited: number; duplicate: boolean }> }
@@ -31,6 +31,9 @@ export function httpLedgerRefund(baseUrl: string, hmacKey: string, f: typeof fet
   };
 }
 
+/** core.pending_rewards kind -> ledger reason (the daily claims of ARCHA.51c are paid on this path when the API could not book them at once) */
+const REASON_OF_KIND: Record<string, 'achievement' | 'daily_marathon' | 'daily_gift' | 'daily_task'> = { achievement: 'achievement', marathon: 'daily_marathon', daily_gift: 'daily_gift', daily_task: 'daily_task' };
+
 export interface RewardsResult { paid: number; failed: number; total: number }
 
 /**
@@ -44,7 +47,7 @@ export async function payRewards(c: HandlerCtx, limit = 200): Promise<RewardsRes
   for (const r of due) {
     const kind = String(r['kind']);
     try {
-      await c.credit({ userId: Number(r['user_id']), delta: Number(r['points']), reason: kind === 'marathon' ? 'daily_marathon' : 'achievement', ref: String(r['ref']), idempotencyKey: String(r['key']) });
+      await c.credit({ userId: Number(r['user_id']), delta: Number(r['points']), reason: REASON_OF_KIND[kind] ?? 'achievement', ref: String(r['ref']), idempotencyKey: String(r['key']) });
       await c.port.query('core', 'select core.mark_reward_paid($1, $2, $3)', [kind, Number(r['user_id']), String(r['ref'])]);
       paid++;
     } catch (e) {

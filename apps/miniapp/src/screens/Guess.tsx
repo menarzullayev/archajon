@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
-import { useMe, useQuiz, useTree } from '../api/hooks.ts';
+import { useDaily, useMe, useQuiz, useTree } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { useBoot } from '../boot.tsx';
 import { guessBody, parseTreeParam } from '../flows/guess.ts';
@@ -40,8 +40,10 @@ export function Guess() {
   const [report, setReport] = useState(false);
   const submit = useMutation({
     mutationFn: (body: NonNullable<ReturnType<typeof guessBody>>) => unwrap(api.POST('/v1/trees/{id}/guess', { params: { path: { id: id! } }, body })),
-    onSuccess: async () => { haptic.notify('success'); await qc.invalidateQueries({ queryKey: ['trees', id] }); },
+    onSuccess: async () => { haptic.notify('success'); await Promise.all([qc.invalidateQueries({ queryKey: ['trees', id] }), qc.invalidateQueries({ queryKey: ['daily'] })]); },
   });
+
+  const daily = useDaily(ready && submit.isSuccess);   // streak and tasks for the result screen (API-GAPS #12, #14)
 
   if (boot.status === 'pending' || (ready && (tree.isPending || quiz.isPending))) return <Skeleton rows={4} />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
@@ -59,7 +61,11 @@ export function Guess() {
     return (
       <Screen align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={mine}
         art={<div className="relative flex w-full flex-col items-center gap-2 pt-2"><Confetti /><TrophyArt className="h-28 w-28" /><p aria-hidden className="m-0 font-heading text-display font-bold leading-none text-ink">{submit.data.score}/10</p></div>}>
-        <Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
+          {daily.data && daily.data.gift.streak > 0 && <Chip icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip>}
+        </div>
+        {daily.data && <button type="button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="press min-h-12 rounded-full bg-surface-2 px-4 text-sm font-semibold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
         <Tree ornaments={tree.data!.ornaments} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
         <div className="flex w-full flex-col gap-2">

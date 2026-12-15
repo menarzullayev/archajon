@@ -1,834 +1,906 @@
 {
- "note": "Each mutation breaks one rule. packages/db/scripts/mutate-ledger.mjs applies it, runs the listed tests and demands that they fail.",
- "mutations": [
-  {
-   "id": "L01-overdraft",
-   "cap": "L01",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "if v_bal + p_delta < 0 then",
-   "replace": "if v_bal + p_delta < -1000000 then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "the balance could go negative"
-  },
-  {
-   "id": "L01-wrong-balance-after",
-   "cap": "L01",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "values (p_user, p_delta, v_bal + p_delta, p_reason, p_ref, p_key) returning id into v_id;",
-   "replace": "values (p_user, p_delta, v_bal + p_delta + 1, p_reason, p_ref, p_key) returning id into v_id;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "an entry would record a wrong balance_after"
-  },
-  {
-   "id": "L01-no-account-lock",
-   "cap": "L01",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "select a.balance into v_bal from ledger.accounts a where a.user_id = p_user for update;",
-   "replace": "select a.balance into v_bal from ledger.accounts a where a.user_id = p_user;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts",
-    "test/economy.test.ts",
-    "test/refund-requests.test.ts"
-   ],
-   "why": "two writers could read the same balance"
-  },
-  {
-   "id": "L02-reserved-reason",
-   "cap": "L02",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (!(ENTRY_REASONS as readonly string[]).includes(reason)) return c.json({ error: 'RESERVED_REASON' }, 422);",
-   "replace": "if (false) return c.json({ error: 'RESERVED_REASON' }, 422);",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "any caller could book any reason"
-  },
-  {
-   "id": "L02-credit-only",
-   "cap": "L02",
-   "file": "services/ledger/src/app.ts",
-   "find": "&& delta < 0) return c.json({ error: 'CREDIT_ONLY_REASON' }, 422);",
-   "replace": "&& delta < -999999) return c.json({ error: 'CREDIT_ONLY_REASON' }, 422);",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/integrity.test.ts"
-   ],
-   "why": "a credit-only reason could take points away"
-  },
-  {
-   "id": "L02-price-plus-one",
-   "cap": "L02",
-   "file": "services/ledger/src/spend.ts",
-   "find": "let points = price.points; let free = false;",
-   "replace": "let points = price.points + 1; let free = false;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts"
-   ],
-   "why": "the server would charge a different price than the catalogue"
-  },
-  {
-   "id": "L04-daily-cap",
-   "cap": "L04",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "if v_today + p_delta > v_lim.per_user_per_day then",
-   "replace": "if v_today + p_delta > v_lim.per_user_per_day + 1000000 then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/spend.test.ts",
-    "test/economy.test.ts",
-    "test/integrity.test.ts"
-   ],
-   "why": "the daily earning cap would not hold"
-  },
-  {
-   "id": "L04-max-per-event",
-   "cap": "L04",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "if v_lim.max_per_event is not null and p_delta > v_lim.max_per_event then",
-   "replace": "if false then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/spend.test.ts",
-    "test/economy.test.ts",
-    "test/integrity.test.ts"
-   ],
-   "why": "a single oversized credit would pass"
-  },
-  {
-   "id": "L05-open-cap",
-   "cap": "L05",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "if (open!.n >= MAX_OPEN_INVOICES)",
-   "replace": "if (open!.n >= 100000)",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "a user could open unlimited invoices"
-  },
-  {
-   "id": "L05-ttl",
-   "cap": "L05",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "export const INVOICE_TTL_MINUTES = 60;",
-   "replace": "export const INVOICE_TTL_MINUTES = 600;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "invoices would live ten hours"
-  },
-  {
-   "id": "L05-no-invoice-lock",
-   "cap": "L05",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "invoice:${r.userId}:${r.itemId}:${r.treeId ?? ''}",
-   "replace": "invoice:${Math.random()}:${r.itemId}:${r.treeId ?? ''}",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "parallel requests would create duplicate invoices and links"
-  },
-  {
-   "id": "L06-price-check",
-   "cap": "L06",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "if (totalAmount !== inv.stars) return",
-   "replace": "if (false) return",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "a changed price would be accepted at checkout"
-  },
-  {
-   "id": "L06-expiry-check",
-   "cap": "L06",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "if (inv.status !== 'created' || inv.expired)",
-   "replace": "if (false)",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "an expired or cancelled invoice could still be checked out"
-  },
-  {
-   "id": "L06-legacy-price",
-   "cap": "L06",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "if (totalAmount !== item.stars)",
-   "replace": "if (false)",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/invoices.test.ts"
-   ],
-   "why": "a legacy payload with a wrong price would pass"
-  },
-  {
-   "id": "L07-credit-amount",
-   "cap": "L07",
-   "file": "services/ledger/src/app.ts",
-   "find": "applyEntry(tx, b.userId, item.points, 'purchase_pack'",
-   "replace": "applyEntry(tx, b.userId, item.points + 1, 'purchase_pack'",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/invoices.test.ts"
-   ],
-   "why": "a payment would credit the wrong number of points"
-  },
-  {
-   "id": "L07-replay-guard",
-   "cap": "L07",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (ins.length === 0) return replay(tx, chargeId);",
-   "replace": "if (false) return replay(tx, chargeId);",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "a replayed webhook would be processed again"
-  },
-  {
-   "id": "L07-stars-recorded",
-   "cap": "L07",
-   "file": "services/ledger/src/app.ts",
-   "find": "values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${kind})",
-   "replace": "values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount + 1}, ${kind})",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/invoices.test.ts"
-   ],
-   "why": "the recorded Stars amount would be wrong"
-  },
-  {
-   "id": "L08-renew-stacking",
-   "cap": "L08",
-   "file": "services/ledger/src/app.ts",
-   "find": "greatest(ledger.subscriptions.current_period_end, now()) + make_interval",
-   "replace": "now() + make_interval",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/subscriptions.test.ts"
-   ],
-   "why": "a renewal would lose the days that are left"
-  },
-  {
-   "id": "L08-expiry-keeps-pro",
-   "cap": "L08",
-   "file": "packages/db/migrations/0019_ledger_subscriptions.sql",
-   "find": "status in ('active','cancelled') and current_period_end < now() returning",
-   "replace": "status in ('active','cancelled') and current_period_end < now() - interval '100 years' returning",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/subscriptions.test.ts"
-   ],
-   "why": "a finished subscription would never expire"
-  },
-  {
-   "id": "L08-pro-ignores-end",
-   "cap": "L08",
-   "file": "services/ledger/src/app.ts",
-   "find": "current_period_end > now()) as active",
-   "replace": "current_period_end > now() - interval '100 years') as active",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/subscriptions.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "Pro would stay active after the paid period"
-  },
-  {
-   "id": "L11-owned-again",
-   "cap": "L11",
-   "file": "services/ledger/src/spend.ts",
-   "find": ".length > 0) return { ok: false, code: ",
-   "replace": ".length > 99) return { ok: false, code: ",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts"
-   ],
-   "why": "an owned design could be bought again"
-  },
-  {
-   "id": "L11-all-free",
-   "cap": "L11",
-   "file": "services/ledger/src/spend.ts",
-   "find": "if (first.length > 0) { points = 0; free = true; }",
-   "replace": "if (true) { points = 0; free = true; }",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts"
-   ],
-   "why": "every video greeting would be free"
-  },
-  {
-   "id": "L11-key-reuse",
-   "cap": "L11",
-   "file": "services/ledger/src/spend.ts",
-   "find": "if (Number(prev.user_id) !== r.userId || prev.item_id !== r.itemId) return",
-   "replace": "if (false) return",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts"
-   ],
-   "why": "one idempotency key could be reused for another purchase"
-  },
-  {
-   "id": "L11-no-user-lock",
-   "cap": "L11",
-   "file": "services/ledger/src/spend.ts",
-   "find": "spend:${userId}",
-   "replace": "spend:${Math.random()}",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "parallel spends would race on ownership and the free greeting"
-  },
-  {
-   "id": "L12-no-payment-lock",
-   "cap": "L12",
-   "file": "services/ledger/src/app.ts",
-   "find": "where telegram_charge_id = ${chargeId} for update`)[0];\n      if (!pay) return { code: 404",
-   "replace": "where telegram_charge_id = ${chargeId}`)[0];\n      if (!pay) return { code: 404",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts",
-    "test/refund-requests.test.ts"
-   ],
-   "why": "two refunds could both reach Telegram"
-  },
-  {
-   "id": "L12-clawback-all",
-   "cap": "L12",
-   "file": "services/ledger/src/app.ts",
-   "find": "clawedBack = Math.min(owed, available);",
-   "replace": "clawedBack = owed;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "a refund would try to take back more than the user has"
-  },
-  {
-   "id": "L12-status-not-set",
-   "cap": "L12",
-   "file": "services/ledger/src/app.ts",
-   "find": "set status = 'refunded', refunded_at = now() where telegram_charge_id = ${chargeId}",
-   "replace": "set refunded_at = now() where telegram_charge_id = ${chargeId}",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/load-race.test.ts"
-   ],
-   "why": "a refunded payment would stay marked paid"
-  },
-  {
-   "id": "L13-window",
-   "cap": "L13",
-   "file": "services/ledger/src/app.ts",
-   "find": "> REFUND_WINDOW_DAYS * 86_400_000",
-   "replace": "> 1000 * REFUND_WINDOW_DAYS * 86_400_000",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "old payments could be refunded"
-  },
-  {
-   "id": "L13-unused-rule",
-   "cap": "L13",
-   "file": "services/ledger/src/app.ts",
-   "find": "return later.length > 0;",
-   "replace": "return false;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "spent points could be refunded"
-  },
-  {
-   "id": "L13-double-decision",
-   "cap": "L13",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (r.status !== 'requested') return { code: 409, json: { error: 'NOT_PENDING', status: r.status } } as const;",
-   "replace": "if (false) return { code: 409, json: { error: 'NOT_PENDING', status: r.status } } as const;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "a decided request could be decided again"
-  },
-  {
-   "id": "L13-owner-check",
-   "cap": "L13",
-   "file": "services/ledger/src/app.ts",
-   "find": "Number(pay.user_id) !== b.userId",
-   "replace": "false",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "a user could ask for a refund of somebody else's payment"
-  },
-  {
-   "id": "L14-other-referrer",
-   "cap": "L14",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (prior[0].ref !== key) return { credited: false, reason: 'ALREADY_REFERRED' };",
-   "replace": "",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "a second referrer could also be paid for one new user"
-  },
-  {
-   "id": "L14-daily-cap",
-   "cap": "L14",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (Number(cap[0]?.n ?? 0) >= REFERRAL_DAILY_CAP)",
-   "replace": "if (false)",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "the referral daily cap would not hold"
-  },
-  {
-   "id": "L15-max-uses",
-   "cap": "L15",
-   "file": "packages/db/migrations/0011_global_privacy.sql",
-   "find": "if v_promo.max_uses is not null and v_promo.used >= v_promo.max_uses then",
-   "replace": "if false then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "a promo code could be used past its limit"
-  },
-  {
-   "id": "L15-once-per-user",
-   "cap": "L15",
-   "file": "packages/db/migrations/0011_global_privacy.sql",
-   "find": "if exists (select 1 from ledger.promo_redemptions where code = v_promo.code and user_id = p_user) then",
-   "replace": "if false then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "a user could redeem a code twice"
-  },
-  {
-   "id": "L15-region",
-   "cap": "L15",
-   "file": "packages/db/migrations/0011_global_privacy.sql",
-   "find": "if v_promo.allowed_countries is not null and (p_country is null or not (p_country = any(v_promo.allowed_countries))) then",
-   "replace": "if false then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "a region-limited code would work everywhere"
-  },
-  {
-   "id": "L16-daily-limit",
-   "cap": "L16",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "if v_sent + p_amount > 50 then",
-   "replace": "if v_sent + p_amount > 5000 then",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "the 50 points a day limit would not hold"
-  },
-  {
-   "id": "L16-self-transfer",
-   "cap": "L16",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "if p_from = p_to then raise exception 'AJ_TRANSFER_SELF' using errcode = 'AJ008'; end if;",
-   "replace": "",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "a user could send points to themselves"
-  },
-  {
-   "id": "L16-sender-lock",
-   "cap": "L16",
-   "file": "packages/db/migrations/0008_ledger_extras.sql",
-   "find": "perform pg_advisory_xact_lock(hashtext('transfer:' || p_from::text));",
-   "replace": "perform 1;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "parallel sends could exceed the daily limit"
-  },
-  {
-   "id": "L17-wrong-reason",
-   "cap": "L17",
-   "file": "services/worker/src/rewards.ts",
-   "find": "reason: kind === 'marathon' ? 'daily_marathon' : 'achievement'",
-   "replace": "reason: kind === 'marathon' ? 'achievement' : 'daily_marathon'",
-   "pkg": "services/worker",
-   "tests": [
-    "test/rewards.test.ts"
-   ],
-   "why": "prizes would be booked under the wrong reason (wrong earn limit)"
-  },
-  {
-   "id": "L17-random-key",
-   "cap": "L17",
-   "file": "services/worker/src/rewards.ts",
-   "find": "idempotencyKey: String(r['key'])",
-   "replace": "idempotencyKey: `x${Math.random()}-${String(r['key'])}`",
-   "pkg": "services/worker",
-   "tests": [
-    "test/rewards.test.ts"
-   ],
-   "why": "a repeated payout would credit again"
-  },
-  {
-   "id": "L17-all-fail-silent",
-   "cap": "L17",
-   "file": "services/worker/src/rewards.ts",
-   "find": "if (failed > 0 && paid === 0) throw",
-   "replace": "if (false) throw",
-   "pkg": "services/worker",
-   "tests": [
-    "test/rewards.test.ts"
-   ],
-   "why": "a payout that pays nothing would look like success"
-  },
-  {
-   "id": "L18-expired-prices",
-   "cap": "L18",
-   "file": "services/ledger/src/app.ts",
-   "find": "where valid_from <= now() and (valid_to is null or valid_to > now()) order by kind, item_id",
-   "replace": "order by kind, item_id",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "expired prices would be shown"
-  },
-  {
-   "id": "L18-spend-expired",
-   "cap": "L18",
-   "file": "services/ledger/src/spend.ts",
-   "find": "and valid_from <= now() and (valid_to is null or valid_to > now())`;",
-   "replace": "`;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/spend.test.ts",
-    "test/economy.test.ts"
-   ],
-   "why": "an expired price could be charged"
-  },
-  {
-   "id": "L20-balance-check",
-   "cap": "L20",
-   "file": "packages/db/migrations/0020_ledger_integrity.sql",
-   "find": "having a.balance <> coalesce(sum(e.delta), 0) limit 100) x;",
-   "replace": "having false limit 100) x;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/load-race.test.ts"
-   ],
-   "why": "a corrupted balance would not be reported"
-  },
-  {
-   "id": "L20-tg-amount",
-   "cap": "L20",
-   "file": "services/worker/src/reconcile-telegram.ts",
-   "find": "if (p.stars !== t.amount) r.amountMismatch.push(id);",
-   "replace": "",
-   "pkg": "services/worker",
-   "tests": [
-    "test/ledger-integrity.test.ts"
-   ],
-   "why": "a wrong Stars amount would not be reported"
-  },
-  {
-   "id": "L20-tg-missing",
-   "cap": "L20",
-   "file": "services/worker/src/reconcile-telegram.ts",
-   "find": "if (!p) r.missingInLedger.push(id);",
-   "replace": "if (!p) { /* ignored */ }",
-   "pkg": "services/worker",
-   "tests": [
-    "test/ledger-integrity.test.ts"
-   ],
-   "why": "a payment Telegram took but the ledger lacks would not be reported"
-  },
-  {
-   "id": "L20-alert-throttle",
-   "cap": "L20",
-   "file": "services/worker/src/alerts.ts",
-   "find": "if (last !== undefined && now - last < THROTTLE_MS) return false;",
-   "replace": "",
-   "pkg": "services/worker",
-   "tests": [
-    "test/ledger-integrity.test.ts"
-   ],
-   "why": "the owner would be messaged on every run"
-  },
-  {
-   "id": "L23-no-audit",
-   "cap": "L23",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (reason === 'admin_adjust') await tx`insert into ledger.audit_log",
-   "replace": "if (false) await tx`insert into ledger.audit_log",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/integrity.test.ts"
-   ],
-   "why": "a manual correction would leave no trace"
-  },
-  {
-   "id": "L26-hmac-window",
-   "cap": "L26",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (Math.abs(Date.now() / 1000 - Number(ts)) > HMAC_WINDOW_SECONDS) return deny();",
-   "replace": "",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "an old signed request could be replayed"
-  },
-  {
-   "id": "L26-hmac-compare",
-   "cap": "L26",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (!timingSafeEqual(Buffer.from(sig, 'hex'), expected)) return deny();",
-   "replace": "",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "requests without a valid signature would be accepted"
-  },
-  {
-   "id": "L26-hmac-body",
-   "cap": "L26",
-   "file": "services/ledger/src/app.ts",
-   "find": "update(`${ts}.${raw}`)",
-   "replace": "update(`${ts}`)",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts"
-   ],
-   "why": "the body would not be covered by the signature"
-  },
-  {
-   "id": "L03-balance-off",
-   "cap": "L03",
-   "file": "services/ledger/src/app.ts",
-   "find": "balance: Number(rows[0]?.balance ?? 0) });",
-   "replace": "balance: Number(rows[0]?.balance ?? 0) + 1 });",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/ledger.test.ts",
-    "test/economy.test.ts"
-   ],
-   "why": "the balance read would be wrong"
-  },
-  {
-   "id": "L09-renews-flag",
-   "cap": "L09",
-   "file": "services/ledger/src/app.ts",
-   "find": "renews: s.status === 'active'",
-   "replace": "renews: true",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/subscriptions.test.ts"
-   ],
-   "why": "a cancelled subscription would still show as renewing"
-  },
-  {
-   "id": "L19-rate-scaled",
-   "cap": "L19",
-   "file": "services/ledger/src/app.ts",
-   "find": "perStar: Number(r.per_star)",
-   "replace": "perStar: Number(r.per_star) * 2",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "currency rates would be shown wrong"
-  },
-  {
-   "id": "L21-fraud-threshold",
-   "cap": "L21",
-   "file": "packages/db/migrations/0020_ledger_integrity.sql",
-   "find": "having count(*) >= 5 and count(distinct from_user) >= 3",
-   "replace": "having count(*) >= 500 and count(distinct from_user) >= 300",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "a transfer funnel would not be flagged"
-  },
-  {
-   "id": "L22-refund-audit",
-   "cap": "L22",
-   "file": "services/ledger/src/app.ts",
-   "find": "values ('refund', 'payment', ${chargeId}",
-   "replace": "values ('refunds', 'payment', ${chargeId}",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/integrity.test.ts"
-   ],
-   "why": "a refund would be audited under a wrong name"
-  },
-  {
-   "id": "L24-refund-event",
-   "cap": "L24",
-   "file": "services/ledger/src/app.ts",
-   "find": "await emit(tx, 'payment.refunded.v1',",
-   "replace": "if (false) await emit(tx, 'payment.refunded.v1',",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/integrity.test.ts",
-    "test/refund-requests.test.ts"
-   ],
-   "why": "the user would not be told about a refund"
-  },
-  {
-   "id": "L25-report-range",
-   "cap": "L25",
-   "file": "services/ledger/src/app.ts",
-   "find": "from ledger.v_revenue_daily where day between ${q.data.from} and ${q.data.to} order by",
-   "replace": "from ledger.v_revenue_daily order by",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/economy.test.ts"
-   ],
-   "why": "the revenue report would ignore its date range"
-  },
-  {
-   "id": "L29-other-users",
-   "cap": "L29",
-   "file": "services/ledger/src/app.ts",
-   "find": "where user_id = ${id.data} and (${q.data.cursor ?? null}::bigint is null",
-   "replace": "where (${id.data}::bigint is not null) and (${q.data.cursor ?? null}::bigint is null",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/entries.test.ts"
-   ],
-   "why": "a person's history would include everybody's entries"
-  },
-  {
-   "id": "L29-oldest-first",
-   "cap": "L29",
-   "file": "services/ledger/src/app.ts",
-   "find": "order by id desc limit ${q.data.limit + 1}",
-   "replace": "order by id asc limit ${q.data.limit + 1}",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/entries.test.ts"
-   ],
-   "why": "the newest purchases would be on the last page"
-  },
-  {
-   "id": "L29-raw-key",
-   "cap": "L29",
-   "file": "services/ledger/src/app.ts",
-   "find": "chargeId: r.idempotency_key.startsWith('tgcharge:') ? r.idempotency_key.slice('tgcharge:'.length) : null,",
-   "replace": "chargeId: r.idempotency_key,",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/entries.test.ts"
-   ],
-   "why": "internal idempotency keys (job:..., ref:...) would reach the client and a purchase would show the wrong charge id"
-  },
-  {
-   "id": "L05-kk-title",
-   "cap": "L05",
-   "file": "services/ledger/src/invoices.ts",
-   "find": "pro: 'Archajon Pro (30 күн)'",
-   "replace": "pro: 'Archajon Pro (30 дней)'",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "a Kazakh buyer would see a Russian invoice title"
-  },
-  {
-   "id": "L30-other-users",
-   "cap": "L30",
-   "file": "services/ledger/src/app.ts",
-   "find": "where p.user_id = ${id.data} and p.status = 'paid'",
-   "replace": "where (${id.data}::bigint is not null) and p.status = 'paid'",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "a person's refund picker would list everybody's payments"
-  },
-  {
-   "id": "L30-refunded-listed",
-   "cap": "L30",
-   "file": "services/ledger/src/app.ts",
-   "find": "p.status = 'paid' and p.kind = 'points_pack' and (",
-   "replace": "p.kind = 'points_pack' and (",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "already refunded payments would be offered for a refund again"
-  },
-  {
-   "id": "L30-owner-unchecked",
-   "cap": "L30",
-   "file": "services/ledger/src/app.ts",
-   "find": "if (!pay || Number(pay.user_id) !== b.userId) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
-   "replace": "if (!pay) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/refund-requests.test.ts"
-   ],
-   "why": "anybody could ask a refund of somebody else's payment by its id"
-  },
-  {
-   "id": "L30-invoice-no-retry",
-   "cap": "L30",
-   "file": "services/ledger/src/invoices.ts",
-   "find": ".catch(() => d.createLink(input))",
-   "replace": ".catch((e) => { throw e; })",
-   "pkg": "services/ledger",
-   "tests": [
-    "test/invoices.test.ts"
-   ],
-   "why": "one dropped Telegram call would again leave the first invoice cancelled"
-  }
- ]
+  "note": "Each mutation breaks one rule. packages/db/scripts/mutate-ledger.mjs applies it, runs the listed tests and demands that they fail.",
+  "mutations": [
+    {
+      "id": "L01-overdraft",
+      "cap": "L01",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "if v_bal + p_delta < 0 then",
+      "replace": "if v_bal + p_delta < -1000000 then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "the balance could go negative"
+    },
+    {
+      "id": "L01-wrong-balance-after",
+      "cap": "L01",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "values (p_user, p_delta, v_bal + p_delta, p_reason, p_ref, p_key) returning id into v_id;",
+      "replace": "values (p_user, p_delta, v_bal + p_delta + 1, p_reason, p_ref, p_key) returning id into v_id;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "an entry would record a wrong balance_after"
+    },
+    {
+      "id": "L01-no-account-lock",
+      "cap": "L01",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "select a.balance into v_bal from ledger.accounts a where a.user_id = p_user for update;",
+      "replace": "select a.balance into v_bal from ledger.accounts a where a.user_id = p_user;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts",
+        "test/economy.test.ts",
+        "test/refund-requests.test.ts"
+      ],
+      "why": "two writers could read the same balance"
+    },
+    {
+      "id": "L02-reserved-reason",
+      "cap": "L02",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (!(ENTRY_REASONS as readonly string[]).includes(reason)) return c.json({ error: 'RESERVED_REASON' }, 422);",
+      "replace": "if (false) return c.json({ error: 'RESERVED_REASON' }, 422);",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "any caller could book any reason"
+    },
+    {
+      "id": "L02-credit-only",
+      "cap": "L02",
+      "file": "services/ledger/src/app.ts",
+      "find": "&& delta < 0) return c.json({ error: 'CREDIT_ONLY_REASON' }, 422);",
+      "replace": "&& delta < -999999) return c.json({ error: 'CREDIT_ONLY_REASON' }, 422);",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/integrity.test.ts"
+      ],
+      "why": "a credit-only reason could take points away"
+    },
+    {
+      "id": "L02-price-plus-one",
+      "cap": "L02",
+      "file": "services/ledger/src/spend.ts",
+      "find": "let points = price.points; let free = false;",
+      "replace": "let points = price.points + 1; let free = false;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts"
+      ],
+      "why": "the server would charge a different price than the catalogue"
+    },
+    {
+      "id": "L04-daily-cap",
+      "cap": "L04",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "if v_today + p_delta > v_lim.per_user_per_day then",
+      "replace": "if v_today + p_delta > v_lim.per_user_per_day + 1000000 then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/spend.test.ts",
+        "test/economy.test.ts",
+        "test/integrity.test.ts"
+      ],
+      "why": "the daily earning cap would not hold"
+    },
+    {
+      "id": "L04-max-per-event",
+      "cap": "L04",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "if v_lim.max_per_event is not null and p_delta > v_lim.max_per_event then",
+      "replace": "if false then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/spend.test.ts",
+        "test/economy.test.ts",
+        "test/integrity.test.ts"
+      ],
+      "why": "a single oversized credit would pass"
+    },
+    {
+      "id": "L05-open-cap",
+      "cap": "L05",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (open!.n >= MAX_OPEN_INVOICES)",
+      "replace": "if (open!.n >= 100000)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a user could open unlimited invoices"
+    },
+    {
+      "id": "L05-ttl",
+      "cap": "L05",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "export const INVOICE_TTL_MINUTES = 60;",
+      "replace": "export const INVOICE_TTL_MINUTES = 600;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "invoices would live ten hours"
+    },
+    {
+      "id": "L05-no-invoice-lock",
+      "cap": "L05",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "invoice:${r.userId}:${r.itemId}:${r.treeId ?? ''}",
+      "replace": "invoice:${Math.random()}:${r.itemId}:${r.treeId ?? ''}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "parallel requests would create duplicate invoices and links"
+    },
+    {
+      "id": "L06-price-check",
+      "cap": "L06",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (totalAmount !== inv.stars) return",
+      "replace": "if (false) return",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a changed price would be accepted at checkout"
+    },
+    {
+      "id": "L06-expiry-check",
+      "cap": "L06",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (inv.status !== 'created' || inv.expired)",
+      "replace": "if (false)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "an expired or cancelled invoice could still be checked out"
+    },
+    {
+      "id": "L06-legacy-price",
+      "cap": "L06",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (totalAmount !== item.stars)",
+      "replace": "if (false)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/invoices.test.ts"
+      ],
+      "why": "a legacy payload with a wrong price would pass"
+    },
+    {
+      "id": "L07-credit-amount",
+      "cap": "L07",
+      "file": "services/ledger/src/app.ts",
+      "find": "applyEntry(tx, b.userId, item.points, 'purchase_pack'",
+      "replace": "applyEntry(tx, b.userId, item.points + 1, 'purchase_pack'",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/invoices.test.ts"
+      ],
+      "why": "a payment would credit the wrong number of points"
+    },
+    {
+      "id": "L07-replay-guard",
+      "cap": "L07",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (ins.length === 0) return replay(tx, chargeId);",
+      "replace": "if (false) return replay(tx, chargeId);",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "a replayed webhook would be processed again"
+    },
+    {
+      "id": "L07-stars-recorded",
+      "cap": "L07",
+      "file": "services/ledger/src/app.ts",
+      "find": "values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${kind})",
+      "replace": "values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount + 1}, ${kind})",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/invoices.test.ts"
+      ],
+      "why": "the recorded Stars amount would be wrong"
+    },
+    {
+      "id": "L08-renew-stacking",
+      "cap": "L08",
+      "file": "services/ledger/src/app.ts",
+      "find": "greatest(ledger.subscriptions.current_period_end, now()) + make_interval",
+      "replace": "now() + make_interval",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/subscriptions.test.ts"
+      ],
+      "why": "a renewal would lose the days that are left"
+    },
+    {
+      "id": "L08-expiry-keeps-pro",
+      "cap": "L08",
+      "file": "packages/db/migrations/0019_ledger_subscriptions.sql",
+      "find": "status in ('active','cancelled') and current_period_end < now() returning",
+      "replace": "status in ('active','cancelled') and current_period_end < now() - interval '100 years' returning",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/subscriptions.test.ts"
+      ],
+      "why": "a finished subscription would never expire"
+    },
+    {
+      "id": "L08-pro-ignores-end",
+      "cap": "L08",
+      "file": "services/ledger/src/app.ts",
+      "find": "current_period_end > now()) as active",
+      "replace": "current_period_end > now() - interval '100 years') as active",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/subscriptions.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "Pro would stay active after the paid period"
+    },
+    {
+      "id": "L11-owned-again",
+      "cap": "L11",
+      "file": "services/ledger/src/spend.ts",
+      "find": ".length > 0) return { ok: false, code: ",
+      "replace": ".length > 99) return { ok: false, code: ",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts"
+      ],
+      "why": "an owned design could be bought again"
+    },
+    {
+      "id": "L11-all-free",
+      "cap": "L11",
+      "file": "services/ledger/src/spend.ts",
+      "find": "if (first.length > 0) { points = 0; free = true; }",
+      "replace": "if (true) { points = 0; free = true; }",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts"
+      ],
+      "why": "every video greeting would be free"
+    },
+    {
+      "id": "L11-key-reuse",
+      "cap": "L11",
+      "file": "services/ledger/src/spend.ts",
+      "find": "if (Number(prev.user_id) !== r.userId || prev.item_id !== r.itemId) return",
+      "replace": "if (false) return",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts"
+      ],
+      "why": "one idempotency key could be reused for another purchase"
+    },
+    {
+      "id": "L11-no-user-lock",
+      "cap": "L11",
+      "file": "services/ledger/src/spend.ts",
+      "find": "spend:${userId}",
+      "replace": "spend:${Math.random()}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "parallel spends would race on ownership and the free greeting"
+    },
+    {
+      "id": "L12-no-payment-lock",
+      "cap": "L12",
+      "file": "services/ledger/src/app.ts",
+      "find": "where telegram_charge_id = ${chargeId} for update`)[0];\n      if (!pay) return { code: 404",
+      "replace": "where telegram_charge_id = ${chargeId}`)[0];\n      if (!pay) return { code: 404",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts",
+        "test/refund-requests.test.ts"
+      ],
+      "why": "two refunds could both reach Telegram"
+    },
+    {
+      "id": "L12-clawback-all",
+      "cap": "L12",
+      "file": "services/ledger/src/app.ts",
+      "find": "clawedBack = Math.min(owed, available);",
+      "replace": "clawedBack = owed;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "a refund would try to take back more than the user has"
+    },
+    {
+      "id": "L12-status-not-set",
+      "cap": "L12",
+      "file": "services/ledger/src/app.ts",
+      "find": "set status = 'refunded', refunded_at = now() where telegram_charge_id = ${chargeId}",
+      "replace": "set refunded_at = now() where telegram_charge_id = ${chargeId}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/load-race.test.ts"
+      ],
+      "why": "a refunded payment would stay marked paid"
+    },
+    {
+      "id": "L13-window",
+      "cap": "L13",
+      "file": "services/ledger/src/app.ts",
+      "find": "> REFUND_WINDOW_DAYS * 86_400_000",
+      "replace": "> 1000 * REFUND_WINDOW_DAYS * 86_400_000",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "old payments could be refunded"
+    },
+    {
+      "id": "L13-unused-rule",
+      "cap": "L13",
+      "file": "services/ledger/src/app.ts",
+      "find": "return later.length > 0;",
+      "replace": "return false;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "spent points could be refunded"
+    },
+    {
+      "id": "L13-double-decision",
+      "cap": "L13",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (r.status !== 'requested') return { code: 409, json: { error: 'NOT_PENDING', status: r.status } } as const;",
+      "replace": "if (false) return { code: 409, json: { error: 'NOT_PENDING', status: r.status } } as const;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "a decided request could be decided again"
+    },
+    {
+      "id": "L13-owner-check",
+      "cap": "L13",
+      "file": "services/ledger/src/app.ts",
+      "find": "Number(pay.user_id) !== b.userId",
+      "replace": "false",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "a user could ask for a refund of somebody else's payment"
+    },
+    {
+      "id": "L14-other-referrer",
+      "cap": "L14",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (prior[0].ref !== key) return { credited: false, reason: 'ALREADY_REFERRED' };",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "a second referrer could also be paid for one new user"
+    },
+    {
+      "id": "L14-daily-cap",
+      "cap": "L14",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (Number(cap[0]?.n ?? 0) >= REFERRAL_DAILY_CAP)",
+      "replace": "if (false)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "the referral daily cap would not hold"
+    },
+    {
+      "id": "L15-max-uses",
+      "cap": "L15",
+      "file": "packages/db/migrations/0011_global_privacy.sql",
+      "find": "if v_promo.max_uses is not null and v_promo.used >= v_promo.max_uses then",
+      "replace": "if false then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "a promo code could be used past its limit"
+    },
+    {
+      "id": "L15-once-per-user",
+      "cap": "L15",
+      "file": "packages/db/migrations/0011_global_privacy.sql",
+      "find": "if exists (select 1 from ledger.promo_redemptions where code = v_promo.code and user_id = p_user) then",
+      "replace": "if false then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "a user could redeem a code twice"
+    },
+    {
+      "id": "L15-region",
+      "cap": "L15",
+      "file": "packages/db/migrations/0011_global_privacy.sql",
+      "find": "if v_promo.allowed_countries is not null and (p_country is null or not (p_country = any(v_promo.allowed_countries))) then",
+      "replace": "if false then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "a region-limited code would work everywhere"
+    },
+    {
+      "id": "L16-daily-limit",
+      "cap": "L16",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "if v_sent + p_amount > 50 then",
+      "replace": "if v_sent + p_amount > 5000 then",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "the 50 points a day limit would not hold"
+    },
+    {
+      "id": "L16-self-transfer",
+      "cap": "L16",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "if p_from = p_to then raise exception 'AJ_TRANSFER_SELF' using errcode = 'AJ008'; end if;",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "a user could send points to themselves"
+    },
+    {
+      "id": "L16-sender-lock",
+      "cap": "L16",
+      "file": "packages/db/migrations/0008_ledger_extras.sql",
+      "find": "perform pg_advisory_xact_lock(hashtext('transfer:' || p_from::text));",
+      "replace": "perform 1;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "parallel sends could exceed the daily limit"
+    },
+    {
+      "id": "L17-wrong-reason",
+      "cap": "L17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "reason: kind === 'marathon' ? 'daily_marathon' : 'achievement'",
+      "replace": "reason: kind === 'marathon' ? 'achievement' : 'daily_marathon'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "prizes would be booked under the wrong reason (wrong earn limit)"
+    },
+    {
+      "id": "L17-random-key",
+      "cap": "L17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "idempotencyKey: String(r['key'])",
+      "replace": "idempotencyKey: `x${Math.random()}-${String(r['key'])}`",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "a repeated payout would credit again"
+    },
+    {
+      "id": "L17-all-fail-silent",
+      "cap": "L17",
+      "file": "services/worker/src/rewards.ts",
+      "find": "if (failed > 0 && paid === 0) throw",
+      "replace": "if (false) throw",
+      "pkg": "services/worker",
+      "tests": [
+        "test/rewards.test.ts"
+      ],
+      "why": "a payout that pays nothing would look like success"
+    },
+    {
+      "id": "L18-expired-prices",
+      "cap": "L18",
+      "file": "services/ledger/src/app.ts",
+      "find": "where valid_from <= now() and (valid_to is null or valid_to > now()) order by kind, item_id",
+      "replace": "order by kind, item_id",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "expired prices would be shown"
+    },
+    {
+      "id": "L18-spend-expired",
+      "cap": "L18",
+      "file": "services/ledger/src/spend.ts",
+      "find": "and valid_from <= now() and (valid_to is null or valid_to > now())`;",
+      "replace": "`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/spend.test.ts",
+        "test/economy.test.ts"
+      ],
+      "why": "an expired price could be charged"
+    },
+    {
+      "id": "L20-balance-check",
+      "cap": "L20",
+      "file": "packages/db/migrations/0020_ledger_integrity.sql",
+      "find": "having a.balance <> coalesce(sum(e.delta), 0) limit 100) x;",
+      "replace": "having false limit 100) x;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/load-race.test.ts"
+      ],
+      "why": "a corrupted balance would not be reported"
+    },
+    {
+      "id": "L20-tg-amount",
+      "cap": "L20",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "if (p.stars !== t.amount) r.amountMismatch.push(id);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "a wrong Stars amount would not be reported"
+    },
+    {
+      "id": "L20-tg-missing",
+      "cap": "L20",
+      "file": "services/worker/src/reconcile-telegram.ts",
+      "find": "if (!p) r.missingInLedger.push(id);",
+      "replace": "if (!p) { /* ignored */ }",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "a payment Telegram took but the ledger lacks would not be reported"
+    },
+    {
+      "id": "L20-alert-throttle",
+      "cap": "L20",
+      "file": "services/worker/src/alerts.ts",
+      "find": "if (last !== undefined && now - last < THROTTLE_MS) return false;",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/ledger-integrity.test.ts"
+      ],
+      "why": "the owner would be messaged on every run"
+    },
+    {
+      "id": "L23-no-audit",
+      "cap": "L23",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (reason === 'admin_adjust') await tx`insert into ledger.audit_log",
+      "replace": "if (false) await tx`insert into ledger.audit_log",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/integrity.test.ts"
+      ],
+      "why": "a manual correction would leave no trace"
+    },
+    {
+      "id": "L26-hmac-window",
+      "cap": "L26",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (Math.abs(Date.now() / 1000 - Number(ts)) > HMAC_WINDOW_SECONDS) return deny();",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "an old signed request could be replayed"
+    },
+    {
+      "id": "L26-hmac-compare",
+      "cap": "L26",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (!timingSafeEqual(Buffer.from(sig, 'hex'), expected)) return deny();",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "requests without a valid signature would be accepted"
+    },
+    {
+      "id": "L26-hmac-body",
+      "cap": "L26",
+      "file": "services/ledger/src/app.ts",
+      "find": "update(`${ts}.${raw}`)",
+      "replace": "update(`${ts}`)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts"
+      ],
+      "why": "the body would not be covered by the signature"
+    },
+    {
+      "id": "L03-balance-off",
+      "cap": "L03",
+      "file": "services/ledger/src/app.ts",
+      "find": "balance: Number(rows[0]?.balance ?? 0) });",
+      "replace": "balance: Number(rows[0]?.balance ?? 0) + 1 });",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/ledger.test.ts",
+        "test/economy.test.ts"
+      ],
+      "why": "the balance read would be wrong"
+    },
+    {
+      "id": "L09-renews-flag",
+      "cap": "L09",
+      "file": "services/ledger/src/app.ts",
+      "find": "renews: s.status === 'active'",
+      "replace": "renews: true",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/subscriptions.test.ts"
+      ],
+      "why": "a cancelled subscription would still show as renewing"
+    },
+    {
+      "id": "L19-rate-scaled",
+      "cap": "L19",
+      "file": "services/ledger/src/app.ts",
+      "find": "perStar: Number(r.per_star)",
+      "replace": "perStar: Number(r.per_star) * 2",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "currency rates would be shown wrong"
+    },
+    {
+      "id": "L21-fraud-threshold",
+      "cap": "L21",
+      "file": "packages/db/migrations/0020_ledger_integrity.sql",
+      "find": "having count(*) >= 5 and count(distinct from_user) >= 3",
+      "replace": "having count(*) >= 500 and count(distinct from_user) >= 300",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "a transfer funnel would not be flagged"
+    },
+    {
+      "id": "L22-refund-audit",
+      "cap": "L22",
+      "file": "services/ledger/src/app.ts",
+      "find": "values ('refund', 'payment', ${chargeId}",
+      "replace": "values ('refunds', 'payment', ${chargeId}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/integrity.test.ts"
+      ],
+      "why": "a refund would be audited under a wrong name"
+    },
+    {
+      "id": "L24-refund-event",
+      "cap": "L24",
+      "file": "services/ledger/src/app.ts",
+      "find": "await emit(tx, 'payment.refunded.v1',",
+      "replace": "if (false) await emit(tx, 'payment.refunded.v1',",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/integrity.test.ts",
+        "test/refund-requests.test.ts"
+      ],
+      "why": "the user would not be told about a refund"
+    },
+    {
+      "id": "L25-report-range",
+      "cap": "L25",
+      "file": "services/ledger/src/app.ts",
+      "find": "from ledger.v_revenue_daily where day between ${q.data.from} and ${q.data.to} order by",
+      "replace": "from ledger.v_revenue_daily order by",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/economy.test.ts"
+      ],
+      "why": "the revenue report would ignore its date range"
+    },
+    {
+      "id": "L29-other-users",
+      "cap": "L29",
+      "file": "services/ledger/src/app.ts",
+      "find": "where user_id = ${id.data} and (${q.data.cursor ?? null}::bigint is null",
+      "replace": "where (${id.data}::bigint is not null) and (${q.data.cursor ?? null}::bigint is null",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/entries.test.ts"
+      ],
+      "why": "a person's history would include everybody's entries"
+    },
+    {
+      "id": "L29-oldest-first",
+      "cap": "L29",
+      "file": "services/ledger/src/app.ts",
+      "find": "order by id desc limit ${q.data.limit + 1}",
+      "replace": "order by id asc limit ${q.data.limit + 1}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/entries.test.ts"
+      ],
+      "why": "the newest purchases would be on the last page"
+    },
+    {
+      "id": "L29-raw-key",
+      "cap": "L29",
+      "file": "services/ledger/src/app.ts",
+      "find": "chargeId: r.idempotency_key.startsWith('tgcharge:') ? r.idempotency_key.slice('tgcharge:'.length) : null,",
+      "replace": "chargeId: r.idempotency_key,",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/entries.test.ts"
+      ],
+      "why": "internal idempotency keys (job:..., ref:...) would reach the client and a purchase would show the wrong charge id"
+    },
+    {
+      "id": "L05-kk-title",
+      "cap": "L05",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "pro: 'Archajon Pro (30 күн)'",
+      "replace": "pro: 'Archajon Pro (30 дней)'",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a Kazakh buyer would see a Russian invoice title"
+    },
+    {
+      "id": "L30-other-users",
+      "cap": "L30",
+      "file": "services/ledger/src/app.ts",
+      "find": "where p.user_id = ${id.data} and p.status = 'paid'",
+      "replace": "where (${id.data}::bigint is not null) and p.status = 'paid'",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "a person's refund picker would list everybody's payments"
+    },
+    {
+      "id": "L30-refunded-listed",
+      "cap": "L30",
+      "file": "services/ledger/src/app.ts",
+      "find": "p.status = 'paid' and p.kind = 'points_pack' and (",
+      "replace": "p.kind = 'points_pack' and (",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "already refunded payments would be offered for a refund again"
+    },
+    {
+      "id": "L30-owner-unchecked",
+      "cap": "L30",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (!pay || Number(pay.user_id) !== b.userId) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
+      "replace": "if (!pay) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/refund-requests.test.ts"
+      ],
+      "why": "anybody could ask a refund of somebody else's payment by its id"
+    },
+    {
+      "id": "L30-invoice-no-retry",
+      "cap": "L30",
+      "file": "services/ledger/src/invoices.ts",
+      "find": ".catch(() => d.createLink(input))",
+      "replace": ".catch((e) => { throw e; })",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "one dropped Telegram call would again leave the first invoice cancelled"
+    },
+    {
+      "id": "L31-gift-not-credit-only",
+      "cap": "L31",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task'] as const",
+      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_task'] as const",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a daily gift entry could take points away"
+    },
+    {
+      "id": "L31-task-not-credit-only",
+      "cap": "L31",
+      "file": "packages/shared/src/ledger.ts",
+      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task'] as const",
+      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift'] as const",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "a daily task entry could take points away"
+    },
+    {
+      "id": "L31-gift-event-limit",
+      "cap": "L31",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "('daily_gift', 30, 12)",
+      "replace": "('daily_gift', 30, 99)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "one gift entry of any size would pass the backstop"
+    },
+    {
+      "id": "L31-task-day-limit",
+      "cap": "L31",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "('daily_task', 12, 2)",
+      "replace": "('daily_task', 99, 2)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the daily task backstop would not hold"
+    },
+    {
+      "id": "L31-reason-constraint",
+      "cap": "L31",
+      "file": "packages/db/migrations/0037_retention.sql",
+      "find": "'daily_gift','daily_task'));",
+      "replace": "'daily_gift'));",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the database would refuse (or the schema would not know) daily_task entries"
+    },
+    {
+      "id": "L31-referrals-all-reasons",
+      "cap": "L31",
+      "file": "services/ledger/src/app.ts",
+      "find": "where user_id = ${id.data} and reason = 'referral' and delta > 0`;",
+      "replace": "where user_id = ${id.data} and delta > 0`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/retention.test.ts"
+      ],
+      "why": "the referral summary would count free daily grants as referral earnings"
+    }
+  ]
 }

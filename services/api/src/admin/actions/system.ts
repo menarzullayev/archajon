@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { DAILY_TASK_CODES } from '@archajon/shared';
 import { ApiError } from '../../errors.ts';
 import { defineAction } from '../types.ts';
 
@@ -9,6 +10,15 @@ import { defineAction } from '../types.ts';
 export const ADMIN_CONFIG_KEYS = {
   'ui.maintenance': z.boolean(),
   'support.hours': z.strictObject({ tz: z.string().min(1).max(64), days: z.array(z.number().int().min(0).max(6)).max(7), from: z.string().regex(/^\d{2}:\d{2}$/), to: z.string().regex(/^\d{2}:\d{2}$/) }),
+  // ARCHA.51c: the daily gift and tasks. Bounds keep every grant under the ledger's backstop earn limits (0037): gift <= 5 + 7, task <= 2.
+  'retention.daily': z.strictObject({
+    enabled: z.boolean(),
+    gift: z.strictObject({ points: z.number().int().min(1).max(5), milestones: z.record(z.string().regex(/^[1-9]\d{0,2}$/), z.number().int().min(1).max(7)), cycle_days: z.number().int().min(7).max(365), require_tree: z.boolean() }),
+    tasks: z.strictObject({
+      points: z.number().int().min(1).max(2),
+      targets: z.strictObject(Object.fromEntries(DAILY_TASK_CODES.map((c) => [c, z.number().int().min(1).max(10)])) as Record<(typeof DAILY_TASK_CODES)[number], z.ZodNumber>),
+    }),
+  }),
   'retention.analytics_events_days': z.number().int().min(30).max(365),
   'retention.notifications_days': z.number().int().min(7).max(365),
   'retention.tree_events_days': z.number().int().min(30).max(365),

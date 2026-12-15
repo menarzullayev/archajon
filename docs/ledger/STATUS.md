@@ -53,3 +53,6 @@ Butun baza bo'yicha (LIST-COVERAGE.md): baza bandlari yopilgan; OCHIQ qolganlar:
 
 ## ARCHA.30: ledger admin tomoni (L28)
 Yangi HMAC marshrutlar: `GET /v1/reports/subscriptions`, `GET|POST /v1/promo-codes`, `POST /v1/promo-codes/:code/deactivate`, `POST /v1/prices/sync`. Har o'zgarish `ledger.audit_log` ga yoziladi (`promo_create`, `promo_deactivate`, `prices_sync`). `prices/sync` katalogni faqat ledger **chiqarilgan** `PRICES_VERSION` ga tenglashtiradi (boshqa versiya = `PRICES_VERSION_MISMATCH`), eski qatorni yopib yangisini ochadi (tarix saqlanadi, ustma-ust tushmaydi). Qo'lda ball uchun yangi marshrut kerak bo'lmadi: mavjud `POST /v1/entries` (`admin_adjust`, auditlanadi). Testlar: `test/admin-endpoints.test.ts` (9 ta); mutatsiyalar `AD16-*` (`docs/admin/mutations.json`).
+
+## L31: bepul kunlik berishlar (W7, ARCHA.51c, migratsiya 0037)
+`daily_gift` va `daily_task` sabablari: faqat kredit, `POST /v1/entries` orqali, zaxira `earn_limits` (30/12 va 12/2). Ledgerda bitta balans; bepul/pullik farqi sabab bo'yicha (qarang `docs/ledger/RETENTION-DESIGN.md`, 4-bo'lim). `GET /v1/referrals/:userId`: taklif kreditlari soni va balli.

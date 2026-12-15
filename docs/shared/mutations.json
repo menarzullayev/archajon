@@ -447,8 +447,8 @@
       "id": "LT02-credit-only",
       "cap": "LT02",
       "file": "packages/shared/src/ledger.ts",
-      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement']",
-      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'admin_adjust']",
+      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task']",
+      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'admin_adjust']",
       "pkg": "packages/shared",
       "tests": [
         "test/contracts.test.ts"

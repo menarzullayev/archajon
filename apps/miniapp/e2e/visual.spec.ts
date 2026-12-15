@@ -40,7 +40,7 @@ for (const [theme, lang] of LOOKS) {
 for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px wide phone, ${lang}`, () => {
   test.use({ viewport: { width: 320, height: 640 } });
   // the densest screens: long Russian text must wrap or truncate, never scroll sideways
-  for (const name of ['home-tree', 'board', 'store', 'create-question', 'guess-name', 'consent', 'profile', 'letters', 'ai-hub', 'wallet', 'transactions', 'tree-settings', 'share-sheet']) {
+  for (const name of ['home-tree', 'board', 'store', 'create-question', 'guess-name', 'consent', 'profile', 'letters', 'ai-hub', 'wallet', 'transactions', 'tree-settings', 'share-sheet', 'tasks']) {
     test(name, async ({ page }) => {
       await chooseLook(page, 'dark', lang);
       await SCREENS.find((s) => s.name === name)!.open(page);

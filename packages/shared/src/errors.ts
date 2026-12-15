@@ -78,7 +78,7 @@ export const ERRORS = {
   PAYMENT_UNAVAILABLE: e(502, 'errPaymentUnavailable', 'api'),
   OWN_TREE: e(403, 'errOwnTree', 'api'),
   NOT_OWNER: e(403, 'errNotOwner', 'api'),
-  FEATURE_OFF: e(404, 'errFeatureOff', 'api'),
+  FEATURE_OFF: e(404, 'errFeatureOff', 'api', 'db'),
   NOT_MEMBER: e(403, 'errNotMember', 'api'),
   // ARCHA.32 consent + age gate, ARCHA.28 jobs
   AGE_RESTRICTED: e(403, 'errForbidden', 'api'),
@@ -109,6 +109,12 @@ export const ERRORS = {
   BAD_TIMEZONE: e(400, 'errInvalid', 'db'),
   TIMEZONE_LIMIT: e(429, 'errRateLimited', 'db'),
   BAD_JOB: e(400, 'errInvalid', 'db'),
+  // ARCHA.51c retention: daily gift and tasks
+  ALREADY_CLAIMED: e(409, 'errAlreadyDone', 'db'),
+  CLAIM_TOO_SOON: e(429, 'errRateLimited', 'db'),
+  TASK_NOT_TODAY: e(404, 'errNotFound', 'db'),
+  TASK_INCOMPLETE: e(409, 'errNotReady', 'db'),
+  TREE_REQUIRED: e(409, 'errNotReady', 'db'),
   // bot: never an HTTP answer, only text the bot sends (keys exist in the i18n source)
   BOT_PRECHECKOUT_FAILED: e(null, 'preCheckoutError', 'bot'),
   BOT_TEMPORARY: e(null, 'tempError', 'bot'),

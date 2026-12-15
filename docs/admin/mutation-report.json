@@ -792,6 +792,36 @@
         "test/daily-report.test.ts > core.daily_report() > errors: failed notifications of the last 24 hours only"
       ],
       "seconds": 7.5
+    },
+    {
+      "id": "AD21-gift-bound",
+      "cap": "AD21",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
+        "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
+      ],
+      "seconds": 17.8
+    },
+    {
+      "id": "AD21-target-zero",
+      "cap": "AD21",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
+        "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
+      ],
+      "seconds": 17.7
+    },
+    {
+      "id": "AD21-not-whitelisted",
+      "cap": "AD21",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
+        "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
+      ],
+      "seconds": 17.7
     }
   ]
 }
