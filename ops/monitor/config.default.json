@@ -1,0 +1,36 @@
+{
+  "intervalSec": 60,
+  "envFile": "~/apps/archajon/env/worker.env",
+  "stateFile": "~/apps/archajon/monitor/state.json",
+  "supervisorctl": "supervisorctl",
+  "supervisorConf": "~/.config/supervisor/supervisord.conf",
+  "psql": "~/apps/archajon/runtime/pg/bin/psql",
+  "publicBase": "https://archajon.bugvector.uz",
+  "timeoutMs": 10000,
+  "ports": [
+    { "id": "port-api", "url": "http://127.0.0.1:8030/health", "expect": [200] },
+    { "id": "port-ledger", "url": "http://127.0.0.1:8031/health", "expect": [200, 401] },
+    { "id": "port-bot", "url": "http://127.0.0.1:8032/health", "expect": [200] },
+    { "id": "port-worker", "url": "http://127.0.0.1:8033/health", "expect": [200] }
+  ],
+  "programs": [
+    "archajon-pg", "archajon-redis", "archajon-ledger", "archajon-api",
+    "archajon-bot", "archajon-worker", "archajon-tunnel", "archajon-backup", "archajon-monitor"
+  ],
+  "diskPath": "~/apps/archajon",
+  "minFreeGb": 20,
+  "backupDir": "~/apps/archajon/backups",
+  "backupMaxAgeH": 30,
+  "webhook": { "maxPending": 50, "errorWindowMin": 30 },
+  "schedules": { "staleMin": 10 },
+  "alert": {
+    "failAfter": 2,
+    "recoverAfter": 2,
+    "remindEveryMin": 360,
+    "flapWindowMin": 30,
+    "flapMax": 3,
+    "flapQuietMin": 30,
+    "heartbeatHourUtc": 5
+  },
+  "disabled": []
+}
