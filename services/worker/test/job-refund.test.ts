@@ -174,8 +174,9 @@ describe('end to end with the real ledger', () => {
     await failTheJob(id);
     const b = bot();
     const deps = { refund: httpLedgerRefund('http://ledger.test', HMAC_KEY, toLedger), alert: b.alert };
-    const r = await deliver(deps);
-    expect([r.failed, r.deadLettered]).toEqual([0, 0]);
+    // this test's own event only (the shared outbox may hold events of other tests)
+    const mine = (await jobs`select id, topic, payload from jobs.outbox where payload->>'jobId' = ${id}`)[0]!;
+    await outboxHandler('jobs', port, deps)({ id: Number(mine.id), topic: mine.topic as string, payload: mine.payload });
     expect(await balance(u)).toBe(50);
     expect(await notes(u)).toEqual([expect.objectContaining({ kind: 'job_failed_refunded', payload: expect.objectContaining({ jobId: id, points: 6 }), dedupe_key: `job:${id}` })]);
     expect((await admin`select refunded_at from ledger.spend_log where key = ${'job:' + id}`)[0]!.refunded_at).not.toBeNull();

@@ -2,7 +2,7 @@
 
 | Nima | Buyruq | Natija |
 |---|---|---|
-| Hamma servis va paket testlari | `pnpm check` | worker __WORKER_TESTS__ test (embedded PostgreSQL, har sxema o'z roli bilan), boshqalari ham |
+| Hamma servis va paket testlari | `pnpm check` | worker 247 test (embedded PostgreSQL, har sxema o'z roli bilan), boshqalari ham |
 | Faqat worker | `pnpm --filter @archajon/worker test` | |
 | 100% o'lchovi | `pnpm worker:coverage --strict` | `WORKER COVERAGE COMPLETE` |
 | Mutatsiya isboti | `node packages/db/scripts/mutate-worker.mjs` (`--only <id yoki W07>`, `--list`) | `docs/worker/mutation-report.json` |

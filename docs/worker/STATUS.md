@@ -1,14 +1,14 @@
 # Holat: worker servisi (services/worker, claude/worker-coverage-099e1f, 2026-12-15)
 
-**Xulosa: worker __PERCENT_NOTE__ o'lchovga yetdi (`pnpm worker:coverage --strict`: __OK__/__APPL__ qo'llaniladigan katak dalilli; shu matritsa `main` daraxtida __BASE_OK__/__APPL__ = __BASE_PCT__%), __MUT_CAUGHT__/__MUT_TOTAL__ mutatsiya ushlandi. ARCHA.28 qarorlari (1-4) amalga oshirildi; API yo'li (HTTP route) hali yo'q (pastda, kod).**
+**Xulosa: worker 100% o'lchovga yetdi (`pnpm worker:coverage --strict`: 175/175 qo'llaniladigan katak dalilli; shu matritsa `main` daraxtida 58/175 = 33,1%), 104/104 mutatsiya ushlandi. ARCHA.28 qarorlari (1-4) amalga oshirildi; API yo'li (HTTP route) hali yo'q (pastda, kod).**
 
 ## Nima tekshirildi (haqiqiy buyruqlar)
 | Tekshiruv | Natija |
 |---|---|
-| `pnpm worker:coverage --strict` | __COV_RESULT__ |
-| `node packages/db/scripts/mutate-worker.mjs` | __MUT_RESULT__ |
-| `pnpm check` | __CHECK_RESULT__ |
-| `bash packages/db/scripts/run-sql-tests.sh` (hsm, vaqtinchalik baza) | __SQL_RESULT__ |
+| `pnpm worker:coverage --strict` | `WORKER COVERAGE COMPLETE`, 175/175 qo'llaniladigan katak dalilli (boshqa darvozalar ham: ledger 196/196, api 219/219, bot 150/150, shared 217/217) |
+| `node packages/db/scripts/mutate-worker.mjs` | 104/104 mutatsiya ushlandi (birinchi yurishda 12 tasi omon qolgan edi: zaif testlar to'ldirildi; bittasi cheksiz tsikl qilib yurishni osib qo'ydi, u olib tashlandi, skriptga 240 s vaqt chegarasi qo'shildi) |
+| `pnpm check` | yashil: shared 75, content 85, db 39, bot 190, ledger 127 (+1 ataylab o'tkazilgan), worker 247 (o'tkazilgani yo'q), api 195 (+1 ataylab o'tkazilgan); typecheck yashil |
+| `bash packages/db/scripts/run-sql-tests.sh` (hsm, vaqtinchalik baza) | o'tdi (`V8 MARATHON ... PASS`, `V8 JOBS ENQUEUE PASS`, hamma `CONCURRENT ... PASS`, `UPGRADE ... PASS`), vaqtinchalik bazalar o'chirildi |
 | Haqiqiy provayder/Telegram/ClamAV | **TEKSHIRILMADI** (kalit/token/xizmat yo'q; soxta `fetch`/TCP bilan) |
 
 ## Topilgan xatolar (tuzatildi)
@@ -58,7 +58,8 @@ Qatlamlar: handler, kirish tekshiruvi (input), rol/ruxsat (har bir jadval o'z sx
 4. `select * from jobs.enqueue($user, $kind, $params, 'job:<id>', $spendKeyOrNull, $id)` (API roli `archajon_core` bilan, jadvalga tegmasdan).
 5. Enqueue yiqilsa: API darhol `POST /v1/spend/refund {userId, idempotencyKey: "job:<id>"}` chaqiradi (job yaratilmagan, worker bilmaydi).
 6. Javob `{jobId, created}`; takror so'rov (xuddi shu id/kalit) bir xil `jobId` qaytaradi, ikkinchi marta pul olinmaydi (spend va enqueue ikkalasi kalit bo'yicha idempotent).
-7. Foydalanuvchi uchun tezlik cheklovi (kuniga/soatiga) va selfi yuklash yo'li alohida.
+7. Yangi xato kodlari (`AJ_BAD_JOB`, `AJ_JOB_KEY_REUSED`, ya'ni `AJ020`, va marafon `AJ021`) API javobida chiqsa, `packages/shared/src/errors.ts` ga ham qo'shiladi (hozir hech bir servis ularni qaytarmaydi, shuning uchun ro'yxatga kerak emas).
+8. Foydalanuvchi uchun tezlik cheklovi (kuniga/soatiga) va selfi yuklash yo'li alohida.
 
 ## Ochiq ishlar
 **Kod**
@@ -75,5 +76,5 @@ Qatlamlar: handler, kirish tekshiruvi (input), rol/ruxsat (har bir jadval o'z sx
 **Tashqi**
 - ClamAV (hsm'da bloklangan): kirish skani hozir tur/hajm/belgi/hash tekshiruvi bilan, `CLAMD_HOST` berilgach avtomatik.
 - Haqiqiy OpenAI/Gemini kalitlari: provayder mijozlari faqat soxta `fetch` bilan tekshirilgan; narxlar `costs.ts` da taxminiy.
-- Chrome hsm'da yo'q (`CHROME_EXECUTABLE`): Remotion render testi mahalliy Chrome bo'lmasa o'tkazib yuboriladi.
+- Chrome hsm'da yo'q (`CHROME_EXECUTABLE`): production'da greeting_video ishlamaydi; testda Remotion o'zi chrome-headless-shell yuklaydi (bu yurishda render testi o'tdi).
 - Haqiqiy Telegram bilan reconciliation smoke (egasi tokeni bilan) hali yurmagan.

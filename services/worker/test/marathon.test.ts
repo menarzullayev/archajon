@@ -107,7 +107,7 @@ describe('closing the marathon (SQL function through the worker role)', () => {
   it('only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5', async () => {
     const tz = 'Pacific/Pitcairn';
     const day = await localDay(tz); const noon = await at(tz, day, '12:00');
-    const owners = [];
+    const owners: Awaited<ReturnType<typeof owner>>[] = [];
     for (let i = 0; i < 105; i++) owners.push(await owner(tz, 1000 - i));    // owner 0 has the oldest tree
     const g = await guesser();
     for (const o of owners) await guess(o.tree, g, noon);

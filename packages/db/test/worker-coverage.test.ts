@@ -34,14 +34,14 @@ describe('coverage checker', () => {
     expect(checkEvidence('grep:a/x.sql', dir).ok).toBe(false);
   });
   it('an "ok" cell with no evidence, or with evidence that is not there, is reported as invalid', () => {
-    const r = evaluate(cap(all({ handler: { status: 'ok' }, input: { status: 'ok', evidence: ['file:a/missing'] }, auth: { status: 'ok', evidence: ['file:a/x.sql'] } })), dir);
+    const r = evaluate(cap(all({ handler: { status: 'ok' }, input: { status: 'ok', evidence: ['file:a/missing'] }, role: { status: 'ok', evidence: ['file:a/x.sql'] } })), dir);
     expect(r.invalid.map((x) => x.split(':')[0])).toEqual(['T1/handler', 'T1/input']);
     expect(r.ok).toBe(1);
   });
   it('a layer that is not mentioned counts as a gap, "na" needs a reason, "partial" needs a note', () => {
     const r = evaluate(cap({ handler: { status: 'na' }, input: { status: 'partial', evidence: ['file:a/x.sql'] } }), dir);
     expect(r.invalid).toEqual(expect.arrayContaining(['T1/handler: na needs a reason', 'T1/input: partial needs a note']));
-    expect(r.gaps).toContain('T1/auth');
+    expect(r.gaps).toContain('T1/role');
   });
   it('percent counts only applicable cells that are ok with valid evidence', () => {
     const r = evaluate(cap(all({ handler: { status: 'ok', evidence: ['file:a/x.sql'] }, input: { status: 'gap' } })), dir);

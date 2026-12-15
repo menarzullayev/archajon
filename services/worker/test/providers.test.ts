@@ -31,6 +31,7 @@ describe('language models', () => {
     expect(body.messages[0].content).toContain('qor');
     expect(String(seen[0]!.init.body)).not.toContain(KEY);
     expect(seen[0]!.url).not.toContain(KEY);
+    expect(Object.values(seen[0]!.init.headers as Record<string, string>).filter((v) => v.includes(KEY))).toHaveLength(1);   // exactly one header carries the key
   });
   it('Gemini: key in x-goog-api-key, text parts joined', async () => {
     const seen = fake([json({ candidates: [{ content: { parts: [{ text: 'a ' }, { text: 'b' }] } }] })]);

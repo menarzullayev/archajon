@@ -74,7 +74,7 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
 export type OutboxSourceFactory = (schema: 'core' | 'ledger' | 'jobs') => OutboxSource | null;
 
 /** One pass over the three producer outboxes. A source whose database URL is not configured is skipped, not failed. */
-export async function pumpOutboxes(o: { sources: OutboxSourceFactory; port: MaintenancePort; log: (m: string) => void; deps?: OutboxDeps }) {
+export async function pumpOutboxes(o: { sources: OutboxSourceFactory; port: MaintenancePort; log: (m: string) => void; deps?: OutboxDeps | undefined }) {
   const total = { handled: 0, failed: 0, deadLettered: 0 };
   for (const schema of ['core', 'jobs', 'ledger'] as const) {
     const source = o.sources(schema);

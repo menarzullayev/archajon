@@ -20,7 +20,7 @@ describe('data export, end to end', () => {
   it('builds one private file from all four schemas, marks it ready, and expiry deletes the file', async () => {
     const u = uid();
     await admin`insert into core.users(id, first_name) values (${u}, 'Exp')`;
-    const [{ id }] = await admin<{ id: string }[]>`select core.request_export(${u}) as id`;
+    const id = (await admin<{ id: string }[]>`select core.request_export(${u}) as id`)[0]!.id;
     const c = ctx();
     expect(await run('exports.build', c)).toBeGreaterThanOrEqual(1);
     const row = (await admin`select status, asset_path, bytes from core.data_exports where id = ${id}`)[0]!;
@@ -54,7 +54,7 @@ describe('letter media scan, end to end', () => {
       const u = String(url);
       const fid = decodeURIComponent(/file_id=([^&]+)/.exec(u)?.[1] ?? '');
       if (u.includes('/getFile')) return new Response(JSON.stringify({ ok: true, result: { file_path: `f/${fid}`, file_size: 44 } }));
-      return new Response(media[u.split('/f/')[1]!]!);
+      return new Response(Buffer.from(media[u.split('/f/')[1]!]!));
     }) as unknown as typeof fetch;
     const c = ctx({ botToken: 'test-token-1234', fetch: tg });
     expect(await run('media.scan_letter_media', c)).toBeGreaterThanOrEqual(2);

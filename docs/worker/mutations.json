@@ -813,7 +813,8 @@
       "replace": "if (res.status >= 400) return null;",
       "pkg": "services/worker",
       "tests": [
-        "test/media-scan.test.ts"
+        "test/media-scan.test.ts",
+        "test/survivors2.test.ts"
       ],
       "why": "a Telegram outage would block good files"
     },
@@ -837,7 +838,8 @@
       "replace": "voice: new Set(['audio/ogg', 'image/jpeg']),",
       "pkg": "services/worker",
       "tests": [
-        "test/media-scan.test.ts"
+        "test/media-scan.test.ts",
+        "test/survivors2.test.ts"
       ],
       "why": "a picture would be accepted as a voice message"
     },
@@ -1055,7 +1057,8 @@
       "replace": "order by x.day, x.id",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon.test.ts"
+        "test/marathon.test.ts",
+        "test/survivors2.test.ts"
       ],
       "why": "two workers would both close the same marathon"
     },
@@ -1151,7 +1154,8 @@
       "replace": "result.ok",
       "pkg": "services/worker",
       "tests": [
-        "test/ledger-integrity.test.ts"
+        "test/ledger-integrity.test.ts",
+        "test/survivors2.test.ts"
       ],
       "why": "a truncated Telegram list would be journaled as a clean day"
     },
@@ -1176,7 +1180,8 @@
       "replace": ".catch((e) => { throw e; });\n    const j",
       "pkg": "services/worker",
       "tests": [
-        "test/ledger-integrity.test.ts"
+        "test/ledger-integrity.test.ts",
+        "test/survivors2.test.ts"
       ],
       "why": "the token would leak through an error message"
     },

@@ -692,7 +692,6 @@
       "mutation:W10-bad-cron-retry",
       "mutation:W10-failure-recorded",
       "mutation:W10-cron-dom-dow",
-      "mutation:W10-cron-step",
       "mutation:W10-handler-missing"
      ]
     },
