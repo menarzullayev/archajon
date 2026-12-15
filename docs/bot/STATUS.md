@@ -33,8 +33,8 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 | B16 | `/health`, sozlama tekshiruvi, tokenning loglarda yo'qligi | |
 | B17 | `/qorbobo` | |
 | B18 | Telegram porti adapteri (403, tugma uslubi) | |
-| B19 | Admin bot buyruqlari (`/refunds`, `/flags`, `admin_adjust`): **butun qator `na`**, alohida keyingi PR | |
-| B20 | Oddiy buyruqlar uchun umumiy tezlik chegarasi: **`na`**, qurilmagan, qaror ochiq (pastda) | |
+| B19 | **Endi qurilgan (ARCHA.30 A2):** egasi buyruqlari (`/admin /refunds /flags /user /ban /unban /reports /appeals /support /stats /flags_on /flags_off /promo /broadcast /system`), tugmali qarorlar, pushlar, kunlik xulosa; faqat `OWNER_CHAT_ID`, shaxsiy chat; to'liq tavsif: `docs/admin/STATUS.md` | $ |
+| B20 | Buyruqlar uchun umumiy tezlik chegarasi: **qurilgan** (ARCHA.32, pastda) | $ |
 | B21 | Custom emoji (`archajon_emoji`): matn entity, tugma icon, `CUSTOM_EMOJI=1` (standart o'chiq, egasida Premium kerak) | |
 
 `na` kataklar sababi bilan manifestda yozilgan (masalan: sof funksiya, port yo'q, ichki endpoint matni chaqiruvchidan). Hech bir `ok` katak dalilsiz emas: dalil mavjudligini `packages/db/test/bot-coverage.test.ts` har `pnpm check` da tekshiradi.
@@ -58,9 +58,9 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 | # | Ish | Turi | Holat | Nima kerak |
 |---|---|---|---|---|
 | 1 | `successful_payment` da ledger uzoq vaqt javob bermasa to'lov faqat logda qoladi (qayta urinish xotirada: 0,5+2+5 s; bot qayta ishga tushsa yoki 7,5 s dan keyin yo'qoladi). `replay-paid` qo'lda tiklaydi, avtomatik emas | kod | ochiq | doimiy navbat: yangi migratsiya (`bot.pending_payments`) + qayta urinuvchi sikl; doimiy bazaga tegmaslik uchun alohida PR |
-| 2 | Til tanlovi xotirada (`/lang`): bot qayta ishga tushsa unutiladi (sxemada foydalanuvchi jadvali yo'q) | kod | ochiq | `bot.user_state` ga yozish yoki API'dan o'qish |
-| 3 | Oddiy buyruqlar uchun umumiy tezlik chegarasi yo'q (B20) | egasi qarori | ochiq | kerakmi yoki nginx/Telegram limiti yetarlimi |
-| 4 | Admin bot buyruqlari (B19) | egasi qarori | ochiq | ledger STATUS 4-band bilan birga: bot buyruqlari yoki veb-panel |
+| 2 | ~~Til tanlovi xotirada~~ | yopildi | ARCHA.32: `bot.user_state.lang` (pastda) | |
+| 3 | ~~Oddiy buyruqlar uchun umumiy tezlik chegarasi (B20)~~ | yopildi | ARCHA.32: 10 buyruq/daqiqa | |
+| 4 | ~~Admin bot buyruqlari (B19)~~ | yopildi | ARCHA.30 A2 (veb-panel A3/A4 alohida) | |
 | 5 | Namunalar (fixtures) hujjatdan qo'lda yozilgan, jonli botdan yozib olinmagan | egasi bilan | ochiq | `TESTING.md` "Haqiqiy namunalarni yozib olish"; shu bilan birga smoke test |
 | 6 | Haqiqiy test botga smoke test **ishga tushirilmadi** (`SKIPPED`: env yo'q) | tashqi (token) | blokda | egasi `BOT_SMOKE=1` va test bot tokeni, o'z chat id'si bilan ishga tushiradi |
 | 7 | Deploy muhiti: `SET_WEBHOOK_ON_START=1` (yoki qo'lda `setWebhook`), bot guruhlarda administrator bo'lishi (`chat_member` uchun) | deploy/muhit | ochiq | deploy bosqichida |
@@ -97,3 +97,6 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 | 4 | Til Mini App ga o'tmaydi | kod | odam botda til tanlaydi, hisob esa keyin Telegram tili bilan ochiladi (`/v1/auth` faqat insertda yozadi). Yechim: Mini App birinchi ochilganda tilni botdan so'raydi yoki web_app URL ga `lang` qo'shiladi |
 | 5 | Mini App sozlamalarida "bildirishnomalar" tugmasi | kod | u `user_settings.notify_all` ni yozadi, bot esa o'z kalitini ham o'qiydi: ikkalasini bitta joyga olish kerak (masalan Mini App botning ichki endpointini chaqiradi) |
 | 6 | Funnel hodisalarining kunlik jamlanishi | worker | `analytics.rollup_day` hozir faqat `dau` ni sanaydi; har `<nom>.v1` bo'yicha hisob qo'shish worker sessiyasida (bu PR `services/worker` ga tegmadi) |
+
+## ARCHA.30 A2: egasi buyruqlari (B19)
+Bot admin kuchiga ega emas: u egasining id'sini API'ga aytadi, **rolni, matritsani, sababni, tasdiqni va limitni API hal qiladi** (`docs/admin/STATUS.md`). Bot tomonida: `src/admin.ts` (buyruqlar, tugmalar, push kuzatuvchisi), `src/admin-port.ts` (HMAC port), `src/admin-internal.ts` (API so'raydigan support marshrutlari). Egasi bo'lmagan odam yoki guruhdagi egasi uchun bu buyruqlar yo'q kabi (oddiy "noma'lum buyruq" yoki jimlik). `bot.on('callback_query')` dan oldin `adm:*` tugmalari ro'yxatdan o'tadi; token 64 baytdan oshmaydi. Testlar: `test/admin.test.ts` (31 ta); mutatsiyalar: `B19-*` (11 ta).

@@ -18,7 +18,7 @@ Haqiqiy API xatosi topilmadi: IDOR, ban, HMAC, validatsiya matritsalari va 11 pa
 ## Ochiq ishlar (turi bo'yicha)
 | # | Ish | Turi | Holat |
 |---|---|---|---|
-| 1 | Admin vositasi (refund tasdiqlash, moderator amallari bot buyrug'i sifatida): `AP12/caller`, `AP19/ops` shu sababli `na` | boshqa vazifa (ARCHA.24 qaror 5) | ochiq |
+| 1 | ~~Admin vositasi~~ | yopildi | ARCHA.30 A1/A2: `docs/admin/STATUS.md` (`AP12/caller` va `AP19/ops` uchun bot buyruqlari endi bor) | |
 | 2 | Mini App frontend (`apps/miniapp`) yo'q: barcha `caller` kataklari `na`; shartnoma = `openapi.json` + `contract.test.ts` | boshqa funksiya | ochiq |
 | 3 | PR birlashtirish | ega qarori | ochiq |
 | 4 | Keyset-sahifalash (`offset` hali ishlatiladi, max 10 000; LIST-COVERAGE 120) | kod | ochiq, kichik |
@@ -39,3 +39,6 @@ Yangi HMAC marshrutlar (`/internal/*`, 30 soniyalik oyna): `GET /internal/users/
 **Voronka hodisalari:** `miniapp_opened` (har kirishda) va `tree_created` API o'zi yozadi, qolganlarni bot `/internal/funnel` orqali yuboradi. Odamning id si `HMAC(ANON_PEPPER, "funnel:<id>")` ga aylantiriladi, hodisa nomi versiyali (`start_pressed.v1`), props qat'iy sxema bilan tekshiriladi (`packages/shared/src/funnel.ts`), yozish `core.track_event` (definer funksiya, migratsiya 0025) orqali: API roli `analytics` sxemasiga tegmaydi. **`ANON_PEPPER` o'rnatilmagan bo'lsa hodisa yozilmaydi** (`tracked:false`), login va daraxt yaratish buzilmaydi.
 
 **Topilgan xato (test bilan):** `/internal/funnel` da hodisa nomi `name in FunnelEvents` bilan tekshirilsa `__proto__` o'tib ketardi (500). `Object.hasOwn` ishlatildi (test: `first-start.test.ts`). Mavjud `security.test.ts` dagi "tanasi imzodan keyin o'zgargan" tekshiruvi tanadagi '2' belgisini almashtirardi: yangi marshrutlarda '2' yo'q, tekshiruv hech narsani o'zgartirmay 200 olardi. Endi tanaga bo'sh joy qo'shiladi (har tana uchun ishlaydi).
+
+## ARCHA.30 A1: admin amallari
+Uchta yangi marshrut: `GET /v1/admin/actions` (rolning amallari katalogi), `POST /v1/admin/actions` (bajarish, tayyorlash, tasdiqlash, bekor qilish), `POST /internal/admin/actions` (egasi boti, HMAC). 56 ta amal `src/admin/actions/*`, yagona eshik `src/admin/runner.ts`; to'liq tavsif, rol x amal matritsasi, limitlar va ochiq ishlar: **`docs/admin/STATUS.md`**. Migratsiya 0026: `finance` roli, `core.admin_pending`, `core.admin_view_log`, `core.admin_broadcasts`, `users.sessions_revoked_at`, jobs/analytics oynalari. Sessiya tokeni endi `iat` ni ham qaytaradi (`verifySessionToken`); `sessions_revoked_at` dan eski token 401. `docs/admin/coverage.json` ning AD01-AD18 qatorlari bu marshrutlarni qamraydi; OpenAPI qayta yaratildi.

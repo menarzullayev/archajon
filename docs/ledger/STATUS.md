@@ -50,3 +50,6 @@ Butun baza bo'yicha (LIST-COVERAGE.md): baza bandlari yopilgan; OCHIQ qolganlar:
 - Mutatsiya isboti shu qoidalarni qamraydi (59 ta); u har bir mumkin bo'lgan xatoni isbotlamaydi.
 - Kechikish natijalari dasturchi kompyuteridagi embedded PostgreSQL uchun, ishlab chiqarish va'dasi emas.
 - Doimiy bazadagi migratsiyalar holati yozuvlardan olingan, bu sessiyada tekshirilmadi.
+
+## ARCHA.30: ledger admin tomoni (L28)
+Yangi HMAC marshrutlar: `GET /v1/reports/subscriptions`, `GET|POST /v1/promo-codes`, `POST /v1/promo-codes/:code/deactivate`, `POST /v1/prices/sync`. Har o'zgarish `ledger.audit_log` ga yoziladi (`promo_create`, `promo_deactivate`, `prices_sync`). `prices/sync` katalogni faqat ledger **chiqarilgan** `PRICES_VERSION` ga tenglashtiradi (boshqa versiya = `PRICES_VERSION_MISMATCH`), eski qatorni yopib yangisini ochadi (tarix saqlanadi, ustma-ust tushmaydi). Qo'lda ball uchun yangi marshrut kerak bo'lmadi: mavjud `POST /v1/entries` (`admin_adjust`, auditlanadi). Testlar: `test/admin-endpoints.test.ts` (9 ta); mutatsiyalar `AD16-*` (`docs/admin/mutations.json`).

@@ -14,3 +14,6 @@ Hono, 127.0.0.1:8030, Mini App statikasi shu servisdan.
 1. Salbiy: noto'g'ri/eskirgan initData, o'z archasiga taxmin, ikkinchi taxmin, score>10, 500 belgidan uzun maktub, boshqa birovning daraxtini tahrirlash.
 2. Maktub matni `opens_at` dan oldin hech qachon API javobida ko'rinmaydi (testlangan).
 3. initData va tokenlar loglanmaydi. `pnpm typecheck && pnpm test` yashil.
+
+## ARCHA.32 va ARCHA.30 sozlamalari
+`ANON_PEPPER` (voronka hodisalari uchun anonim id; yo'q bo'lsa hodisalar yozilmaydi), `BOT_URL` (botning ichki support marshrutlari), `ADMIN_ADJUST_DAILY_LIMIT` (qo'lda ball kunlik jami, standart 2000). Admin amallari: `docs/admin/STATUS.md`.
