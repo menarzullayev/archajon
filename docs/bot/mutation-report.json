@@ -1294,6 +1294,68 @@
         "test/bot.test.ts > HTTP port implementations (no network: fakes only) > grammyTelegram: silent sends disable_notification (also after a retry); normal sends do not"
       ],
       "seconds": 4.9
+    },
+    {
+      "id": "B30-topic-payment",
+      "cap": "B30",
+      "caught": true,
+      "failedTests": [
+        "the next private text becomes an ENCRYPTED topic `other` ticket; the owner can read it and answer it like a support message",
+        "feedback and payment support keep separate tickets and separate hourly limits; /cancel stops either",
+        "test/support.test.ts > W4 /feedback > the next private text becomes an ENCRYPTED topic `other` ticket; the owner can read it and answer it like a support message",
+        "test/support.test.ts > W4 /feedback > feedback and payment support keep separate tickets and separate hourly limits; /cancel stops either"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B30-shared-limit",
+      "cap": "B30",
+      "caught": true,
+      "failedTests": [
+        "feedback and payment support keep separate tickets and separate hourly limits; /cancel stops either",
+        "test/support.test.ts > W4 /feedback > feedback and payment support keep separate tickets and separate hourly limits; /cancel stops either"
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "B30-group-allowed",
+      "cap": "B30",
+      "caught": true,
+      "failedTests": [
+        "a group chat never starts feedback intake",
+        "test/support.test.ts > W4 /feedback > a group chat never starts feedback intake"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B19-report-too-long",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "W4: the report text exists in all seven languages, has no unfilled placeholder, stays under 4096 characters with 500 sources, and survives missing money and queue",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > W4: the report text exists in all seven languages, has no unfilled placeholder, stays under 4096 characters with 500 sources, and survives missing money and queue"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B19-report-day-after-send",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "B19-report-no-queue",
+      "cap": "B19",
+      "caught": true,
+      "failedTests": [
+        "W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown",
+        "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown"
+      ],
+      "seconds": 6.8
     }
   ]
 }

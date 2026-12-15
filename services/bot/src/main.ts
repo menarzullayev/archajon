@@ -38,7 +38,7 @@ createPayWorker({
   ...(env.OWNER_CHAT_ID ? { alert: (i) => tg.sendMessage(env.OWNER_CHAT_ID!, `Payment not credited after ${i.attempts} attempts: user ${i.userId}, charge ${i.key.slice(5)}. See docs/bot/STATUS.md (payment queue).`) } : {}),
 }).start();
 if (env.OWNER_CHAT_ID) {
-  createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
+  createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), payQueue: () => payQueue.stats(), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
 }
 if (env.SET_WEBHOOK_ON_START === '1') {
   // class name only: errors from fetch/grammY can embed the token URL
