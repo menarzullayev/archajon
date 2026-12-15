@@ -224,12 +224,22 @@ describe('AI studio', () => {
 });
 
 describe('region and data', () => {
-  it('region: picking one PUTs it to /v1/me', async () => {
-    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', hasTree: false }), 'PUT /v1/me': () => json({ region: 'samarqand', languageCode: 'uz' }) });
+  it('region: picking one and pressing Tayyor PUTs it to /v1/me (the time zone is sent only when changed)', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }), 'PUT /v1/me': () => json({ region: 'samarqand', languageCode: 'uz' }) });
     const r = mount('/region');
     fireEvent.click(await screen.findByRole('radio', { name: 'Samarqand' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: 'samarqand' });
+  });
+  it('region: a foreign country hides the Uzbek region list and sends nothing', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
+    const r = mount('/region');
+    fireEvent.click(await screen.findByRole('radio', { name: /Qozog/ }));
+    expect(screen.queryByRole('radio', { name: 'Samarqand' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    expect(calls.find((c) => c.method === 'PUT')).toBeUndefined();
   });
   it('account deletion is two steps (ask, confirm) and a pending one can be cancelled', async () => {
     let pending = false;
