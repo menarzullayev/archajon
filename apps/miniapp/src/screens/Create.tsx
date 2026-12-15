@@ -9,9 +9,8 @@ import type { Key } from '../i18n/translate.ts';
 import { answer, back, clearDraft, loadDraft, next, QUESTION_COUNT, saveDraft, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Topic } from '../flows/draft.ts';
 import { haptic } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
-import { Tree } from '../tree/Tree.tsx';
-import { Confetti } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
+import { Icon } from '../ui/icons.tsx';
 import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -30,7 +29,7 @@ export function Create() {
   const [own, setOwn] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
   useEffect(() => { saveDraft(d); }, [d]);
-  useBackButton(() => { if (d.questions.length && d.index > 0) update(back); else navigate('/home', { replace: true }); });
+  useBackButton(() => { if (own) setOwn(false); else if (d.questions.length && d.index > 0) update(back); else navigate('/home', { replace: true }); });
 
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
@@ -56,12 +55,29 @@ export function Create() {
     );
   }
 
+  if (own && d.index < QUESTION_COUNT) {
+    return <OwnQuestion onBack={() => setOwn(false)} onUse={(q) => { update((x) => withOwn(x, q)); setOwn(false); }} />;
+  }
+
   if (d.index >= QUESTION_COUNT) {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
-      <Screen align="center" title={t('uiPreviewTitle')} art={<div className="relative w-full"><Confetti /><Tree ornaments={[]} /></div>} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
-        <div className="w-full text-start"><Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} /></div>
+      <Screen title={t('uiCreateNameTitle')} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
+        <div className="flex w-full flex-col gap-6 text-start">
+          <Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
+          <section className="flex flex-col gap-3">
+            <h2 className="m-0 font-heading text-h4 font-bold">{t('uiDesignTitle')}</h2>
+            {/* The design catalogue has no API yet (API gap #17): only the design every tree gets is shown, nothing is priced or locked. */}
+            <div className="grid grid-cols-3 gap-2.5">
+              <button type="button" aria-pressed="true" className="flex min-h-32 flex-col items-center justify-between gap-2 rounded-(--radius-base) border-2 border-accent bg-surface-2 p-2.5 text-center">
+                <Icon name="tree" size={48} className="flex-1 text-accent" />
+                <span className="text-sm font-semibold">{t('uiDesignClassic')}</span>
+              </button>
+            </div>
+            <p className="m-0 text-sm text-muted">{t('uiDesignGap')}</p>
+          </section>
+        </div>
       </Screen>
     );
   }
@@ -72,7 +88,6 @@ export function Create() {
     <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
       footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><Button variant="text" icon="sparkles" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>}</>}>
       <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
-      <OwnQuestion key={d.index} open={own} onOpenChange={setOwn} onUse={(q) => update((x) => withOwn(x, q))} />
     </Screen>
   );
 }

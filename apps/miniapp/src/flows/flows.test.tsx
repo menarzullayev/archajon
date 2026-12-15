@@ -59,7 +59,7 @@ describe('A2 create-tree flow', () => {
     await screen.findByRole('heading', { name: 'Savol 2 / 10' });
     expect(screen.getByRole('button', { name: 'Keyingi' }).hasAttribute('disabled')).toBe(true); // nothing picked on question 2 yet
     for (let n = 2; n <= 10; n++) await answerAndNext(n);
-    await screen.findByRole('heading', { name: 'Archang tayyor' });
+    await screen.findByRole('heading', { name: 'Archangga nom ber' });
     const submit = screen.getByRole('button', { name: 'Archani yaratish' });
     expect(submit.hasAttribute('disabled')).toBe(true); // a title is required
     fireEvent.change(screen.getByLabelText('Archa nomi'), { target: { value: 'Anvarning archasi' } });

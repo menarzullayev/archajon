@@ -1,13 +1,13 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { canShareStory, copyText, saveImage, shareToChannel, shareToChat, shareToStory, treeLink } from '../flows/share.ts';
 import { Button } from './Button.tsx';
-import { Icon } from './icons.tsx';
+import { Icon, type IconName } from './icons.tsx';
 import { useToast } from './Toast.tsx';
 
 const QrCode = lazy(() => import('./QrCode.tsx')); // the QR library is its own chunk: it loads when a share sheet opens
 
-/** Telegram share, channel post, story, QR code and a downloadable picture where the client has them; always a copyable link (link field with Copy, as in Stitch 18). */
+/** Stitch 19: preview card, six share tiles (Telegram, Story, link, QR, channel, picture), link field with copy, QR block, gold primary CTA. */
 export function ShareSheet({ treeId, ownerName, title }: { treeId: string; ownerName: string; title?: string }) {
   const { t } = useI18n();
   const toast = useToast();
@@ -18,6 +18,7 @@ export function ShareSheet({ treeId, ownerName, title }: { treeId: string; owner
   if (!link) return null; // no bot username configured: nothing valid to share
   const text = t('uiShareText', { name: ownerName });
   const copy = async () => { if (await copyText(link)) toast(t('uiCopied')); };
+  const sendChat = () => { if (shareToChat(link, text) === 'unavailable') void copy(); };
   const makePicture = async () => {
     setBusy(true);
     try {
@@ -27,17 +28,40 @@ export function ShareSheet({ treeId, ownerName, title }: { treeId: string; owner
       if ((await saveImage(blob, 'archajon-tree.png')) !== 'preview') toast(t('uiShareImageSaved'), 'success');
     } catch { toast(t('uiShareImageFail'), 'error'); } finally { setBusy(false); }
   };
+  const showQr = () => document.getElementById('share-qr')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   return (
-    <section aria-label={t('uiShare')} className="flex flex-col gap-3">
-      <div className="flex items-center gap-2 rounded-(--radius-base) border border-line bg-surface p-1.5 ps-4">
-        <Icon name="link" size={18} className="shrink-0 text-muted" />
-        <input readOnly value={link} aria-label={t('uiCopyLink')} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-        <Button variant="primary" icon="copy" className="!min-h-12 !w-auto !px-4 !text-sm" onClick={() => void copy()}>{t('uiCopyLink')}</Button>
+    <section aria-label={t('uiShare')} className="flex flex-col gap-4">
+      <div className="flex items-center gap-3 rounded-(--radius-base) border border-line bg-surface p-3">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-(--radius-base) bg-bg">
+          <Icon name="tree" size={32} className="text-accent" />
+        </div>
+        <div className="flex min-w-0 flex-col">
+          <p className="m-0 truncate font-heading text-base font-bold">{title || ownerName}</p>
+          <p className="m-0 truncate text-sm text-muted">{text}</p>
+        </div>
       </div>
-      <Button variant="accent" icon="share" onClick={() => { if (shareToChat(link, text) === 'unavailable') void copy(); }}>{t('uiShare')}</Button>
-      <Button variant="ghost" icon="share" onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }}>{t('uiShareChannel')}</Button>
-      {canShareStory() && <Button variant="ghost" icon="story" onClick={() => shareToStory(link, text)}>{t('uiShareStory')}</Button>}
-      <Button variant="ghost" icon="story" busy={busy} onClick={() => void makePicture()}>{t('uiShareImage')}</Button>
+
+      <div className="grid grid-cols-3 gap-x-2 gap-y-4">
+        <Tile icon="share" label={t('uiShareTelegram')} onClick={sendChat} />
+        <Tile icon="story" label={t('uiShareStory')} disabled={!canShareStory()} onClick={() => shareToStory(link, text)} />
+        <Tile icon="link" label={t('uiCopyLink')} onClick={() => void copy()} />
+        <Tile glyph={<QrGlyph />} label={t('uiShareQr')} onClick={showQr} />
+        <Tile icon="globe" label={t('uiShareChannel')} onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }} />
+        <Tile icon="story" label={t('uiShareImage')} busy={busy} onClick={() => void makePicture()} />
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-(--radius-base) border border-line bg-surface p-3">
+        <div className="flex items-center gap-2">
+          <input readOnly value={link} aria-label={t('uiCopyLink')} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <Button variant="primary" icon="copy" className="!min-h-10 !w-auto !px-3 !text-sm" onClick={() => void copy()}>{t('uiCopyLink')}</Button>
+        </div>
+      </div>
+
+      <figure id="share-qr" className="m-0 flex flex-col items-center gap-2">
+        <figcaption className="text-h4">{t('uiShareQr')}</figcaption>
+        <Suspense fallback={<div aria-hidden className="mx-auto h-44 w-44" />}><QrCode value={link} label={t('uiShareQrAlt')} /></Suspense>
+      </figure>
+
       {picture && (
         <figure className="m-0 flex flex-col items-center gap-2">
           <img src={picture} alt={t('uiShareImage')} className="max-h-72 rounded-(--radius-base)" />
@@ -45,8 +69,27 @@ export function ShareSheet({ treeId, ownerName, title }: { treeId: string; owner
         </figure>
       )}
       <p className="m-0 text-sm text-muted">{t('uiShareImageHint')}</p>
-      <h3 className="m-0 text-h4">{t('uiShareQr')}</h3>
-      <Suspense fallback={<div aria-hidden className="mx-auto h-44 w-44" />}><QrCode value={link} label={t('uiShareQrAlt')} /></Suspense>
+
+      <Button variant="accent" icon="share" onClick={sendChat}>{t('uiShareSend')}</Button>
     </section>
+  );
+}
+
+function Tile({ icon, glyph, label, onClick, disabled, busy }: { icon?: IconName; glyph?: ReactNode; label: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
+  return (
+    <button type="button" aria-label={label} disabled={disabled || busy} onClick={onClick} className="press flex min-w-0 flex-col items-center gap-2 disabled:opacity-40">
+      <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-accent">
+        {busy ? <span aria-hidden className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : glyph ?? (icon && <Icon name={icon} size={24} />)}
+      </span>
+      <span className="w-full truncate text-center text-sm font-medium">{label}</span>
+    </button>
+  );
+}
+
+function QrGlyph() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h3M20 17v3" />
+    </svg>
   );
 }
