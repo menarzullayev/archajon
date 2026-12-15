@@ -156,6 +156,22 @@ describe('money forms', () => {
     mount('/refund');
     await screen.findByRole('button', { name: 'Qayta urinish' });
   });
+  it('send points: the −/+ buttons and the quick amounts set the amount, stay inside 1..daily limit', async () => {
+    h.handler = route({});
+    mount('/send');
+    const amount = await screen.findByLabelText('Ball soni') as HTMLInputElement;
+    const minus = screen.getByRole('button', { name: 'Kamaytirish' }), plus = screen.getByRole('button', { name: 'Oshirish' });
+    expect(minus.hasAttribute('disabled')).toBe(true);           // nothing below 1
+    fireEvent.click(plus);
+    expect(amount.value).toBe('1');
+    fireEvent.click(screen.getByRole('button', { name: '20 ball' }));
+    expect(amount.value).toBe('20');
+    expect(screen.getByRole('button', { name: '20 ball' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(minus);
+    expect(amount.value).toBe('19');
+    fireEvent.click(screen.getByRole('button', { name: '50 ball' }));
+    expect(plus.hasAttribute('disabled')).toBe(true);            // the daily limit is 50
+  });
 });
 
 describe('tree settings', () => {
@@ -267,6 +283,24 @@ describe('transaction history', () => {
     await screen.findByText("Do'st taklifi");
     expect(seen).toEqual([null, '29']);
     expect(screen.queryByRole('button', { name: "Yana ko'rsatish" })).toBeNull(); // last page: nothing more to load
+  });
+  it('filter chips: incoming and outgoing rows are split by the sign of the delta; a filter with no rows says so', async () => {
+    h.handler = () => json({ transactions: [tx(30, 25, 'purchase_pack'), tx(29, -3, 'spend_ai_image')], nextCursor: null });
+    mount('/transactions');
+    await screen.findByText('+25 ball');
+    fireEvent.click(screen.getByRole('button', { name: 'Chiqim' }));
+    expect(screen.queryByText('+25 ball')).toBeNull();
+    expect(screen.getByText('−3 ball')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chiqim' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
+    expect(screen.queryByText('−3 ball')).toBeNull();
+    expect(screen.getByText('+25 ball')).toBeTruthy();
+    h.handler = () => json({ transactions: [tx(30, 25, 'purchase_pack')], nextCursor: null });
+    cleanup();
+    mount('/transactions');
+    await screen.findByText('+25 ball');
+    fireEvent.click(screen.getByRole('button', { name: 'Chiqim' }));
+    await screen.findByText("Bu filtrda harakat yo'q");
   });
   it('an empty history says so', async () => {
     h.handler = () => json({ transactions: [], nextCursor: null });
