@@ -38,3 +38,8 @@ export const jobQuery = (a: Api, id: string) => ({
   queryKey: ['jobs', id] as const, queryFn: () => unwrap(a.GET('/v1/jobs/{id}', { params: { path: { id } } })), retry: noRetryOn4xx,
   refetchInterval: (q: { state: { data?: { state: string } | undefined } }) => (q.state.data && (q.state.data.state === 'done' || q.state.data.state === 'failed') ? false : 3000),
 });
+
+// ARCHA.51c: daily gift, tasks, streak, referral numbers
+export const dailyQuery = (a: Api) => ({ queryKey: ['daily'] as const, queryFn: () => unwrap(a.GET('/v1/me/daily')), retry: noRetryOn4xx });
+export const referralsQuery = (a: Api) => ({ queryKey: ['me', 'referrals'] as const, queryFn: () => unwrap(a.GET('/v1/me/referrals')), retry: noRetryOn4xx });
+export const useDaily = (enabled: boolean) => useQuery({ ...dailyQuery(api), enabled });

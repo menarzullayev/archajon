@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { EntitlementsResponse, EntriesResponse, InvoiceResponse, PaymentsResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { ApplyEntryResponse, EntitlementsResponse, EntriesResponse, InvoiceResponse, PaymentsResponse, ReferralSummaryResponse, SpendResponse, type ApplyEntryRequest, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -36,6 +36,10 @@ export interface LedgerClient {
   entries(userId: number, limit: number, cursor?: number): Promise<EntriesResponse>;
   /** Gives a spend back when the paid work failed. Idempotent. */
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
+  /** ARCHA.51c: books a free grant (daily_gift / daily_task) under the caller's idempotency key; a replay answers duplicate:true. */
+  credit(req: ApplyEntryRequest): Promise<ApplyEntryResponse>;
+  /** ARCHA.51c: how many referral credits the person got and their points. */
+  referralSummary(userId: number): Promise<ReferralSummaryResponse>;
 }
 
 /** HMAC over `${timestamp}.${rawBody}` (see ARCHITECTURE.md rule 1). timestamp = unix seconds. */
@@ -109,6 +113,13 @@ export class HttpLedgerClient implements LedgerClient {
     const res = await this.fetchImpl(`${this.baseUrl}/v1/payments/${userId}?limit=${limit}${cursor ? `&cursor=${cursor}` : ''}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
     return PaymentsResponse.parse(await res.json());
+  }
+  credit(req: ApplyEntryRequest): Promise<ApplyEntryResponse> { return this.post('/v1/entries', req, ApplyEntryResponse, 5_000); }
+  async referralSummary(userId: number): Promise<ReferralSummaryResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/referrals/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return ReferralSummaryResponse.parse(await res.json());
   }
   cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
   redeemPromo(userId: number, code: string, country?: string) {

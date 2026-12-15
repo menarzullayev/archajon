@@ -1934,6 +1934,225 @@
         "test/board.test.ts > query rules and compatibility > a cache older than 15 minutes is ignored: the live board answers"
       ],
       "seconds": 15.3
+    },
+    {
+      "id": "AP45-gift-twice",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "a second claim the same local day is refused and books nothing; 20 parallel taps give exactly one grant",
+        "changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine",
+        "test/retention.test.ts > daily gift > a second claim the same local day is refused and books nothing; 20 parallel taps give exactly one grant",
+        "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
+      ],
+      "seconds": 14
+    },
+    {
+      "id": "AP45-streak-never-resets",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
+        "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
+      ],
+      "seconds": 15.1
+    },
+    {
+      "id": "AP45-milestone-bonus-lost",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
+        "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
+      ],
+      "seconds": 14
+    },
+    {
+      "id": "AP45-zone-guard-removed",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine",
+        "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
+      ],
+      "seconds": 13.4
+    },
+    {
+      "id": "AP45-tree-not-required",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "needs a tree (cheap fake accounts get nothing); the setting can switch that off",
+        "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off"
+      ],
+      "seconds": 16
+    },
+    {
+      "id": "AP45-task-not-today-ignored",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
+        "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
+      ],
+      "seconds": 13.2
+    },
+    {
+      "id": "AP45-task-progress-ignored",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
+        "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
+      ],
+      "seconds": 14.8
+    },
+    {
+      "id": "AP45-task-cap-removed",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap",
+        "test/retention.test.ts > daily tasks > a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap"
+      ],
+      "seconds": 15.1
+    },
+    {
+      "id": "AP45-deleted-guess-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "AP45-banned-guesser-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 15.6
+    },
+    {
+      "id": "AP45-wish-per-tree-off",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "a wish counts once per tree, and only on somebody else's tree",
+        "test/retention.test.ts > daily tasks > a wish counts once per tree, and only on somebody else's tree"
+      ],
+      "seconds": 14.7
+    },
+    {
+      "id": "AP45-day-window-wide",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "AP45-ledger-key-not-stable",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
+        "a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent",
+        "claims each completed task once: 201, booked as daily_task with a user+day+code key; the second claim is 409; the state moves to claimed",
+        "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
+        "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
+      ],
+      "seconds": 15.5
+    },
+    {
+      "id": "AP45-never-marked-paid",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
+        "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed"
+      ],
+      "seconds": 15.3
+    },
+    {
+      "id": "AP45-ledger-error-bubbles",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent",
+        "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
+      ],
+      "seconds": 13.8
+    },
+    {
+      "id": "AP45-open-not-recorded",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
+        "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who"
+      ],
+      "seconds": 14.1
+    },
+    {
+      "id": "AP45-own-open-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
+        "opening a tree twice, deleting the tree or the viewer does not break the counter; unknown/own trees record nothing",
+        "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
+        "test/retention.test.ts > referral numbers > opening a tree twice, deleting the tree or the viewer does not break the counter; unknown/own trees record nothing"
+      ],
+      "seconds": 11.9
+    },
+    {
+      "id": "AP45-erased-joined-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
+        "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "id": "AP45-rewards-error-bubbles",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
+        "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
+      ],
+      "seconds": 15.2
+    },
+    {
+      "id": "AP45-erase-trigger-dropped",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "erasing the account removes streak, claims and opens (the ledger keeps its entries)",
+        "test/retention.test.ts > daily gift > erasing the account removes streak, claims and opens (the ledger keeps its entries)"
+      ],
+      "seconds": 14.5
+    },
+    {
+      "id": "AP45-config-ignored",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "needs a tree (cheap fake accounts get nothing); the setting can switch that off",
+        "amounts come from app_config: change the point value and the grant follows; disabled = FEATURE_OFF everywhere",
+        "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off",
+        "test/retention.test.ts > daily gift > amounts come from app_config: change the point value and the grant follows; disabled = FEATURE_OFF everywhere"
+      ],
+      "seconds": 16.6
     }
   ]
 }

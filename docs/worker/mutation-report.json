@@ -1412,6 +1412,26 @@
         "test/wish-opening.test.ts > wish-opening push > one push per owner with the number of opened wishes, in the owner language; the second run does nothing"
       ],
       "seconds": 6.1
+    },
+    {
+      "id": "W27-gift-reason",
+      "cap": "W27",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid",
+        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid"
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "W27-task-reason",
+      "cap": "W27",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid",
+        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid"
+      ],
+      "seconds": 9.2
     }
   ]
 }

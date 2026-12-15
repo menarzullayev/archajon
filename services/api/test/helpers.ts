@@ -42,6 +42,16 @@ export class FakeLedger implements LedgerClient {
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     return { balance: 7, duplicate: false };
   }
+  credits: import('@archajon/shared').ApplyEntryRequest[] = [];
+  creditFail = false;
+  async credit(req: import('@archajon/shared').ApplyEntryRequest) {
+    this.credits.push(req);
+    if (this.creditFail || this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    const seen = this.credits.filter((c) => c.idempotencyKey === req.idempotencyKey).length > 1;
+    return { entryId: this.credits.length, balance: 10 + this.credits.length, duplicate: seen };
+  }
+  referral = { credited: 3, points: 3 };
+  async referralSummary(userId: number) { if (this.fail) throw new Error('ledger down: secret-ish detail 12345'); return { userId, ...this.referral }; }
   refundAsks: ({ userId: number; reason?: string | undefined } & ({ chargeId: string } | { paymentId: number }))[] = [];
   async requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string) {
     this.refundAsks.push({ userId, ...ref, reason });
@@ -130,6 +140,9 @@ export async function reset(env: Env): Promise<void> {
   env.ledger.spendError = null;
   env.ledger.balance = 20;
   env.ledger.invoiceError = null;
+  env.ledger.credits = [];
+  env.ledger.creditFail = false;
+  env.ledger.referral = { credited: 3, points: 3 };
   env.clock.ms = Date.now();
 }
 

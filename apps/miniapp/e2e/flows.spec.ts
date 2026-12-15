@@ -160,6 +160,115 @@ for (const [name, reply, expected] of [
   await expect(page.getByText(expected)).toBeVisible({ timeout: 15_000 }); // a 5xx is retried twice before the error state shows
 });
 
+// ARCHA.51c retention: daily gift, daily tasks, referral numbers. The server decides the day and the progress; these specs prove what the screen sends and shows.
+import { DAILY, REFERRALS } from './harness.ts';
+const homeWithTasks = (extra: Record<string, { status?: number; json: unknown; delayMs?: number } | (() => { status?: number; json: unknown; delayMs?: number })> = {}) => ({
+  ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/daily': { json: DAILY }, 'GET /v1/me/referrals': { json: REFERRALS }, 'GET /v1/me/balance': { json: { balance: 3 } }, ...extra,
+});
+
+test('tasks: Home shows the gift button, one tap opens the screen with gift, three tasks and counts-only referral numbers', async ({ page }) => {
+  await mockApi(page, homeWithTasks());
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await expect(page.getByRole('heading', { name: 'Vazifalar', level: 1 })).toBeVisible();
+  await expect(page.getByTestId('daily-gift')).toContainText('Ketma-ket kunlar: 2');
+  await expect(page.getByTestId('daily-gift')).toContainText('3-kunda +1 qo\'shimcha ball');
+  await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
+  await expect(page.getByTestId('task-friends_guessed_3')).toHaveAttribute('data-state', 'open');
+  await expect(page.getByTestId('task-wish_1')).toHaveAttribute('data-state', 'claimed');
+  const ref = page.getByTestId('referrals');
+  await expect(ref).toContainText('12'); await expect(ref).toContainText('5'); await expect(ref).toContainText('Faqat sonlar');
+});
+
+test('gift: one claim sends one POST even on a double tap, shows the points and the claimed state', async ({ page }) => {
+  let claimed = false;
+  const seen = await mockApi(page, homeWithTasks({
+    'GET /v1/me/daily': () => ({ json: claimed ? { ...DAILY, gift: { ...DAILY.gift, claimed: true, claimable: false, streak: 3 } } : DAILY }),
+    'POST /v1/me/daily/gift': () => { claimed = true; return { status: 201, delayMs: 300, json: { points: 2, bonus: 1, streak: 3, day: '2026-12-15', paid: true, balance: 5 } }; },
+  }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  const btn = page.getByRole('button', { name: "Sovg'ani olish" });
+  await btn.dblclick();
+  await expect(page.getByText('+2 ball! Ketma-ket kunlar: 3').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana keling." })).toBeDisabled();
+  expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(1);
+});
+
+test('gift: already claimed (409) and too soon after a zone change (429) show a plain message and refresh the state; no balance is invented', async ({ page }) => {
+  let answer = { status: 409, json: { error: 'ALREADY_CLAIMED' } as unknown };
+  const seen = await mockApi(page, homeWithTasks({ 'POST /v1/me/daily/gift': () => answer }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await page.getByRole('button', { name: "Sovg'ani olish" }).click();
+  await expect(page.getByText('Bu allaqachon bajarilgan.').first()).toBeVisible();
+  answer = { status: 429, json: { error: 'CLAIM_TOO_SOON' } };
+  await page.getByRole('button', { name: "Sovg'ani olish" }).click();
+  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'ring.').first()).toBeVisible();
+  expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(2);
+});
+
+test('gift: without a tree the screen asks for one instead of offering a claim that would fail', async ({ page }) => {
+  await mockApi(page, homeWithTasks({ 'GET /v1/me/daily': { json: { ...DAILY, gift: { ...DAILY.gift, claimable: false, needsTree: true } } } }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await expect(page.getByText('Sovg\'a olish uchun avval archa yarating.')).toBeVisible();
+  await expect(page.getByRole('button', { name: "Sovg'ani olish" })).toHaveCount(0);
+});
+
+test('task: claim sends the code once, ledger down (paid:false) says the points will arrive, a task that is not complete has no button', async ({ page }) => {
+  let claimed = false;
+  const seen = await mockApi(page, homeWithTasks({
+    'GET /v1/me/daily': () => ({ json: claimed ? { ...DAILY, tasks: DAILY.tasks.map((t) => (t.code === 'guess_1' ? { ...t, state: 'claimed' } : t)) } : DAILY }),
+    'POST /v1/me/daily/tasks/claim': () => { claimed = true; return { status: 201, delayMs: 300, json: { points: 1, code: 'guess_1', day: '2026-12-15', paid: false, balance: null } }; },
+  }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await expect(page.getByTestId('task-friends_guessed_3').getByRole('button')).toHaveCount(0);
+  await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).dblclick();
+  await expect(page.getByText('Sovg\'a saqlandi, ball tez orada qo\'shiladi.').first()).toBeVisible();
+  await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimed');
+  expect(seen.posts.filter((p) => p.path === '/v1/me/daily/tasks/claim').map((p) => p.body)).toEqual([{ code: 'guess_1' }]);
+});
+
+test('task: a server that says the task is incomplete (409) or not today\'s (404) is shown as an error, not as a success', async ({ page }) => {
+  await mockApi(page, homeWithTasks({ 'POST /v1/me/daily/tasks/claim': { status: 409, json: { error: 'TASK_INCOMPLETE' } } }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).click();
+  await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'ring.').first()).toBeVisible();
+  await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
+});
+
+test('tasks: loading shows the skeleton, a failing server shows the error state with retry that recovers', async ({ page }) => {
+  let fail = true;
+  await mockApi(page, homeWithTasks({ 'GET /v1/me/daily': () => (fail ? { status: 500, delayMs: 200, json: { error: 'INTERNAL' } } : { json: DAILY }) }));
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('home-tasks').click();
+  await expect(page.getByRole('status', { name: 'Yuklanmoqda' }).first()).toBeVisible();
+  const retry = page.getByRole('button', { name: /Qayta/ });
+  await expect(retry).toBeVisible();
+  fail = false;
+  await retry.click();
+  await expect(page.getByTestId('daily-gift')).toBeVisible();
+});
+
+test('guess result: the streak and today\'s task progress appear from the server (API-GAPS 12/14)', async ({ page }) => {
+  await mockApi(page, {
+    ...AUTH, 'GET /v1/trees/me': NO_TREE, 'GET /v1/me/daily': { json: DAILY },
+    [`GET /v1/trees/${TREE_ID}`]: { json: { ...TREE, isOwner: false } },
+    [`GET /v1/trees/${TREE_ID}/quiz`]: { json: { treeId: TREE_ID, title: 'x', alreadyGuessed: false, questions: bank.map((q) => ({ position: q.id - 1, ...q })) } },
+    'GET /v1/me': { json: { id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', hasTree: false } },
+    [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 8, correctAnswers: [], level: 'plain', guessCount: 3 } },
+  });
+  await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
+  await page.getByRole('button', { name: 'Boshlash' }).click();
+  for (let n = 1; n <= 10; n++) { await page.getByRole('radio', { name: 'd' }).click(); await page.getByRole('button', { name: 'Keyingi' }).click(); }
+  await page.getByRole('button', { name: 'Sharimni osish' }).click();
+  await expect(page.getByText('Ketma-ket kunlar: 2')).toBeVisible();
+  await expect(page.getByTestId('result-tasks')).toContainText('Bugungi vazifalar: 2/3');
+});
+
 const BOARD_ME = { category: 'points', period: 'today', computedAt: '2026-12-15T10:05:00Z', me: { rank: 12, score: 3, treeId: TREE_ID, title: 'Anvarning archasi', listed: true },
   entries: [{ rank: 1, treeId: TREE_ID.replace('1111', '2222'), title: 'Sevaraning archasi', level: 'plain', ownerName: 'Sevara', guessCount: 9, isMe: false }] };
 

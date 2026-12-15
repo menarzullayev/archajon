@@ -126,9 +126,10 @@ describe('the admin decides', () => {
   it('RACE: ten parallel approvals reach Telegram once and take the points once', async () => {
     const { u, ch } = await paid(); const { json: { id } } = await ask(u, ch);
     const rs = await Promise.all(Array.from({ length: 10 }, () => decide(id, 'approve')));
-    // late callers resume the same request and get the same idempotent answer; only one of them did the work
-    expect(rs.every((r) => r.status === 200 && r.json.status === 'refunded')).toBe(true);
-    expect(rs.filter((r) => r.json.alreadyRefunded === false)).toHaveLength(1);
+    // a caller that arrives while the refund runs resumes it and gets the same idempotent 200; one that arrives after it finished gets
+    // 409 NOT_PENDING (refunded). Which of the two a given caller sees depends on timing; only one of them did the work either way.
+    expect(rs.every((r) => (r.status === 200 && r.json.status === 'refunded') || (r.status === 409 && r.json.error === 'NOT_PENDING' && r.json.status === 'refunded'))).toBe(true);
+    expect(rs.filter((r) => r.status === 200 && r.json.alreadyRefunded === false)).toHaveLength(1);
     expect(tg.calls).toHaveLength(1); expect(await balanceOf(u)).toBe(0);
     expect(await count(sql`select count(*) n from ledger.entries where idempotency_key = ${`refund:${ch}`}`)).toBe(1);
   });

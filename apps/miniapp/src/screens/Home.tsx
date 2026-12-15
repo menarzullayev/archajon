@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
-import { useMyTree } from '../api/hooks.ts';
+import { useDaily, useMyTree } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -33,6 +33,7 @@ export function Home() {
   const navigate = useNavigate();
   const tree = useMyTree(boot.status === 'ready');
   const friendTree = parseTreeParam(launch.startParam);
+  const daily = useDaily(boot.status === 'ready' && !tree.error);
   const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState<{ id?: number | undefined; displayName: string; score: number; slot: number } | null>(null);
   const [removed, setRemoved] = useState<Removed[]>([]);
@@ -69,6 +70,11 @@ export function Home() {
         <LevelProgress count={data.guessCount} />
         <div className="flex w-full flex-col gap-3 text-start">
           <div className="flex items-center gap-2"><Button variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
+          <button type="button" onClick={() => navigate('/tasks')} data-testid="home-tasks" className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface-2 px-4 py-2 text-start font-semibold">
+            <Icon name="star" className="shrink-0 text-accent-text" /><span className="min-w-0 flex-1">{t('uiHomeTasks')}</span>
+            {daily.data?.gift.claimable && <Chip icon="bolt" tone="gold">{t('uiTaskGot', { n: daily.data.gift.points })}</Chip>}
+            <Icon name="arrowRight" className="shrink-0 text-muted" />
+          </button>
           <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
           {friends.length === 0 ? <EmptyState text={t('uiNoGuesses')}><Button variant="ghost" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button></EmptyState> : (
             <ul className="m-0 flex flex-wrap gap-2 p-0">{friends.map((o) => (

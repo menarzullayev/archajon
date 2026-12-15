@@ -159,6 +159,24 @@ describe('system', () => {
     for (const key of ['bot.token', 'session.secret', 'retention.nonsense', 'ledger.prices', '']) expect((await run('owner', 'system.config_set', { key, value: 1 })).json.error, key).toBe('INVALID_BODY');
     expect((await env.admin`select count(*)::int as n from core.app_config where key not in ('ui.maintenance', 'support.hours', 'retention.outbox_days')`)[0]!.n).toBe(0);
   });
+  it('ARCHA.51c: retention.daily is editable by the owner only inside the ledger\'s backstop bounds, and the API then uses it', async () => {
+    const good = { enabled: true, gift: { points: 2, milestones: { 3: 1, 7: 4 }, cycle_days: 30, require_tree: true }, tasks: { points: 1, targets: { guess_1: 1, guess_3: 3, friend_guessed: 1, friends_guessed_3: 3, wish_1: 1, high_score: 2 } } };
+    const p = await post('owner', { name: 'system.config_set', input: { key: 'retention.daily', value: good }, reason: 'raise the daily gift to 2 points' });
+    expect((await post('owner', { confirm: p.json.token })).status).toBe(200);
+    expect((await env.admin`select value from core.app_config where key = 'retention.daily'`)[0]!.value).toEqual(good);
+    expect((await run('owner', 'system.config_list', {})).json.result.config.map((c: { key: string }) => c.key)).toContain('retention.daily');
+    const bad: unknown[] = [
+      { ...good, gift: { ...good.gift, points: 6 } },                       // above the ledger's per-grant backstop with the biggest bonus
+      { ...good, gift: { ...good.gift, milestones: { 7: 8 } } },
+      { ...good, gift: { ...good.gift, milestones: { zero: 1 } } },
+      { ...good, gift: { ...good.gift, cycle_days: 3 } },
+      { ...good, tasks: { ...good.tasks, points: 3 } },
+      { ...good, tasks: { ...good.tasks, targets: { ...good.tasks.targets, guess_1: 0 } } },   // a zero target would be a free claim
+      { ...good, tasks: { ...good.tasks, targets: { guess_1: 1 } } },
+      { ...good, extra: 1 }, { enabled: 'yes' }, 5,
+    ];
+    for (const value of bad) expect((await run('owner', 'system.config_set', { key: 'retention.daily', value })).json.error, JSON.stringify(value)).toBe('INVALID_BODY');
+  });
   it('status marks a failing schedule and a service that is down', async () => {
     await env.admin`insert into jobs.schedules(name, cron, next_run_at, last_run_at, last_status, last_error) values ('test.ok', '* * * * *', now(), now(), 'ok', null), ('test.bad', '* * * * *', now(), now(), 'failed', 'x')`;
     fakes.bot.up = false;

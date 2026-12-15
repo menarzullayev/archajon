@@ -44,6 +44,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/groups/:chatId/secrets': { body: 'a secret to keep' },
   'post /v1/invoices': { itemId: 'pack_5' },
   'post /v1/me/promo': { code: 'WELCOME2027' },
+  'post /v1/me/daily/tasks/claim': { code: 'guess_1' },
   'post /v1/me/transfers': { toUserId: 3, amount: 5, key: 'transfer-key-1' },
   'post /v1/me/refund-requests': { chargeId: 'charge-1' },
   'post /internal/users/:id/language': { lang: 'ru' },

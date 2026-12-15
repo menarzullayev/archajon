@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 232 * kB], // app shell, router, query, Telegram SDK, Radix kit, all 7 language dictionaries; raised 230 -> 232 (ARCHA.50-W5/W5b: 30 texts x 7 languages); raised 224 -> 230 (W6: 41 new texts x 7 languages for the leaderboard filters, share sheet and delete warning ~ +4.3 kB; the QR code and picture code are lazy chunks, outside this budget); raised 222 -> 224 (wallet history, ARCHA.50-W5); raised 215 -> 222 (tr + ar dictionaries and the Arabic plural/bidi code ~ +3.7 kB, see docs/miniapp/STATUS.md); raised 180 -> 200 (design) -> 215 (166 new texts x 5 languages ~ +14 kB; screens themselves are lazy chunks), see docs/miniapp/STATUS.md
+  ['index-', '.js', 235 * kB], // raised 233 -> 235 (ARCHA.50-W5/W5b: 30 texts x 7 languages); raised 230 -> 233 (ARCHA.51c: 32 retention texts x 7 languages + Tasks route, measured 230.8 kB); app shell, router, query, Telegram SDK, Radix kit, all 7 language dictionaries; raised 224 -> 230 (W6: 41 new texts x 7 languages for the leaderboard filters, share sheet and delete warning ~ +4.3 kB; the QR code and picture code are lazy chunks, outside this budget); raised 222 -> 224 (wallet history, ARCHA.50-W5); raised 215 -> 222 (tr + ar dictionaries and the Arabic plural/bidi code ~ +3.7 kB, see docs/miniapp/STATUS.md); raised 180 -> 200 (design) -> 215 (166 new texts x 5 languages ~ +14 kB; screens themselves are lazy chunks), see docs/miniapp/STATUS.md
   ['TreeScene-', '.js', 260 * kB], // lazy: three.js + r3f
   ['index-', '.css', 12 * kB],
 ];

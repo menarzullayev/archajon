@@ -7,6 +7,16 @@ export const bank = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, body: `Sa
 export const TREE = { id: TREE_ID, title: 'Anvarning archasi', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 2,
   ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Jasur', score: 7, slot: 1 }] };
 
+/** ARCHA.51c: what GET /v1/me/daily answers (day 3 streak, one task claimable, one claimed, one open) and GET /v1/me/referrals (counts only). */
+export const DAILY = { enabled: true, day: '2026-12-15', timezone: 'Asia/Tashkent',
+  gift: { claimed: false, claimable: true, needsTree: false, streak: 2, best: 5, points: 2, bonus: 1, milestones: [{ days: 3, bonus: 1 }, { days: 7, bonus: 2 }, { days: 14, bonus: 3 }, { days: 30, bonus: 5 }] },
+  tasks: [
+    { code: 'guess_1', target: 1, progress: 1, points: 1, state: 'claimable' },
+    { code: 'friends_guessed_3', target: 3, progress: 1, points: 1, state: 'open' },
+    { code: 'wish_1', target: 1, progress: 1, points: 1, state: 'claimed' },
+  ] };
+export const REFERRALS = { opened: 12, joined: 5, guessed: 3, treeLevels: { plain: 3, silver: 1, gold: 1, diamond: 0 }, rewards: { credited: 5, points: 5 } };
+
 export function launchHash(startParam?: string): string {
   const init = `query_id=AAH&user=%7B%22id%22%3A7%2C%22first_name%22%3A%22Anvar%22%2C%22language_code%22%3A%22uz%22%7D&auth_date=1700000000${startParam ? `&start_param=${startParam}` : ''}&signature=c2ln&hash=00`;
   return `#tgWebAppData=${encodeURIComponent(init)}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;

@@ -13,9 +13,10 @@ import { ContentReportBody } from './routes/content-reports.ts';
 import { JobBody, JobsQuery } from './routes/jobs.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
+import { TaskClaimBody } from './routes/daily.ts';
 import { CreateTree, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
 import { VISIBILITIES } from './domain.ts';
-import { EntriesQuery } from '@archajon/shared';
+import { DAILY_TASK_CODES, EntriesQuery } from '@archajon/shared';
 
 /**
  * The single list of HTTP operations. docs/api/openapi.json is generated from it (`pnpm --filter @archajon/api openapi`), the request
@@ -143,6 +144,24 @@ export const Responses = {
     jobs: z.array(z.object({ id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']), createdAt: date, finishedAt: date.nullable(), hasFile: z.boolean(), refunded: z.boolean() })),
     nextCursor: z.string().uuid().nullable(),
   }),
+  daily: z.object({
+    enabled: z.boolean(), day: z.string(), timezone: z.string(),
+    gift: z.object({
+      claimed: z.boolean(), claimable: z.boolean(), needsTree: z.boolean(), streak: z.number().int(), best: z.number().int(),
+      /** points the next claim gives (base + the streak milestone bonus) */
+      points: z.number().int(), bonus: z.number().int(), milestones: z.array(z.object({ days: z.number().int(), bonus: z.number().int() })),
+    }),
+    tasks: z.array(z.object({ code: z.enum(DAILY_TASK_CODES), target: z.number().int(), progress: z.number().int(), points: z.number().int(), state: z.enum(['open', 'claimable', 'claimed']) })),
+  }),
+  /** paid=false: the claim is saved and the ledger booking is retried by the worker (balance is then null) */
+  giftClaimed: z.object({ points: z.number().int(), bonus: z.number().int(), streak: z.number().int(), day: z.string(), paid: z.boolean(), balance: z.number().int().nullable() }),
+  taskClaimed: z.object({ points: z.number().int(), code: z.enum(DAILY_TASK_CODES), day: z.string(), paid: z.boolean(), balance: z.number().int().nullable() }),
+  referrals: z.object({
+    opened: z.number().int(), joined: z.number().int(), guessed: z.number().int(),
+    treeLevels: z.object({ plain: z.number().int(), silver: z.number().int(), gold: z.number().int(), diamond: z.number().int() }),
+    /** from the ledger; null while the ledger cannot be reached */
+    rewards: z.object({ credited: z.number().int(), points: z.number().int() }).nullable(),
+  }),
   ok,
 };
 
@@ -219,6 +238,12 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/invoices', tag: 'billing', summary: 'Ask the ledger for a Stars invoice link (price is the ledger\'s)', auth: 'session', body: InvoiceBody, status: 201, response: Responses.invoice,
     errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'UNKNOWN_ITEM'), ...E(422, 'GIFT_TARGET_REQUIRED', 'GIFT_TO_SELF'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/v1/me/transactions', tag: 'billing', summary: 'The caller\'s points history, newest first, keyset pagination (cursor = nextCursor of the previous page); chargeId is set on purchases', auth: 'session', query: EntriesQuery, status: 200, response: Responses.transactions, errors: { ...E(400, 'INVALID_QUERY'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/me/daily', tag: 'retention', summary: 'Daily gift, streak and today\'s three tasks with progress computed from confirmed events (user-local day)', auth: 'session', status: 200, response: Responses.daily, errors: E(404, 'NOT_FOUND') },
+  { method: 'post', path: '/v1/me/daily/gift', tag: 'retention', summary: 'Claim today\'s gift (once per user-local day; streak bonus at milestones). paid=false means the ledger booking is pending and retried by the worker', auth: 'session', status: 201, response: Responses.giftClaimed,
+    errors: { ...E(404, 'NOT_FOUND', 'FEATURE_OFF'), ...E(409, 'ALREADY_CLAIMED', 'TREE_REQUIRED'), ...E(429, 'CLAIM_TOO_SOON', 'RATE_LIMITED') } },
+  { method: 'post', path: '/v1/me/daily/tasks/claim', tag: 'retention', summary: 'Claim one of today\'s tasks once it is complete (progress is re-read on the server)', auth: 'session', body: TaskClaimBody, status: 201, response: Responses.taskClaimed,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'FEATURE_OFF', 'TASK_NOT_TODAY'), ...E(409, 'ALREADY_CLAIMED', 'TASK_INCOMPLETE'), ...E(429, 'CLAIM_TOO_SOON', 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/me/referrals', tag: 'retention', summary: 'Referral numbers for the caller: opened, joined, guessed, tree levels of those who joined, ledger rewards. Counts only', auth: 'session', status: 200, response: Responses.referrals },
   { method: 'get', path: '/v1/me/balance', tag: 'billing', summary: 'Points balance', auth: 'session', status: 200, response: Responses.balance, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'get', path: '/v1/me/entitlements', tag: 'billing', summary: 'Pro status and owned items', auth: 'session', status: 200, response: Responses.entitlements, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'post', path: '/v1/me/promo', tag: 'billing', summary: 'Redeem a promo code', auth: 'session', body: PromoBody, status: 200, response: Responses.promo,

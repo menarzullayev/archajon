@@ -885,6 +885,42 @@
         "test/daily-report.test.ts"
       ],
       "why": "old failed notifications would be reported as today's errors"
+    },
+    {
+      "id": "AD21-gift-bound",
+      "cap": "AD21",
+      "file": "services/api/src/admin/actions/system.ts",
+      "find": "points: z.number().int().min(1).max(5), milestones",
+      "replace": "points: z.number().int().min(1).max(50), milestones",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the owner could set a gift above the ledger backstop (claims would then stay unpaid)"
+    },
+    {
+      "id": "AD21-target-zero",
+      "cap": "AD21",
+      "file": "services/api/src/admin/actions/system.ts",
+      "find": "z.number().int().min(1).max(10)])) as Record",
+      "replace": "z.number().int().min(0).max(10)])) as Record",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "a zero target would make a task a free claim"
+    },
+    {
+      "id": "AD21-not-whitelisted",
+      "cap": "AD21",
+      "file": "services/api/src/admin/actions/system.ts",
+      "find": "  'retention.daily': z.strictObject({",
+      "replace": "  'retention.daily_off': z.strictObject({",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the retention amounts could not be changed (or listed) in the admin tools"
     }
   ]
 }
