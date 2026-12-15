@@ -18,6 +18,8 @@ const Env = z.object({
   CONSENT_MARKETING_VERSION: z.string().min(1).max(32).default('v1'),
   /** the built Mini App (apps/miniapp/dist); served under /app/. Unset = the API serves no static files at all. */
   MINIAPP_DIST_DIR: z.string().min(1).optional(),
+  /** built apps/admin served under /admin/ (same rules as MINIAPP_DIST_DIR); unset = off */
+  ADMIN_DIST_DIR: z.string().min(1).optional(),
   /** where the bot's internal admin routes (support tickets) live */
   BOT_URL: z.string().url().default('http://127.0.0.1:8032'),
   /** ARCHA.30: most points the manual-adjustment tool may move in one UTC day, in total (each call is also capped at 500) */

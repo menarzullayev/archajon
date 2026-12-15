@@ -118,3 +118,30 @@ describe('/app/ static Mini App', () => {
     await broken.close();
   });
 });
+
+describe('/admin/ static admin app (ADMIN_DIST_DIR)', () => {
+  it('serves the admin dist under /admin/ with the same rules, independent of the Mini App directory', async () => {
+    const adminDist = join(base, 'admin-dist');
+    mkdirSync(join(adminDist, 'assets'), { recursive: true });
+    writeFileSync(join(adminDist, 'index.html'), '<!doctype html><title>Admin</title><div id="admin-root"></div>');
+    writeFileSync(join(adminDist, 'assets', 'index-Zk3Q9xAb.js'), 'console.log("admin")');
+    const both = await makeEnv({ MINIAPP_DIST_DIR: dist, ADMIN_DIST_DIR: adminDist });
+    const adminOnly = await makeEnv({ ADMIN_DIST_DIR: adminDist });
+    try {
+      const page = await both.app.request('/admin/');
+      expect(page.status).toBe(200);
+      expect(await page.text()).toContain('admin-root');
+      expect(h(page, 'cache-control')).toBe('no-cache');
+      expect(h(page, 'content-security-policy')).toBe(APP_CSP);
+      expect(h(await both.app.request('/admin/assets/index-Zk3Q9xAb.js'), 'cache-control')).toBe('public, max-age=31536000, immutable');
+      expect(await (await both.app.request('/admin/settings/users')).text()).toContain('admin-root');   // SPA fallback
+      expect((await both.app.request('/admin/assets/missing.js')).status).toBe(404);
+      expect(await (await both.app.request('/app/')).text()).toContain('<div id="root">');   // the Mini App is untouched
+      const redirect = await both.app.request('/admin');
+      expect([redirect.status, h(redirect, 'location')]).toEqual([308, '/admin/']);
+      expect((await adminOnly.app.request('/app/')).status).toBe(404);   // each mount is independent
+      expect((await off.app.request('/admin/')).status).toBe(404);   // off when ADMIN_DIST_DIR is unset
+    } finally { await both.close(); await adminOnly.close(); }
+  });
+});
+

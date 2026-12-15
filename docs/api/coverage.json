@@ -2282,13 +2282,13 @@
     },
     {
       "id": "AP29",
-      "name": "Mini App statik xizmati: /app/* (MINIAPP_DIST_DIR), SPA fallback, kesh, CSP/frame-ancestors Telegram web uchun",
+      "name": "Mini App va admin statik xizmati: /app/* (MINIAPP_DIST_DIR) va /admin/* (ADMIN_DIST_DIR), SPA fallback, kesh, CSP/frame-ancestors Telegram web uchun",
       "securityCritical": true,
       "cells": {
         "route": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/routes/static.ts::app.use('/app/*', handler)"
+            "grep:services/api/src/routes/static.ts::app.use(`${prefix}/*`, handler)"
           ]
         },
         "validation": {
