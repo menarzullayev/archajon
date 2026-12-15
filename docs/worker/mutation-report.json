@@ -1357,6 +1357,61 @@
         "test/achievements-sources.test.ts > marketing source purchases from the ledger events > a purchase of a person with a source is stored once and marked on refund; a person without a source stores nothing"
       ],
       "seconds": 9.5
+    },
+    {
+      "id": "W26-quiet-not-bypassed",
+      "cap": "W26",
+      "caught": true,
+      "failedTests": [
+        "one push per owner with the number of opened wishes, in the owner language; the second run does nothing",
+        "bypasses quiet hours and the 3 a day limit (ARCHA.42): it is due within the 30 s jitter",
+        "test/wish-opening.test.ts > wish-opening push > one push per owner with the number of opened wishes, in the owner language; the second run does nothing",
+        "test/wish-opening.test.ts > wish-opening push > bypasses quiet hours and the 3 a day limit (ARCHA.42): it is due within the 30 s jitter"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "W26-stop-ignored",
+      "cap": "W26",
+      "caught": true,
+      "failedTests": [
+        "nobody who pressed /stop, was banned or erased gets a push, and their wishes are still marked as handled",
+        "test/wish-opening.test.ts > wish-opening push > nobody who pressed /stop, was banned or erased gets a push, and their wishes are still marked as handled"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "W26-grace-removed",
+      "cap": "W26",
+      "caught": true,
+      "failedTests": [
+        "grace window: a wish that opened more than 48 hours ago (worker was down) is marked without a push; early-unlocked wishes are not counted",
+        "test/wish-opening.test.ts > wish-opening push > grace window: a wish that opened more than 48 hours ago (worker was down) is marked without a push; early-unlocked wishes are not counted"
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "W26-banned-pushed",
+      "cap": "W26",
+      "caught": true,
+      "failedTests": [
+        "nobody who pressed /stop, was banned or erased gets a push, and their wishes are still marked as handled",
+        "test/wish-opening.test.ts > wish-opening push > nobody who pressed /stop, was banned or erased gets a push, and their wishes are still marked as handled"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "W26-not-marked",
+      "cap": "W26",
+      "caught": true,
+      "failedTests": [
+        "one push per owner with the number of opened wishes, in the owner language; the second run does nothing",
+        "the year is the year of the owner LOCAL opening (ARCHA.45), and one push per owner and year even if more wishes open later",
+        "nobody who pressed /stop, was banned or erased gets a push, and their wishes are still marked as handled",
+        "grace window: a wish that opened more than 48 hours ago (worker was down) is marked without a push; early-unlocked wishes are not counted",
+        "test/wish-opening.test.ts > wish-opening push > one push per owner with the number of opened wishes, in the owner language; the second run does nothing"
+      ],
+      "seconds": 6.1
     }
   ]
 }

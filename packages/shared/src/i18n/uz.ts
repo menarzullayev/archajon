@@ -19,6 +19,7 @@ export const uz = {
   nModRestrict: "⚠️ Moderator qarori sizga tegishli. Rozi bo'lmasangiz, e'tiroz bildirishingiz mumkin.", nModRelief: '✅ Oldingi qaror bekor qilindi.',
   nAppealAccepted: "✅ E'tirozingiz qabul qilindi: qaror bekor qilindi.", nAppealRejected: "E'tirozingiz ko'rib chiqildi: qaror o'z kuchida qoldi.",
   nExportReady: "📦 Ma'lumotlaringiz tayyor. Yuklab olish havolasi 7 kun amal qiladi.", nExportFailed: "❌ Ma'lumotlarni tayyorlab bo'lmadi. Keyinroq qayta so'rang.",
+  nLettersOpened: "🎄 Yangi yil bilan! Tilaklar qutingiz ochildi. Tilaklar soni: {n}.", btnOpenWishes: "🎁 Tilaklarni ochish",
   nGiftReceived: "🎁 Archangizga sovg'a keldi!", nGuessReceived: "🎯 Kimdir archangizni topishga urindi. Natijani ko'ring.",
   nJobDone: '✨ Buyurtmangiz tayyor.', nJobFailed: "❌ Buyurtmani bajarib bo'lmadi. Ballaringiz qaytariladi.", btnDecision: "📋 Qarorni ko'rish", btnYourData: "📦 Ma'lumotlarim",
   sirGroup: "🤫 Sizni bu guruh a'zosi deb tasdiqladim. Anonim sirlarni ochish uchun pastdagi tugmani bosing.", sirOpen: '🤫 Guruh sirlari', sirPrivate: "Bu buyruqni guruhda yuboring: bot sizni guruh a'zosi ekaningizni tasdiqlaydi.", btnSir: '🤫 Sirlarni ochish',

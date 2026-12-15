@@ -1383,6 +1383,78 @@
         "test/admin.test.ts"
       ],
       "why": "the owner's refund push would show the whole payment id again"
+    },
+    {
+      "id": "B29-not-silent",
+      "cap": "B29",
+      "file": "services/bot/src/notifier.ts",
+      "find": "r.buttons, silent ? { silent: true } : undefined);",
+      "replace": "r.buttons);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "the midnight push would ring every phone"
+    },
+    {
+      "id": "B29-stop-ignored",
+      "cap": "B29",
+      "file": "services/bot/src/notifier.ts",
+      "find": "STOP_KINDS.includes(n.kind) && await o.isOff",
+      "replace": "VALUE_KINDS.includes(n.kind) && await o.isOff",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "a person who pressed /stop after the push was queued would still get it"
+    },
+    {
+      "id": "B29-no-pace",
+      "cap": "B29",
+      "file": "services/bot/src/notifier.ts",
+      "find": "if (silent) await (o.pace",
+      "replace": "if (false as boolean) await (o.pace",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "thousands of pushes at once would hit Telegram's flood limit"
+    },
+    {
+      "id": "B29-no-deeplink",
+      "cap": "B29",
+      "file": "services/bot/src/notifier.ts",
+      "find": "buttons: open(t(l, 'btnOpenWishes'), 'letters')",
+      "replace": "buttons: open(t(l, 'btnOpenWishes'))",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "the button would open the tree, not the wishes"
+    },
+    {
+      "id": "B29-single-batch",
+      "cap": "B29",
+      "file": "services/bot/src/notifier.ts",
+      "find": "if (batch.length < size) break;",
+      "replace": "break;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "only 20 pushes every 3 seconds would go out: a big audience would wait for hours"
+    },
+    {
+      "id": "B29-http-not-silent",
+      "cap": "B29",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "...(opts?.silent ? { disable_notification: true } : {}),",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/bot.test.ts"
+      ],
+      "why": "the silent flag would never reach Telegram"
     }
   ]
 }

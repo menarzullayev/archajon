@@ -69,7 +69,53 @@ describe('notification sender', () => {
   });
 });
 
+describe('W2 wishes-opened push (ARCHA.42)', () => {
+  const quick = () => createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, batch: 3, pace: async () => {}, isOff: async (u) => u === 5102 });
+  it('is sent SILENTLY with an "open the wishes" Mini App button; other kinds keep their sound', async () => {
+    await enqueue(5101, 'letters_opened', { count: 4, year: 2027, lang: 'ru' }, 'letters_opened:2027');
+    await enqueue(5103, 'export_ready', {}, 'n-loud');
+    await quick().drain();
+    const w = tg.sent.find((s) => s.chatId === 5101)!, loud = tg.sent.find((s) => s.chatId === 5103)!;
+    expect(w.silent).toBe(true); expect(loud.silent).toBeUndefined();
+    expect(w.text).toContain('Пожеланий: 4');
+    expect((w.buttons![0]![0] as { webApp: string; text: string }).webApp).toBe(`${BASE}/app/?startapp=letters`);
+  });
+  it('skips a person who pressed /stop after it was queued, marks a blocked chat once and never retries it', async () => {
+    const stopped = await enqueue(5102, 'letters_opened', { count: 1, lang: 'en' }, 'letters_opened:2027', true);
+    const gone = await enqueue(5101, 'letters_opened', { count: 1, lang: 'ru' }, 'letters_opened:2027', true);
+    tg.blocked.add(5101);
+    await quick().drain();
+    expect((await status(stopped!)).status).toBe('cancelled');
+    expect((await status(gone!)).status).toBe('blocked');
+    await quick().drain();
+    expect(tg.sent).toHaveLength(0);
+  });
+  it('drains a burst bigger than one batch in one pass and waits between silent sends (about 25 a second)', async () => {
+    for (let i = 0; i < 7; i++) await core`insert into core.users(id, first_name) values (${5200 + i}, 'x') on conflict do nothing`;
+    for (let i = 0; i < 7; i++) await enqueue(5200 + i, 'letters_opened', { count: 2, lang: 'uz' }, 'letters_opened:2027');
+    let waits = 0;
+    const n = createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, batch: 3, pace: async () => { waits++; } });
+    expect(await n.drain()).toBe(7);
+    expect(waits).toBe(7);
+    expect(tg.sent.every((s) => s.silent)).toBe(true);
+  });
+  it('the default pace is 40-50 ms per message', async () => {
+    await enqueue(5103, 'letters_opened', { count: 1, lang: 'uz' }, 'letters_opened:2027');
+    const t0 = Date.now();
+    await createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE }).drain();
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(35);
+  });
+});
+
 describe('render', () => {
+  it('the wishes-opened text exists in all seven languages with the count and a letters deep link; a bad count is shown as 0', () => {
+    for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar']) {
+      const r = render({ id: 1, userId: 1, kind: 'letters_opened', payload: { lang, count: 12 } }, BASE)!;
+      expect(r.text, lang).toContain('12'); expect(r.text, lang).not.toContain('{n}');
+      expect((r.buttons![0]![0] as { webApp: string }).webApp, lang).toBe(`${BASE}/app/?startapp=letters`);
+    }
+    expect(render({ id: 1, userId: 1, kind: 'letters_opened', payload: { lang: 'en', count: 'x' } }, BASE)!.text).toContain('Wishes: 0');
+  });
   const n = (kind: string, payload: Record<string, unknown>): QueuedNotification => ({ id: 1, userId: 1, kind, payload });
   it('relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so', () => {
     expect(render(n('moderation_action', { kind: 'unban', lang: 'en' }), BASE)!.buttons).toBeUndefined();

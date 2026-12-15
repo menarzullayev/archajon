@@ -20,6 +20,7 @@ export const tr: Record<Key, string> = {
   nModRestrict: "⚠️ Bir moderatör kararı sizi ilgilendiriyor. Katılmıyorsanız itiraz edebilirsiniz.", nModRelief: "✅ Önceki karar geri alındı.",
   nAppealAccepted: "✅ İtirazınız kabul edildi: karar geri alındı.", nAppealRejected: "İtirazınız incelendi: karar geçerliliğini koruyor.",
   nExportReady: "📦 Verileriniz hazır. İndirme bağlantısı 7 gün geçerlidir.", nExportFailed: "❌ Verileriniz hazırlanamadı. Lütfen daha sonra tekrar isteyin.",
+  nLettersOpened: "🎄 Yeni yılınız kutlu olsun! Dilek kutunuz açıldı. Dilek sayısı: {n}.", btnOpenWishes: "🎁 Dilekleri aç",
   nGiftReceived: "🎁 Ağacınıza bir hediye geldi!", nGuessReceived: "🎯 Biri sizin testinizi çözdü. Sonucu görün.",
   nJobDone: "✨ Siparişiniz hazır.", nJobFailed: "❌ Sipariş tamamlanamadı. Puanlarınız iade edilecek.", btnDecision: "📋 Kararı gör", btnYourData: "📦 Verilerim",
   sirGroup: "🤫 Bu grubun üyesi olduğunuzu doğruladım. Anonim sırları açmak için düğmeye dokunun.", sirOpen: "🤫 Grup sırları", sirPrivate: "Bu komutu bir grupta gönderin: bot grup üyesi olduğunuzu doğrulayacak.", btnSir: "🤫 Sırları aç",

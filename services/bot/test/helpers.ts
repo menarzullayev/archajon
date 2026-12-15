@@ -18,7 +18,7 @@ export const WEBHOOK_SECRET = 'whsecret-0123456789';
 export const PATH_SECRET = 'pathsecret-0123456789';
 export const USERNAME = 'archajon_test_bot';
 
-export interface Sent { chatId: number; text: string; buttons?: Button[][] | undefined }
+export interface Sent { chatId: number; text: string; buttons?: Button[][] | undefined; silent?: true }
 
 export class FakeTelegram implements TelegramPort {
   sent: Sent[] = [];
@@ -26,9 +26,9 @@ export class FakeTelegram implements TelegramPort {
   preCheckout: { id: string; ok: boolean; error?: string | undefined }[] = [];
   inline: { id: string; results: InlineResult[]; cacheTime: number }[] = [];
   blocked = new Set<number>();
-  async sendMessage(chatId: number, text: string, buttons?: Button[][]) {
+  async sendMessage(chatId: number, text: string, buttons?: Button[][], opts?: { silent?: boolean }) {
     if (this.blocked.has(chatId)) throw new BlockedError();
-    this.sent.push({ chatId, text, buttons });
+    this.sent.push({ chatId, text, buttons, ...(opts?.silent ? { silent: true } : {}) });
   }
   animations: { chatId: number; animation: string; caption: string; buttons?: Button[][] | undefined }[] = [];
   failAnimation: Error | null = null;

@@ -1678,6 +1678,74 @@
      ]
     }
    }
+  },
+  {
+   "id": "W26",
+   "name": "Tilaklar ochilish push'i (W2, ARCHA.41/42/45): core.notify_opened_letters() har daqiqada, egasiga BITTA push (kind letters_opened), tinch soat va kuniga 3 limitidan o'tadi, /stop va ban hisobga olinadi, 48 soatlik grace",
+   "moneyCritical": false,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/scheduler.ts::'core.notify_opened_letters'",
+      "test:services/worker/test/wish-opening.test.ts::a bad limit is refused; the schedule handler logs counts only"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/wish-opening.test.ts::one push per owner with the number of opened wishes",
+      "test:services/worker/test/wish-opening.test.ts::a wish that is still closed is left alone",
+      "test:services/worker/test/wish-opening.test.ts::grace window"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/wish-opening.test.ts::two workers at once queue exactly one push"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/wish-opening.test.ts::the year is the year of the owner LOCAL opening",
+      "grep:packages/db/migrations/0033_wish_opening_push.sql::on conflict (user_id, dedupe_key) do nothing"
+     ]
+    },
+    "retry": {
+     "status": "na",
+     "why": "restart-safe: holat core.letters.open_notified_at da; ishchi to'xtab qolsa keyingi daqiqada davom etadi, 48 soatdan eskisi push'siz belgilanadi (grace)"
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0033_wish_opening_push.sql::for update skip locked",
+      "test:services/worker/test/wish-opening.test.ts::two workers at once queue exactly one push"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W26-quiet-not-bypassed",
+      "mutation:W26-stop-ignored",
+      "mutation:W26-grace-removed",
+      "mutation:W26-banned-pushed",
+      "mutation:W26-not-marked"
+     ]
+    },
+    "ops": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W26"
+     ]
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W26"
+     ]
+    }
+   }
   }
  ]
 }

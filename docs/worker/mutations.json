@@ -1532,6 +1532,66 @@
         "test/achievements-sources.test.ts"
       ],
       "why": "a redelivered payment event would fail or count the purchase twice"
+    },
+    {
+      "id": "W26-quiet-not-bypassed",
+      "cap": "W26",
+      "file": "packages/db/migrations/0033_wish_opening_push.sql",
+      "find": "'letters_opened:' || v_year, true,",
+      "replace": "'letters_opened:' || v_year, false,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/wish-opening.test.ts"
+      ],
+      "why": "the push would wait for the end of the quiet hours or the daily limit instead of arriving at midnight"
+    },
+    {
+      "id": "W26-stop-ignored",
+      "cap": "W26",
+      "file": "packages/db/migrations/0033_wish_opening_push.sql",
+      "find": "coalesce(us.language, u.language_code, 'uz'), coalesce(us.notify_all, true)",
+      "replace": "coalesce(us.language, u.language_code, 'uz'), true",
+      "pkg": "services/worker",
+      "tests": [
+        "test/wish-opening.test.ts"
+      ],
+      "why": "a person who pressed /stop would still get the push"
+    },
+    {
+      "id": "W26-grace-removed",
+      "cap": "W26",
+      "file": "packages/db/migrations/0033_wish_opening_push.sql",
+      "find": "count(*) filter (where l.opens_at > now() - p_grace and not exists",
+      "replace": "count(*) filter (where not exists",
+      "pkg": "services/worker",
+      "tests": [
+        "test/wish-opening.test.ts"
+      ],
+      "why": "after a long outage everybody would get a stale 'it opened' message"
+    },
+    {
+      "id": "W26-banned-pushed",
+      "cap": "W26",
+      "file": "packages/db/migrations/0033_wish_opening_push.sql",
+      "find": "where u.id = r.owner_id and u.deleted_at is null and u.banned_at is null;",
+      "replace": "where u.id = r.owner_id and u.deleted_at is null;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/wish-opening.test.ts"
+      ],
+      "why": "a banned person would be messaged"
+    },
+    {
+      "id": "W26-not-marked",
+      "cap": "W26",
+      "file": "packages/db/migrations/0033_wish_opening_push.sql",
+      "find": "update core.letters set open_notified_at = now() where id = any(r.ids);",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/wish-opening.test.ts"
+      ],
+      "why": "the same wishes would be looked at again every minute"
     }
   ]
 }

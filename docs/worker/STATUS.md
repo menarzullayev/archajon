@@ -81,3 +81,25 @@ Qatlamlar: handler, kirish tekshiruvi (input), rol/ruxsat (har bir jadval o'z sx
 - Haqiqiy OpenAI/Gemini kalitlari: provayder mijozlari faqat soxta `fetch` bilan tekshirilgan; narxlar `costs.ts` da taxminiy.
 - Chrome hsm'da yo'q (`CHROME_EXECUTABLE`): production'da greeting_video ishlamaydi; testda Remotion o'zi chrome-headless-shell yuklaydi (bu yurishda render testi o'tdi).
 - Haqiqiy Telegram bilan reconciliation smoke (egasi tokeni bilan) hali yurmagan.
+
+## W26: tilaklar ochilish push'i (W2, branch `feat/w2-wish-opening-push`, migratsiya 0033)
+**Qaror:** ARCHA.41 (push quriladi va jonli sinaladi), ARCHA.42 (tinch soat 22:00-08:00 va kuniga 3 limitidan o'tadi, OVOZSIZ, `/stop` qilganga yuborilmaydi), ARCHA.45 (`opens_at` = qabul qiluvchining mahalliy yangi yil yarim tuni, zona noma'lum bo'lsa Asia/Tashkent; bu 0011 da bor edi, o'zgarmadi; vaqt zonasini Mini App saqlashi W3).
+
+**Qanday ishlaydi.** Jadval `core.notify_opened_letters` (har daqiqa, `* * * * *`) `opens_at <= now()` va `open_notified_at is null` bo'lgan tilaklarni `for update skip locked` bilan oladi (bir paytda ikki ishchi bir qatorni olmaydi), egasi bo'yicha guruhlaydi va har egasiga BITTA `letters_opened` bildirishnomasini `core.notifications` ga yozadi (`payload`: `count`, `year`, `lang`). Kalit `letters_opened:<egasining mahalliy ochilish yili>` + `unique (user_id, dedupe_key)`: qayta ishga tushirish, ikkinchi ishchi yoki yiqilishdan keyingi qayta urinish ikkinchi push yaratmaydi (bir foydalanuvchi + yil). `transactional = true` yozuvi tinch soat/limit triggerini chetlab o'tadi, shuning uchun `/stop` (`user_settings.notify_all`) shu yerda tekshiriladi va bot yuborish paytida yana tekshiradi. Ban qilingan, o'chirilgan hisoblarga push yo'q. `send_after = now() + 0..30 s` (tasodifiy jitter).
+**Holat bazada.** `core.letters.open_notified_at`: ishchi yoki bot to'xtab qolsa, keyingi daqiqada o'sha joydan davom etadi. **Grace oynasi 48 soat:** undan eski ochilgan tilak push'siz "ko'rilgan" deb belgilanadi (uzoq uzilishdan keyin eskirgan xabar yuborilmaydi). Erta ochilgan (to'langan `letter_unlocks`) tilaklar sanalmaydi. Migratsiya vaqtida allaqachon ochiq tilaklar belgilab qo'yiladi (ularga push yo'q).
+**Yuborish (bot, B29).** Mavjud navbat (`core.notification_claim`: `FOR UPDATE SKIP LOCKED`, 10 daqiqadan eski `sending` qayta olinadi, 5 urinishdan keyin `failed`). Telegram 403 (bot bloklangan / chat o'chgan) = `blocked`, qayta urinilmaydi. Ovozsiz (`disable_notification`), ~25 xabar/soniya (40 ms + 0-10 ms jitter), tugma "Tilaklarni ochish" -> `/app/?startapp=letters` (Mini App Home shu parametrni `/letters` ga aylantiradi, har ishga tushishda bir marta).
+**Bajarilmagan / farq:** (1) xabar matnida `tg-time` (mahalliy vaqt) entity yo'q: push aynan ochilish payti yuboriladi, ko'rsatiladigan vaqt yo'q va Bot API'ning bu entity'si grammY tiplarida mavjud emas; (2) "qayta yuborishdan oldin o'qib tekshirish": Telegram yuborilgan xabarni o'qib tekshirishga imkon bermaydi; o'rniga har yuborishdan oldin `/stop` qayta tekshiriladi, qatorning holati `sending` bo'lishi `notification_finish` da tekshiriladi, va yiqilish natijasida qayta olingan (10 daqiqadan eski `sending`) qator bir marta qayta yuboriladi (kamdan-kam ikki marta yetishi mumkin).
+
+### Jonli sinov (sinov rejimi, prod kodi o'zgarmaydi)
+Faqat sinov hisobining o'z tilagiga tegiladi (hsm bazasiga qo'lda, egasining ruxsati bilan):
+```sql
+-- 1) sinov tilagini yaqin vaqtga qo'yish (trigger aniq qiymatni hurmat qiladi) va "xabar berildi" belgisini olib tashlash
+update core.letters set opens_at = now() + interval '2 minutes', open_notified_at = null where id = <LETTER_ID>;
+-- 2) push ~2 daqiqada (+0..30 s jitter) keladi. Qayta sinash uchun shu hisobning eski yozuvini o'chirish:
+delete from core.notifications where user_id = <OWNER_ID> and kind = 'letters_opened' and dedupe_key = 'letters_opened:2026';
+-- 3) kutmasdan qo'lda ishga tushirish (worker jadvali bilan bir xil funksiya):
+select * from core.notify_opened_letters();
+-- 4) sinovdan keyin tilakni asl holatiga qaytarish
+update core.letters set opens_at = timestamptz '2027-01-01 00:00:00+05', open_notified_at = null where id = <LETTER_ID>;
+```
+Sinov kaliti `letters_opened:2026` (mahalliy ochilish yili), haqiqiysi `letters_opened:2027`: sinov haqiqiy push'ni to'smaydi. Asl `opens_at` qiymatini egasining vaqt zonasi bilan tiklash: `select core.next_new_year(<timezone>, now())`.
