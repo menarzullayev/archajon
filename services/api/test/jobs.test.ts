@@ -132,6 +132,12 @@ describe('POST /v1/jobs', () => {
     expect((await call(env, 'POST', '/v1/jobs', { token: a, raw: 'not json' })).json).toEqual({ error: 'INVALID_JSON' });
   });
 
+  it('accepts Kazakh and Tajik as the language of a poem and a greeting; any other language is still refused', async () => {
+    expect((await post(a, { kind: 'poem', params: { prompt: 'x', language: 'kk' }, idempotencyKey: 'key-lang-0001' })).status).toBe(202);
+    expect((await post(a, { kind: 'greeting_video', params: { name: 'Ali', recipientKind: 'friend', language: 'tg' }, idempotencyKey: 'key-lang-0002' })).status).toBe(202);
+    expect((await post(a, { kind: 'poem', params: { prompt: 'x', language: 'de' }, idempotencyKey: 'key-lang-0003' })).status).toBe(400);
+  });
+
   it('trims the prompt before it is stored and accepts a name with an apostrophe', async () => {
     await post(a, { kind: 'poem', params: { prompt: '   spaced   ', language: 'ru' }, idempotencyKey: 'key-trim-0001' });
     await post(a, { kind: 'greeting_video', params: { name: "O'tkir", recipientKind: 'teacher', language: 'en' }, idempotencyKey: 'key-trim-0002' });

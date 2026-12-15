@@ -733,6 +733,54 @@
     "test/economy.test.ts"
    ],
    "why": "the revenue report would ignore its date range"
+  },
+  {
+   "id": "L29-other-users",
+   "cap": "L29",
+   "file": "services/ledger/src/app.ts",
+   "find": "where user_id = ${id.data} and (${q.data.cursor ?? null}::bigint is null",
+   "replace": "where (${id.data}::bigint is not null) and (${q.data.cursor ?? null}::bigint is null",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/entries.test.ts"
+   ],
+   "why": "a person's history would include everybody's entries"
+  },
+  {
+   "id": "L29-oldest-first",
+   "cap": "L29",
+   "file": "services/ledger/src/app.ts",
+   "find": "order by id desc limit ${q.data.limit + 1}",
+   "replace": "order by id asc limit ${q.data.limit + 1}",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/entries.test.ts"
+   ],
+   "why": "the newest purchases would be on the last page"
+  },
+  {
+   "id": "L29-raw-key",
+   "cap": "L29",
+   "file": "services/ledger/src/app.ts",
+   "find": "chargeId: r.idempotency_key.startsWith('tgcharge:') ? r.idempotency_key.slice('tgcharge:'.length) : null,",
+   "replace": "chargeId: r.idempotency_key,",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/entries.test.ts"
+   ],
+   "why": "internal idempotency keys (job:..., ref:...) would reach the client and a purchase would show the wrong charge id"
+  },
+  {
+   "id": "L05-kk-title",
+   "cap": "L05",
+   "file": "services/ledger/src/invoices.ts",
+   "find": "pro: 'Archajon Pro (30 күн)'",
+   "replace": "pro: 'Archajon Pro (30 дней)'",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/invoices.test.ts"
+   ],
+   "why": "a Kazakh buyer would see a Russian invoice title"
   }
  ]
 }

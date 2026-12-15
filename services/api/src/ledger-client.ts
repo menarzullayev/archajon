@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { EntitlementsResponse, InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { EntitlementsResponse, EntriesResponse, InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -30,6 +30,8 @@ export interface LedgerClient {
   transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }): Promise<{ balance: number; duplicate: boolean }>;
   /** D7: the user asks to have an unspent points pack refunded; an admin decides later. */
   requestRefund(userId: number, telegramChargeId: string, reason?: string): Promise<{ id: number; status: 'requested' }>;
+  /** One page of the person's points history, newest first (`cursor` = nextCursor of the previous page). */
+  entries(userId: number, limit: number, cursor?: number): Promise<EntriesResponse>;
   /** Gives a spend back when the paid work failed. Idempotent. */
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }>;
 }
@@ -92,6 +94,13 @@ export class HttpLedgerClient implements LedgerClient {
     const res = await this.fetchImpl(`${this.baseUrl}/v1/balance/${userId}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
     return z.object({ balance: z.number().int().min(0) }).parse(await res.json()).balance;
+  }
+  async entries(userId: number, limit: number, cursor?: number): Promise<EntriesResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const qs = `?limit=${limit}${cursor ? `&cursor=${cursor}` : ''}`;
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/entries/${userId}${qs}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return EntriesResponse.parse(await res.json());
   }
   cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
   redeemPromo(userId: number, code: string, country?: string) {

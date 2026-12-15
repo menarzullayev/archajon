@@ -648,6 +648,50 @@
         "test/economy.test.ts > read endpoints > revenue report: payments and refunds per day and kind; bad dates are 400"
       ],
       "seconds": 4.8
+    },
+    {
+      "id": "L29-other-users",
+      "cap": "L29",
+      "caught": true,
+      "failedTests": [
+        "lists only that person's entries, newest first, with the running balance and the charge id of a purchase",
+        "pages by cursor without gaps or repeats, even when a new entry arrives between two pages",
+        "test/entries.test.ts > GET /v1/entries/:userId > lists only that person's entries, newest first, with the running balance and the charge id of a purchase",
+        "test/entries.test.ts > GET /v1/entries/:userId > pages by cursor without gaps or repeats, even when a new entry arrives between two pages"
+      ],
+      "seconds": 4.2
+    },
+    {
+      "id": "L29-oldest-first",
+      "cap": "L29",
+      "caught": true,
+      "failedTests": [
+        "lists only that person's entries, newest first, with the running balance and the charge id of a purchase",
+        "pages by cursor without gaps or repeats, even when a new entry arrives between two pages",
+        "test/entries.test.ts > GET /v1/entries/:userId > lists only that person's entries, newest first, with the running balance and the charge id of a purchase",
+        "test/entries.test.ts > GET /v1/entries/:userId > pages by cursor without gaps or repeats, even when a new entry arrives between two pages"
+      ],
+      "seconds": 4.2
+    },
+    {
+      "id": "L29-raw-key",
+      "cap": "L29",
+      "caught": true,
+      "failedTests": [
+        "lists only that person's entries, newest first, with the running balance and the charge id of a purchase",
+        "test/entries.test.ts > GET /v1/entries/:userId > lists only that person's entries, newest first, with the running balance and the charge id of a purchase"
+      ],
+      "seconds": 4.2
+    },
+    {
+      "id": "L05-kk-title",
+      "cap": "L05",
+      "caught": true,
+      "failedTests": [
+        "Kazakh and Tajik invoices carry their own title and description (not Uzbek)",
+        "test/invoices.test.ts > POST /v1/invoices > Kazakh and Tajik invoices carry their own title and description (not Uzbek)"
+      ],
+      "seconds": 6.8
     }
   ]
 }

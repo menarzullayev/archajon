@@ -61,6 +61,13 @@ describe('response contract', () => {
     await hit('put', '/v1/me/age', { token: guest, body: { band: '18plus' } });
     const job = await hit('post', '/v1/jobs', { token: guest, body: { kind: 'poem', params: { prompt: 'about friends', language: 'uz' }, idempotencyKey: 'contract-key-001' } });
     await hit('get', '/v1/jobs/:id', { token: guest, path: { id: job.json.jobId } });
+    await hit('get', '/v1/jobs', { token: guest });
+    env.ledger.entriesRows = [{ id: 5, delta: 5, balanceAfter: 5, reason: 'purchase_pack', chargeId: 'ch-1', createdAt: '2026-12-15T10:00:00.000Z' }];
+    await hit('get', '/v1/me/transactions', { token: guest });
+    await env.admin`update jobs.jobs set state = 'done', result = ${env.admin.json({ file: `out/${job.json.jobId}.png` })}, finished_at = now() where id = ${job.json.jobId}`;
+    mkdirSync(join(media, 'out'), { recursive: true });
+    writeFileSync(join(media, 'out', `${job.json.jobId}.png`), 'PNG');
+    await hit('get', '/v1/jobs/:id/file', { token: guest, path: { id: job.json.jobId } });
 
     // tree, quiz, guess, boards
     const create = await hit('post', '/v1/trees', { token: owner, body: { title: 'Archa', topic: 'friends', questions: CORRECT.map((c, i) => ({ questionId: i + 1, correct: c })) } });

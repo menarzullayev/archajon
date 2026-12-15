@@ -66,6 +66,8 @@ export const kk: Record<Key, string> = {
   errUnauthorized: 'Кіру қажет. Қолданбаны қайта ашыңыз.',
   errBanned: 'Тіркелгіңіз шектелген.',
   errForbidden: 'Бұл әрекет қолжетімсіз.',
+  errConsentRequired: 'Алдымен пайдалану шарттары мен құпиялылық саясатын қабылдаңыз.',
+  errAgeRequired: 'Алдымен жасыңызды көрсетіңіз.',
   errNotFound: 'Табылмады.',
   errInvalid: 'Сұрау дұрыс емес. Қайталап көріңіз.',
   errConflict: 'Бұл әрекетті қазір орындау мүмкін емес.',

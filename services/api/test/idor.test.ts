@@ -67,6 +67,7 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/letters/:id/unlock': { ...forbidden('NOT_OWNER'), run: () => call(env, 'POST', `/v1/letters/${letterId}/unlock`, { token: b }),
     after: async () => expect(env.ledger.spends).toEqual([]) },
   'get /v1/jobs/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/jobs/${jobId}`, { token: b }) },
+  'get /v1/jobs/:id/file': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/jobs/${jobId}/file`, { token: b }) },
   'get /v1/me/export/:id/download': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/me/export/${exportId}/download`, { token: b }) },
   'post /v1/moderation/:id/appeal': { ...forbidden('APPEAL_FORBIDDEN'), run: () => call(env, 'POST', `/v1/moderation/${actionId}/appeal`, { token: b, body: { body: 'I am not the person affected by this' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.moderation_appeals`)[0]!.n).toBe(0) },

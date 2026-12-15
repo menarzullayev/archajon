@@ -26,6 +26,8 @@ import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
+/** FLOWS-2: routes open to a signed-in person who has not yet accepted the terms or declared an age (the gate itself, data rights, reporting, staff routes). */
+const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|reports|content-reports|admin\/.+)$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
@@ -115,9 +117,9 @@ export function createApp(deps: Deps): Hono<AppEnv> {
         returning (xmax = 0) as inserted, region, language_code, banned_at`;
       // ARCHA.32: a person who declared under 13 is wiped (core.declare_age) and must not get an account back: the conflict update above is skipped for them
       if (!row) throw new ApiError(403, 'AGE_RESTRICTED');
-      if (row.banned_at) throw new ApiError(403, 'BANNED');
+      // #15: a blocked person still gets a session, but the /v1/* middleware lets it reach only BANNED_MAY (the decision, the appeal, the data rights)
       if (row.inserted) await emit(tx, 'user.registered.v1', { userId: user.id, referrerId });
-      return { row, referrerId };
+      return { row, referrerId, restricted: row.banned_at !== null };
     });
 
     if (result.row.inserted && result.referrerId !== null) {
@@ -129,12 +131,13 @@ export function createApp(deps: Deps): Hono<AppEnv> {
       }
     }
 
-    await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});
+    if (!result.restricted) await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});
     const token = signSession(user.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY);
     return c.json({
       token,
       expiresIn: config.SESSION_TTL_SECONDS,
       user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, isNew: result.row.inserted },
+      restricted: result.restricted,
     });
   });
 
@@ -165,7 +168,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     if (u.banned_at) throw new ApiError(403, 'BANNED');
     await sql`update core.users set last_seen_at = now() where id = ${u.id}`;
     const token = signSession(u.id, now(), config.ADMIN_SESSION_TTL_SECONDS, config.SESSION_KEY);
-    return c.json({ token, expiresIn: config.ADMIN_SESSION_TTL_SECONDS, user: { id: u.id, firstName: u.first_name, languageCode: u.language_code, region: u.region, isNew: false } });
+    return c.json({ token, expiresIn: config.ADMIN_SESSION_TTL_SECONDS, user: { id: u.id, firstName: u.first_name, languageCode: u.language_code, region: u.region, isNew: false }, restricted: false });
   });
 
   // Everything below /v1 needs a valid, unexpired session token and a non-banned user.
@@ -175,11 +178,21 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     const session = m ? verifySessionToken(m[1]!, now(), config.SESSION_KEY) : null;
     if (session === null) throw new ApiError(401, 'UNAUTHORIZED');
     const uid = session.uid;
-    const [u] = await sql<{ banned_at: Date | null; revoked: boolean }[]>`select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked from core.users where id = ${uid}`;
+    const [u] = await sql<{ banned_at: Date | null; revoked: boolean; age_band: string | null; age_ok: boolean; consented: boolean }[]>`
+      select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok,
+             (select count(*) = 2 from core.user_consents_current k where k.user_id = u.id and k.granted
+                and ((k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION}) or (k.kind = 'privacy' and k.version = ${config.CONSENT_PRIVACY_VERSION}))) as consented
+      from core.users u where id = ${uid}`;
     // ARCHA.30 "revoke sessions": a token issued at or before the moment staff revoked them is dead (a fresh login after it works)
     if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');
     // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
+    // FLOWS-2: the API itself refuses everything else until terms + privacy (at the required version) and an allowed age exist
+    if (!u.banned_at && !GATE_OPEN.test(c.req.path) && !BANNED_MAY.test(c.req.path)) {
+      if (u.age_band !== null && !u.age_ok) throw new ApiError(403, 'AGE_RESTRICTED');
+      if (!u.consented) throw new ApiError(403, 'CONSENT_REQUIRED');
+      if (u.age_band === null) throw new ApiError(403, 'AGE_REQUIRED');
+    }
     c.set('userId', uid);
     await hit(c, `u:${uid}`, limits.perUser);
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') await hit(c, `w:${uid}`, limits.writesPerUser);

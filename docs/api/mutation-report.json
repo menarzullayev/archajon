@@ -1413,6 +1413,162 @@
         "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
       ],
       "seconds": 17.3
+    },
+    {
+      "id": "AP35-consent-check-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+        "an age without consent is CONSENT_REQUIRED",
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+        "test/gate.test.ts > consent + age gate in the API > an age without consent is CONSENT_REQUIRED"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "AP35-age-required-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "consent without an age is AGE_REQUIRED; consent first, then age, opens the API",
+        "test/gate.test.ts > consent + age gate in the API > consent without an age is AGE_REQUIRED; consent first, then age, opens the API"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "AP35-age-restricted-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent",
+        "test/gate.test.ts > consent + age gate in the API > an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "AP35-stale-version-counts",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "AP35-revoked-counts",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "AP35-admin-gated",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions",
+        "test/gate.test.ts > consent + age gate in the API > staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "AP36-restricted-flag-false",
+      "cap": "AP36",
+      "caught": true,
+      "failedTests": [
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
+      ],
+      "seconds": 9.9
+    },
+    {
+      "id": "AP36-banned-login-refused",
+      "cap": "AP36",
+      "caught": true,
+      "failedTests": [
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
+      ],
+      "seconds": 9.9
+    },
+    {
+      "id": "AP37-other-user",
+      "cap": "AP37",
+      "caught": true,
+      "failedTests": [
+        "always asks for the session user: no query or header can name another person",
+        "test/transactions.test.ts > GET /v1/me/transactions > always asks for the session user: no query or header can name another person"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "AP37-cursor-dropped",
+      "cap": "AP37",
+      "caught": true,
+      "failedTests": [
+        "returns the ledger's page under `transactions`, with the charge id of a purchase",
+        "test/transactions.test.ts > GET /v1/me/transactions > returns the ledger's page under `transactions`, with the charge id of a purchase"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "AP39-api-list-three",
+      "cap": "AP39",
+      "caught": true,
+      "failedTests": [
+        "the API list is the shared list of five",
+        "PUT /v1/me stores kk and tg; another language is still 400",
+        "GET /v1/questions serves the kk bank, and the person's own language when no lang is asked",
+        "a content report in tg is stored with its language (core.languages knows it)",
+        "test/languages.test.ts > Kazakh and Tajik > the API list is the shared list of five"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "AP39-invoice-list-three",
+      "cap": "AP39",
+      "caught": true,
+      "failedTests": [
+        "an unsupported language falls back to Uzbek; Kazakh and Tajik are supported",
+        "test/invoices.test.ts > POST /v1/invoices > an unsupported language falls back to Uzbek; Kazakh and Tajik are supported"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "AP38-file-owner",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id",
+        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id"
+      ],
+      "seconds": 9.8
+    },
+    {
+      "id": "AP38-file-path-id",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404",
+        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "AP38-cursor-owner",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400",
+        "test/jobs-list-file.test.ts > GET /v1/jobs > another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400"
+      ],
+      "seconds": 9
     }
   ]
 }

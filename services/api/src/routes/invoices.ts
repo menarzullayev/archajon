@@ -2,10 +2,10 @@ import type { Hono } from 'hono';
 import { z } from 'zod';
 import { ApiError } from '../errors.ts';
 import { parseBody, type AppEnv, type Deps } from '../http.ts';
+import { LANGS } from '@archajon/shared';
 import { LedgerError } from '../ledger-client.ts';
 
 export const InvoiceBody = z.strictObject({ itemId: z.string().regex(/^[a-z0-9_]{2,40}$/), treeId: z.string().uuid().optional() });
-const LANGS = ['uz', 'ru', 'en'] as const;
 
 // what the ledger says -> what the Mini App sees
 const MAP: Record<string, [ApiError['status'], string]> = {

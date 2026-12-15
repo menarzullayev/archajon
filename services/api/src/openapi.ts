@@ -10,11 +10,12 @@ import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
 import { ReportBody } from './routes/content.ts';
 import { AgeBody, ConsentBody } from './routes/consent.ts';
 import { ContentReportBody } from './routes/content-reports.ts';
-import { JobBody } from './routes/jobs.ts';
+import { JobBody, JobsQuery } from './routes/jobs.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
 import { CreateTree, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
 import { VISIBILITIES } from './domain.ts';
+import { EntriesQuery } from '@archajon/shared';
 
 /**
  * The single list of HTTP operations. docs/api/openapi.json is generated from it (`pnpm --filter @archajon/api openapi`), the request
@@ -63,6 +64,8 @@ export const Responses = {
   auth: z.object({
     token: z.string(), expiresIn: z.number().int(),
     user: z.object({ id: z.number().int(), firstName: z.string(), languageCode: z.string(), region: z.string().nullable(), isNew: z.boolean() }),
+    /** true for a blocked person: the token works only for the decision, the appeal and the data rights (403 BANNED elsewhere) */
+    restricted: z.boolean(),
   }),
   me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), hasTree: z.boolean() }),
   mePut: z.object({ region: z.string().nullable(), languageCode: z.string() }),
@@ -126,6 +129,14 @@ export const Responses = {
     id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']),
     createdAt: date, finishedAt: date.nullable(), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean(),
   }),
+  transactions: z.object({
+    transactions: z.array(z.object({ id: z.number().int(), delta: z.number().int(), balanceAfter: z.number().int(), reason: z.string(), chargeId: z.string().nullable(), createdAt: date })),
+    nextCursor: z.number().int().nullable(),
+  }),
+  jobList: z.object({
+    jobs: z.array(z.object({ id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']), createdAt: date, finishedAt: date.nullable(), hasFile: z.boolean(), refunded: z.boolean() })),
+    nextCursor: z.string().uuid().nullable(),
+  }),
   ok,
 };
 
@@ -135,7 +146,7 @@ const idErr = E(400, 'INVALID_ID');
 export const OPS: Op[] = [
   { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
   { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
-    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED') } },
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'AGE_RESTRICTED'), ...E(429, 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/auth/oidc', tag: 'auth', summary: 'Web login for staff: exchange a Log In With Telegram (OIDC, PKCE) authorization code for a session token; 503 until the Client ID/Secret are configured', auth: 'none', body: OidcBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'OIDC_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
@@ -147,6 +158,9 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(409, 'AGE_ALREADY_SET') } },
   { method: 'post', path: '/v1/jobs', tag: 'jobs', summary: 'Start an AI or video job: price from the ledger, idempotent on idempotencyKey (a retry returns the same job and never charges twice), 20 per hour', auth: 'session', body: JobBody, status: 202, response: Responses.jobAccepted,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_JOB'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/jobs', tag: 'jobs', summary: 'The caller\'s own jobs, newest first, keyset pagination (cursor = nextCursor of the previous page)', auth: 'session', query: JobsQuery, status: 200, response: Responses.jobList, errors: E(400, 'INVALID_QUERY') },
+  { method: 'get', path: '/v1/jobs/:id/file', tag: 'jobs', summary: 'Download the image or video of one of the caller\'s finished jobs (another person\'s job, a job without a file or a swept file answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/jobs/:id', tag: 'jobs', summary: 'State of one of the caller\'s own jobs (another person\'s job answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.job, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
   { method: 'post', path: '/v1/trees', tag: 'trees', summary: 'Create the caller\'s personal tree', auth: 'session', body: CreateTree, status: 201, response: Responses.treeCreated,
@@ -198,6 +212,7 @@ export const OPS: Op[] = [
     errors: { ...idErr, ...E(403, 'NOT_MEMBER'), ...E(404, 'FEATURE_OFF') } },
   { method: 'post', path: '/v1/invoices', tag: 'billing', summary: 'Ask the ledger for a Stars invoice link (price is the ledger\'s)', auth: 'session', body: InvoiceBody, status: 201, response: Responses.invoice,
     errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'UNKNOWN_ITEM'), ...E(422, 'GIFT_TARGET_REQUIRED', 'GIFT_TO_SELF'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/me/transactions', tag: 'billing', summary: 'The caller\'s points history, newest first, keyset pagination (cursor = nextCursor of the previous page); chargeId is set on purchases', auth: 'session', query: EntriesQuery, status: 200, response: Responses.transactions, errors: { ...E(400, 'INVALID_QUERY'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/v1/me/balance', tag: 'billing', summary: 'Points balance', auth: 'session', status: 200, response: Responses.balance, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'get', path: '/v1/me/entitlements', tag: 'billing', summary: 'Pro status and owned items', auth: 'session', status: 200, response: Responses.entitlements, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'post', path: '/v1/me/promo', tag: 'billing', summary: 'Redeem a promo code', auth: 'session', body: PromoBody, status: 200, response: Responses.promo,
@@ -229,7 +244,7 @@ const ErrorEnvelope = { type: 'object', required: ['error'], properties: { error
 const SECURITY = { session: [{ bearer: [] }], staff: [{ bearer: [] }], hmac: [{ internalHmac: [] }], none: [] } as const;
 const COMMON: Record<Auth, Record<number, string>> = {
   none: { 413: 'PAYLOAD_TOO_LARGE' },
-  session: { 401: 'UNAUTHORIZED', 403: 'BANNED', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED' },
+  session: { 401: 'UNAUTHORIZED', 403: 'BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED' },
   staff: { 401: 'UNAUTHORIZED', 403: 'BANNED / FORBIDDEN', 413: 'PAYLOAD_TOO_LARGE', 429: 'RATE_LIMITED' },
   hmac: { 413: 'PAYLOAD_TOO_LARGE' },
 };

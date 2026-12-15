@@ -66,6 +66,8 @@ export const tg: Record<Key, string> = {
   errUnauthorized: 'Воридшавӣ лозим аст. Барномаро аз нав кушоед.',
   errBanned: 'Ҳисоби шумо маҳдуд аст.',
   errForbidden: 'Ин амал дастрас нест.',
+  errConsentRequired: 'Аввал шартҳои истифода ва сиёсати махфиятро қабул кунед.',
+  errAgeRequired: 'Аввал синну солатонро нишон диҳед.',
   errNotFound: 'Ёфт нашуд.',
   errInvalid: 'Дархост нодуруст аст. Бори дигар кӯшиш кунед.',
   errConflict: 'Ин амалро ҳозир иҷро кардан мумкин нест.',

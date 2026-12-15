@@ -165,10 +165,13 @@ export async function internalLedger(f: Flows, method: 'GET' | 'POST', path: str
 
 export interface Person { id: number; token: string }
 /** Signs in through /v1/auth exactly like the Mini App (initData -> session). */
-export async function signup(f: Flows, id: number, startParam?: string): Promise<Person & { isNew: boolean }> {
+/** Logs in the way the Mini App does. FLOWS-2: the API refuses everything but the gate routes until terms + privacy and an age exist, so by default the person also accepts them (adult); `bare: true` stays at the door. */
+export async function signup(f: Flows, id: number, startParam?: string, o: { bare?: boolean } = {}): Promise<Person & { isNew: boolean }> {
   const r = await call(f, 'POST', '/v1/auth', { body: { initData: initDataFor(id, `User${id}`, startParam) } });
   if (r.status !== 200) throw new Error(`signup ${id}: ${r.status} ${r.text}`);
-  return { id, token: r.json.token as string, isNew: r.json.user.isNew as boolean };
+  const p = { id, token: r.json.token as string, isNew: r.json.user.isNew as boolean };
+  if (!o.bare) await acceptLegalAndAge(f, p);
+  return p;
 }
 export async function acceptLegalAndAge(f: Flows, p: Person, band = '18plus') {
   for (const kind of ['terms', 'privacy'] as const) {

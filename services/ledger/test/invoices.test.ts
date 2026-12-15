@@ -37,6 +37,12 @@ describe('POST /v1/invoices', () => {
     expect(tg.links[0]).toMatchObject({ title: 'Archajon Pro (30 дней)', subscriptionPeriodSeconds: 2_592_000 });
   });
 
+  it('Kazakh and Tajik invoices carry their own title and description (not Uzbek)', async () => {
+    expect((await invoice(uid(), 'pro', { lang: 'kk' })).status).toBe(201);
+    expect((await invoice(uid(), 'pro', { lang: 'tg' })).status).toBe(201);
+    expect(tg.links.slice(-2)).toMatchObject([{ title: 'Archajon Pro (30 күн)' }, { title: 'Archajon Pro (30 рӯз)' }]);
+  });
+
   it('a gift needs a tree and its owner, never the sender\'s own; its price comes from the gift catalogue', async () => {
     const u = uid();
     expect((await invoice(u, 'star')).json).toEqual({ error: 'GIFT_TARGET_REQUIRED' });

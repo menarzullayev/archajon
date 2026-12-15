@@ -4,7 +4,7 @@ import { ApiFailure } from './api/errors.ts';
 import { api } from './api/index.ts';
 import type { TelegramLaunch } from './telegram/index.ts';
 
-export type Boot = { status: 'pending' | 'ready' | 'no-telegram' } | { status: 'error'; code: string };
+export type Boot = { status: 'pending' | 'ready' | 'no-telegram'; restricted?: boolean } | { status: 'error'; code: string };
 interface Ctx { boot: Boot; retry: () => void; launch: TelegramLaunch }
 const BootCtx = createContext<Ctx | null>(null);
 
@@ -17,7 +17,7 @@ export function BootProvider({ launch, children }: { launch: TelegramLaunch; chi
     if (!launch.initData) { setBoot({ status: 'no-telegram' }); return; }
     setBoot({ status: 'pending' });
     signIn(api, launch.initData, launch.startParam ?? undefined).then(
-      () => live && setBoot({ status: 'ready' }),
+      (u) => live && setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }),
       (e: unknown) => live && setBoot({ status: 'error', code: e instanceof ApiFailure ? e.code : 'INTERNAL' }),
     );
     return () => { live = false; };

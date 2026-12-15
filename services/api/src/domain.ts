@@ -6,7 +6,8 @@ import type { Sql } from './db.ts';
 export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'team'] as const;
 /** Team trees are a separate (later) feature; a personal tree may not use topic 'team'. */
 export const PERSONAL_TOPICS = TREE_TOPICS.filter((t) => t !== 'team') as unknown as readonly [string, ...string[]];
-export const LANGS = ['uz', 'ru', 'en'] as const;
+/** every language the product speaks (the DB accepts any 2-3 letter code; core.languages lists these): one list, from the shared UI texts */
+export { LANGS } from '@archajon/shared';
 
 /** ARCHA.35: link = guessable and ranked, unlisted = guessable by link but never ranked, closed = no new guesses (and not ranked). */
 export const VISIBILITIES = ['link', 'unlisted', 'closed'] as const;

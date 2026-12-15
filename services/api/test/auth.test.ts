@@ -96,10 +96,19 @@ describe('initData validation', () => {
     expect(u?.language_code).toBe('pt');
   });
 
-  it('refuses banned users', async () => {
+  // API-GAPS #15: a blocked person gets a session that reaches only the decision, the appeal and the data rights (the middleware, not the token, enforces it)
+  it('a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes', async () => {
     await login(env, alice);
     await env.admin`update core.users set banned_at = now() where id = 1001`;
-    expect((await login(env, alice)).status).toBe(403);
+    const r = await login(env, alice);
+    expect([r.status, r.json.restricted, r.json.user.isNew]).toEqual([200, true, false]);
+    for (const [m, p] of [['GET', '/v1/me'], ['GET', '/v1/trees/me'], ['GET', '/v1/me/balance']] as const) expect((await call(env, m, p, { token: r.token })).json, p).toEqual({ error: 'BANNED' });
+    for (const p of ['/v1/me/moderation', '/v1/me/deletion', '/v1/me/export']) expect((await call(env, 'GET', p, { token: r.token })).status, p).toBeLessThan(404);
+    expect((await call(env, 'POST', '/v1/moderation/999/appeal', { token: r.token, body: { body: 'this was a mistake, please look again' } })).json.error).not.toBe('BANNED');
+    // the same token is a normal session once the ban is lifted
+    await env.admin`update core.users set banned_at = null where id = 1001`;
+    expect((await call(env, 'GET', '/v1/me', { token: r.token })).status).toBe(200);
+    expect((await login(env, alice)).json.restricted).toBe(false);
   });
 });
 

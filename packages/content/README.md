@@ -17,7 +17,15 @@ pnpm --filter @archajon/content typecheck
 pnpm --filter @archajon/content test        # includes a throwaway embedded PostgreSQL run of all migrations + the seed twice
 pnpm --filter @archajon/content build:seed  # -> dist/seed-questions.sql
 pnpm --filter @archajon/content stats       # counts per language/topic
+pnpm --filter @archajon/content build:seed -- --langs kk,tg   # -> dist/seed-questions.kk-tg.sql (only those languages)
 ```
+
+### Loading kk + tg into a database that already has uz/ru/en (owner runs it; nothing here touches the persistent database)
+```
+pnpm --filter @archajon/content build:seed -- --langs kk,tg
+psql "$DATABASE_URL_ADMIN" -v ON_ERROR_STOP=1 -f packages/content/dist/seed-questions.kk-tg.sql
+```
+One transaction, 600 `INSERT ... WHERE NOT EXISTS`, safe to rerun. Needs migration 0011 (languages `kk`, `tg` are in `core.languages`) and a UTF-8 database. The API (`GET /v1/questions?lang=kk|tg`), jobs (`language`), invoices and broadcasts accept kk and tg since migration 0030.
 
 ## Seed idempotency
 No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in row with same lang AND body)`, so reruns add nothing. Consequence: editing the body of an existing question inserts a NEW row and leaves the old one; deactivate the old one (`active = false`) by hand, since questions may already be referenced by `core.tree_questions`. The target database must be UTF-8.

@@ -1,7 +1,8 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { ApiError } from '../errors.ts';
-import { parseBody, type AppEnv, type Deps } from '../http.ts';
+import { parseBody, parseQuery, type AppEnv, type Deps } from '../http.ts';
+import { EntriesQuery } from '@archajon/shared';
 import { LedgerError } from '../ledger-client.ts';
 
 export const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
@@ -16,6 +17,17 @@ const REFUND_ERRORS: Record<string, [ApiError['status'], string]> = {
 
 /** What the user has bought and the Pro subscription controls. All money logic stays in the ledger. */
 export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void {
+  // API-GAPS #13: the caller's own points history. The ledger is asked for the SESSION user only; chargeId (purchases) is what a refund request needs.
+  app.get('/v1/me/transactions', async (c) => {
+    const q = parseQuery(c, EntriesQuery);
+    try {
+      const r = await ledger.entries(c.get('userId'), q.limit, q.cursor);
+      return c.json({ transactions: r.entries, nextCursor: r.nextCursor });
+    } catch {
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
   app.get('/v1/me/balance', async (c) => {
     try {
       return c.json({ balance: await ledger.balanceOf(c.get('userId')) });

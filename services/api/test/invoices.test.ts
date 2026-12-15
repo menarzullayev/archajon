@@ -16,11 +16,16 @@ describe('POST /v1/invoices', () => {
     expect(r.json).toEqual({ invoiceId: '11111111-2222-4333-8444-555555555555', link: 'https://t.me/$fake-pack_10', stars: 35, expiresAt: '2030-01-01T00:00:00.000Z' });
     expect(env.ledger.invoices).toEqual([{ userId: 1, itemId: 'pack_10', lang: 'ru' }]);
   });
-  it('an unsupported language falls back to Uzbek', async () => {
+  it('an unsupported language falls back to Uzbek; Kazakh and Tajik are supported', async () => {
     const t = await mkUser(env, 2);
-    await env.admin`update core.users set language_code = 'tg' where id = 2`;
+    await env.admin`update core.users set language_code = 'de' where id = 2`;
     await buy(t, { itemId: 'pro' });
     expect(env.ledger.invoices[0]!.lang).toBe('uz');
+    for (const l of ['kk', 'tg']) {
+      await env.admin`update core.users set language_code = ${l} where id = 2`;
+      await buy(t, { itemId: 'pro' });
+      expect(env.ledger.invoices.at(-1)!.lang).toBe(l);
+    }
   });
   it('a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called', async () => {
     const owner = await mkUser(env, 10); const friend = await mkUser(env, 11);

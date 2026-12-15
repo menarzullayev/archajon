@@ -64,6 +64,8 @@ export const ru: Record<Key, string> = {
   errUnauthorized: 'Требуется вход. Откройте приложение заново.',
   errBanned: 'Ваш аккаунт ограничен.',
   errForbidden: 'Это действие недоступно.',
+  errConsentRequired: 'Сначала примите условия и политику конфиденциальности.',
+  errAgeRequired: 'Сначала укажите свой возраст.',
   errNotFound: 'Не найдено.',
   errInvalid: 'Некорректный запрос. Попробуйте ещё раз.',
   errConflict: 'Сейчас это действие невозможно.',

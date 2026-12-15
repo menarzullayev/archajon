@@ -57,13 +57,13 @@ export function Profile() {
   );
 }
 
-/** Stitch 53: language (all five), sound, theme. Language lives on this device; the API only knows uz, ru, en (PUT /v1/me). */
+/** Stitch 53: language (all five), sound, theme. Language lives on this device and is saved to the API (PUT /v1/me, all five). */
 export function Settings() {
   const { t, lang, setLang } = useI18n();
   const muted = useMuted();
   const qc = useQueryClient();
-  const sync = useMutation({ mutationFn: (languageCode: 'uz' | 'ru' | 'en') => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
-  const pick = (l: Lang) => { setLang(l); haptic.select(); if (l === 'uz' || l === 'ru' || l === 'en') sync.mutate(l); };
+  const sync = useMutation({ mutationFn: (languageCode: Lang) => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
+  const pick = (l: Lang) => { setLang(l); haptic.select(); sync.mutate(l); };
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme !== 'light');
   return (
     <Authed>

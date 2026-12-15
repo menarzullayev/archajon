@@ -91,6 +91,9 @@ describe('one tree under load', () => {
     const logins = await all(N, (i) => call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, { id: 20_000 + i, first_name: `P${i}` }) } }));
     expect(tally(logins)).toEqual({ 200: N });
     const tokens = logins.map((r) => r.json.token as string);
+    // FLOWS-2: the whole flow now starts with the gate, through the real routes
+    for (const kind of ['terms', 'privacy']) expect(tally(await all(N, (i) => call(env, 'POST', '/v1/me/consents', { token: tokens[i]!, body: { kind, version: 'v1', granted: true } })))).toEqual({ 201: N });
+    expect(tally(await all(N, (i) => call(env, 'PUT', '/v1/me/age', { token: tokens[i]!, body: { band: '18plus' } })))).toEqual({ 200: N });
     const made = await all(N, (i) => call(env, 'POST', '/v1/trees', { token: tokens[i]!, body: { title: `T${i}`, topic: 'friends', questions: CORRECT.map((c, k) => ({ questionId: k + 1, correct: c })) } }));
     expect(tally(made)).toEqual({ 201: N });
     const ids = made.map((r) => r.json.id as string);

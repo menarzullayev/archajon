@@ -136,7 +136,8 @@
       "mutation:W02-unknown-keys",
       "mutation:W02-public-revoke",
       "mutation:W02-language",
-      "mutation:W02-coalesce-id"
+      "mutation:W02-coalesce-id",
+      "mutation:W02-language-kk-tg"
      ]
     },
     "ops": {
@@ -1471,6 +1472,70 @@
      "status": "ok",
      "evidence": [
       "grep:docs/worker/STATUS.md::W22"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W23",
+   "name": "O'chirilgan odamning AI ishlari (FLOWS-3, 0030): navbatdagi/ishlayotgan ish to'xtaydi, params va result bo'shatiladi, ishchi ularni hech qachon olmaydi",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/erased-jobs.test.ts::a queued job of an erased user is stopped before any provider is called",
+      "test:services/worker/test/erased-jobs.test.ts::a job already running when the person is erased keeps neither its result nor a finished event",
+      "test:packages/db/test/erase-jobs-sql.test.ts::the SQL test file passes on a fresh database"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/erased-jobs.test.ts::a job that appears after the erasure is never claimed"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:packages/db/test/erase-jobs-sql.test.ts::the SQL test file bites"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/erased-jobs.test.ts::an ordinary deletion empties and stops jobs but is not permanent"
+     ]
+    },
+    "retry": {
+     "status": "na",
+     "why": "to'xtatilgan ish 'failed' + error 'erased' bo'ladi; qayta urinish yo'q, job.finished hodisasi yo'q (qaytarish ham yo'q)"
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/erased-jobs.test.ts::a job already running when the person is erased keeps neither its result nor a finished event"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W23-claim-ignores-erased",
+      "mutation:W23-result-kept",
+      "mutation:W23-running-not-stopped",
+      "mutation:W23-marker-not-written",
+      "mutation:W23-files-skip-jobs",
+      "mutation:W23-declare-age-forgets-jobs"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "rejalashtirilgan ish yo'q: 14 kunlik o'chirish va under13 oqimidan chaqiriladi"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W23"
      ]
     }
    }

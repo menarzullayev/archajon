@@ -43,7 +43,7 @@
             "test:services/api/test/auth.test.ts::rejects initData signed with another bot token",
             "test:services/api/test/auth.test.ts::rejects expired auth_date",
             "test:services/api/test/auth.test.ts::rejects auth_date more than 60 s in the future",
-            "test:services/api/test/auth.test.ts::refuses banned users"
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session"
           ]
         },
         "errors": {
@@ -51,7 +51,7 @@
           "evidence": [
             "test:services/api/test/auth.test.ts::rejects a tampered hash",
             "test:services/api/test/limits.test.ts::login is limited per client address",
-            "test:services/api/test/auth.test.ts::refuses banned users"
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session"
           ]
         },
         "effect": {
@@ -2792,6 +2792,375 @@
             "grep:packages/db/migrations/0028_visibility_hidename_marathon_flags.sql::perform core.flag_marathon(m.id);",
             "grep:packages/db/migrations/0023_marathon_close.sql::insert into jobs.schedules(name, cron, next_run_at) values ('core.close_marathons'"
           ]
+        }
+      }
+    },
+    {
+      "id": "AP35",
+      "name": "Rozilik va yosh darvozasi API da (FLOWS-2): /v1/* middleware CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED qaytaradi, ochiq ro'yxatdan tashqari",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::const GATE_OPEN",
+            "grep:services/api/src/app.ts::throw new ApiError(403, 'CONSENT_REQUIRED')"
+          ]
+        },
+        "validation": {
+          "status": "na",
+          "why": "darvoza tanasiz: faqat sessiya foydalanuvchisining qatorini o'qiydi"
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/gate.test.ts::every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+            "test:services/api/test/gate.test.ts::a banned person still gets BANNED (not a gate error) and keeps the appeal and data-rights routes"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/gate.test.ts::consent without an age is AGE_REQUIRED; consent first, then age, opens the API",
+            "test:services/api/test/gate.test.ts::an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent",
+            "test:services/api/test/gate.test.ts::every gate error is a 403 listed in the error table with a text in all five languages"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/gate.test.ts::terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+            "test:services/api/test/gate.test.ts::an age without consent is CONSENT_REQUIRED",
+            "test:services/api/test/gate.test.ts::the open list really is open: none of its operations answers a gate error",
+            "test:services/api/test/gate.test.ts::staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "Mini App ekranlari allaqachon rozilik/yoshni shu marshrutlar orqali oladi; yangi kodlar xato jadvalida (packages/shared/src/errors.ts) va 5 tilda"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/gate.test.ts::every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+            "test:services/api/test/load-race.test.ts::scenario 11"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "darvoza har so'rovda DB dan o'qiydi, umumiy holat yo'q; rozilik yozuvi poygasi AP26 da"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP35-consent-check-removed",
+            "mutation:AP35-age-required-removed",
+            "mutation:AP35-age-restricted-removed",
+            "mutation:AP35-stale-version-counts",
+            "mutation:AP35-revoked-counts",
+            "mutation:AP35-admin-gated"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::CONSENT_REQUIRED",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "operatsion ish yo'q"
+        }
+      }
+    },
+    {
+      "id": "AP36",
+      "name": "Bloklangan odam cheklangan sessiya oladi (API-GAPS #15): POST /v1/auth `restricted: true`, token faqat apellyatsiya/ma'lumot huquqlari marshrutlarida ishlaydi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::restricted: result.restricted"
+          ]
+        },
+        "validation": {
+          "status": "na",
+          "why": "yangi kirish maydoni yo'q: initData tekshiruvi AP01 da"
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session",
+            "test:services/api/test/lifecycle.test.ts::a ban is applied through moderation and lifted by an accepted appeal"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:apps/miniapp/src/api/api.test.ts::a restricted session still stores its token and tells the caller to open the appeal screen"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::a banned user logs in to a restricted session"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "o'qish va bitta token imzolash: umumiy holat yo'q"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP36-restricted-flag-false",
+            "mutation:AP36-banned-login-refused"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::restricted",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "operatsion ish yo'q"
+        }
+      }
+    },
+    {
+      "id": "AP37",
+      "name": "Ball tarixi (API-GAPS #13): GET /v1/me/transactions (ledger GET /v1/entries/:userId), faqat sessiya foydalanuvchisi, keyset sahifalash",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/billing.ts::app.get('/v1/me/transactions'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/transactions.test.ts::defaults to 20 rows; a bad limit or cursor is 400 INVALID_QUERY",
+            "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/transactions.test.ts::always asks for the session user: no query or header can name another person",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/transactions.test.ts::defaults to 20 rows; a bad limit or cursor is 400 INVALID_QUERY"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/transactions.test.ts::returns the ledger"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "Mini App Hamyon ekrani hali ulanmagan (docs/miniapp/API-GAPS.md #13); kontrakt openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/transactions.test.ts::returns the ledger"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "faqat o'qish; sahifalash barqarorligi ledgerda (L29)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP37-other-user",
+            "mutation:AP37-cursor-dropped"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/me/transactions",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "operatsion ish yo'q"
+        }
+      }
+    },
+    {
+      "id": "AP38",
+      "name": "AI ishlar ro'yxati va natija fayli (API-GAPS #16): GET /v1/jobs (keyset), GET /v1/jobs/:id/file (egalik jobs.job_file orqali, yo'l DB dan)",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/jobs.ts::app.get('/v1/jobs/:id/file'",
+            "grep:services/api/src/routes/jobs.ts::app.get('/v1/jobs'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs-list-file.test.ts::another person",
+            "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/idor.test.ts::another user cannot read or change a resource of the first user on any operation that takes an id",
+            "test:services/api/test/jobs-list-file.test.ts::is 404 for someone else"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs-list-file.test.ts::is 404 for someone else",
+            "test:services/api/test/jobs-list-file.test.ts::is 503 NOT_CONFIGURED when the API has no media directory"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs-list-file.test.ts::streams the file of the caller",
+            "test:services/api/test/jobs-list-file.test.ts::is empty for a person with no jobs and lists only the caller",
+            "test:services/api/test/jobs-list-file.test.ts::pages by cursor without gaps or repeats"
+          ]
+        },
+        "caller": {
+          "status": "na",
+          "why": "Mini App Ai.tsx/state/jobs.ts hali ulanmagan (docs/miniapp/API-GAPS.md #16); kontrakt openapi.json + contract.test.ts"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/jobs-list-file.test.ts::never serves a path the worker did not write for THIS job"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "faqat o'qish; yangi ish sahifani siljitmaydi: test 'pages by cursor without gaps or repeats'"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP38-file-owner",
+            "mutation:AP38-file-path-id",
+            "mutation:AP38-cursor-owner"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/jobs/{id}/file",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "fayl muddati tozalash: worker janitor (W15)"
+        }
+      }
+    },
+    {
+      "id": "AP39",
+      "name": "kk va tg tillari: yagona LANGS ro'yxati (PUT /v1/me, savollar, kontent xatosi, invoys, AI ish, broadcast)",
+      "securityCritical": false,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/domain.ts::export { LANGS } from '@archajon/shared'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk and tg; another language is still 400",
+            "test:services/api/test/jobs.test.ts::accepts Kazakh and Tajik as the language of a poem and a greeting"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi marshrut yo'q; mavjudlari AP03/AP28 da"
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/languages.test.ts::PUT /v1/me stores kk and tg; another language is still 400"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/languages.test.ts::GET /v1/questions serves the kk bank",
+            "test:services/api/test/languages.test.ts::a broadcast can target kk",
+            "test:services/api/test/invoices.test.ts::an unsupported language falls back to Uzbek; Kazakh and Tajik are supported",
+            "test:services/api/test/languages.test.ts::a content report in tg is stored"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/languages.test.ts::the API list is the shared list of five"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "o'zgarmas ro'yxat: poyga yo'q"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP39-api-list-three",
+            "mutation:AP39-invoice-list-three"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"kk\""
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "kk/tg savollarini yuklash: `build:seed -- --langs kk,tg` (docs/api/STATUS.md 4-band)"
         }
       }
     }
