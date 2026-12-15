@@ -7,7 +7,8 @@ import { parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { Tree } from '../tree/Tree.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
-import { Button } from '../ui/Button.tsx';
+import { Button, IconButton } from '../ui/Button.tsx';
+import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
@@ -30,6 +31,7 @@ export function Home() {
   const navigate = useNavigate();
   const tree = useMyTree(boot.status === 'ready');
   const friendTree = parseTreeParam(launch.startParam);
+  const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState<{ displayName: string; score: number; slot: number } | null>(null);
   useEffect(() => {
     if (boot.status === 'ready' && friendTree && !deepLinkHandled) { deepLinkHandled = true; navigate(`/g/${friendTree}`, { replace: true }); }
@@ -58,11 +60,11 @@ export function Home() {
   return (
     <>
       <Screen align="center" title={data.title || t('uiHomeTree')} art={<Tree ornaments={data.ornaments} />}>
-        <Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip>
+        <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
         <div className="flex w-full flex-col gap-3 text-left">
-          <ShareSheet treeId={data.id} ownerName={data.ownerName} />
+          <div className="flex items-center gap-2"><Button variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
           <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
-          {friends.length === 0 ? <EmptyState text={t('uiNoGuesses')} /> : (
+          {friends.length === 0 ? <EmptyState text={t('uiNoGuesses')}><Button variant="ghost" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button></EmptyState> : (
             <ul className="m-0 flex flex-wrap gap-2 p-0">{friends.map((o) => (
               <li key={o.slot} className="list-none">
                 <button type="button" onClick={() => setOpen(o)} className="press inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" /><span className="min-w-0 truncate">{o.displayName} · {o.score}</span></button>
@@ -72,6 +74,7 @@ export function Home() {
         </div>
       </Screen>
       <Nav />
+      <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (
           <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">

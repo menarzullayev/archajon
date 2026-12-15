@@ -25,3 +25,15 @@ export const useBalance = (enabled: boolean) => useQuery({ ...balanceQuery(api),
 export const useTree = (id: string, enabled: boolean) => useQuery({ ...treeQuery(api, id), enabled });
 export const useQuiz = (id: string, enabled: boolean) => useQuery({ ...quizQuery(api, id), enabled });
 export const useBoard = (scope: Scope, enabled: boolean) => useQuery({ ...boardQuery(api, scope), enabled });
+
+// Screens added after the first release: each key matches one GET route of docs/api/openapi.json.
+export const lettersQuery = (a: Api) => ({ queryKey: ['letters'] as const, queryFn: () => unwrap(a.GET('/v1/trees/me/letters')), retry: noRetryOn4xx });
+export const entitlementsQuery = (a: Api) => ({ queryKey: ['me', 'entitlements'] as const, queryFn: () => unwrap(a.GET('/v1/me/entitlements')), retry: noRetryOn4xx });
+export const deletionQuery = (a: Api) => ({ queryKey: ['me', 'deletion'] as const, queryFn: async (): Promise<{ status: string; graceUntil?: string }> => unwrap(a.GET('/v1/me/deletion')), retry: noRetryOn4xx });
+export const exportsQuery = (a: Api) => ({ queryKey: ['me', 'export'] as const, queryFn: () => unwrap(a.GET('/v1/me/export')), retry: noRetryOn4xx });
+export const moderationQuery = (a: Api) => ({ queryKey: ['me', 'moderation'] as const, queryFn: () => unwrap(a.GET('/v1/me/moderation')), retry: noRetryOn4xx });
+/** Polls a job every 3 s until it is done or failed. */
+export const jobQuery = (a: Api, id: string) => ({
+  queryKey: ['jobs', id] as const, queryFn: () => unwrap(a.GET('/v1/jobs/{id}', { params: { path: { id } } })), retry: noRetryOn4xx,
+  refetchInterval: (q: { state: { data?: { state: string } | undefined } }) => (q.state.data && (q.state.data.state === 'done' || q.state.data.state === 'failed') ? false : 3000),
+});

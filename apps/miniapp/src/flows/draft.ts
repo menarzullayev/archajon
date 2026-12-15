@@ -3,7 +3,8 @@ import { store } from '../state/storage.ts';
 export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport'] as const;
 export type Topic = (typeof TOPICS)[number];
 export const QUESTION_COUNT = 10;
-export interface Question { id: number; body: string; options: string[] }
+/** `own`: written by the user (id 0); the API stores it with the tree. */
+export interface Question { id: number; body: string; options: string[]; own?: true }
 /** The tree being made; saved after every step so a reload resumes at the same question. */
 export interface Draft { topic: Topic | null; questions: Question[]; answers: (number | null)[]; index: number; title: string }
 
@@ -18,12 +19,20 @@ export const answer = (d: Draft, choice: number): Draft =>
 export const next = (d: Draft): Draft => (d.answers[d.index] == null ? d : { ...d, index: Math.min(d.index + 1, QUESTION_COUNT) });
 export const back = (d: Draft): Draft => ({ ...d, index: Math.max(d.index - 1, 0) });
 export const isComplete = (d: Draft) => d.questions.length === QUESTION_COUNT && d.answers.length === QUESTION_COUNT && d.answers.every((a) => a != null);
+/** Replaces the current question with the user's own, with its correct option already chosen. */
+export const withOwn = (d: Draft, q: { body: string; options: string[]; correct: number }): Draft =>
+  ({ ...d, questions: d.questions.map((x, i) => (i === d.index ? { id: 0, body: q.body.trim(), options: q.options.map((o) => o.trim()), own: true as const } : x)), answers: d.answers.map((a, i) => (i === d.index ? q.correct : a)) });
+/** Mirrors the API: question 5-200 chars, 4 distinct options of 1-100 chars. */
+export const ownOk = (body: string, options: string[]) => {
+  const b = body.trim(), o = options.map((x) => x.trim());
+  return b.length >= 5 && b.length <= 200 && o.length === 4 && o.every((x) => x.length >= 1 && x.length <= 100) && new Set(o.map((x) => x.toLowerCase())).size === 4;
+};
 export const titleOk = (s: string) => s.trim().length >= 1 && s.trim().length <= 32;
 
 /** The POST /v1/trees body, or null while something is missing. */
 export function toRequest(d: Draft) {
   if (!d.topic || !isComplete(d) || !titleOk(d.title)) return null;
-  return { title: d.title.trim(), topic: d.topic, questions: d.questions.map((q, i) => ({ questionId: q.id, correct: d.answers[i]! })) };
+  return { title: d.title.trim(), topic: d.topic, questions: d.questions.map((q, i) => (q.own ? { body: q.body, options: q.options, correct: d.answers[i]! } : { questionId: q.id, correct: d.answers[i]! })) };
 }
 
 function valid(v: unknown): v is Draft {

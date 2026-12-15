@@ -1,10 +1,13 @@
 import * as Radio from '@radix-ui/react-radio-group';
 import { useState } from 'react';
 import { useBoard, type Scope } from '../api/hooks.ts';
+import { useNavigate } from 'react-router';
+import { useMe } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { BaubleAvatar } from '../ui/art.tsx';
+import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { Nav } from '../ui/Nav.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -51,6 +54,8 @@ export function Board() {
   const { boot, retry } = useBoot();
   const [scope, setScope] = useState<Scope>('day');
   const board = useBoard(scope, boot.status === 'ready');
+  const me = useMe(boot.status === 'ready' && scope === 'region');
+  const navigate = useNavigate();
   if (boot.status === 'error' || boot.status === 'no-telegram') return <BootError boot={boot} retry={retry} />;
   return (
     <>
@@ -58,6 +63,7 @@ export function Board() {
         <Radio.Root value={scope} onValueChange={(v) => setScope(v as Scope)} aria-label={t('uiLeaderboard')} className="flex gap-1 rounded-full bg-surface p-1">
           {SCOPES.map(([v, k]) => <Radio.Item key={v} value={v} className="press min-h-12 min-w-0 flex-1 truncate rounded-full px-2 text-sm font-bold text-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-ink">{t(k)}</Radio.Item>)}
         </Radio.Root>
+        {scope === 'region' && me.data && !me.data.region && <Button variant="ghost" icon="globe" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
         {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState text={t('uiBoardEmpty')} /> : (
           <Rows entries={board.data!.entries} />
         )}

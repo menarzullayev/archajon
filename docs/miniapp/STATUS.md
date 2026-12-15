@@ -93,3 +93,66 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 | Gorizontal overflow (uz, ru, 412px; ru 320px) | PASSED |
 | Admin | tokenlar umumiy: `tokens.css` qayta generatsiya qilindi, brend testi `coral` ga o'tdi, `danger` tugma matni endi `text-danger-ink` (qorong'i mavzuda oq matn yangi `danger` da AA bo'lmasdi) |
 - **O'tkazilgan/qamralmagan:** haqiqiy Telegram ichida, qurilmada, ekran o'qigichda sinalmagan; Linux/CI uchun snapshot bazasi yo'q (faqat `-win32`); 3D sahna (r3f) e2e da yoqilmagan; kk/tg tillarida uzun matn overflow tekshirilmagan; yorug' mavzuda Stitch namunasi faqat 11, 14, 18 uchun bor, qolgani token bo'yicha.
+
+## Qolgan ekranlar PR'i (feat/miniapp-screens): ekran-ma-ekran holat
+Belgilar: **done** = Stitch ekraniga moslab qurildi, haqiqiy API hook'lari bilan, yuklanish/bo'sh/xato holatlari, 5 til, axe + snapshot (dark/light, uz/ru); **partial** = qisman (sababi yonida); **needs-API** = API'da yo'q (API-GAPS.md raqami); **skipped** = Mini App emas yoki asos yo'q.
+
+| # | Ekran | Holat | Izoh |
+|---|---|---|---|
+| 01-05, 09, 11, 12, 14, 18, 20, 24, 25, 27, 32, 43 | oldingi PR | done | (dizayn PR'i) |
+| 06 | hudud / vaqt zonasi | partial | hudud: `/region` (`PUT /v1/me`); vaqt zonasi uchun API maydoni yo'q (#5) |
+| 07 | maxfiylik o'quvchi | partial | "Ilova haqida" da `/legal/privacy`, `/legal/terms` havolalari; ilova ichida o'quvchi yo'q (matn sahifalari serverda, #1) |
+| 08 | bloklangan / apellyatsiya | partial | `/blocked` (Profil ichida): cheklovlar + apellyatsiya; bloklangan odam token ololmaydi (#15) |
+| 10 | do'st havolasi tanishtiruvi | done | 24 (salomlashish) bilan bir xil oqim; alohida ekran yo'q |
+| 13 | archa nomi + dizayn + ochiq/yopiq | partial | nom + maxfiylik (`link/unlisted/closed`) archa sozlamalarida; maxfiylik so'rovi adapter orqali (#3); dizayn tanlash needs-API (#17) |
+| 15 | javob tanlangan | done | tanlangan holat (Option); to'g'ri/noto'g'ri faqat yuborilgach ma'lum |
+| 16 | o'z savoli yozish | done | `OwnQuestion` sheet, qoidalar API bilan bir xil (#4 hal) |
+| 17 | hisob-kitob yuklanish | done | yuborish paytida "Natija hisoblanmoqda" ekrani |
+| 19 | ulashish varaqasi | done | Home'dagi "Do'stlarga yuborish" -> sheet (Telegram share, story, nusxalash) |
+| 21 | daraja | partial | natijada va bosh sahifada daraja chizig'i; yutuq sheet'i/seriya/`+ball` yo'q (#14) |
+| 22 | hali do'st yo'q | done | bo'sh holat + ulashish tugmasi |
+| 23 | archa sozlamalari | done | nom (`PATCH`), maxfiylik (adapter), o'chirish (`DELETE`, tasdiq sheet'i bilan) |
+| 26 | javob to'g'ri / noto'g'ri | done | natijada har savol uchun sizniki va to'g'ri javob (`correctAnswers`); savol bo'yicha darhol ko'rsatish API'da yo'q (javoblar yuborilgach keladi) |
+| 28 | shar dizayni | needs-API | #17 |
+| 29 | tilak yozish | done | `/letter/new/:treeId` (`POST /v1/trees/{id}/letters`); natijadan ochiladi |
+| 30 | tugatdi, archa taklifi | done | "Men ham archa yasayman" + tilak + sovg'a |
+| 31 | archa topilmadi | done | alohida ekran (404) |
+| 33 | viloyat bellashuvi | partial | reytingning "Hudud" bo'limi + viloyat tanlash tugmasi; viloyatlar xaritasi/jamoaviy ball yo'q |
+| 34 | do'stlar ro'yxati | partial | reytingning "Do'stlar" bo'limi (#18) |
+| 35 | guruh archasi | needs-API | #18 |
+| 36 | yutuqlar | partial | `/achievements`: archa darajalari + keyingisigacha progress (#14) |
+| 37, 38 | marafon, natija | needs-API | #18 |
+| 39, 40 | maktublar, maktubni ochish | done | `/letters` (tab): kelgan, yopiq (3 ballga ochish), o'chirish. "Yuborilgan" ro'yxati API'da yo'q |
+| 41 | maktub yozish | done | = 29 |
+| 42 | bildirishnomalar | needs-API | #18 |
+| 44 | sotib olish varag'i | done | paket -> tasdiq sheet'i -> Stars invoice |
+| 45 | Pro | done | `/pro`: obuna (invoice `pro`), bekor qilish (`DELETE /v1/me/subscription`) |
+| 46 | dizaynlar galereyasi | needs-API | #17 |
+| 47 | sovg'a yuborish | done | natijadan: paket tanlash -> `POST /v1/invoices` + `treeId` |
+| 48 | hamyon / tarix | partial | `/wallet`: balans + amallar; tarix yo'q (#13) |
+| 49 | tranzaksiya tafsiloti | needs-API | #13 |
+| 50 | qaytarish so'rovi | done | to'lov raqamini qo'lda kiritadi (#13) |
+| 51 | promo kod | done | `POST /v1/me/promo` (takror kod aytiladi) |
+| 52 | ball yuborish | done | `POST /v1/me/transfers`, bir forma = bitta idempotentlik kaliti, kunlik chegara 50 |
+| 53 | sozlamalar | done | 5 til (uz/ru/en serverga ham yoziladi, #19), ovoz, mavzu |
+| 54 | eksport va o'chirish | done | eksport so'rovi + holat + yuklab olish; hisobni o'chirish (2 bosqich, kutish muddati, bekor qilish) |
+| 55 | yordam va shikoyat | done | yordam sahifasi (bot havolasi) + archaga shikoyat (`POST /v1/reports`) natija ekranida |
+| 56 | haqida / huquqiy | done | versiya + shartlar/maxfiylik havolalari |
+| 57-63 | AI | partial | hub, she'r/rasm/video/video-tabrik formasi, ish holati (so'rash bilan), muvaffaqiyatsizlikda ball qaytgani, tarix. Rasm/video faylini yuklash va ro'yxat route'i yo'q (#16) |
+| 64, 65 | landing (mobil / desktop) | skipped | Mini App emas, alohida veb-sahifa; shu PR doirasiga kirmaydi |
+| nav | Maktublar, Profil tablari | done | tab-bar 5 ta: Archa, Reyting, Maktublar, Ballar, Profil |
+
+**Boshqa o'zgarishlar**
+- **Test xatosi topildi va tuzatildi:** `e2e/harness.ts` `onboarded()` tilni doim `uz` ga qaytarardi, shuning uchun oldingi PR'dagi "ru" snapshotlar aslida o'zbekcha edi. Endi tanlangan til saqlanadi; ru snapshotlar (va 320 px ru tekshiruvi) haqiqiy ruscha matn bilan qayta olindi.
+- **Dizayn xatosi:** `min-h-row` (Tailwind) tokeni ulanmagan edi (`--spacing-row` yo'q), qatorlar 56 px emas, kontent balandligida edi; ulandi (reyting qatorlari ham o'zgardi).
+- **Bundle:** asosiy JS chegarasi 200 -> **215 kB** (haqiqiy ~205.5), admin 170 -> **180 kB** (haqiqiy 174.5): 166 ta yangi matn x 5 til umumiy lug'atga qo'shildi (admin butun lug'atni oladi). Yangi ekranlar `React.lazy` bo'lak (har biri 1-4 kB gzip). Lug'atni tilga qarab ajratib yuklash keyingi optimizatsiya.
+- i18n: 166 ta yangi kalit, uz/ru/en/kk/tg hammasida (parity testi o'tadi). kk/tg matnlari AI yozgan, ona tili egasi o'qishi kerak (packages/content/REVIEW.md bilan bir xil holat).
+- Yangi kutubxona qo'shilmadi (licence: owner checks: yo'q).
+
+**Tekshirildi (haqiqiy buyruqlar, `E:\scratch\archajon-screens`, 2026-12-15)**
+| Tekshiruv | Natija |
+|---|---|
+| `pnpm check` (ildiz) | PASSED: shared 84, admin 30, miniapp 115, content 103, ledger 136 (+1 o'tkazilgan), bot 256, db 51, flows 26 (+3), worker 247, api 397 (+1); ikkala bundle chegarasi ok |
+| `pnpm e2e` (ildiz: miniapp + admin Playwright) | PASSED: miniapp 149 (28 ekran x 4 ko'rinish snapshot+axe+overflow, 4 sheet x 4, 11 ekran 320 px ru, oqimlar), admin 11 |
+| Axe (WCAG 2 A/AA, 2.1) | 0 buzilish: 28 ekran x 4 ko'rinish (til tanlash faqat uz) + 4 sheet x 4 ko'rinish + 2 eski sheet x 2 mavzu |
+- **Qamralmagan:** haqiqiy Telegram, qurilma, ekran o'qigich; `shareURL`/`openInvoice`/eksport yuklab olish (Telegram WebView'da `<a download>`) qurilmada sinalmagan; Linux/CI snapshot bazasi yo'q (`-win32`); kk/tg uzun matn overflow tekshirilmagan; Stitch bilan piksel taqqoslash qo'lda ko'z bilan, avtomatik emas.
