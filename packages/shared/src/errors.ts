@@ -106,6 +106,8 @@ export const ERRORS = {
   BAD_KIND: e(400, 'errInvalid', 'db'),
   BAD_MODERATION_TARGET: e(400, 'errInvalid', 'db'),
   EXPORT_RATE_LIMIT: e(429, 'errRateLimited', 'db'),
+  BAD_TIMEZONE: e(400, 'errInvalid', 'db'),
+  TIMEZONE_LIMIT: e(429, 'errRateLimited', 'db'),
   BAD_JOB: e(400, 'errInvalid', 'db'),
   // bot: never an HTTP answer, only text the bot sends (keys exist in the i18n source)
   BOT_PRECHECKOUT_FAILED: e(null, 'preCheckoutError', 'bot'),

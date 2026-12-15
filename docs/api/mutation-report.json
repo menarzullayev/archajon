@@ -1766,6 +1766,89 @@
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
       ],
       "seconds": 9.8
+    },
+    {
+      "id": "AP43-timezone-ignored",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "saves the zone, GET /v1/me shows it, the same zone again changes nothing; default is Asia/Tashkent",
+        "refuses unknown or malformed zones and leaves the stored one alone",
+        "moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it",
+        "date line, DST and hemisphere: the wish opens at local midnight of Jan 1 in UTC+14, UTC-12 and a summer-time zone",
+        "a wish written on Dec 31 / Jan 1 keeps the year rule of next_new_year (the year after the zone-local date of writing)"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "AP43-auth-no-timezone",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "accepts valid initData, upserts the user and emits user.registered.v1 once",
+        "test/auth.test.ts > initData validation > accepts valid initData, upserts the user and emits user.registered.v1 once"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "AP43-moves-announced",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 8.6
+    },
+    {
+      "id": "AP43-moves-into-past",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 8.6
+    },
+    {
+      "id": "AP43-limit-removed",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)"
+      ],
+      "seconds": 8.5
+    },
+    {
+      "id": "AP43-moves-unlocked",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 8.6
+    },
+    {
+      "id": "AP43-moves-others",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "id": "AP43-moves-twice",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it"
+      ],
+      "seconds": 8.9
     }
   ]
 }

@@ -60,7 +60,7 @@ export interface paths {
         };
         /** The caller's profile */
         get: operations["getV1Me"];
-        /** Set region and/or language */
+        /** Set region, language and/or the device time zone (IANA; moves the still closed wishes once) */
         put: operations["putV1Me"];
         post?: never;
         delete?: never;
@@ -1067,6 +1067,7 @@ export interface operations {
                             firstName: string;
                             languageCode: string;
                             region: string | null;
+                            timezone?: string;
                             isNew: boolean;
                         };
                         restricted: boolean;
@@ -1163,6 +1164,7 @@ export interface operations {
                             firstName: string;
                             languageCode: string;
                             region: string | null;
+                            timezone?: string;
                             isNew: boolean;
                         };
                         restricted: boolean;
@@ -1269,6 +1271,7 @@ export interface operations {
                         username: string | null;
                         region: string | null;
                         languageCode: string;
+                        timezone: string;
                         hasTree: boolean;
                     };
                 };
@@ -1333,6 +1336,7 @@ export interface operations {
                     region?: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
                     /** @enum {string} */
                     languageCode?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
+                    timezone?: string;
                 };
             };
         };
@@ -1346,10 +1350,11 @@ export interface operations {
                     "application/json": {
                         region: string | null;
                         languageCode: string;
+                        timezone: string;
                     };
                 };
             };
-            /** @description error codes: INVALID_JSON, INVALID_BODY */
+            /** @description error codes: INVALID_JSON, INVALID_BODY, BAD_TIMEZONE */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -1393,7 +1398,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: RATE_LIMITED */
+            /** @description error codes: RATE_LIMITED, TIMEZONE_LIMIT */
             429: {
                 headers: {
                     [name: string]: unknown;

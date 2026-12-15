@@ -3410,6 +3410,94 @@
           "why": "operatsion ish yo'q"
         }
       }
+    },
+    {
+      "id": "AP43",
+      "name": "Qurilma vaqt zonasi (W3, ARCHA.45): PUT /v1/me { timezone } (IANA, tekshiriladi, 24 soatda 5 ta o'zgarish), yopiq tilaklar bir marta egasining mahalliy yangi yil yarim tuniga ko'chadi (migratsiya 0034); GET /v1/me va POST /v1/auth zonani qaytaradi",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::core.set_user_timezone"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/timezone.test.ts::refuses unknown or malformed zones",
+            "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/timezone.test.ts::refuses unknown or malformed zones",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/timezone.test.ts::refuses unknown or malformed zones",
+            "test:services/api/test/timezone.test.ts::at most 5 real changes in 24 hours"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/timezone.test.ts::saves the zone",
+            "test:services/api/test/timezone.test.ts::moves a closed wish to the new local New Year midnight",
+            "test:services/api/test/timezone.test.ts::date line, DST and hemisphere",
+            "test:services/api/test/timezone.test.ts::a wish written on Dec 31"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/boot.tsx::syncTimezone",
+            "test:apps/miniapp/src/api/timezone.test.ts::sends the device zone once when it differs from the saved one"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/timezone.test.ts::touches nothing that is open, announced, unlocked early"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0034_device_timezone.sql::for update"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP43-timezone-ignored",
+            "mutation:AP43-auth-no-timezone",
+            "mutation:AP43-moves-announced",
+            "mutation:AP43-moves-into-past",
+            "mutation:AP43-moves-twice",
+            "mutation:AP43-limit-removed",
+            "mutation:AP43-moves-unlocked",
+            "mutation:AP43-moves-others"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::BAD_TIMEZONE",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP43"
+          ]
+        }
+      }
     }
   ]
 }

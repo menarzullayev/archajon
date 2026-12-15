@@ -14,7 +14,7 @@ describe('initData validation', () => {
   it('accepts valid initData, upserts the user and emits user.registered.v1 once', async () => {
     const r = await login(env, alice);
     expect(r.status).toBe(200);
-    expect(r.json.user).toMatchObject({ id: 1001, firstName: 'Alice', languageCode: 'uz', isNew: true });
+    expect(r.json.user).toMatchObject({ id: 1001, firstName: 'Alice', languageCode: 'uz', timezone: 'Asia/Tashkent', isNew: true });
     const [u] = await env.admin`select * from core.users where id = 1001`;
     expect(u).toMatchObject({ username: 'alice', first_name: 'Alice', language_code: 'uz', is_premium: true });
     const again = await login(env, { ...alice, first_name: 'Alice2' });

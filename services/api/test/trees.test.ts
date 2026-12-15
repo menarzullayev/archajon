@@ -156,8 +156,8 @@ describe('tree views and editing', () => {
 describe('PUT /v1/me', () => {
   it('sets region and language, rejects anything else', async () => {
     const t = await mkUser(env, 1);
-    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'samarqand', languageCode: 'ru' } })).json).toEqual({ region: 'samarqand', languageCode: 'ru' });
-    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'en' } })).json).toEqual({ region: 'samarqand', languageCode: 'en' });
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'samarqand', languageCode: 'ru' } })).json).toEqual({ region: 'samarqand', languageCode: 'ru', timezone: 'Asia/Tashkent' });
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'en' } })).json).toEqual({ region: 'samarqand', languageCode: 'en', timezone: 'Asia/Tashkent' });
     for (const body of [{ region: 'mars' }, { languageCode: 'de' }, {}, { region: 'buxoro', isAdmin: true }, { region: 5 }]) {
       expect((await call(env, 'PUT', '/v1/me', { token: t, body })).status).toBe(400);
     }
