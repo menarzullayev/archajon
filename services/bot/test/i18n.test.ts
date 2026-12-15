@@ -33,7 +33,7 @@ describe('languages', () => {
     const src = readFileSync(join(SRC, 'notifier.ts'), 'utf8');
     const kinds = [...src.matchAll(/case '([a-z_]+)':/g)].map((m) => m[1]!).filter((k) => k !== 'unban' && k !== 'restore');
     expect(kinds.length).toBeGreaterThanOrEqual(9);
-    const n = (kind: string, lang: string): QueuedNotification => ({ id: 1, userId: 1, kind, payload: { lang, actionId: 1, kind: 'ban', accepted: true } });
+    const n = (kind: string, lang: string): QueuedNotification => ({ id: 1, userId: 1, kind, payload: { lang, actionId: 1, kind: 'ban', accepted: true, text: 'hello', code: 'limit_hit', action: 'users.ban', actor: 1, limit: '50/h' } });
     for (const k of kinds) {
       for (const l of LANGS) expect(render(n(k, l), 'https://example.test')?.text, `${k}/${l}`).toBeTruthy();
       expect(render(n(k, 'xx'), 'https://example.test')!.text).toBe(render(n(k, 'uz'), 'https://example.test')!.text);

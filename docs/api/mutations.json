@@ -727,6 +727,114 @@
         "test/content-reports.test.ts"
       ],
       "why": "a repeated report would claim to be new: clients could not tell a duplicate"
+    },
+    {
+      "id": "AP25-funnel-name-in",
+      "cap": "AP25",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "if (!Object.hasOwn(FunnelEvents, b.name)) throw",
+      "replace": "if (!(b.name in FunnelEvents)) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "an inherited key such as __proto__ would pass the event whitelist and crash (500)"
+    },
+    {
+      "id": "AP25-props-unchecked",
+      "cap": "AP25",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "if (!FunnelEvents[name].safeParse(b.props).success) throw new ApiError(400, 'INVALID_BODY');",
+      "replace": "/* props not checked */",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a bad prop would be answered tracked:false instead of 400"
+    },
+    {
+      "id": "AP25-hash-plain-id",
+      "cap": "AP25",
+      "file": "services/api/src/funnel.ts",
+      "find": ".update(`funnel:${userId}`).digest('hex')",
+      "replace": ".update(`funnel:${userId}`).digest('hex').replace(/^.{12}/, String(userId).padStart(12, '0'))",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the analytics id would contain the Telegram id"
+    },
+    {
+      "id": "AP25-pepper-ignored",
+      "cap": "AP25",
+      "file": "services/api/src/funnel.ts",
+      "find": "createHmac('sha256', pepper).update(`funnel:",
+      "replace": "createHmac('sha256', 'fixed').update(`funnel:",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the pepper would not matter: the id would be guessable from the Telegram id"
+    },
+    {
+      "id": "AP25-owner-name-always",
+      "cap": "AP25",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "case when coalesce(us.show_name_publicly, true) then u.first_name end as owner_name",
+      "replace": "u.first_name as owner_name",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "an owner who hides the name would be named in the greeting"
+    },
+    {
+      "id": "AP25-banned-flag",
+      "cap": "AP25",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "u.banned_at is not null as banned",
+      "replace": "false as banned",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the bot would never learn about a ban"
+    },
+    {
+      "id": "AP25-miniapp-opened-missing",
+      "cap": "AP25",
+      "file": "services/api/src/app.ts",
+      "find": "await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});",
+      "replace": "/* no event */",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "miniapp_opened would never be recorded"
+    },
+    {
+      "id": "AP25-track-throws",
+      "cap": "AP25",
+      "file": "services/api/src/funnel.ts",
+      "find": "console.warn('funnel event not written', name, e instanceof Error ? e.name : 'unknown');",
+      "replace": "throw e;",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "an analytics failure would break the login"
+    },
+    {
+      "id": "AP25-tree-created-missing",
+      "cap": "AP25",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', {});",
+      "replace": "/* no event */",
+      "pkg": "services/api",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "tree_created would never be recorded"
     }
   ]
 }

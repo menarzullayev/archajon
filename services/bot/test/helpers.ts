@@ -1,13 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import postgres from 'postgres';
-import { inject } from 'vitest';
+import { beforeEach, inject } from 'vitest';
 import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
+import type { Lang } from '../src/i18n.js';
+import { memoryState, pgState } from '../src/state.js';
 import { signedHeaders } from '../src/hmac.js';
 import type { SupportPort } from '../src/support.js';
 import {
   BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PreCheckoutInput,
-  type PreCheckoutResult, type TelegramPort, type TreeSummary,
+  type PreCheckoutResult, type TelegramPort, type TreeSummary, type UserStatus,
 } from '../src/ports.js';
 
 export const BASE = 'https://example.test';
@@ -27,6 +29,13 @@ export class FakeTelegram implements TelegramPort {
   async sendMessage(chatId: number, text: string, buttons?: Button[][]) {
     if (this.blocked.has(chatId)) throw new BlockedError();
     this.sent.push({ chatId, text, buttons });
+  }
+  animations: { chatId: number; animation: string; caption: string; buttons?: Button[][] | undefined }[] = [];
+  failAnimation: Error | null = null;
+  async sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]) {
+    if (this.blocked.has(chatId)) throw new BlockedError();
+    if (this.failAnimation) throw this.failAnimation;
+    this.animations.push({ chatId, animation, caption, buttons });
   }
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
   async answerPreCheckoutQuery(id: string, ok: boolean, error?: string) { this.preCheckout.push({ id, ok, error }); }
@@ -62,25 +71,57 @@ export class FakeApi implements ApiPort {
   async getTree(id: string) { if (this.fail) throw new Error('api down'); return this.byId.get(id) ?? null; }
   members: { chatId: number; userId: number; title: string | undefined; present: boolean }[] = [];
   async confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean) { if (this.fail) throw new Error('api down'); this.members.push({ chatId, userId, title, present }); }
+  status = new Map<number, UserStatus>();
+  statusFail = false;
+  statusDelayMs = 0;
+  async userStatus(userId: number): Promise<UserStatus> {
+    if (this.statusDelayMs) await new Promise((r) => setTimeout(r, this.statusDelayMs));
+    if (this.statusFail) throw new Error('api down');
+    return this.status.get(userId) ?? { exists: false, banned: false, language: null, notificationsOn: true };
+  }
+  languages: { userId: number; lang: string }[] = [];
+  switches: { userId: number; on: boolean }[] = [];
+  events: { userId: number; name: string; props: Record<string, unknown> }[] = [];
+  async setLanguage(userId: number, lang: string) { this.languages.push({ userId, lang }); return this.status.has(userId); }
+  async setNotifications(userId: number, on: boolean) { this.switches.push({ userId, on }); return this.status.has(userId); }
+  async track(userId: number, name: string, props: Record<string, unknown>) { this.events.push({ userId, name, props }); }
 }
 
 export function connect() {
   return postgres(inject('botUrl'), { max: 40, onnotice: () => {} });
 }
 
-export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[] } = {}) {
+/** Since ARCHA.32 everybody sees Uzbek until they choose a language. Most older tests were written against English, so `setup()` stores English for the default user U unless `lang: null` is given. */
+export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; startAnimation?: string; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.support ? { support: o.support } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.support ? { support: o.support } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000 });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET });
-  const post = (body: unknown, opts: { path?: string; secret?: string | null } = {}) =>
-    app.request(`/tg/${opts.path ?? PATH_SECRET}`, {
+  // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
+  // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.
+  const seen = new Map<number, Promise<void>>();
+  beforeEach(async () => {
+    if (o.memoryState) return;
+    seen.delete(U.id);
+    await sql`delete from bot.user_state where user_id = ${U.id}`;
+  });
+  const seed = async (body: unknown) => {
+    if (o.memoryState || o.lang === null || typeof body !== 'object' || body === null) return;
+    const b = body as Record<string, { from?: { id?: number } } | undefined>;
+    for (const k of ['message', 'callback_query', 'inline_query', 'pre_checkout_query', 'edited_message']) {
+      const id = b[k]?.from?.id;
+      if (typeof id !== 'number') continue;
+      if (!seen.has(id)) seen.set(id, (async () => { if (!(await pgState(sql).get(id)).lang) await pgState(sql).setLang(id, o.lang ?? 'en'); })());
+      await seen.get(id);   // parallel updates of one person wait for the same seeding
+    }
+  };
+  const post = async (body: unknown, opts: { path?: string; secret?: string | null } = {}) => { await seed(body); return app.request(`/tg/${opts.path ?? PATH_SECRET}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', ...(opts.secret === null ? {} : { 'x-telegram-bot-api-secret-token': opts.secret ?? WEBHOOK_SECRET }) },
       body: typeof body === 'string' ? body : JSON.stringify(body),
-    });
+    }); };
   /** Deliver an update through the webhook and wait for background processing. */
   const deliver = async (update: object) => {
     const r = await post(update);
@@ -91,7 +132,7 @@ export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryD
     const raw = typeof body === 'string' ? body : JSON.stringify(body);
     return app.request('/internal/notify', { method: 'POST', headers: headers ?? signedHeaders(HMAC_KEY, raw), body: raw });
   };
-  return { sql, tg, ledger, api, bot, app, post, deliver, notify };
+  return { sql, tg, ledger, api, bot, app, post, deliver, notify, state: o.memoryState ? undefined : pgState(sql) };
 }
 
 let nextId = Math.floor(Math.random() * 1e9);

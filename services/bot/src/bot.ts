@@ -1,9 +1,12 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
-import { links } from '@archajon/shared';
-import { LANGS, LANG_NAMES, pickLang, t, type Lang } from './i18n.js';
+import { links, type FunnelEventName } from '@archajon/shared';
+import { LANGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type TelegramPort } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type StatePort, type TelegramPort } from './ports.js';
+import { memoryState } from './state.js';
+import { registerAdminCommands } from './admin.js';
+import type { AdminPort } from './admin-port.js';
 
 export interface BotDeps {
   token: string;
@@ -16,12 +19,25 @@ export interface BotDeps {
   support?: SupportPort;
   /** Backoff between attempts to report a successful payment to the ledger. */
   payRetryDelaysMs?: number[];
+  /** The bot's own memory (language, /stop switch, command rate limit). Absent: process memory only (tests); production passes pgState. */
+  state?: StatePort;
+  /** ARCHA.32: Telegram file_id or https URL of the first-message animation. Absent: text only. */
+  startAnimation?: string;
+  /** ARCHA.30 A2: the owner's admin commands and buttons. Absent: the admin tools do not exist in this bot. */
+  admin?: { ownerId: number; port: AdminPort };
+  /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
+  commandsPerMinute?: number;
 }
 
 const TreeId = z.string().uuid();
 const START_SIR = /^sir_(-?\d{1,20})$/;
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
-const MAX_LANG_CACHE = 10_000;
+/** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
+export const COMMANDS_PER_MINUTE = 10;
+const START_REF = /^ref_(\d{1,20})$/;
+const STATUS_TIMEOUT_MS = 700;
+/** A banned person may still read the policy and the help: nothing else. */
+const BANNED_COMMANDS = new Set(['privacy', 'help']);
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: NodeJS.Timeout;
@@ -40,36 +56,100 @@ export function createBot(d: BotDeps): Bot {
       can_connect_to_business: false, has_main_web_app: true, has_topics_enabled: false, allows_users_to_create_topics: false } as never,
   });
   const delays = d.payRetryDelaysMs ?? [500, 2000, 5000];
-  // Language chosen with /lang. In memory only: lost on restart (bot schema has no user table); see report.
-  const chosen = new Map<number, Lang>();
-  const langOfUser = (u: { id: number; language_code?: string | undefined } | undefined): Lang => (u && chosen.get(u.id)) || pickLang(u?.language_code);
-  const langOf = (ctx: Context): Lang => langOfUser(ctx.from);
+  const state = d.state ?? memoryState();
+  // ARCHA.32: everyone sees Uzbek first; the language a person chooses is stored (bot.user_state) and loaded once per update by the middleware below.
+  const loaded = new WeakMap<object, Lang>();
+  const langOf = (ctx: Context): Lang => loaded.get(ctx.update) ?? 'uz';
+  const track = (userId: number, name: FunnelEventName, props: Record<string, unknown> = {}) => { void d.api.track(userId, name, props).catch(() => {}); };
   const app = (param?: string) => links.miniApp(d.baseUrl) + (param ? `?startapp=${param}` : '');
   const botLink = `https://t.me/${d.username}`;
   const isPrivate = (ctx: Context) => ctx.chat?.type === 'private';
   const open = (ctx: Context, text: string, param?: string): Button =>
     isPrivate(ctx) ? { text, webApp: app(param), style: 'primary' } : { text, url: botLink, style: 'primary' };
   const reply = (ctx: Context, text: string, buttons?: Button[][]) => d.tg.sendMessage(ctx.chat!.id, text, buttons);
+  const appealButton = (ctx: Context, l: Lang): Button => ({ ...open(ctx, t(l, 'btnAppeal'), 'appeal') });
+
+  // ---- gates, in this order: bots, the command limit, the stored language, the ban ----
+  bot.use(async (ctx, next) => {
+    if (ctx.from?.is_bot) return;   // ARCHA.32: another bot is never answered
+    const text = ctx.message?.text;
+    const isOwner = ctx.from?.id === d.admin?.ownerId;   // the owner is not rate limited or ban-checked in chat: the API decides what the owner may do
+    if (ctx.from && text?.startsWith('/') && !isOwner) {
+      // fail open: a broken rate-limit table must not silence the bot
+      const ok = await state.hit(`cmd:${ctx.from.id}`, 60, d.commandsPerMinute ?? COMMANDS_PER_MINUTE).catch(() => true);
+      if (!ok) return;   // the 11th command in a minute: ignored, no answer
+    }
+    if (ctx.from) loaded.set(ctx.update, await state.get(ctx.from.id).then((s) => s.lang ?? 'uz', () => 'uz' as Lang));
+    // ARCHA.32: a banned person gets one short neutral message and may only use /privacy, /help and the appeal button (the Mini App)
+    const isCommand = !!ctx.from && !!text?.startsWith('/');
+    const isButton = !!ctx.callbackQuery && ctx.chat?.type === 'private';
+    if (ctx.from && !isOwner && (isCommand || isButton)) {
+      const cmd = isCommand ? /^\/([a-z_]+)/i.exec(text!)?.[1]?.toLowerCase() : undefined;
+      if (!(cmd && BANNED_COMMANDS.has(cmd))) {
+        // fail open: if the API is down a ban is not enforced in chat (the Mini App and payments enforce it themselves)
+        const st = await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null);
+        if (st?.banned) {
+          if (ctx.callbackQuery) return void (await d.tg.answerCallbackQuery(ctx.callbackQuery.id));
+          if (ctx.chat?.type !== 'private') return;   // in a group a banned person simply gets no answer
+          return void (await reply(ctx, t(langOf(ctx), 'bannedShort'), [[appealButton(ctx, langOf(ctx))]]));
+        }
+      }
+    }
+    await next();
+  });
+
+  if (d.admin) {
+    registerAdminCommands(bot, { ownerId: d.admin.ownerId, admin: d.admin.port, send: (chatId, text, buttons) => d.tg.sendMessage(chatId, text, buttons), answer: (id, text) => d.tg.answerCallbackQuery(id, text), langOf });
+  }
+
+  const langButtons = (): Button[][] => {
+    const all = LANGS.map((c) => ({ text: LANG_NAMES[c], callbackData: `lang:${c}:s` }));
+    return [all.slice(0, 3), all.slice(3)].filter((r) => r.length > 0);
+  };
+  /** The first message: value proposition, one big primary button, "how it works", language buttons, and the animation when one is configured. */
+  async function sendFirst(ctx: Context, l: Lang) {
+    const buttons: Button[][] = [[open(ctx, t(l, 'btnMakeTree'))], [{ text: t(l, 'btnHow'), callbackData: 'how' }], ...langButtons()];
+    const chatId = ctx.chat!.id;
+    if (d.startAnimation) {
+      try {
+        return await d.tg.sendAnimation(chatId, d.startAnimation, t(l, 'startPitch'), buttons);
+      } catch (e) {
+        if (e instanceof BlockedError) throw e;
+        // the animation is a nice-to-have: any other failure falls back to the text-only message
+      }
+    }
+    return d.tg.sendMessage(chatId, t(l, 'startPitch'), buttons);
+  }
 
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
-    const m = START_TREE.exec(String(ctx.match ?? '').trim());
-    const sir = START_SIR.exec(String(ctx.match ?? '').trim());
-    if (sir && isPrivate(ctx)) return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
+    const arg = String(ctx.match ?? '').trim();
+    const m = START_TREE.exec(arg);
+    const sir = START_SIR.exec(arg);
+    const uid = ctx.from?.id;
+    if (sir && isPrivate(ctx)) {
+      if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
+      return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
+    }
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;
     if (treeId) {
-      let found: unknown;
+      if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
+      let found: (Awaited<ReturnType<ApiPort['getTree']>>) | { treeId: string } | null;
       try {
         found = await withTimeout(d.api.getTree(treeId), 700);
       } catch {
         // API slow or down: still let the user open the tree; the Mini App resolves it.
         found = { treeId };
       }
-      if (found) return reply(ctx, t(l, 'startTree'), [[open(ctx, t(l, 'btnPlay'), `tree_${treeId}`)]]);
-      return reply(ctx, t(l, 'treeMissing'), [[open(ctx, t(l, 'btnOpen'))]]);
+      if (!found) return reply(ctx, t(l, 'treeMissing'), [[open(ctx, t(l, 'btnOpen'))]]);
+      // the owner's name only when the API gave one (the owner may hide it); never a guess
+      const name = 'ownerName' in found && typeof found.ownerName === 'string' && found.ownerName.trim() ? found.ownerName.trim().slice(0, 32) : null;
+      return reply(ctx, name ? t(l, 'startTreeNamed').replace('{name}', name) : t(l, 'startTree'), [[open(ctx, t(l, 'btnGuess'), `tree_${treeId}`)]]);
     }
-    // No payload, or a malformed one: plain start.
-    return reply(ctx, t(l, 'start'), [[open(ctx, t(l, 'btnOpen'))]]);
+    // No payload, a referral, or a malformed one: the first message (idempotent: pressing /start again sends the same message).
+    if (uid) track(uid, 'start_pressed', { source: START_REF.test(arg) ? 'referral' : 'plain' });
+    if (!isPrivate(ctx)) return reply(ctx, t(l, 'startPitch'), [[open(ctx, t(l, 'btnMakeTree'))]]);
+    return sendFirst(ctx, l);
   });
 
   // /sir in a group: the bot confirms with Telegram's own update that this person is here, then points them to the Mini App.
@@ -134,19 +214,43 @@ export function createBot(d: BotDeps): Bot {
   bot.command('privacy', (ctx) => {
     const l = langOf(ctx);
     const url = `${d.baseUrl}/privacy`;
-    return reply(ctx, `${t(l, 'privacy')} ${url}`, [[{ text: t(l, 'btnPrivacy'), url }]]);
+    // ARCHA.32: the policy, and where the person exports or deletes their data (in the Mini App, which has the real login)
+    const rows: Button[][] = [[{ text: t(l, 'btnPrivacy'), url }]];
+    if (isPrivate(ctx)) rows.push([{ text: t(l, 'btnExport'), webApp: app('export') }], [{ text: t(l, 'btnDelete'), webApp: app('delete') }]);
+    return reply(ctx, `${t(l, 'privacy')} ${url}`, rows);
+  });
+
+  // ARCHA.32: /stop switches every value notification off at once; one button turns them back on
+  bot.command('stop', async (ctx) => {
+    if (!ctx.from) return;
+    const l = langOf(ctx);
+    const changed = await state.setNotifyOff(ctx.from.id, true);
+    // best effort: the account (if there is one) learns it too, so no notification is even queued
+    void d.api.setNotifications(ctx.from.id, false).catch(() => {});
+    if (changed) track(ctx.from.id, 'notifications_opt_out');
+    return reply(ctx, t(l, 'stopDone'), [[{ text: t(l, 'btnResume'), callbackData: 'notif:on' }]]);
   });
 
   bot.on('callback_query:data', async (ctx) => {
     const cb = ctx.callbackQuery;
     let text: string | undefined;
     try {
-      const m = /^lang:([a-z]{2})$/.exec(cb.data);
+      const m = /^lang:([a-z]{2})(:s)?$/.exec(cb.data);
       if (m && (LANGS as readonly string[]).includes(m[1]!)) {
         const l = m[1] as Lang;
-        if (chosen.size >= MAX_LANG_CACHE) chosen.clear();
-        chosen.set(cb.from.id, l);
+        await state.setLang(cb.from.id, l);
+        void d.api.setLanguage(cb.from.id, l).catch(() => {});
+        track(cb.from.id, 'language_changed', { lang: l });
+        loaded.set(ctx.update, l);
         text = t(l, 'langSet');
+        // chosen on the first message: show that message again in the new language
+        if (m[2] && cb.message && isPrivate(ctx)) await sendFirst(ctx, l);
+      } else if (cb.data === 'how' && cb.message) {
+        await reply(ctx, t(langOf(ctx), 'howText'), [[open(ctx, t(langOf(ctx), 'btnMakeTree'))]]);
+      } else if (cb.data === 'notif:on') {
+        await state.setNotifyOff(cb.from.id, false);
+        void d.api.setNotifications(cb.from.id, true).catch(() => {});
+        text = t(langOf(ctx), 'resumeDone');
       }
     } finally {
       // Always answer, otherwise the client spinner hangs.
@@ -158,7 +262,7 @@ export function createBot(d: BotDeps): Bot {
 
   bot.on('pre_checkout_query', async (ctx) => {
     const q = ctx.preCheckoutQuery;
-    const l = langOfUser(q.from);
+    const l = langOf(ctx);
     try {
       const r = await withTimeout(
         d.ledger.preCheckout({ userId: q.from.id, invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency: q.currency }), 8000);
@@ -196,7 +300,7 @@ export function createBot(d: BotDeps): Bot {
 
   bot.on('inline_query', async (ctx) => {
     const q = ctx.inlineQuery;
-    const l = langOfUser(q.from);
+    const l = langOf(ctx);
     let tree = null;
     try {
       tree = await withTimeout(d.api.getTreeByOwner(q.from.id), 2000);

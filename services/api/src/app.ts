@@ -2,11 +2,13 @@ import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
 import { REGIONS } from '@archajon/shared';
-import { signSession, validateInitData, verifySession } from './auth.ts';
+import { signSession, validateInitData, verifySessionToken } from './auth.ts';
 import { LANGS, emit } from './domain.ts';
+import { trackSafe } from './funnel.ts';
 import { ApiError } from './errors.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
+import { registerAdmin } from './routes/admin.ts';
 import { registerInternal } from './routes/internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
@@ -111,6 +113,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
       }
     }
 
+    await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});
     const token = signSession(user.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY);
     return c.json({
       token,
@@ -123,10 +126,12 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   app.use('/v1/*', async (c, next) => {
     if (c.req.path === '/v1/auth') return next();
     const m = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '');
-    const uid = m ? verifySession(m[1]!, now(), config.SESSION_KEY) : null;
-    if (uid === null) throw new ApiError(401, 'UNAUTHORIZED');
-    const [u] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${uid}`;
-    if (!u) throw new ApiError(401, 'UNAUTHORIZED');
+    const session = m ? verifySessionToken(m[1]!, now(), config.SESSION_KEY) : null;
+    if (session === null) throw new ApiError(401, 'UNAUTHORIZED');
+    const uid = session.uid;
+    const [u] = await sql<{ banned_at: Date | null; revoked: boolean }[]>`select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked from core.users where id = ${uid}`;
+    // ARCHA.30 "revoke sessions": a token issued at or before the moment staff revoked them is dead (a fresh login after it works)
+    if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');
     // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     c.set('userId', uid);
@@ -164,6 +169,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerSecrets(app, deps);
   registerInvoices(app, deps);
   registerBilling(app, deps);
+  registerAdmin(app, deps);
   registerInternal(app, deps);
   return app;
 }

@@ -847,6 +847,42 @@
         "test/i18n.test.ts"
       ],
       "why": "a local copy of a dictionary would reappear in the bot"
+    },
+    {
+      "id": "FN01-strict-off",
+      "cap": "FN01",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "start_pressed: z.strictObject({ source:",
+      "replace": "start_pressed: z.object({ source:",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "an extra prop (a name, an id) would pass the funnel schema"
+    },
+    {
+      "id": "FN01-enum-widen",
+      "cap": "FN01",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "z.enum(['plain', 'deep_link', 'referral'])",
+      "replace": "z.enum(['plain', 'deep_link', 'referral', 'ad'])",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "a new start source would pass without a reviewed snapshot update"
+    },
+    {
+      "id": "FN01-version-bump",
+      "cap": "FN01",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "export const FUNNEL_VERSION = 1;",
+      "replace": "export const FUNNEL_VERSION = 2;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "event names would change without a snapshot / new-version review"
     }
   ]
 }

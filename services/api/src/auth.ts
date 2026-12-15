@@ -108,15 +108,20 @@ export function signSession(uid: number, nowMs: number, ttlSeconds: number, key:
 
 const SessionPayload = z.object({ uid: z.number().int().positive(), iat: z.number().int(), exp: z.number().int() });
 
-/** Returns the user id or null for any malformed, forged or expired token. */
-export function verifySession(token: string, nowMs: number, key: string): number | null {
+/** Returns the user id and issue time (seconds) or null for any malformed, forged or expired token. */
+export function verifySessionToken(token: string, nowMs: number, key: string): { uid: number; iat: number } | null {
   const parts = token.split('.');
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
   if (!safeEqual(b64(hmac(key, parts[0])), parts[1])) return null;
   try {
     const p = SessionPayload.parse(JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')));
-    return Math.floor(nowMs / 1000) < p.exp ? p.uid : null;
+    return Math.floor(nowMs / 1000) < p.exp ? { uid: p.uid, iat: p.iat } : null;
   } catch {
     return null;
   }
+}
+
+/** Returns the user id or null for any malformed, forged or expired token. */
+export function verifySession(token: string, nowMs: number, key: string): number | null {
+  return verifySessionToken(token, nowMs, key)?.uid ?? null;
 }

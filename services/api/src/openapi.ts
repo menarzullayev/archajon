@@ -1,6 +1,8 @@
 import { z } from 'zod';
+import { ADMIN_ROLES } from './admin/types.ts';
+import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody } from './app.ts';
-import { Member } from './routes/internal.ts';
+import { FunnelBody, LanguageBody, Member, NotificationsBody } from './routes/internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, LimitQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
@@ -95,7 +97,16 @@ export const Responses = {
   promo: money, transfer: money,
   refundRequest: z.object({ id: z.number().int(), status: z.literal('requested') }),
   subscription: z.object({ cancelled: z.literal(true), validUntil: date }),
-  treeSummary: z.object({ treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int() }),
+  treeSummary: z.object({ treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable() }),
+  userStatus: z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean() }),
+  updated: z.object({ updated: z.boolean() }),
+  tracked: z.object({ tracked: z.boolean() }),
+  adminActions: z.object({ role: z.enum(ADMIN_ROLES), actions: z.array(z.object({ name: z.string(), risk: z.enum(['low', 'medium', 'high']), reveals: z.string().nullable() })) }),
+  adminResult: z.discriminatedUnion('status', [
+    z.object({ status: z.literal('done'), action: z.string(), result: z.unknown() }),
+    z.object({ status: z.literal('pending'), token: z.string().uuid(), expiresAt: date, action: z.string(), risk: z.enum(['low', 'medium', 'high']), preview: z.unknown() }),
+    z.object({ status: z.literal('cancelled') }),
+  ]),
   ok,
 };
 
@@ -165,10 +176,19 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/me/refund-requests', tag: 'billing', summary: 'Ask for a refund of an unspent points pack (an admin decides)', auth: 'session', body: RefundBody, status: 201, response: Responses.refundRequest,
     errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'PAYMENT_NOT_FOUND'), ...E(409, 'NOT_REFUNDABLE', 'REFUND_WINDOW_CLOSED', 'POINTS_USED', 'ALREADY_REQUESTED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'delete', path: '/v1/me/subscription', tag: 'billing', summary: 'Stop Pro auto-renewal', auth: 'session', status: 200, response: Responses.subscription, errors: { ...E(404, 'NO_ACTIVE_SUBSCRIPTION'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/admin/actions', tag: 'admin', summary: 'The admin actions the caller\'s role may run (ARCHA.30)', auth: 'staff', status: 200, response: Responses.adminActions, errors: E(403, 'FORBIDDEN') },
+  { method: 'post', path: '/v1/admin/actions', tag: 'admin', summary: 'Run, prepare, confirm or cancel one admin action: role x action permission, reason, two-step for high risk, audit and view log (ARCHA.30)', auth: 'staff', body: AdminActionBody, status: 200, response: Responses.adminResult,
+    errors: { ...E(400, 'INVALID_BODY', 'REASON_REQUIRED'), ...E(403, 'FORBIDDEN', 'NOT_REPORTED'), ...E(404, 'UNKNOWN_ACTION', 'NOT_FOUND'), ...E(409, 'CONFIRM_INVALID', 'TARGET_IS_STAFF', 'LAST_OWNER', 'PRICES_VERSION_MISMATCH', 'ALREADY_EXISTS'), ...E(429, 'LIMIT_REACHED'), ...E(502, 'PAYMENT_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
+  { method: 'post', path: '/internal/admin/actions', tag: 'internal', summary: 'The owner\'s bot runs an admin action (HMAC; the API reads the actor\'s role itself and lets only an owner through this door)', auth: 'hmac', body: InternalAdminBody, status: 200, response: Responses.adminResult,
+    errors: { ...E(400, 'INVALID_BODY', 'REASON_REQUIRED'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'FORBIDDEN', 'NOT_REPORTED'), ...E(404, 'UNKNOWN_ACTION', 'NOT_FOUND'), ...E(409, 'CONFIRM_INVALID', 'TARGET_IS_STAFF', 'LAST_OWNER', 'PRICES_VERSION_MISMATCH'), ...E(429, 'LIMIT_REACHED'), ...E(502, 'PAYMENT_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/internal/users/:id/tree', tag: 'internal', summary: 'Tree summary of a user (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/internal/trees/:id', tag: 'internal', summary: 'Tree summary by id (bot, HMAC)', auth: 'hmac', params: { id: 'uuid' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'post', path: '/internal/groups/:chatId/members', tag: 'internal', summary: 'The bot saw a person join or leave a group (HMAC)', auth: 'hmac', params: { chatId: 'integer' }, body: Member, status: 200, response: Responses.ok,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'get', path: '/internal/users/:id/status', tag: 'internal', summary: 'Ban, language and notification switch of a user, without creating one (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.userStatus, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'post', path: '/internal/users/:id/language', tag: 'internal', summary: 'The language the person chose in the bot (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: LanguageBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'post', path: '/internal/users/:id/notifications', tag: 'internal', summary: '/stop and turn-back-on: the notification master switch (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: NotificationsBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'post', path: '/internal/funnel', tag: 'internal', summary: 'One anonymised funnel event of the first-start flow (bot, HMAC; tracked=false when ANON_PEPPER is not set)', auth: 'hmac', body: FunnelBody, status: 200, response: Responses.tracked, errors: { ...E(400, 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
 ];
 
 const clean = (s: unknown) => { const { $schema: _drop, ...rest } = s as Record<string, unknown>; return rest; };

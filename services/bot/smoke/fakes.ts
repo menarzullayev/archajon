@@ -9,4 +9,8 @@ export class FakeApiForSmoke implements ApiPort {
   async getTreeByOwner() { return null; }
   async getTree() { return null; }
   async confirmMember() {}
+  async userStatus() { return { exists: false, banned: false, language: null, notificationsOn: true }; }
+  async setLanguage() { return false; }
+  async setNotifications() { return false; }
+  async track() {}
 }

@@ -32,3 +32,10 @@ Haqiqiy API xatosi topilmadi: IDOR, ban, HMAC, validatsiya matritsalari va 11 pa
 
 ## Qo'shimcha: kontent xatosi shikoyati (ARCHA.29, migratsiya 0024)
 `POST /v1/content-reports` (savol, tarjima yoki bot matni xatosi; `/v1/reports` moderatsiya shikoyati uchun band, shuning uchun alohida yo'l). Jadval `core.content_reports`, idempotent `core.file_content_report`, soatiga 20 ta o'z chegarasi. Capability AP24: 219/219 katak, 58/58 mutatsiya ushlandi. Ko'rib chiqish (admin) hali yo'q.
+
+## ARCHA.32: botning birinchi /start uchun ichki marshrutlar (AP25)
+Yangi HMAC marshrutlar (`/internal/*`, 30 soniyalik oyna): `GET /internal/users/:id/status` (ban, til, bildirishnoma kaliti; **hisob yaratmaydi**: Mini App ni ochmagan odam uchun `exists:false`), `POST /internal/users/:id/language`, `POST /internal/users/:id/notifications` (`/stop`; hisob bo'lmasa `updated:false`), `POST /internal/funnel`. `GET /internal/trees/:id` javobiga `ownerName` qo'shildi (egasi `show_name_publicly=false` qilgan bo'lsa `null`).
+
+**Voronka hodisalari:** `miniapp_opened` (har kirishda) va `tree_created` API o'zi yozadi, qolganlarni bot `/internal/funnel` orqali yuboradi. Odamning id si `HMAC(ANON_PEPPER, "funnel:<id>")` ga aylantiriladi, hodisa nomi versiyali (`start_pressed.v1`), props qat'iy sxema bilan tekshiriladi (`packages/shared/src/funnel.ts`), yozish `core.track_event` (definer funksiya, migratsiya 0025) orqali: API roli `analytics` sxemasiga tegmaydi. **`ANON_PEPPER` o'rnatilmagan bo'lsa hodisa yozilmaydi** (`tracked:false`), login va daraxt yaratish buzilmaydi.
+
+**Topilgan xato (test bilan):** `/internal/funnel` da hodisa nomi `name in FunnelEvents` bilan tekshirilsa `__proto__` o'tib ketardi (500). `Object.hasOwn` ishlatildi (test: `first-start.test.ts`). Mavjud `security.test.ts` dagi "tanasi imzodan keyin o'zgargan" tekshiruvi tanadagi '2' belgisini almashtirardi: yangi marshrutlarda '2' yo'q, tekshiruv hech narsani o'zgartirmay 200 olardi. Endi tanaga bo'sh joy qo'shiladi (har tana uchun ishlaydi).

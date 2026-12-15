@@ -8,6 +8,7 @@ import { connect, type Sql } from '../src/db.ts';
 import type { AppEnv } from '../src/http.ts';
 import { LedgerError, type LedgerClient } from '../src/ledger-client.ts';
 import { pgSecrets } from '../src/secrets.ts';
+import type { BotAdmin, FraudFlagRow, LedgerAdmin, PriceChange, PromoRow, RefundRequestRow, TicketRow, TicketThread } from '../src/admin/ports.ts';
 
 export const BOT_TOKEN = '123456789:TEST-bot-token-not-real-aaaaaaaaaaaa';
 export const SESSION_KEY = 'session-key-for-tests-0123456789-abcdef';
@@ -82,7 +83,7 @@ export interface Env {
   close(): Promise<void>;
 }
 
-export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number } } = {}): Promise<Env> {
+export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number }; admin?: { ledger: LedgerAdmin; bot: BotAdmin } } = {}): Promise<Env> {
   const config = loadConfig({
     BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: inject('coreUrl'), ...overrides,
   });
@@ -90,12 +91,13 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { s
   const admin = connect(inject('adminUrl'), 2);
   const ledger = new FakeLedger();
   const clock = { ms: Date.now() };
-  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });
+  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), ...(extra.admin ? { admin: extra.admin } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });
   return { app, admin, core, ledger, clock, config, close: async () => { await core.end(); await admin.end(); } };
 }
 
 export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.users, core.questions, core.outbox, core.groups restart identity cascade`;
+  await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.audit_log, core.notifications, core.rate_limit_counters`;
   env.ledger.calls = [];
   env.ledger.fail = false;
   env.ledger.invoices = [];
@@ -171,3 +173,69 @@ export async function mkTree(env: Env, token: string, correct = CORRECT, title =
 }
 
 export const guessBody = (answers: number[], displayName = 'Do\'st') => ({ answers, displayName });
+
+/** The ledger's admin side, faked: records every call and answers from fields the test sets. A LedgerError set in `fail` is thrown by the next call. */
+export class FakeLedgerAdmin implements LedgerAdmin {
+  calls: { method: string; args: unknown[] }[] = [];
+  fail: Error | null = null;
+  refunds: RefundRequestRow[] = [];
+  flags: FraudFlagRow[] = [];
+  promoRows: PromoRow[] = [];
+  priceChanges: PriceChange[] = [];
+  up = true;
+  private rec<T>(method: string, args: unknown[], value: T): T {
+    this.calls.push({ method, args });
+    if (this.fail) { const e = this.fail; this.fail = null; throw e; }
+    return value;
+  }
+  async refundRequests(status: string) { return this.rec('refundRequests', [status], this.refunds); }
+  async decideRefund(id: number, by: number, decision: 'approve' | 'reject') { return this.rec('decideRefund', [id, by, decision], { id, status: decision === 'approve' ? 'refunded' : 'rejected' }); }
+  async fraudFlags(status: string) { return this.rec('fraudFlags', [status], this.flags); }
+  async reviewFlag(id: number, by: number, status: 'confirmed' | 'dismissed') { return this.rec('reviewFlag', [id, by, status], { status }); }
+  async revenue(from: string, to: string) { return this.rec('revenue', [from, to], { revenue: [{ day: from, kind: 'points_pack', payments: 2, stars: 54 }], refunds: [] }); }
+  async subscriptions() { return this.rec('subscriptions', [], [{ month: '2026-12-01', kind: 'started', events: 3 }]); }
+  adjustments: { userId: number; delta: number; ref: string; key: string }[] = [];
+  async adjustPoints(r: { userId: number; delta: number; ref: string; key: string }) { this.rec('adjustPoints', [r], null); this.adjustments.push(r); return { balance: 10 + r.delta, duplicate: false }; }
+  async promos() { return this.rec('promos', [], this.promoRows); }
+  async createPromo(r: { code: string; rewardPoints: number; maxUses: number | null; validTo: string | null; by: number }) { return this.rec('createPromo', [r], { code: r.code }); }
+  async deactivatePromo(code: string, by: number) { return this.rec('deactivatePromo', [code, by], { code, active: false as const }); }
+  async syncPrices(version: string, by: number) { return this.rec('syncPrices', [version, by], { version, changes: this.priceChanges }); }
+  async health() { return this.up; }
+}
+
+/** The bot's support side, faked. */
+export class FakeBotAdmin implements BotAdmin {
+  calls: { method: string; args: unknown[] }[] = [];
+  fail: Error | null = null;
+  up = true;
+  list: TicketRow[] = [{ id: 1, userId: 77, topic: 'payment', status: 'open', chargeId: null, messages: 1, updatedAt: '2026-12-14T10:00:00.000Z' }];
+  thread: TicketThread | null = { ...this.list[0]!, thread: [{ author: 'user', at: '2026-12-14T10:00:00.000Z', body: 'my secret payment problem text' }] };
+  private rec<T>(method: string, args: unknown[], value: T): T {
+    this.calls.push({ method, args });
+    if (this.fail) { const e = this.fail; this.fail = null; throw e; }
+    return value;
+  }
+  async health() { return this.up; }
+  async tickets(status: string) { return this.rec('tickets', [status], this.list); }
+  async ticket(id: number) { return this.rec('ticket', [id], this.thread); }
+  async reply(id: number, text: string, actor: number) { return this.rec('reply', [id, text, actor], { sent: true }); }
+  async close(id: number) { return this.rec('close', [id], { closed: true }); }
+  async linkCharge(id: number, chargeId: string) { return this.rec('linkCharge', [id, chargeId], { linked: true }); }
+}
+
+export type AdminRoleName = 'owner' | 'moderator' | 'support' | 'viewer' | 'finance';
+/** An env with the admin ports faked, one staff member per role (ids 101..105) and their session tokens. */
+export async function makeAdminEnv(overrides: Record<string, string> = {}) {
+  const fakes = { ledger: new FakeLedgerAdmin(), bot: new FakeBotAdmin() };
+  const env = await makeEnv(overrides, { admin: fakes });
+  return { env, fakes };
+}
+export const STAFF_IDS: Record<AdminRoleName, number> = { owner: 101, moderator: 102, support: 103, viewer: 104, finance: 105 };
+export async function seedStaff(env: Env): Promise<Record<AdminRoleName, string>> {
+  const out = {} as Record<AdminRoleName, string>;
+  for (const [role, id] of Object.entries(STAFF_IDS) as [AdminRoleName, number][]) {
+    out[role] = await mkUser(env, id, `Staff${role}`);
+    await env.admin`insert into core.admin_users(user_id, role) values (${id}, ${role}) on conflict (user_id) do update set role = excluded.role`;
+  }
+  return out;
+}

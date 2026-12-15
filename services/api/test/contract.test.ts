@@ -105,6 +105,15 @@ describe('response contract', () => {
     await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });
     await hit('get', '/internal/users/:id/tree', { internal: true, path: { id: '1' } });
     await hit('get', '/internal/trees/:id', { internal: true, path: { id: treeId } });
+    await hit('get', '/v1/admin/actions', { token: staff });
+    await hit('post', '/v1/admin/actions', { token: staff, body: { name: 'users.search', input: { q: '1' } } });
+    await mkUser(env, 8, 'Boss');
+    await env.admin`insert into core.admin_users(user_id, role) values (8, 'owner')`;
+    await hit('post', '/internal/admin/actions', { internal: true, body: { actor: 8, name: 'users.search', input: { q: '1' } } });
+    await hit('get', '/internal/users/:id/status', { internal: true, path: { id: '2' } });
+    await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
+    await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
+    await hit('post', '/internal/funnel', { internal: true, body: { userId: 2, name: 'start_pressed', props: { source: 'plain' } } });
     await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'a secret to keep' } });
     await hit('get', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' } });
 

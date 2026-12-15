@@ -1,0 +1,426 @@
+import { afterAll, describe, expect, it } from 'vitest';
+import { GrammyError } from 'grammy';
+import { links, t } from '@archajon/shared';
+import { COMMANDS_PER_MINUTE, createBot } from '../src/bot.js';
+import { grammyTelegram, httpApi } from '../src/http-ports.js';
+import { signInternal } from '../src/hmac.js';
+import { createNotifier, VALUE_KINDS, type NotificationsPort, type QueuedNotification } from '../src/notifier.js';
+import { BlockedError } from '../src/ports.js';
+import { memoryState, pgState } from '../src/state.js';
+import { BASE, FakeLedger, HMAC_KEY, U, USERNAME, FakeApi, FakeTelegram, connect, msg, newTreeId, setup, uid } from './helpers.js';
+
+// lang: null = nobody is given a language beforehand: this file tests what a brand-new person sees
+const h = setup({ lang: null, commandsPerMinute: COMMANDS_PER_MINUTE });
+const anim = setup({ lang: null, startAnimation: 'AgACAgIAAxkBAAIB-file-id', commandsPerMinute: 1000 });
+afterAll(async () => { await h.sql.end(); await anim.sql.end(); });
+const last = (x = h) => x.tg.sent.at(-1)!;
+const person = (extra: object = {}) => ({ ...U, id: uid(), ...extra });
+const miniApp = (param?: string) => links.miniApp(BASE) + (param ? `?startapp=${param}` : '');
+const callback = (from: typeof U, data: string, o: { id?: string; fromStart?: boolean } = {}) =>
+  ({ update_id: uid(), callback_query: { id: o.id ?? `cb${uid()}`, from, chat_instance: 'x', data, message: msg('/start', { from }).message } });
+const stateRow = async (id: number) => (await h.sql`select lang, step, data from bot.user_state where user_id = ${id}`)[0];
+
+describe('ARCHA.32: every person first sees Uzbek, whatever the Telegram client language is', () => {
+  it('no language chosen -> uz for en, ru, fr, kk and a missing language_code', async () => {
+    for (const code of ['en', 'ru', 'fr', 'kk', undefined]) {
+      await h.deliver(msg('/help', { from: person(code ? { language_code: code } : {}) }));
+      expect(last().text, String(code)).toBe(t('uz', 'help'));
+    }
+  });
+});
+
+describe('ARCHA.32: Uzbek is also the answer when the stored language cannot be read', () => {
+  it('a broken state store does not stop the bot and the person sees uz', async () => {
+    const broken = { ...pgState(h.sql), get: async () => { throw new Error('db down'); } };
+    const tg = new FakeTelegram();
+    const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api: new FakeApi(), tg, state: broken });
+    await bot.handleUpdate(msg('/help', { from: person({ language_code: 'ru' }) }) as never);
+    expect(tg.sent.at(-1)!.text).toBe(t('uz', 'help'));
+  });
+});
+
+describe('ARCHA.32: the first /start message', () => {
+  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg)', async () => {
+    const me = person({ language_code: 'en' });
+    await h.deliver(msg('/start', { from: me }));
+    const m = last();
+    expect(m.text).toBe(t('uz', 'startPitch'));
+    expect(m.text.split(/[.?!]\s/).length).toBeLessThanOrEqual(3);                     // one or two sentences
+    expect(m.buttons![0]).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]);
+    expect(m.buttons![1]).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
+    const langs = m.buttons!.slice(2).flat() as { text: string; callbackData: string }[];
+    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s']);
+    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ']);
+    expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
+  });
+  it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {
+    const me = person();
+    await h.deliver(msg('/start', { from: me }));
+    const first = { ...last() };
+    const before = await stateRow(me.id);
+    for (let i = 0; i < 3; i++) await h.deliver(msg('/start', { from: me }));
+    expect(h.tg.sent.slice(-3).every((x) => x.text === first.text && JSON.stringify(x.buttons) === JSON.stringify(first.buttons))).toBe(true);
+    expect(await stateRow(me.id)).toEqual(before);
+  });
+  it('in a group /start does not show language buttons or the animation: just the pitch and a button to the bot', async () => {
+    await anim.deliver(msg('/start', { chat: 'group', from: person() }));
+    expect(anim.tg.animations.length).toBe(0);
+    expect(last(anim).text).toBe(t('uz', 'startPitch'));
+    expect(last(anim).buttons).toEqual([[{ text: t('uz', 'btnMakeTree'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);
+  });
+  it('"how it works" answers with the three short steps and the same primary button', async () => {
+    const me = person();
+    await h.deliver(callback(me, 'how', { id: 'how1' }));
+    expect(last().text).toBe(t('uz', 'howText'));
+    expect(last().text.split('\n').filter((l) => /^[123]\. /.test(l))).toHaveLength(3);
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'primary' });
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'how1' });
+  });
+});
+
+describe('ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured', () => {
+  it('first message = animation with the pitch as caption and the same buttons; no separate text message', async () => {
+    const me = person();
+    const before = anim.tg.sent.length;
+    await anim.deliver(msg('/start', { from: me }));
+    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, animation: 'AgACAgIAAxkBAAIB-file-id', caption: t('uz', 'startPitch') });
+    expect(anim.tg.animations.at(-1)!.buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'primary' });
+    expect(anim.tg.sent.length).toBe(before);
+  });
+  it('a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text', async () => {
+    anim.tg.failAnimation = new Error('400 wrong file identifier');
+    const me = person();
+    await anim.deliver(msg('/start', { from: me }));
+    expect(last(anim)).toMatchObject({ chatId: me.id, text: t('uz', 'startPitch') });
+    anim.tg.failAnimation = new BlockedError();
+    const gone = person();
+    const sent = anim.tg.sent.length;
+    await anim.deliver(msg('/start', { from: gone }));
+    expect(anim.tg.sent.length).toBe(sent);
+    anim.tg.failAnimation = null;
+  });
+  it('the Telegram adapter sends the animation with caption and markup, retries without colour/icon on a 400, and maps 403 to BlockedError', async () => {
+    const calls: { animation: string; o: Record<string, unknown> }[] = [];
+    let mode: 'ok' | 'rich400' | '403' = 'ok';
+    const api = {
+      sendAnimation: async (_c: number, animation: string, o: Record<string, unknown>) => {
+        calls.push({ animation, o });
+        const markup = JSON.stringify(o['reply_markup']);
+        if (mode === '403') throw new GrammyError('x', { ok: false, error_code: 403, description: 'blocked' }, 'sendAnimation', {});
+        if (mode === 'rich400' && markup.includes('"style"')) throw new GrammyError('x', { ok: false, error_code: 400, description: 'bad style' }, 'sendAnimation', {});
+        return {} as never;
+      },
+    } as never;
+    const tgp = grammyTelegram(api);
+    const btn = [[{ text: 'Go', webApp: 'https://x.test/', style: 'primary' as const }]];
+    await tgp.sendAnimation(1, 'FILE', 'caption', btn);
+    expect(calls[0]).toMatchObject({ animation: 'FILE', o: { caption: 'caption' } });
+    expect(JSON.stringify(calls[0]!.o['reply_markup'])).toContain('web_app');
+    mode = 'rich400'; calls.length = 0;
+    await tgp.sendAnimation(1, 'FILE', 'caption', btn);
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1]!.o['reply_markup'])).not.toContain('"style"');
+    mode = '403';
+    await expect(tgp.sendAnimation(1, 'FILE', 'caption', btn)).rejects.toBeInstanceOf(BlockedError);
+  });
+});
+
+describe('ARCHA.32: the language choice is stored, not kept in memory', () => {
+  it('a language button on the first message stores it, shows the first message again in that language and tells the account', async () => {
+    const me = person({ language_code: 'en' });
+    await h.deliver(msg('/start', { from: me }));
+    h.api.languages.length = 0;
+    await h.deliver(callback(me, 'lang:ru:s', { id: 'ru1' }));
+    expect((await stateRow(me.id))!.lang).toBe('ru');
+    expect(last().text).toBe(t('ru', 'startPitch'));
+    expect(last().buttons![0]![0]).toMatchObject({ text: t('ru', 'btnMakeTree') });
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'ru1', text: t('ru', 'langSet') });
+    expect(h.api.languages).toEqual([{ userId: me.id, lang: 'ru' }]);
+    await h.deliver(msg('/help', { from: me }));
+    expect(last().text).toBe(t('ru', 'help'));
+  });
+  it('survives a restart: a brand-new bot instance (new process) on the same database still answers in the chosen language', async () => {
+    const me = person();
+    await h.deliver(callback(me, 'lang:en'));
+    const tg2 = new FakeTelegram();
+    const bot2 = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api: new FakeApi(), tg: tg2, state: pgState(connect()) });
+    await bot2.handleUpdate(msg('/help', { from: me }) as never);
+    expect(tg2.sent.at(-1)!.text).toBe(t('en', 'help'));
+  });
+  it('/lang (not from the first message) stores it too but does not resend the first message; an unknown language changes nothing', async () => {
+    const me = person();
+    const before = h.tg.sent.length;
+    await h.deliver(callback(me, 'lang:en'));
+    expect((await stateRow(me.id))!.lang).toBe('en');
+    expect(h.tg.sent.length).toBe(before);
+    await h.deliver(callback(me, 'lang:zz'));
+    await h.deliver(callback(me, 'lang:xx:s'));
+    expect((await stateRow(me.id))!.lang).toBe('en');
+  });
+  it('a language change does not erase an open payment-support step', async () => {
+    const me = person();
+    await h.sql`insert into bot.user_state(user_id, step) values (${me.id}, 'support:payment')`;
+    await h.deliver(callback(me, 'lang:ru'));
+    expect(await stateRow(me.id)).toMatchObject({ lang: 'ru', step: 'support:payment' });
+  });
+  it('language_changed is tracked with the language only; a failing API never breaks the answer', async () => {
+    const me = person();
+    h.api.events.length = 0;
+    await h.deliver(callback(me, 'lang:ru'));
+    expect(h.api.events).toEqual([{ userId: me.id, name: 'language_changed', props: { lang: 'ru' } }]);
+    const bad = person();
+    h.api.setLanguage = async () => { throw new Error('api down'); };
+    h.api.track = async () => { throw new Error('api down'); };
+    await h.deliver(callback(bad, 'lang:en', { id: 'down1' }));
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'down1', text: t('en', 'langSet') });
+    expect((await stateRow(bad.id))!.lang).toBe('en');
+    h.api.setLanguage = FakeApi.prototype.setLanguage; h.api.track = FakeApi.prototype.track;
+  });
+});
+
+describe('ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing', () => {
+  it('names the owner, primary "guess" button opens the tree, start_pressed(deep_link) is tracked', async () => {
+    const id = newTreeId();
+    h.api.byId.set(id, { treeId: id, title: 'X', guessCount: 2, ownerId: 9, ownerName: 'Dilnoza' });
+    const me = person();
+    h.api.events.length = 0;
+    await h.deliver(msg(`/start tree_${id}`, { from: me }));
+    expect(last().text).toBe(t('uz', 'startTreeNamed').replace('{name}', 'Dilnoza'));
+    expect(last().text).toContain("Do'stingiz");
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnGuess'), webApp: miniApp(`tree_${id}`), style: 'primary' }]]);
+    expect(h.api.events).toEqual([{ userId: me.id, name: 'start_pressed', props: { source: 'deep_link' } }]);
+  });
+  it('without an owner name (hidden, or the API is down) the greeting is the generic "your friend made a tree"; an unknown tree says so', async () => {
+    const id = newTreeId();
+    h.api.byId.set(id, { treeId: id, title: 'X', guessCount: 0, ownerId: 9, ownerName: null });
+    await h.deliver(msg(`/start tree_${id}`, { from: person() }));
+    expect(last().text).toBe(t('uz', 'startTree'));
+    h.api.fail = true;
+    await h.deliver(msg(`/start tree_${newTreeId()}`, { from: person() }));
+    h.api.fail = false;
+    expect(last().text).toBe(t('uz', 'startTree'));
+    await h.deliver(msg(`/start tree_${newTreeId()}`, { from: person() }));
+    expect(last().text).toBe(t('uz', 'treeMissing'));
+  });
+  it('a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters', async () => {
+    const id = newTreeId();
+    h.api.byId.set(id, { treeId: id, title: 'X', guessCount: 0, ownerId: 9, ownerName: '  <b>' + 'x'.repeat(100) + '  ' });
+    await h.deliver(msg(`/start tree_${id}`, { from: person() }));
+    expect(last().text.length).toBeLessThan(t('uz', 'startTreeNamed').length + 40);
+    expect(last().text).toContain('<b>');
+  });
+  it('start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain', async () => {
+    const cases: [string, string][] = [['', 'plain'], ['ref_12345', 'referral'], ['sir_-1001234567890', 'deep_link'], ['tree_nonsense', 'plain'], ['ref_', 'plain'], ['ref_abc', 'plain']];
+    for (const [payload, source] of cases) {
+      const me = person();
+      h.api.events.length = 0;
+      await h.deliver(msg(`/start ${payload}`.trim(), { from: me }));
+      expect(h.api.events, payload).toEqual([{ userId: me.id, name: 'start_pressed', props: { source } }]);
+    }
+  });
+});
+
+describe('ARCHA.32: abuse', () => {
+  it('a bot (is_bot) gets no answer, no event and no stored state', async () => {
+    const robot = { ...person(), is_bot: true };
+    const before = h.tg.sent.length;
+    h.api.events.length = 0;
+    await h.deliver(msg('/start', { from: robot as never }));
+    await h.deliver(callback(robot as never, 'lang:ru'));
+    expect(h.tg.sent.length).toBe(before);
+    expect(h.api.events).toEqual([]);
+    expect(await stateRow(robot.id)).toBeUndefined();
+  });
+  it(`${COMMANDS_PER_MINUTE} commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected`, async () => {
+    const me = person(), other = person();
+    const before = h.tg.sent.length;
+    for (let i = 0; i < COMMANDS_PER_MINUTE + 5; i++) await h.deliver(msg('/help', { from: me }));
+    expect(h.tg.sent.length - before).toBe(COMMANDS_PER_MINUTE);
+    await h.deliver(msg('/help', { from: other }));
+    expect(last().chatId).toBe(other.id);
+    const n = h.tg.sent.length;
+    await h.deliver(callback(me, 'how'));   // a button is not a command
+    expect(h.tg.sent.length).toBe(n + 1);
+    const [row] = await h.sql`select count from bot.rate_limit_counters where key = ${`cmd:${me.id}`}`;
+    expect(Number(row!.count)).toBe(COMMANDS_PER_MINUTE + 5);
+  });
+  it('the limit fails open: if the rate-limit store is broken the bot still answers', async () => {
+    const broken = { ...pgState(h.sql), hit: async () => { throw new Error('db down'); } };
+    const tg = new FakeTelegram();
+    const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api: new FakeApi(), tg, state: broken });
+    await bot.handleUpdate(msg('/help') as never);
+    expect(tg.sent).toHaveLength(1);
+  });
+  it('memoryState (used when no database is wired) counts per key and window and a new window starts clean', async () => {
+    let now = 1_000_000;
+    const m = memoryState(() => now);
+    const r = [] as boolean[];
+    for (let i = 0; i < 4; i++) r.push(await m.hit('k', 60, 3));
+    expect(r).toEqual([true, true, true, false]);
+    expect(await m.hit('other', 60, 3)).toBe(true);
+    now += 61_000;
+    expect(await m.hit('k', 60, 3)).toBe(true);
+    expect(await m.setNotifyOff(1, true)).toBe(true);
+    expect(await m.setNotifyOff(1, true)).toBe(false);
+    await m.setLang(1, 'ru');
+    expect(await m.get(1)).toEqual({ lang: 'ru', notifyOff: true });
+  });
+});
+
+describe('ARCHA.32: a banned person', () => {
+  const ban = (id: number) => h.api.status.set(id, { exists: true, banned: true, language: 'uz', notificationsOn: true });
+  it('gets one short neutral message with the appeal link; only /privacy and /help work', async () => {
+    const me = person(); ban(me.id);
+    for (const cmd of ['/start', '/archa', '/top', '/lang', '/paysupport', '/stop', '/nonsense']) {
+      await h.deliver(msg(cmd, { from: me }));
+      expect(last(), cmd).toMatchObject({ chatId: me.id, text: t('uz', 'bannedShort') });
+      expect(last().buttons, cmd).toEqual([[{ text: t('uz', 'btnAppeal'), webApp: miniApp('appeal'), style: 'primary' }]]);
+    }
+    await h.deliver(msg('/privacy', { from: me }));
+    expect(last().text).toContain(`${BASE}/privacy`);
+    await h.deliver(msg('/help', { from: me }));
+    expect(last().text).toBe(t('uz', 'help'));
+    expect(await stateRow(me.id)).toBeUndefined();   // /stop and /lang did nothing
+  });
+  it('their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason', async () => {
+    const me = person(); ban(me.id);
+    await h.deliver(callback(me, 'lang:ru', { id: 'ban-cb' }));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'ban-cb' });
+    expect(await stateRow(me.id)).toBeUndefined();
+    const n = h.tg.sent.length;
+    await h.deliver(msg('/start', { chat: 'group', from: me }));
+    await h.deliver(msg('/archa', { chat: 'group', from: me }));
+    expect(h.tg.sent.length).toBe(n);
+    await h.deliver(msg('/help', { chat: 'group', from: me }));
+    expect(h.tg.sent.length).toBe(n + 1);
+    expect(t('uz', 'bannedShort')).not.toMatch(/\d{3}|ban|spam|abuse/i);
+  });
+  it('payments are never blocked by a ban: pre_checkout and successful_payment still reach the ledger', async () => {
+    const me = person(); ban(me.id);
+    await h.deliver({ update_id: uid(), pre_checkout_query: { id: `pq${me.id}`, from: me, currency: 'XTR', total_amount: 35, invoice_payload: JSON.stringify({ kind: 'pack', item: 'pack_5', user: me.id }) } });
+    expect(h.ledger.preCalls.at(-1)).toMatchObject({ userId: me.id });
+    expect(h.tg.preCheckout.at(-1)!.id).toBe(`pq${me.id}`);
+  });
+  it('fails open when the API is down or answers slower than 700 ms (the Mini App and the API enforce the ban themselves)', async () => {
+    const me = person(); ban(me.id);
+    h.api.statusFail = true;
+    await h.deliver(msg('/archa', { from: me }));
+    expect(last().text).not.toBe(t('uz', 'bannedShort'));
+    h.api.statusFail = false; h.api.statusDelayMs = 900;
+    await h.deliver(msg('/archa', { from: me }));
+    h.api.statusDelayMs = 0;
+    expect(last().text).not.toBe(t('uz', 'bannedShort'));
+  });
+  it('a person who is not banned (or has no account) is not affected', async () => {
+    const me = person();
+    await h.deliver(msg('/archa', { from: me }));
+    expect(last().text).not.toBe(t('uz', 'bannedShort'));
+  });
+});
+
+describe('ARCHA.32: /stop switches every value notification off, one button switches them back on', () => {
+  it('/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back', async () => {
+    const me = person();
+    h.api.events.length = 0; h.api.switches.length = 0;
+    await h.deliver(msg('/stop', { from: me }));
+    expect(last()).toMatchObject({ chatId: me.id, text: t('uz', 'stopDone') });
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnResume'), callbackData: 'notif:on' }]]);
+    expect((await stateRow(me.id))!.data).toEqual({ notifyOff: true });
+    await h.deliver(msg('/stop', { from: me }));
+    expect(last().text).toBe(t('uz', 'stopDone'));
+    expect(h.api.events).toEqual([{ userId: me.id, name: 'notifications_opt_out', props: {} }]);   // a repeat is not a second opt-out
+    expect(h.api.switches).toEqual([{ userId: me.id, on: false }, { userId: me.id, on: false }]);
+  });
+  it('the button turns them back on (stored + account) and answers with the quiet-hours promise', async () => {
+    const me = person();
+    await h.deliver(msg('/stop', { from: me }));
+    h.api.switches.length = 0;
+    await h.deliver(callback(me, 'notif:on', { id: 'on1' }));
+    expect((await stateRow(me.id))!.data).toEqual({ notifyOff: false });
+    expect(h.api.switches).toEqual([{ userId: me.id, on: true }]);
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'on1', text: t('uz', 'resumeDone') });
+    expect(t('uz', 'resumeDone')).toMatch(/3/);
+    expect(t('uz', 'resumeDone')).toContain('22:00-08:00');
+  });
+  it('/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API', async () => {
+    const me = person();
+    h.api.setNotifications = async () => { throw new Error('api down'); };
+    await h.deliver(msg('/stop', { from: me }));
+    h.api.setNotifications = FakeApi.prototype.setNotifications;
+    expect(last().text).toBe(t('uz', 'stopDone'));
+    expect((await stateRow(me.id))!.data).toEqual({ notifyOff: true });
+  });
+  it('pgState.setNotifyOff reports whether the value changed and never touches lang or step', async () => {
+    const st = pgState(h.sql);
+    const id = uid();
+    await h.sql`insert into bot.user_state(user_id, lang, step) values (${id}, 'ru', 'support:payment')`;
+    expect(await st.setNotifyOff(id, false)).toBe(false);   // off was never set: unchanged
+    expect(await st.setNotifyOff(id, true)).toBe(true);
+    expect(await st.setNotifyOff(id, true)).toBe(false);
+    expect(await st.setNotifyOff(id, false)).toBe(true);
+    expect(await stateRow(id)).toMatchObject({ lang: 'ru', step: 'support:payment' });
+    expect(await st.get(uid())).toEqual({ lang: null, notifyOff: false });
+    const garbage = uid();
+    await h.sql`insert into bot.user_state(user_id, lang) values (${garbage}, 'xx')`;   // an unknown stored language is ignored
+    expect((await st.get(garbage)).lang).toBeNull();
+  });
+});
+
+describe('ARCHA.32: the notifier honours /stop at send time, but only for value notifications', () => {
+  const mk = (id: number, kind: string, payload: Record<string, unknown> = {}): QueuedNotification => ({ id, userId: 77, kind, payload });
+  const store = (queue: QueuedNotification[]) => {
+    const done: { id: number; status: string; error?: string | undefined }[] = [];
+    const port: NotificationsPort = { claim: async () => queue.splice(0), finish: async (id, status, error) => { done.push({ id, status, error }); } };
+    return { port, done };
+  };
+  it('guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent', async () => {
+    const tg = new FakeTelegram();
+    const q = [mk(1, 'guess_received'), mk(2, 'gift_received'), mk(3, 'job_done'), mk(4, 'moderation_action', { kind: 'ban', actionId: 3 }), mk(5, 'export_ready'), mk(6, 'payment_refunded'), mk(7, 'refund_rejected')];
+    const s = store(q);
+    const n = createNotifier({ store: s.port, tg, baseUrl: BASE, isOff: async () => true });
+    expect(await n.drain()).toBe(4);
+    expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
+    expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
+    expect(tg.sent).toHaveLength(4);
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done']);
+  });
+  it('without /stop (or without the check wired) everything is sent', async () => {
+    for (const isOff of [async () => false, undefined]) {
+      const tg = new FakeTelegram();
+      const s = store([mk(1, 'guess_received'), mk(2, 'job_done')]);
+      expect(await createNotifier({ store: s.port, tg, baseUrl: BASE, ...(isOff ? { isOff } : {}) }).drain()).toBe(2);
+    }
+  });
+});
+
+describe('ARCHA.32: the HTTP port to the API', () => {
+  const calls: { url: string; method: string; body: string; headers: Record<string, string> }[] = [];
+  const fake = (answer: (url: string) => { status?: number; json: unknown }) => (async (url: string, init: RequestInit) => {
+    calls.push({ url, method: init.method ?? 'GET', body: String(init.body ?? ''), headers: init.headers as Record<string, string> });
+    const a = answer(url);
+    return new Response(JSON.stringify(a.json), { status: a.status ?? 200 });
+  }) as unknown as typeof fetch;
+  it('every new call is HMAC-signed over `${timestamp}.${rawBody}` and parses the answer strictly', async () => {
+    calls.length = 0;
+    const api = httpApi('http://api.test', HMAC_KEY, fake((u) => (u.endsWith('/status') ? { json: { exists: true, banned: true, language: 'ru', notificationsOn: false } } : { json: { updated: true } })));
+    expect(await api.userStatus(5)).toEqual({ exists: true, banned: true, language: 'ru', notificationsOn: false });
+    expect(await api.setLanguage(5, 'ru')).toBe(true);
+    expect(await api.setNotifications(5, false)).toBe(true);
+    expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual(['GET http://api.test/internal/users/5/status', 'POST http://api.test/internal/users/5/language', 'POST http://api.test/internal/users/5/notifications']);
+    for (const c of calls) {
+      const ts = c.headers['x-internal-timestamp']!;
+      expect(c.headers['x-internal-signature']).toBe(signInternal(HMAC_KEY, ts, c.body));
+    }
+    expect(JSON.parse(calls[1]!.body)).toEqual({ lang: 'ru' });
+  });
+  it('track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)', async () => {
+    calls.length = 0;
+    const ok = httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { tracked: true } })));
+    await ok.track(5, 'start_pressed', { source: 'plain' });
+    expect(calls[0]).toMatchObject({ url: 'http://api.test/internal/funnel' });
+    expect(JSON.parse(calls[0]!.body)).toEqual({ userId: 5, name: 'start_pressed', props: { source: 'plain' } });
+    await httpApi('http://api.test', HMAC_KEY, fake(() => ({ status: 500, json: {} }))).track(5, 'miniapp_opened', {});
+    await httpApi('http://api.test', HMAC_KEY, (async () => { throw new Error('net'); }) as never).track(5, 'miniapp_opened', {});
+    await expect(httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { nope: 1 } }))).userStatus(5)).rejects.toThrow();
+  });
+});

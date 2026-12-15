@@ -6,7 +6,10 @@ import { createBot } from './bot.js';
 import { parseKeyRing } from '@archajon/shared';
 import { loadEnv } from './config.js';
 import { grammyTelegram, httpApi, httpLedger } from './http-ports.js';
+import { createAdminWatcher, pgCursor } from './admin.js';
+import { httpAdmin } from './admin-port.js';
 import { createNotifier, pgNotifications } from './notifier.js';
+import { pgState } from './state.js';
 import { pgSupport } from './support.js';
 import { registerWebhook } from './webhook.js';
 
@@ -15,14 +18,20 @@ const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
 // A bare Bot only provides bot.api for the Telegram port; createBot() builds the one that handles updates.
 const botApi = new Bot(env.BOT_TOKEN).api;
 const tg = grammyTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' });
+const state = pgState(sql);
 const bot = createBot({
+  state, ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}),
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger: httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY), api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY),
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
+  ...(env.OWNER_CHAT_ID ? { admin: { ownerId: env.OWNER_CHAT_ID, port: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID) } } : {}),
 });
-const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET });
-const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`) });
+const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
+const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff) });
 notifier.start();
+if (env.OWNER_CHAT_ID) {
+  createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
+}
 if (env.SET_WEBHOOK_ON_START === '1') {
   // class name only: errors from fetch/grammY can embed the token URL
   registerWebhook(botApi, { baseUrl: env.PUBLIC_BASE_URL, pathSecret: env.WEBHOOK_PATH_SECRET, secret: env.WEBHOOK_SECRET })

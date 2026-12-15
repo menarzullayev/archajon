@@ -6,7 +6,7 @@ import { BlockedError, type Button, type TelegramPort } from './ports.js';
 export interface QueuedNotification { id: number; userId: number; kind: string; payload: Record<string, unknown> }
 export interface NotificationsPort {
   claim(n: number): Promise<QueuedNotification[]>;
-  finish(id: number, status: 'sent' | 'blocked' | 'failed', error?: string): Promise<void>;
+  finish(id: number, status: 'sent' | 'blocked' | 'failed' | 'cancelled', error?: string): Promise<void>;
 }
 
 /** The bot reaches core.notifications only through two definer functions (it has no table access). */
@@ -37,12 +37,17 @@ export function render(n: QueuedNotification, baseUrl: string): { text: string; 
     case 'export_failed': return { text: t(l, 'nExportFailed') };
     case 'gift_received': return { text: t(l, 'nGiftReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
+    case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
+    case 'admin_alert': return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;
   }
 }
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number }) {
+/** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast'];
+
+export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean> }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
@@ -51,6 +56,7 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
       try {
         const r = render(n, o.baseUrl);
         if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
+        if (o.isOff && VALUE_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
         await o.tg.sendMessage(n.userId, r.text, r.buttons);
         await o.store.finish(n.id, 'sent');
         sent++;

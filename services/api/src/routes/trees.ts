@@ -6,6 +6,7 @@ import {
   TREE_TOPICS, emit, levelFor,
 } from '../domain.ts';
 import { ApiError } from '../errors.ts';
+import { trackSafe } from '../funnel.ts';
 import { parseBody, parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 
 const option = z.number().int().min(0).max(3);
@@ -61,7 +62,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
 
 const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, u.first_name as owner_name`;
 
-export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
+export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
   app.get('/v1/questions', async (c) => {
     const q = parseQuery(c, QuestionsQuery);
     const uid = c.get('userId');
@@ -108,6 +109,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql }: Deps): void {
       await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
       return tree.id;
     });
+    await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', {});
     return c.json({ id }, 201);
   });
 

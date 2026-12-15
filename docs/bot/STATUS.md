@@ -70,3 +70,30 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 - Mutatsiya isboti shu qoidalarni qamraydi (48 ta); u har bir mumkin bo'lgan xatoni isbotlamaydi.
 - Haqiqiy Telegram bilan hech narsa tekshirilmadi: hamma Telegram o'zaro ta'siri soxta port va qo'lda yozilgan namunalar bilan.
 - Doimiy baza (hsm) ga tegilmadi; testlar vaqtinchalik embedded PostgreSQL'da, barcha migratsiyalar (0001-0021) bilan.
+
+## ARCHA.32: birinchi /start tajribasi (B03, B20, B22-B25)
+| Id | Imkoniyat | Pul/xavfsizlik |
+|---|---|---|
+| B20 | **Endi qurilgan:** buyruqlar uchun umumiy chegara, 10 buyruq/daqiqa/foydalanuvchi (`bot.hit_rate_limit`, kalit `cmd:<id>`), ortiqchasi jim; `is_bot` rad etiladi | $ |
+| B22 | Birinchi xabar: 1-2 jumlali qiymat taklifi, katta primary "Archamni yasash" (web_app), "Qanday ishlaydi" (3 qadam), til tugmalari (uz, ru, en, kk, tg), `START_ANIMATION` bo'lsa `sendAnimation` (xato bo'lsa matn); `tree_<uuid>` salomlashuvi egasining ismi bilan va "Taxmin qilish"; takroriy /start bir xil | |
+| B23 | `/stop` = hamma qiymatli bildirishnomani o'chiradi, bitta tugma bilan qayta yoqiladi; `/privacy` = siyosat + eksport/o'chirish tugmalari | $ |
+| B24 | Ban: bitta qisqa neytral xabar + apellyatsiya tugmasi, faqat /privacy va /help; to'lov (pre_checkout, successful_payment) hech qachon to'sqinlik qilinmaydi | $ |
+| B25 | Voronka hodisalari botdan: `start_pressed` (plain/deep_link/referral), `language_changed`, `notifications_opt_out` | |
+
+**Til doimiyligi (B03):** til `bot.user_state.lang` ga yoziladi (yangi jadval kerak bo'lmadi, jadval 0009 da bor), `step` (to'lov yordami) tegilmaydi. Hamma foydalanuvchi avval **o'zbekcha** ko'radi (Telegram klient tili e'tiborga olinmaydi), tanlagandan keyin tanlangani. API ham xabardor qilinadi (`POST /internal/users/:id/language`), hisobi bor bo'lsa bildirishnomalar shu tilda keladi. Qayta ishga tushirishdan keyin ham saqlanadi (test: yangi bot nusxasi).
+
+**/stop va bildirishnoma qoidalari:** bot o'zining kalitini `bot.user_state.data.notifyOff` da saqlaydi (hisobi yo'q odam uchun ham ishlaydi) va API ga ham yuboradi (`user_settings.notify_all`, hisob bo'lsa). Navbatdagi bildirishnoma yuborish vaqtida `isOff` tekshiriladi: faqat qiymatli turlar (`guess_received`, `gift_received`, `job_done`) `cancelled` bo'ladi; moderatsiya, eksport, refund xabarlari **har doim** keladi. Kuniga ko'pi bilan 3 ta va tinch soatlar 22:00-08:00 (mahalliy vaqt) migratsiya 0025 da bazada (`core.notifications_quiet`, 4-chisi ertangi kunga suriladi, tashlanmaydi); worker o'zgarishi kerak bo'lmadi.
+
+**Animatsiya:** `START_ANIMATION` (Telegram file_id yoki https URL, standart yo'q). Yo'q bo'lsa yoki Telegram rad etsa matnli xabar yuboriladi. file_id ni avtomatik keshlash qurilmagan: egasining media oqimi tayyor file_id ni beradi.
+
+**Voronka (B25):** bot hodisani API ga yuboradi, id ni anonim kalitga (`ANON_PEPPER`, API muhitida) aylantirish va yozish API da; bot Telegram id ni analitikaga hech qachon bermaydi. `ANON_PEPPER` yo'q bo'lsa hodisalar yozilmaydi.
+
+### Ochiq ishlar (ARCHA.32)
+| # | Ish | Turi | Nima kerak |
+|---|---|---|---|
+| 1 | Mini App onboarding ekranlari (rozilik katakchalari, yosh, davlat) | kod (Mini App) | API da kerakli endpoint **yo'q**: `POST /v1/me/consents` (`core.user_consents`, `source='miniapp'`, versiya), yosh oralig'i va davlatni saqlash (`PUT /v1/me` hozir faqat region va til); `consent_given` va `age_band` hodisalari (sxema tayyor: `packages/shared/src/funnel.ts`) shu endpointlardan yoziladi |
+| 2 | `first_share` hodisasi | kod | ulashish tasdig'i yo'q: botda `chosen_inline_result` (`ALLOWED_UPDATES` ga qo'shish) yoki Mini App `shareMessage` natijasi kerak |
+| 3 | `ref_<id>` start parametri | egasi qarori | faqat `source=referral` deb sanaladi; haqiqiy referal hozir daraxt havolasi orqali (`referrer_id`). `ref_` ni API ishlatishi kerakmi |
+| 4 | Til Mini App ga o'tmaydi | kod | odam botda til tanlaydi, hisob esa keyin Telegram tili bilan ochiladi (`/v1/auth` faqat insertda yozadi). Yechim: Mini App birinchi ochilganda tilni botdan so'raydi yoki web_app URL ga `lang` qo'shiladi |
+| 5 | Mini App sozlamalarida "bildirishnomalar" tugmasi | kod | u `user_settings.notify_all` ni yozadi, bot esa o'z kalitini ham o'qiydi: ikkalasini bitta joyga olish kerak (masalan Mini App botning ichki endpointini chaqiradi) |
+| 6 | Funnel hodisalarining kunlik jamlanishi | worker | `analytics.rollup_day` hozir faqat `dau` ni sanaydi; har `<nom>.v1` bo'yicha hisob qo'shish worker sessiyasida (bu PR `services/worker` ga tegmadi) |
