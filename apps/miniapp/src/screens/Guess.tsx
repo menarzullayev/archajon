@@ -14,6 +14,7 @@ import { Confetti, ScenePine, TrophyArt } from '../ui/art.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { GiftSheet, ReportSheet, ReviewList } from './GuessExtras.tsx';
+import { GuessIntroPanel, GuessOfferCard } from './GuessIntro.tsx';
 import { Button } from '../ui/Button.tsx';
 import { CheckRow, Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
@@ -43,14 +44,16 @@ export function Guess() {
     onSuccess: async () => { haptic.notify('success'); await Promise.all([qc.invalidateQueries({ queryKey: ['trees', id] }), qc.invalidateQueries({ queryKey: ['daily'] })]); },
   });
 
-  const daily = useDaily(ready && submit.isSuccess);   // streak and tasks for the result screen (API-GAPS #12, #14)
+  const daily = useDaily(ready);   // real streak (gift.streak) and tasks; API-GAPS #12, #14
 
   if (boot.status === 'pending' || (ready && (tree.isPending || quiz.isPending))) return <Skeleton rows={4} />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (id === null) return <ErrorState error={new ApiFailure(404, 'NOT_FOUND')} />;
   const missing = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'NOT_FOUND');
   if (missing) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiTreeNotFound')} hint={t('uiTreeNotFoundBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
-  if (submit.isPending) return <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiCalculating')}><Skeleton rows={1} /></Screen>;
+  const closed = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'TREE_CLOSED');
+  if (closed) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiGuessClosed')} hint={t('uiGuessClosedBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
+  if (submit.isPending) return <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiCalculating')} hint={t('uiCalcHint')}><Skeleton rows={1} /></Screen>;
   const err = tree.error ?? quiz.error ?? submit.error;
   if (err) return <ErrorState error={err} onRetry={tree.error || quiz.error ? () => { void tree.refetch(); void quiz.refetch(); } : () => submit.reset()} />;
   const data = tree.data!, qz = quiz.data!;
@@ -68,6 +71,7 @@ export function Guess() {
         {daily.data && <button type="button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="press min-h-12 rounded-full bg-surface-2 px-4 text-sm font-semibold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
         <Tree ornaments={tree.data!.ornaments} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
+        <GuessOfferCard onMake={() => navigate('/home', { replace: true })} />
         <div className="flex w-full flex-col gap-2">
           <Button variant="primary" icon="mail" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
           <Button variant="ghost" icon="star" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
@@ -82,7 +86,9 @@ export function Guess() {
   if (qz.alreadyGuessed) return <Screen align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={mine} art={<Tree ornaments={data.ornaments} />} />;
   if (step < 0) {
     return (
-      <Screen align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} />} />
+      <Screen align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} />}>
+        <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
+      </Screen>
     );
   }
   const questions = [...qz.questions].sort((a, b) => a.position - b.position);
@@ -90,6 +96,7 @@ export function Guess() {
     const q = questions[step]!, picked = answers[step];
     return (
       <Screen step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} footer={<><Button variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
+        {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
         <Question n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
     );
