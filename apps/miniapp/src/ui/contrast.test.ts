@@ -10,12 +10,11 @@ const lum = (hex: string) => {
 };
 const ratio = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 
-// WCAG AA: 4.5 for text, 3 for UI shapes. Finding: dark danger-contrast on danger is 3.68, so danger is never a background for small text (OfflineBanner uses a border); owner decides whether to darken the token.
-const TEXT: [string, string][] = [['text', 'bg'], ['text', 'surface'], ['text', 'surface-2'], ['text-muted', 'bg'], ['text-muted', 'surface'], ['primary-contrast', 'primary'], ['accent-contrast', 'accent']];
+// WCAG AA: 4.5 for text, 3 for UI shapes. `danger` was recoloured (dark #FA8C6B, light #B83A17) so it works both as text and as a fill with its contrast ink.
+const TEXT: [string, string][] = [['text', 'bg'], ['text', 'surface'], ['text', 'surface-2'], ['text-muted', 'bg'], ['text-muted', 'surface'], ['primary-contrast', 'primary'], ['accent-contrast', 'accent'], ['danger-contrast', 'danger'], ['danger', 'bg'], ['danger', 'surface'], ['danger', 'surface-2'], ['success', 'surface'], ['success', 'surface-2'], ['accent-text', 'surface'], ['accent-text', 'bg'], ['accent-text', 'surface-2']];
 describe('design tokens meet WCAG AA contrast', () => {
   for (const theme of ['dark', 'light'] as const) {
     it.each(TEXT)(`${theme}: %s on %s >= 4.5`, (fg, bg) => { expect(ratio(tokens.color[theme][fg]!, tokens.color[theme][bg]!)).toBeGreaterThanOrEqual(4.5); });
-    it(`${theme}: danger-contrast on danger >= 3 (large text / icons only)`, () => { expect(ratio(tokens.color[theme]['danger-contrast']!, tokens.color[theme].danger!)).toBeGreaterThanOrEqual(3); });
     it(`${theme}: focus ring on bg >= 3`, () => { expect(ratio(tokens.color[theme].focus!, tokens.color[theme].bg!)).toBeGreaterThanOrEqual(3); });
   }
 });

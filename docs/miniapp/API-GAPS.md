@@ -14,3 +14,5 @@ Mini App faqat `docs/api/openapi.json` dagi marshrutlarni chaqiradi. Quyidagilar
 | 8 | **Savollar tili**: `lang` faqat `uz`/`ru`/`en` | `kk`, `tg` tanlanganda `uz` savollari so'raladi | `src/screens/Create.tsx` |
 | 9 | **Bot username** build vaqtida (`VITE_BOT_USERNAME`) | bo'lmasa ulashish bo'limi chiqmaydi (noto'g'ri havola bermaydi) | `src/config.ts` |
 | 10 | **Savol banki**: mavzu bo'yicha 10 tadan kam savol qaytsa Mini App "texnik ishlar" ko'rsatadi | — | `src/screens/Create.tsx` |
+| 11 | **Shar tafsiloti (ornament sheet, Stitch 20)**: do'stning savol-savol javoblari (to'g'ri/noto'g'ri), "necha soat oldin osdi", "tilak qoldirdi" | `GET /v1/trees/me` faqat `displayName`, `score`, `slot` beradi; sheet ismni, ballni va halqa-foizni ko'rsatadi, qator-qator javoblar yo'q | `src/screens/Home.tsx` (Sheet), kerak: ornament tafsiloti endpoint'i |
+| 12 | **Reyting/natija ekranlari uchun**: daraja ("Oltin do'st"), seriya x6, `+90 ball`, "3-o'rin" (Stitch 21, 25, 27) | `POST /v1/trees/{id}/guess` `level`, `guessCount` qaytaradi; seriya/ball/o'rin yo'q, shuning uchun natija ekrani faqat ball + kubok + konfetti | `src/screens/Guess.tsx` |

@@ -1,19 +1,37 @@
-import type { ButtonHTMLAttributes } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { haptic } from '../telegram/index.ts';
+import { Icon, type IconName } from './icons.tsx';
 
-type Variant = 'primary' | 'accent' | 'ghost';
-const styles: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-ink',
-  accent: 'bg-accent text-accent-ink',
-  ghost: 'bg-surface-2 text-ink border border-line',
+export type ButtonVariant = 'primary' | 'accent' | 'ghost' | 'text';
+// accent = the one gold call to action per screen; primary = teal fill; ghost = teal outline; text = quiet link-style action
+const styles: Record<ButtonVariant, string> = {
+  accent: 'bg-accent text-accent-ink disabled:bg-surface-2 disabled:text-muted',
+  primary: 'bg-primary text-primary-ink disabled:bg-surface-2 disabled:text-muted',
+  ghost: 'border border-primary bg-transparent text-ink',
+  text: 'min-h-12 bg-transparent text-muted font-semibold',
 };
 
-export function Button({ variant = 'primary', className = '', onClick, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
+export function Button({ variant = 'primary', icon, trailing, className = '', onClick, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; icon?: IconName; trailing?: IconName; children?: ReactNode }) {
   return (
     <button
       {...p}
+      data-variant={variant}
       onClick={(e) => { haptic.impact('light'); onClick?.(e); }}
-      className={`min-h-12 w-full rounded-(--radius-base) px-5 font-heading text-base font-semibold transition-transform duration-200 active:scale-[0.97] disabled:opacity-45 ${styles[variant]} ${className}`}
-    />
+      className={`press inline-flex w-full items-center justify-center gap-2 rounded-(--radius-base) px-5 font-heading text-base font-bold ${variant === 'text' ? '' : 'min-h-button'} disabled:cursor-not-allowed ${styles[variant]} ${className}`}
+    >
+      {icon && <Icon name={icon} size={20} />}
+      <span className="min-w-0 text-center">{children}</span>
+      {trailing && <Icon name={trailing} size={20} />}
+    </button>
+  );
+}
+
+/** 48 px round icon-only button (back, close, theme, sound). `label` is the accessible name. */
+export function IconButton({ icon, label, className = '', onClick, ...p }: { icon: IconName; label: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>) {
+  return (
+    <button type="button" {...p} aria-label={label} title={label} onClick={(e) => { haptic.select(); onClick?.(e); }}
+      className={`press inline-flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink ${className}`}>
+      <Icon name={icon} />
+    </button>
   );
 }

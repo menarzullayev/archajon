@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 180 * kB], // app shell, router, query, Telegram SDK
+  ['index-', '.js', 200 * kB], // app shell, router, query, Telegram SDK, Radix kit (dialog/toast/progress); raised from 180, see docs/miniapp/STATUS.md
   ['TreeScene-', '.js', 260 * kB], // lazy: three.js + r3f
   ['index-', '.css', 12 * kB],
 ];

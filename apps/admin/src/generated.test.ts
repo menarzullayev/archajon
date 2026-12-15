@@ -18,7 +18,7 @@ describe('generated files do not drift from their sources', () => {
   it('tokens keep the brand: dark default, light variant, same keys in both, brand hexes present', () => {
     const t = JSON.parse(read(TOKENS_JSON));
     expect(Object.keys(t.color.light).sort()).toEqual(Object.keys(t.color.dark).sort());
-    expect([t.color.dark.bg, t.color.dark.primary, t.color.dark.accent, t.color.dark.danger, t.color.dark.text]).toEqual(['#012727', '#157670', '#FDBB41', '#E4572E', '#DBF2F3']);
+    expect([t.color.dark.bg, t.color.dark.primary, t.color.dark.accent, t.color.dark.coral, t.color.dark.text]).toEqual(['#012727', '#157670', '#FDBB41', '#E4572E', '#DBF2F3']);
     expect(read(TOKENS_CSS)).toMatch(/:root,\n\[data-theme='dark'\]/);
   });
 });

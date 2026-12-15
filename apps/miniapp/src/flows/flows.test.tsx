@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '../ui/Toast.tsx';
 
 type Handler = (req: Request) => Response | Promise<Response>;
 const h = vi.hoisted(() => ({ handler: null as unknown as (req: Request) => Response | Promise<Response>, launch: { startParam: null as string | null }, pay: vi.fn() }));
@@ -37,7 +38,7 @@ function mount(initial: string) {
     { path: '/home', element: <Home /> }, { path: '/board', element: <Board /> },
   ], { initialEntries: [initial] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={qc}><I18nProvider telegramLang="uz"><RouterProvider router={router} /></I18nProvider></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><I18nProvider telegramLang="uz"><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
   return router;
 }
 beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; h.launch.startParam = null; resetDeepLink(); h.pay.mockReset(); });
