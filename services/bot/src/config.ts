@@ -17,6 +17,12 @@ const Env = BaseConfig.extend({
   /** `1` = send the pack's custom emoji (entities + button icons). Needs the bot owner to have Telegram Premium; off by default, Unicode emoji stay as the fallback. */
   CUSTOM_EMOJI: z.enum(['0', '1']).default('0'),
   API_URL: z.string().url().default('http://127.0.0.1:8030'),
+  /** ARCHA.30 A2: the one Telegram user (the owner) whose private chat gets the admin commands, decision buttons and pushes. Without it the admin tools are off. */
+  OWNER_CHAT_ID: z.coerce.number().int().positive().optional(),
+  /** the hour (UTC) after which the daily summary is sent to the owner once a day */
+  ADMIN_SUMMARY_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(4),
+  /** ARCHA.32: Telegram file_id (or https URL) of the animation the first /start message shows. Default none: the message is text only. Set by the owner's media flow once the animation exists. */
+  START_ANIMATION: z.string().min(1).max(512).optional(),
 });
 export type Config = z.infer<typeof Env>;
 

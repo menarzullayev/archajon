@@ -1,0 +1,101 @@
+{
+  "start_pressed.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "source": {
+        "type": "string",
+        "enum": [
+          "plain",
+          "deep_link",
+          "referral"
+        ]
+      }
+    },
+    "required": [
+      "source"
+    ],
+    "additionalProperties": false
+  },
+  "language_changed.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "lang": {
+        "type": "string",
+        "enum": [
+          "uz",
+          "ru",
+          "en",
+          "kk",
+          "tg"
+        ]
+      }
+    },
+    "required": [
+      "lang"
+    ],
+    "additionalProperties": false
+  },
+  "miniapp_opened.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "consent_given.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "kind": {
+        "type": "string",
+        "enum": [
+          "terms",
+          "privacy",
+          "marketing"
+        ]
+      }
+    },
+    "required": [
+      "kind"
+    ],
+    "additionalProperties": false
+  },
+  "age_band.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "band": {
+        "type": "string",
+        "enum": [
+          "under13",
+          "13_15",
+          "16_17",
+          "18plus"
+        ]
+      }
+    },
+    "required": [
+      "band"
+    ],
+    "additionalProperties": false
+  },
+  "tree_created.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "first_share.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "notifications_opt_out.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  }
+}

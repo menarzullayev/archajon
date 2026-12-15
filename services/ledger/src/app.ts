@@ -4,7 +4,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  PromoRedeemRequest, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
+  PromoRedeemRequest, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -39,6 +39,12 @@ const SubscriptionCancelBody = z.strictObject({ userId: z.number().int().positiv
 const RefundBody = z.object({ telegramChargeId: z.string().min(1).max(200) });
 const ReferralBody = z.object({ referrerId: z.number().int().positive(), newUserId: z.number().int().positive() });
 const UserIdParam = z.coerce.number().int().positive();
+const PromoCreateBody = z.strictObject({
+  code: z.string().regex(/^[A-Z0-9_-]{4,32}$/), rewardPoints: z.number().int().min(1).max(100),
+  maxUses: z.number().int().min(1).nullable(), validTo: z.iso.datetime().nullable(), createdBy: z.number().int().positive(),
+});
+const PromoOffBody = z.strictObject({ by: z.number().int().positive() });
+const PricesSyncBody = z.strictObject({ pricesVersion: z.string().min(1).max(32), by: z.number().int().positive() });
 
 async function applyEntry(q: TransactionSql, userId: number, delta: number, reason: string, ref: string | null, key: string) {
   const rows = await q<{ entry_id: string; balance: string; duplicate: boolean }[]>`
@@ -200,6 +206,65 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       revenue: rev.map((r) => ({ day: r.day, kind: r.kind, payments: Number(r.payments), stars: Number(r.stars) })),
       refunds: ref.map((r) => ({ day: r.day, kind: r.kind, refunds: Number(r.refunds), stars: Number(r.stars) })),
     });
+  });
+
+  // ARCHA.30 admin side: subscription report, promo codes, price catalogue. Every change leaves a ledger.audit_log row (who, what).
+  app.get('/v1/reports/subscriptions', async (c) => {
+    const rows = await sql`select month, kind, events from ledger.v_subscriptions_monthly order by month desc, kind limit 72`;
+    return c.json({ subscriptions: rows.map((r) => ({ month: String(r.month instanceof Date ? r.month.toISOString().slice(0, 10) : r.month), kind: String(r.kind), events: Number(r.events) })) });
+  });
+  app.get('/v1/promo-codes', async (c) => {
+    const rows = await sql`select code, reward_points, max_uses, used, valid_to, active from ledger.promo_codes order by valid_from desc, code limit 200`;
+    return c.json({ promos: rows.map((r) => ({ code: r.code, rewardPoints: r.reward_points, maxUses: r.max_uses, used: r.used, validTo: r.valid_to ? new Date(r.valid_to).toISOString() : null, active: r.active })) });
+  });
+  app.post('/v1/promo-codes', async (c) => {
+    const b = body(c, PromoCreateBody);
+    if (!b) return bad(c);
+    const out = await sql.begin(async (tx) => {
+      const r = await tx`insert into ledger.promo_codes(code, reward_points, max_uses, valid_to) values (${b.code}, ${b.rewardPoints}, ${b.maxUses}, ${b.validTo}) on conflict (code) do nothing returning code`;
+      if (r.length === 0) return false;
+      await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('promo_create', 'promo', ${b.code}, ${tx.json({ rewardPoints: b.rewardPoints, maxUses: b.maxUses, validTo: b.validTo, by: b.createdBy } as never)})`;
+      return true;
+    });
+    return out ? c.json({ code: b.code }, 201) : c.json({ error: 'PROMO_EXISTS' }, 409);
+  });
+  app.post('/v1/promo-codes/:code/deactivate', async (c) => {
+    const code = z.string().regex(/^[A-Z0-9_-]{4,32}$/).safeParse(c.req.param('code'));
+    const b = body(c, PromoOffBody);
+    if (!code.success || !b) return bad(c);
+    const out = await sql.begin(async (tx) => {
+      const r = await tx`update ledger.promo_codes set active = false where code = ${code.data} returning code`;
+      if (r.length === 0) return false;
+      await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('promo_deactivate', 'promo', ${code.data}, ${tx.json({ by: b.by } as never)})`;
+      return true;
+    });
+    return out ? c.json({ code: code.data, active: false }) : c.json({ error: 'PROMO_INVALID' }, 404);
+  });
+  // Makes the catalogue equal the snapshot of packages/shared this ledger was released with. A caller that wants another version is refused:
+  // a price change is a code change first (PRICES_VERSION + docs/shared/prices.json), this call only applies it.
+  app.post('/v1/prices/sync', async (c) => {
+    const b = body(c, PricesSyncBody);
+    if (!b) return bad(c);
+    if (b.pricesVersion !== PRICES_VERSION) return c.json({ error: 'PRICES_VERSION_MISMATCH' }, 409);
+    type Want = { itemId: string; kind: 'points_pack' | 'point_cost' | 'subscription'; points: number | null; stars: number | null };
+    const wants: Want[] = [
+      ...POINT_PACKS.map((p) => ({ itemId: p.id, kind: 'points_pack' as const, points: p.points, stars: p.stars })),
+      ...Object.entries(POINT_COSTS).map(([id, points]) => ({ itemId: id, kind: 'point_cost' as const, points, stars: null })),
+      { itemId: PRO_SUBSCRIPTION.id, kind: 'subscription', points: null, stars: PRO_SUBSCRIPTION.stars },
+    ];
+    const changes = await sql.begin(async (tx) => {
+      const done: { itemId: string; kind: string; from: { points: number | null; stars: number | null } | null; to: { points: number | null; stars: number | null } }[] = [];
+      for (const w of wants) {
+        const [cur] = await tx<{ points: number | null; stars: number | null }[]>`select points, stars from ledger.price_catalog where item_id = ${w.itemId} and valid_from <= now() and (valid_to is null or valid_to > now())`;
+        if (cur && cur.points === w.points && cur.stars === w.stars) continue;
+        if (cur) await tx`update ledger.price_catalog set valid_to = now() where item_id = ${w.itemId} and valid_from <= now() and (valid_to is null or valid_to > now())`;
+        await tx`insert into ledger.price_catalog(item_id, kind, points, stars, valid_from) values (${w.itemId}, ${w.kind}, ${w.points}, ${w.stars}, now())`;
+        done.push({ itemId: w.itemId, kind: w.kind, from: cur ?? null, to: { points: w.points, stars: w.stars } });
+      }
+      if (done.length > 0) await tx`insert into ledger.audit_log(action, target_kind, target_id, details) values ('prices_sync', 'catalogue', ${PRICES_VERSION}, ${tx.json({ by: b.by, changes: done } as never)})`;
+      return done;
+    });
+    return c.json({ version: PRICES_VERSION, changes });
   });
 
   app.get('/v1/balance/:userId', async (c) => {

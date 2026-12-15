@@ -12,6 +12,10 @@ const Env = z.object({
   ANON_PEPPER: z.string().min(32).optional(),
   /** where the worker writes user data exports (exports/<id>.json); without it the download route answers 503 */
   MEDIA_DIR: z.string().min(1).optional(),
+  /** where the bot's internal admin routes (support tickets) live */
+  BOT_URL: z.string().url().default('http://127.0.0.1:8032'),
+  /** ARCHA.30: most points the manual-adjustment tool may move in one UTC day, in total (each call is also capped at 500) */
+  ADMIN_ADJUST_DAILY_LIMIT: z.coerce.number().int().min(1).max(100_000).default(2000),
   PORT_API: z.coerce.number().int().min(1).max(65535).default(8030),
   INITDATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(86_400),
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(900),

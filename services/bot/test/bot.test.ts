@@ -1,8 +1,9 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links } from '@archajon/shared';
+import { links, t } from '@archajon/shared';
 import { grammyTelegram, httpLedger, rawCall } from '../src/http-ports.js';
 import { signInternal, signedHeaders } from '../src/hmac.js';
+import { pgState } from '../src/state.js';
 import { BASE, HMAC_KEY, U, USERNAME, newTreeId, msg, setup, uid } from './helpers.js';
 
 const h = setup();
@@ -88,7 +89,7 @@ describe('commands', () => {
     async (payload) => {
       const calls = h.api.byId.size;
       await h.deliver(msg(`/start ${payload}`));
-      expect(last().text).toContain('Archajon');
+      expect(last().text).toBe(t('en', 'startPitch'));
       expect(flat(last().buttons)).not.toContain('startapp');
       expect(h.api.byId.size).toBe(calls);
     },
@@ -116,19 +117,27 @@ describe('commands', () => {
     await h.deliver(msg(cmd));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=${param}` });
   });
-  it('/privacy has the policy link derived from PUBLIC_BASE_URL, in uz/ru/en', async () => {
+  it('/privacy has the policy link derived from PUBLIC_BASE_URL, in uz/ru/en, and the export/delete links in the Mini App', async () => {
     for (const [code, word] of [['uz', 'Maxfiylik'], ['ru', 'Приватность'], ['en', 'Privacy']] as const) {
-      await h.deliver(msg('/privacy', { from: { ...U, language_code: code } }));
+      const me = { ...U, id: uid() };
+      await pgState(h.sql).setLang(me.id, code);
+      await h.deliver(msg('/privacy', { from: me }));
       expect(last().text).toContain(word);
       expect(last().text).toContain(`${BASE}/privacy`);
       expect(last().buttons![0]![0]).toMatchObject({ url: `${BASE}/privacy` });
+      expect(last().buttons![1]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=export` });
+      expect(last().buttons![2]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=delete` });
     }
+    await h.deliver(msg('/privacy', { chat: 'group' }));
+    expect(last().buttons).toHaveLength(1);   // no data-rights buttons in a group chat
   });
-  it('language falls back to uz for unknown codes; kk and tg exist', async () => {
-    await h.deliver(msg('/help', { from: { ...U, language_code: 'fr' } }));
-    expect(last().text).toContain('Yordam');
-    await h.deliver(msg('/help', { from: { ...U, language_code: 'kk' } }));
-    expect(last().text).toContain('Көмек');
+  it('kk and tg exist once chosen', async () => {
+    for (const [l, word] of [['kk', 'Көмек'], ['tg', 'Кумак']] as const) {
+      const me = { ...U, id: uid() };
+      await pgState(h.sql).setLang(me.id, l);
+      await h.deliver(msg('/help', { from: me }));
+      expect(last().text).toContain(word);
+    }
   });
   it('/lang buttons: choosing a language answers the callback and switches replies', async () => {
     const me = { ...U, id: uid() };

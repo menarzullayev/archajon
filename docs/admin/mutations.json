@@ -1,0 +1,733 @@
+{
+  "note": "Each mutation breaks one rule of the admin tools. packages/db/scripts/mutate-ledger.mjs --dir docs/admin applies it, runs the listed tests and demands that they fail.",
+  "mutations": [
+    {
+      "id": "AD01-role-gate-off",
+      "cap": "AD01",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "if (!action.roles.includes(role)) return deny(action.name);",
+      "replace": "/* any staff may run any action */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "a role could run actions its row of the matrix forbids"
+    },
+    {
+      "id": "AD01-bot-owner-only-off",
+      "cap": "AD01",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "if (who.via === 'bot' && role !== 'owner') return deny(req.name ?? 'confirm');",
+      "replace": "/* the bot door open to every staff role */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "a moderator could use the owner's bot door"
+    },
+    {
+      "id": "AD01-no-role-no-access",
+      "cap": "AD01",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "if (!role) throw new ApiError(403, 'FORBIDDEN');",
+      "replace": "/* strangers pass the first gate */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "a stranger would be treated as staff (and fill the audit log)"
+    },
+    {
+      "id": "AD01-denied-not-audited",
+      "cap": "AD01",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "'admin.denied'",
+      "replace": "'admin.nothing'",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "a staff member trying a forbidden action would leave no trace"
+    },
+    {
+      "id": "AD01-throttle-off",
+      "cap": "AD01",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "if (!thr!.ok) throw new ApiError(429, 'RATE_LIMITED');",
+      "replace": "/* no throttle */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a stolen session could hammer the tools without limit"
+    },
+    {
+      "id": "AD01-ban-roles-widened",
+      "cap": "AD01",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "name: 'users.ban', risk: 'medium', roles: ['owner', 'moderator'],",
+      "replace": "name: 'users.ban', risk: 'medium', roles: ['owner', 'moderator', 'viewer'],",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "a viewer could ban people"
+    },
+    {
+      "id": "AD01-adjust-roles-widened",
+      "cap": "AD01",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "name: 'finance.points_adjust', risk: 'high', roles: ['owner'],",
+      "replace": "name: 'finance.points_adjust', risk: 'high', roles: ['owner', 'finance'],",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "finance could adjust points (a root action)"
+    },
+    {
+      "id": "AD01-view-log-roles-widened",
+      "cap": "AD01",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": "name: 'admin.view_log', risk: 'low', roles: ['owner'],",
+      "replace": "name: 'admin.view_log', risk: 'low', roles: ['owner', 'moderator'],",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts",
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a moderator could read who looked at what"
+    },
+    {
+      "id": "AD01-risk-lowered",
+      "cap": "AD01",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "name: 'finance.refund_approve', risk: 'high',",
+      "replace": "name: 'finance.refund_approve', risk: 'medium',",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "approving a refund would need no second step"
+    },
+    {
+      "id": "AD01-actions-list-unfiltered",
+      "cap": "AD01",
+      "file": "services/api/src/routes/admin.ts",
+      "find": ".filter((a) => a.roles.includes(role))",
+      "replace": ".filter(() => true)",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts"
+      ],
+      "why": "the panel would offer actions the role cannot run"
+    },
+    {
+      "id": "AD02-reason-optional",
+      "cap": "AD02",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "if (action.risk !== 'low') {",
+      "replace": "if (false as boolean) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a medium or high action could run without a reason"
+    },
+    {
+      "id": "AD02-high-runs-directly",
+      "cap": "AD02",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "(action.risk === 'high' || (action.risk === 'medium' && req.prepare === true))",
+      "replace": "(action.risk === 'medium' && req.prepare === true)",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a high-risk action would run on the first call"
+    },
+    {
+      "id": "AD02-token-actor-unbound",
+      "cap": "AD02",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "where p.token = p_token and p.actor_id = p_actor and p.used_at is null",
+      "replace": "where p.token = p_token and p.used_at is null",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "somebody else could release a prepared action"
+    },
+    {
+      "id": "AD02-token-reusable",
+      "cap": "AD02",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "and p.used_at is null and p.cancelled_at is null",
+      "replace": "and p.cancelled_at is null",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "one confirmation could be replayed"
+    },
+    {
+      "id": "AD02-token-expiry-ignored",
+      "cap": "AD02",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "and p.expires_at > now()\n  returning",
+      "replace": "returning",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a confirmation would never expire"
+    },
+    {
+      "id": "AD02-confirm-name-unchecked",
+      "cap": "AD02",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "|| (req.name && req.name !== p.action)",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a token could be redirected to another action name"
+    },
+    {
+      "id": "AD02-confirm-takes-new-input",
+      "cap": "AD02",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "name = p.action; rawInput = p.params;",
+      "replace": "name = p.action; rawInput = req.input ?? {};",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "the second step could change what the first step showed"
+    },
+    {
+      "id": "AD02-cancel-anybody",
+      "cap": "AD02",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "where token = ${req.cancel}::uuid and actor_id = ${who.userId} and",
+      "replace": "where token = ${req.cancel}::uuid and",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "anybody could cancel somebody else's pending action"
+    },
+    {
+      "id": "AD02-expiry-too-long",
+      "cap": "AD02",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "default now() + interval '5 minutes',",
+      "replace": "default now() + interval '60 minutes',",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "a confirmation would stay valid for an hour"
+    },
+    {
+      "id": "AD03-audit-missing",
+      "cap": "AD03",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "await audit(tx as unknown as Sql, who.userId, `admin.${action.name}`, action.target?.(parsed.data) ?? null,\n        { via: who.via, risk: action.risk, reason, confirmed: token !== null, ...details }, req.trace ?? null);",
+      "replace": "/* no audit row */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts"
+      ],
+      "why": "actions would run without leaving an audit row"
+    },
+    {
+      "id": "AD03-view-log-card-missing",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "await c.viewLog('user_card', 'user', String(i.userId));   // BEFORE the data leaves",
+      "replace": "/* no view log */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts",
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "real names would be shown without a view-log row"
+    },
+    {
+      "id": "AD03-view-log-support-missing",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/support.ts",
+      "find": "await c.viewLog('support_ticket', 'support_ticket', String(i.ticketId));",
+      "replace": "/* no view log */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts",
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "support text would be shown without a view-log row"
+    },
+    {
+      "id": "AD03-view-log-letter-missing",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "await c.viewLog('closed_letter', 'letter', String(i.letterId));   // BEFORE the text leaves",
+      "replace": "/* no view log */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts",
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a closed letter would be read without a view-log row"
+    },
+    {
+      "id": "AD03-view-log-mutable",
+      "cap": "AD03",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "revoke update, delete on core.admin_view_log from archajon_core;",
+      "replace": "-- not revoked",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "the view log could be rewritten or emptied by the service"
+    },
+    {
+      "id": "AD03-retention-shortened",
+      "cap": "AD03",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "if p_keep_days < 730 then",
+      "replace": "if p_keep_days < 1 then",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "the 2-year retention could be shortened by a caller"
+    },
+    {
+      "id": "AD03-mask-off",
+      "cap": "AD03",
+      "file": "services/api/src/admin/mask.ts",
+      "find": "(s ? `${[...s][0]}***` : null)",
+      "replace": "(s ? s : null)",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts",
+        "test/admin-actions.test.ts"
+      ],
+      "why": "search and card would show real names and usernames"
+    },
+    {
+      "id": "AD03-support-text-in-audit",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/support.ts",
+      "find": "c.audit['chars'] = i.text.length;",
+      "replace": "c.audit['text'] = i.text;",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts",
+        "test/admin-actions.test.ts"
+      ],
+      "why": "the text of a support reply would be copied into the audit log"
+    },
+    {
+      "id": "AD03-letter-unreported",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "if (!r) throw new ApiError(403, 'NOT_REPORTED');",
+      "replace": "/* any letter may be read */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a moderator could read any closed letter"
+    },
+    {
+      "id": "AD03-letter-closed-report",
+      "cap": "AD03",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "status in ('open', 'reviewing') limit 1",
+      "replace": "status in ('open', 'reviewing', 'resolved', 'dismissed') limit 1",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a letter could be read after its report was closed"
+    },
+    {
+      "id": "AD04-ban-limit-off",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "await c.limit(`ban:${c.actor.userId}`, 3600, 50);",
+      "replace": "/* no ban limit */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a moderator could ban without the 50-an-hour limit"
+    },
+    {
+      "id": "AD04-ban-limit-wide",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "3600, 50);",
+      "replace": "3600, 500);",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "the ban limit would be ten times too wide"
+    },
+    {
+      "id": "AD04-bulk-limit-off",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "await c.limit(`ban:${c.actor.userId}`, 3600, 50, i.userIds.length);   // the same 50 an hour as single bans",
+      "replace": "/* no limit */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "bulk ban would bypass the hourly limit"
+    },
+    {
+      "id": "AD04-bulk-counts-one",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "3600, 50, i.userIds.length)",
+      "replace": "3600, 50, 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a bulk ban of 100 would count as one ban"
+    },
+    {
+      "id": "AD04-bulk-staff-allowed",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/moderation.ts",
+      "find": "if (staff.length > 0 || i.userIds.includes(c.actor.userId)) throw new ApiError(409, 'TARGET_IS_STAFF');",
+      "replace": "/* staff may be banned in bulk */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a bulk ban could lock out the administrators"
+    },
+    {
+      "id": "AD04-adjust-cap-off",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "if (t!.total + Math.abs(i.amount) > cap) {",
+      "replace": "if (false as boolean) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "manual points would have no daily total"
+    },
+    {
+      "id": "AD04-adjust-cap-off-by-one",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "if (t!.total + Math.abs(i.amount) > cap) {",
+      "replace": "if (t!.total + Math.abs(i.amount) >= cap) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "the last point of the daily total could not be used"
+    },
+    {
+      "id": "AD04-adjust-per-call-wide",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "export const ADJUST_MAX_POINTS = 500;",
+      "replace": "export const ADJUST_MAX_POINTS = 50_000;",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "one manual correction could move any number of points"
+    },
+    {
+      "id": "AD04-broadcast-limit-off",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/extras.ts",
+      "find": "await c.limit('broadcast', 86_400, 1);",
+      "replace": "/* no broadcast limit */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "broadcasts could be sent many times a day"
+    },
+    {
+      "id": "AD04-broadcast-twice",
+      "cap": "AD04",
+      "file": "services/api/src/admin/actions/extras.ts",
+      "find": "86_400, 1);",
+      "replace": "86_400, 2);",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "two broadcasts a day would be allowed"
+    },
+    {
+      "id": "AD04-alert-missing",
+      "cap": "AD04",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "await alertOwners(sql, 'limit_hit', { action: action.name, actor: who.userId, limit: `${max}/${windowSeconds}s` }, `admin-limit:${key}:${Math.floor(Date.now() / 1000 / windowSeconds)}`).catch(() => {});",
+      "replace": "/* no alert */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "hitting a limit would not tell the owner"
+    },
+    {
+      "id": "AD04-alert-every-time",
+      "cap": "AD04",
+      "file": "services/api/src/admin/runner.ts",
+      "find": "${Math.floor(Date.now() / 1000 / windowSeconds)}",
+      "replace": "${Math.random()}",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "every refused attempt would alert the owner again"
+    },
+    {
+      "id": "AD05-ban-staff-allowed",
+      "cap": "AD05",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "if (s) throw new ApiError(409, 'TARGET_IS_STAFF');",
+      "replace": "/* staff may be banned */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "an administrator could be banned through the tools"
+    },
+    {
+      "id": "AD05-revoke-ignored",
+      "cap": "AD05",
+      "file": "services/api/src/app.ts",
+      "find": "if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');",
+      "replace": "if (!u) throw new ApiError(401, 'UNAUTHORIZED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-flow.test.ts"
+      ],
+      "why": "revoking sessions would change nothing"
+    },
+    {
+      "id": "AD05-force-deletion-no-force",
+      "cap": "AD05",
+      "file": "services/api/src/admin/actions/users.ts",
+      "find": "select core.process_deletion(${i.userId}, true) as done",
+      "replace": "select core.process_deletion(${i.userId}, false) as done",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts"
+      ],
+      "why": "the forced deletion would still wait for the 14-day grace"
+    },
+    {
+      "id": "AD06-approve-risk-lowered",
+      "cap": "AD06",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "async run(c, i) { return L(c).decideRefund(i.id, c.actor.userId, 'approve'); },",
+      "replace": "async run(c, i) { return L(c).decideRefund(i.id, c.actor.userId, 'reject'); },",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts",
+        "test/admin-domain.test.ts"
+      ],
+      "why": "approve would reject"
+    },
+    {
+      "id": "AD06-actor-not-forwarded",
+      "cap": "AD06",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "decideRefund(i.id, c.actor.userId, 'approve')",
+      "replace": "decideRefund(i.id, 1, 'approve')",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts",
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the ledger would record the wrong person as the approver"
+    },
+    {
+      "id": "AD06-adjust-key-fixed",
+      "cap": "AD06",
+      "file": "services/api/src/admin/actions/finance.ts",
+      "find": "key: `adminadj:${c.token!}`",
+      "replace": "key: 'adminadj:fixed'",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-actions.test.ts"
+      ],
+      "why": "two different adjustments would share one idempotency key (the second would do nothing)"
+    },
+    {
+      "id": "AD07-blocklist-duplicates",
+      "cap": "AD07",
+      "file": "services/api/src/admin/actions/content.ts",
+      "find": "if (same) {",
+      "replace": "if (false as boolean) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "adding the same blocklist rule twice would create duplicates"
+    },
+    {
+      "id": "AD09-config-key-unchecked",
+      "cap": "AD09",
+      "file": "services/api/src/admin/actions/system.ts",
+      "find": "input: z.strictObject({ key: ConfigKey, value: z.unknown() })",
+      "replace": "input: z.strictObject({ key: z.string(), value: z.unknown() })",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "any app_config key could be changed"
+    },
+    {
+      "id": "AD09-config-value-unchecked",
+      "cap": "AD09",
+      "file": "services/api/src/admin/actions/system.ts",
+      "find": "if (!v.success) throw new ApiError(400, 'INVALID_BODY');",
+      "replace": "/* any value */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "a whitelisted key could be set to a value of the wrong shape"
+    },
+    {
+      "id": "AD11-prices-version-unchecked",
+      "cap": "AD11",
+      "file": "services/api/src/admin/actions/extras.ts",
+      "find": "if (i.pricesVersion !== PRICES_VERSION) throw new ApiError(409, 'PRICES_VERSION_MISMATCH');",
+      "replace": "/* any version */",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the catalogue could be synced to a version the code was not released with"
+    },
+    {
+      "id": "AD11-broadcast-reaches-banned",
+      "cap": "AD11",
+      "file": "packages/db/migrations/0026_admin.sql",
+      "find": "where u.deleted_at is null and u.banned_at is null and",
+      "replace": "where u.deleted_at is null and",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-privacy-limits.test.ts"
+      ],
+      "why": "a broadcast would reach banned people"
+    },
+    {
+      "id": "AD12-last-owner-demote",
+      "cap": "AD12",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": "if (cur?.role === 'owner' && i.role !== 'owner') {",
+      "replace": "if (false as boolean) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the last owner could be demoted (nobody could manage the tools any more)"
+    },
+    {
+      "id": "AD12-last-owner-remove",
+      "cap": "AD12",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": "if (cur.role === 'owner') {",
+      "replace": "if (false as boolean) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-domain.test.ts"
+      ],
+      "why": "the last owner could be removed"
+    },
+    {
+      "id": "AD16-promo-audit-missing",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "values ('promo_create', 'promo', ${b.code}",
+      "replace": "values ('promo_made', 'promo', ${b.code}",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "a promo code would be created without the audit row"
+    },
+    {
+      "id": "AD16-promo-duplicate-overwrites",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "on conflict (code) do nothing returning code",
+      "replace": "on conflict (code) do update set reward_points = excluded.reward_points returning code",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "creating an existing code would silently change its reward"
+    },
+    {
+      "id": "AD16-prices-version-unchecked",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (b.pricesVersion !== PRICES_VERSION) return c.json({ error: 'PRICES_VERSION_MISMATCH' }, 409);",
+      "replace": "/* any version */",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "the ledger would sync to a version it was not released with"
+    },
+    {
+      "id": "AD16-prices-old-row-kept",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (cur) await tx`update ledger.price_catalog set valid_to = now() where item_id = ${w.itemId} and valid_from <= now() and (valid_to is null or valid_to > now())`;",
+      "replace": "/* old row kept */",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "two prices would be valid for one item"
+    },
+    {
+      "id": "AD16-prices-audit-missing",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (done.length > 0) await tx`insert into ledger.audit_log",
+      "replace": "if (false as boolean) await tx`insert into ledger.audit_log",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "a price change would leave no audit row"
+    },
+    {
+      "id": "AD16-prices-always-changes",
+      "cap": "AD16",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (cur && cur.points === w.points && cur.stars === w.stars) continue;",
+      "replace": "/* always rewrite */",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/admin-endpoints.test.ts"
+      ],
+      "why": "every sync would rewrite every price row"
+    }
+  ]
+}

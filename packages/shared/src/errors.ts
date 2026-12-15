@@ -51,6 +51,16 @@ export const ERRORS = {
   // api
   BANNED: e(403, 'errBanned', 'api'),
   RATE_LIMITED: e(429, 'errRateLimited', 'api'),
+  // ARCHA.30 admin tools
+  UNKNOWN_ACTION: e(404, 'errNotFound', 'api'),
+  REASON_REQUIRED: e(400, 'errInvalid', 'api'),
+  CONFIRM_INVALID: e(409, 'errExpired', 'api'),
+  LIMIT_REACHED: e(429, 'errDailyLimit', 'api'),
+  TARGET_IS_STAFF: e(409, 'errConflict', 'api'),
+  NOT_REPORTED: e(403, 'errForbidden', 'api'),
+  LAST_OWNER: e(409, 'errConflict', 'api'),
+  PRICES_VERSION_MISMATCH: e(409, 'errConflict', 'api', 'ledger'),
+  PROMO_EXISTS: e(409, 'errAlreadyDone', 'ledger', 'api'),
   INIT_DATA_EXPIRED: e(401, 'errUnauthorized', 'api'),
   INVALID_INIT_DATA: e(401, 'errUnauthorized', 'api'),
   INVALID_ID: e(400, 'errInvalid', 'api', 'db'),

@@ -58,7 +58,8 @@
       "replace": "true",
       "pkg": "services/bot",
       "tests": [
-        "test/bot.test.ts"
+        "test/bot.test.ts",
+        "test/first-start.test.ts"
       ],
       "why": "an unknown language code would be stored and break every later reply"
     },
@@ -650,6 +651,474 @@
       "find": "const emoji = opts.customEmoji === true;",
       "replace": "const emoji = true;",
       "why": "custom emoji would be sent even when the owner has not enabled the feature (no Premium)"
+    },
+    {
+      "id": "B22-animation-fallback",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "// the animation is a nice-to-have: any other failure falls back to the text-only message",
+      "replace": "throw e;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a bad file_id would leave the new person without any first message"
+    },
+    {
+      "id": "B22-blocked-retried",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "        if (e instanceof BlockedError) throw e;",
+      "replace": "        void 0;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a blocked user would be retried as text"
+    },
+    {
+      "id": "B22-name-length",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "ownerName.trim().slice(0, 32)",
+      "replace": "ownerName.trim()",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a very long owner name would flood the greeting"
+    },
+    {
+      "id": "B22-source-referral",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "source: START_REF.test(arg) ? 'referral' : 'plain'",
+      "replace": "source: 'plain'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "referral starts would be counted as plain starts"
+    },
+    {
+      "id": "B22-uz-default",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "() => 'uz' as Lang)",
+      "replace": "() => 'en' as Lang)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "when the stored language cannot be read the person would see another language than Uzbek"
+    },
+    {
+      "id": "B03-lang-not-stored",
+      "cap": "B03",
+      "file": "services/bot/src/bot.ts",
+      "find": "await state.setLang(cb.from.id, l);",
+      "replace": "/* not stored */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the language choice would be forgotten again (the old in-memory behaviour)"
+    },
+    {
+      "id": "B03-first-message-not-resent",
+      "cap": "B03",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (m[2] && cb.message && isPrivate(ctx)) await sendFirst(ctx, l);",
+      "replace": "/* not resent */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "choosing a language on the first message would not show the message in that language"
+    },
+    {
+      "id": "B03-step-clobbered",
+      "cap": "B03",
+      "file": "services/bot/src/state.ts",
+      "find": "on conflict (user_id) do update set lang = excluded.lang`",
+      "replace": "on conflict (user_id) do update set lang = excluded.lang, step = null`",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "choosing a language would cancel an open payment-support step"
+    },
+    {
+      "id": "B03-uz-default",
+      "cap": "B03",
+      "file": "services/bot/src/bot.ts",
+      "find": "(s) => s.lang ?? 'uz'",
+      "replace": "(s) => s.lang ?? 'ru'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a person who never chose would see another language"
+    },
+    {
+      "id": "B20-limit-off",
+      "cap": "B20",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!ok) return;   // the 11th command in a minute: ignored, no answer",
+      "replace": "/* limit off */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "command spam would be answered every time"
+    },
+    {
+      "id": "B20-fail-closed",
+      "cap": "B20",
+      "file": "services/bot/src/bot.ts",
+      "find": ".catch(() => true);\n      if (!ok) return;",
+      "replace": ".catch(() => false);\n      if (!ok) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a broken rate-limit table would silence the bot for everybody"
+    },
+    {
+      "id": "B20-key-shared",
+      "cap": "B20",
+      "file": "services/bot/src/bot.ts",
+      "find": "state.hit(`cmd:${ctx.from.id}`",
+      "replace": "state.hit('cmd:all'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "one chatty person would exhaust the limit of everybody"
+    },
+    {
+      "id": "B20-bot-answered",
+      "cap": "B20",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (ctx.from?.is_bot) return;   // ARCHA.32: another bot is never answered",
+      "replace": "/* bots answered */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "other bots would get answers and state"
+    },
+    {
+      "id": "B24-ban-ignored",
+      "cap": "B24",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (st?.banned) {",
+      "replace": "if (st?.banned && false) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a banned person would use every command"
+    },
+    {
+      "id": "B24-group-answered",
+      "cap": "B24",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (ctx.chat?.type !== 'private') return;   // in a group a banned person simply gets no answer",
+      "replace": "/* answered in groups */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a banned person would get the ban message in a group chat"
+    },
+    {
+      "id": "B24-allowed-commands",
+      "cap": "B24",
+      "file": "services/bot/src/bot.ts",
+      "find": "const BANNED_COMMANDS = new Set(['privacy', 'help']);",
+      "replace": "const BANNED_COMMANDS = new Set(['privacy', 'help', 'start', 'archa']);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a banned person could use more than /privacy and /help"
+    },
+    {
+      "id": "B24-fail-closed",
+      "cap": "B24",
+      "file": "services/bot/src/bot.ts",
+      "find": "STATUS_TIMEOUT_MS).catch(() => null);",
+      "replace": "STATUS_TIMEOUT_MS).catch(() => ({ banned: true } as never));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "an API outage would lock everybody out of the bot"
+    },
+    {
+      "id": "B24-callback-acts",
+      "cap": "B24",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (ctx.callbackQuery) return void (await d.tg.answerCallbackQuery(ctx.callbackQuery.id));",
+      "replace": "if (false as boolean) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a banned person's button press would hang unanswered"
+    },
+    {
+      "id": "B23-stop-not-stored",
+      "cap": "B23",
+      "file": "services/bot/src/bot.ts",
+      "find": "const changed = await state.setNotifyOff(ctx.from.id, true);",
+      "replace": "const changed = true;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "/stop would not persist"
+    },
+    {
+      "id": "B23-changed-always",
+      "cap": "B23",
+      "file": "services/bot/src/state.ts",
+      "find": "return (r?.was === true) !== off;",
+      "replace": "return true;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "every repeated /stop would count as a new opt-out"
+    },
+    {
+      "id": "B23-opt-out-always",
+      "cap": "B23",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (changed) track(ctx.from.id, 'notifications_opt_out');",
+      "replace": "track(ctx.from.id, 'notifications_opt_out');",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a repeated /stop would count as another opt-out in the funnel"
+    },
+    {
+      "id": "B23-resume-not-stored",
+      "cap": "B23",
+      "file": "services/bot/src/bot.ts",
+      "find": "await state.setNotifyOff(cb.from.id, false);",
+      "replace": "/* not stored */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the turn-back-on button would do nothing"
+    },
+    {
+      "id": "B23-api-not-told",
+      "cap": "B23",
+      "file": "services/bot/src/bot.ts",
+      "find": "void d.api.setNotifications(ctx.from.id, false).catch(() => {});",
+      "replace": "/* account not told */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the account would keep queueing notifications after /stop"
+    },
+    {
+      "id": "B23-notifier-ignores-stop",
+      "cap": "B23",
+      "file": "services/bot/src/notifier.ts",
+      "find": "if (o.isOff && VALUE_KINDS.includes(n.kind) && await o.isOff(n.userId))",
+      "replace": "if (false as boolean)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "notifications queued before /stop would still be sent"
+    },
+    {
+      "id": "B23-transactional-silenced",
+      "cap": "B23",
+      "file": "services/bot/src/notifier.ts",
+      "find": "VALUE_KINDS.includes(n.kind) && await o.isOff",
+      "replace": "await o.isOff",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "/stop would also silence moderation, export and refund messages"
+    },
+    {
+      "id": "B23-cancel-status",
+      "cap": "B23",
+      "file": "services/bot/src/notifier.ts",
+      "find": "await o.store.finish(n.id, 'cancelled', 'user pressed /stop')",
+      "replace": "await o.store.finish(n.id, 'sent', 'user pressed /stop')",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a cancelled notification would be recorded as sent"
+    },
+    {
+      "id": "B25-track-throws",
+      "cap": "B25",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "`${baseUrl}/internal/funnel`, { userId, name, props }, 2000).catch(() => {});",
+      "replace": "`${baseUrl}/internal/funnel`, { userId, name, props }, 2000);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "an analytics failure would reach the user's command"
+    },
+    {
+      "id": "B25-language-event-missing",
+      "cap": "B25",
+      "file": "services/bot/src/bot.ts",
+      "find": "track(cb.from.id, 'language_changed', { lang: l });",
+      "replace": "/* no event */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "language_changed would never be recorded"
+    },
+    {
+      "id": "B19-owner-gate",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "if (!isOwner(ctx)) return next();",
+      "replace": "/* open to everybody */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "any user could run the admin commands"
+    },
+    {
+      "id": "B19-private-only",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private' && ctx.from?.id === d.ownerId;",
+      "replace": "const isOwner = (ctx: Context) => ctx.from?.id === d.ownerId;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the owner could run admin commands in a group"
+    },
+    {
+      "id": "B19-owner-id-unchecked",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private' && ctx.from?.id === d.ownerId;",
+      "replace": "const isOwner = (ctx: Context) => ctx.chat?.type === 'private';",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "anybody in a private chat could run admin commands"
+    },
+    {
+      "id": "B19-button-owner-gate",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "if (!isOwner(ctx)) return;   // a forwarded or stale button in any other chat does nothing (the finally answers it)",
+      "replace": "/* every press accepted */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a forwarded confirmation button would work for anybody"
+    },
+    {
+      "id": "B19-prepare-dropped",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const r = await d.admin.call({ name, input, reason, prepare: true });",
+      "replace": "const r = await d.admin.call({ name, input, reason });",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "a medium action would run without the confirmation button"
+    },
+    {
+      "id": "B19-button-reason-empty",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "const BUTTON_REASON = 'owner decision via bot';",
+      "replace": "const BUTTON_REASON = '';",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "decision buttons would send no reason"
+    },
+    {
+      "id": "B19-first-pass-dumps",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "    if (cur) {\n      for (const r of poll.refunds)",
+      "replace": "    if (true as boolean) {\n      for (const r of poll.refunds)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the first pass would dump the whole backlog into the chat"
+    },
+    {
+      "id": "B19-summary-every-pass",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "&& cur.summaryDay !== today) {",
+      "replace": ") {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the daily summary would be sent on every pass after the hour"
+    },
+    {
+      "id": "B19-cursor-not-advanced",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "refund: max(cur?.refund ?? 0, poll.refunds),",
+      "replace": "refund: cur?.refund ?? 0,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the same refund request would be pushed on every pass"
+    },
+    {
+      "id": "B19-owner-rate-limited",
+      "cap": "B19",
+      "file": "services/bot/src/bot.ts",
+      "find": "const isOwner = ctx.from?.id === d.admin?.ownerId;",
+      "replace": "const isOwner = false as boolean;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the owner would be rate limited like a stranger"
+    },
+    {
+      "id": "B19-support-unsigned",
+      "cap": "B19",
+      "file": "services/bot/src/admin-internal.ts",
+      "find": ") ? raw : null;",
+      "replace": ") || true ? raw : null;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the support routes would answer unsigned requests"
     }
   ]
 }

@@ -1,1393 +1,1744 @@
 {
- "note": "Every 'ok' cell must point at evidence that exists; run `pnpm bot:coverage` (add --strict for the 100% gate). moneyCritical = money or security/privacy rows: they must also have a mutation proof.",
- "layers": [
-  "handler",
-  "input",
-  "auth",
-  "port",
-  "i18n",
-  "test",
-  "race",
-  "mutation",
-  "docs",
-  "ops"
- ],
- "capabilities": [
-  {
-   "id": "B01",
-   "name": "/start va deep link: tree_, sir_, oddiy start",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.command('start'"
-     ]
+  "note": "Every 'ok' cell must point at evidence that exists; run `pnpm bot:coverage` (add --strict for the 100% gate). moneyCritical = money or security/privacy rows: they must also have a mutation proof.",
+  "layers": [
+    "handler",
+    "input",
+    "auth",
+    "port",
+    "i18n",
+    "test",
+    "race",
+    "mutation",
+    "docs",
+    "ops"
+  ],
+  "capabilities": [
+    {
+      "id": "B01",
+      "name": "/start va deep link: tree_, sir_, oddiy start",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('start'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/validation.test.ts::is a plain start: no tree param, API not asked",
+            "test:services/bot/test/bot.test.ts::/start with malformed payload"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "public command: anyone may start; the API port answers existence only and never returns answers (ports.ts getTree)"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/start tree_<uuid> still works when the API is down",
+            "grep:services/bot/src/http-ports.ts::/internal/trees/"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string",
+            "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/start tree_<uuid> -> web_app button with startapp param",
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless read: nothing shared to race; duplicate updates are stopped at the webhook (B14)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B01-tree-uuid-validate",
+            "mutation:B01-tree-api-down"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B01"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/validation.test.ts::is a plain start: no tree param, API not asked",
-      "test:services/bot/test/bot.test.ts::/start with malformed payload"
-     ]
+    {
+      "id": "B02",
+      "name": "Ochish tugmalari: /archa /top /karta /video /maktub (shaxsiyda web_app, guruhda url)",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::simple('top'",
+            "grep:services/bot/src/bot.ts::bot.command('archa'"
+          ]
+        },
+        "input": {
+          "status": "na",
+          "why": "the commands take no argument"
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::a group /archa never uses a web_app button",
+            "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/archa: no tree -> create button; with tree -> open + share; API down -> safe error"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string",
+            "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/archa: no tree -> create button"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless read: nothing shared to race"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B02-group-webapp"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B02"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "auth": {
-     "status": "na",
-     "why": "public command: anyone may start; the API port answers existence only and never returns answers (ports.ts getTree)"
+    {
+      "id": "B03",
+      "name": "Til tanlash: /lang va callback; tanlov doimiy saqlanadi (bot.user_state), hamma avval o'zbekcha",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.on('callback_query:data'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::stale / unknown callback data is still answered",
+            "test:services/bot/test/first-start.test.ts::/lang (not from the first message) stores it too but does not resend the first message; an unknown language changes nothing"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "the language is stored under the callback sender's own id; no other user's data is reachable"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::a language button on the first message stores it, shows the first message again in that language and tells the account",
+            "test:services/bot/test/bot.test.ts::/lang buttons: choosing a language answers the callback and switches replies"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::uz, ru, en, kk and tg are all offered",
+            "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian",
+            "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::survives a restart: a brand-new bot instance (new process) on the same database still answers in the chosen language",
+            "test:services/bot/test/first-start.test.ts::a language change does not erase an open payment-support step"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::pgState.setNotifyOff reports whether the value changed and never touches lang or step"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B03-callback-unanswered",
+            "mutation:B03-lang-whitelist",
+            "mutation:B03-lang-not-stored",
+            "mutation:B03-first-message-not-resent",
+            "mutation:B03-step-clobbered",
+            "mutation:B03-uz-default"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B03"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0025_first_start.sql::ARCHA.32"
+          ]
+        }
+      }
     },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/start tree_<uuid> still works when the API is down",
-      "grep:services/bot/src/http-ports.ts::/internal/trees/"
-     ]
+    {
+      "id": "B04",
+      "name": "/help, /privacy va noma'lum buyruq",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('privacy'",
+            "grep:services/bot/src/bot.ts::bot.on('message:text'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::unknown command in private chat -> hint; in a group -> silence"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/permissions.test.ts::in a group the bot answers only commands it owns"
+          ]
+        },
+        "port": {
+          "status": "na",
+          "why": "no port: static texts and the PUBLIC_BASE_URL link"
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language",
+            "test:services/bot/test/bot.test.ts::/privacy has the policy link derived from PUBLIC_BASE_URL"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/privacy has the policy link derived from PUBLIC_BASE_URL"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B04-unknown-private-only"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B04"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string",
-      "test:services/bot/test/bot.test.ts::language falls back to uz for unknown codes"
-     ]
+    {
+      "id": "B05",
+      "name": "To'lov yordami: /paysupport, /cancel, shifrlangan qabul (PII)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('paysupport'",
+            "grep:services/bot/src/support.ts::export function pgSupport"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::too long messages are refused before storage",
+            "test:services/bot/test/support.test.ts::a stale step (older than 30 minutes) does not capture a message"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/permissions.test.ts::support state is per user",
+            "test:services/bot/test/permissions.test.ts::text sent in a group is never captured by a pending support step",
+            "test:services/bot/test/support.test.ts::groups never start intake"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
+            "test:services/bot/test/support.test.ts::a ciphertext moved to another ticket does not decrypt"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::follow-ups join the same open ticket; /cancel ends the step without storing anything",
+            "test:services/bot/test/support.test.ts::without a key ring /paysupport only shows the instructions"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::20 parallel submissions of one user store exactly 5",
+            "test:services/bot/test/permissions.test.ts::20 parallel /paysupport in a group never create state or tickets"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B05-support-aad",
+            "mutation:B05-support-private-only",
+            "mutation:B05-support-stale-step",
+            "mutation:B05-support-too-long",
+            "mutation:B05-support-step-kept"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B05"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/start tree_<uuid> -> web_app button with startapp param",
-      "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
-     ]
+    {
+      "id": "B06",
+      "name": "pre_checkout_query: narx va payload ledgerga (eski JSON va inv:<uuid>)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.on('pre_checkout_query'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::pre-checkout: right price accepted; wrong price, another user",
+            "test:services/bot/test/ledger-contract.test.ts::pre-checkout: the invoice price is accepted; a different amount"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::the ledger accepts exactly what the bot signs",
+            "test:services/bot/test/ledger-contract.test.ts::legacy JSON payload (kind/item/user), through the whole bot",
+            "test:services/bot/test/ledger-contract.test.ts::inv:<uuid> payload backed by a ledger invoice"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian",
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::pre_checkout ok -> answered ok, payload forwarded to the ledger",
+            "test:services/bot/test/bot.test.ts::ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working",
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::40 parallel queries, half with the wrong price",
+            "test:services/bot/test/race.test.ts::a ledger outage during 30 parallel queries refuses all of them safely"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B06-accept-all",
+            "mutation:B06-fail-open",
+            "mutation:B06-amount-dropped",
+            "mutation:B06-payload-dropped",
+            "mutation:B06-reason-lost"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B06"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "race": {
-     "status": "na",
-     "why": "stateless read: nothing shared to race; duplicate updates are stopped at the webhook (B14)"
+    {
+      "id": "B07",
+      "name": "successful_payment: ledgerga bir marta yetkazish, qayta urinish, tiklash",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.on('message:successful_payment'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::a payment whose price does not match is not credited",
+            "test:services/bot/test/ledger-contract.test.ts::the bot sends exactly the fields the ledger schema names"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call",
+            "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the invoice item once and marks the invoice paid"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the pack once; the same charge in a new update credits nothing more",
+            "test:services/bot/test/ledger-contract.test.ts::a subscription carries its expiration date to the ledger",
+            "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the invoice item once"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::successful_payment -> ledger.paid with charge id, then thanks",
+            "test:services/bot/test/bot.test.ts::ledger failing once is retried; failing always -> user told it is delayed, no crash",
+            "test:services/bot/test/bot.test.ts::same update replayed -> paid once"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::50 parallel deliveries of the SAME update reach the ledger once",
+            "test:services/bot/test/race.test.ts::the same charge in 25 different updates at once is credited exactly once by the real ledger",
+            "test:services/bot/test/race.test.ts::20 different charges of one user at once are each credited exactly once",
+            "test:services/bot/test/race.test.ts::a delivery that races with a ledger outage is retried and still credited once"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B07-amount-changed",
+            "mutation:B07-wrong-user",
+            "mutation:B07-charge-id",
+            "mutation:B07-no-retry",
+            "mutation:B07-silent-failure",
+            "mutation:B07-subscription-dropped"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/TESTING.md::replay-paid"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/payment-recovery.test.ts::is logged with everything needed to replay it, the replay credits it once",
+            "file:services/bot/scripts/replay-paid.ts",
+            "grep:docs/bot/TESTING.md::replay-paid"
+          ]
+        }
+      }
     },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B01-tree-uuid-validate",
-      "mutation:B01-tree-api-down"
-     ]
+    {
+      "id": "B08",
+      "name": "Bildirishnoma jo'natuvchisi (notifier): claim, yuborish, finish, bloklangan foydalanuvchi",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/notifier.ts::export function createNotifier"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::notifications that are not due yet wait (quiet hours / retry delay); unknown kinds are failed, not sent"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/notifier.ts::only through two definer functions",
+            "test:services/bot/test/bot.test.ts::connects as a non-superuser limited to schema bot"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::claims what is due, sends it in the stored language with an open-app button, and marks it sent",
+            "grep:services/bot/src/notifier.ts::core.notification_claim"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every notification kind renders in every language"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::a user who blocked the bot is marked blocked and never retried"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::two senders at once never send the same notification"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B08-finish-sent",
+            "mutation:B08-blocked-not-marked"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B08"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/main.ts::notifier.start()"
+          ]
+        }
+      }
     },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B01"
-     ]
+    {
+      "id": "B09",
+      "name": "Xabar matnlari: qaytarish (refund) xabari va boshqa turlar (render)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/notifier.ts::case 'payment_refunded'",
+            "grep:services/bot/src/notifier.ts::case 'refund_rejected'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::an unsupported language falls back to Uzbek instead of failing",
+            "test:services/bot/test/notifier.test.ts::relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "rendering only: the payload holds no secret and the text is chosen by the notification kind, not by user input"
+        },
+        "port": {
+          "status": "na",
+          "why": "pure function: no port"
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every notification kind renders in every language",
+            "test:services/bot/test/notifier.test.ts::a refund notice exists in every language and carries no button"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/notifier.test.ts::a declined refund notice exists in every language"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "pure function"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B09-refund-notice-wrong-text",
+            "mutation:B09-unknown-kind-sent"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B09"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
     },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
+    {
+      "id": "B10",
+      "name": "Inline query: daraxtni do'stga yuborish",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.on('inline_query'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::user with a tree -> share result with links.tree, small cache"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::user without a tree (or API down) -> invitation to create one"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::user with a tree -> share result with links.tree, small cache"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless read"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B10-other-users-tree",
+            "mutation:B10-cache-time"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B10"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
+    },
+    {
+      "id": "B11",
+      "name": "Guruh a'zoligi: chat_member va /sir (tasdiqni faqat bot biladi)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.on('chat_member'",
+            "grep:services/bot/src/bot.ts::bot.command('sir'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/members.test.ts::status %s (is_member=%s) -> present=%s"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/members.test.ts::in a private chat it only explains; nothing is recorded",
+            "test:services/bot/test/members.test.ts::if the API is down the user is not told they are confirmed"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/members.test.ts::in a group: the bot records the sender as a member",
+            "grep:services/bot/src/http-ports.ts::/internal/groups/"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/members.test.ts::an API failure never breaks update processing",
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the bot keeps no state here; the confirmation is an idempotent upsert on the API side (services/api, separate PR)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B11-sir-private",
+            "mutation:B11-present-wrong",
+            "mutation:B11-member-user"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B11"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/allowed-updates.test.ts::chat_member is requested from Telegram",
+            "grep:docs/bot/TESTING.md::chat_member"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B12",
+      "name": "Tezlik cheklovi (rate limiting): yordam xabari soatiga 5 ta",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/support.ts::bot.hit_rate_limit"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::at most 5 messages per hour"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::a different user is not affected"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::function bot.hit_rate_limit"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/support.test.ts::at most 5 messages per hour; too long messages are refused before storage"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::20 parallel submissions of one user store exactly 5"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B12-limit-off",
+            "mutation:B12-limit-key-shared"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B12"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0016_events_retention_gifts.sql::delete from bot.rate_limit_counters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B13",
+      "name": "HMAC ichki endpoint /internal/notify va chiquvchi imzo (`${timestamp}.${rawBody}`)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/app.ts::app.post('/internal/notify'",
+            "grep:services/bot/src/hmac.ts::export function verifyInternal"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/validation.test.ts::%s -> 400 and nothing sent",
+            "test:services/bot/test/bot.test.ts::invalid body -> 400 (after a valid signature)"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::bad HMAC -> 401 and nothing sent",
+            "test:services/bot/test/bot.test.ts::signature over a different body, and a stale timestamp, are rejected"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/ledger-contract.test.ts::the ledger accepts exactly what the bot signs, and rejects a signature over any other layout",
+            "test:services/bot/test/ledger-contract.test.ts::what the bot really puts on the wire verifies with the ledger key",
+            "test:services/bot/test/ledger-contract.test.ts::a request signed 31 seconds ago is refused by the ledger"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "internal endpoint: the text comes from the caller"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::signed request is delivered",
+            "test:services/bot/test/bot.test.ts::blocked user -> {sent:false, reason:\"blocked\"}"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "each request is independent; nothing is stored"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B13-hmac-accept-any",
+            "mutation:B13-hmac-window",
+            "mutation:B13-hmac-format",
+            "mutation:B13-notify-https",
+            "mutation:B13-notify-blocked"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B13"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/config.test.ts::weak secrets are refused and the error never contains a secret value"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B14",
+      "name": "Webhook qabuli: maxfiy yo'l va sarlavha, update_id dedupe, hajm chegarasi",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/app.ts::app.post('/tg/:secretPath'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/validation.test.ts::a body over 1 MB is acknowledged but not processed",
+            "test:services/bot/test/bot.test.ts::malformed JSON body is acknowledged with 200 and does not crash"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::wrong secret header -> 401, nothing processed",
+            "test:services/bot/test/bot.test.ts::wrong path secret -> 404"
+          ]
+        },
+        "port": {
+          "status": "na",
+          "why": "ingress: no outgoing port"
+        },
+        "i18n": {
+          "status": "na",
+          "why": "no user-visible text"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::valid update -> 200 and handled",
+            "test:services/bot/test/bot.test.ts::replayed update_id is processed once"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::30 parallel identical updates -> exactly one handled",
+            "test:services/bot/test/race.test.ts::50 parallel deliveries of the SAME update reach the ledger once"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B14-dedupe-off",
+            "mutation:B14-header-skipped",
+            "mutation:B14-path-skipped",
+            "mutation:B14-oversize"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B14"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0016_events_retention_gifts.sql::delete from bot.processed_updates"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B15",
+      "name": "Webhook o'rnatish va allowed_updates (bitta ro'yxat, chat_member bor)",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/webhook.ts::export async function registerWebhook",
+            "grep:services/bot/src/webhook.ts::export const ALLOWED_UPDATES"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/allowed-updates.test.ts::every update type a handler listens for is in ALLOWED_UPDATES",
+            "test:services/bot/test/allowed-updates.test.ts::the scanner itself detects a handler on a type missing from the list"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/allowed-updates.test.ts::setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/allowed-updates.test.ts::setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL",
+            "test:services/bot/test/allowed-updates.test.ts::the allowed_updates list lives in one place"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "no user-visible text"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/allowed-updates.test.ts::chat_member is requested from Telegram",
+            "test:services/bot/test/allowed-updates.test.ts::ALLOWED_UPDATES asks for nothing the bot does not handle"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "one call at start-up"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B15-drop-chat-member",
+            "mutation:B15-no-secret-token"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B15"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/main.ts::SET_WEBHOOK_ON_START",
+            "test:services/bot/test/config.test.ts::a complete environment loads with safe defaults (webhook registration is off)",
+            "grep:services/bot/smoke/real-bot.smoke.ts::getWebhookInfo"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B16",
+      "name": "Salomatlik (/health), sozlama tekshiruvi, tokenning loglarda yo'qligi",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/app.ts::app.get('/health'",
+            "grep:services/bot/src/config.ts::export function loadEnv"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/config.test.ts::missing %s refuses to start and names only the variable"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "health exposes only ok/db up|down and nothing else"
+        },
+        "port": {
+          "status": "na",
+          "why": "no port"
+        },
+        "i18n": {
+          "status": "na",
+          "why": "no user-visible text"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::reports db up",
+            "test:services/bot/test/validation.test.ts::database down -> 503"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B16-health-always-ok"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B16"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/config.test.ts::PUBLIC_BASE_URL must be https without a trailing slash",
+            "grep:services/bot/src/main.ts::console.log(`bot listening"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B17",
+      "name": "/qorbobo: guruhdan bot chatiga o'tkazish",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('qorbobo'"
+          ]
+        },
+        "input": {
+          "status": "na",
+          "why": "the command takes no argument"
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
+          ]
+        },
+        "port": {
+          "status": "na",
+          "why": "no port: the game lives in the api service"
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B17-start-param"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B17"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
+    },
+    {
+      "id": "B18",
+      "name": "Telegram porti adapteri: 403 -> BlockedError, tugma uslubi rad etilsa qayta urinish, token xatoda yo'q",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::rawCall error never contains the token"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
+            "test:services/bot/test/bot.test.ts::httpLedger throws on 500 and on a malformed answer"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "no user-visible text"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/bot.test.ts::httpLedger signs `${ts}.${body}` with the key and parses the answer"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "stateless adapter"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B18-blocked-mapping",
+            "mutation:B18-no-style-retry"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B18"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
+    },
+    {
+      "id": "B19",
+      "name": "Admin bot buyruqlari (ARCHA.30 A2): /admin /refunds /flags /user /ban /unban /reports /appeals /support /stats /flags_on /flags_off /promo /broadcast /system, tugmali qarorlar, pushlar, kunlik xulosa; faqat OWNER_CHAT_ID, shaxsiy chat",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin.ts::export function registerAdminCommands"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::wrong usage never reaches the API: it answers with the usage line"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::every admin command from anybody else is just an unknown command, and the API is never called",
+            "test:services/bot/test/admin.test.ts::buttons: a press from anybody else, or from the owner in a group, does nothing and is still answered"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::signs",
+            "test:services/bot/test/admin.test.ts::a reply is stored encrypted as a staff message"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key",
+            "test:services/bot/test/admin.test.ts::the owner"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/ban asks the API to PREPARE",
+            "test:services/bot/test/admin.test.ts::the first pass only records where things stand"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the owner is one person; the API serialises confirmations atomically (AD02: two releases at the very same moment, exactly one runs)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B19-owner-gate",
+            "mutation:B19-private-only",
+            "mutation:B19-owner-id-unchecked",
+            "mutation:B19-button-owner-gate",
+            "mutation:B19-prepare-dropped",
+            "mutation:B19-button-reason-empty",
+            "mutation:B19-first-pass-dumps",
+            "mutation:B19-summary-every-pass",
+            "mutation:B19-cursor-not-advanced",
+            "mutation:B19-owner-rate-limited",
+            "mutation:B19-support-unsigned"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B19"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/config.ts::OWNER_CHAT_ID"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B20",
+      "name": "Buyruqlar uchun umumiy tezlik chegarasi: 10 buyruq/daqiqa/foydalanuvchi, ortiqchasi jim; is_bot rad etiladi (ARCHA.32)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::COMMANDS_PER_MINUTE"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::a bot (is_bot) gets no answer, no event and no stored state"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::commands a minute per person: the next ones are ignored without any answer; another person and non-command messages are not affected"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::function bot.hit_rate_limit",
+            "test:services/bot/test/first-start.test.ts::the limit fails open: if the rate-limit store is broken the bot still answers"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "the 11th command gets no answer at all: there is no text to translate"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::memoryState (used when no database is wired) counts per key and window and a new window starts clean"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/race.test.ts::20 parallel submissions of one user store exactly 5; a different user is not affected"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B20-limit-off",
+            "mutation:B20-fail-closed",
+            "mutation:B20-key-shared",
+            "mutation:B20-bot-answered"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B20"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0016_events_retention_gifts.sql::delete from bot.rate_limit_counters"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B21",
+      "name": "Custom emoji (archajon_emoji, 64 ta): matn custom_emoji entity, tugma icon_custom_emoji_id, CUSTOM_EMOJI=1 bayrog'i (standart: o'chiq)",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/emoji.ts::export function customEmojiEntities",
+            "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/custom-emoji.test.ts::surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
+            "test:services/bot/test/custom-emoji.test.ts::unknown emoji and plain text are left alone; entities never overlap and stay in order"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "no user input and no secret: emoji ids are public pack data; the flag only changes how Telegram renders the same text"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/custom-emoji.test.ts::on: text entities, button icon with the emoji stripped from the label, plain buttons unchanged",
+            "test:services/bot/test/custom-emoji.test.ts::Telegram rejects the rich request -> retried as plain Unicode text and plain labels"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/custom-emoji.test.ts::every emoji used by the bot source is in the pack map or listed as intentionally plain"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/custom-emoji.test.ts::a variation selector is covered by the entity whether or not the text carries it",
+            "test:services/bot/test/custom-emoji.test.ts::inline results: entities in message_text content and icons in buttons; plain when off"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "pure functions and a stateless adapter"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B21-utf16-offset",
+            "mutation:B21-icon-label-kept",
+            "mutation:B21-flag-default-on"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B21",
+            "grep:services/bot/README.md::CUSTOM_EMOJI"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/custom-emoji.test.ts::defaults to off, accepts 1, rejects anything else"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B22",
+      "name": "Birinchi /start (ARCHA.32): qiymat taklifi, \"Archamni yasash\" (web_app, primary), \"Qanday ishlaydi\", til tugmalari, ixtiyoriy animatsiya, tree_ deep link",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::async function sendFirst"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+            "test:services/bot/test/validation.test.ts::a valid uppercase tree id is accepted, a valid group id opens the group"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters",
+            "test:services/api/test/first-start.test.ts::ownerName is the first name; show_name_publicly=false hides it"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::the Telegram adapter sends the animation with caption and markup, retries without colour/icon on a 400, and maps 403 to BlockedError",
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code",
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg)",
+            "test:services/bot/test/first-start.test.ts::pressing /start again sends exactly the same message and changes nothing stored (idempotent)",
+            "test:services/bot/test/first-start.test.ts::\"how it works\" answers with the three short steps and the same primary button"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "one reply per update; the only stored state is an idempotent upsert; duplicate updates are removed by bot.processed_updates (B14)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B22-animation-fallback",
+            "mutation:B22-blocked-retried",
+            "mutation:B22-name-length",
+            "mutation:B22-source-referral",
+            "mutation:B22-uz-default"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B22"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/config.ts::START_ANIMATION",
+            "test:services/bot/test/first-start.test.ts::first message = animation with the pitch as caption and the same buttons; no separate text message"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B23",
+      "name": "/stop va bildirishnoma sozlamasi: hammasini o'chirish, qayta yoqish tugmasi, /privacy da eksport/o'chirish havolalari (ARCHA.32)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.command('stop'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::guess / gift / job notifications of a person who pressed /stop are cancelled, not sent; moderation, export and refund ones are still sent"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::every new call is HMAC-signed over `${timestamp}.${rawBody}` and parses the answer strictly",
+            "test:packages/db/tests/v9_first_start_test.sql::notification_finish accepts cancelled"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::the button turns them back on (stored + account) and answers with the quiet-hours promise",
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
+            "test:services/bot/test/bot.test.ts::/privacy has the policy link derived from PUBLIC_BASE_URL, in uz/ru/en, and the export/delete links in the Mini App"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "a person's own switch: last write wins by design; the cap of 3 a day is serialised in the database (v9_first_start_test.sql, advisory lock)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B23-stop-not-stored",
+            "mutation:B23-opt-out-always",
+            "mutation:B23-resume-not-stored",
+            "mutation:B23-api-not-told",
+            "mutation:B23-notifier-ignores-stop",
+            "mutation:B23-transactional-silenced",
+            "mutation:B23-cancel-status",
+            "mutation:B23-changed-always"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B23"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0025_first_start.sql::at most 3 non-transactional notifications per local day"
+          ]
+        }
+      }
+    },
+    {
+      "id": "B24",
+      "name": "Bloklangan foydalanuvchi (ban): bitta qisqa neytral xabar + apellyatsiya havolasi, faqat /privacy va /help ishlaydi (ARCHA.32)",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::BANNED_COMMANDS"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::gets one short neutral message with the appeal link; only /privacy and /help work"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::fails open when the API is down or answers slower than 700 ms (the Mini App and the API enforce the ban themselves)",
+            "test:services/api/test/first-start.test.ts::reports ban, language and the notification switch of an existing person"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::a person who is not banned (or has no account) is not affected",
+            "test:services/bot/test/first-start.test.ts::payments are never blocked by a ban: pre_checkout and successful_payment still reach the ledger"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "a read of the ban state per command; the ban itself is written and enforced by core (API middleware checks it on every request)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B24-ban-ignored",
+            "mutation:B24-group-answered",
+            "mutation:B24-allowed-commands",
+            "mutation:B24-fail-closed",
+            "mutation:B24-callback-acts"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B24"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled or operational work for this capability"
+        }
+      }
+    },
+    {
+      "id": "B25",
+      "name": "Voronka hodisalari botdan (ARCHA.32): start_pressed, language_changed, notifications_opt_out; shaxsiy ma'lumotsiz, anonim id API da",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::const track = (userId: number, name: FunnelEventName"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/first-start.test.ts::start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "events carry no text"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::language_changed is tracked with the language only; a failing API never breaks the answer",
+            "test:packages/shared/test/funnel.test.ts::carry no personal data: every schema is strict (an unknown prop such as a name or a user id is rejected)"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "fire and forget; every event is an independent insert"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B25-track-throws",
+            "mutation:B25-language-event-missing"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B25"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::ANON_PEPPER"
+          ]
+        }
+      }
     }
-   }
-  },
-  {
-   "id": "B02",
-   "name": "Ochish tugmalari: /archa /top /karta /video /maktub (shaxsiyda web_app, guruhda url)",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::simple('top'",
-      "grep:services/bot/src/bot.ts::bot.command('archa'"
-     ]
-    },
-    "input": {
-     "status": "na",
-     "why": "the commands take no argument"
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::a group /archa never uses a web_app button",
-      "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/archa: no tree -> create button; with tree -> open + share; API down -> safe error"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string",
-      "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/archa: no tree -> create button"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless read: nothing shared to race"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B02-group-webapp"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B02"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B03",
-   "name": "Til tanlash: /lang va callback (har doim javob beriladi)",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.on('callback_query:data'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::stale / unknown callback data is still answered"
-     ]
-    },
-    "auth": {
-     "status": "na",
-     "why": "the language is stored under the callback sender's own id; no other user's data is reachable"
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/lang buttons: choosing a language answers the callback and switches replies"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::uz, ru, en, kk and tg are all offered",
-      "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/lang buttons: choosing a language answers the callback"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "in-memory map in one process: no cross-process state to race"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B03-callback-unanswered",
-      "mutation:B03-lang-whitelist"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B03"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B04",
-   "name": "/help, /privacy va noma'lum buyruq",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.command('privacy'",
-      "grep:services/bot/src/bot.ts::bot.on('message:text'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::unknown command in private chat -> hint; in a group -> silence"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/permissions.test.ts::in a group the bot answers only commands it owns"
-     ]
-    },
-    "port": {
-     "status": "na",
-     "why": "no port: static texts and the PUBLIC_BASE_URL link"
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::/help lists every command the bot registers, in every language",
-      "test:services/bot/test/bot.test.ts::/privacy has the policy link derived from PUBLIC_BASE_URL"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/privacy has the policy link derived from PUBLIC_BASE_URL"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B04-unknown-private-only"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B04"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B05",
-   "name": "To'lov yordami: /paysupport, /cancel, shifrlangan qabul (PII)",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.command('paysupport'",
-      "grep:services/bot/src/support.ts::export function pgSupport"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/support.test.ts::too long messages are refused before storage",
-      "test:services/bot/test/support.test.ts::a stale step (older than 30 minutes) does not capture a message"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/permissions.test.ts::support state is per user",
-      "test:services/bot/test/permissions.test.ts::text sent in a group is never captured by a pending support step",
-      "test:services/bot/test/support.test.ts::groups never start intake"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/support.test.ts::the next private text after /paysupport becomes an encrypted ticket message; nothing readable reaches the database",
-      "test:services/bot/test/support.test.ts::a ciphertext moved to another ticket does not decrypt"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/support.test.ts::follow-ups join the same open ticket; /cancel ends the step without storing anything",
-      "test:services/bot/test/support.test.ts::without a key ring /paysupport only shows the instructions"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/race.test.ts::20 parallel submissions of one user store exactly 5",
-      "test:services/bot/test/permissions.test.ts::20 parallel /paysupport in a group never create state or tickets"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B05-support-aad",
-      "mutation:B05-support-private-only",
-      "mutation:B05-support-stale-step",
-      "mutation:B05-support-too-long",
-      "mutation:B05-support-step-kept"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B05"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B06",
-   "name": "pre_checkout_query: narx va payload ledgerga (eski JSON va inv:<uuid>)",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.on('pre_checkout_query'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::pre-checkout: right price accepted; wrong price, another user",
-      "test:services/bot/test/ledger-contract.test.ts::pre-checkout: the invoice price is accepted; a different amount"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::pre-checkout: the invoice price is accepted; a different amount, another user, and an unknown invoice are refused"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::the ledger accepts exactly what the bot signs",
-      "test:services/bot/test/ledger-contract.test.ts::legacy JSON payload (kind/item/user), through the whole bot",
-      "test:services/bot/test/ledger-contract.test.ts::inv:<uuid> payload backed by a ledger invoice"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian",
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::pre_checkout ok -> answered ok, payload forwarded to the ledger",
-      "test:services/bot/test/bot.test.ts::ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working",
-      "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/race.test.ts::40 parallel queries, half with the wrong price",
-      "test:services/bot/test/race.test.ts::a ledger outage during 30 parallel queries refuses all of them safely"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B06-accept-all",
-      "mutation:B06-fail-open",
-      "mutation:B06-amount-dropped",
-      "mutation:B06-payload-dropped",
-      "mutation:B06-reason-lost"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B06"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B07",
-   "name": "successful_payment: ledgerga bir marta yetkazish, qayta urinish, tiklash",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.on('message:successful_payment'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::a payment whose price does not match is not credited",
-      "test:services/bot/test/ledger-contract.test.ts::the bot sends exactly the fields the ledger schema names"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call",
-      "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the invoice item once and marks the invoice paid"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the pack once; the same charge in a new update credits nothing more",
-      "test:services/bot/test/ledger-contract.test.ts::a subscription carries its expiration date to the ledger",
-      "test:services/bot/test/ledger-contract.test.ts::successful_payment credits the invoice item once"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::successful_payment -> ledger.paid with charge id, then thanks",
-      "test:services/bot/test/bot.test.ts::ledger failing once is retried; failing always -> user told it is delayed, no crash",
-      "test:services/bot/test/bot.test.ts::same update replayed -> paid once"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/race.test.ts::50 parallel deliveries of the SAME update reach the ledger once",
-      "test:services/bot/test/race.test.ts::the same charge in 25 different updates at once is credited exactly once by the real ledger",
-      "test:services/bot/test/race.test.ts::20 different charges of one user at once are each credited exactly once",
-      "test:services/bot/test/race.test.ts::a delivery that races with a ledger outage is retried and still credited once"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B07-amount-changed",
-      "mutation:B07-wrong-user",
-      "mutation:B07-charge-id",
-      "mutation:B07-no-retry",
-      "mutation:B07-silent-failure",
-      "mutation:B07-subscription-dropped"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/TESTING.md::replay-paid"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/payment-recovery.test.ts::is logged with everything needed to replay it, the replay credits it once",
-      "file:services/bot/scripts/replay-paid.ts",
-      "grep:docs/bot/TESTING.md::replay-paid"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B08",
-   "name": "Bildirishnoma jo'natuvchisi (notifier): claim, yuborish, finish, bloklangan foydalanuvchi",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/notifier.ts::export function createNotifier"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::notifications that are not due yet wait (quiet hours / retry delay); unknown kinds are failed, not sent"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/notifier.ts::only through two definer functions",
-      "test:services/bot/test/bot.test.ts::connects as a non-superuser limited to schema bot"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::claims what is due, sends it in the stored language with an open-app button, and marks it sent",
-      "grep:services/bot/src/notifier.ts::core.notification_claim"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every notification kind renders in every language"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::a user who blocked the bot is marked blocked and never retried"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::two senders at once never send the same notification"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B08-finish-sent",
-      "mutation:B08-blocked-not-marked"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B08"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/main.ts::notifier.start()"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B09",
-   "name": "Xabar matnlari: qaytarish (refund) xabari va boshqa turlar (render)",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/notifier.ts::case 'payment_refunded'",
-      "grep:services/bot/src/notifier.ts::case 'refund_rejected'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::an unsupported language falls back to Uzbek instead of failing",
-      "test:services/bot/test/notifier.test.ts::relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so"
-     ]
-    },
-    "auth": {
-     "status": "na",
-     "why": "rendering only: the payload holds no secret and the text is chosen by the notification kind, not by user input"
-    },
-    "port": {
-     "status": "na",
-     "why": "pure function: no port"
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every notification kind renders in every language",
-      "test:services/bot/test/notifier.test.ts::a refund notice exists in every language and carries no button"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/notifier.test.ts::a declined refund notice exists in every language"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "pure function"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B09-refund-notice-wrong-text",
-      "mutation:B09-unknown-kind-sent"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B09"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B10",
-   "name": "Inline query: daraxtni do'stga yuborish",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.on('inline_query'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::user with a tree -> share result with links.tree, small cache"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::user without a tree (or API down) -> invitation to create one"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::user with a tree -> share result with links.tree, small cache"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless read"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B10-other-users-tree",
-      "mutation:B10-cache-time"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B10"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B11",
-   "name": "Guruh a'zoligi: chat_member va /sir (tasdiqni faqat bot biladi)",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.on('chat_member'",
-      "grep:services/bot/src/bot.ts::bot.command('sir'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/members.test.ts::status %s (is_member=%s) -> present=%s"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/members.test.ts::in a private chat it only explains; nothing is recorded",
-      "test:services/bot/test/members.test.ts::if the API is down the user is not told they are confirmed"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/members.test.ts::in a group: the bot records the sender as a member",
-      "grep:services/bot/src/http-ports.ts::/internal/groups/"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/members.test.ts::an API failure never breaks update processing",
-      "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "the bot keeps no state here; the confirmation is an idempotent upsert on the API side (services/api, separate PR)"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B11-sir-private",
-      "mutation:B11-present-wrong",
-      "mutation:B11-member-user"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B11"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/allowed-updates.test.ts::chat_member is requested from Telegram",
-      "grep:docs/bot/TESTING.md::chat_member"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B12",
-   "name": "Tezlik cheklovi (rate limiting): yordam xabari soatiga 5 ta",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/support.ts::bot.hit_rate_limit"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/support.test.ts::at most 5 messages per hour"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/race.test.ts::a different user is not affected"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "grep:packages/db/migrations/0009_jobs_bot_analytics_platform.sql::function bot.hit_rate_limit"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/support.test.ts::at most 5 messages per hour; too long messages are refused before storage"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/race.test.ts::20 parallel submissions of one user store exactly 5"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B12-limit-off",
-      "mutation:B12-limit-key-shared"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B12"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "grep:packages/db/migrations/0016_events_retention_gifts.sql::delete from bot.rate_limit_counters"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B13",
-   "name": "HMAC ichki endpoint /internal/notify va chiquvchi imzo (`${timestamp}.${rawBody}`)",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/app.ts::app.post('/internal/notify'",
-      "grep:services/bot/src/hmac.ts::export function verifyInternal"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/validation.test.ts::%s -> 400 and nothing sent",
-      "test:services/bot/test/bot.test.ts::invalid body -> 400 (after a valid signature)"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::bad HMAC -> 401 and nothing sent",
-      "test:services/bot/test/bot.test.ts::signature over a different body, and a stale timestamp, are rejected"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/ledger-contract.test.ts::the ledger accepts exactly what the bot signs, and rejects a signature over any other layout",
-      "test:services/bot/test/ledger-contract.test.ts::what the bot really puts on the wire verifies with the ledger key",
-      "test:services/bot/test/ledger-contract.test.ts::a request signed 31 seconds ago is refused by the ledger"
-     ]
-    },
-    "i18n": {
-     "status": "na",
-     "why": "internal endpoint: the text comes from the caller"
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::signed request is delivered",
-      "test:services/bot/test/bot.test.ts::blocked user -> {sent:false, reason:\"blocked\"}"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "each request is independent; nothing is stored"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B13-hmac-accept-any",
-      "mutation:B13-hmac-window",
-      "mutation:B13-hmac-format",
-      "mutation:B13-notify-https",
-      "mutation:B13-notify-blocked"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B13"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/config.test.ts::weak secrets are refused and the error never contains a secret value"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B14",
-   "name": "Webhook qabuli: maxfiy yo'l va sarlavha, update_id dedupe, hajm chegarasi",
-   "moneyCritical": true,
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/app.ts::app.post('/tg/:secretPath'"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/validation.test.ts::a body over 1 MB is acknowledged but not processed",
-      "test:services/bot/test/bot.test.ts::malformed JSON body is acknowledged with 200 and does not crash"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::wrong secret header -> 401, nothing processed",
-      "test:services/bot/test/bot.test.ts::wrong path secret -> 404"
-     ]
-    },
-    "port": {
-     "status": "na",
-     "why": "ingress: no outgoing port"
-    },
-    "i18n": {
-     "status": "na",
-     "why": "no user-visible text"
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::valid update -> 200 and handled",
-      "test:services/bot/test/bot.test.ts::replayed update_id is processed once"
-     ]
-    },
-    "race": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::30 parallel identical updates -> exactly one handled",
-      "test:services/bot/test/race.test.ts::50 parallel deliveries of the SAME update reach the ledger once"
-     ]
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B14-dedupe-off",
-      "mutation:B14-header-skipped",
-      "mutation:B14-path-skipped",
-      "mutation:B14-oversize"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B14"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "grep:packages/db/migrations/0016_events_retention_gifts.sql::delete from bot.processed_updates"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B15",
-   "name": "Webhook o'rnatish va allowed_updates (bitta ro'yxat, chat_member bor)",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/webhook.ts::export async function registerWebhook",
-      "grep:services/bot/src/webhook.ts::export const ALLOWED_UPDATES"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/allowed-updates.test.ts::every update type a handler listens for is in ALLOWED_UPDATES",
-      "test:services/bot/test/allowed-updates.test.ts::the scanner itself detects a handler on a type missing from the list"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/allowed-updates.test.ts::setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/allowed-updates.test.ts::setWebhook is called with the single allowed_updates list, the secret token and the secret-path URL",
-      "test:services/bot/test/allowed-updates.test.ts::the allowed_updates list lives in one place"
-     ]
-    },
-    "i18n": {
-     "status": "na",
-     "why": "no user-visible text"
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/allowed-updates.test.ts::chat_member is requested from Telegram",
-      "test:services/bot/test/allowed-updates.test.ts::ALLOWED_UPDATES asks for nothing the bot does not handle"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "one call at start-up"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B15-drop-chat-member",
-      "mutation:B15-no-secret-token"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B15"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/main.ts::SET_WEBHOOK_ON_START",
-      "test:services/bot/test/config.test.ts::a complete environment loads with safe defaults (webhook registration is off)",
-      "grep:services/bot/smoke/real-bot.smoke.ts::getWebhookInfo"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B16",
-   "name": "Salomatlik (/health), sozlama tekshiruvi, tokenning loglarda yo'qligi",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/app.ts::app.get('/health'",
-      "grep:services/bot/src/config.ts::export function loadEnv"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/config.test.ts::missing %s refuses to start and names only the variable"
-     ]
-    },
-    "auth": {
-     "status": "na",
-     "why": "health exposes only ok/db up|down and nothing else"
-    },
-    "port": {
-     "status": "na",
-     "why": "no port"
-    },
-    "i18n": {
-     "status": "na",
-     "why": "no user-visible text"
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::reports db up",
-      "test:services/bot/test/validation.test.ts::database down -> 503"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B16-health-always-ok"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B16"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/config.test.ts::PUBLIC_BASE_URL must be https without a trailing slash",
-      "grep:services/bot/src/main.ts::console.log(`bot listening"
-     ]
-    }
-   }
-  },
-  {
-   "id": "B17",
-   "name": "/qorbobo: guruhdan bot chatiga o'tkazish",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/bot.ts::bot.command('qorbobo'"
-     ]
-    },
-    "input": {
-     "status": "na",
-     "why": "the command takes no argument"
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
-     ]
-    },
-    "port": {
-     "status": "na",
-     "why": "no port: the game lives in the api service"
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/i18n.test.ts::every language answers every key with a non-empty string"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::/qorbobo: group -> url button to the bot deep link (no web_app); private -> explains"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B17-start-param"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B17"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B18",
-   "name": "Telegram porti adapteri: 403 -> BlockedError, tugma uslubi rad etilsa qayta urinish, token xatoda yo'q",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style"
-     ]
-    },
-    "auth": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::rawCall error never contains the token"
-     ]
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::grammyTelegram: 403 -> BlockedError; rejected button style -> retried without style",
-      "test:services/bot/test/bot.test.ts::httpLedger throws on 500 and on a malformed answer"
-     ]
-    },
-    "i18n": {
-     "status": "na",
-     "why": "no user-visible text"
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/bot.test.ts::httpLedger signs `${ts}.${body}` with the key and parses the answer"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "stateless adapter"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B18-blocked-mapping",
-      "mutation:B18-no-style-retry"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B18"
-     ]
-    },
-    "ops": {
-     "status": "na",
-     "why": "no scheduled or operational work for this capability"
-    }
-   }
-  },
-  {
-   "id": "B19",
-   "name": "Admin bot buyruqlari (/refunds, /flags, admin_adjust)",
-   "cells": {
-    "handler": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "input": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "auth": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "port": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "i18n": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "test": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "race": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "mutation": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "docs": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    },
-    "ops": {
-     "status": "na",
-     "why": "admin bot commands are a separate later PR (owner decision ARCHA.25)"
-    }
-   }
-  },
-  {
-   "id": "B20",
-   "name": "Oddiy buyruqlar uchun umumiy tezlik chegarasi (/start spam)",
-   "cells": {
-    "handler": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "input": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "auth": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "port": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "i18n": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "test": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "race": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "mutation": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "docs": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    },
-    "ops": {
-     "status": "na",
-     "why": "not built and not required: each command costs one cheap reply and Telegram itself limits a bot; owner decision open, see STATUS.md"
-    }
-   }
-  },
-  {
-   "id": "B21",
-   "name": "Custom emoji (archajon_emoji, 64 ta): matn custom_emoji entity, tugma icon_custom_emoji_id, CUSTOM_EMOJI=1 bayrog'i (standart: o'chiq)",
-   "cells": {
-    "handler": {
-     "status": "ok",
-     "evidence": [
-      "grep:services/bot/src/emoji.ts::export function customEmojiEntities",
-      "grep:services/bot/src/http-ports.ts::export function grammyTelegram"
-     ]
-    },
-    "input": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/custom-emoji.test.ts::surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly",
-      "test:services/bot/test/custom-emoji.test.ts::unknown emoji and plain text are left alone; entities never overlap and stay in order"
-     ]
-    },
-    "auth": {
-     "status": "na",
-     "why": "no user input and no secret: emoji ids are public pack data; the flag only changes how Telegram renders the same text"
-    },
-    "port": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/custom-emoji.test.ts::on: text entities, button icon with the emoji stripped from the label, plain buttons unchanged",
-      "test:services/bot/test/custom-emoji.test.ts::Telegram rejects the rich request -> retried as plain Unicode text and plain labels"
-     ]
-    },
-    "i18n": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/custom-emoji.test.ts::every emoji used by the bot source is in the pack map or listed as intentionally plain"
-     ]
-    },
-    "test": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/custom-emoji.test.ts::a variation selector is covered by the entity whether or not the text carries it",
-      "test:services/bot/test/custom-emoji.test.ts::inline results: entities in message_text content and icons in buttons; plain when off"
-     ]
-    },
-    "race": {
-     "status": "na",
-     "why": "pure functions and a stateless adapter"
-    },
-    "mutation": {
-     "status": "ok",
-     "evidence": [
-      "mutation:B21-utf16-offset",
-      "mutation:B21-icon-label-kept",
-      "mutation:B21-flag-default-on"
-     ]
-    },
-    "docs": {
-     "status": "ok",
-     "evidence": [
-      "grep:docs/bot/STATUS.md::B21",
-      "grep:services/bot/README.md::CUSTOM_EMOJI"
-     ]
-    },
-    "ops": {
-     "status": "ok",
-     "evidence": [
-      "test:services/bot/test/custom-emoji.test.ts::defaults to off, accepts 1, rejects anything else"
-     ]
-    }
-   }
-  }
- ]
+  ]
 }

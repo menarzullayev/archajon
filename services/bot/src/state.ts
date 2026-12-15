@@ -1,0 +1,47 @@
+import type { Sql } from 'postgres';
+import { LANGS, type Lang } from './i18n.js';
+import type { StatePort } from './ports.js';
+
+/** bot.user_state is the bot's own table: language, the /stop switch (data.notifyOff), and bot.hit_rate_limit for the command limit. `step` belongs to payment support and is never touched here. */
+export function pgState(sql: Sql): StatePort {
+  return {
+    async get(userId) {
+      const [r] = await sql<{ lang: string | null; off: boolean | null }[]>`select lang, (data ->> 'notifyOff')::boolean as off from bot.user_state where user_id = ${userId}`;
+      const lang = (LANGS as readonly string[]).includes(r?.lang ?? '') ? (r!.lang as Lang) : null;
+      return { lang, notifyOff: r?.off === true };
+    },
+    async setLang(userId, lang) {
+      await sql`insert into bot.user_state(user_id, lang) values (${userId}, ${lang}) on conflict (user_id) do update set lang = excluded.lang`;
+    },
+    async setNotifyOff(userId, off) {
+      const [r] = await sql<{ was: boolean | null }[]>`
+        with prev as (select (data ->> 'notifyOff')::boolean as was from bot.user_state where user_id = ${userId}),
+        up as (insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('notifyOff', ${off}::boolean))
+               on conflict (user_id) do update set data = jsonb_set(bot.user_state.data, '{notifyOff}', to_jsonb(${off}::boolean)) returning 1)
+        select (select was from prev) as was from up`;
+      return (r?.was === true) !== off;
+    },
+    async hit(key, windowSeconds, max) {
+      const [r] = await sql<{ ok: boolean }[]>`select bot.hit_rate_limit(${key}, ${windowSeconds}, ${max}) as ok`;
+      return r!.ok;
+    },
+  };
+}
+
+/** Process memory only: for tests and a bot started without a database. Everything is lost on restart. */
+export function memoryState(now: () => number = Date.now): StatePort {
+  const users = new Map<number, { lang: Lang | null; notifyOff: boolean }>();
+  const hits = new Map<string, { start: number; n: number }>();
+  return {
+    async get(id) { return { ...(users.get(id) ?? { lang: null, notifyOff: false }) }; },
+    async setLang(id, lang) { users.set(id, { ...(users.get(id) ?? { lang: null, notifyOff: false }), lang }); },
+    async setNotifyOff(id, off) { const u = users.get(id) ?? { lang: null, notifyOff: false }; users.set(id, { ...u, notifyOff: off }); return u.notifyOff !== off; },
+    async hit(key, windowSeconds, max) {
+      const w = Math.floor(now() / 1000 / windowSeconds);
+      const h = hits.get(key);
+      const n = h && h.start === w ? h.n + 1 : 1;
+      hits.set(key, { start: w, n });
+      return n <= max;
+    },
+  };
+}

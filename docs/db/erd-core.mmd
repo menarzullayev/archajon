@@ -19,6 +19,7 @@ erDiagram
     timestamptz age_confirmed_at
     text data_region
     timestamptz deleted_at
+    timestamptz sessions_revoked_at
   }
   CORE_TREES {
     uuid id PK
@@ -122,6 +123,7 @@ erDiagram
     time quiet_start
     time quiet_end
     text locale
+    boolean notify_all
   }
   CORE_USER_CONSENTS {
     bigserial id PK
@@ -639,6 +641,36 @@ erDiagram
     text status
     timestamptz created_at
   }
+  CORE_ADMIN_VIEW_LOG {
+    bigserial id PK
+    timestamptz at
+    bigint actor_id
+    text role
+    text kind
+    text target_kind
+    text target_id
+    text reason
+    text trace_id
+  }
+  CORE_ADMIN_PENDING {
+    uuid token PK
+    bigint actor_id FK
+    text action
+    jsonb params
+    text reason
+    timestamptz created_at
+    timestamptz expires_at
+    timestamptz used_at
+    timestamptz cancelled_at
+  }
+  CORE_ADMIN_BROADCASTS {
+    bigserial id PK
+    bigint created_by FK
+    text text
+    text lang
+    integer audience
+    timestamptz created_at
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
   CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
@@ -748,3 +780,5 @@ erDiagram
   CORE_USERS ||--o{ CORE_CONTENT_REPORTS : "reporter_id"
   CORE_QUESTIONS ||--o{ CORE_CONTENT_REPORTS : "question_id"
   CORE_LANGUAGES ||--o{ CORE_CONTENT_REPORTS : "lang"
+  CORE_USERS ||--o{ CORE_ADMIN_PENDING : "actor_id"
+  CORE_USERS ||--o{ CORE_ADMIN_BROADCASTS : "created_by"

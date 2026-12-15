@@ -39,7 +39,9 @@ async function signedGet(fetchImpl: Fetch, key: string, url: string): Promise<un
   return res.json();
 }
 
-const Tree = z.object({ treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int() });
+const Tree = z.object({ treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional() });
+const Status = z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean() });
+const Updated = z.object({ updated: z.boolean() });
 
 export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): ApiPort {
   return {
@@ -53,6 +55,20 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     },
     async confirmMember(chatId, userId, title, present) {
       z.object({ ok: z.literal(true) }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/groups/${chatId}/members`, { userId, ...(title ? { title: title.slice(0, 100) } : {}), present }, 3000));
+    },
+    async userStatus(userId) {
+      const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/status`);
+      return Status.parse(j);
+    },
+    async setLanguage(userId, lang) {
+      return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/language`, { lang }, 3000)).updated;
+    },
+    async setNotifications(userId, on) {
+      return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/notifications`, { on }, 3000)).updated;
+    },
+    async track(userId, name, props) {
+      // analytics must never hold up or break a reply
+      await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/funnel`, { userId, name, props }, 2000).catch(() => {});
     },
   };
 }
@@ -80,7 +96,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -99,6 +115,29 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
         await send(true);
       } catch (e) {
         if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {
+          try {
+            await send(false);
+            return;
+          } catch (e2) {
+            mapError(e2);
+          }
+        }
+        mapError(e);
+      }
+    },
+    async sendAnimation(chatId, animation, caption, buttons) {
+      const send = (rich: boolean) => {
+        const entities = rich ? entitiesOf(caption, emoji) : [];
+        return api.sendAnimation(chatId, animation, {
+          caption,
+          ...(entities.length ? { caption_entities: entities } : {}),
+          ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
+        });
+      };
+      try {
+        await send(true);
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(caption, emoji).length > 0)) {
           try {
             await send(false);
             return;

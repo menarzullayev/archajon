@@ -1,0 +1,1291 @@
+{
+  "note": "ARCHA.30 admin tools. Every 'ok' cell must point at evidence that exists; run `pnpm admin:coverage` (add --strict for the 100% gate). The ROLE x ACTION permission matrix itself is test/admin-matrix.test.ts (written by hand, compared with the code).",
+  "docs": "docs/admin",
+  "layers": [
+    "action",
+    "permission",
+    "confirm",
+    "privacy",
+    "audit",
+    "limit",
+    "caller",
+    "test",
+    "mutation",
+    "docs"
+  ],
+  "capabilities": [
+    {
+      "id": "AD01",
+      "name": "Ruxsat: rol x amal matritsasi (owner, moderator, support, viewer, finance), ikki eshik: veb-panel sessiyasi va botning HMAC eshigi (faqat owner)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/runner.ts::export async function runAdmin",
+            "grep:services/api/src/admin/registry.ts::ALL_ACTIONS"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::every action has the same risk level and the same roles as written here; the five roles are exactly the ones of the migration",
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else",
+            "test:services/api/test/admin-matrix.test.ts::the owner passes exactly as on the web; every other role is refused for EVERY action"
+          ]
+        },
+        "confirm": {
+          "status": "na",
+          "why": "who may do an action is decided before any reason or confirmation is looked at; those are AD02"
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::a denial by a staff member is written to the audit log (who tried what); a stranger leaves no row, an allowed role failing validation leaves none either"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::a non-owner staff member refused on the bot door leaves one audit row with via=bot"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::an admin who calls too often is throttled (120 a minute) and a stranger is not counted"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::the bot door needs the HMAC: no signature, a wrong key and a stale timestamp are 401 before any role is looked at",
+            "test:services/bot/test/admin.test.ts::every admin command from anybody else is just an unknown command, and the API is never called"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::a person who is not staff is refused everywhere, an unknown action name is refused as unknown to staff and as forbidden to a stranger",
+            "test:services/api/test/admin-matrix.test.ts::GET /v1/admin/actions lists exactly the actions of the caller"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD01-role-gate-off",
+            "mutation:AD01-bot-owner-only-off",
+            "mutation:AD01-no-role-no-access",
+            "mutation:AD01-denied-not-audited",
+            "mutation:AD01-throttle-off",
+            "mutation:AD01-ban-roles-widened",
+            "mutation:AD01-adjust-roles-widened",
+            "mutation:AD01-view-log-roles-widened",
+            "mutation:AD01-risk-lowered",
+            "mutation:AD01-actions-list-unfiltered"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD01"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD02",
+      "name": "Sabab va tasdiq: o'rta xavf = sabab, yuqori xavf = ikki bosqichli tasdiq (5 daqiqa, bir marta, shaxsga bog'liq, o'zgarmas parametr)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/runner.ts::core.admin_consume_pending",
+            "grep:packages/db/migrations/0026_admin.sql::create table core.admin_pending"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::the token belongs to the person who prepared it: another owner (web or bot) cannot release it",
+            "test:services/api/test/admin-flow.test.ts::the role is checked again at release time: a person demoted between the two steps cannot finish the action"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::a high action is never run by the first call: it answers with a token, an expiry 5 minutes ahead and a preview, and nothing happened yet",
+            "test:services/api/test/admin-flow.test.ts::the second call releases it once; a repeat of the same token is refused and the effect did not happen twice",
+            "test:services/api/test/admin-flow.test.ts::an expired token (5 minutes passed) is refused and nothing runs",
+            "test:services/api/test/admin-flow.test.ts::what runs is what was prepared: input and reason sent with the confirmation are ignored; a different action name burns the token",
+            "test:services/api/test/admin-flow.test.ts::no reason, an empty one and a two-letter one are refused with REASON_REQUIRED and change nothing"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "the confirmation carries no more than what the person typed; it shows nothing new"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::every pending row and every release is in the audit log, with the right person"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "a token that is not released simply expires; there is no count to limit"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the confirm button releases the token; the cancel button drops it; a press from another chat does nothing",
+            "test:services/bot/test/admin.test.ts::/ban asks the API to PREPARE"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::two releases at the very same moment: exactly one runs",
+            "test:services/api/test/admin-flow.test.ts::a malformed token is refused without touching the database; cancel drops a pending action and cannot be undone",
+            "test:services/api/test/admin-flow.test.ts::somebody else cannot cancel a token either",
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: a token is single use"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD02-reason-optional",
+            "mutation:AD02-high-runs-directly",
+            "mutation:AD02-token-actor-unbound",
+            "mutation:AD02-token-reusable",
+            "mutation:AD02-token-expiry-ignored",
+            "mutation:AD02-confirm-name-unchecked",
+            "mutation:AD02-confirm-takes-new-input",
+            "mutation:AD02-cancel-anybody",
+            "mutation:AD02-expiry-too-long"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD02"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD03",
+      "name": "Audit va ko'rish jurnali: har amal audit qatori, shaxsiy ma'lumot maskalangan, \"ko'rsatish\" o'zgarmas jurnalga yoziladi (2 yil, faqat owner o'qiydi)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0026_admin.sql::create table core.admin_view_log",
+            "grep:services/api/src/admin/mask.ts::export const mask"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::only the owner can read the view log and the audit log; everybody else is refused"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::without a reason \"show\" does not even ask the bot for the text"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::search and card never carry the real name or username, to any role that may call them",
+            "test:services/api/test/admin-privacy-limits.test.ts::the ticket list has no text; \"show\" returns the decrypted conversation and logs it; a reply text is not in the audit row"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log",
+            "test:services/api/test/admin-privacy-limits.test.ts::\"show\" gives the real values to owner, moderator and support, needs a reason, and writes the view log first with who, what, when and why"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "reading the log is not limited; writing it is a side effect of other actions"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/user shows a masked card with a \"show\" button"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::the view log is append-only for the service that writes it: no UPDATE, no DELETE, no TRUNCATE",
+            "test:services/api/test/admin-privacy-limits.test.ts::the 2-year retention: rows younger than two years survive, older ones go, and the window cannot be shortened by a caller",
+            "test:services/api/test/admin-privacy-limits.test.ts::a \"show\" of somebody who does not exist writes no view log row (the whole action rolls back)"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD03-audit-missing",
+            "mutation:AD03-view-log-card-missing",
+            "mutation:AD03-view-log-support-missing",
+            "mutation:AD03-view-log-letter-missing",
+            "mutation:AD03-view-log-mutable",
+            "mutation:AD03-retention-shortened",
+            "mutation:AD03-mask-off",
+            "mutation:AD03-support-text-in-audit"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD03"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD04",
+      "name": "Limitlar va ogohlantirish: ban 50/soat, qo'lda ball kunlik jami, ommaviy xabar kuniga 1; limit to'lganda owner'ga xabar",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/runner.ts::async limit(key, windowSeconds, max, n = 1)"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::50 bans an hour go through, the 51st is refused with LIMIT_REACHED, changes nothing and tells the owner once"
+          ]
+        },
+        "confirm": {
+          "status": "na",
+          "why": "a limit is checked inside the action after the confirmation; a refused action burns its token (prepare again)"
+        },
+        "privacy": {
+          "status": "na",
+          "why": "limits count actions, not people's data"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::manual points: 500 at most per call; the day"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::bulk ban spends the same hourly budget, one per person; refused as a whole when it does not fit",
+            "test:services/api/test/admin-privacy-limits.test.ts::one broadcast a day: the first (after its second step) reaches everybody who may be written to; the second is refused even with a fresh confirmation",
+            "test:services/api/test/admin-privacy-limits.test.ts::a manual correction the ledger refuses does not count against the daily total"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::an API refusal is shown as a short message with its code and never throws",
+            "grep:services/bot/src/notifier.ts::admin_alert"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::bulk ban refuses staff and unknown people as a whole (nobody is banned), and needs 2+ distinct people",
+            "test:services/api/test/admin-privacy-limits.test.ts::a single ban refuses staff (including yourself) and nobody",
+            "test:services/bot/test/admin.test.ts::a limit alert and a broadcast render"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD04-ban-limit-off",
+            "mutation:AD04-ban-limit-wide",
+            "mutation:AD04-bulk-limit-off",
+            "mutation:AD04-bulk-counts-one",
+            "mutation:AD04-adjust-cap-off",
+            "mutation:AD04-adjust-cap-off-by-one",
+            "mutation:AD04-adjust-per-call-wide",
+            "mutation:AD04-broadcast-limit-off",
+            "mutation:AD04-broadcast-twice",
+            "mutation:AD04-alert-missing",
+            "mutation:AD04-alert-every-time"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD04"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD05",
+      "name": "Foydalanuvchilar: qidirish, karta (maskalangan) va \"ko'rsatish\", ban/unban (muddat, sabab), o'chirish/eksport so'rovlari, majburan bajarish, sessiyalarni bekor qilish",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/users.ts::name: 'users.ban'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::a medium action may be prepared (the bot always does) and is released the same way; without prepare it runs at once"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::search and card never carry the real name or username, to any role that may call them",
+            "test:services/api/test/admin-privacy-limits.test.ts::\"show\" gives the real values to owner, moderator and support, needs a reason, and writes the view log first with who, what, when and why"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::50 bans an hour go through, the 51st is refused with LIMIT_REACHED, changes nothing and tells the owner once"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/user @name looks the person up first (masked search) and refuses when there is not exactly one match",
+            "test:services/bot/test/admin.test.ts::/ban asks the API to PREPARE"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a timed ban expires on its own date, a permanent one has none; the banned person is refused by the API until unbanned",
+            "test:services/api/test/admin-domain.test.ts::search finds by id and by username (with or without @, any case), not by a part of a name",
+            "test:services/api/test/admin-domain.test.ts::requests list only the live ones; force deletion without a request is 404; force export does not stack"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD05-ban-staff-allowed",
+            "mutation:AD05-revoke-ignored",
+            "mutation:AD05-force-deletion-no-force"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD05"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD06",
+      "name": "Moliya: qaytarish so'rovlari (tasdiq = yuqori, rad = o'rta), firibgarlik bayroqlari, hisobotlar, qo'lda ball (root, owner, yuqori)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/finance.ts::name: 'finance.points_adjust'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a refund approval changes nothing until the second step; the ledger gets the approver",
+            "test:services/api/test/admin-privacy-limits.test.ts::manual points: 500 at most per call; the day"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "the tools show payment ids and amounts the finance role needs; no names or texts"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log",
+            "test:services/api/test/admin-domain.test.ts::a refund approval changes nothing until the second step; the ledger gets the approver"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::manual points: 500 at most per call; the day"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::a ledger refusal comes back with the ledger",
+            "test:services/bot/test/admin.test.ts::decision buttons prepare the matching action with a fixed reason and show the confirmation"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a rejection is medium: one call with a reason",
+            "test:services/api/test/admin-domain.test.ts::report ranges must be real dates and from <= to; the status of lists is limited to the known ones",
+            "test:services/api/test/admin-domain.test.ts::the ledger decides whether a refund is possible"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD06-approve-risk-lowered",
+            "mutation:AD06-actor-not-forwarded",
+            "mutation:AD06-adjust-key-fixed"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD06"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD07",
+      "name": "Kontent: report navbati va holat, savolni yashirish/qaytarish, taqiqlangan so'zlar, huquqiy hujjat versiyalari",
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/content.ts::name: 'content.legal_publish'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::no reason, an empty one and a two-letter one are refused with REASON_REQUIRED and change nothing"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a closed content report is final"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies to content decisions"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::each list item carries its decision buttons"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a hidden question is no longer offered to players, a restored one is again; unknown ids are 404",
+            "test:services/api/test/admin-domain.test.ts::the blocklist: a rule works at once, adding it again re-activates it, switching it off stops it; a broken regex is refused",
+            "test:services/api/test/admin-domain.test.ts::a new legal version retires the previous one of the same kind, language and jurisdiction only; the same version twice is refused"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD07-blocklist-duplicates"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD07"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD08",
+      "name": "Moderatsiya: e'tirozlar, shikoyatlar, tarix, yopiq maktub/media faqat shikoyat qilinganda va faqat moderator/owner, ommaviy ban (yuqori)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/moderation.ts::name: 'moderation.letter_show'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::support, viewer and finance never read it, even when it is reported"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::the role is checked again at release time: a person demoted between the two steps cannot finish the action"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::not reported: refused (NOT_REPORTED), no text, no view log",
+            "test:services/api/test/admin-privacy-limits.test.ts::reported and open: shown to a moderator with a view log row; once the report is closed it is closed again",
+            "test:services/api/test/admin-privacy-limits.test.ts::a report about another letter does not open this one"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::bulk ban spends the same hourly budget, one per person; refused as a whole when it does not fit"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::each list item carries its decision buttons"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::an appeal can be decided once; the history lists the actions of a person",
+            "test:services/api/test/admin-privacy-limits.test.ts::bulk ban refuses staff and unknown people as a whole (nobody is banned), and needs 2+ distinct people"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD03-letter-unreported",
+            "mutation:AD03-letter-closed-report",
+            "mutation:AD04-bulk-staff-allowed"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD08"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD09",
+      "name": "Tizim: servis va jadval holati, feature flag, app_config (oq ro'yxat, ikki bosqich), backup holati",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/system.ts::export const ADMIN_CONFIG_KEYS"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::only whitelisted config keys with the right shape can be set, and only after the second step; the history records who"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::only whitelisted config keys with the right shape can be set, and only after the second step; the history records who"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies to system settings; two steps and the whitelist protect them"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::reads (low risk) go straight through with the right action and input, and nothing is prepared"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a feature flag changes with a reason; an unknown flag is 404 (flags come from migrations)",
+            "test:services/api/test/admin-domain.test.ts::status marks a failing schedule and a service that is down"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD09-config-key-unchecked",
+            "mutation:AD09-config-value-unchecked"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD09"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD10",
+      "name": "Support: yozuvlar faqat \"ko'rsatish\" bilan (ko'rish jurnali), bot orqali javob, /paysupport ni charge bilan bog'lash",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/support.ts::name: 'support.ticket_show'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::without a reason \"show\" does not even ask the bot for the text"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::the ticket list has no text; \"show\" returns the decrypted conversation and logs it; a reply text is not in the audit row",
+            "test:services/api/test/admin-privacy-limits.test.ts::a ticket that does not exist is 404 and leaves no view log row"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies; the bot rate-limits the users' own messages (B12)"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/support <id> reads the thread with a reason and prints it"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::a person who is not staff is refused everywhere, an unknown action name is refused as unknown to staff and as forbidden to a stranger"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD03-view-log-support-missing",
+            "mutation:AD03-support-text-in-audit"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD10"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD11",
+      "name": "Qo'shimcha: owner statistikasi, promo kod, ommaviy xabar (tasdiq bilan, kuniga 1), narx katalogi (PRICES_VERSION bilan sinxron, yuqori)",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/extras.ts::name: 'extras.prices_apply'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::a price change is refused unless it names the deployed PRICES_VERSION, and then the ledger is never called"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "statistics are counts; a broadcast text is written by the owner"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::one broadcast a day: the first (after its second step) reaches everybody who may be written to; the second is refused even with a fresh confirmation"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the other prepare-and-confirm commands send the right action and input"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::promo codes are validated here before the ledger is asked",
+            "test:services/api/test/admin-privacy-limits.test.ts::the text of a broadcast is limited to 1000 characters and cannot be empty"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD04-broadcast-limit-off",
+            "mutation:AD11-prices-version-unchecked",
+            "mutation:AD11-broadcast-reaches-banned"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD11"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD12",
+      "name": "Rollar va jurnallar: rol berish/olish (root, yuqori), oxirgi owner himoyasi, ko'rish jurnali va audit faqat owner o'qiydi, bot kirish qutisi",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/platform.ts::name: 'admin.role_set'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::only the owner can read the view log and the audit log; everybody else is refused"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::roles: a new role gives power at once, removing it takes it away; the last owner cannot be demoted or removed; two owners can swap"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-privacy-limits.test.ts::only the owner can read the view log and the audit log; everybody else is refused"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies; role changes are two-step owner actions"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the first pass only records where things stand"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-domain.test.ts::the inbox shows only what is newer than the cursors and the failed schedules not yet seen"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD12-last-owner-demote",
+            "mutation:AD12-last-owner-remove"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD12"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD13",
+      "name": "Bot A2: faqat OWNER_CHAT_ID, faqat shaxsiy chat, har o'zgartiruvchi amal inline tugma bilan tasdiqlanadi, API ruxsatni o'zi tekshiradi",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin.ts::export function registerAdminCommands"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::every admin command from anybody else is just an unknown command, and the API is never called",
+            "test:services/bot/test/admin.test.ts::the owner in a group gets nothing"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/ban asks the API to PREPARE",
+            "test:services/bot/test/admin.test.ts::decision buttons prepare the matching action with a fixed reason and show the confirmation"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::/user shows a masked card with a \"show\" button"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B19"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the owner is not rate limited in chat: 25 commands in a minute are all answered"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/main.ts::OWNER_CHAT_ID",
+            "test:services/bot/test/admin.test.ts::signs"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::wrong usage never reaches the API: it answers with the usage line",
+            "test:services/bot/test/admin.test.ts::an API refusal is shown as a short message with its code and never throws"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/mutation-report.json::B19-owner-gate",
+            "grep:docs/bot/mutation-report.json::B19-private-only",
+            "grep:docs/bot/mutation-report.json::B19-button-owner-gate",
+            "grep:docs/bot/mutation-report.json::B19-prepare-dropped"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD13"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD14",
+      "name": "Bot pushlari: yangi qaytarish so'rovi, firibgarlik bayrog'i, kontent report, bajarilmagan jadval (qaror tugmalari bilan) va kunlik xulosa",
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin.ts::export function createAdminWatcher"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/platform.ts::name: 'inbox.poll'"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::decision buttons prepare the matching action with a fixed reason and show the confirmation"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the cursor lives in the owner"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the daily summary is sent once a day, only after the configured hour"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/main.ts::createAdminWatcher"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::an API that is down makes the pass fail loudly"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/mutation-report.json::B19-first-pass-dumps",
+            "grep:docs/bot/mutation-report.json::B19-summary-every-pass",
+            "grep:docs/bot/mutation-report.json::B19-cursor-not-advanced"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD14"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD15",
+      "name": "Botning ichki support marshrutlari: API orqali o'qish/javob/yopish/charge, HMAC, shifrlangan matn",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/admin-internal.ts::export function registerSupportAdmin"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::every route needs a valid signature (none, wrong key, stale) and answers 401 before touching the database"
+          ]
+        },
+        "confirm": {
+          "status": "na",
+          "why": "the API asks only after the role, the reason and (for a reply) the confirmation were checked there"
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::the list shows metadata only (no text) and filters by status; a bad status is 400",
+            "test:services/bot/test/admin.test.ts::one ticket is returned decrypted; the database holds only ciphertext"
+          ]
+        },
+        "audit": {
+          "status": "na",
+          "why": "the audit row and the view log are written by the API (AD03, AD10)"
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/ports.ts::export function httpBotAdmin"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/admin.test.ts::a reply is stored encrypted as a staff message",
+            "test:services/bot/test/admin.test.ts::close and link-charge change the ticket"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/mutation-report.json::B19-support-unsigned"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD15"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD16",
+      "name": "Ledger admin tomoni: promo kod yaratish/o'chirish, obuna hisoboti, narx katalogini PRICES_VERSION ga tenglashtirish",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::app.post('/v1/prices/sync'"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/admin-endpoints.test.ts::the admin routes need a valid signature like every ledger route"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/admin-endpoints.test.ts::a wrong version is refused with PRICES_VERSION_MISMATCH and the catalogue is untouched"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "promo codes and prices are not personal data"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/admin-endpoints.test.ts::create -> listed -> redeemable; the audit row says who",
+            "test:services/ledger/test/admin-endpoints.test.ts::drift is corrected by closing the old row and opening a new one"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "the API enforces the admin limits (AD04); the ledger keeps its own earn limits"
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/ports.ts::export function httpLedgerAdmin"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/admin-endpoints.test.ts::refuses a bad body",
+            "test:services/ledger/test/admin-endpoints.test.ts::with the catalogue equal to the code snapshot nothing changes and nothing is audited"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD16-promo-audit-missing",
+            "mutation:AD16-promo-duplicate-overwrites",
+            "mutation:AD16-prices-version-unchecked",
+            "mutation:AD16-prices-old-row-kept",
+            "mutation:AD16-prices-audit-missing",
+            "mutation:AD16-prices-always-changes"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD16"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD17",
+      "name": "Sessiyalarni bekor qilish: eski token 401, yangi kirish ishlaydi",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/app.ts::sessions_revoked_at"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-matrix.test.ts::ROLE x ACTION through the web-panel door: allowed -> reaches validation, denied -> 403 before anything else"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::no reason, an empty one and a two-letter one are refused with REASON_REQUIRED and change nothing"
+          ]
+        },
+        "privacy": {
+          "status": "na",
+          "why": "no personal data is shown"
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end (ARCHA.30): the effect, the audit row, the view log"
+          ]
+        },
+        "limit": {
+          "status": "na",
+          "why": "no limit applies"
+        },
+        "caller": {
+          "status": "na",
+          "why": "the web panel is not built yet (A3/A4): the contract is docs/api/openapi.json"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/admin-flow.test.ts::a token issued before the revoke is refused with 401; a fresh login after it works"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD05-revoke-ignored"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD17"
+          ]
+        }
+      }
+    },
+    {
+      "id": "AD18",
+      "name": "Ma'lumotlar bazasi (migratsiya 0026): finance roli, tasdiq jadvali, ko'rish jurnali (faqat qo'shish), ommaviy xabar, jobs/analytics oynalari",
+      "moneyCritical": true,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0026_admin.sql::create function core.admin_consume_pending"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: only the core service role reads through the windows"
+          ]
+        },
+        "confirm": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: five minutes",
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: an expired token is refused"
+          ]
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: the view log is append-only for the service role"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::the audit log stays append-only"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: the 2-year retention cannot be shortened"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/test/admin-sql.test.ts::the SQL test file passes on a fresh database"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v10_admin_test.sql::ARCHA.30: banned, /stop and deleted people get no broadcast",
+            "grep:packages/db/test/admin-sql.test.ts::the SQL test file bites"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD03-view-log-mutable",
+            "mutation:AD02-token-reusable",
+            "mutation:AD03-retention-shortened"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD18"
+          ]
+        }
+      }
+    }
+  ]
+}

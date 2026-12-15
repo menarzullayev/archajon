@@ -32,7 +32,7 @@ describe('who may do what (permissions)', () => {
   });
   it('20 parallel /paysupport in a group never create state or tickets', async () => {
     await Promise.all(Array.from({ length: 20 }, () => w.deliver(msg('/paysupport', { chat: 'group', from: { ...U, id: uid() } }))));
-    expect(await count('user_state')).toBe(0);
+    expect(Number((await w.sql`select count(*) as n from bot.user_state where step is not null`)[0]!.n)).toBe(0);   // a stored language is not support state
     expect(await count('support_tickets')).toBe(0);
   });
   it('a support ticket opened by one user collects no follow-up from another user', async () => {

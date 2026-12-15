@@ -76,3 +76,9 @@ AES-256-GCM, har qiymatga yangi 12 bayt nonce, `nonce | shifrmatn | 16 bayt tag`
 2. `pre_checkout` matnlarini kod + i18n kalitga o'tkazish (ledger, bot).
 3. ledger `emit` ish vaqtida payloadni tekshirsin (API'dagidek).
 4. Servislar `ERRORS` ro'yxatini import qilib ishlatishi (hozir faqat testlarda manba): xulqqa tegmaslik uchun alohida, kichik PR.
+
+## Funnel hodisalari (ARCHA.32, FN01)
+`packages/shared/src/funnel.ts`: sakkiz hodisa (`start_pressed`, `language_changed`, `miniapp_opened`, `consent_given`, `age_band`, `tree_created`, `first_share`, `notifications_opt_out`), hammasi `z.strictObject` (shaxsiy ma'lumot sig'maydi), saqlanadigan nom `<nom>.v<N>` (`FUNNEL_VERSION`). Outbox topiclari qoidasi shu yerda ham: `docs/shared/funnel.schema.json` (snapshot), `docs/shared/funnel-samples.json` (eski namunalar hamon o'tishi shart), buzuvchi o'zgarish = yangi versiya; test: `packages/shared/test/funnel.test.ts`. Hozir yozuvchilar: bot (3 hodisa), API (2 hodisa); `consent_given`, `age_band`, `first_share` uchun yozuvchi yo'q (Mini App endpointlari kutilmoqda, `docs/bot/STATUS.md` ochiq ishlar 1-2).
+
+## ARCHA.30: xato kodlari va matnlar
+`errors.ts` ga admin kodlari qo'shildi (`UNKNOWN_ACTION`, `REASON_REQUIRED`, `CONFIRM_INVALID`, `LIMIT_REACHED`, `TARGET_IS_STAFF`, `NOT_REPORTED`, `LAST_OWNER`, `PRICES_VERSION_MISMATCH`, `PROMO_EXISTS`); `i18n` ga egasi buyruqlari matnlari (uz/ru/en, bir xil `{placeholder}` va `/buyruq` lar) va `supportReply`.

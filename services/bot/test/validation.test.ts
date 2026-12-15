@@ -13,7 +13,7 @@ describe('input validation', () => {
   it.each(['tree_' + '-'.repeat(36), 'tree_' + 'A'.repeat(36), 'tree_00000000-0000-0000-0000-00000000000', 'sir_', 'sir_abc', 'sir_' + '9'.repeat(30), 'sir_--5'])(
     '/start payload %s is a plain start: no tree param, API not asked', async (p) => {
       await h.deliver(msg(`/start ${p}`));
-      expect(last().text).toBe(t('en', 'start'));
+      expect(last().text).toBe(t('en', 'startPitch'));
       expect(JSON.stringify(last().buttons)).not.toContain('startapp');
     });
   it('a valid uppercase tree id is accepted, a valid group id opens the group', async () => {

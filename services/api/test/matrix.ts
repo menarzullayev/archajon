@@ -40,6 +40,11 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/me/promo': { code: 'WELCOME2027' },
   'post /v1/me/transfers': { toUserId: 3, amount: 5, key: 'transfer-key-1' },
   'post /v1/me/refund-requests': { chargeId: 'charge-1' },
+  'post /internal/users/:id/language': { lang: 'ru' },
+  'post /internal/users/:id/notifications': { on: false },
+  'post /v1/admin/actions': { name: 'users.search', input: { q: 'x' } },
+  'post /internal/admin/actions': { actor: 1, name: 'users.search', input: { q: 'x' } },
+  'post /internal/funnel': { userId: 2, name: 'start_pressed', props: { source: 'plain' } },
   'post /internal/groups/:chatId/members': { userId: 2, title: 'Friends', present: true },
 };
 

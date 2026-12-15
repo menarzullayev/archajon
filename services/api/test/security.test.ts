@@ -88,7 +88,7 @@ describe('internal (bot) routes', () => {
       await refused('signature without timestamp', go({ 'x-internal-signature': signedHeaders(raw, { nowMs: env.clock.ms })['x-internal-signature'] }));
       await refused('non-hex signature', go({ ...signedHeaders(raw, { nowMs: env.clock.ms }), 'x-internal-signature': 'z'.repeat(64) }));
       await refused('short signature', go({ ...signedHeaders(raw, { nowMs: env.clock.ms }), 'x-internal-signature': 'ab' }));
-      if (raw !== '') await refused('body changed after signing', go(signedHeaders(raw, { nowMs: env.clock.ms }), raw.replace('2', '3')));
+      if (raw !== '') await refused('body changed after signing', go(signedHeaders(raw, { nowMs: env.clock.ms }), raw + ' '));
       // the same request with a correct signature is NOT a 401
       const ok = await go(signedHeaders(raw, { nowMs: env.clock.ms }));
       expect(ok.status, `${opKey(o)}: valid signature`).not.toBe(401);

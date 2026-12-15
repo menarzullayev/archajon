@@ -21,3 +21,6 @@ grammY webhook (`links.webhook(PUBLIC_BASE_URL, secret)`, `secret_token` sarlavh
 - **Shart:** Telegram custom emojini bot yuborgan xabarlarda faqat bot EGASIDA Telegram Premium bo'lsa (yoki bot Fragment'da qo'shimcha username sotib olgan bo'lsa) ko'rsatadi. Aks holda oddiy Unicode emoji ko'rinadi: matnda Unicode belgi doim saqlanadi (zaxira). Egasida Premium bo'lgach yoqing.
 - Telegram so'rovni rad etsa (400), xabar uslubsiz/entity'siz qayta yuboriladi.
 - `src/emoji-data.ts` generatsiya qilinadi: `node services/bot/scripts/gen-emoji.mjs [pack-ids.json]`. i18n matnlari oddiy Unicode bo'lib qoladi; paketda yo'q emoji qo'shsangiz `test/custom-emoji.test.ts` yiqiladi.
+
+## ARCHA.32 va ARCHA.30 sozlamalari
+`START_ANIMATION` (birinchi xabar animatsiyasi: file_id yoki https, standart yo'q), `OWNER_CHAT_ID` (egasi: admin buyruqlari, pushlar; yo'q bo'lsa admin vositalari o'chiq), `ADMIN_SUMMARY_HOUR_UTC` (kunlik xulosa soati, standart 4). Til `bot.user_state.lang` da saqlanadi; `/stop` kaliti `bot.user_state.data.notifyOff`. Tafsilot: `docs/bot/STATUS.md`, `docs/admin/STATUS.md`.

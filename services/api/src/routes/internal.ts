@@ -1,30 +1,31 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { Hono } from 'hono';
 import { z } from 'zod';
+import { LANGS as BOT_LANGS } from '@archajon/shared';
 import { ApiError } from '../errors.ts';
+import { internalBody } from '../internal-auth.ts';
+import { track } from '../funnel.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
-
-const WINDOW_SEC = 30;
-const sign = (key: string, ts: string, raw: string) => createHmac('sha256', key).update(`${ts}.${raw}`).digest('hex');
-
-/** `${timestamp}.${rawBody}` HMAC, 30 s window (ARCHITECTURE.md rule 1). Used by the bot; never by the Mini App. */
-function verified(key: string, c: Ctx, raw: string, nowMs: number): boolean {
-  const ts = c.req.header('x-internal-timestamp') ?? ''; const sig = c.req.header('x-internal-signature') ?? '';
-  if (!/^\d{1,12}$/.test(ts) || !/^[0-9a-f]{64}$/i.test(sig) || Math.abs(nowMs / 1000 - Number(ts)) > WINDOW_SEC) return false;
-  return timingSafeEqual(Buffer.from(sig, 'hex'), Buffer.from(sign(key, ts, raw), 'hex'));
-}
+import { FunnelEvents, type FunnelEventName } from '@archajon/shared';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
+export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
+export const NotificationsBody = z.strictObject({ on: z.boolean() });
+export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Service-to-service endpoints for the bot. They sit outside /v1 (no session) and are protected only by the HMAC. */
 export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps): void {
-  const guard = async (c: Ctx): Promise<string> => {
-    const raw = await c.req.text();
-    if (!verified(config.INTERNAL_HMAC_KEY, c, raw, now())) throw new ApiError(401, 'UNAUTHORIZED');
-    return raw;
+  const userId = (c: Ctx): number => {
+    const uid = Number(c.req.param('id'));
+    if (!Number.isSafeInteger(uid) || uid <= 0) throw new ApiError(400, 'INVALID_ID');
+    return uid;
   };
-  const summary = (r: { id: string; title: string; owner_id: number; n: number }) => ({ treeId: r.id, title: r.title, guessCount: r.n, ownerId: r.owner_id });
+  const json = async <S extends z.ZodType>(c: Ctx, schema: S): Promise<z.infer<S>> => {
+    const raw = await guard(c);
+    try { return schema.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
+  };
+  const guard = (c: Ctx): Promise<string> => internalBody(c, config.INTERNAL_HMAC_KEY, now());
+  const summary = (r: { id: string; title: string; owner_id: number; n: number; owner_name?: string | null }) => ({ treeId: r.id, title: r.title, guessCount: r.n, ownerId: r.owner_id, ownerName: r.owner_name ?? null });
 
   app.get('/internal/users/:id/tree', async (c) => {
     await guard(c);
@@ -41,9 +42,11 @@ export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps):
     await guard(c);
     const id = c.req.param('id') ?? '';
     if (!UUID.test(id)) throw new ApiError(400, 'INVALID_ID');
-    const [t] = await sql<{ id: string; title: string; owner_id: number; n: number }[]>`
-      select t.id, t.title, t.owner_id, (select count(*)::int from core.guesses g where g.tree_id = t.id and g.deleted_at is null) as n
-      from core.trees t where t.id = ${id.toLowerCase()} and t.deleted_at is null`;
+    const [t] = await sql<{ id: string; title: string; owner_id: number; n: number; owner_name: string | null }[]>`
+      select t.id, t.title, t.owner_id, (select count(*)::int from core.guesses g where g.tree_id = t.id and g.deleted_at is null) as n,
+             case when coalesce(us.show_name_publicly, true) then u.first_name end as owner_name
+      from core.trees t join core.users u on u.id = t.owner_id left join core.user_settings us on us.user_id = t.owner_id
+      where t.id = ${id.toLowerCase()} and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     return c.json(summary(t));
   });
@@ -57,5 +60,50 @@ export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps):
     try { b = Member.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     await sql`select core.confirm_member(${chatId}, ${b.title ?? null}, ${b.userId}, ${b.present})`;
     return c.json({ ok: true });
+  });
+
+  // ARCHA.32: what the bot needs to know about a person before it answers. Never creates a user: a person who has not opened the Mini App has no row.
+  app.get('/internal/users/:id/status', async (c) => {
+    await guard(c);
+    const uid = userId(c);
+    const [u] = await sql<{ banned: boolean; language_code: string; notify_all: boolean | null }[]>`
+      select u.banned_at is not null as banned, u.language_code, us.notify_all
+      from core.users u left join core.user_settings us on us.user_id = u.id where u.id = ${uid} and u.deleted_at is null`;
+    if (!u) return c.json({ exists: false, banned: false, language: null, notificationsOn: true });
+    return c.json({ exists: true, banned: u.banned, language: u.language_code, notificationsOn: u.notify_all ?? true });
+  });
+
+  // the bot's /lang and first-message buttons: keeps the language the notifications are rendered in equal to the one the person chose
+  app.post('/internal/users/:id/language', async (c) => {
+    const uid = userId(c);
+    const b = await json(c, LanguageBody);
+    const r = await sql.begin(async (tx) => {
+      const u = await tx`update core.users set language_code = ${b.lang} where id = ${uid} and deleted_at is null returning 1`;
+      if (u.length === 0) return false;
+      // user_settings.language is a foreign key to core.languages: a language the table does not know stays only in users.language_code
+      await tx`update core.user_settings set language = ${b.lang}, updated_at = now() where user_id = ${uid} and exists (select 1 from core.languages where code = ${b.lang})`;
+      return true;
+    });
+    return c.json({ updated: r });
+  });
+
+  // /stop and "turn back on": one switch for every non-transactional notification (core.enqueue_notification honours it)
+  app.post('/internal/users/:id/notifications', async (c) => {
+    const uid = userId(c);
+    const b = await json(c, NotificationsBody);
+    const r = await sql`
+      insert into core.user_settings(user_id, notify_all, language)
+        select u.id, ${b.on}, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz') from core.users u where u.id = ${uid} and u.deleted_at is null
+      on conflict (user_id) do update set notify_all = ${b.on}, updated_at = now() returning 1`;
+    return c.json({ updated: r.length > 0 });
+  });
+
+  // funnel events from the bot: the id is anonymised here (ANON_PEPPER) and only schema-checked props are stored
+  app.post('/internal/funnel', async (c) => {
+    const b = await json(c, FunnelBody);
+    if (!Object.hasOwn(FunnelEvents, b.name)) throw new ApiError(400, 'INVALID_BODY');
+    const name = b.name as FunnelEventName;
+    if (!FunnelEvents[name].safeParse(b.props).success) throw new ApiError(400, 'INVALID_BODY');
+    try { return c.json({ tracked: await track(sql, config.ANON_PEPPER, b.userId, name, b.props as never) }); } catch { return c.json({ tracked: false }); }
   });
 }
