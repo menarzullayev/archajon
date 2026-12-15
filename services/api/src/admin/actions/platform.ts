@@ -17,9 +17,11 @@ export const platform = [
     },
   }),
   defineAction({
-    name: 'admin.audit', risk: 'low', roles: ['owner'], input: z.strictObject({ limit: z.number().int().min(1).max(200).default(50) }),
+    name: 'admin.audit', risk: 'low', roles: ['owner'], input: z.strictObject({ limit: z.number().int().min(1).max(200).default(50), actorId: z.number().int().positive().optional(), action: z.string().regex(/^admin\.[a-z_]+(\.[a-z_]+)?$/).max(80).optional() }),
     async run(c, i) {
-      const rows = await c.sql`select id, at, actor_id, action, target_kind, target_id, details from core.audit_log where action like 'admin.%' order by at desc, id desc limit ${i.limit}`;
+      // UI-GAPS 3.3: optional filters on who did it and what (exact admin action name); without them the same newest-first list as before
+      const rows = await c.sql`select id, at, actor_id, action, target_kind, target_id, details from core.audit_log where action like 'admin.%'
+        ${i.actorId === undefined ? c.sql`` : c.sql`and actor_id = ${i.actorId}`} ${i.action === undefined ? c.sql`` : c.sql`and action = ${i.action}`} order by at desc, id desc limit ${i.limit}`;
       return { entries: rows.map((r) => ({ id: Number(r.id), at: r.at, actorId: r.actor_id === null ? null : Number(r.actor_id), action: r.action, targetKind: r.target_kind, targetId: r.target_id, details: r.details })) };
     },
   }),

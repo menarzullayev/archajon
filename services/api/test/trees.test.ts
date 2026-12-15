@@ -121,7 +121,7 @@ describe('tree views and editing', () => {
     const viewer = await mkUser(env, 2);
     const r = await call(env, 'GET', `/v1/trees/${id}`, { token: viewer });
     expect(r.status).toBe(200);
-    expect(Object.keys(r.json).sort()).toEqual(['guessCount', 'id', 'isOwner', 'level', 'ornaments', 'ownerName', 'title', 'topic']);
+    expect(Object.keys(r.json).sort()).toEqual(['acceptsGuesses', 'guessCount', 'id', 'isOwner', 'level', 'ornaments', 'ownerName', 'title', 'topic', 'visibility']);
     expect(r.json).toMatchObject({ title: 'Mening archam', ownerName: 'Madina', level: 'plain', isOwner: false });
     expect(r.text.toLowerCase()).not.toContain('correct');
     expect(r.text).not.toContain('"ownerId"');

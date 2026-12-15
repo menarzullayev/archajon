@@ -15,6 +15,8 @@ export interface Deps {
   limits?: { perUser: number; writesPerUser: number; authPerIp: number };
   /** anonymous group secrets; absent when FIELD_KEYS / ANON_PEPPER are not configured (the routes then answer 404 FEATURE_OFF) */
   secrets?: ReturnType<typeof import('./secrets.ts').pgSecrets>;
+  /** ARCHA.35: Telegram's token endpoint and key set for the web login; absent = POST /v1/auth/oidc answers 503 NOT_CONFIGURED. Tests inject fixtures. */
+  oidc?: import('./oidc.ts').OidcPort;
   /** ARCHA.30: the services the admin actions reach (ledger: refunds, flags, promo, prices; bot: support tickets). Absent = those actions answer 503 NOT_CONFIGURED. */
   admin?: { ledger: import('./admin/ports.ts').LedgerAdmin; bot: import('./admin/ports.ts').BotAdmin };
 }

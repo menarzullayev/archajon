@@ -7,7 +7,7 @@ const r = (risk: Risk, roles: string): [Risk, string] => [risk, roles];
 export const MATRIX: Record<string, [Risk, string]> = {
   'users.search': r(L, 'omsf'), 'users.card': r(L, 'omsf'), 'users.card_show': r(M, 'oms'), 'users.ban': r(M, 'om'), 'users.unban': r(M, 'om'), 'users.requests': r(L, 'oms'),
   'users.force_deletion': r(H, 'o'), 'users.force_export': r(M, 'os'), 'users.revoke_sessions': r(M, 'oms'),
-  'finance.refunds_list': r(L, 'osf'), 'finance.refund_approve': r(H, 'of'), 'finance.refund_reject': r(M, 'of'), 'finance.flags_list': r(L, 'of'), 'finance.flag_review': r(M, 'of'),
+  'finance.refunds_list': r(L, 'osf'), 'finance.refund_approve': r(H, 'of'), 'finance.refund_reject': r(M, 'of'), 'finance.flags_list': r(L, 'of'), 'finance.flag_review': r(M, 'of'), 'finance.marathon_flag_review': r(M, 'of'),
   'finance.report_revenue': r(L, 'ovf'), 'finance.report_subscriptions': r(L, 'ovf'), 'finance.points_adjust': r(H, 'o'),
   'content.reports_list': r(L, 'omsv'), 'content.report_status': r(M, 'om'), 'content.question_hide': r(M, 'om'), 'content.question_restore': r(M, 'om'), 'content.blocklist_list': r(L, 'omsv'),
   'content.blocklist_add': r(M, 'om'), 'content.blocklist_toggle': r(M, 'om'), 'content.legal_list': r(L, 'omsvf'), 'content.legal_publish': r(H, 'o'),

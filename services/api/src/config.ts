@@ -22,6 +22,12 @@ const Env = z.object({
   BOT_URL: z.string().url().default('http://127.0.0.1:8032'),
   /** ARCHA.30: most points the manual-adjustment tool may move in one UTC day, in total (each call is also capped at 500) */
   ADMIN_ADJUST_DAILY_LIMIT: z.coerce.number().int().min(1).max(100_000).default(2000),
+  /** ARCHA.35 web login (Log In With Telegram, OIDC): BotFather Client ID/Secret and the exact redirect URIs (comma separated). Any of the three unset = POST /v1/auth/oidc answers 503 NOT_CONFIGURED. */
+  TG_OIDC_CLIENT_ID: z.string().min(1).max(64).optional(),
+  TG_OIDC_CLIENT_SECRET: z.string().min(8).max(256).optional(),
+  TG_OIDC_REDIRECT_URIS: z.string().min(1).max(2000).optional(),
+  /** how long a web (OIDC) staff session lives */
+  ADMIN_SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
   PORT_API: z.coerce.number().int().min(1).max(65535).default(8030),
   INITDATA_MAX_AGE_SECONDS: z.coerce.number().int().positive().default(86_400),
   SESSION_TTL_SECONDS: z.coerce.number().int().positive().default(900),

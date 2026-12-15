@@ -50,6 +50,8 @@ const forbidden = (error: string) => ({ status: 403, error });
 const MATRIX: Record<string, Attempt> = {
   'patch /v1/trees/:id': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PATCH', `/v1/trees/${treeId}`, { token: b, body: { title: 'hijacked' } }),
     after: async () => expect((await env.admin`select title from core.trees where id = ${treeId}`)[0]!.title).toBe(MARK.title) },
+  'put /v1/trees/:id/visibility': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/visibility`, { token: b, body: { visibility: 'closed' } }),
+    after: async () => expect((await env.admin`select visibility from core.trees where id = ${treeId}`)[0]!.visibility).toBe('link') },
   'delete /v1/trees/:id': { ...forbidden('FORBIDDEN'), run: () => call(env, 'DELETE', `/v1/trees/${treeId}`, { token: b }),
     after: async () => expect((await env.admin`select deleted_at from core.trees where id = ${treeId}`)[0]!.deleted_at).toBeNull() },
   'delete /v1/letters/:id': { ...forbidden('FORBIDDEN'), run: () => call(env, 'DELETE', `/v1/letters/${letterId}`, { token: b }),

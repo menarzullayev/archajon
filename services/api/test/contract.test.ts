@@ -7,12 +7,14 @@ import { parseKeyRing } from '@archajon/shared';
 import { OPS } from '../src/openapi.ts';
 import { CORRECT, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 import { internalCall, opKey, urlOf } from './matrix.ts';
+import { FakeOidc, NONCE, REDIRECT, VERIFIER, goodClaims, oidcOverrides, signJwt } from './oidc-fixture.ts';
 
 const media = mkdtempSync(join(tmpdir(), 'archajon-contract-media-'));
 mkdirSync(join(media, 'exports'));
 const ring = parseKeyRing(JSON.stringify({ current: 1, keys: { 1: randomBytes(32).toString('base64') } }));
 let env: Env;
-beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media }, { secrets: { ring, pepper: 'p'.repeat(40) } }); });
+const oidc = new FakeOidc();
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc }); });
 afterAll(async () => { await env.close(); });
 
 const seen = new Set<string>();
@@ -49,6 +51,8 @@ describe('response contract', () => {
     seen.add('post /v1/auth');
     const { token: newbie } = { token: l.json.token as string };
     expect(OPS.find((x) => opKey(x) === 'post /v1/auth')!.response!.parse(l.json)).toEqual(l.json);
+    oidc.token = signJwt(oidc.key, goodClaims(env.clock.ms, 9));
+    await hit('post', '/v1/auth/oidc', { body: { code: 'code-1', codeVerifier: VERIFIER, redirectUri: REDIRECT, nonce: NONCE } });
     await hit('get', '/v1/me', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
     await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
@@ -64,6 +68,7 @@ describe('response contract', () => {
     await hit('get', '/v1/trees/me', { token: owner });
     await hit('get', '/v1/trees/:id', { token: guest, path: { id: treeId } });
     await hit('patch', '/v1/trees/:id', { token: owner, path: { id: treeId }, body: { title: 'Archa 2027' } });
+    await hit('put', '/v1/trees/:id/visibility', { token: owner, path: { id: treeId }, body: { visibility: 'unlisted' } });
     await hit('get', '/v1/trees/:id/quiz', { token: guest, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
     await hit('get', '/v1/trees/:id/ornaments', { token: guest, path: { id: treeId } });

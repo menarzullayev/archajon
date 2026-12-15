@@ -4,9 +4,9 @@ Mini App faqat `docs/api/openapi.json` dagi marshrutlarni chaqiradi. Quyidagilar
 
 | # | Nima kerak | Hozir Mini App nima qiladi | Qayerda almashtiriladi |
 |---|---|---|---|
-| 1 | **Rozilik va yosh marshrutlari** (`POST` rozilik, `POST` yosh; `api-gaps` sessiyasi qo'shmoqda, `main` da hali yo'q) | `localStorage` ga yozadi; <13 hech narsa saqlanmaydi | `src/state/compliance.ts` (`recordConsent`, `recordAge`): faqat shu ikki funksiya tanasi; ekranlar allaqachon `await` qiladi |
-| 2 | **Ismni yashirish bayrog'i** `POST /v1/trees/{id}/guess` da (`hidden: true`) | `displayName` ga mahalliy "Anonim" yozuvi yuboriladi (haqiqiy ism hech qachon ketmaydi) | `src/flows/guess.ts` `guessBody` |
-| 3 | **Archa maxfiylik tanlovi** (`POST /v1/trees` da maydon yo'q) | UI da maxfiylik tanlovi yo'q; faqat nom + mavzu | `src/screens/Create.tsx` |
+| 1 | ~~Rozilik va yosh marshrutlari~~ **YOPILDI (ARCHA.32, `main` da)**: `GET|POST /v1/me/consents`, `PUT /v1/me/age`. Eski izoh: | `localStorage` ga yozadi; <13 hech narsa saqlanmaydi | `src/state/compliance.ts` (`recordConsent`, `recordAge`): faqat shu ikki funksiya tanasi; ekranlar allaqachon `await` qiladi |
+| 2 | ~~Ismni yashirish bayrog'i~~ **YOPILDI (ARCHA.35)**: `POST /v1/trees/{id}/guess` da `hideName: true`; o'qishda `displayName` o'quvchi tilidagi "Anonim" belgisi + `hidden: true`. Eski izoh: | `displayName` ga mahalliy "Anonim" yozuvi yuboriladi (haqiqiy ism hech qachon ketmaydi) | `src/flows/guess.ts` `guessBody` |
+| 3 | ~~Archa maxfiylik tanlovi~~ **YOPILDI (ARCHA.35)**: `POST /v1/trees` da ixtiyoriy `visibility`, `PUT /v1/trees/{id}/visibility` (`link` / `unlisted` / `closed`), `TREE_CLOSED`. Eski izoh: | UI da maxfiylik tanlovi yo'q; faqat nom + mavzu | `src/screens/Create.tsx` |
 | 4 | **O'z savoli bilan archa**: API `{ body, options[4], correct }` ni qabul qiladi | UI yo'q, faqat bazadagi 10 ta savol (4 variantli); "javob turi" ko'p tanlovdan boshqasi API da yo'q | `src/flows/draft.ts` (`Question`) + Create |
 | 5 | **Hudud tanlash** (`PUT /v1/me` bor, lekin ekran 6 "davlat" hali yo'q) | Reyting "Hudud" bo'limi hudud berilmaguncha bo'sh/xato bo'lishi mumkin | `src/screens/Board.tsx` |
 | 6 | **Hikoya (story) uchun rasm/video URL** | `VITE_STORY_MEDIA_URL` bo'lmasa "Hikoyada ulashish" tugmasi yashirin | `src/config.ts`, `src/flows/share.ts` |

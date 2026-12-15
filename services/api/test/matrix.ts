@@ -25,7 +25,9 @@ export function internalCall(env: Env, method: string, path: string, body?: unkn
 /** A body every strict schema accepts (the request passes validation; whether the action then succeeds is not the point). */
 export const VALID_BODY: Record<string, unknown> = {
   'post /v1/auth': { initData: 'x' },
+  'post /v1/auth/oidc': { code: 'auth-code-0001', codeVerifier: 'v'.repeat(43), redirectUri: 'https://admin.example.org/', nonce: 'n'.repeat(16) },
   'put /v1/me': { region: 'samarqand' },
+  'put /v1/trees/:id/visibility': { visibility: 'unlisted' },
   'post /v1/trees': { title: 'Archa', topic: 'friends', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 1, correct: i % 4 })) },
   'patch /v1/trees/:id': { title: 'New title' },
   'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },

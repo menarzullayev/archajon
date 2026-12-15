@@ -21,6 +21,7 @@ import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
+import { OidcError, verifyIdToken } from './oidc.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -28,6 +29,13 @@ const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
+/** ARCHA.35: what the web admin sends back from Telegram's authorization redirect. The verifier is PKCE's (RFC 7636: 43-128 unreserved characters). */
+export const OidcBody = z.strictObject({
+  code: z.string().min(1).max(2048),
+  codeVerifier: z.string().min(43).max(128).regex(/^[A-Za-z0-9\-._~]+$/),
+  redirectUri: z.string().url().max(500),
+  nonce: z.string().min(16).max(128),
+});
 export const MeBody = z
   .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined);
@@ -128,6 +136,36 @@ export function createApp(deps: Deps): Hono<AppEnv> {
       expiresIn: config.SESSION_TTL_SECONDS,
       user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, isNew: result.row.inserted },
     });
+  });
+
+  // ARCHA.35 web login for STAFF: Telegram's OIDC code -> id_token -> the verified Telegram id -> a session token. It never creates a user (no consent or
+  // age gate runs here): only a person who already has an admin role and a live, unbanned account gets a token, and every refusal is the same 401.
+  app.post('/v1/auth/oidc', async (c) => {
+    const ip = c.req.header('cf-connecting-ip');
+    if (ip) await hit(c, `auth:${ip.slice(0, 64)}`, limits.authPerIp);
+    const body = await parseBody(c, OidcBody);
+    const clientId = config.TG_OIDC_CLIENT_ID;
+    const redirects = (config.TG_OIDC_REDIRECT_URIS ?? '').split(',').map((u) => u.trim()).filter(Boolean);
+    if (!clientId || !config.TG_OIDC_CLIENT_SECRET || redirects.length === 0 || !deps.oidc) throw new ApiError(503, 'NOT_CONFIGURED');
+    if (!redirects.includes(body.redirectUri)) throw new ApiError(401, 'UNAUTHORIZED');
+    let login;
+    try {
+      const idToken = await deps.oidc.exchange({ code: body.code, codeVerifier: body.codeVerifier, redirectUri: body.redirectUri });
+      login = await verifyIdToken(idToken, { clientId, nonce: body.nonce, nowMs: now(), port: deps.oidc });
+    } catch (e) {
+      if (e instanceof OidcError && e.kind === 'UNAVAILABLE') throw new ApiError(502, 'OIDC_UNAVAILABLE');
+      if (e instanceof OidcError) throw new ApiError(401, 'UNAUTHORIZED');
+      throw e;
+    }
+    if (!login) throw new ApiError(401, 'UNAUTHORIZED');
+    const [u] = await sql<{ id: number; first_name: string; language_code: string; region: string | null; banned_at: Date | null }[]>`
+      select u.id, u.first_name, u.language_code, u.region, u.banned_at from core.users u join core.admin_users a on a.user_id = u.id
+      where u.id = ${login.telegramId} and u.deleted_at is null and u.age_band is distinct from 'under13'`;
+    if (!u) throw new ApiError(401, 'UNAUTHORIZED');
+    if (u.banned_at) throw new ApiError(403, 'BANNED');
+    await sql`update core.users set last_seen_at = now() where id = ${u.id}`;
+    const token = signSession(u.id, now(), config.ADMIN_SESSION_TTL_SECONDS, config.SESSION_KEY);
+    return c.json({ token, expiresIn: config.ADMIN_SESSION_TTL_SECONDS, user: { id: u.id, firstName: u.first_name, languageCode: u.language_code, region: u.region, isNew: false } });
   });
 
   // Everything below /v1 needs a valid, unexpired session token and a non-banned user.

@@ -85,6 +85,12 @@ export const uz = {
   errRefundDenied: 'Bu to\'lovni qaytarib bo\'lmaydi (muddat tugagan yoki ballar ishlatilgan).',
   errPaymentUnavailable: 'To\'lov hozir mavjud emas. Birozdan keyin urinib ko\'ring.',
   errInternal: 'Ichki xatolik. Birozdan keyin urinib ko\'ring.',
+  errTreeClosed: "Bu archa hozir yangi taxminlarni qabul qilmaydi.",
+  errOidcUnavailable: "Veb-kirish hozir mavjud emas. Birozdan keyin urinib ko'ring.",
+  uiAnonName: 'Anonim',
+  uiVisLink: 'Havola bilan: hamma taxmin qila oladi, reytinglarda ko\'rinadi',
+  uiVisUnlisted: 'Yashirin havola: taxmin qilish mumkin, reytinglarda ko\'rinmaydi',
+  uiVisClosed: 'Yopiq: yangi taxmin qabul qilinmaydi',
   // Mini App (apps/miniapp)
   uiTagline: "Do'stlaring seni qanchalik biladi?",
   uiLoading: 'Yuklanmoqda…',

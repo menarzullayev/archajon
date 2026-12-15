@@ -85,6 +85,9 @@ export const ERRORS = {
   AGE_ALREADY_SET: e(409, 'errAlreadyDone', 'api'),
   CONSENT_VERSION_STALE: e(409, 'errConflict', 'api'),
   JOB_KEY_REUSED: e(409, 'errConflict', 'api', 'db'),
+  // ARCHA.35 tree privacy and web login
+  TREE_CLOSED: e(403, 'errTreeClosed', 'api'),
+  OIDC_UNAVAILABLE: e(502, 'errOidcUnavailable', 'api'),
   // database words (AJ_<CODE>), see DB_ERROR_MAP in services/api/src/db-errors.ts
   TARGET_NOT_FOUND: e(404, 'errNotFound', 'db'),
   APPEAL_NOT_FOUND: e(404, 'errNotFound', 'db'),

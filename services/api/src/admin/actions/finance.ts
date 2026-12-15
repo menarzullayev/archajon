@@ -30,7 +30,26 @@ export const finance = [
   }),
   defineAction({
     name: 'finance.flags_list', risk: 'low', roles: ['owner', 'finance'], input: z.strictObject({ status: z.enum(['open', 'confirmed', 'dismissed']).default('open') }),
-    async run(c, i) { return { flags: await L(c).fraudFlags(i.status) }; },
+    // ARCHA.35: the marathon flags (core, counts only) travel with the ledger flags in one list
+    async run(c, i) {
+      const flags = await L(c).fraudFlags(i.status);
+      const marathonFlags = await c.sql<{ id: number; marathonId: number; day: string; timezone: string; ownerId: number; reason: string; details: unknown; status: string; createdAt: Date }[]>`
+        select f.id, f.marathon_id as "marathonId", m.day::text as day, m.timezone, f.owner_id as "ownerId", f.reason, f.details, f.status, f.created_at as "createdAt"
+        from core.marathon_flags f join core.marathons m on m.id = f.marathon_id where f.status = ${i.status} order by f.id desc limit 200`;
+      return { flags, marathonFlags };
+    },
+  }),
+  // a marathon flag only ever flags: confirming or dismissing it records the decision (nobody is banned or paid by it)
+  defineAction({
+    name: 'finance.marathon_flag_review', risk: 'medium', roles: ['owner', 'finance'], input: z.strictObject({ id: z.number().int().positive(), status: z.enum(['confirmed', 'dismissed']) }),
+    target: (i) => ['marathon_flag', String(i.id)],
+    async run(c, i) {
+      const [r] = await c.sql<{ id: number }[]>`
+        update core.marathon_flags set status = ${i.status}, reviewed_by = ${c.actor.userId}, reviewed_at = now() where id = ${i.id} and status = 'open' returning id`;
+      if (!r) throw new ApiError(404, 'NOT_FOUND');
+      c.audit['status'] = i.status;
+      return { id: r.id, status: i.status };
+    },
   }),
   defineAction({
     name: 'finance.flag_review', risk: 'medium', roles: ['owner', 'finance'], input: z.strictObject({ id: z.number().int().positive(), status: z.enum(['confirmed', 'dismissed']) }),

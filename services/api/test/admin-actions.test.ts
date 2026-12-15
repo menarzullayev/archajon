@@ -38,6 +38,12 @@ async function run(role: AdminRoleName, name: string, input: Record<string, unkn
 const auditRows = (action: string) => env.admin`select actor_id, action, target_kind, target_id, details from core.audit_log where action = ${action} order by id`;
 
 interface Scenario { role: AdminRoleName; input: Record<string, unknown> | (() => Record<string, unknown>); prep?: () => Promise<void>; check: (result: any) => void | Promise<void> }
+/** one open marathon flag (id 1) on the tree owner 201; counts only, as the closer writes them */
+async function seedMarathonFlag() {
+  await env.admin`delete from core.marathons`;
+  const [m] = await env.admin<{ id: number }[]>`insert into core.marathons(day, timezone, status) values (current_date - 1, 'Asia/Tashkent', 'closed') returning id`;
+  await env.admin`insert into core.marathon_flags(marathon_id, owner_id, reason, details) values (${m!.id}, 201, 'burst', '{"guessers":12,"perMinute":11}'::jsonb)`;
+}
 const S: Record<string, Scenario> = {
   'users.search': { role: 'moderator', input: { q: '@zarina_u' }, check: (r) => expect(r.users).toEqual([{ id: 201, name: 'Z***', username: 'z***', banned: false }]) },
   'users.card': { role: 'support', input: { userId: 201 }, check: (r) => expect(r).toMatchObject({ id: 201, name: 'Z***', username: 'z***', trees: 1, banned: false }) },
@@ -54,7 +60,11 @@ const S: Record<string, Scenario> = {
   'finance.refunds_list': { role: 'finance', input: {}, prep: async () => { fakes.ledger.refunds = [{ id: 4, telegramChargeId: 'ch_4', userId: 201, reason: 'oops', status: 'requested', decidedBy: null, createdAt: '2026-12-14T00:00:00.000Z' }]; }, check: (r) => expect(r.requests.map((x: any) => x.id)).toEqual([4]) },
   'finance.refund_approve': { role: 'finance', input: { id: 4 }, check: () => expect(fakes.ledger.calls.at(-1)).toEqual({ method: 'decideRefund', args: [4, STAFF_IDS.finance, 'approve'] }) },
   'finance.refund_reject': { role: 'finance', input: { id: 4 }, check: () => expect(fakes.ledger.calls.at(-1)).toEqual({ method: 'decideRefund', args: [4, STAFF_IDS.finance, 'reject'] }) },
-  'finance.flags_list': { role: 'finance', input: {}, prep: async () => { fakes.ledger.flags = [{ id: 9, userId: 201, kind: 'velocity', score: 80, details: {}, status: 'open', createdAt: '2026-12-14T00:00:00.000Z' }]; }, check: (r) => expect(r.flags).toHaveLength(1) },
+  'finance.flags_list': { role: 'finance', input: {}, prep: async () => { fakes.ledger.flags = [{ id: 9, userId: 201, kind: 'velocity', score: 80, details: {}, status: 'open', createdAt: '2026-12-14T00:00:00.000Z' }]; await seedMarathonFlag(); }, check: (r) => { expect(r.flags).toHaveLength(1); expect(r.marathonFlags).toEqual([expect.objectContaining({ ownerId: 201, reason: 'burst', status: 'open', details: { guessers: 12, perMinute: 11 } })]); } },
+  'finance.marathon_flag_review': { role: 'finance', input: { id: 1, status: 'confirmed' }, prep: async () => { await seedMarathonFlag(); }, check: async (r) => {
+    expect(r).toEqual({ id: 1, status: 'confirmed' });
+    expect(await env.admin`select status, reviewed_by::int as by from core.marathon_flags where id = 1`).toEqual([{ status: 'confirmed', by: STAFF_IDS.finance }]);
+  } },
   'finance.flag_review': { role: 'finance', input: { id: 9, status: 'dismissed' }, check: () => expect(fakes.ledger.calls.at(-1)).toEqual({ method: 'reviewFlag', args: [9, STAFF_IDS.finance, 'dismissed'] }) },
   'finance.report_revenue': { role: 'viewer', input: { from: '2026-12-01', to: '2026-12-14' }, check: (r) => expect(r.revenue).toHaveLength(1) },
   'finance.report_subscriptions': { role: 'viewer', input: {}, check: (r) => expect(r.subscriptions[0]).toMatchObject({ kind: 'started' }) },
