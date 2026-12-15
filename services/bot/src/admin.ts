@@ -16,6 +16,8 @@ export interface AdminDeps {
 
 const BUTTON_REASON = 'owner decision via bot';
 const MAX_ITEMS = 5;
+/** W1-6: the owner's chat never shows the full payment id (first 8 + last 4); the whole value stays in the admin panel. */
+export const shortRef = (id: string): string => (id.length > 12 ? `${id.slice(0, 8)}…${id.slice(-4)}` : `…${id.slice(-4)}`);
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 const kv = (o: unknown): string => (o && typeof o === 'object' ? Object.entries(o as Record<string, unknown>).map(([k, v]) => `${k}: ${clip(typeof v === 'string' ? v : JSON.stringify(v), 200)}`).join('\n') : String(o));
@@ -69,7 +71,7 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
   const showRefunds = async (ctx: Context) => {
     const { requests } = await read(ctx, 'finance.refunds_list', { status: 'requested' });
     if (requests.length === 0) return say(ctx, tx(ctx, 'adminNone'));
-    for (const r of requests.slice(0, MAX_ITEMS)) await say(ctx, tx(ctx, 'adminPushRefund', { id: r.id, user: r.userId, charge: r.telegramChargeId, reason: r.reason ?? '' }), refundButtons(ctx, r.id));
+    for (const r of requests.slice(0, MAX_ITEMS)) await say(ctx, tx(ctx, 'adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.telegramChargeId), reason: r.reason ?? '' }), refundButtons(ctx, r.id));
   };
   const refundButtons = (ctx: Context, id: number): Button[][] => [[{ text: t(L(ctx), 'btnAdminApprove'), callbackData: `adm:ra:${id}` }, { text: t(L(ctx), 'btnAdminReject'), callbackData: `adm:rr:${id}` }]];
   admins(['refunds'], showRefunds);
@@ -246,7 +248,7 @@ export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send:
     let pushed = 0;
     // the very first pass only records where things stand: an existing backlog is not dumped into the chat
     if (cur) {
-      for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: r.chargeId, reason: r.reason ?? '' }), [[{ text: t(lang, 'btnAdminApprove'), callbackData: `adm:ra:${r.id}` }, { text: t(lang, 'btnAdminReject'), callbackData: `adm:rr:${r.id}` }]]); pushed++; }
+      for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.chargeId), reason: r.reason ?? '' }), [[{ text: t(lang, 'btnAdminApprove'), callbackData: `adm:ra:${r.id}` }, { text: t(lang, 'btnAdminReject'), callbackData: `adm:rr:${r.id}` }]]); pushed++; }
       for (const f of poll.flags) { await o.send(o.ownerId, T('adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), [[{ text: t(lang, 'btnAdminFlagYes'), callbackData: `adm:fc:${f.id}` }, { text: t(lang, 'btnAdminFlagNo'), callbackData: `adm:fd:${f.id}` }]]); pushed++; }
       for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? '', reason: r.reason }), [[{ text: t(lang, 'btnAdminFixed'), callbackData: `adm:cf:${r.id}` }, { text: t(lang, 'btnAdminDismiss'), callbackData: `adm:cd:${r.id}` }]]); pushed++; }
       for (const s of poll.failedSchedules) { await o.send(o.ownerId, T('adminPushSchedule', { name: s.name, error: s.lastError ?? '' })); pushed++; }

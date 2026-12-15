@@ -47,6 +47,41 @@ describe('asking for a refund (D7)', () => {
   });
 });
 
+describe('W1-4: the refund picker names payments by id; the charge id stays in the ledger', () => {
+  const payIdOf = async (ch: string) => Number((await sql`select id from ledger.stars_payments where telegram_charge_id = ${ch}`)[0]!.id);
+  const list = (u: number, qs = '') => call('GET', `/v1/payments/${u}${qs}`);
+  it('lists the own paid, not refunded points packs newest first with points and the open-request flag; pages with the cursor; no charge id', async () => {
+    const u = uid(); const c1 = `pl-a-${u}`, c2 = `pl-b-${u}`, c3 = `pl-c-${u}`;
+    for (const c of [c1, c2, c3]) await pack(u, c);
+    await ask(u, c3);                                                            // open request: listed, flagged
+    await post('/v1/stars/refund', { telegramChargeId: c1 });                  // refunded: not listed
+    await post('/v1/stars/paid', { userId: u, telegramChargeId: `pl-sub-${u}`, invoicePayload: JSON.stringify({ v: 1, kind: 'subscription', itemId: 'pro', userId: u }), totalAmount: 59, isRecurring: false });   // not a pack: not listed
+    const r = await list(u);
+    expect(r.status).toBe(200);
+    expect(r.json.payments.map((p: { id: number; points: number; stars: number; requested: boolean }) => [p.id, p.points, p.stars, p.requested])).toEqual([[await payIdOf(c3), 5, 19, true], [await payIdOf(c2), 5, 19, false]]);
+    expect(JSON.stringify(r.json)).not.toContain('pl-');
+    const p1 = await list(u, '?limit=1');
+    expect([p1.json.payments.length, p1.json.nextCursor]).toEqual([1, await payIdOf(c3)]);
+    expect((await list(u, `?limit=1&cursor=${p1.json.nextCursor}`)).json).toMatchObject({ payments: [{ id: await payIdOf(c2) }], nextCursor: null });
+  });
+  it('shows nobody else\'s payments; bad ids and queries are 400', async () => {
+    const { u } = await paid(); const other = await paid();
+    expect((await list(u)).json.payments.map((p: { id: number }) => p.id)).not.toContain(await payIdOf(other.ch));
+    expect((await list(u + 100000)).json.payments).toEqual([]);
+    for (const path of ['/v1/payments/0', '/v1/payments/x', `/v1/payments/${u}?limit=0`, `/v1/payments/${u}?limit=51`, `/v1/payments/${u}?cursor=0`]) expect((await call('GET', path)).status, path).toBe(400);
+  });
+  it('a refund request by payment id works for the owner, is PAYMENT_NOT_FOUND for another user, and exactly one of the two references is required', async () => {
+    const { u, ch } = await paid(); const id = await payIdOf(ch);
+    expect((await post('/v1/refund-requests', { userId: u + 1000, paymentId: id })).json).toEqual({ error: 'PAYMENT_NOT_FOUND' });
+    expect((await post('/v1/refund-requests', { userId: u, paymentId: id + 100000 })).status).toBe(404);
+    for (const b of [{ userId: u }, { userId: u, paymentId: id, telegramChargeId: ch }, { userId: u, paymentId: 0 }]) expect((await post('/v1/refund-requests', b)).status, JSON.stringify(b)).toBe(400);
+    const r = await post('/v1/refund-requests', { userId: u, paymentId: id, reason: 'xato' });
+    expect([r.status, r.json.status]).toEqual([201, 'requested']);
+    expect((await sql`select charge_id from ledger.refund_requests where id = ${r.json.id}`)[0]!.charge_id).toBe(ch);
+    expect((await post('/v1/refund-requests', { userId: u, paymentId: id })).json).toEqual({ error: 'ALREADY_REQUESTED', id: r.json.id });
+  });
+});
+
 describe('the admin decides', () => {
   it('approve: refund_pending -> Telegram refund -> refunded; points come back out of the account; the user is told', async () => {
     const { u, ch } = await paid(); const { json: { id } } = await ask(u, ch);

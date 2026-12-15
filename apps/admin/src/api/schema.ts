@@ -774,6 +774,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The caller's paid, not yet refunded points packs, newest first, keyset pagination; ids only (the refund request names a payment by id, the charge id is never returned) */
+        get: operations["getV1MePayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/subscription": {
         parameters: {
             query?: never;
@@ -6114,7 +6131,8 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    chargeId: string;
+                    chargeId?: string;
+                    paymentId?: number;
                     reason?: string;
                 };
             };
@@ -6179,6 +6197,104 @@ export interface operations {
             };
             /** @description error codes: NOT_REFUNDABLE, REFUND_WINDOW_CLOSED, POINTS_USED, ALREADY_REQUESTED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYMENT_UNAVAILABLE */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1MePayments: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        payments: {
+                            id: number;
+                            stars: number;
+                            points: number | null;
+                            requested: boolean;
+                            createdAt: string;
+                        }[];
+                        nextCursor: number | null;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_QUERY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

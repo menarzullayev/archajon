@@ -51,6 +51,17 @@ for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px wide phone
   }
 });
 
+// Real-phone finding: "Maktublar" was cut to "Maktub…". No tab label may be clipped or wrapped in any of the seven languages at 320 px.
+for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) test(`tab bar labels fit at 320 px, ${lang}`, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await chooseLook(page, 'dark', lang);
+  await SCREENS.find((s) => s.name === 'home-tree')!.open(page);
+  await settle(page);
+  const labels = await page.locator('[data-nav-label]').evaluateAll((els) => els.map((e) => ({ text: e.textContent, clipped: e.scrollWidth > e.clientWidth, lines: Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)) })));
+  expect(labels).toHaveLength(5);
+  expect(labels.filter((l) => l.clipped || l.lines > 1)).toEqual([]);
+});
+
 // The two bottom sheets (Radix Dialog): axe + snapshot while open, dark and light.
 for (const theme of ['dark', 'light'] as const) {
   test(`sheets: language and bauble detail (${theme})`, async ({ page }) => {

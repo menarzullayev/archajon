@@ -42,7 +42,7 @@ export const ERRORS = {
   NOT_REFUNDABLE: e(409, 'errRefundDenied', 'ledger', 'api'),
   REFUND_WINDOW_CLOSED: e(409, 'errRefundDenied', 'ledger', 'api'),
   POINTS_USED: e(409, 'errRefundDenied', 'ledger', 'api'),
-  ALREADY_REQUESTED: e(409, 'errAlreadyDone', 'ledger', 'api'),
+  ALREADY_REQUESTED: e(409, 'errRefundAlreadyRequested', 'ledger', 'api'),
   NOT_PENDING: e(409, 'errConflict', 'ledger'),
   TOO_MANY_OPEN_INVOICES: e(429, 'errRateLimited', 'ledger', 'api'),
   TELEGRAM_REFUND_FAILED: e(502, 'errPaymentUnavailable', 'ledger'),

@@ -127,13 +127,16 @@ describe('IDOR matrix: a second user against the first user\'s resources', () =>
     await call(env, 'POST', '/v1/me/transfers', { token: b, body: { toUserId: 3, amount: 5, key: 'transfer-key-1' } });
     await call(env, 'POST', '/v1/me/promo', { token: b, body: { code: 'WELCOME2027' } });
     await call(env, 'POST', '/v1/me/refund-requests', { token: b, body: { chargeId: 'charge-1' } });
+    await call(env, 'POST', '/v1/me/refund-requests', { token: b, body: { paymentId: 7 } });
+    await call(env, 'GET', '/v1/me/payments?userId=1', { token: b, headers: { 'x-user-id': '1' } });
     await call(env, 'POST', '/v1/invoices', { token: b, body: { itemId: 'pack_5' } });
     expect(env.ledger.transfers.map((t) => t.fromUserId)).toEqual([2]);
     expect(env.ledger.promos.map((p) => p.userId)).toEqual([2]);
-    expect(env.ledger.refundAsks.map((p) => p.userId)).toEqual([2]);
+    expect(env.ledger.refundAsks.map((p) => p.userId)).toEqual([2, 2]);
+    expect(env.ledger.paymentsAsked.map((p) => p.userId)).toEqual([2]);
     expect(env.ledger.invoices.map((p) => p.userId)).toEqual([2]);
     // extra identity fields are refused by the strict schemas
-    for (const [p, body] of [['/v1/me/transfers', { toUserId: 3, amount: 5, key: 'transfer-key-2', fromUserId: 1 }], ['/v1/me/promo', { code: 'WELCOME2027', userId: 1 }], ['/v1/me/refund-requests', { chargeId: 'c', userId: 1 }], ['/v1/invoices', { itemId: 'pack_5', userId: 1 }]] as const)
+    for (const [p, body] of [['/v1/me/transfers', { toUserId: 3, amount: 5, key: 'transfer-key-2', fromUserId: 1 }], ['/v1/me/promo', { code: 'WELCOME2027', userId: 1 }], ['/v1/me/refund-requests', { chargeId: 'c', userId: 1 }], ['/v1/me/refund-requests', { paymentId: 1, userId: 1 }], ['/v1/invoices', { itemId: 'pack_5', userId: 1 }]] as const)
       expect((await call(env, 'POST', p, { token: b, body })).status, p).toBe(400);
   });
 

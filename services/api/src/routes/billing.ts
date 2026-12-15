@@ -5,7 +5,9 @@ import { parseBody, parseQuery, type AppEnv, type Deps } from '../http.ts';
 import { EntriesQuery } from '@archajon/shared';
 import { LedgerError } from '../ledger-client.ts';
 
-export const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+// The Mini App names the payment by its id from GET /v1/me/payments; chargeId stays for older callers. Exactly one.
+export const RefundBody = z.strictObject({ chargeId: z.string().min(1).max(200).optional(), paymentId: z.number().int().positive().optional(), reason: z.string().max(500).optional() })
+  .refine((b) => (b.chargeId === undefined) !== (b.paymentId === undefined), { message: 'exactly one of chargeId and paymentId' });
 export const PromoBody = z.strictObject({ code: z.string().regex(/^[A-Za-z0-9_-]{4,32}$/) });
 export const TransferBody = z.strictObject({ toUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), key: z.string().min(8).max(64) });
 const PROMO_ERRORS: Record<string, [ApiError['status'], string]> = { PROMO_INVALID: [404, 'PROMO_INVALID'], PROMO_EXHAUSTED: [409, 'PROMO_EXHAUSTED'], PROMO_REGION: [403, 'PROMO_REGION'], EARN_LIMIT: [429, 'EARN_LIMIT'] };
@@ -23,6 +25,17 @@ export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void 
     try {
       const r = await ledger.entries(c.get('userId'), q.limit, q.cursor);
       return c.json({ transactions: r.entries, nextCursor: r.nextCursor });
+    } catch {
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  // The refund picker: the caller's own paid, not yet refunded points packs. The ledger is asked for the SESSION user only; no charge id is returned.
+  app.get('/v1/me/payments', async (c) => {
+    const q = parseQuery(c, EntriesQuery);
+    try {
+      const r = await ledger.payments(c.get('userId'), q.limit, q.cursor);
+      return c.json({ payments: r.payments, nextCursor: r.nextCursor });
     } catch {
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
@@ -76,7 +89,7 @@ export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void 
   app.post('/v1/me/refund-requests', async (c) => {
     const b = await parseBody(c, RefundBody);
     try {
-      return c.json(await ledger.requestRefund(c.get('userId'), b.chargeId, b.reason), 201);
+      return c.json(await ledger.requestRefund(c.get('userId'), b.paymentId !== undefined ? { paymentId: b.paymentId } : { chargeId: b.chargeId! }, b.reason), 201);
     } catch (e) {
       if (e instanceof LedgerError) { const m = REFUND_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');

@@ -121,6 +121,7 @@ describe('query strings', () => {
     'get /v1/leaderboard': ['', '?scope=zz', '?scope=day&limit=0', '?scope=day&limit=51', '?scope=day&limit=x'],
     'get /v1/admin/appeals': ['?status=zz', '?limit=0', '?limit=101', '?limit=x'],
     'get /v1/me/transactions': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
+    'get /v1/me/payments': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
     'get /v1/jobs': ['?limit=0', '?limit=51', '?limit=x', '?cursor=nope'],
   };
   it('query parameters out of range are refused with INVALID_QUERY', async () => {

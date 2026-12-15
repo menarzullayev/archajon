@@ -4,7 +4,6 @@ export interface TelegramLaunch {
   /** The signed initData string, or null outside Telegram. Never log it. */
   initData: string | null;
   startParam: string | null;
-  languageCode: string | null;
   /** Telegram's own colour scheme, from the launch theme params. */
   scheme: 'dark' | 'light' | null;
 }
@@ -26,9 +25,7 @@ export function initTelegram(): TelegramLaunch {
   try { initData = retrieveRawInitData() ?? null; } catch { /* no launch params */ }
   try { scheme = schemeFromBg(retrieveLaunchParams().tgWebAppThemeParams?.bg_color); } catch { /* no theme */ }
   const params = initData ? new URLSearchParams(initData) : null;
-  let languageCode: string | null = null;
-  try { languageCode = params?.get('user') ? (JSON.parse(params.get('user')!) as { language_code?: string }).language_code ?? null : null; } catch { /* malformed user */ }
-  return { initData, startParam: params?.get('start_param') ?? null, languageCode, scheme };
+  return { initData, startParam: params?.get('start_param') ?? null, scheme };
 }
 
 /** Fills --tg-viewport-* (safe-area insets) and expands the app; a no-op outside Telegram. */

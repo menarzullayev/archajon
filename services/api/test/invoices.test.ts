@@ -118,6 +118,9 @@ describe('Pro and ownership', () => {
     const ok = await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9', reason: 'xato' } });
     expect([ok.status, ok.json]).toEqual([201, { id: 5, status: 'requested' }]);
     expect(env.ledger.refundAsks).toEqual([{ userId: 42, chargeId: 'ch-9', reason: 'xato' }]);
+    env.ledger.refundAsks = [];
+    expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { paymentId: 12 } })).status).toBe(201);
+    expect(env.ledger.refundAsks).toEqual([{ userId: 42, paymentId: 12, reason: undefined }]);
     for (const [code, status] of [['POINTS_USED', 409], ['REFUND_WINDOW_CLOSED', 409], ['NOT_REFUNDABLE', 409], ['ALREADY_REQUESTED', 409], ['PAYMENT_NOT_FOUND', 404]] as const) {
       env.ledger.spendError = { status, code };
       expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: 'ch-9' } })).json).toEqual({ error: code });
@@ -129,6 +132,8 @@ describe('Pro and ownership', () => {
     expect([down.status, down.json.error, JSON.stringify(down.json).includes('12345')]).toEqual([502, 'PAYMENT_UNAVAILABLE', false]);
     env.ledger.fail = false;
     expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body: { chargeId: '' } })).status).toBe(400);
+    // W1-4: exactly one of chargeId / paymentId
+    for (const body of [{}, { chargeId: 'c', paymentId: 1 }, { paymentId: 0 }, { paymentId: 1.5 }, { paymentId: '1' }]) expect((await call(env, 'POST', '/v1/me/refund-requests', { token: t, body })).status, JSON.stringify(body)).toBe(400);
     expect((await call(env, 'POST', '/v1/me/refund-requests', { body: { chargeId: 'x' } })).status).toBe(401);
   });
   it('DELETE /v1/me/subscription cancels renewal; "no subscription" is 404', async () => {

@@ -69,6 +69,8 @@ export const TransferRequest = z.strictObject({
   amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100),
 });
 export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
+/** Same request, naming the payment by its ledger id from GET /v1/payments/:userId (the Mini App never sees a charge id). */
+export const RefundRequestByPaymentInput = z.strictObject({ userId: z.number().int().positive(), paymentId: z.number().int().positive(), reason: z.string().max(500).optional() });
 export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
 
 /** Reasons POST /v1/entries accepts. Everything else has its own endpoint (spend, paid, refund, referral, promo, transfer). */
@@ -108,3 +110,15 @@ export const EntriesResponse = z.object({
   nextCursor: z.number().int().positive().nullable(),
 });
 export type EntriesResponse = z.infer<typeof EntriesResponse>;
+
+/** GET /v1/payments/:userId (API -> ledger): the person's paid, not yet refunded points packs, newest first (same cursor rules as entries). `id` is the ledger's payment id; the charge id never leaves the ledger. */
+export const PaymentsResponse = z.object({
+  userId: z.number().int().positive(),
+  payments: z.array(z.object({
+    id: z.number().int().positive(), stars: z.number().int().positive(), points: z.number().int().nullable(),
+    /** a refund request for this payment is already open (requested, approved or being refunded) */
+    requested: z.boolean(), createdAt: z.string(),
+  })),
+  nextCursor: z.number().int().positive().nullable(),
+});
+export type PaymentsResponse = z.infer<typeof PaymentsResponse>;

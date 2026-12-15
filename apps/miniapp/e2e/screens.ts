@@ -28,6 +28,7 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me/moderation': { json: { actions: [{ id: 1, kind: 'warning', targetKind: 'tree', reason: 'spam', expiresAt: null, createdAt: '2026-12-10T00:00:00Z', appealStatus: null }] } },
   'GET /v1/trees/me/letters': { json: { letters: [{ id: 1, opened: true, body: 'Yangi yil muborak! Sog\'lik va baxt tilayman.', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-14T10:00:00Z' }, { id: 2, opened: false, hintLetter: 'J', createdAt: '2026-12-14T11:00:00Z' }] } },
   'GET /v1/jobs/j1': { json: JOB },
+  'GET /v1/me/payments': { json: { payments: [{ id: 9, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00Z' }, { id: 8, stars: 35, points: 10, requested: true, createdAt: '2026-12-14T10:00:00Z' }], nextCursor: null } },
 };
 /** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
 const profileRow = (row: number | null, ready: string) => async (p: Page) => {
@@ -59,7 +60,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'wallet', open: profileRow(0, 'main ul button') },
   { name: 'promo', open: afterWallet(1, 'input') },
   { name: 'send-points', open: afterWallet(2, 'input') },
-  { name: 'refund', open: afterWallet(3, 'input') },
+  { name: 'refund', open: afterWallet(3, '[role=radio]') },
   { name: 'pro', open: afterWallet(4, 'button[data-variant=accent]') },
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('listitem').first().waitFor(); } },
@@ -83,6 +84,6 @@ export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
 ];
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */
-export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en' | 'tr' | 'ar', storeLang = true) {
+export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en' | 'kk' | 'tg' | 'tr' | 'ar', storeLang = true) {
   await page.addInitScript(([th, lg, st]) => { localStorage.setItem('archajon.theme', th!); if (st === '1') localStorage.setItem('archajon.lang', lg!); }, [theme, lang, storeLang ? '1' : '0']);
 }

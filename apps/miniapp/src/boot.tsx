@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { signIn } from './api/auth.ts';
 import { ApiFailure } from './api/errors.ts';
 import { api } from './api/index.ts';
+import { useI18n } from './i18n/index.tsx';
 import type { TelegramLaunch } from './telegram/index.ts';
 
 export type Boot = { status: 'pending' | 'ready' | 'no-telegram'; restricted?: boolean } | { status: 'error'; code: string };
@@ -12,16 +13,17 @@ const BootCtx = createContext<Ctx | null>(null);
 export function BootProvider({ launch, children }: { launch: TelegramLaunch; children: ReactNode }) {
   const [boot, setBoot] = useState<Boot>({ status: 'pending' });
   const [attempt, setAttempt] = useState(0);
+  const { adopt } = useI18n();
   useEffect(() => {
     let live = true;
     if (!launch.initData) { setBoot({ status: 'no-telegram' }); return; }
     setBoot({ status: 'pending' });
     signIn(api, launch.initData, launch.startParam ?? undefined).then(
-      (u) => live && setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }),
+      (u) => { if (!live) return; adopt(u.languageCode); setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }); },
       (e: unknown) => live && setBoot({ status: 'error', code: e instanceof ApiFailure ? e.code : 'INTERNAL' }),
     );
     return () => { live = false; };
-  }, [launch, attempt]);
+  }, [launch, attempt, adopt]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
   return <BootCtx.Provider value={{ boot, retry, launch }}>{children}</BootCtx.Provider>;
 }

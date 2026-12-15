@@ -692,6 +692,52 @@
         "test/invoices.test.ts > POST /v1/invoices > Kazakh and Tajik invoices carry their own title and description (not Uzbek)"
       ],
       "seconds": 6.8
+    },
+    {
+      "id": "L30-other-users",
+      "cap": "L30",
+      "caught": true,
+      "failedTests": [
+        "lists the own paid, not refunded points packs newest first with points and the open-request flag; pages with the cursor; no charge id",
+        "shows nobody else's payments; bad ids and queries are 400",
+        "test/refund-requests.test.ts > W1-4: the refund picker names payments by id; the charge id stays in the ledger > lists the own paid, not refunded points packs newest first with points and the open-request flag; pages with the cursor; no charge id",
+        "test/refund-requests.test.ts > W1-4: the refund picker names payments by id; the charge id stays in the ledger > shows nobody else's payments; bad ids and queries are 400"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "L30-refunded-listed",
+      "cap": "L30",
+      "caught": true,
+      "failedTests": [
+        "lists the own paid, not refunded points packs newest first with points and the open-request flag; pages with the cursor; no charge id",
+        "test/refund-requests.test.ts > W1-4: the refund picker names payments by id; the charge id stays in the ledger > lists the own paid, not refunded points packs newest first with points and the open-request flag; pages with the cursor; no charge id"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "L30-owner-unchecked",
+      "cap": "L30",
+      "caught": true,
+      "failedTests": [
+        "somebody else's payment, an unknown payment and a bad body look the same or are rejected",
+        "a refund request by payment id works for the owner, is PAYMENT_NOT_FOUND for another user, and exactly one of the two references is required",
+        "test/refund-requests.test.ts > asking for a refund (D7) > somebody else's payment, an unknown payment and a bad body look the same or are rejected",
+        "test/refund-requests.test.ts > W1-4: the refund picker names payments by id; the charge id stays in the ledger > a refund request by payment id works for the owner, is PAYMENT_NOT_FOUND for another user, and exactly one of the two references is required"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "L30-invoice-no-retry",
+      "cap": "L30",
+      "caught": true,
+      "failedTests": [
+        "W1-3: one dropped Telegram call is retried, so the first invoice is not left cancelled",
+        "when Telegram refuses, the invoice is cancelled and the caller can try again",
+        "test/invoices.test.ts > POST /v1/invoices > W1-3: one dropped Telegram call is retried, so the first invoice is not left cancelled",
+        "test/invoices.test.ts > POST /v1/invoices > when Telegram refuses, the invoice is cancelled and the caller can try again"
+      ],
+      "seconds": 5.8
     }
   ]
 }

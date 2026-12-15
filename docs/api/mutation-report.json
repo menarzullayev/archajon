@@ -1736,6 +1736,36 @@
         "test/legal.test.ts > the published texts in legal/ > the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION"
       ],
       "seconds": 5.5
+    },
+    {
+      "id": "AP42-other-user",
+      "cap": "AP42",
+      "caught": true,
+      "failedTests": [
+        "always asks for the session user: no query or header can name another person",
+        "test/payments.test.ts > GET /v1/me/payments > always asks for the session user: no query or header can name another person"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "AP42-cursor-dropped",
+      "cap": "AP42",
+      "caught": true,
+      "failedTests": [
+        "returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor",
+        "test/payments.test.ts > GET /v1/me/payments > returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "AP42-both-refs-allowed",
+      "cap": "AP42",
+      "caught": true,
+      "failedTests": [
+        "POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502",
+        "test/invoices.test.ts > Pro and ownership > POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
+      ],
+      "seconds": 9.8
     }
   ]
 }

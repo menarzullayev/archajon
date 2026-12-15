@@ -3,7 +3,7 @@ import { PRO_SUBSCRIPTION } from '@archajon/shared';
 import { admin, balanceOf, count, post, sql, tg, uid } from './helpers.js';
 
 afterAll(async () => { await sql.end(); await admin.end(); });
-beforeEach(() => { tg.links.length = 0; tg.failLink = false; tg.calls.length = 0; tg.fail = false; });
+beforeEach(() => { tg.links.length = 0; tg.failLink = false; tg.failLinks = 0; tg.calls.length = 0; tg.fail = false; });
 
 const TREE = '00000000-0000-4000-8000-0000000000a1';
 const invoice = (userId: number, itemId: string, extra: Record<string, unknown> = {}) => post('/v1/invoices', { userId, itemId, ...extra });
@@ -82,11 +82,21 @@ describe('POST /v1/invoices', () => {
     expect((await invoice(u, 'bell', { treeId: TREE, ownerId: uid() })).json).toEqual({ error: 'TOO_MANY_OPEN_INVOICES' });
   });
 
+  it('W1-3: one dropped Telegram call is retried, so the first invoice is not left cancelled', async () => {
+    const u = uid();
+    tg.failLinks = 1;
+    const r = await invoice(u, 'pack_5');
+    expect(r.status).toBe(201);
+    expect(tg.links).toHaveLength(2);
+    expect(await count(sql`select count(*) as n from ledger.invoices where user_id = ${u} and status = 'cancelled'`)).toBe(0);
+  });
+
   it('when Telegram refuses, the invoice is cancelled and the caller can try again', async () => {
     const u = uid();
     tg.failLink = true;
     const r = await invoice(u, 'pack_5');
     expect([r.status, r.json]).toEqual([502, { error: 'TELEGRAM_INVOICE_FAILED' }]);
+    expect(tg.links).toHaveLength(2);   // one retry, then it gives up
     expect(await count(sql`select count(*) as n from ledger.invoices where user_id = ${u} and status = 'cancelled'`)).toBe(1);
     tg.failLink = false;
     expect((await invoice(u, 'pack_5')).status).toBe(201);

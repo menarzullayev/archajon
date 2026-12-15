@@ -1954,6 +1954,42 @@
         "test/legal.test.ts"
       ],
       "why": "people would accept a version of the terms that is not the published one"
+    },
+    {
+      "id": "AP42-other-user",
+      "cap": "AP42",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.payments(c.get('userId'), q.limit, q.cursor)",
+      "replace": "ledger.payments(Number(c.req.query('userId') ?? c.get('userId')), q.limit, q.cursor)",
+      "pkg": "services/api",
+      "tests": [
+        "test/payments.test.ts"
+      ],
+      "why": "a person could list somebody else's payments by naming them in the query"
+    },
+    {
+      "id": "AP42-cursor-dropped",
+      "cap": "AP42",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.payments(c.get('userId'), q.limit, q.cursor)",
+      "replace": "ledger.payments(c.get('userId'), q.limit)",
+      "pkg": "services/api",
+      "tests": [
+        "test/payments.test.ts"
+      ],
+      "why": "the second page would repeat the first"
+    },
+    {
+      "id": "AP42-both-refs-allowed",
+      "cap": "AP42",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "(b.chargeId === undefined) !== (b.paymentId === undefined)",
+      "replace": "true",
+      "pkg": "services/api",
+      "tests": [
+        "test/invoices.test.ts"
+      ],
+      "why": "a refund request naming no payment, or two, would reach the ledger"
     }
   ]
 }

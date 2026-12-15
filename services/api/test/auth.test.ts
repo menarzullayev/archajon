@@ -14,9 +14,9 @@ describe('initData validation', () => {
   it('accepts valid initData, upserts the user and emits user.registered.v1 once', async () => {
     const r = await login(env, alice);
     expect(r.status).toBe(200);
-    expect(r.json.user).toMatchObject({ id: 1001, firstName: 'Alice', languageCode: 'ru', isNew: true });
+    expect(r.json.user).toMatchObject({ id: 1001, firstName: 'Alice', languageCode: 'uz', isNew: true });
     const [u] = await env.admin`select * from core.users where id = 1001`;
-    expect(u).toMatchObject({ username: 'alice', first_name: 'Alice', language_code: 'ru', is_premium: true });
+    expect(u).toMatchObject({ username: 'alice', first_name: 'Alice', language_code: 'uz', is_premium: true });
     const again = await login(env, { ...alice, first_name: 'Alice2' });
     expect(again.json.user.isNew).toBe(false);
     const [u2] = await env.admin`select first_name from core.users where id = 1001`;
@@ -90,10 +90,13 @@ describe('initData validation', () => {
     expect(r.status).toBe(400);
   });
 
-  it('normalises language tags like pt-BR to the DB format', async () => {
+  it('ARCHA.32: a new account is Uzbek whatever Telegram says (pt-BR here); a saved choice survives the next login', async () => {
     await login(env, { id: 1002, first_name: 'Bob', language_code: 'pt-BR' });
     const [u] = await env.admin`select language_code from core.users where id = 1002`;
-    expect(u?.language_code).toBe('pt');
+    expect(u?.language_code).toBe('uz');
+    await env.admin`update core.users set language_code = 'ru' where id = 1002`;
+    await login(env, { id: 1002, first_name: 'Bob', language_code: 'pt-BR' });
+    expect((await env.admin`select language_code from core.users where id = 1002`)[0]?.language_code).toBe('ru');
   });
 
   // API-GAPS #15: a blocked person gets a session that reaches only the decision, the appeal and the data rights (the middleware, not the token, enforces it)

@@ -1371,6 +1371,18 @@
         "test/first-start.test.ts"
       ],
       "why": "the API would get a different code than the bot saw"
+    },
+    {
+      "id": "B19-refund-push-full-id",
+      "cap": "B19",
+      "file": "services/bot/src/admin.ts",
+      "find": "charge: shortRef(r.chargeId), reason",
+      "replace": "charge: r.chargeId, reason",
+      "pkg": "services/bot",
+      "tests": [
+        "test/admin.test.ts"
+      ],
+      "why": "the owner's refund push would show the whole payment id again"
     }
   ]
 }

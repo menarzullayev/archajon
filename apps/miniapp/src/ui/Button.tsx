@@ -11,15 +11,18 @@ const styles: Record<ButtonVariant, string> = {
   text: 'min-h-12 bg-transparent text-muted font-semibold',
 };
 
-export function Button({ variant = 'primary', icon, trailing, className = '', onClick, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; icon?: IconName; trailing?: IconName; children?: ReactNode }) {
+/** `busy`: the action is in flight: disabled (no double taps), a spinner replaces the icon, and screen readers hear aria-busy. */
+export function Button({ variant = 'primary', icon, trailing, busy, className = '', onClick, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; icon?: IconName; trailing?: IconName; busy?: boolean; children?: ReactNode }) {
   return (
     <button
       {...p}
+      disabled={p.disabled || busy}
+      aria-busy={busy || undefined}
       data-variant={variant}
       onClick={(e) => { haptic.impact('light'); onClick?.(e); }}
       className={`press inline-flex w-full items-center justify-center gap-2 rounded-(--radius-base) px-5 font-heading text-base font-bold ${variant === 'text' ? '' : 'min-h-button'} disabled:cursor-not-allowed ${styles[variant]} ${className}`}
     >
-      {icon && <Icon name={icon} size={20} />}
+      {busy ? <span aria-hidden data-testid="spinner" className="h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent" /> : icon && <Icon name={icon} size={20} />}
       <span className="min-w-0 text-center">{children}</span>
       {trailing && <Icon name={trailing} size={20} />}
     </button>
