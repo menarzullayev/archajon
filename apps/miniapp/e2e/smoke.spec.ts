@@ -27,7 +27,6 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
 
   await expect(page.getByRole('heading', { name: 'Tilni tanlang' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light'); // Telegram reported a white background
-  await expect(page.getByRole('button', { name: /^Til: UZ$/ })).toBeVisible(); // the language switcher (pill + sheet) is always there
   const mute = page.getByRole('switch', { name: 'Ovozni o\'chirish' });
   await expect(mute).toBeVisible();
   await mute.click();

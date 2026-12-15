@@ -94,6 +94,7 @@ export function Settings() {
           <ThemeRow />
         </Group>
       </Screen>
+      <Nav />
     </Authed>
   );
 }

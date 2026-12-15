@@ -1,11 +1,10 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import type { UseQueryResult } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useBoot } from '../boot.tsx';
 import { useBackButton } from '../telegram/useBackButton.ts';
-import { useI18n } from '../i18n/index.tsx';
-import { IconButton } from './Button.tsx';
 import { BootError, ErrorState, Skeleton } from './States.tsx';
+import { useBar } from './Shell.tsx';
 
 /** Children render only after the Telegram sign-in finished, so their queries never run without a token. */
 export function Authed({ children }: { children: ReactNode }) {
@@ -25,11 +24,11 @@ export function Q<T>({ q, rows, children }: { q: UseQueryResult<T, unknown>; row
   return <>{children(q.data as T)}</>;
 }
 
-/** Round back button at the top of a sub-screen; also wires the Telegram BackButton to the same target. */
+/** Puts the back arrow in the app bar (Shell) of a sub-screen; also wires the Telegram BackButton to the same target. */
 export function Back({ to = '/profile' }: { to?: string }) {
-  const { t } = useI18n();
   const navigate = useNavigate();
-  const go = () => navigate(to, { replace: true });
-  useBackButton(go);
-  return <IconButton icon="back" label={t('uiBack')} onClick={go} className="self-start" />;
+  const { setBack } = useBar();
+  useBackButton(() => navigate(to, { replace: true }));
+  useEffect(() => { setBack(to); return () => setBack(null); }, [to, setBack]);
+  return null;
 }

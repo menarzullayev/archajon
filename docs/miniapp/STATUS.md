@@ -37,7 +37,7 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 | `pnpm --filter @archajon/miniapp build` | o'tdi |
 
 ## Ochiq ishlar va cheklovlar (halol)
-- **Ekranlar:** Stitch'da faqat ~16 ekran bor; qolganlari brif (`stitch/BRIEF-EKRANLAR.md`) va `tokens.json` bo'yicha oddiy, funksional ko'rinishda qurilgan. Stitch ko'rinishiga mos vizual sayqal (animatsiya, rasmlar, davlat/o'quvchi/bloklangan/texnik-ish alohida ekranlari) hali yo'q.
+- **Ekranlar:** Stitch'da 65 ta Mini App raqami (01-65) va 26 ta admin ekrani bor (`stitch/MOSLIK-AUDITI.md`); bu qator eskirgan edi ("~16"). Ko'plari qurilgan, qolganlari brif (`stitch/BRIEF-EKRANLAR.md`) va `tokens.json` bo'yicha oddiy, funksional ko'rinishda qurilgan. Stitch ko'rinishiga mos vizual sayqal (animatsiya, rasmlar, davlat/o'quvchi/bloklangan/texnik-ish alohida ekranlari) hali yo'q.
 - **Rozilik va yosh serverga yozilmaydi:** marshrutlar `main` da hali yo'q (api-gaps sessiyasi qo'shadi); adapter tayyor, `src/state/compliance.ts` tanasini almashtirish kifoya.
 - **Maxfiylik/shartlar havolalari**: rozilik ekrani, "Sozlamalar" va "Ilova haqida" `/privacy/<til>` va `/terms/<til>` ni Telegram `openLink` bilan mutlaq URL orqali ochadi (sahifalarni API beradi, `docs/ops/LEGAL-PAGES.md`).
 - **Musiqa fayli yo'q:** `public/audio/theme.mp3` repoda emas (manba: tayyor bepul kutubxona, licence: owner checks); fayl bo'lmasa o'ynatish jim o'tadi, o'chirgich ishlaydi. Ovoz effektlari hali yo'q.
@@ -72,9 +72,9 @@ React 19 + Vite + TypeScript Mini App ning ekrandan mustaqil poydevori. Stitch e
 **Qarorlar / sababi**
 - **Archa endi tekis vektor (SVG)**, Stitch shunday chizgan. r3f 3D sahna kodda qoldi, lekin standart emas: `localStorage['archajon.tree3d']='1'` va WebGL bo'lsa yoqiladi. Egasi 3D kerakligini hal qiladi; kerak bo'lmasa `three`/`@react-three/fiber`/`TreeScene` ni olib tashlash ~240 kB gzip tejaydi.
 - **Bundle chegarasi**: asosiy JS 180 -> **200 kB** gzip. Sabab: Radix Dialog + Toast + Progress (focus-trap, presence, dismissable-layer ...) va yangi kutubxona/illustratsiyalar (~+20 kB). Haqiqiy: 184.0 kB. CSS 10.2 kB (chegara 12), TreeScene 240.6 kB (260).
-- **Til tanlash** endi "UZ" tugmasi + sheet (Stitch 02/11 dagi pill); avval doim ko'rinadigan 5 ta radio edi (320px ga sig'masdi).
+- **Til tanlash** (eskirgan, P1 da almashtirildi): endi bosh qobiqda til tugmasi yo'q; til faqat birinchi kirishdagi `/language` ekranida va Sozlamalarda (7 til), tema ham Sozlamalarda.
 - **`user-scalable=no` olib tashlandi** (`index.html`): axe `meta-viewport` buzilishi, masshtablash a11y uchun kerak.
-- **Tab-bar 3 ta** (Archa, Reyting, Ballar): Stitch 5 ta (Maktublar, Profil ham) ko'rsatadi, lekin ular marshrutlari/tarjimalari hali yo'q.
+- **Tab-bar 5 ta** (Archa, Reyting, Maktublar, Ballar, Profil); "3 ta" yozuvi eskirgan edi.
 - **Yangi i18n kalit qo'shilmadi** (boshqa sessiya `packages/shared` ni tahrirlaydi). Shuning uchun Stitch'dagi ba'zi yozuvlar (O'tkazib yuborish, "Javoblaringiz faqat do'stlaringiz uchun", Ovozsiz davom etish, QR kod, Seriya/Daraja nishonlari) chiqarilmadi.
 - Toast tasdiqlari (nusxalandi, to'lov holati) Radix Toast; e2e da matn `.first()` bilan (Radix ekran o'qigich uchun yashirin nusxa ham qo'yadi).
 - Yangi bog'liqliklar (**licence: owner checks**): `@radix-ui/react-dialog`, `@radix-ui/react-toast`, `@radix-ui/react-progress`, dev: `@axe-core/playwright`. Shrift/asset qo'shilmadi.

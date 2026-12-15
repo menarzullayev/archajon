@@ -75,7 +75,7 @@ for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) test(`ta
 
 // The two bottom sheets (Radix Dialog): axe + snapshot while open, dark and light.
 for (const theme of ['dark', 'light'] as const) {
-  test(`sheets: language and bauble detail (${theme})`, async ({ page }) => {
+  test(`sheet: bauble detail (${theme})`, async ({ page }) => {
     await chooseLook(page, theme, 'uz');
     await SCREENS.find((s) => s.name === 'home-tree')!.open(page);
     await page.getByRole('button', { name: /Александра-Константиновна/ }).click();
@@ -86,15 +86,6 @@ for (const theme of ['dark', 'light'] as const) {
     await expect(page).toHaveScreenshot(`sheet-bauble-${theme}-uz.png`, { maxDiffPixelRatio: 0.01, animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
-    await page.getByRole('button', { name: /^Til: UZ$/ }).click();
-    await expect(page.getByRole('dialog')).toBeVisible();
-    await settle(page);
-    const axe2 = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
-    expect(axe2.violations.map((v) => v.id)).toEqual([]);
-    await expect(page).toHaveScreenshot(`sheet-language-${theme}-uz.png`, { maxDiffPixelRatio: 0.01, animations: 'disabled' });
-    await page.getByRole('radio', { name: 'Русский' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   });
 }
 
@@ -113,14 +104,11 @@ for (const [theme, lang] of LOOKS) {
 }
 
 // The picker offers all seven languages by their own names; Arabic flips the whole page to right to left.
-test('language sheet: seven native names, choosing Arabic sets lang=ar dir=rtl', async ({ page }) => {
+test('settings language list: seven native names, choosing Arabic sets lang=ar dir=rtl', async ({ page }) => {
   await chooseLook(page, 'dark', 'uz');
-  await SCREENS.find((s) => s.name === 'home-tree')!.open(page);
-  await page.getByRole('button', { name: /^Til: UZ$/ }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
+  await SCREENS.find((s) => s.name === 'settings')!.open(page);
   await expect(page.getByRole('radio')).toHaveText(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية'].map((n) => new RegExp(n)));
   await page.getByRole('radio', { name: 'العربية' }).click();
-  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   expect(await page.evaluate(() => getComputedStyle(document.body).direction)).toBe('rtl');
