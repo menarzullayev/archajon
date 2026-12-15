@@ -107,10 +107,10 @@ export function createApp(deps: Deps): Hono<AppEnv> {
         const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${treeMatch[1]!.toLowerCase()}::uuid`;
         if (t && t.owner_id !== user.id) referrerId = t.owner_id;
       }
-      // language_code is only set on insert so a later PUT /v1/me choice is not overwritten at the next login.
+      // language_code is only set on insert (always uz: ARCHA.32, never Telegram's language) so a later PUT /v1/me or bot choice is not overwritten at the next login.
       const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; banned_at: Date | null }[]>`
         insert into core.users (id, username, first_name, language_code, is_premium, referrer_id)
-        values (${user.id}, ${user.username}, ${user.firstName}, ${user.languageCode}, ${user.isPremium}, ${referrerId})
+        values (${user.id}, ${user.username}, ${user.firstName}, 'uz', ${user.isPremium}, ${referrerId})
         on conflict (id) do update
           set username = excluded.username, first_name = excluded.first_name,
               is_premium = excluded.is_premium, last_seen_at = now()

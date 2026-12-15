@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { parseKeyRing, t } from '@archajon/shared';
-import { createAdminWatcher, pgCursor, type AdminCursor } from '../src/admin.js';
+import { createAdminWatcher, pgCursor, shortRef, type AdminCursor } from '../src/admin.js';
 import { AdminCallError, httpAdmin, type AdminPort, type AdminRequest, type AdminResult } from '../src/admin-port.js';
 import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
@@ -40,6 +40,13 @@ function boot() {
   return { tg, admin, bot, owner, say, press, stranger: { ...owner, id: uid() } };
 }
 beforeEach(async () => { await sql`delete from bot.user_state`; await sql`delete from bot.rate_limit_counters`; });
+
+const LONG = 'stxn_AbCdEfGhIjKlMnOp_0123';   // a Telegram payment id: only first 8 + last 4 may reach the owner's chat
+it('W1-6: shortRef keeps first 8 and last 4 of a long id and never the whole of a short one', () => {
+  expect(shortRef(LONG)).toBe('stxn_AbC…0123');
+  expect(shortRef('abcdefghijkl')).toBe('…ijkl');
+  expect(shortRef('abcdefghijklm')).toBe('abcdefgh…jklm');
+});
 
 describe('ARCHA.30 A2: only the owner, only in a private chat', () => {
   const COMMANDS = ['admin', 'refunds', 'flags', 'user 5', 'ban 5 1 spam', 'unban 5 mistake', 'reports', 'appeals', 'support', 'stats', 'flags_on x y', 'flags_off x y', 'promo', 'broadcast hi', 'system', 'reply 1 hi', 'charge 1 ch_1', 'adjust 5 5 why', 'prices'];
@@ -89,7 +96,7 @@ describe('ARCHA.30 A2: commands ask the API, and anything that changes something
   });
   it('reads (low risk) go straight through with the right action and input, and nothing is prepared', async () => {
     const b = boot();
-    b.admin.results.set('finance.refunds_list', { requests: [{ id: 4, userId: 9, telegramChargeId: 'ch_4', reason: 'oops' }] });
+    b.admin.results.set('finance.refunds_list', { requests: [{ id: 4, userId: 9, telegramChargeId: LONG, reason: 'oops' }] });
     b.admin.results.set('finance.flags_list', { flags: [{ id: 6, userId: 9, kind: 'velocity', score: 80 }] });
     b.admin.results.set('content.reports_list', { reports: [{ id: 3, targetKind: 'question', questionId: 12, textKey: null, reason: 'typo' }] });
     b.admin.results.set('moderation.appeals_list', { appeals: [{ id: 2, actionKind: 'ban', actionReason: 'spam', body: 'I did nothing' }] });
@@ -105,7 +112,7 @@ describe('ARCHA.30 A2: commands ask the API, and anything that changes something
       ['support.tickets_list', false, null], ['extras.owner_stats', false, null], ['system.status', false, null], ['system.flags_list', false, null], ['extras.promo_list', false, null],
     ]);
     const text = b.tg.sent.map((s) => s.text).join('\n');
-    expect(text).toContain('ch_4'); expect(text).toContain('velocity'); expect(text).toContain('Z***'); expect(text).toContain('start_pressed.v1'); expect(text).toContain('NY27'); expect(text).toContain('bot down');
+    expect(text).toContain('stxn_AbC…0123'); expect(text).not.toContain(LONG); expect(text).toContain('velocity'); expect(text).toContain('Z***'); expect(text).toContain('start_pressed.v1'); expect(text).toContain('NY27'); expect(text).toContain('bot down');
   });
   it('each list item carries its decision buttons (refund approve/reject, fraud flag confirm/dismiss, content report fixed/dismiss, appeal accept/reject)', async () => {
     const b = boot();
@@ -271,12 +278,12 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
     expect(x.tg.sent).toEqual([]);
     expect(await x.store.load()).toMatchObject({ refund: 4, flag: 6, contentReport: 0, summaryDay: '2026-12-15' });
     expect(x.admin.polls[0]).toEqual({});
-    x.admin.poll = { refunds: [{ id: 5, userId: 9, chargeId: 'ch_5', reason: 'oops' }], flags: [{ id: 7, userId: 8, kind: 'multi_account', score: 90 }], contentReports: [{ id: 3, targetKind: 'question', questionId: 12, textKey: null, reason: 'typo' }], failedSchedules: [{ key: 'a.b@2026-12-15T09:00:00.000Z', name: 'a.b', lastError: 'boom' }] };
+    x.admin.poll = { refunds: [{ id: 5, userId: 9, chargeId: LONG, reason: 'oops' }], flags: [{ id: 7, userId: 8, kind: 'multi_account', score: 90 }], contentReports: [{ id: 3, targetKind: 'question', questionId: 12, textKey: null, reason: 'typo' }], failedSchedules: [{ key: 'a.b@2026-12-15T09:00:00.000Z', name: 'a.b', lastError: 'boom' }] };
     expect(await x.w.pass()).toEqual({ pushed: 4 });
     expect(x.admin.polls[1]).toEqual({ refund: 4, flag: 6, contentReport: 0, failedSeen: [] });
     const [refund, flag, report, schedule] = x.tg.sent;
     expect(refund!.chatId).toBe(ownerId);
-    expect(refund!.text).toContain('#5'); expect(refund!.text).toContain('ch_5');
+    expect(refund!.text).toContain('#5'); expect(refund!.text).toContain('stxn_AbC…0123'); expect(refund!.text).not.toContain(LONG);   // W1-6
     expect(ids(refund)).toEqual(['adm:ra:5', 'adm:rr:5']);
     expect(ids(flag)).toEqual(['adm:fc:7', 'adm:fd:7']);
     expect(ids(report)).toEqual(['adm:cf:3', 'adm:cd:3']);

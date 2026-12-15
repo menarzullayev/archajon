@@ -64,6 +64,8 @@ describe('response contract', () => {
     await hit('get', '/v1/jobs', { token: guest });
     env.ledger.entriesRows = [{ id: 5, delta: 5, balanceAfter: 5, reason: 'purchase_pack', chargeId: 'ch-1', createdAt: '2026-12-15T10:00:00.000Z' }];
     await hit('get', '/v1/me/transactions', { token: guest });
+    env.ledger.paymentsRows = [{ id: 3, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00.000Z' }];
+    await hit('get', '/v1/me/payments', { token: guest });
     await env.admin`update jobs.jobs set state = 'done', result = ${env.admin.json({ file: `out/${job.json.jobId}.png` })}, finished_at = now() where id = ${job.json.jobId}`;
     mkdirSync(join(media, 'out'), { recursive: true });
     writeFileSync(join(media, 'out', `${job.json.jobId}.png`), 'PNG');

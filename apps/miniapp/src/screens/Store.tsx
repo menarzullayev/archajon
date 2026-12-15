@@ -55,7 +55,7 @@ export function Store() {
         {pack && (<>
           <Card tone="outline" className="flex items-center justify-between gap-3"><span className="font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span><span className="text-accent-text">{pack.stars} ⭐</span></Card>
           <p className="m-0 text-muted">{t('uiBalance', { n: balance.data!.balance })}</p>
-          <Button variant="accent" disabled={buy.isPending} onClick={() => buy.mutate(pack.id)}>{t('uiPay')}: {t('uiPurchaseLine', { points: pack.points, stars: pack.stars })}</Button>
+          <Button variant="accent" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(pack.id); }}>{t('uiPay')}: {t('uiPurchaseLine', { points: pack.points, stars: pack.stars })}</Button>
         </>)}
       </Sheet>
     </>

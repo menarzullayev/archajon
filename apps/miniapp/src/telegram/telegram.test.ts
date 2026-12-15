@@ -15,6 +15,6 @@ describe('Telegram helpers', () => {
     expect(pickScheme('weird', null)).toBe('dark');
   });
   it('outside Telegram there is no initData and nothing throws', () => {
-    expect(initTelegram()).toMatchObject({ initData: null, startParam: null, languageCode: null });
+    expect(initTelegram()).toMatchObject({ initData: null, startParam: null });
   });
 });

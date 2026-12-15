@@ -8,10 +8,10 @@ const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavLetters' | 'uiNavStore'
 export function Nav() {
   const { t } = useI18n();
   return (
-    <nav aria-label={t('uiNavLabel')} className="sticky bottom-0 z-10 mt-4 flex h-tabbar items-stretch gap-1 border-t border-line bg-bg py-1">
+    <nav aria-label={t('uiNavLabel')} className="sticky bottom-0 z-10 mt-4 flex h-tabbar items-stretch border-t border-line bg-bg py-1">
       {ITEMS.map(([to, k, icon]) => (
-        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-xs font-semibold ${isActive ? 'bg-surface-2 text-accent-text' : 'text-muted'}`}>
-          <Icon name={icon} size={22} /><span className="max-w-full truncate">{t(k)}</span>
+        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0 text-[11px] font-semibold leading-tight ${isActive ? 'bg-surface-2 text-accent-text' : 'text-muted'}`}>
+          <Icon name={icon} size={22} /><span data-nav-label className="max-w-full text-center">{t(k)}</span>
         </NavLink>
       ))}
     </nav>

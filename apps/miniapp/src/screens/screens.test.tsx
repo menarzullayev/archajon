@@ -26,7 +26,7 @@ function mount(initial: string) {
   const router = createMemoryRouter([
     { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> }, { path: '/language', element: <p>language</p> },
   ], { initialEntries: [initial] });
-  render(<I18nProvider telegramLang="uz"><RouterProvider router={router} /></I18nProvider>);
+  render(<I18nProvider><RouterProvider router={router} /></I18nProvider>);
   return router;
 }
 beforeEach(() => { seen.length = 0; legal.opened.length = 0; localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });

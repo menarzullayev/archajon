@@ -4,7 +4,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, EntriesQuery, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  PromoRedeemRequest, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
+  PromoRedeemRequest, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestByPaymentInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -479,20 +479,41 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     return c.json(out.json, out.code);
   });
 
+  // The refund picker: the person's own paid, not yet refunded points packs. Ids only: the charge id never leaves the ledger.
+  app.get('/v1/payments/:userId', async (c) => {
+    const id = UserIdParam.safeParse(c.req.param('userId'));
+    const q = EntriesQuery.safeParse(c.req.query());
+    if (!id.success || !q.success) return bad(c);
+    const rows = await sql<{ id: string; stars: number; points: string | null; requested: boolean; created_at: Date }[]>`
+      select p.id, p.stars, e.delta as points, p.created_at,
+             exists (select 1 from ledger.refund_requests r where r.charge_id = p.telegram_charge_id and r.status in ('requested','approved','refund_pending')) as requested
+        from ledger.stars_payments p left join ledger.entries e on e.idempotency_key = 'tgcharge:' || p.telegram_charge_id and e.user_id = p.user_id
+       where p.user_id = ${id.data} and p.status = 'paid' and p.kind = 'points_pack' and (${q.data.cursor ?? null}::bigint is null or p.id < ${q.data.cursor ?? null}::bigint)
+       order by p.id desc limit ${q.data.limit + 1}`;
+    const page = rows.slice(0, q.data.limit);
+    return c.json({
+      userId: id.data,
+      payments: page.map((r) => ({ id: Number(r.id), stars: r.stars, points: r.points === null ? null : Number(r.points), requested: r.requested, createdAt: r.created_at.toISOString() })),
+      nextCursor: rows.length > q.data.limit ? Number(page[page.length - 1]!.id) : null,
+    });
+  });
+
   // D7: the user asks, an admin decides. Only an unspent points pack, only inside the window, one active request per payment.
   app.post('/v1/refund-requests', async (c) => {
-    const b = body(c, RefundRequestInput);
+    const b = body(c, RefundRequestInput.or(RefundRequestByPaymentInput));
     if (!b) return bad(c);
     const out = await sql.begin(async (tx) => {
-      const pay = (await tx<{ user_id: string; kind: string; status: string; created_at: Date }[]>`
-        select user_id, kind, status, created_at from ledger.stars_payments where telegram_charge_id = ${b.telegramChargeId} for update`)[0];
+      const pay = (await tx<{ user_id: string; kind: string; status: string; created_at: Date; telegram_charge_id: string }[]>`
+        select user_id, kind, status, created_at, telegram_charge_id from ledger.stars_payments
+         where ${'paymentId' in b ? tx`id = ${b.paymentId}` : tx`telegram_charge_id = ${b.telegramChargeId}`} for update`)[0];
       if (!pay || Number(pay.user_id) !== b.userId) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;
+      const charge = pay.telegram_charge_id;
       if (pay.status !== 'paid' || pay.kind !== 'points_pack') return { code: 409, json: { error: 'NOT_REFUNDABLE' } } as const;
       if (Date.now() - pay.created_at.getTime() > REFUND_WINDOW_DAYS * 86_400_000) return { code: 409, json: { error: 'REFUND_WINDOW_CLOSED' } } as const;
-      if (await pointsUsed(tx, b.userId, b.telegramChargeId)) return { code: 409, json: { error: 'POINTS_USED' } } as const;
-      const open = await tx`select id from ledger.refund_requests where charge_id = ${b.telegramChargeId} and status in ('requested','approved','refund_pending')`;
+      if (await pointsUsed(tx, b.userId, charge)) return { code: 409, json: { error: 'POINTS_USED' } } as const;
+      const open = await tx`select id from ledger.refund_requests where charge_id = ${charge} and status in ('requested','approved','refund_pending')`;
       if (open.length > 0) return { code: 409, json: { error: 'ALREADY_REQUESTED', id: Number(open[0]!.id) } } as const;
-      const [r] = await tx<{ id: string }[]>`insert into ledger.refund_requests(charge_id, user_id, reason) values (${b.telegramChargeId}, ${b.userId}, ${b.reason ?? null}) returning id`;
+      const [r] = await tx<{ id: string }[]>`insert into ledger.refund_requests(charge_id, user_id, reason) values (${charge}, ${b.userId}, ${b.reason ?? null}) returning id`;
       return { code: 201, json: { id: Number(r!.id), status: 'requested' } } as const;
     });
     return c.json(out.json, out.code);

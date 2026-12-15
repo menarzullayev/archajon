@@ -42,9 +42,9 @@ export class FakeLedger implements LedgerClient {
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     return { balance: 7, duplicate: false };
   }
-  refundAsks: { userId: number; chargeId: string; reason?: string | undefined }[] = [];
-  async requestRefund(userId: number, chargeId: string, reason?: string) {
-    this.refundAsks.push({ userId, chargeId, reason });
+  refundAsks: ({ userId: number; reason?: string | undefined } & ({ chargeId: string } | { paymentId: number }))[] = [];
+  async requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string) {
+    this.refundAsks.push({ userId, ...ref, reason });
     if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     return { id: 5, status: 'requested' as const };
@@ -75,6 +75,15 @@ export class FakeLedger implements LedgerClient {
     const rows = this.entriesRows.filter((r) => cursor === undefined || r.id < cursor).slice(0, limit + 1);
     const page = rows.slice(0, limit);
     return { userId, entries: page, nextCursor: rows.length > limit ? page[page.length - 1]!.id : null };
+  }
+  paymentsAsked: { userId: number; limit: number; cursor?: number | undefined }[] = [];
+  paymentsRows: import('@archajon/shared').PaymentsResponse['payments'] = [];
+  async payments(userId: number, limit: number, cursor?: number) {
+    this.paymentsAsked.push({ userId, limit, cursor });
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    const rows = this.paymentsRows.filter((r) => cursor === undefined || r.id < cursor).slice(0, limit + 1);
+    const page = rows.slice(0, limit);
+    return { userId, payments: page, nextCursor: rows.length > limit ? page[page.length - 1]!.id : null };
   }
   async creditReferral(a: { referrerId: number; newUserId: number }): Promise<void> {
     this.calls.push(a);
@@ -111,6 +120,8 @@ export async function reset(env: Env): Promise<void> {
   env.ledger.fail = false;
   env.ledger.entriesAsked = [];
   env.ledger.entriesRows = [];
+  env.ledger.paymentsAsked = [];
+  env.ledger.paymentsRows = [];
   env.ledger.invoices = [];
   env.ledger.spends = [];
   env.ledger.cancels = [];

@@ -43,7 +43,7 @@ export function httpTelegram(botToken: string): TelegramPort {
           title: i.title.slice(0, 32), description: i.description.slice(0, 255), payload: i.payload, provider_token: '', currency: 'XTR',
           prices: [{ label: i.title.slice(0, 32), amount: i.stars }], ...(i.subscriptionPeriodSeconds ? { subscription_period: i.subscriptionPeriodSeconds } : {}),
         }),
-        signal: AbortSignal.timeout(10_000),
+        signal: AbortSignal.timeout(5_000)   // two attempts (invoices.ts) must fit the API's 12 s wait,
       }).catch(() => {
         throw new Error('telegram request failed');
       });

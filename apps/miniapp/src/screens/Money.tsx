@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '@archajon/shared/prices';
+import * as Radio from '@radix-ui/react-radio-group';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
@@ -14,7 +15,7 @@ import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
-import { Field } from '../ui/Option.tsx';
+import { ChoiceRow, Field } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
@@ -88,22 +89,35 @@ export function SendPoints() {
   );
 }
 
-/** Stitch 50 (POST /v1/me/refund-requests). The user types the payment id from the Telegram receipt until a transaction list exists (API-GAPS.md #13). */
+/** Stitch 50: the person picks one of their own paid, not yet refunded packs (GET /v1/me/payments) and asks for it back (POST /v1/me/refund-requests by payment id; no charge id is typed or shown). */
 export function Refund() {
   const { t } = useI18n();
   const toast = useToast();
-  const [charge, setCharge] = useState('');
+  const q = useQuery({ queryKey: ['me', 'payments'], queryFn: () => unwrap(api.GET('/v1/me/payments', { params: { query: { limit: 20 } } })) });
+  const [paymentId, setPaymentId] = useState<string | null>(null);
   const [reason, setReason] = useState('');
   const send = useMutation({
-    mutationFn: () => unwrap(api.POST('/v1/me/refund-requests', { body: { chargeId: charge.trim(), ...(reason.trim() ? { reason: reason.trim() } : {}) } })),
-    onSuccess: () => { haptic.notify('success'); toast(t('uiRefundSent'), 'success'); },
+    mutationFn: () => unwrap(api.POST('/v1/me/refund-requests', { body: { paymentId: Number(paymentId), ...(reason.trim() ? { reason: reason.trim() } : {}) } })),
+    onSuccess: () => { haptic.notify('success'); toast(t('uiRefundSent'), 'success'); void q.refetch(); },
+    onError: () => haptic.notify('error'),
   });
+  // the keyboard covers the lower half: bring the field into view once it has finished opening
+  const reveal = (e: React.FocusEvent<HTMLInputElement>) => { const el = e.currentTarget; setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 350); };
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={<Button variant="accent" disabled={charge.trim().length < 3 || send.isPending || send.isSuccess} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
-        <Field id="charge" label={t('uiChargeId')} value={charge} autoComplete="off" onChange={(e) => setCharge(e.target.value)} />
-        <Field id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onChange={(e) => setReason(e.target.value)} />
+      <Screen title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={<Button variant="accent" disabled={paymentId === null || send.isSuccess} busy={send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
+        <Q q={q}>{(r) => r.payments.length === 0 ? <p className="m-0 text-muted">{t('uiRefundNone')}</p> : (
+          <Radio.Root value={paymentId ?? ''} onValueChange={setPaymentId} aria-label={t('uiRefundPick')} className="flex flex-col gap-2">
+            <h2 className="text-h4">{t('uiRefundPick')}</h2>
+            {r.payments.map((p) => (
+              <ChoiceRow key={p.id} value={String(p.id)} badge={p.requested ? <span className="text-sm text-muted">{t('uiRefundAsked')}</span> : undefined}>
+                {p.points === null ? `${p.stars} ⭐` : t('uiPurchaseLine', { points: p.points, stars: p.stars })} · {new Date(p.createdAt).toLocaleDateString()}
+              </ChoiceRow>
+            ))}
+          </Radio.Root>
+        )}</Q>
+        <Field id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onFocus={reveal} onChange={(e) => setReason(e.target.value)} />
         {send.error && <ErrorLine e={send.error} />}
       </Screen>
     </Authed>
@@ -135,7 +149,7 @@ export function Pro() {
             <p className="m-0 font-heading text-h3 font-bold">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
             {e.pro.active
               ? <><p className="m-0 flex items-center gap-2 font-semibold text-success"><Icon name="checkCircle" />{t('uiProActive')}</p><Button variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('uiProCancel')}</Button></>
-              : <Button variant="accent" trailing="star" disabled={buy.isPending} onClick={() => buy.mutate()}>{t('uiProSubscribe')}</Button>}
+              : <Button variant="accent" trailing="star" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(); }}>{t('uiProSubscribe')}</Button>}
           </Card>
         )}</Q>
       </Screen>

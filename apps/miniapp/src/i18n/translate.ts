@@ -15,7 +15,7 @@ const LRI = '\u2066', FSI = '\u2068', PDI = '\u2069';
 const BRAND = /Archajon|Telegram|Stars/g;
 const isolate = (v: string | number): string => (typeof v === 'number' ? `${LRI}${v}${PDI}` : `${FSI}${v}${PDI}`);
 
-/** Stored choice first, then the Telegram user's language, then the browser's, then uz (the default). */
-export function initialLang(stored: string | null, telegram: string | null, browser: string | null): Lang {
-  return pickLang(stored ?? telegram ?? browser);
+/** ARCHA.32: this device's choice first, then the language saved on the account (API /v1/auth), else uz. Never Telegram's or the browser's language. */
+export function initialLang(stored: string | null, saved: string | null): Lang {
+  return pickLang(stored ?? saved);
 }

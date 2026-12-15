@@ -38,7 +38,7 @@ function mount(initial: string) {
     { path: '/home', element: <Home /> }, { path: '/board', element: <Board /> },
   ], { initialEntries: [initial] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={qc}><I18nProvider telegramLang="uz"><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><I18nProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
   return router;
 }
 beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; h.launch.startParam = null; resetDeepLink(); h.pay.mockReset(); });
@@ -155,6 +155,25 @@ describe('store (Stars)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^To'lash:/ }));
     await screen.findByText("To'lov bekor qilindi");
     expect(calls.filter((c) => c.path === '/v1/me/balance')).toHaveLength(1);
+  });
+  it('W1-3: while Telegram opens the invoice the button shows a spinner and is disabled; a second tap creates no second invoice', async () => {
+    h.handler = route({ 'GET /v1/me/balance': () => json({ balance: 5 }), 'POST /v1/invoices': () => json({ invoiceId: 'i1', link: 'l', stars: 19, expiresAt: 'x' }, 201) });
+    let finish!: (r: string) => void;
+    h.pay.mockImplementation(() => new Promise((res) => { finish = res; }));
+    calls.length = 0;
+    mount('/store');
+    await screen.findByText('5 ball', { selector: 'p' });
+    fireEvent.click(screen.getByRole('button', { name: /Sotib olish: 5 ball/ }));
+    const pay = await screen.findByRole('button', { name: /^To'lash:/ });
+    fireEvent.click(pay);
+    await waitFor(() => expect((screen.getByRole('button', { name: /^To'lash:/ }) as HTMLButtonElement).disabled).toBe(true));
+    expect(screen.getByTestId('spinner')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^To'lash:/ }).getAttribute('aria-busy')).toBe('true');
+    fireEvent.click(pay); fireEvent.click(pay);
+    finish('cancelled');
+    await screen.findByText("To'lov bekor qilindi");
+    expect(calls.filter((c) => c.path === '/v1/invoices')).toHaveLength(1);
+    expect(h.pay).toHaveBeenCalledTimes(1);
   });
   it('an invoice the API refuses shows the failure text, not a crash', async () => {
     h.handler = route({ 'GET /v1/me/balance': () => json({ balance: 5 }), 'POST /v1/invoices': () => json({ error: 'RATE_LIMITED' }, 429) });

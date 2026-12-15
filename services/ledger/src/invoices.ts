@@ -127,7 +127,9 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
     values (${r.userId}, ${itemId}, ${stars}, ${payload}, 'created', now() + make_interval(mins => ${INVOICE_TTL_MINUTES}), ${d.sql.json(meta as never)})
     returning id, expires_at`;
   try {
-    const link = await d.createLink({ title, description, payload, stars, ...(subscription ? { subscriptionPeriodSeconds: PRO_SUBSCRIPTION.periodSeconds } : {}) });
+    // W1-3: Telegram's createInvoiceLink is sometimes slow or drops once (real phone: ~5 s, first invoice cancelled). One retry with the same payload; an unused link is harmless.
+    const input = { title, description, payload, stars, ...(subscription ? { subscriptionPeriodSeconds: PRO_SUBSCRIPTION.periodSeconds } : {}) };
+    const link = await d.createLink(input).catch(() => d.createLink(input));
     await d.sql`update ledger.invoices set link = ${link} where id = ${row!.id}`;
     return { ok: true, invoiceId: row!.id, link, stars, expiresAt: row!.expires_at.toISOString() };
   } catch {

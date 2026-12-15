@@ -36,7 +36,7 @@ function mount(initial: string) {
     { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
   ], { initialEntries: [initial] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(<QueryClientProvider client={qc}><I18nProvider telegramLang="uz"><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
+  render(<QueryClientProvider client={qc}><I18nProvider><ToastProvider><RouterProvider router={router} /></ToastProvider></I18nProvider></QueryClientProvider>);
   return router;
 }
 beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; });
@@ -111,13 +111,49 @@ describe('money forms', () => {
     expect(body).toMatchObject({ toUserId: 42, amount: 5 });
     expect(body.key).toMatch(/^send-/);
   });
-  it('refund: sends the receipt id and the optional reason', async () => {
-    h.handler = route({ 'POST /v1/me/refund-requests': () => json({ id: 1, status: 'pending' }, 201) });
+  const PAYS = { payments: [{ id: 9, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00.000Z' }, { id: 8, stars: 35, points: 10, requested: true, createdAt: '2026-12-14T10:00:00.000Z' }], nextCursor: null };
+  it('W1-4 refund: lists the own paid packs, the person picks one, the request names the payment id (no charge id) with the optional reason', async () => {
+    h.handler = route({ 'GET /v1/me/payments': () => json(PAYS), 'POST /v1/me/refund-requests': () => json({ id: 1, status: 'requested' }, 201) });
     mount('/refund');
-    fireEvent.change(await screen.findByLabelText(/To'lov raqami/), { target: { value: 'chg_123' } });
+    const rows = await screen.findAllByRole('radio');
+    expect(rows).toHaveLength(2);
+    expect(screen.getByText(/5 ball, 19 ⭐/)).toBeTruthy();
+    expect(screen.getByText("So'rov yuborilgan")).toBeTruthy();                    // the second one already has an open request
+    expect(screen.queryByLabelText(/To'lov raqami/)).toBeNull();                    // nothing to type
+    const send = screen.getByRole('button', { name: 'Yuborish' });
+    expect(send.hasAttribute('disabled')).toBe(true);                               // nothing picked yet
+    fireEvent.click(rows[0]!);
+    fireEvent.change(screen.getByLabelText('Sabab (ixtiyoriy)'), { target: { value: 'xato' } });
     fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
     await screen.findByText("So'rov yuborildi");
-    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ chargeId: 'chg_123' });
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ paymentId: 9, reason: 'xato' });
+  });
+  it('W1-4 refund: the reason field scrolls into view when the keyboard opens', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const scroll = vi.fn(); Element.prototype.scrollIntoView = scroll;
+    h.handler = route({ 'GET /v1/me/payments': () => json(PAYS) });
+    mount('/refund');
+    fireEvent.focus(await screen.findByLabelText('Sabab (ixtiyoriy)'));
+    await vi.advanceTimersByTimeAsync(400);
+    expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'smooth' });
+    vi.useRealTimers();
+  });
+  it('W1-5 refund: a second request for the same payment says so in plain words, not "already done"', async () => {
+    h.handler = route({ 'GET /v1/me/payments': () => json(PAYS), 'POST /v1/me/refund-requests': () => json({ error: 'ALREADY_REQUESTED' }, 409) });
+    mount('/refund');
+    fireEvent.click((await screen.findAllByRole('radio'))[0]!);
+    fireEvent.click(screen.getByRole('button', { name: 'Yuborish' }));
+    await screen.findByText("Bu to'lov uchun qaytarish so'rovi allaqachon yuborilgan.");
+    expect(screen.queryByText('Bu allaqachon bajarilgan.')).toBeNull();
+  });
+  it('W1-4 refund: nothing refundable shows an empty note; a failing list shows the retry state', async () => {
+    h.handler = route({ 'GET /v1/me/payments': () => json({ payments: [], nextCursor: null }) });
+    mount('/refund');
+    await screen.findByText("Qaytarishga to'lov yo'q");
+    cleanup();
+    h.handler = route({});
+    mount('/refund');
+    await screen.findByRole('button', { name: 'Qayta urinish' });
   });
 });
 

@@ -1789,6 +1789,68 @@
           "why": "rejalashtirilgan ish yo'q"
         }
       }
+    },
+    {
+      "id": "L30",
+      "name": "Qaytarish tanlovi (W1-4): GET /v1/payments/:userId (faqat o'zining to'langan, qaytarilmagan paketlari, id lar, chargeId yo'q) va POST /v1/refund-requests paymentId bo'yicha; Telegram invoys havolasi bir marta qayta uriniladi (W1-3)",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "na",
+          "why": "yangi jadval yo'q: ledger.stars_payments va refund_requests ishlatiladi"
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "oddiy select"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::app.get('/v1/payments/:userId'",
+            "grep:services/ledger/src/invoices.ts::d.createLink(input))",
+            "test:services/ledger/test/refund-requests.test.ts::shows nobody else"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/ledger-client.ts::/v1/payments/"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/refund-requests.test.ts::lists the own paid, not refunded points packs",
+            "test:services/ledger/test/refund-requests.test.ts::a refund request by payment id works for the owner",
+            "test:services/ledger/test/invoices.test.ts::W1-3: one dropped Telegram call is retried"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/refund-requests.test.ts::a refund request by payment id works for the owner"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L30-other-users",
+            "mutation:L30-refunded-listed",
+            "mutation:L30-owner-unchecked",
+            "mutation:L30-invoice-no-retry"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/FLOWS.md::GET /v1/payments/:userId"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
+        }
+      }
     }
   ]
 }

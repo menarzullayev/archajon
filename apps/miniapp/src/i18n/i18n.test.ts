@@ -28,11 +28,10 @@ describe('translate', () => {
   it('only Arabic is right to left', () => {
     expect(LANGS.map((l) => [l, dirOf(l)]).filter(([, d]) => d === 'rtl')).toEqual([['ar', 'rtl']]);
   });
-  it('initialLang: stored choice beats Telegram beats browser, unknown falls to uz', () => {
-    expect(initialLang('ru', 'en', 'kk')).toBe('ru');
-    expect(initialLang(null, 'en-US', 'kk')).toBe('en');
-    expect(initialLang(null, null, 'tg-TJ')).toBe('tg');
-    expect(initialLang(null, 'fr', 'de')).toBe('uz');
-    expect(initialLang(null, null, null)).toBe('uz');
+  it('initialLang: this device\'s choice beats the saved account language; never Telegram or the browser; unknown falls to uz', () => {
+    expect(initialLang('ru', 'en')).toBe('ru');
+    expect(initialLang(null, 'tg')).toBe('tg');
+    expect(initialLang(null, 'fr')).toBe('uz');
+    expect(initialLang(null, null)).toBe('uz');
   });
 });

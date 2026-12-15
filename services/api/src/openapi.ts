@@ -134,6 +134,10 @@ export const Responses = {
     transactions: z.array(z.object({ id: z.number().int(), delta: z.number().int(), balanceAfter: z.number().int(), reason: z.string(), chargeId: z.string().nullable(), createdAt: date })),
     nextCursor: z.number().int().nullable(),
   }),
+  payments: z.object({
+    payments: z.array(z.object({ id: z.number().int(), stars: z.number().int(), points: z.number().int().nullable(), requested: z.boolean(), createdAt: date })),
+    nextCursor: z.number().int().nullable(),
+  }),
   jobList: z.object({
     jobs: z.array(z.object({ id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']), createdAt: date, finishedAt: date.nullable(), hasFile: z.boolean(), refunded: z.boolean() })),
     nextCursor: z.string().uuid().nullable(),
@@ -222,6 +226,7 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(422, 'TRANSFER_SELF'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'post', path: '/v1/me/refund-requests', tag: 'billing', summary: 'Ask for a refund of an unspent points pack (an admin decides)', auth: 'session', body: RefundBody, status: 201, response: Responses.refundRequest,
     errors: { ...E(400, 'INVALID_BODY'), ...E(404, 'PAYMENT_NOT_FOUND'), ...E(409, 'NOT_REFUNDABLE', 'REFUND_WINDOW_CLOSED', 'POINTS_USED', 'ALREADY_REQUESTED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/me/payments', tag: 'billing', summary: 'The caller\'s paid, not yet refunded points packs, newest first, keyset pagination; ids only (the refund request names a payment by id, the charge id is never returned)', auth: 'session', query: EntriesQuery, status: 200, response: Responses.payments, errors: { ...E(400, 'INVALID_QUERY'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'delete', path: '/v1/me/subscription', tag: 'billing', summary: 'Stop Pro auto-renewal', auth: 'session', status: 200, response: Responses.subscription, errors: { ...E(404, 'NO_ACTIVE_SUBSCRIPTION'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/v1/admin/actions', tag: 'admin', summary: 'The admin actions the caller\'s role may run (ARCHA.30)', auth: 'staff', status: 200, response: Responses.adminActions, errors: E(403, 'FORBIDDEN') },
   { method: 'post', path: '/v1/admin/actions', tag: 'admin', summary: 'Run, prepare, confirm or cancel one admin action: role x action permission, reason, two-step for high risk, audit and view log (ARCHA.30)', auth: 'staff', body: AdminActionBody, status: 200, response: Responses.adminResult,

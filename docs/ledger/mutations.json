@@ -781,6 +781,54 @@
     "test/invoices.test.ts"
    ],
    "why": "a Kazakh buyer would see a Russian invoice title"
+  },
+  {
+   "id": "L30-other-users",
+   "cap": "L30",
+   "file": "services/ledger/src/app.ts",
+   "find": "where p.user_id = ${id.data} and p.status = 'paid'",
+   "replace": "where (${id.data}::bigint is not null) and p.status = 'paid'",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/refund-requests.test.ts"
+   ],
+   "why": "a person's refund picker would list everybody's payments"
+  },
+  {
+   "id": "L30-refunded-listed",
+   "cap": "L30",
+   "file": "services/ledger/src/app.ts",
+   "find": "p.status = 'paid' and p.kind = 'points_pack' and (",
+   "replace": "p.kind = 'points_pack' and (",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/refund-requests.test.ts"
+   ],
+   "why": "already refunded payments would be offered for a refund again"
+  },
+  {
+   "id": "L30-owner-unchecked",
+   "cap": "L30",
+   "file": "services/ledger/src/app.ts",
+   "find": "if (!pay || Number(pay.user_id) !== b.userId) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
+   "replace": "if (!pay) return { code: 404, json: { error: 'PAYMENT_NOT_FOUND' } } as const;",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/refund-requests.test.ts"
+   ],
+   "why": "anybody could ask a refund of somebody else's payment by its id"
+  },
+  {
+   "id": "L30-invoice-no-retry",
+   "cap": "L30",
+   "file": "services/ledger/src/invoices.ts",
+   "find": ".catch(() => d.createLink(input))",
+   "replace": ".catch((e) => { throw e; })",
+   "pkg": "services/ledger",
+   "tests": [
+    "test/invoices.test.ts"
+   ],
+   "why": "one dropped Telegram call would again leave the first invoice cancelled"
   }
  ]
 }

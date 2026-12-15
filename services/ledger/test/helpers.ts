@@ -24,9 +24,10 @@ export class FakeTelegram implements TelegramPort {
     this.cancels.push([userId, chargeId, canceled]);
     if (this.failCancel) throw new Error('telegram down');
   }
+  failLinks = 0;   // the next N calls fail, then it recovers
   async createInvoiceLink(i: { title: string; description: string; payload: string; stars: number; subscriptionPeriodSeconds?: number }) {
     this.links.push(i);
-    if (this.failLink) throw new Error('telegram down');
+    if (this.failLink || this.failLinks > 0) { this.failLinks = Math.max(0, this.failLinks - 1); throw new Error('telegram down'); }
     return `https://t.me/$invoice-${this.links.length}-${i.payload.slice(4, 12)}`;
   }
 }

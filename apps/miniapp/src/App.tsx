@@ -71,7 +71,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
   }]), [launch.scheme]);
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider telegramLang={launch.languageCode}>
+      <I18nProvider>
         <BootProvider launch={launch}><RouterProvider router={router} /></BootProvider>
       </I18nProvider>
     </QueryClientProvider>

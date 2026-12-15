@@ -230,7 +230,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/trees.test.ts::sets region and language, rejects anything else",
-            "test:services/api/test/auth.test.ts::normalises language tags like pt-BR to the DB format"
+            "test:services/api/test/auth.test.ts::a new account is Uzbek whatever Telegram says"
           ]
         },
         "caller": {
@@ -3331,6 +3331,83 @@
             "grep:docs/ops/LEGAL-PAGES.md::LEGAL_DIST_DIR",
             "grep:docs/api/STATUS.md::LEGAL_DIST_DIR"
           ]
+        }
+      }
+    },
+    {
+      "id": "AP42",
+      "name": "Qaytarish uchun to'lovlar ro'yxati (W1-4): GET /v1/me/payments (ledger GET /v1/payments/:userId), faqat sessiya foydalanuvchisi, chargeId qaytmaydi; POST /v1/me/refund-requests paymentId yoki chargeId bilan (aynan bittasi)",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/billing.ts::app.get('/v1/me/payments'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/payments.test.ts::defaults to 20 rows",
+            "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY",
+            "test:services/api/test/invoices.test.ts::POST /v1/me/refund-requests passes the user and charge to the ledger"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/payments.test.ts::always asks for the session user",
+            "test:services/api/test/idor.test.ts::money operations act on the session user only",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/payments.test.ts::defaults to 20 rows"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/payments.test.ts::returns the ledger"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/screens/Money.tsx::/v1/me/payments",
+            "test:apps/miniapp/src/screens/more.test.tsx::W1-4 refund: lists the own paid packs"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/payments.test.ts::returns the ledger"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "faqat o'qish; sahifalash barqarorligi ledgerda (L30)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP42-other-user",
+            "mutation:AP42-cursor-dropped",
+            "mutation:AP42-both-refs-allowed"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/me/payments",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "operatsion ish yo'q"
         }
       }
     }

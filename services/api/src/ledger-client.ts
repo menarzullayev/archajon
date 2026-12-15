@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { EntitlementsResponse, EntriesResponse, InvoiceResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { EntitlementsResponse, EntriesResponse, InvoiceResponse, PaymentsResponse, SpendResponse, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -29,7 +29,9 @@ export interface LedgerClient {
   /** D6: points from one user to another, 50 a day per sender. */
   transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }): Promise<{ balance: number; duplicate: boolean }>;
   /** D7: the user asks to have an unspent points pack refunded; an admin decides later. */
-  requestRefund(userId: number, telegramChargeId: string, reason?: string): Promise<{ id: number; status: 'requested' }>;
+  requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string): Promise<{ id: number; status: 'requested' }>;
+  /** One page of the person's paid, not yet refunded points packs, newest first (ids only, no charge ids). */
+  payments(userId: number, limit: number, cursor?: number): Promise<PaymentsResponse>;
   /** One page of the person's points history, newest first (`cursor` = nextCursor of the previous page). */
   entries(userId: number, limit: number, cursor?: number): Promise<EntriesResponse>;
   /** Gives a spend back when the paid work failed. Idempotent. */
@@ -102,6 +104,12 @@ export class HttpLedgerClient implements LedgerClient {
     if (!res.ok) throw new Error(`ledger responded ${res.status}`);
     return EntriesResponse.parse(await res.json());
   }
+  async payments(userId: number, limit: number, cursor?: number): Promise<PaymentsResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/payments/${userId}?limit=${limit}${cursor ? `&cursor=${cursor}` : ''}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    if (!res.ok) throw new Error(`ledger responded ${res.status}`);
+    return PaymentsResponse.parse(await res.json());
+  }
   cancelSubscription(userId: number) { return this.post('/v1/subscriptions/cancel', { userId }, z.object({ cancelled: z.literal(true), validUntil: z.string() }), 12_000); }
   redeemPromo(userId: number, code: string, country?: string) {
     return this.post('/v1/promo/redeem', { userId, code, ...(country ? { country } : {}) }, z.object({ balance: z.number().int(), duplicate: z.boolean() }), 5_000);
@@ -109,8 +117,8 @@ export class HttpLedgerClient implements LedgerClient {
   transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }) {
     return this.post('/v1/transfers', req, z.object({ balance: z.number().int(), duplicate: z.boolean() }), 5_000);
   }
-  requestRefund(userId: number, telegramChargeId: string, reason?: string) {
-    return this.post('/v1/refund-requests', { userId, telegramChargeId, ...(reason ? { reason } : {}) }, z.object({ id: z.number().int(), status: z.literal('requested') }), 5_000);
+  requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string) {
+    return this.post('/v1/refund-requests', { userId, ...('chargeId' in ref ? { telegramChargeId: ref.chargeId } : { paymentId: ref.paymentId }), ...(reason ? { reason } : {}) }, z.object({ id: z.number().int(), status: z.literal('requested') }), 5_000);
   }
   spend(req: SpendRequest): Promise<SpendResponse> { return this.post('/v1/spend', req, SpendResponse, 5_000); }
   refundSpend(req: SpendRefundRequest): Promise<{ credited: number; balance: number; duplicate: boolean }> {
