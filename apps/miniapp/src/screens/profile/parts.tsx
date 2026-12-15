@@ -58,7 +58,7 @@ export function ThemeRow() {
     <div className="px-4 py-3">
       <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
         {(['dark', 'light'] as const).map((m) => (
-          <Radio.Item key={m} value={m} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
+          <Radio.Item key={m} value={m} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
         ))}
       </Radio.Root>
     </div>

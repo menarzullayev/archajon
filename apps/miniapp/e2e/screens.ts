@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { DICTS, type Key, type Lang } from '@archajon/shared/i18n';
 import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, launchHash, mockApi, onboarded } from './harness.ts';
 
 // The screen catalogue used by the visual-regression and accessibility specs: how to reach each key screen with the mocked Telegram + API.
@@ -19,7 +20,7 @@ async function answerQuestions(page: Page, n: number) {
   for (let i = 0; i < n; i++) { await page.getByRole('radio').first().click(); await accent(page).click(); }
 }
 
-const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', hasTree: true };
+const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: true };
 const JOB = { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: "Archa yonadi, qor yog'adi,\nYangi yil quvonch olib keladi.", hasFile: false, refunded: false };
 const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me': { json: ME },
@@ -34,14 +35,15 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
 };
 /** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
 // the profile page is grouped rows now (Stitch 53): pick a row by its Uzbek label, in the order the tests used to count them
-const PROFILE_ROWS = ['Hamyon', 'AI studiya', 'Yutuqlar', 'Viloyatingiz', 'Til', "Ma'lumotlarim", 'Yordam', 'Ilova haqida', 'Hisob cheklangan'];
+const PROFILE_ROWS: Key[] = ['uiWalletTitle', 'uiAiTitle', 'uiAchTitle', 'uiRegionTitle', 'uiLanguage', 'uiDataTitle', 'uiHelpTitle', 'uiAboutTitle', 'uiBlockedTitle'];
+const rowLabel = async (p: Page, row: number) => DICTS[(await p.locator('html').getAttribute('lang')) as Lang][PROFILE_ROWS[row]!]; // the row text in the page's own language
 const profileRow = (row: number | null, ready: string) => async (p: Page) => {
   await onboarded(p);
   await p.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
   await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
   await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
   await p.locator('nav a').nth(4).click();
-  if (row !== null) await p.locator('main').getByRole('button', { name: new RegExp(`^${PROFILE_ROWS[row]}`) }).click();
+  if (row !== null) await p.locator('main').getByRole('button', { name: new RegExp(`^${await rowLabel(p, row)}`) }).click();
   await p.locator(ready).first().waitFor();
 };
 const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.locator(ready).first().waitFor(); };

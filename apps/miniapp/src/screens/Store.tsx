@@ -56,7 +56,7 @@ export function Store() {
           <ul className="m-0 grid grid-cols-2 gap-3 p-0">
             {POINT_PACKS.map((p) => (
               <li key={p.id} className="relative flex list-none flex-col items-center gap-3 rounded-(--radius-base) bg-surface p-4 text-center">
-                {p.points === POPULAR_POINTS && <span className="absolute -top-2 start-1/2 -translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
+                {p.points === POPULAR_POINTS && <span className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
                 <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name="sparkles" /></span>
                 <span className="min-w-0 font-heading text-lg font-bold">{t('uiPackPoints', { n: p.points })}</span>
                 <Button variant="accent" trailing="star" className="!px-3" disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
