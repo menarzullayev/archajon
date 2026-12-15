@@ -158,6 +158,8 @@ for (const [name, reply, expected] of [
   await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me/transactions': reply });
   await toHistory(page);
   await expect(page.getByText(expected)).toBeVisible({ timeout: 15_000 }); // a 5xx is retried twice before the error state shows
+});
+
 const BOARD_ME = { category: 'points', period: 'today', computedAt: '2026-12-15T10:05:00Z', me: { rank: 12, score: 3, treeId: TREE_ID, title: 'Anvarning archasi', listed: true },
   entries: [{ rank: 1, treeId: TREE_ID.replace('1111', '2222'), title: 'Sevaraning archasi', level: 'plain', ownerName: 'Sevara', guessCount: 9, isMe: false }] };
 
