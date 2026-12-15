@@ -728,6 +728,103 @@
         "test/admin-endpoints.test.ts"
       ],
       "why": "every sync would rewrite every price row"
+    },
+    {
+      "id": "AD19-refunded-counted",
+      "cap": "AD19",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "and sp.paid_at < r.b and sp.refunded_at is null group by 1)",
+      "replace": "and sp.paid_at < r.b group by 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "refunded purchases would count as revenue of a source"
+    },
+    {
+      "id": "AD19-last-day-lost",
+      "cap": "AD19",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "((p_to + 1)::timestamp at time zone 'Asia/Tashkent') as b",
+      "replace": "(p_to::timestamp at time zone 'Asia/Tashkent') as b",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "the last day of the range would be missing from the report"
+    },
+    {
+      "id": "AD19-deleted-trees-counted",
+      "cap": "AD19",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "and tr.created_at < r.b and tr.deleted_at is null group by 1)",
+      "replace": "and tr.created_at < r.b group by 1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "deleted trees would count as created"
+    },
+    {
+      "id": "AD19-erase-source-kept",
+      "cap": "AD19",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "  delete from core.user_sources where user_id = new.id;\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "a deleted account would keep its marketing source"
+    },
+    {
+      "id": "AD19-erase-purchases-kept",
+      "cap": "AD19",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "  delete from core.source_purchases where user_id = new.id;\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "a deleted account would keep its purchase rows"
+    },
+    {
+      "id": "AD19-roles-widened",
+      "cap": "AD19",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": "name: 'marketing.sources_report', risk: 'low', roles: ['owner', 'finance', 'viewer'],",
+      "replace": "name: 'marketing.sources_report', risk: 'low', roles: ['owner', 'finance', 'viewer', 'support'],",
+      "pkg": "services/api",
+      "tests": [
+        "test/admin-matrix.test.ts",
+        "test/sources.test.ts"
+      ],
+      "why": "support staff could read the marketing report"
+    },
+    {
+      "id": "AD19-range-cap-off",
+      "cap": "AD19",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": "/ 86_400_000 < MAX_REPORT_DAYS)",
+      "replace": "/ 86_400_000 < 1e9)",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "one call could scan the whole history"
+    },
+    {
+      "id": "AD19-bad-date-accepted",
+      "cap": "AD19",
+      "file": "services/api/src/admin/actions/platform.ts",
+      "find": ".refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d));",
+      "replace": ";",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "a date that does not exist (2026-02-30) would reach the database and fail with a 500"
     }
   ]
 }

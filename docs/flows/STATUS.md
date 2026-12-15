@@ -19,7 +19,7 @@ Run alone: `pnpm --filter @archajon/flows test` (about 15 s, one embedded Postgr
 | 4 concurrency: no overdraw, idempotent retries, parallel guesses, refund race | flow4-concurrency | PASSED (8 tests) |
 | 5 admin: two-step points adjustment, audit rows = ledger entries | flow5-admin | PASSED (4 tests) |
 | 6 under-13: account deleted, sessions revoked | flow6-under13 | PASSED (2 tests) |
-| known bugs FLOWS-1..3 | flow7-known-findings | SKIPPED (3) - see FINDINGS.md; fail with `FLOWS_KNOWN=1` as intended |
+| known bugs FLOWS-1..3 (all fixed, ordinary tests; FLOWS-1 has two: first_tree and the five-friends ladder) | flow7-known-findings | PASSED (4 tests) - see FINDINGS.md |
 | harness smoke | smoke | PASSED (1) |
 
 Ledger invariants checked after every money flow (`expectLedgerInvariants`): balance = sum of entries, no negative balance, no duplicate idempotency keys, each `balance_after` equals the running sum.

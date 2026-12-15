@@ -1,4 +1,4 @@
-// kk + tg: every language list of the API accepts the product's five languages (the DB regex already allowed any 2-3 letters).
+// kk, tg, tr, ar: every language list of the API accepts the product's seven languages (the DB regex already allowed any 2-3 letters).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { LANGS } from '@archajon/shared';
 import { LANGS as API_LANGS } from '../src/domain.ts';
@@ -10,13 +10,13 @@ afterAll(async () => { await env.close(); });
 beforeEach(async () => { await reset(env); await env.admin`truncate core.admin_broadcasts, core.notifications, core.content_reports, core.admin_users, core.admin_pending, core.audit_log cascade`; staff = await seedStaff(env); });
 
 describe('Kazakh and Tajik', () => {
-  it('the API list is the shared list of five', () => { expect([...API_LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg']); expect([...API_LANGS]).toEqual([...LANGS]); });
+  it('the API list is the shared list of seven', () => { expect([...API_LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar']); expect([...API_LANGS]).toEqual([...LANGS]); });
 
-  it('PUT /v1/me stores kk and tg; another language is still 400', async () => {
+  it('PUT /v1/me stores kk, tg, tr and ar; another language is still 400', async () => {
     const t = await mkUser(env, 1);
-    for (const l of ['kk', 'tg']) expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: l } })).json).toMatchObject({ languageCode: l });
+    for (const l of ['kk', 'tg', 'tr', 'ar']) expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: l } })).json).toMatchObject({ languageCode: l });
     expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'de' } })).status).toBe(400);
-    expect((await env.admin`select language_code from core.users where id = 1`)[0]!.language_code).toBe('tg');
+    expect((await env.admin`select language_code from core.users where id = 1`)[0]!.language_code).toBe('ar');
   });
 
   it('GET /v1/questions serves the kk bank, and the person\'s own language when no lang is asked', async () => {
@@ -46,4 +46,25 @@ describe('Kazakh and Tajik', () => {
     expect([r.status, (r.json.result ?? r.json).audience]).toEqual([200, 2]);
     expect((await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { name: 'extras.broadcast', input: { text: 'x', lang: 'de' }, reason: 'language test of the broadcast' } })).status).toBe(400);
   });
+});
+
+describe('Turkish and Arabic', () => {
+  it('GET /v1/questions serves the tr and ar banks separately and a content report in ar is stored with its language', async () => {
+    const t = await mkUser(env, 1);
+    await seedQuestions(env, 5, 'friends', 'tr'); await seedQuestions(env, 7, 'friends', 'ar');
+    const n = async (lang: string) => (await call(env, 'GET', `/v1/questions?topic=friends&lang=${lang}&limit=50`, { token: t })).json.questions.length;
+    expect([await n('tr'), await n('ar'), await n('kk')]).toEqual([5, 7, 0]);
+    const q = (await env.admin`select id from core.questions where lang = 'ar' limit 1`)[0]!.id;
+    expect((await call(env, 'POST', '/v1/content-reports', { token: t, body: { targetKind: 'question', questionId: q, lang: 'ar', reason: 'typo' } })).status).toBe(201);
+    expect((await env.admin`select lang from core.content_reports`)[0]!.lang).toBe('ar');
+  });
+  for (const lang of ['tr', 'ar'] as const) {
+    it(`a broadcast can target ${lang} and reaches only people whose language is ${lang}`, async () => {
+      await mkUser(env, 11); await mkUser(env, 12); await mkUser(env, 13);
+      await env.admin`update core.users set language_code = ${lang} where id in (11, 12)`;
+      const first = await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { name: 'extras.broadcast', input: { text: lang === 'ar' ? 'كل عام وأنتم بخير' : 'Yeni yılınız kutlu olsun', lang }, reason: 'language test of the broadcast' } });
+      const r = first.json?.status === 'pending' ? await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { confirm: first.json.token } }) : first;
+      expect([r.status, (r.json.result ?? r.json).audience]).toEqual([200, 2]);
+    });
+  }
 });

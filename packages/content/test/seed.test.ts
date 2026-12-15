@@ -75,3 +75,14 @@ describe('seed for chosen languages only (kk + tg for a database that already ha
     expect(sqlText).not.toContain('question_translations');
   });
 });
+
+describe('seed for tr + ar (Turkey and Middle East markets)', () => {
+  it('writes only tr and ar, 300 questions each, Arabic text intact', () => {
+    const sqlText = buildSeedSql(undefined, ['tr', 'ar']);
+    const inserts = sqlText.split('\n').filter((l) => l.startsWith('INSERT INTO core.questions'));
+    expect(inserts.length).toBe(600);
+    expect(inserts.every((l) => /SELECT '[a-z]+', '(tr|ar)', /.test(l))).toBe(true);
+    expect(sqlText).toMatch(/[\u0600-\u06FF]/);
+    expect(sqlText).toContain('ğ');
+  });
+});

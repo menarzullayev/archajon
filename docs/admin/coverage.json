@@ -1287,6 +1287,86 @@
           ]
         }
       }
+    },
+    {
+      "id": "AD19",
+      "name": "marketing.sources_report: manba kodi bo'yicha start, yaratilgan archa, xarid (sana oralig'i, Toshkent kuni, ikki chet ham kiradi); migratsiya 0032 core.source_report",
+      "moneyCritical": false,
+      "cells": {
+        "action": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/admin/actions/platform.ts::marketing.sources_report",
+            "test:services/api/test/sources.test.ts::groups starts, trees and purchases per source for the range, refunded purchases not counted"
+          ]
+        },
+        "permission": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::moderator and support may not read it; the others may",
+            "grep:services/api/test/admin-matrix.test.ts::'marketing.sources_report'"
+          ]
+        },
+        "confirm": {
+          "status": "na",
+          "why": "past xavfli o'qish (risk low): tasdiq kerak emas"
+        },
+        "privacy": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::deleting the account removes the source and its purchases",
+            "test:packages/db/tests/v13_achievements_sources_test.sql::0032: deleting the account removes its source and purchases"
+          ]
+        },
+        "audit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::is audited like every admin action"
+          ]
+        },
+        "limit": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/sources.test.ts::refuses %s",
+            "test:services/api/test/sources.test.ts::a range of exactly 366 days is allowed"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/admin/src/auth/matrix.ts::marketing.sources_report",
+            "grep:docs/admin/STATUS.md::marketing.sources_report"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/db/tests/v13_achievements_sources_test.sql::0032: yt row",
+            "test:packages/db/tests/v13_achievements_sources_test.sql::0032: only sources with activity",
+            "test:services/api/test/sources.test.ts::a day is a Tashkent day with both ends inclusive",
+            "grep:packages/db/test/achievements-sources-sql.test.ts::the SQL test file bites"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AD19-refunded-counted",
+            "mutation:AD19-last-day-lost",
+            "mutation:AD19-deleted-trees-counted",
+            "mutation:AD19-erase-source-kept",
+            "mutation:AD19-erase-purchases-kept",
+            "mutation:AD19-roles-widened",
+            "mutation:AD19-range-cap-off",
+            "mutation:AD19-bad-date-accepted"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/admin/STATUS.md::AD19"
+          ]
+        }
+      }
     }
   ]
 }

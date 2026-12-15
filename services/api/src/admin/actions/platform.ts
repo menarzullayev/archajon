@@ -5,7 +5,19 @@ import { ADMIN_ROLES } from '../types.ts';
 
 const Role = z.enum(ADMIN_ROLES);
 
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((d) => !Number.isNaN(Date.parse(d)) && new Date(d).toISOString().startsWith(d));
+const MAX_REPORT_DAYS = 366;
+
 export const platform = [
+  // marketing: starts, trees created and purchases per source code over a date range (Asia/Tashkent days, both ends inclusive). Aggregates only: no person is named.
+  defineAction({
+    name: 'marketing.sources_report', risk: 'low', roles: ['owner', 'finance', 'viewer'],
+    input: z.strictObject({ from: day, to: day }).refine((r) => r.from <= r.to && (Date.parse(r.to) - Date.parse(r.from)) / 86_400_000 < MAX_REPORT_DAYS),
+    async run(c, i) {
+      const rows = await c.sql<{ source: string; starts: string; trees: string; purchases: string; stars: string }[]>`select * from core.source_report(${i.from}::date, ${i.to}::date)`;
+      return { from: i.from, to: i.to, sources: rows.map((r) => ({ source: r.source, starts: Number(r.starts), trees: Number(r.trees), purchases: Number(r.purchases), stars: Number(r.stars) })) };
+    },
+  }),
   // who looked at what: readable by the owner only, never editable
   defineAction({
     name: 'admin.view_log', risk: 'low', roles: ['owner'],

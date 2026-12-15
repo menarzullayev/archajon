@@ -61,7 +61,7 @@ export function Create() {
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
       <Screen align="center" title={t('uiPreviewTitle')} art={<div className="relative w-full"><Confetti /><Tree ornaments={[]} /></div>} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
-        <div className="w-full text-left"><Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} /></div>
+        <div className="w-full text-start"><Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} /></div>
       </Screen>
     );
   }

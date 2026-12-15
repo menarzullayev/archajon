@@ -37,9 +37,12 @@ const P = {
 } as const;
 export type IconName = keyof typeof P;
 
-export function Icon({ name, size = 24, ...p }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
+/** Icons that point in a reading direction: flipped in right-to-left text. */
+const MIRROR: ReadonlySet<IconName> = new Set<IconName>(['back', 'arrowRight']);
+
+export function Icon({ name, size = 24, className, ...p }: { name: IconName; size?: number } & Omit<SVGProps<SVGSVGElement>, 'name'>) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false" {...p}>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false" className={MIRROR.has(name) ? `rtl:-scale-x-100 ${className ?? ''}`.trim() : className} {...p}>
       <path d={P[name]} />
     </svg>
   );

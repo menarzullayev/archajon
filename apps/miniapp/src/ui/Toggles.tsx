@@ -28,7 +28,7 @@ export function MuteToggle() {
   );
 }
 
-/** Pill showing the current language (globe + code); opens a sheet with all five. */
+/** Pill showing the current language (globe + code); opens a sheet with all seven. */
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
   const [open, setOpen] = useState(false);

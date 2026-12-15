@@ -828,7 +828,7 @@
       "id": "AP25-tree-created-missing",
       "cap": "AP25",
       "file": "services/api/src/routes/trees.ts",
-      "find": "await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', {});",
+      "find": "await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', src ? { src } : {});",
       "replace": "/* no event */",
       "pkg": "services/api",
       "tests": [
@@ -1762,6 +1762,54 @@
         "test/invoices.test.ts"
       ],
       "why": "a Kazakh or Tajik buyer would get an Uzbek invoice"
+    },
+    {
+      "id": "AP40-first-start-not-kept",
+      "cap": "AP40",
+      "file": "packages/db/migrations/0032_source_tracking.sql",
+      "find": "values (p_user, p_source) on conflict (user_id) do nothing;",
+      "replace": "values (p_user, p_source) on conflict (user_id) do update set source = excluded.source;",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "a later start link would overwrite the source the person first came from"
+    },
+    {
+      "id": "AP40-route-regex-off",
+      "cap": "AP40",
+      "file": "services/api/src/routes/internal.ts",
+      "find": "export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE) });",
+      "replace": "export const SourceBody = z.strictObject({ src: z.string() });",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "a malformed code would reach the database instead of a clean 400"
+    },
+    {
+      "id": "AP40-event-src-dropped",
+      "cap": "AP40",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "'tree_created', src ? { src } : {});",
+      "replace": "'tree_created', {});",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "tree_created would not carry the source, so trees per source could not be counted from events"
+    },
+    {
+      "id": "AP40-tree-created-lookup",
+      "cap": "AP40",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "select source from core.user_sources where user_id = ${uid}",
+      "replace": "select 'tg' as source from core.user_sources where user_id = ${uid}",
+      "pkg": "services/api",
+      "tests": [
+        "test/sources.test.ts"
+      ],
+      "why": "the event would carry a made-up source"
     }
   ]
 }

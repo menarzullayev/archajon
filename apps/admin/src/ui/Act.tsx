@@ -10,4 +10,4 @@ export function Act({ name, input, title, body, onDone, children, disabled, vari
   if (!can(name)) return null;
   return <Button {...(variant ? { variant } : {})} disabled={disabled ?? false} onClick={() => run({ name, input, title, ...(body ? { body } : {}), ...(onDone ? { onDone } : {}) })}>{children}</Button>;
 }
-export const kv = (k: string, v: ReactNode) => <div key={k} className="flex justify-between gap-3 border-b border-line py-1"><span className="text-muted">{k}</span><span className="text-right font-semibold">{v}</span></div>;
+export const kv = (k: string, v: ReactNode) => <div key={k} className="flex justify-between gap-3 border-b border-line py-1"><span className="text-muted">{k}</span><span className="text-end font-semibold">{v}</span></div>;

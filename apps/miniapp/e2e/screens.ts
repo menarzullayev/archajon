@@ -83,6 +83,6 @@ export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
 ];
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */
-export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en', storeLang = true) {
+export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en' | 'tr' | 'ar', storeLang = true) {
   await page.addInitScript(([th, lg, st]) => { localStorage.setItem('archajon.theme', th!); if (st === '1') localStorage.setItem('archajon.lang', lg!); }, [theme, lang, storeLang ? '1' : '0']);
 }

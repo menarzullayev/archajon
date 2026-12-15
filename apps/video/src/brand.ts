@@ -6,7 +6,7 @@ export const GREETING = { id: 'Greeting', width: 540, height: 960, fps: 30, dura
 export type GreetingProps = {
   name: string;
   recipientKind: 'friend' | 'family' | 'colleague' | 'teacher';
-  language: 'uz' | 'ru' | 'en' | 'kk' | 'tg';
+  language: 'uz' | 'ru' | 'en' | 'kk' | 'tg' | 'tr' | 'ar';
 };
 
 export const DEFAULT_PROPS: GreetingProps = { name: 'Aziza', recipientKind: 'friend', language: 'uz' };
@@ -31,5 +31,13 @@ export const TEXTS: Record<GreetingProps['language'], { title: string; kinds: Re
   tg: {
     title: 'Соли нав муборак',
     kinds: { friend: 'Дӯсти азизам', family: 'Наздиконам', colleague: 'Ҳамкорам', teacher: 'Устоди муҳтарам' },
+  },
+  tr: {
+    title: 'Yeni yılınız kutlu olsun',
+    kinds: { friend: 'Sevgili arkadaşım', family: 'Sevgili ailem', colleague: 'Sevgili meslektaşım', teacher: 'Sayın öğretmenim' },
+  },
+  ar: {
+    title: 'كل عام وأنتم بخير',
+    kinds: { friend: 'صديقي العزيز', family: 'عائلتي الغالية', colleague: 'زميلي العزيز', teacher: 'معلمي الفاضل' },
   },
 };

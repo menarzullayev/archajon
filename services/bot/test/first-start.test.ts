@@ -40,7 +40,7 @@ describe('ARCHA.32: Uzbek is also the answer when the stored language cannot be 
 });
 
 describe('ARCHA.32: the first /start message', () => {
-  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg)', async () => {
+  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg, tr, ar)', async () => {
     const me = person({ language_code: 'en' });
     await h.deliver(msg('/start', { from: me }));
     const m = last();
@@ -49,8 +49,8 @@ describe('ARCHA.32: the first /start message', () => {
     expect(m.buttons![0]).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]);
     expect(m.buttons![1]).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
     const langs = m.buttons!.slice(2).flat() as { text: string; callbackData: string }[];
-    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s']);
-    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ']);
+    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s']);
+    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية']);
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
   });
   it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {
@@ -215,8 +215,39 @@ describe('ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight 
       const me = person();
       h.api.events.length = 0;
       await h.deliver(msg(`/start ${payload}`.trim(), { from: me }));
-      expect(h.api.events, payload).toEqual([{ userId: me.id, name: 'start_pressed', props: { source } }]);
+      expect(h.api.events, payload).toEqual([{ userId: me.id, name: 'start_pressed', props: { source, ...(payload === 'ref_12345' ? { src: 'ref' } : {}) } }]);
     }
+  });
+  it('marketing source: src_<code> is recorded once with the code only; ref_<id> as \'ref\' (the id is never kept); everything else records nothing', async () => {
+    const cases: [string, string | null][] = [['src_ig', 'ig'], ['src_yt_anna_01', 'yt_anna_01'], ['src_' + 'a'.repeat(32), 'a'.repeat(32)], ['ref_12345', 'ref'],
+      ['src_', null], ['src_IG', null], ['src_a-b', null], ['src_' + 'a'.repeat(33), null], ['src_ig extra', null], ['', null], ['tree_nonsense', null]];
+    for (const [payload, src] of cases) {
+      const me = person();
+      h.api.sources.length = 0; h.api.events.length = 0;
+      await h.deliver(msg(`/start ${payload}`.trim(), { from: me }));
+      expect(h.api.sources, payload).toEqual(src ? [{ userId: me.id, src }] : []);
+      expect(h.api.events[0]!.props, payload).toEqual(src ? { source: payload.startsWith('ref_') ? 'referral' : 'plain', src } : h.api.events[0]!.props);
+      if (!src) expect(h.api.events[0]!.props, payload).not.toHaveProperty('src');
+    }
+  });
+  it('tree_<uuid> and sir_ deep links record no source and keep working', async () => {
+    const id = newTreeId(); const me = person();
+    h.api.byId.set(id, { treeId: id, title: 'X', guessCount: 0, ownerId: 9, ownerName: 'Ali' });
+    h.api.sources.length = 0;
+    await h.deliver(msg(`/start tree_${id}`, { from: me }));
+    await h.deliver(msg('/start sir_-1001234567890', { from: me }));
+    expect(h.api.sources).toEqual([]);
+    expect(last().text).toBe(t('uz', 'sirOpen'));
+  });
+  it('a start in a group records no source, and an API that is down does not stop the first message', async () => {
+    const me = person();
+    h.api.sources.length = 0;
+    await h.deliver(msg('/start src_ig', { from: me, chat: 'group' }));
+    expect(h.api.sources).toEqual([]);
+    h.api.failSource = true;
+    await h.deliver(msg('/start src_ig', { from: person() }));
+    h.api.failSource = false;
+    expect(last().text).toBe(t('uz', 'startPitch'));
   });
 });
 
@@ -412,6 +443,14 @@ describe('ARCHA.32: the HTTP port to the API', () => {
       expect(c.headers['x-internal-signature']).toBe(signInternal(HMAC_KEY, ts, c.body));
     }
     expect(JSON.parse(calls[1]!.body)).toEqual({ lang: 'ru' });
+  });
+  it('recordSource posts only the code to the person\'s source route, signed, and reads the answer strictly', async () => {
+    calls.length = 0;
+    const api = httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { recorded: true } })));
+    expect(await api.recordSource(5, 'ig')).toBe(true);
+    expect(calls.map((c) => `${c.method} ${c.url} ${c.body}`)).toEqual(['POST http://api.test/internal/users/5/source {"src":"ig"}']);
+    expect(calls[0]!.headers['x-internal-signature']).toBe(signInternal(HMAC_KEY, calls[0]!.headers['x-internal-timestamp']!, calls[0]!.body));
+    await expect(httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { nope: 1 } }))).recordSource(5, 'ig')).rejects.toThrow();
   });
   it('track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)', async () => {
     calls.length = 0;

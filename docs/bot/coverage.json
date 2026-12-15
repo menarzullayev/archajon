@@ -172,7 +172,7 @@
         "i18n": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/i18n.test.ts::uz, ru, en, kk and tg are all offered",
+            "test:services/bot/test/i18n.test.ts::uz, ru, en, kk, tg, tr and ar are all offered",
             "test:services/bot/test/validation.test.ts::after /lang ru, a refused pre-checkout and the inline result speak Russian",
             "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code"
           ]
@@ -1498,7 +1498,7 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg)",
+            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg, tr, ar)",
             "test:services/bot/test/first-start.test.ts::pressing /start again sends exactly the same message and changes nothing stored (idempotent)",
             "test:services/bot/test/first-start.test.ts::\"how it works\" answers with the three short steps and the same primary button"
           ]
@@ -1896,6 +1896,75 @@
             "test:services/bot/test/smoke-harness.test.ts::when Telegram refuses the delivery the scenario FAILS",
             "test:services/bot/test/smoke-harness.test.ts::without an animation configured the animation scenario says NOT TESTED"
           ]
+        }
+      }
+    },
+    {
+      "id": "B28",
+      "name": "Marketing manbasi: /start src_<kod> ([a-z0-9_]{1,32}) va ref_<id> ('ref'), faqat birinchi start, faqat shaxsiy chat; tree_ va sir_ havolalari o'zgarmaydi",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::START_SRC",
+            "test:services/bot/test/first-start.test.ts::marketing source: src_<code> is recorded once"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::marketing source: src_<code> is recorded once",
+            "test:services/bot/test/first-start.test.ts::tree_<uuid> and sir_ deep links record no source and keep working"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi vakolat yo'q: mavjud HMAC kanali (AP40); bot faqat kodni yuboradi"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::recordSource posts only the code",
+            "grep:services/bot/src/http-ports.ts::recordSource"
+          ]
+        },
+        "i18n": {
+          "status": "na",
+          "why": "yangi matn yo'q: javob o'zgarmaydi"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::a start in a group records no source, and an API that is down does not stop the first message",
+            "test:services/bot/test/first-start.test.ts::start_pressed source: plain, referral"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "har /start mustaqil; birinchisini API saqlaydi (AP40)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B28-src-uppercase",
+            "mutation:B28-src-too-long",
+            "mutation:B28-ref-id-kept",
+            "mutation:B28-group-records",
+            "mutation:B28-not-recorded",
+            "mutation:B28-event-without-src",
+            "mutation:B28-port-body"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B28"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "sozlama yo'q"
         }
       }
     }

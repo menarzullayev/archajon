@@ -662,7 +662,7 @@
         "an unknown event, bad props or a bad user id are refused and nothing is written",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > an unknown event, bad props or a bad user id are refused and nothing is written"
       ],
-      "seconds": 9.3
+      "seconds": 13.3
     },
     {
       "id": "AP25-props-unchecked",
@@ -674,7 +674,7 @@
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > every one of the eight events is accepted with a valid prop and refused with an unknown one (strict)",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > an unknown event, bad props or a bad user id are refused and nothing is written"
       ],
-      "seconds": 8.7
+      "seconds": 13.4
     },
     {
       "id": "AP25-hash-plain-id",
@@ -684,7 +684,7 @@
         "start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props"
       ],
-      "seconds": 9.8
+      "seconds": 14.3
     },
     {
       "id": "AP25-pepper-ignored",
@@ -694,7 +694,7 @@
         "start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props"
       ],
-      "seconds": 9.8
+      "seconds": 15.2
     },
     {
       "id": "AP25-owner-name-always",
@@ -704,7 +704,7 @@
         "ownerName is the first name; show_name_publicly=false hides it",
         "test/first-start.test.ts > ARCHA.32: the tree greeting names the owner only when the owner shows the name publicly > ownerName is the first name; show_name_publicly=false hides it"
       ],
-      "seconds": 9.6
+      "seconds": 16.6
     },
     {
       "id": "AP25-banned-flag",
@@ -714,17 +714,16 @@
         "reports ban, language and the notification switch of an existing person",
         "test/first-start.test.ts > ARCHA.32: what the bot may ask about a person (GET /internal/users/:id/status) > reports ban, language and the notification switch of an existing person"
       ],
-      "seconds": 9.9
+      "seconds": 14.6
     },
     {
       "id": "AP25-miniapp-opened-missing",
       "cap": "AP25",
       "caught": true,
       "failedTests": [
-        "logging in writes miniapp_opened (every time), creating the tree writes tree_created once",
-        "test/first-start.test.ts > ARCHA.32: the API itself writes miniapp_opened and tree_created > logging in writes miniapp_opened (every time), creating the tree writes tree_created once"
+        "test/first-start.test.ts [ test/first-start.test.ts ]"
       ],
-      "seconds": 10.3
+      "seconds": 7.4
     },
     {
       "id": "AP25-track-throws",
@@ -734,7 +733,7 @@
         "a failing analytics write never breaks the login (class name only is logged)",
         "test/first-start.test.ts > ARCHA.32: the API itself writes miniapp_opened and tree_created > a failing analytics write never breaks the login (class name only is logged)"
       ],
-      "seconds": 10.5
+      "seconds": 13.1
     },
     {
       "id": "AP25-tree-created-missing",
@@ -744,7 +743,7 @@
         "logging in writes miniapp_opened (every time), creating the tree writes tree_created once",
         "test/first-start.test.ts > ARCHA.32: the API itself writes miniapp_opened and tree_created > logging in writes miniapp_opened (every time), creating the tree writes tree_created once"
       ],
-      "seconds": 10.1
+      "seconds": 11.2
     },
     {
       "id": "AP26-version-unchecked",
@@ -1572,6 +1571,49 @@
         "test/static.test.ts > /app/ static Mini App > answers If-None-Match with 304 and HEAD without a body"
       ],
       "seconds": 8.2
+    },
+    {
+      "id": "AP40-first-start-not-kept",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "stores the code of a person who has no account yet, once: the first start wins",
+        "test/sources.test.ts > POST /internal/users/:id/source > stores the code of a person who has no account yet, once: the first start wins"
+      ],
+      "seconds": 24.3
+    },
+    {
+      "id": "AP40-route-regex-off",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "refuses {\"src\":\"IG\"} and stores nothing",
+        "refuses {\"src\":\"\"} and stores nothing",
+        "refuses {\"src\":\"a-b\"} and stores nothing",
+        "refuses {\"src\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} and stores nothing",
+        "refuses {\"src\":\"tg \"} and stores nothing"
+      ],
+      "seconds": 31.2
+    },
+    {
+      "id": "AP40-event-src-dropped",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "src is the person's stored code, and no other prop is added",
+        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+      ],
+      "seconds": 31.3
+    },
+    {
+      "id": "AP40-tree-created-lookup",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "src is the person's stored code, and no other prop is added",
+        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+      ],
+      "seconds": 35.4
     }
   ]
 }

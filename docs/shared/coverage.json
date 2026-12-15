@@ -1544,7 +1544,7 @@
     },
     {
       "id": "I18N01",
-      "name": "i18n: one source, every key in uz, ru, en, kk, tg",
+      "name": "i18n: one source, every key in uz, ru, en, kk, tg, tr, ar",
       "moneyCritical": false,
       "cells": {
         "schema": {
@@ -1578,7 +1578,7 @@
         "negative": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::ru, en, kk and tg are real translations, not a copy of uz (no fallback spread)",
+            "test:packages/shared/test/i18n.test.ts::ru, en, kk, tg, tr and ar are real translations, not a copy of uz (no fallback spread)",
             "test:packages/shared/test/i18n.test.ts::no text contains a template leftover such as ${...} or an unbalanced brace"
           ]
         },
@@ -1588,7 +1588,9 @@
             "mutation:I18N01-ru-key-missing",
             "mutation:I18N01-kk-missing-key",
             "mutation:I18N01-tg-missing-key",
-            "mutation:I18N01-en-copy"
+            "mutation:I18N01-en-copy",
+            "mutation:I18N01-tr-missing-key",
+            "mutation:I18N01-ar-missing-key"
           ]
         },
         "docs": {
@@ -1678,21 +1680,23 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk and tg all exist and uz is the default",
+            "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk, tg, tr and ar all exist and uz is the default",
             "test:services/bot/test/i18n.test.ts::pickLang handles regional and odd codes"
           ]
         },
         "negative": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk and tg all exist and uz is the default"
+            "test:packages/shared/test/i18n.test.ts::uz, ru, en, kk, tg, tr and ar all exist and uz is the default"
           ]
         },
         "mutation": {
           "status": "ok",
           "evidence": [
             "mutation:I18N03-default-lang",
-            "mutation:I18N03-langs-order"
+            "mutation:I18N03-langs-order",
+            "mutation:I18N03-ar-not-rtl",
+            "mutation:I18N03-ar-plural-two"
           ]
         },
         "docs": {
@@ -1803,6 +1807,58 @@
           "status": "ok",
           "evidence": [
             "grep:docs/shared/STATUS.md::funnel"
+          ]
+        }
+      }
+    },
+    {
+      "id": "FN02",
+      "name": "Funnel: start_pressed va tree_created ixtiyoriy `src` (manba kodi, [a-z0-9_]{1,32}); versiya o'zgarmaydi (buzmaydigan qo'shimcha)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/funnel.ts::export const SOURCE_CODE",
+            "grep:docs/shared/funnel.schema.json::\"src\""
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::...(src ? { src } : {})",
+            "grep:services/api/src/routes/trees.ts::src ? { src } : {}"
+          ]
+        },
+        "consumer": {
+          "status": "na",
+          "why": "analytics.events ga yoziladi; manba hisoboti core.user_sources dan (AD19)"
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/funnel.test.ts::every sample: valid ones parse, invalid ones are rejected, and no event is missing samples",
+            "grep:docs/shared/funnel-samples.json::\"src\": \"tg\""
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/funnel-samples.json::\"src\": \"TG\"",
+            "test:packages/shared/test/funnel.test.ts::no schema changed in a breaking way"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:FN02-src-uppercase",
+            "mutation:FN02-src-length",
+            "mutation:FN02-src-required"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::FN02"
           ]
         }
       }

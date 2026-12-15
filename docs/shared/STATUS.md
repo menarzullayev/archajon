@@ -77,6 +77,9 @@ AES-256-GCM, har qiymatga yangi 12 bayt nonce, `nonce | shifrmatn | 16 bayt tag`
 3. ledger `emit` ish vaqtida payloadni tekshirsin (API'dagidek).
 4. Servislar `ERRORS` ro'yxatini import qilib ishlatishi (hozir faqat testlarda manba): xulqqa tegmaslik uchun alohida, kichik PR.
 
+## Funnel: manba kodi (FN02)
+`start_pressed` va `tree_created` ixtiyoriy `src` oladi (`SOURCE_CODE = /^[a-z0-9_]{1,32}$/`, faqat kichik harf). Versiya `.v1` o'zgarmadi (ixtiyoriy prop qo'shish buzmaydigan o'zgarish; snapshot `SHARED_SNAPSHOT_UPDATE=1` bilan yangilandi), namunalar `docs/shared/funnel-samples.json` da.
+
 ## Funnel hodisalari (ARCHA.32, FN01)
 `packages/shared/src/funnel.ts`: sakkiz hodisa (`start_pressed`, `language_changed`, `miniapp_opened`, `consent_given`, `age_band`, `tree_created`, `first_share`, `notifications_opt_out`), hammasi `z.strictObject` (shaxsiy ma'lumot sig'maydi), saqlanadigan nom `<nom>.v<N>` (`FUNNEL_VERSION`). Outbox topiclari qoidasi shu yerda ham: `docs/shared/funnel.schema.json` (snapshot), `docs/shared/funnel-samples.json` (eski namunalar hamon o'tishi shart), buzuvchi o'zgarish = yangi versiya; test: `packages/shared/test/funnel.test.ts`. Hozir yozuvchilar: bot (3 hodisa), API (2 hodisa); `consent_given`, `age_band`, `first_share` uchun yozuvchi yo'q (Mini App endpointlari kutilmoqda, `docs/bot/STATUS.md` ochiq ishlar 1-2).
 

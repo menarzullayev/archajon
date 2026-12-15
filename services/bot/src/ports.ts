@@ -37,6 +37,8 @@ export interface ApiPort {
   setLanguage(userId: number, lang: string): Promise<boolean>;
   /** /stop and turn-back-on; returns false when they have no account yet (the bot keeps its own copy of the switch). */
   setNotifications(userId: number, on: boolean): Promise<boolean>;
+  /** The marketing source code of a first /start (src_<code>, or 'ref' for ref_<id>); the API keeps only the first one and creates no account. */
+  recordSource(userId: number, src: string): Promise<boolean>;
   /** One anonymised funnel event (props are checked by the API against packages/shared/src/funnel.ts). Never throws into the caller: failures are swallowed there. */
   track(userId: number, name: FunnelEventName, props: Record<string, unknown>): Promise<void>;
 }

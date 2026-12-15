@@ -840,13 +840,61 @@
       "id": "I18N03-langs-order",
       "cap": "I18N03",
       "file": "packages/shared/src/i18n/index.ts",
-      "find": "['uz', 'ru', 'en', 'kk', 'tg'] as const",
-      "replace": "['uz', 'ru', 'en', 'kk'] as const",
+      "find": "['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const",
+      "replace": "['uz', 'ru', 'en', 'kk', 'tg', 'tr'] as const",
       "pkg": "packages/shared",
       "tests": [
         "test/i18n.test.ts"
       ],
-      "why": "Tajik would no longer be offered"
+      "why": "Arabic would no longer be offered"
+    },
+    {
+      "id": "I18N01-tr-missing-key",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/tr.ts",
+      "find": "  uiNavLabel: \"Ana bölümler\",\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "Turkish users would get a missing text (undefined) for a key"
+    },
+    {
+      "id": "I18N01-ar-missing-key",
+      "cap": "I18N01",
+      "file": "packages/shared/src/i18n/ar.ts",
+      "find": "  uiNavLabel: \"الأقسام الرئيسية\",\n",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "Arabic users would get a missing text (undefined) for a key"
+    },
+    {
+      "id": "I18N03-ar-not-rtl",
+      "cap": "I18N03",
+      "file": "packages/shared/src/i18n/index.ts",
+      "find": "RTL_LANGS: readonly Lang[] = ['ar'];",
+      "replace": "RTL_LANGS: readonly Lang[] = [];",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "the Arabic screens would be laid out left to right"
+    },
+    {
+      "id": "I18N03-ar-plural-two",
+      "cap": "I18N03",
+      "file": "packages/shared/src/i18n/index.ts",
+      "find": "two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },\n    uiPackPoints",
+      "replace": "two: '{n} نقطة', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },\n    uiPackPoints",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/i18n.test.ts"
+      ],
+      "why": "two points would read as the plain count instead of the Arabic dual"
     },
     {
       "id": "I18N04-local-copy",
@@ -895,6 +943,42 @@
         "test/funnel.test.ts"
       ],
       "why": "event names would change without a snapshot / new-version review"
+    },
+    {
+      "id": "FN02-src-uppercase",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "export const SOURCE_CODE = /^[a-z0-9_]{1,32}$/;",
+      "replace": "export const SOURCE_CODE = /^[a-zA-Z0-9_]{1,32}$/;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "differently cased source codes would be valid"
+    },
+    {
+      "id": "FN02-src-length",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "export const SOURCE_CODE = /^[a-z0-9_]{1,32}$/;",
+      "replace": "export const SOURCE_CODE = /^[a-z0-9_]{1,33}$/;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "a 33-character code would pass the funnel schema and fail in the database"
+    },
+    {
+      "id": "FN02-src-required",
+      "cap": "FN02",
+      "file": "packages/shared/src/funnel.ts",
+      "find": "const src = z.string().regex(SOURCE_CODE).optional();",
+      "replace": "const src = z.string().regex(SOURCE_CODE);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/funnel.test.ts"
+      ],
+      "why": "every start and tree_created event would need a source (a breaking change)"
     }
   ]
 }

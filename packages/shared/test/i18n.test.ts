@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { DICTS, LANGS, pickLang, t, type Key } from '../src/index.js';
+import { DICTS, LANGS, PLURALS, dirOf, pickLang, t, tn, type Key } from '../src/index.js';
 import { read } from './helpers.js';
 
 const keys = Object.keys(DICTS.uz) as Key[];
 const tokens = (s: string, re: RegExp) => [...s.matchAll(re)].map((m) => m[0]).sort();
 
 describe('i18n: one source for the bot and the Mini App', () => {
-  it('uz, ru, en, kk and tg all exist and uz is the default', () => {
-    expect([...LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg']);
+  it('uz, ru, en, kk, tg, tr and ar all exist and uz is the default', () => {
+    expect([...LANGS]).toEqual(['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar']);
     expect(pickLang('xx')).toBe('uz');
     expect([pickLang('ru-RU'), pickLang('EN'), pickLang(''), pickLang(null)]).toEqual(['ru', 'en', 'uz', 'uz']);
   });
@@ -25,8 +25,8 @@ describe('i18n: one source for the bot and the Mini App', () => {
       }
     }
   });
-  it('ru, en, kk and tg are real translations, not a copy of uz (no fallback spread)', () => {
-    for (const l of ['ru', 'en', 'kk', 'tg'] as const) {
+  it('ru, en, kk, tg, tr and ar are real translations, not a copy of uz (no fallback spread)', () => {
+    for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
       const same = keys.filter((k) => k !== 'btnVideo' && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
       expect(same, l).toEqual([]);
     }
@@ -41,6 +41,36 @@ describe('i18n: one source for the bot and the Mini App', () => {
   it('kk and tg use their own letters (not copied from ru)', () => {
     expect(Object.values(DICTS.kk).join('')).toMatch(/[әіңғүұқөһ]/);
     expect(Object.values(DICTS.tg).join('')).toMatch(/[ғӣқӯҳҷ]/);
+  });
+  it('tr is Latin Turkish and ar is Arabic script: no Latin word of 4+ letters in ar outside the brand, commands and placeholders', () => {
+    expect(Object.values(DICTS.tr).join('')).toMatch(/[çğıöşü]/);
+    for (const k of keys) {
+      const text = t('ar', k).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars|ID|OIDC|API|AI|Pro|URL|JSON|CSV|PDF|Wi-Fi/g, '');
+      expect(text, `ar.${k}`).not.toMatch(/[A-Za-z]{4,}/);
+      expect(text, `ar.${k}`).toMatch(/[\u0600-\u06FF]|^[^\p{L}]*$/u);
+    }
+  });
+  it('ar is the only right-to-left language', () => {
+    expect(LANGS.filter((l) => dirOf(l) === 'rtl')).toEqual(['ar']);
+  });
+  it('Arabic plural forms: all six categories, right form per count, {n} where a number is shown', () => {
+    const forms = PLURALS.ar!;
+    for (const [k, f] of Object.entries(forms) as [Key, Record<string, string>][]) {
+      expect(Object.keys(f).sort(), k).toEqual(['few', 'many', 'one', 'other', 'two', 'zero']);
+      for (const c of ['few', 'many', 'other']) expect(f[c], `${k}.${c}`).toContain('{n}');
+      for (const c of ['zero', 'one', 'two']) expect(f[c], `${k}.${c}`).not.toContain('{n}');
+      expect(tokens(f.other!, /\{\w+\}/g), `${k} other = dictionary text`).toEqual(tokens(t('ar', k), /\{\w+\}/g));
+    }
+    const cat = (n: number) => new Intl.PluralRules('ar').select(n);
+    expect([0, 1, 2, 3, 10, 11, 99, 100, 102, 103, 111].map(cat)).toEqual(['zero', 'one', 'two', 'few', 'few', 'many', 'many', 'other', 'other', 'few', 'many']);
+    expect(tn('ar', 'uiBalance', 1)).toBe('نقطة واحدة');
+    expect(tn('ar', 'uiBalance', 2)).toBe('نقطتان');
+    expect(tn('ar', 'uiBalance', 5)).toBe('{n} نقاط');
+    expect(tn('ar', 'uiBalance', 15)).toBe('{n} نقطة');
+    expect(tn('ar', 'uiBalance', 0)).toBe('لا نقاط');
+    expect(tn('tr', 'uiBalance', 1)).toBe(t('tr', 'uiBalance'));
+    expect(tn('en', 'uiBalance', 1)).toBe(t('en', 'uiBalance'));
+    expect(tn('ar', 'uiQuestionOf', 3)).toBe(t('ar', 'uiQuestionOf'));
   });
   it('no text contains a template leftover such as ${...} or an unbalanced brace', () => {
     for (const l of LANGS) for (const k of keys) expect(t(l, k), `${l}.${k}`).not.toMatch(/\$\{|\{(?!\w+\})|(?<!\{\w{0,40})\}/);

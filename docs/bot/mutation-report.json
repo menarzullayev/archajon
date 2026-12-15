@@ -1142,6 +1142,82 @@
         "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > language switch: the choice is answered, the first message is shown again in it, and /privacy follows it"
       ],
       "seconds": 7.2
+    },
+    {
+      "id": "B28-src-uppercase",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 9.5
+    },
+    {
+      "id": "B28-src-too-long",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 10
+    },
+    {
+      "id": "B28-ref-id-kept",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 12.2
+    },
+    {
+      "id": "B28-group-records",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "a start in a group records no source, and an API that is down does not stop the first message",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > a start in a group records no source, and an API that is down does not stop the first message"
+      ],
+      "seconds": 13.9
+    },
+    {
+      "id": "B28-not-recorded",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 9.8
+    },
+    {
+      "id": "B28-event-without-src",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 9.9
+    },
+    {
+      "id": "B28-port-body",
+      "cap": "B28",
+      "caught": true,
+      "failedTests": [
+        "recordSource posts only the code to the person's source route, signed, and reads the answer strictly",
+        "test/first-start.test.ts > ARCHA.32: the HTTP port to the API > recordSource posts only the code to the person's source route, signed, and reads the answer strictly"
+      ],
+      "seconds": 8.7
     }
   ]
 }

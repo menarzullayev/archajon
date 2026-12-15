@@ -1539,6 +1539,145 @@
      ]
     }
    }
+  },
+  {
+   "id": "W24",
+   "name": "FLOWS-1 (egasi: variant A): yutuqlar NOM bo'yicha beriladi (first_tree, first_guess, five_friends, silver_tree, gold_tree), bir marta, outbox hodisasidan; ball ledger.pay_rewards orqali",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::core.grant_achievements",
+      "test:services/worker/test/achievements-sources.test.ts::tree.created grants first_tree to the owner",
+      "test:services/worker/test/achievements-sources.test.ts::a guess grants first_guess (0 points) to the guesser",
+      "test:tests/flows/test/flow7-known-findings.test.ts::FLOWS-1 (fixed, owner option A)"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::streak_7 and midnight_open are refused by the grant function itself",
+      "test:services/worker/test/achievements-sources.test.ts::a guess that was deleted does not count toward five_friends",
+      "test:services/worker/test/achievements-sources.test.ts::a deleted account is granted nothing",
+      "test:packages/db/tests/v13_achievements_sources_test.sql::0031: an unknown topic is refused"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::tree.created grants first_tree to the owner",
+      "grep:packages/db/migrations/0031_achievements_by_name.sql::create function core.grant_achievements"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::a repeated event changes nothing",
+      "test:packages/db/tests/v13_achievements_sources_test.sql::0031: a repeated event grants nothing",
+      "test:tests/flows/test/flow7-known-findings.test.ts::replayed: nothing more is granted or paid"
+     ]
+    },
+    "retry": {
+     "status": "na",
+     "why": "hodisa qayta yetkazilsa funksiya yana chaqiriladi va hech narsa qo'shmaydi (idempotent); xato bo'lsa outbox hodisani qayta yuboradi"
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0031_achievements_by_name.sql::on conflict (user_id, code) do nothing"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W24-five-friends-threshold",
+      "mutation:W24-gold-at-silver",
+      "mutation:W24-first-guess-to-owner",
+      "mutation:W24-any-code",
+      "mutation:W24-tree-event-ignored",
+      "mutation:W24-guess-event-ignored",
+      "mutation:W24-deleted-tree-levels",
+      "mutation:W24-deleted-user-granted",
+      "mutation:W24-deleted-guess-counted",
+      "mutation:W24-grant-not-idempotent"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "yangi jadval yoki jadval yo'q: to'lov mavjud `ledger.pay_rewards` (har 10 daqiqa, W-reward); streak_7 va midnight_open ta'rifsiz, berilmaydi"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W24"
+     ]
+    }
+   }
+  },
+  {
+   "id": "W25",
+   "name": "Marketing manbasi: to'lov (payment.paid.v1) va qaytarish (payment.refunded.v1) hodisalari manbasi bor odam uchun core.source_purchases ga yoziladi",
+   "moneyCritical": true,
+   "cells": {
+    "handler": {
+     "status": "ok",
+     "evidence": [
+      "grep:services/worker/src/outbox-consumer.ts::core.record_source_purchase",
+      "test:services/worker/test/achievements-sources.test.ts::a purchase of a person with a source is stored once and marked on refund"
+     ]
+    },
+    "input": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::a purchase of a person with a source is stored once and marked on refund",
+      "test:packages/db/tests/v13_achievements_sources_test.sql::0032: a person without a source stores no purchase"
+     ]
+    },
+    "role": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::the refund still notifies the person exactly as before"
+     ]
+    },
+    "idempotency": {
+     "status": "ok",
+     "evidence": [
+      "test:services/worker/test/achievements-sources.test.ts::a purchase of a person with a source is stored once and marked on refund",
+      "test:packages/db/tests/v13_achievements_sources_test.sql::0032: a charge is stored once",
+      "test:packages/db/tests/v13_achievements_sources_test.sql::0032: a refund is marked once"
+     ]
+    },
+    "retry": {
+     "status": "na",
+     "why": "hodisa qayta yetkazilsa bir xil natija (charge_id PK, refunded_at bir marta)"
+    },
+    "race": {
+     "status": "ok",
+     "evidence": [
+      "grep:packages/db/migrations/0032_source_tracking.sql::on conflict (charge_id) do nothing"
+     ]
+    },
+    "mutation": {
+     "status": "ok",
+     "evidence": [
+      "mutation:W25-purchase-event-ignored",
+      "mutation:W25-refund-not-marked",
+      "mutation:W25-purchase-without-source",
+      "mutation:W25-charge-twice"
+     ]
+    },
+    "ops": {
+     "status": "na",
+     "why": "rejalashtirilgan ish yo'q; hisobot admin amali marketing.sources_report (AD19)"
+    },
+    "docs": {
+     "status": "ok",
+     "evidence": [
+      "grep:docs/worker/STATUS.md::W25"
+     ]
+    }
+   }
   }
  ]
 }
