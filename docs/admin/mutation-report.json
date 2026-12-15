@@ -801,7 +801,7 @@
         "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
         "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
       ],
-      "seconds": 16.4
+      "seconds": 17.8
     },
     {
       "id": "AD21-target-zero",
@@ -811,7 +811,7 @@
         "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
         "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
       ],
-      "seconds": 15.7
+      "seconds": 17.7
     },
     {
       "id": "AD21-not-whitelisted",
@@ -821,7 +821,7 @@
         "ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it",
         "test/admin-domain.test.ts > system > ARCHA.51c: retention.daily is editable by the owner only inside the ledger's backstop bounds, and the API then uses it"
       ],
-      "seconds": 16.5
+      "seconds": 17.7
     }
   ]
 }

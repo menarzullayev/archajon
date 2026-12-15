@@ -1945,7 +1945,7 @@
         "test/retention.test.ts > daily gift > a second claim the same local day is refused and books nothing; 20 parallel taps give exactly one grant",
         "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
       ],
-      "seconds": 13.9
+      "seconds": 14
     },
     {
       "id": "AP45-streak-never-resets",
@@ -1955,7 +1955,7 @@
         "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
         "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
       ],
-      "seconds": 12.8
+      "seconds": 15.1
     },
     {
       "id": "AP45-milestone-bonus-lost",
@@ -1965,7 +1965,7 @@
         "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
         "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
       ],
-      "seconds": 14.2
+      "seconds": 14
     },
     {
       "id": "AP45-zone-guard-removed",
@@ -1975,7 +1975,7 @@
         "changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine",
         "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
       ],
-      "seconds": 16.7
+      "seconds": 13.4
     },
     {
       "id": "AP45-tree-not-required",
@@ -1985,7 +1985,7 @@
         "needs a tree (cheap fake accounts get nothing); the setting can switch that off",
         "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off"
       ],
-      "seconds": 20.2
+      "seconds": 16
     },
     {
       "id": "AP45-task-not-today-ignored",
@@ -1995,7 +1995,7 @@
         "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
         "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
       ],
-      "seconds": 20.6
+      "seconds": 13.2
     },
     {
       "id": "AP45-task-progress-ignored",
@@ -2005,7 +2005,7 @@
         "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
         "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
       ],
-      "seconds": 18.9
+      "seconds": 14.8
     },
     {
       "id": "AP45-task-cap-removed",
@@ -2015,7 +2015,27 @@
         "a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap",
         "test/retention.test.ts > daily tasks > a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap"
       ],
-      "seconds": 19.6
+      "seconds": 15.1
+    },
+    {
+      "id": "AP45-deleted-guess-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "AP45-banned-guesser-counts",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 15.6
     },
     {
       "id": "AP45-wish-per-tree-off",
@@ -2025,7 +2045,17 @@
         "a wish counts once per tree, and only on somebody else's tree",
         "test/retention.test.ts > daily tasks > a wish counts once per tree, and only on somebody else's tree"
       ],
-      "seconds": 13.8
+      "seconds": 14.7
+    },
+    {
+      "id": "AP45-day-window-wide",
+      "cap": "AP45",
+      "caught": true,
+      "failedTests": [
+        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
+        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
+      ],
+      "seconds": 13.7
     },
     {
       "id": "AP45-ledger-key-not-stable",
@@ -2038,7 +2068,7 @@
         "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
         "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
       ],
-      "seconds": 14.5
+      "seconds": 15.5
     },
     {
       "id": "AP45-never-marked-paid",
@@ -2048,7 +2078,7 @@
         "first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
         "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed"
       ],
-      "seconds": 16.6
+      "seconds": 15.3
     },
     {
       "id": "AP45-ledger-error-bubbles",
@@ -2058,7 +2088,7 @@
         "a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent",
         "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
       ],
-      "seconds": 21.7
+      "seconds": 13.8
     },
     {
       "id": "AP45-open-not-recorded",
@@ -2068,7 +2098,7 @@
         "counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
         "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who"
       ],
-      "seconds": 18.5
+      "seconds": 14.1
     },
     {
       "id": "AP45-own-open-counts",
@@ -2080,7 +2110,7 @@
         "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
         "test/retention.test.ts > referral numbers > opening a tree twice, deleting the tree or the viewer does not break the counter; unknown/own trees record nothing"
       ],
-      "seconds": 16.9
+      "seconds": 11.9
     },
     {
       "id": "AP45-erased-joined-counts",
@@ -2090,7 +2120,7 @@
         "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
         "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
       ],
-      "seconds": 17.7
+      "seconds": 12.8
     },
     {
       "id": "AP45-rewards-error-bubbles",
@@ -2100,7 +2130,7 @@
         "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
         "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
       ],
-      "seconds": 15.5
+      "seconds": 15.2
     },
     {
       "id": "AP45-erase-trigger-dropped",
@@ -2110,7 +2140,7 @@
         "erasing the account removes streak, claims and opens (the ledger keeps its entries)",
         "test/retention.test.ts > daily gift > erasing the account removes streak, claims and opens (the ledger keeps its entries)"
       ],
-      "seconds": 16.5
+      "seconds": 14.5
     },
     {
       "id": "AP45-config-ignored",
@@ -2122,37 +2152,7 @@
         "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off",
         "test/retention.test.ts > daily gift > amounts come from app_config: change the point value and the grant follows; disabled = FEATURE_OFF everywhere"
       ],
-      "seconds": 18.5
-    },
-    {
-      "id": "AP45-deleted-guess-counts",
-      "cap": "AP45",
-      "caught": true,
-      "failedTests": [
-        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
-        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
-      ],
-      "seconds": 20.4
-    },
-    {
-      "id": "AP45-banned-guesser-counts",
-      "cap": "AP45",
-      "caught": true,
-      "failedTests": [
-        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
-        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
-      ],
-      "seconds": 13.1
-    },
-    {
-      "id": "AP45-day-window-wide",
-      "cap": "AP45",
-      "caught": true,
-      "failedTests": [
-        "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
-        "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
-      ],
-      "seconds": 13.3
+      "seconds": 16.6
     }
   ]
 }

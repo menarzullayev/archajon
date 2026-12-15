@@ -58,7 +58,16 @@ export default async function setup(project: TestProject) {
     throw e;
   }
   return async () => {
-    await stop();
-    rmSync(dir, { recursive: true, force: true });
+    // Windows: pg_ctl stop can fail while sibling suites hold the machine busy (pg_ctl timeout, file locks). Retry, then force, never fail the run on teardown.
+    for (const mode of ['fast', 'fast', 'immediate']) {
+      try {
+        if (pgCtl) ctl('-m', mode, '-w', 'stop');
+        else await pg.stop();
+        break;
+      } catch {
+        await new Promise((r) => setTimeout(r, 1000));
+      }
+    }
+    rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
   };
 }

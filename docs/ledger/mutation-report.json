@@ -747,7 +747,7 @@
         "are credits only: they can never take points away",
         "test/retention.test.ts > daily_gift and daily_task entries > are credits only: they can never take points away"
       ],
-      "seconds": 6.6
+      "seconds": 6.9
     },
     {
       "id": "L31-task-not-credit-only",
@@ -757,7 +757,7 @@
         "are credits only: they can never take points away",
         "test/retention.test.ts > daily_gift and daily_task entries > are credits only: they can never take points away"
       ],
-      "seconds": 7
+      "seconds": 6.8
     },
     {
       "id": "L31-gift-event-limit",
@@ -767,7 +767,7 @@
         "the backstop limits hold even if core misbehaved: 30 gift points (12 a grant) and 12 task points (2 a grant) per day",
         "test/retention.test.ts > daily_gift and daily_task entries > the backstop limits hold even if core misbehaved: 30 gift points (12 a grant) and 12 task points (2 a grant) per day"
       ],
-      "seconds": 3.9
+      "seconds": 7.4
     },
     {
       "id": "L31-task-day-limit",
@@ -777,7 +777,7 @@
         "the backstop limits hold even if core misbehaved: 30 gift points (12 a grant) and 12 task points (2 a grant) per day",
         "test/retention.test.ts > daily_gift and daily_task entries > the backstop limits hold even if core misbehaved: 30 gift points (12 a grant) and 12 task points (2 a grant) per day"
       ],
-      "seconds": 3.8
+      "seconds": 8.9
     },
     {
       "id": "L31-reason-constraint",
@@ -789,7 +789,7 @@
         "test/retention.test.ts > daily_gift and daily_task entries > book once per key: the same user+day key replayed is duplicate:true and adds nothing",
         "test/retention.test.ts > daily_gift and daily_task entries > the backstop limits hold even if core misbehaved: 30 gift points (12 a grant) and 12 task points (2 a grant) per day"
       ],
-      "seconds": 4.5
+      "seconds": 7.5
     },
     {
       "id": "L31-referrals-all-reasons",
@@ -799,7 +799,7 @@
         "counts only this person's referral credits and their points",
         "test/retention.test.ts > GET /v1/referrals/:userId > counts only this person's referral credits and their points"
       ],
-      "seconds": 4
+      "seconds": 7.7
     }
   ]
 }
