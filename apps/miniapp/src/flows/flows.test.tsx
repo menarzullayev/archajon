@@ -229,13 +229,88 @@ describe('home, profile and states', () => {
     mount('/home');
     await screen.findByRole('heading', { name: "Internet yo'q" }, { timeout: 6000 }); // the query retries a dead network twice first
   });
-  it('leaderboard: switches scope, marks my row, and has an empty state', async () => {
-    h.handler = route({ 'GET /v1/leaderboard': () => json({ scope: 'day', computedAt: null, entries: [{ rank: 1, treeId: ID, title: 'Archam', level: 'plain', ownerName: 'Anvar', guessCount: 4, isMe: true }] }) });
+  it('leaderboard: switches category, marks my row, and has an empty state', async () => {
+    h.handler = route({ 'GET /v1/leaderboard': () => json({ category: 'points', period: 'today', computedAt: null, entries: [{ rank: 1, treeId: ID, title: 'Archam', level: 'plain', ownerName: 'Anvar', guessCount: 4, isMe: true }] }) });
     mount('/board');
     await screen.findByText('4 ta shar');
     expect(screen.getByText(/· Siz/)).toBeTruthy();
-    h.handler = route({ 'GET /v1/leaderboard': () => json({ scope: 'friends', computedAt: null, entries: [] }) });
+    expect(screen.queryByTestId('my-rank')).toBeNull(); // an answer without `me` shows no panel
+    h.handler = route({ 'GET /v1/leaderboard': () => json({ category: 'friends', period: 'today', computedAt: null, entries: [] }) });
     fireEvent.click(screen.getByRole('radio', { name: "Do'stlar" }));
     await screen.findByText("Reyting hali bo'sh");
+  });
+});
+
+describe('leaderboard: period x category and "Your rank"', () => {
+  const entry = (o: object = {}) => ({ rank: 1, treeId: ID, title: 'Archam', level: 'plain', ownerName: 'Dilnoza', guessCount: 4, isMe: false, ...o });
+  const me = (o: object = {}) => ({ rank: 12, score: 3, treeId: '22222222-2222-4222-8222-222222222222', title: 'Mening', listed: true, ...o });
+  const urls: string[] = [];
+  const serve = (f: (q: URLSearchParams) => unknown, status = 200) => { h.handler = async (req) => { const u = new URL(req.url); if (u.pathname === '/v1/leaderboard') urls.push(u.search); return json(f(u.searchParams), status); }; };
+  const answer = (q: URLSearchParams, o: object = {}) => ({ category: q.get('category'), period: q.get('period'), computedAt: null, me: me(), entries: [entry()], ...o });
+  beforeEach(() => { urls.length = 0; });
+
+  it('asks for points today first, then the chosen period and category (independent of each other)', async () => {
+    serve((q) => answer(q));
+    mount('/board');
+    await screen.findByText('4 ta shar');
+    expect(urls).toEqual(['?category=points&period=today&limit=50']);
+    fireEvent.click(screen.getByRole('radio', { name: 'Hafta' }));
+    await waitFor(() => expect(urls.at(-1)).toBe('?category=points&period=week&limit=50'));
+    fireEvent.click(screen.getByRole('radio', { name: 'Hammasi' }));
+    await waitFor(() => expect(urls.at(-1)).toBe('?category=points&period=all&limit=50'));
+    fireEvent.click(screen.getByRole('radio', { name: "Sovg'alar" }));
+    await waitFor(() => expect(urls.at(-1)).toBe('?category=gifts&period=all&limit=50'));
+    await screen.findByText("4 ta sovg'a"); // gifts are counted in gifts, not baubles
+    expect(screen.getByRole('radio', { name: 'Hammasi' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('pins my own rank under the list, also when I am not in the listed top', async () => {
+    serve((q) => answer(q));
+    mount('/board');
+    const panel = await screen.findByTestId('my-rank');
+    expect(panel.textContent).toBe("12-o'rin · 3 ta shar");
+    expect(screen.getByRole('region', { name: "Sizning o'rningiz" })).toBeTruthy();
+    expect(screen.queryByText(/· Siz/)).toBeNull(); // my row is not in the list
+  });
+
+  it.each([
+    ['no tree yet', { treeId: null, title: null, listed: false, rank: null, score: 0 }, 'Reytingga kirish uchun archa yarating'],
+    ['hidden tree', { listed: false, rank: null, score: 0 }, "Archangiz reytingda ko'rinmaydi (archa sozlamalari)"],
+    ['no score in the period', { rank: null, score: 0 }, "Bu davrda hali ball yo'q: o'rin berilmagan"],
+  ])('says why there is no rank: %s', async (_n, m, text) => {
+    serve((q) => answer(q, { me: me(m) }));
+    mount('/board');
+    expect((await screen.findByTestId('my-rank')).textContent).toBe(text);
+  });
+
+  it('shows when the board was last updated, or that it is live', async () => {
+    serve((q) => answer(q, { computedAt: '2026-12-15T10:05:00Z' }));
+    mount('/board');
+    await waitFor(() => expect(screen.getByTestId('board-updated').textContent).toMatch(/^Yangilandi: /));
+    cleanup();
+    serve((q) => answer(q));
+    mount('/board');
+    await waitFor(() => expect(screen.getByTestId('board-updated').textContent).toBe('Jonli hisob'));
+  });
+
+  it('explains how points are counted, with the tie-break', async () => {
+    serve((q) => answer(q));
+    mount('/board');
+    fireEvent.click(await screen.findByRole('button', { name: 'Ballar qanday hisoblanadi' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toMatch(/\(1, 2, 2, 4\)/);
+    expect(dialog.textContent).toMatch(/qaytarilgan sovg'a hisobga olinmaydi/i);
+  });
+
+  it('opens a friend\'s tree from its row; my own row is not a link; a server error offers a retry', async () => {
+    serve((q) => answer(q, { entries: [entry(), entry({ rank: 2, treeId: '33333333-3333-4333-8333-333333333333', ownerName: 'Me', isMe: true })] }));
+    const r = mount('/board');
+    expect((await screen.findByRole('button', { name: /Siz/ })).hasAttribute('disabled')).toBe(true);
+    fireEvent.click(await screen.findByRole('button', { name: /Dilnoza/ }));
+    await waitFor(() => expect(r.state.location.pathname).toBe(`/g/${ID}`));
+    cleanup();
+    serve(() => ({ error: 'REGION_REQUIRED' }), 409);
+    mount('/board');
+    await screen.findByRole('button', { name: 'Qayta urinish' });
   });
 });

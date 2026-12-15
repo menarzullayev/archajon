@@ -168,8 +168,19 @@ describe('tree settings', () => {
     await waitFor(() => expect(calls.find((c) => c.method === 'PATCH')!.body).toEqual({ title: 'Yangi' }));
     fireEvent.click(screen.getByRole('button', { name: "Archani o'chirish" }));
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false); // not yet: the sheet asks first
+    expect((await screen.findByRole('alert')).textContent).toMatch(new RegExp(`Diqqat: ${TREE.guessCount} ta shar`)); // the data-loss warning names what is lost
     fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
+  });
+  it('closing the delete sheet deletes nothing', async () => {
+    h.handler = route({ 'GET /v1/trees/me': () => json(TREE), [`DELETE /v1/trees/${TREE.id}`]: () => json({ deleted: true }) });
+    const r = mount('/tree/settings');
+    fireEvent.click(await screen.findByRole('button', { name: "Archani o'chirish" }));
+    await screen.findByRole('alert');
+    fireEvent.click(screen.getByRole('button', { name: 'Yopish' }));
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
+    expect(r.state.location.pathname).toBe('/tree/settings');
   });
   it('visibility goes through the adapter route; a server without it says so instead of pretending', async () => {
     h.handler = route({ 'GET /v1/trees/me': () => json(TREE) });

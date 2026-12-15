@@ -159,3 +159,80 @@ for (const [name, reply, expected] of [
   await toHistory(page);
   await expect(page.getByText(expected)).toBeVisible({ timeout: 15_000 }); // a 5xx is retried twice before the error state shows
 });
+
+const BOARD_ME = { category: 'points', period: 'today', computedAt: '2026-12-15T10:05:00Z', me: { rank: 12, score: 3, treeId: TREE_ID, title: 'Anvarning archasi', listed: true },
+  entries: [{ rank: 1, treeId: TREE_ID.replace('1111', '2222'), title: 'Sevaraning archasi', level: 'plain', ownerName: 'Sevara', guessCount: 9, isMe: false }] };
+
+test('leaderboard: period and category are separate filters, own rank stays pinned, the how-it-counts sheet opens', async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/leaderboard': { json: BOARD_ME } });
+  const asked: string[] = [];
+  page.on('request', (r) => { if (r.url().includes('/v1/leaderboard')) asked.push(new URL(r.url()).search); });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('link', { name: 'Reyting' }).click();
+  const mine = page.getByTestId('my-rank');
+  await expect(mine).toHaveText("12-o'rin · 3 ta shar");
+  await page.getByRole('radio', { name: 'Hafta' }).click();
+  await page.getByRole('radio', { name: "Sovg'alar" }).click();
+  await expect.poll(() => asked.at(-1)).toBe('?category=gifts&period=week&limit=50');
+  await expect(page.getByRole('radio', { name: 'Hafta' })).toBeChecked();   // changing the category keeps the period
+  await expect(mine).toBeInViewport();                                       // pinned: visible without scrolling the list
+  await page.getByRole('button', { name: 'Ballar qanday hisoblanadi' }).click();
+  await expect(page.getByRole('dialog')).toContainText('(1, 2, 2, 4)');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('leaderboard negative: a user without a tree is told how to join, and a failed load offers a retry', async ({ page }) => {
+  let fail = true;
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/leaderboard': () => (fail ? { status: 409, json: { error: 'REGION_REQUIRED' } } : { json: { ...BOARD_ME, me: { rank: null, score: 0, treeId: null, title: null, listed: false } } }) });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('link', { name: 'Reyting' }).click();
+  await expect(page.getByRole('button', { name: 'Qayta urinish' })).toBeVisible();
+  fail = false;
+  await page.getByRole('button', { name: 'Qayta urinish' }).click();
+  await expect(page.getByTestId('my-rank')).toHaveText('Reytingga kirish uchun archa yarating');
+});
+
+test('share sheet: QR code, channel post, and a story picture that is a real 1080x1920 PNG', async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE } });
+  await page.addInitScript(() => { (window as unknown as { __opened: string[] }).__opened = []; window.open = ((u: string) => { (window as unknown as { __opened: string[] }).__opened.push(u); return {} as Window; }) as typeof window.open; });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('button', { name: 'Do\'stlarga yuborish' }).first().click();
+  const qr = page.getByRole('img', { name: 'Archa havolasining QR-kodi' });
+  await expect(qr).toBeVisible();
+  expect(((await qr.locator('path').getAttribute('d')) ?? '').length).toBeGreaterThan(200);
+  await page.getByRole('button', { name: 'Kanalimga joylash' }).click();
+  const opened = await page.evaluate(() => (window as unknown as { __opened: string[] }).__opened);
+  expect(opened[0]).toContain('https://t.me/share/url?url=' + encodeURIComponent(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`));
+  await page.getByRole('button', { name: 'Hikoya uchun rasm' }).click();
+  const pic = page.getByRole('img', { name: 'Hikoya uchun rasm' });
+  await expect(pic).toBeVisible();
+  const head = await pic.evaluate(async (img) => { const b = new Uint8Array(await (await fetch((img as HTMLImageElement).src)).arrayBuffer()); const v = new DataView(b.buffer); return { sig: [...b.slice(0, 8)], w: v.getUint32(16), h: v.getUint32(20), size: b.length }; });
+  expect(head.sig).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+  expect([head.w, head.h]).toEqual([1080, 1920]);
+  expect(head.size).toBeGreaterThan(5000);
+  await expect(page.getByText('Telegram u yerga o\'zi joylay olmaydi.', { exact: false })).toBeVisible();   // the honest limit is on screen
+});
+
+test('share picture negative: no canvas -> an error message, no broken image', async ({ page }) => {
+  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE } });
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('button', { name: 'Do\'stlarga yuborish' }).first().click();
+  await page.getByRole('button', { name: 'Hikoya uchun rasm' }).click();
+  await expect(page.getByText('Rasm yaratib bo\'lmadi').first()).toBeVisible();
+  await expect(page.getByRole('img', { name: 'Hikoya uchun rasm' })).toHaveCount(0);
+});
+
+test('home shows the level progress; deleting a tree warns about data loss and cancel deletes nothing', async ({ page }) => {
+  const seen = await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, [`DELETE /v1/trees/${TREE_ID}`]: { json: { deleted: true } } });
+  await page.goto(`/${launchHash()}`);
+  await expect(page.getByTestId('level-progress')).toContainText('1 ta shar');   // TREE has 2 friends: 1 more for Silver (3)
+  await expect(page.getByRole('progressbar', { name: 'Archa darajasi progressi' })).toHaveAttribute('aria-valuenow', '2');
+  await page.getByRole('button', { name: 'Archa sozlamalari' }).click();
+  await page.getByRole('button', { name: "Archani o'chirish" }).click();
+  await expect(page.getByRole('alert')).toContainText('Diqqat: 2 ta shar');
+  await page.getByRole('button', { name: 'Yopish' }).click();
+  expect(seen.posts.filter((p) => p.path.includes('/trees'))).toEqual([]);
+  await expect(page.getByRole('heading', { name: 'Archa sozlamalari' })).toBeVisible();
+});

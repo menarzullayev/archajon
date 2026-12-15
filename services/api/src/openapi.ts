@@ -78,7 +78,8 @@ export const Responses = {
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
   ornaments: z.object({ ornaments: z.array(z.object({ displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
   leaderboard: z.object({
-    scope: z.enum(['day', 'region', 'friends']), computedAt: date.nullable(),
+    scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
+    me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
     entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
   }),
   letterSent: z.object({ id: z.number().int(), createdAt: date }),
@@ -181,7 +182,7 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'TREE_CLOSED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
   { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: OrnamentsQuery, status: 200, response: Responses.ornaments,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },
-  { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Day / region / friends board', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
+  { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Board: legacy `scope` (day / region / friends) or `category` (points / gifts / region / friends) x `period` (today / week / all) with the caller\'s own rank in `me`; guessCount = the score of the category', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
   { method: 'post', path: '/v1/trees/:id/letters', tag: 'letters', summary: 'Write a wish letter to a tree owner', auth: 'session', params: { id: 'uuid' }, body: LetterBody, status: 201, response: Responses.letterSent,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/trees/me/letters', tag: 'letters', summary: 'The owner\'s wishes box (closed letters have no text)', auth: 'session', status: 200, response: Responses.letters, errors: E(404, 'NOT_FOUND') },

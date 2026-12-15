@@ -2086,6 +2086,102 @@
         "test/timezone.test.ts"
       ],
       "why": "changing your zone would move everybody's wishes"
+    },
+    {
+      "id": "AP44-tie-rank",
+      "cap": "AP44",
+      "file": "packages/db/migrations/0036_board_ranks.sql",
+      "find": "rank() over (partition by s.category, s.scope_value order by s.score desc) as rk",
+      "replace": "row_number() over (partition by s.category, s.scope_value order by s.score desc) as rk",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "tied trees would get different ranks on the cached board and the own-rank formula would disagree with the list"
+    },
+    {
+      "id": "AP44-region-mixed",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "and b.scope_value = ${region} and b.computed_at",
+      "replace": "and b.computed_at",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "the cached region board would list every region together"
+    },
+    {
+      "id": "AP44-refunded-gift-counts",
+      "cap": "AP44",
+      "file": "packages/db/migrations/0036_board_ranks.sql",
+      "find": "where g.deleted_at is null and g.created_at >= p_since and tt.kind = 'personal'",
+      "replace": "where g.created_at >= p_since and tt.kind = 'personal'",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "a refunded gift would still raise the receiver's gifts rank"
+    },
+    {
+      "id": "AP44-own-rank-ties",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "filter (where score > ${score})",
+      "replace": "filter (where score >= ${score})",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "every user would be ranked behind the trees with an equal score"
+    },
+    {
+      "id": "AP44-week-too-long",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "when 'week' then now() - interval '7 days'",
+      "replace": "when 'week' then now() - interval '14 days'",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "the week board would count guesses older than 7 days"
+    },
+    {
+      "id": "AP44-unlisted-has-rank",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "const listed = mine?.visibility === 'link';",
+      "replace": "const listed = true;",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "a hidden tree would show a rank it does not have on the list"
+    },
+    {
+      "id": "AP44-scope-mixed",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "q.category === undefined && q.period === undefined",
+      "replace": "true",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "a request mixing the legacy scope with category/period would be accepted"
+    },
+    {
+      "id": "AP44-stale-cache",
+      "cap": "AP44",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "and b.computed_at > now() - interval '15 minutes'",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
+      ],
+      "why": "a board nobody refreshes any more would be served forever"
     }
   ]
 }

@@ -301,7 +301,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Day / region / friends board */
+        /** Board: legacy `scope` (day / region / friends) or `category` (points / gifts / region / friends) x `period` (today / week / all) with the caller's own rank in `me`; guessCount = the score of the category */
         get: operations["getV1Leaderboard"];
         put?: never;
         post?: never;
@@ -3123,8 +3123,10 @@ export interface operations {
     };
     getV1Leaderboard: {
         parameters: {
-            query: {
-                scope: "day" | "region" | "friends";
+            query?: {
+                scope?: "day" | "region" | "friends";
+                category?: "friends" | "gifts" | "points" | "region";
+                period?: "today" | "week" | "all";
                 limit?: number;
             };
             header?: never;
@@ -3141,8 +3143,19 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        scope: "day" | "region" | "friends";
+                        scope?: "day" | "region" | "friends";
+                        /** @enum {string} */
+                        category?: "friends" | "gifts" | "points" | "region";
+                        /** @enum {string} */
+                        period?: "today" | "week" | "all";
                         computedAt: string | null;
+                        me?: {
+                            rank: number | null;
+                            score: number;
+                            treeId: string | null;
+                            title: string | null;
+                            listed: boolean;
+                        };
                         entries: {
                             rank: number;
                             /** Format: uuid */

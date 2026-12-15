@@ -3498,6 +3498,91 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP44",
+      "name": "Reyting: davr (bugun/hafta/hammasi) x toifa (ball/sovg'a/hudud/do'stlar) va o'z o'rni (W6, ARCHA.51): GET /v1/leaderboard?category&period javobida me {rank,score,...}; teng ballar bir o'rin, ichida eski archa birinchi; 5 daqiqalik kesh core.board_rank + gistogramma core.board_hist (migratsiya 0036); eski ?scope= javobi o'zgarmagan",
+      "securityCritical": false,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/leaderboard.ts::async function periodBoard"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/board.test.ts::query rules and compatibility",
+            "test:services/api/test/validation.test.ts::query parameters out of range are refused with INVALID_QUERY"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/board.test.ts::region and friends boards"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/board.test.ts::points board (live, then cached)",
+            "test:services/api/test/board.test.ts::gifts board"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/api/hooks.ts::category, period",
+            "test:apps/miniapp/src/flows/flows.test.tsx::asks for points today first"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/board.test.ts::gifts board",
+            "test:services/api/test/board.test.ts::region and friends boards"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0036_board_ranks.sql::pg_advisory_xact_lock"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP44-tie-rank",
+            "mutation:AP44-region-mixed",
+            "mutation:AP44-refunded-gift-counts",
+            "mutation:AP44-own-rank-ties",
+            "mutation:AP44-week-too-long",
+            "mutation:AP44-unlisted-has-rank",
+            "mutation:AP44-scope-mixed",
+            "mutation:AP44-stale-cache"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::\"category\"",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/scheduler.ts::core.refresh_leaderboard"
+          ]
+        }
+      }
     }
   ]
 }
