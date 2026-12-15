@@ -15,6 +15,7 @@
   --color-accent: var(--c-accent);
   --color-accent-ink: var(--c-accent-contrast);
   --color-danger: var(--c-danger);
+  --color-danger-ink: var(--c-danger-contrast);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
   --radius-base: var(--radius-base);

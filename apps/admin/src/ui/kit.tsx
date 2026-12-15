@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/index.tsx';
 
 type Variant = 'primary' | 'accent' | 'ghost' | 'danger';
 const V: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-ink', accent: 'bg-accent text-accent-ink', ghost: 'bg-surface-2 text-ink border border-line', danger: 'bg-danger text-primary-ink',
+  primary: 'bg-primary text-primary-ink', accent: 'bg-accent text-accent-ink', ghost: 'bg-surface-2 text-ink border border-line', danger: 'bg-danger text-danger-ink',
 };
 export function Button({ variant = 'primary', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button type="button" {...p} className={`min-h-12 rounded-(--radius-base) px-4 font-heading text-base font-semibold disabled:opacity-45 md:min-h-10 ${V[variant]} ${className}`} />;
@@ -23,7 +23,7 @@ export const Card = ({ title, children, className = '' }: { title?: string; chil
 );
 export const Row = ({ children }: { children: ReactNode }) => <div className="flex flex-wrap items-end gap-3">{children}</div>;
 export function Badge({ tone = 'muted', children }: { tone?: 'muted' | 'ok' | 'warn' | 'bad'; children: ReactNode }) {
-  const c = { muted: 'bg-surface-2 text-muted', ok: 'bg-primary text-primary-ink', warn: 'bg-accent text-accent-ink', bad: 'bg-danger text-primary-ink' }[tone];
+  const c = { muted: 'bg-surface-2 text-muted', ok: 'bg-primary text-primary-ink', warn: 'bg-accent text-accent-ink', bad: 'bg-danger text-danger-ink' }[tone];
   return <span className={`inline-block rounded-full px-2 py-0.5 text-sm font-semibold ${c}`}>{children}</span>;
 }
 export function RiskBadge({ risk }: { risk: Risk }) {

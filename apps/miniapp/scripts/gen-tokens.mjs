@@ -9,7 +9,7 @@ export const TOKENS_CSS = fileURLToPath(new URL('apps/miniapp/src/styles/tokens.
 const vars = (prefix, o) => Object.entries(o).map(([k, v]) => `  --${prefix}-${k}: ${v};`).join('\n');
 
 export function buildTokensCss(t) {
-  const shared = [vars('font', t.font), vars('size', t.size), vars('radius', t.radius), vars('motion', t.motion)].join('\n');
+  const shared = [['font', t.font], ['text', t.text], ['size', t.size], ['space', t.space], ['radius', t.radius], ['elevation', t.elevation], ['border', t.border], ['motion', t.motion]].map(([k, o]) => vars(k, o)).join('\n');
   return `/* GENERATED from docs/design/tokens.json by scripts/gen-tokens.mjs. Do not edit. */
 :root,
 [data-theme='dark'] {

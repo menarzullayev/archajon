@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
 import { useMyTree } from '../api/hooks.ts';
@@ -6,16 +6,23 @@ import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { Tree } from '../tree/Tree.tsx';
+import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
+import { Card } from '../ui/Card.tsx';
+import { Chip } from '../ui/Chip.tsx';
+import { Icon, type IconName } from '../ui/icons.tsx';
 import { Nav } from '../ui/Nav.tsx';
+import { Ring } from '../ui/Progress.tsx';
 import { Screen } from '../ui/Screen.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
 import { ShareSheet } from '../ui/ShareSheet.tsx';
 import { BootError, EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
-import { TreeMark } from '../ui/TreeMark.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
 /** For tests: start a fresh app run. */
 export const resetDeepLink = () => { deepLinkHandled = false; };
+
+const STEPS: [IconName, 'uiHow1' | 'uiHow2' | 'uiHow3'][] = [['sparkles', 'uiHow1'], ['share', 'uiHow2'], ['star', 'uiHow3']];
 
 export function Home() {
   const { t } = useI18n();
@@ -23,19 +30,23 @@ export function Home() {
   const navigate = useNavigate();
   const tree = useMyTree(boot.status === 'ready');
   const friendTree = parseTreeParam(launch.startParam);
+  const [open, setOpen] = useState<{ displayName: string; score: number; slot: number } | null>(null);
   useEffect(() => {
     if (boot.status === 'ready' && friendTree && !deepLinkHandled) { deepLinkHandled = true; navigate(`/g/${friendTree}`, { replace: true }); }
   }, [boot.status, friendTree, navigate]);
-
   if (boot.status === 'pending' || (boot.status === 'ready' && tree.isPending)) return <Skeleton />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') {
     return (
       <>
-        <Screen title={t('uiHomeNoTree')} footer={<Button variant="accent" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>}>
-          <TreeMark className="mx-auto h-48" />
-          <h2 className="text-xl">{t('uiHowTitle')}</h2>
-          <ol className="m-0 flex list-decimal flex-col gap-1 pl-5 text-muted">{(['uiHow1', 'uiHow2', 'uiHow3'] as const).map((k) => <li key={k}>{t(k)}</li>)}</ol>
+        <Screen align="center" title={t('uiHomeNoTree')} art={<Tree ornaments={[]} placeholders />}>
+          <Button variant="accent" trailing="arrowRight" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>
+          <h2 className="mt-4 self-start text-h4">{t('uiHowTitle')}</h2>
+          <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-left">
+            {STEPS.map(([icon, k], i) => (
+              <li key={k}><Card className="flex items-center gap-3 p-3"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={icon} size={20} /></span><span className="min-w-0">{i + 1}. {t(k)}</span></Card></li>
+            ))}
+          </ol>
         </Screen>
         <Nav />
       </>
@@ -43,17 +54,33 @@ export function Home() {
   }
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
+  const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
   return (
     <>
-      <Screen title={data.title || t('uiHomeTree')} hint={t('uiBaubles', { n: data.guessCount })}>
-        <Tree ornaments={data.ornaments} />
-        <ShareSheet treeId={data.id} ownerName={data.ownerName} />
-        <h2 className="text-xl">{t('uiFriendsGuessed')}</h2>
-        {data.ornaments.length === 0 ? <EmptyState text={t('uiNoGuesses')} /> : (
-          <ul className="m-0 flex flex-wrap gap-2 p-0">{[...data.ornaments].sort((a, b) => b.score - a.score).map((o) => <li key={o.slot} className="list-none rounded-full bg-surface-2 px-3 py-1 text-sm">{o.displayName} · {o.score}</li>)}</ul>
-        )}
+      <Screen align="center" title={data.title || t('uiHomeTree')} art={<Tree ornaments={data.ornaments} />}>
+        <Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip>
+        <div className="flex w-full flex-col gap-3 text-left">
+          <ShareSheet treeId={data.id} ownerName={data.ownerName} />
+          <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
+          {friends.length === 0 ? <EmptyState text={t('uiNoGuesses')} /> : (
+            <ul className="m-0 flex flex-wrap gap-2 p-0">{friends.map((o) => (
+              <li key={o.slot} className="list-none">
+                <button type="button" onClick={() => setOpen(o)} className="press inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" /><span className="min-w-0 truncate">{o.displayName} · {o.score}</span></button>
+              </li>
+            ))}</ul>
+          )}
+        </div>
       </Screen>
       <Nav />
+      <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
+        {open && (
+          <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
+            <BaubleAvatar name={open.displayName} slot={open.slot} size={56} />
+            <p className="m-0 min-w-0 flex-1 font-heading text-h4 font-bold">{t('uiGuessResult', { score: open.score })}</p>
+            <Ring percent={open.score * 10} />
+          </div>
+        )}
+      </Sheet>
     </>
   );
 }

@@ -14,18 +14,88 @@
   --color-primary-ink: var(--c-primary-contrast);
   --color-accent: var(--c-accent);
   --color-accent-ink: var(--c-accent-contrast);
+  --color-accent-text: var(--c-accent-text);
   --color-danger: var(--c-danger);
+  --color-danger-ink: var(--c-danger-contrast);
+  --color-coral: var(--c-coral);
+  --color-success: var(--c-success);
+  --color-mint: var(--c-mint);
+  --color-snow: var(--c-snow);
+  --color-scrim: var(--c-scrim);
   --font-heading: var(--font-heading);
   --font-body: var(--font-body);
   --radius-base: var(--radius-base);
+  --radius-dialog: var(--radius-dialog);
+  --radius-sheet: var(--radius-sheet);
+  --shadow-glow: var(--elevation-glow);
+  --shadow-sheet: var(--elevation-sheet);
+  --shadow-card: var(--elevation-card);
+  --spacing-edge: var(--space-edge);
+  --spacing-section: var(--space-section);
+  --spacing-button: var(--size-button);
+  --spacing-tabbar: var(--size-tabbar);
+  --spacing-option: var(--size-option);
+  --text-display: var(--text-display);
+  --text-h1: var(--text-h1);
+  --text-h2: var(--text-h2);
+  --text-h3: var(--text-h3);
+  --text-h4: var(--text-h4);
 }
 
+@layer base {
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
-h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; }
+body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.45; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; letter-spacing: -0.01em; }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .pt-safe { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); }
 .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tg-viewport-safe-area-inset-bottom, 0px)); }
-@keyframes bauble-shimmer { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
-.shimmer { animation: bauble-shimmer 1.8s var(--motion-ease-spring) infinite; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+}
+
+/* Tap feedback: every pressable kit element scales to 0.97 in 120 ms. */
+.press { transition: transform var(--motion-duration-press) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out), border-color var(--motion-duration-fast) var(--motion-ease-out); }
+.press:active:not(:disabled) { transform: scale(var(--motion-press-scale)); }
+
+/* Soft backdrop glow + teal vignette behind hero art (the only "shadow" in the flat style). */
+.hero-glow { background: radial-gradient(ellipse 60% 45% at 50% 38%, var(--c-glow), transparent 70%), radial-gradient(ellipse 100% 60% at 50% 0%, color-mix(in srgb, var(--c-primary) 22%, transparent), transparent 70%); }
+
+/* Motion: base state is always the final state, so `animation: none` (reduced motion) is a complete, static screen. */
+@keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes grow-in { from { opacity: 0; transform: scale(0.55) translateY(14px); } }
+@keyframes bauble-hang { 0% { opacity: 0; transform: translateY(-46px) scale(0.4); } 55% { opacity: 1; transform: translateY(5px) scale(1.06); } 75% { transform: translateY(-2px) rotate(-5deg); } 100% { transform: none; } }
+@keyframes bauble-sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@keyframes star-breathe { 0%, 100% { opacity: 0.7; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
+@keyframes twinkle { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes shimmer-sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@keyframes snow-fall { from { transform: translate3d(0, -12vh, 0); } to { transform: translate3d(var(--dx, 16px), 112vh, 0); } }
+@keyframes confetti-burst { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); } }
+@keyframes pop-in { from { opacity: 0; transform: scale(0.7); } }
+@keyframes sheet-in { from { transform: translateY(100%); } }
+@keyframes sheet-out { to { transform: translateY(100%); } }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+@keyframes dot-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
+
+.page-in { animation: page-in var(--motion-duration-fast) var(--motion-ease-out) backwards; }
+.grow-in { transform-box: fill-box; transform-origin: 50% 100%; animation: grow-in var(--motion-duration-grow) var(--motion-ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * 140ms); }
+.bauble-hang { transform-box: fill-box; transform-origin: 50% 0%; animation: bauble-hang 800ms var(--motion-ease-out) backwards; animation-delay: calc(900ms + var(--i, 0) * 110ms); }
+.bauble-sway { transform-box: fill-box; transform-origin: 50% 0%; animation: bauble-sway 3.6s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.7s); }
+.star-breathe { transform-box: fill-box; transform-origin: 50% 50%; animation: star-breathe var(--motion-duration-breathe) ease-in-out infinite; }
+.twinkle { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle 2.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.45s); }
+.shimmer { background: linear-gradient(100deg, var(--c-surface-2) 30%, color-mix(in srgb, var(--c-primary) 35%, var(--c-surface-2)) 50%, var(--c-surface-2) 70%) 0 0 / 200% 100%; animation: shimmer-sweep var(--motion-duration-shimmer) linear infinite; }
+.dot-pulse { animation: dot-pulse 1.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 160ms); }
+.snow-flake { position: absolute; top: 0; border-radius: 999px; background: var(--c-snow); opacity: 0.7; animation: snow-fall var(--dur, 12s) linear infinite; animation-delay: var(--delay, 0s); }
+.confetti-piece { position: absolute; left: 50%; top: 38%; opacity: 0; animation: confetti-burst var(--motion-duration-confetti) var(--motion-ease-out) forwards; animation-delay: var(--delay, 0s); }
+.pop-in { animation: pop-in var(--motion-duration-base) var(--motion-ease-spring) backwards; }
+.sheet-content[data-state='open'] { animation: sheet-in var(--motion-duration-base) var(--motion-ease-out); }
+.sheet-content[data-state='closed'] { animation: sheet-out var(--motion-duration-fast) ease-in forwards; }
+.sheet-overlay[data-state='open'] { animation: fade-in var(--motion-duration-base) ease-out; }
+.sheet-overlay[data-state='closed'] { animation: fade-out var(--motion-duration-fast) ease-in forwards; }
+.toast-root[data-state='open'] { animation: toast-in var(--motion-duration-base) var(--motion-ease-spring); }
+.toast-root[data-state='closed'] { animation: fade-out var(--motion-duration-fast) ease-in forwards; }
+.progress-fill { transition: width var(--motion-duration-base) var(--motion-ease-out); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .confetti-piece, .snow-flake { display: none; } /* purely decorative, and they start invisible */
+}

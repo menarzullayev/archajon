@@ -1,0 +1,22 @@
+import * as Dialog from '@radix-ui/react-dialog';
+import type { ReactNode } from 'react';
+import { useI18n } from '../i18n/index.tsx';
+
+/** Bottom sheet on Radix Dialog: focus trap, Esc, scrim tap, labelled title. Slides in 300 ms (instant under reduced motion). */
+export function Sheet({ open, onOpenChange, title, description, children }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: string; children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sheet-overlay fixed inset-0 z-40 bg-scrim" />
+        <Dialog.Content className="sheet-content pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88%] max-w-md flex-col gap-3 overflow-y-auto rounded-t-(--radius-sheet) bg-surface-2 px-5 pt-3 pb-6 shadow-sheet">
+          <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-line" />
+          <Dialog.Title className="font-heading text-h4 font-bold">{title}</Dialog.Title>
+          {description ? <Dialog.Description className="m-0 text-muted">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
+          {children}
+          <Dialog.Close className="press min-h-12 rounded-(--radius-base) font-semibold text-muted">{t('uiClose')}</Dialog.Close>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}

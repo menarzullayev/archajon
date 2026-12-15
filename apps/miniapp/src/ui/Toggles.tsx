@@ -2,10 +2,14 @@ import * as Radio from '@radix-ui/react-radio-group';
 import * as Switch from '@radix-ui/react-switch';
 import { useEffect, useState } from 'react';
 import { audio, useMuted } from '../audio/index.tsx';
-import { LANGS, type Lang } from '../i18n/translate.ts';
+import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { store } from '../state/storage.ts';
 import { haptic } from '../telegram/index.ts';
+import { IconButton } from './Button.tsx';
+import { Icon } from './icons.tsx';
+import { ChoiceRow } from './Option.tsx';
+import { Sheet } from './Sheet.tsx';
 
 /** Always visible mute toggle (ARCHA.34): a switch, checked = sound on. */
 export function MuteToggle() {
@@ -17,24 +21,30 @@ export function MuteToggle() {
       onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }}
       aria-label={t(muted ? 'uiSoundOff' : 'uiSoundOn')}
       title={t(muted ? 'uiSoundOff' : 'uiSoundOn')}
-      className="relative flex h-12 w-14 items-center justify-center rounded-(--radius-base) bg-surface-2 text-xl"
+      className="press flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink"
     >
-      <span aria-hidden>{muted ? '🔇' : '🔊'}</span>
+      <Icon name={muted ? 'volumeOff' : 'volume'} />
     </Switch.Root>
   );
 }
 
-/** Compact, always visible language switcher: five short codes in a radio group. */
+/** Pill showing the current language (globe + code); opens a sheet with all five. */
 export function LanguageSwitcher() {
   const { lang, setLang, t } = useI18n();
+  const [open, setOpen] = useState(false);
   return (
-    <Radio.Root value={lang} onValueChange={(v) => { setLang(v as Lang); haptic.select(); }} aria-label={t('uiLanguage')} className="flex gap-1">
-      {LANGS.map((l) => (
-        <Radio.Item key={l} value={l} aria-label={l} className="min-h-12 min-w-11 rounded-(--radius-base) px-1 text-sm font-semibold uppercase text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">
-          {l}
-        </Radio.Item>
-      ))}
-    </Radio.Root>
+    <>
+      <button type="button" aria-label={`${t('uiLanguage')}: ${lang.toUpperCase()}`} aria-haspopup="dialog" onClick={() => { haptic.select(); setOpen(true); }} className="press flex h-12 items-center gap-2 rounded-full bg-surface px-4 text-sm font-bold uppercase tracking-wide">
+        <Icon name="globe" size={20} className="text-accent-text" />{lang}
+      </button>
+      <Sheet open={open} onOpenChange={setOpen} title={t('uiLanguage')}>
+        <Radio.Root value={lang} onValueChange={(v) => { setLang(v as Lang); haptic.select(); setOpen(false); }} aria-label={t('uiLanguage')} className="flex flex-col gap-2">
+          {LANGS.map((l) => (
+            <ChoiceRow key={l} value={l} leading={<span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-primary-ink">{l}</span>}>{LANG_NAMES[l]}</ChoiceRow>
+          ))}
+        </Radio.Root>
+      </Sheet>
+    </>
   );
 }
 
@@ -47,10 +57,5 @@ export function ThemeToggle({ telegramScheme }: { telegramScheme: Scheme | null 
   const { t } = useI18n();
   const [scheme, setScheme] = useState(() => pickScheme(store.get(THEME_KEY), telegramScheme));
   useEffect(() => { document.documentElement.dataset.theme = scheme; }, [scheme]);
-  return (
-    <button type="button" aria-label={t('uiThemeToggle')} title={t('uiThemeToggle')} className="h-12 w-12 rounded-(--radius-base) bg-surface-2 text-xl"
-      onClick={() => { const n = scheme === 'dark' ? 'light' : 'dark'; store.set(THEME_KEY, n); setScheme(n); haptic.select(); }}>
-      <span aria-hidden>{scheme === 'dark' ? '🌙' : '☀️'}</span>
-    </button>
-  );
+  return <IconButton icon={scheme === 'dark' ? 'moon' : 'sun'} label={t('uiThemeToggle')} onClick={() => { const n = scheme === 'dark' ? 'light' : 'dark'; store.set(THEME_KEY, n); setScheme(n); }} />;
 }

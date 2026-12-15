@@ -1,0 +1,49 @@
+import * as Checkbox from '@radix-ui/react-checkbox';
+import * as Radio from '@radix-ui/react-radio-group';
+import type { ReactNode } from 'react';
+
+const LETTERS = 'ABCDEFGH';
+
+/** A choice row (Radix radio item): letter badge, text, gold border when picked. `mark` shows the right/wrong result state. */
+export function Option({ value, index, children, mark }: { value: string; index?: number; children: ReactNode; mark?: 'right' | 'wrong' }) {
+  return (
+    <Radio.Item value={value} className={`press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) border bg-surface px-4 py-2 text-left text-lg ${mark === 'right' ? 'border-success' : mark === 'wrong' ? 'border-danger' : 'border-primary'} data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-surface-2`}>
+      {index !== undefined && <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-base font-bold text-primary-ink">{LETTERS[index] ?? index + 1}</span>}
+      <span className="min-w-0 flex-1">{children}</span>
+    </Radio.Item>
+  );
+}
+
+/** A compact single-choice row with a check mark at the end (language, age). */
+export function ChoiceRow({ value, leading, children, badge }: { value: string; leading?: ReactNode; children: ReactNode; badge?: ReactNode }) {
+  return (
+    <Radio.Item value={value} className="press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) border-2 border-transparent bg-surface px-4 py-2 text-left text-lg data-[state=checked]:border-accent data-[state=checked]:bg-surface-2">
+      {leading}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{children}{badge}</span>
+      <Radio.Indicator aria-hidden className="text-accent-text"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-4 9.200 2.800 2.800L16 9.500" /></svg></Radio.Indicator>
+    </Radio.Item>
+  );
+}
+
+/** Text input, 56 px, labelled; the label is real text, the hint is tied with aria-describedby. */
+export function Field({ id, label, hint, counter, ...p }: { id: string; label: string; hint?: string; counter?: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={id} className="font-semibold">{label}</label>
+      <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...p} className="min-h-(--size-input) w-full rounded-(--radius-base) border border-primary bg-surface px-4 text-lg outline-none focus-visible:border-accent disabled:opacity-60 aria-[invalid=true]:border-danger" />
+      {(hint || counter) && <div className="flex justify-between gap-3 text-sm text-muted">{hint && <span id={`${id}-hint`}>{hint}</span>}{counter && <span aria-hidden className="ml-auto">{counter}</span>}</div>}
+    </div>
+  );
+}
+
+/** Gold check box (Radix Checkbox): 28 px box inside a 48 px row, `children` is the label text. */
+export function CheckRow({ id, checked, onChange, children, card = false }: { id: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; card?: boolean }) {
+  return (
+    <div className={`flex min-h-12 items-start gap-3 ${card ? 'rounded-(--radius-base) bg-surface p-4' : ''}`}>
+      <Checkbox.Root id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="press mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-accent data-[state=checked]:bg-accent">
+        <Checkbox.Indicator className="pop-in flex text-accent-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.500 4.500 4.500L19 7.500" /></svg></Checkbox.Indicator>
+      </Checkbox.Root>
+      <label htmlFor={id} className="min-w-0 flex-1 pt-0.5">{children}</label>
+    </div>
+  );
+}
