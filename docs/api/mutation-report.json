@@ -12,7 +12,7 @@
         "test/auth.test.ts > initData validation > rejects a tampered hash",
         "test/auth.test.ts > initData validation > rejects modified user data (id swapped after signing)"
       ],
-      "seconds": 11.2
+      "seconds": 9.4
     },
     {
       "id": "AP01-expiry-unchecked",
@@ -24,7 +24,7 @@
         "test/auth.test.ts > initData validation > rejects expired auth_date (24 h default) and accepts just inside the window",
         "test/auth.test.ts > initData validation > honours a configured max age"
       ],
-      "seconds": 11.1
+      "seconds": 9.4
     },
     {
       "id": "AP01-future-unchecked",
@@ -34,17 +34,17 @@
         "rejects auth_date more than 60 s in the future, tolerates small skew",
         "test/auth.test.ts > initData validation > rejects auth_date more than 60 s in the future, tolerates small skew"
       ],
-      "seconds": 10.9
+      "seconds": 9.5
     },
     {
       "id": "AP01-banned-login",
       "cap": "AP01",
       "caught": true,
       "failedTests": [
-        "refuses banned users",
-        "test/auth.test.ts > initData validation > refuses banned users"
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
       ],
-      "seconds": 12.6
+      "seconds": 9.1
     },
     {
       "id": "AP01-referrer-overwrite",
@@ -54,7 +54,7 @@
         "cannot be overwritten: an existing user logging in with another tree link keeps referrer",
         "test/auth.test.ts > referral > cannot be overwritten: an existing user logging in with another tree link keeps referrer"
       ],
-      "seconds": 10
+      "seconds": 9.7
     },
     {
       "id": "AP01-self-referral",
@@ -64,7 +64,7 @@
         "never self-refers and does not credit existing users",
         "test/auth.test.ts > referral > never self-refers and does not credit existing users"
       ],
-      "seconds": 11.1
+      "seconds": 9.7
     },
     {
       "id": "AP02-token-signature",
@@ -76,7 +76,7 @@
         "test/auth.test.ts > session tokens > rejects malformed, forged, wrong-key and expired tokens",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 12.9
+      "seconds": 10.8
     },
     {
       "id": "AP02-token-expiry",
@@ -88,19 +88,20 @@
         "test/auth.test.ts > session tokens > rejects malformed, forged, wrong-key and expired tokens",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 12.9
+      "seconds": 10.7
     },
     {
       "id": "AP02-ban-not-enforced",
       "cap": "AP02",
       "caught": true,
       "failedTests": [
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
         "rejects a valid token whose user no longer exists, and banned users",
         "a banned user is refused everywhere except the data-rights and appeal routes",
-        "test/auth.test.ts > session tokens > rejects a valid token whose user no longer exists, and banned users",
-        "test/security.test.ts > session security on every operation > a banned user is refused everywhere except the data-rights and appeal routes"
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > session tokens > rejects a valid token whose user no longer exists, and banned users"
       ],
-      "seconds": 13
+      "seconds": 11.4
     },
     {
       "id": "AP02-banned-allow-all",
@@ -110,7 +111,7 @@
         "a banned user is refused everywhere except the data-rights and appeal routes",
         "test/security.test.ts > session security on every operation > a banned user is refused everywhere except the data-rights and appeal routes"
       ],
-      "seconds": 7.4
+      "seconds": 5.9
     },
     {
       "id": "AP02-missing-user",
@@ -122,7 +123,7 @@
         "test/auth.test.ts > session tokens > rejects a valid token whose user no longer exists, and banned users",
         "test/security.test.ts > session security on every operation > every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
       ],
-      "seconds": 13.1
+      "seconds": 11.3
     },
     {
       "id": "AP02-user-limit-off",
@@ -134,7 +135,7 @@
         "test/limits.test.ts > API rate limits > a user is limited per window, and the refusal says when to come back",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 14.9
+      "seconds": 13.2
     },
     {
       "id": "AP02-write-limit-off",
@@ -146,7 +147,7 @@
         "test/limits.test.ts > API rate limits > writes have a stricter limit than reads",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 14.7
+      "seconds": 17.8
     },
     {
       "id": "AP02-ip-limit-off",
@@ -158,7 +159,7 @@
         "test/limits.test.ts > API rate limits > login is limited per client address (cf-connecting-ip); calls without an address are not keyed",
         "test/load-race.test.ts > limits > scenario 5: a rate limit holds exactly under parallel requests"
       ],
-      "seconds": 15.2
+      "seconds": 12.9
     },
     {
       "id": "AP06-score-forged",
@@ -171,7 +172,7 @@
         "a second guess by the same user is 409 and keeps the first result",
         "orders ornaments by score desc then created_at and caps the limit"
       ],
-      "seconds": 20.2
+      "seconds": 18.4
     },
     {
       "id": "AP06-own-tree-guess",
@@ -181,7 +182,7 @@
         "the owner cannot guess their own tree",
         "test/guess.test.ts > guess > the owner cannot guess their own tree"
       ],
-      "seconds": 12.1
+      "seconds": 11.1
     },
     {
       "id": "AP06-quiz-leaks-correct",
@@ -193,7 +194,7 @@
         "test/guess.test.ts > quiz > serves 10 questions with options and never the correct option",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > operations open to any signed-in user on purpose leak no private data"
       ],
-      "seconds": 15.3
+      "seconds": 13.8
     },
     {
       "id": "AP06-duplicate-guess",
@@ -206,7 +207,7 @@
         "scenario 11: 150 users run the whole flow in parallel and the data stays consistent",
         "test/guess.test.ts > guess > a second guess by the same user is 409 and keeps the first result"
       ],
-      "seconds": 21.6
+      "seconds": 17.3
     },
     {
       "id": "AP06-level-threshold",
@@ -216,7 +217,7 @@
         "level follows the distinct-guesser thresholds 3 / 10 / 25",
         "test/guess.test.ts > guess > level follows the distinct-guesser thresholds 3 / 10 / 25"
       ],
-      "seconds": 12.9
+      "seconds": 11.3
     },
     {
       "id": "AP08-letters-owner-scope",
@@ -229,7 +230,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > operations open to any signed-in user on purpose leak no private data",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 11.8
+      "seconds": 10
     },
     {
       "id": "AP08-open-early",
@@ -239,7 +240,7 @@
         "before opens_at the owner sees only id, hint and created_at",
         "test/letters.test.ts > wishes box > before opens_at the owner sees only id, hint and created_at"
       ],
-      "seconds": 9.3
+      "seconds": 8
     },
     {
       "id": "AP08-own-tree-letter",
@@ -249,7 +250,7 @@
         "the owner cannot write to their own box; unknown trees 404; opens_at cannot be chosen by the client",
         "test/letters.test.ts > wishes box > the owner cannot write to their own box; unknown trees 404; opens_at cannot be chosen by the client"
       ],
-      "seconds": 9.5
+      "seconds": 8.1
     },
     {
       "id": "AP09-unlock-owner-check",
@@ -261,7 +262,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > only the tree owner can unlock; deleted, unknown and malformed ids are refused before any charge"
       ],
-      "seconds": 11.7
+      "seconds": 10.4
     },
     {
       "id": "AP09-unlock-key",
@@ -273,7 +274,7 @@
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > the owner pays at the ledger, the letter opens and its text appears; paying again is free",
         "test/load-race.test.ts > money paths around the ledger > scenario 4: parallel unlocks of one letter use one idempotency key and leave one unlock row"
       ],
-      "seconds": 18
+      "seconds": 15.4
     },
     {
       "id": "AP09-unlock-free",
@@ -285,7 +286,7 @@
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > the owner pays at the ledger, the letter opens and its text appears; paying again is free",
         "test/letters.test.ts > POST /v1/letters/:id/unlock (paid early opening) > not enough points leaves the letter closed; a ledger outage is a generic 502"
       ],
-      "seconds": 8.4
+      "seconds": 7.9
     },
     {
       "id": "AP10-delete-uid",
@@ -298,7 +299,7 @@
         "a guess: the guesser or the tree owner may delete it; the guesser can guess again afterwards",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 10.1
+      "seconds": 9.6
     },
     {
       "id": "AP10-restore-uid",
@@ -308,7 +309,7 @@
         "another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 12.1
+      "seconds": 9.5
     },
     {
       "id": "AP12-staff-check",
@@ -320,7 +321,7 @@
         "test/lifecycle.test.ts > reports and moderation > only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores",
         "test/security.test.ts > session security on every operation > staff routes refuse an ordinary user"
       ],
-      "seconds": 12.4
+      "seconds": 8
     },
     {
       "id": "AP12-appeal-user",
@@ -333,7 +334,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/lifecycle.test.ts > reports and moderation > only moderators act and see queues; removal by moderation cannot be undone by the user; an accepted appeal restores"
       ],
-      "seconds": 13.1
+      "seconds": 8.5
     },
     {
       "id": "AP13-request-uid",
@@ -345,7 +346,7 @@
         "test/lifecycle.test.ts > account deletion and export > deletion: request once, status, cancel, cancel again is 404",
         "test/load-race.test.ts > state changes that must happen once > scenario 9: parallel deletion requests and exports by one user leave one active request"
       ],
-      "seconds": 18.3
+      "seconds": 14.9
     },
     {
       "id": "AP13-cancel-uid",
@@ -355,7 +356,7 @@
         "deletion: request once, status, cancel, cancel again is 404",
         "test/lifecycle.test.ts > account deletion and export > deletion: request once, status, cancel, cancel again is 404"
       ],
-      "seconds": 9.1
+      "seconds": 7.7
     },
     {
       "id": "AP14-download-owner",
@@ -367,7 +368,7 @@
         "test/cache-internal.test.ts > export download > the owner gets the file as a private attachment; other users get 404",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 11.6
+      "seconds": 10.1
     },
     {
       "id": "AP14-download-path",
@@ -377,7 +378,7 @@
         "not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503",
         "test/cache-internal.test.ts > export download > not ready = 409, expired = 410, missing file = 404, an odd stored path is never opened, no MEDIA_DIR = 503"
       ],
-      "seconds": 9.4
+      "seconds": 7.8
     },
     {
       "id": "AP15-member-gate",
@@ -389,7 +390,7 @@
         "test/cache-internal.test.ts > anonymous group secrets > only members the bot confirmed can write or read; leaving closes access; the author is never in the answer",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id"
       ],
-      "seconds": 11.7
+      "seconds": 10
     },
     {
       "id": "AP15-feature-off",
@@ -399,7 +400,7 @@
         "answers 404 FEATURE_OFF when the keys are not configured",
         "test/cache-internal.test.ts > anonymous group secrets > answers 404 FEATURE_OFF when the keys are not configured"
       ],
-      "seconds": 9.7
+      "seconds": 8.1
     },
     {
       "id": "AP16-gift-self",
@@ -409,7 +410,7 @@
         "a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called",
         "test/invoices.test.ts > POST /v1/invoices > a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called"
       ],
-      "seconds": 9.4
+      "seconds": 7.2
     },
     {
       "id": "AP16-gift-owner",
@@ -419,7 +420,7 @@
         "a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called",
         "test/invoices.test.ts > POST /v1/invoices > a gift: the API resolves the owner of the tree; own tree, deleted or unknown trees are refused before the ledger is called"
       ],
-      "seconds": 7.6
+      "seconds": 7.1
     },
     {
       "id": "AP17-balance-user",
@@ -429,7 +430,7 @@
         "GET /v1/me/balance returns the ledger balance of the caller only; an outage is 502 without details",
         "test/invoices.test.ts > Pro and ownership > GET /v1/me/balance returns the ledger balance of the caller only; an outage is 502 without details"
       ],
-      "seconds": 9.7
+      "seconds": 9.6
     },
     {
       "id": "AP17-cancel-user",
@@ -439,7 +440,7 @@
         "DELETE /v1/me/subscription cancels renewal; \"no subscription\" is 404",
         "test/invoices.test.ts > Pro and ownership > DELETE /v1/me/subscription cancels renewal; \"no subscription\" is 404"
       ],
-      "seconds": 8.2
+      "seconds": 6.6
     },
     {
       "id": "AP18-transfer-self",
@@ -449,7 +450,7 @@
         "POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer"
       ],
-      "seconds": 8.5
+      "seconds": 6
     },
     {
       "id": "AP18-transfer-key-scope",
@@ -461,7 +462,7 @@
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/load-race.test.ts > money paths around the ledger > scenario 10: twenty parallel transfers with one key all reach the ledger with the same sender-scoped key"
       ],
-      "seconds": 17.2
+      "seconds": 13.8
     },
     {
       "id": "AP18-transfer-banned",
@@ -471,7 +472,7 @@
         "POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/transfers: the key is scoped to the sender; the recipient must exist and not be banned; no self-transfer"
       ],
-      "seconds": 8.8
+      "seconds": 7.6
     },
     {
       "id": "AP18-promo-country",
@@ -481,7 +482,7 @@
         "POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/promo passes the code and the user country; ledger refusals keep their meaning"
       ],
-      "seconds": 8.4
+      "seconds": 7.2
     },
     {
       "id": "AP19-refund-user",
@@ -493,7 +494,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > money operations act on the session user only: the caller id sent to the ledger is the session user, never a body field",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
       ],
-      "seconds": 10.7
+      "seconds": 9.3
     },
     {
       "id": "AP20-hmac-compare",
@@ -506,7 +507,7 @@
         "test/cache-internal.test.ts > internal endpoints for the bot > tree summaries need a valid signature inside the 30 s window; unknown and deleted trees are 404",
         "test/cache-internal.test.ts > internal endpoints for the bot > group membership: confirm, leave, validation; the signature covers the body"
       ],
-      "seconds": 11.7
+      "seconds": 9.9
     },
     {
       "id": "AP20-hmac-window",
@@ -518,7 +519,7 @@
         "test/cache-internal.test.ts > internal endpoints for the bot > tree summaries need a valid signature inside the 30 s window; unknown and deleted trees are 404",
         "test/security.test.ts > internal (bot) routes > internal routes refuse missing, forged, stale and body-mismatched signatures, and a session token"
       ],
-      "seconds": 11.5
+      "seconds": 9.8
     },
     {
       "id": "AP20-hmac-body",
@@ -531,7 +532,7 @@
         "internal routes refuse missing, forged, stale and body-mismatched signatures, and a session token",
         "test/cache-internal.test.ts > internal endpoints for the bot > group membership: confirm, leave, validation; the signature covers the body"
       ],
-      "seconds": 11.4
+      "seconds": 9.8
     },
     {
       "id": "AP21-body-limit",
@@ -541,7 +542,7 @@
         "rejects bodies over 64 KB with 413, both by content-length and when streamed",
         "test/misc.test.ts > health, errors, limits > rejects bodies over 64 KB with 413, both by content-length and when streamed"
       ],
-      "seconds": 8.1
+      "seconds": 6.9
     },
     {
       "id": "AP21-headers",
@@ -551,7 +552,7 @@
         "every answer carries the security headers, errors included",
         "test/limits.test.ts > API rate limits > every answer carries the security headers, errors included"
       ],
-      "seconds": 5.6
+      "seconds": 5.9
     },
     {
       "id": "AP21-500-leak",
@@ -561,7 +562,7 @@
         "turns internal failures into a bare 500 without stack traces or messages",
         "test/misc.test.ts > health, errors, limits > turns internal failures into a bare 500 without stack traces or messages"
       ],
-      "seconds": 7.2
+      "seconds": 6.9
     },
     {
       "id": "AP22-patch-owner",
@@ -573,7 +574,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/trees.test.ts > tree views and editing > only the owner can edit; others get 403 and the title is unchanged"
       ],
-      "seconds": 10.3
+      "seconds": 9.7
     },
     {
       "id": "AP22-trees-me-scope",
@@ -583,7 +584,7 @@
         "user-scoped reads never contain data of another user",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 11.3
+      "seconds": 8.4
     },
     {
       "id": "AP22-export-list-scope",
@@ -595,7 +596,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user",
         "test/lifecycle.test.ts > account deletion and export > export: one per 24 hours, listed with status"
       ],
-      "seconds": 11.5
+      "seconds": 8.6
     },
     {
       "id": "AP22-deletion-scope",
@@ -605,7 +606,7 @@
         "user-scoped reads never contain data of another user",
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > user-scoped reads never contain data of another user"
       ],
-      "seconds": 11.4
+      "seconds": 9.8
     },
     {
       "id": "AP24-rate-limit-off",
@@ -617,7 +618,7 @@
         "test/content-reports.test.ts > POST /v1/content-reports > is rate limited per user (own budget per hour), the budget is not shared with other users",
         "test/content-reports.test.ts > POST /v1/content-reports > counts every call against the budget, the first 20 pass and the 21st does not"
       ],
-      "seconds": 18.7
+      "seconds": 20
     },
     {
       "id": "AP24-question-check-off",
@@ -627,7 +628,7 @@
         "refuses a question that does not exist",
         "test/content-reports.test.ts > POST /v1/content-reports > refuses a question that does not exist"
       ],
-      "seconds": 18.5
+      "seconds": 19.3
     },
     {
       "id": "AP24-kind-shape-unchecked",
@@ -640,7 +641,7 @@
         "schema rejects bot_text without textKey",
         "schema rejects bot_text with questionId"
       ],
-      "seconds": 18.9
+      "seconds": 19.8
     },
     {
       "id": "AP24-created-always-true",
@@ -648,11 +649,12 @@
       "caught": true,
       "failedTests": [
         "is idempotent per reporter and target: the same open report returns the same id",
+        "stores a report for the owner of the job; the same open report is idempotent",
         "ten parallel identical reports create exactly one row and the same id",
         "test/content-reports.test.ts > POST /v1/content-reports > is idempotent per reporter and target: the same open report returns the same id",
-        "test/content-reports.test.ts > races > ten parallel identical reports create exactly one row and the same id"
+        "test/content-reports.test.ts > job reports (the result of the caller's own AI job) > stores a report for the owner of the job; the same open report is idempotent"
       ],
-      "seconds": 18.2
+      "seconds": 19.5
     },
     {
       "id": "AP25-funnel-name-in",
@@ -662,7 +664,7 @@
         "an unknown event, bad props or a bad user id are refused and nothing is written",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > an unknown event, bad props or a bad user id are refused and nothing is written"
       ],
-      "seconds": 13.3
+      "seconds": 8.3
     },
     {
       "id": "AP25-props-unchecked",
@@ -674,7 +676,7 @@
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > every one of the eight events is accepted with a valid prop and refused with an unknown one (strict)",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > an unknown event, bad props or a bad user id are refused and nothing is written"
       ],
-      "seconds": 13.4
+      "seconds": 7.3
     },
     {
       "id": "AP25-hash-plain-id",
@@ -684,7 +686,7 @@
         "start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props"
       ],
-      "seconds": 14.3
+      "seconds": 7.3
     },
     {
       "id": "AP25-pepper-ignored",
@@ -694,7 +696,7 @@
         "start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props",
         "test/first-start.test.ts > ARCHA.32: funnel events carry no personal data > start_pressed from the bot is stored under the versioned name with an anonymised id and only the allowed props"
       ],
-      "seconds": 15.2
+      "seconds": 8.1
     },
     {
       "id": "AP25-owner-name-always",
@@ -704,7 +706,7 @@
         "ownerName is the first name; show_name_publicly=false hides it",
         "test/first-start.test.ts > ARCHA.32: the tree greeting names the owner only when the owner shows the name publicly > ownerName is the first name; show_name_publicly=false hides it"
       ],
-      "seconds": 16.6
+      "seconds": 8.5
     },
     {
       "id": "AP25-banned-flag",
@@ -714,7 +716,7 @@
         "reports ban, language and the notification switch of an existing person",
         "test/first-start.test.ts > ARCHA.32: what the bot may ask about a person (GET /internal/users/:id/status) > reports ban, language and the notification switch of an existing person"
       ],
-      "seconds": 14.6
+      "seconds": 8.6
     },
     {
       "id": "AP25-miniapp-opened-missing",
@@ -723,7 +725,7 @@
       "failedTests": [
         "test/first-start.test.ts [ test/first-start.test.ts ]"
       ],
-      "seconds": 7.4
+      "seconds": 4.3
     },
     {
       "id": "AP25-track-throws",
@@ -733,7 +735,7 @@
         "a failing analytics write never breaks the login (class name only is logged)",
         "test/first-start.test.ts > ARCHA.32: the API itself writes miniapp_opened and tree_created > a failing analytics write never breaks the login (class name only is logged)"
       ],
-      "seconds": 13.1
+      "seconds": 8.4
     },
     {
       "id": "AP25-tree-created-missing",
@@ -743,7 +745,7 @@
         "logging in writes miniapp_opened (every time), creating the tree writes tree_created once",
         "test/first-start.test.ts > ARCHA.32: the API itself writes miniapp_opened and tree_created > logging in writes miniapp_opened (every time), creating the tree writes tree_created once"
       ],
-      "seconds": 11.2
+      "seconds": 8.1
     },
     {
       "id": "AP26-version-unchecked",
@@ -753,7 +755,7 @@
         "only the version the server requires is accepted: an old or invented one is 409 CONSENT_VERSION_STALE and nothing is stored",
         "test/consent-age.test.ts > consent > only the version the server requires is accepted: an old or invented one is 409 CONSENT_VERSION_STALE and nothing is stored"
       ],
-      "seconds": 11
+      "seconds": 9.3
     },
     {
       "id": "AP26-accepted-any",
@@ -765,7 +767,7 @@
         "test/consent-age.test.ts > consent > terms + privacy at the required version make accepted=true; marketing alone does not",
         "test/consent-age.test.ts > consent > a consent given to an OLDER version of the text no longer counts: accepted=false until the required version is accepted"
       ],
-      "seconds": 11.3
+      "seconds": 9.3
     },
     {
       "id": "AP26-old-version-counts",
@@ -775,7 +777,7 @@
         "a consent given to an OLDER version of the text no longer counts: accepted=false until the required version is accepted",
         "test/consent-age.test.ts > consent > a consent given to an OLDER version of the text no longer counts: accepted=false until the required version is accepted"
       ],
-      "seconds": 11.3
+      "seconds": 9.3
     },
     {
       "id": "AP26-funnel-on-revoke",
@@ -785,7 +787,7 @@
         "records the funnel event consent_given (anonymised id, kind only) on a new grant, not on a repeat and not on a revoke",
         "test/consent-age.test.ts > consent > records the funnel event consent_given (anonymised id, kind only) on a new grant, not on a repeat and not on a revoke"
       ],
-      "seconds": 10.1
+      "seconds": 9.3
     },
     {
       "id": "AP27-locked-unchecked",
@@ -795,7 +797,7 @@
         "stores the band once; the same band again is fine, a different one is 409 AGE_ALREADY_SET (no trying bands until one passes)",
         "test/consent-age.test.ts > age gate > stores the band once; the same band again is fine, a different one is 409 AGE_ALREADY_SET (no trying bands until one passes)"
       ],
-      "seconds": 10
+      "seconds": 8.7
     },
     {
       "id": "AP27-blocked-as-ok",
@@ -807,7 +809,7 @@
         "test/consent-age.test.ts > age gate > under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band",
         "test/consent-age.test.ts > age gate > under13 is final: no other band can be declared afterwards, and a pending deletion request does not stop the wipe"
       ],
-      "seconds": 11
+      "seconds": 8
     },
     {
       "id": "AP27-login-gate-off",
@@ -817,7 +819,7 @@
         "under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band",
         "test/consent-age.test.ts > age gate > under13 stores nothing identifying: names, tree, letters, consents and settings are gone, the row keeps only the id and the band"
       ],
-      "seconds": 11.1
+      "seconds": 9.6
     },
     {
       "id": "AP27-track-every-call",
@@ -827,7 +829,7 @@
         "records the funnel event age_band for an allowed band, once",
         "test/consent-age.test.ts > age gate > records the funnel event age_band for an allowed band, once"
       ],
-      "seconds": 11
+      "seconds": 9.4
     },
     {
       "id": "AP28-spend-skipped",
@@ -840,7 +842,7 @@
         "refuses without enough points: 409 INSUFFICIENT_POINTS and no job is created",
         "a ledger that reports KEY_REUSED is 409 JOB_KEY_REUSED; any other ledger failure is 502 PAYMENT_UNAVAILABLE and creates no job"
       ],
-      "seconds": 11
+      "seconds": 9.5
     },
     {
       "id": "AP28-no-refund",
@@ -850,7 +852,7 @@
         "when the job cannot be created after a fresh charge, the charge is given back under the same key",
         "test/jobs.test.ts > POST /v1/jobs > when the job cannot be created after a fresh charge, the charge is given back under the same key"
       ],
-      "seconds": 12.4
+      "seconds": 9.7
     },
     {
       "id": "AP28-refund-duplicate",
@@ -860,7 +862,7 @@
         "a duplicate spend (a retry whose job already exists) is never refunded when the enqueue fails",
         "test/jobs.test.ts > POST /v1/jobs > a duplicate spend (a retry whose job already exists) is never refunded when the enqueue fails"
       ],
-      "seconds": 12.1
+      "seconds": 9.8
     },
     {
       "id": "AP28-rate-limit-off",
@@ -870,7 +872,7 @@
         "is limited to JOBS_PER_HOUR per person; the budget is not shared with another person",
         "test/jobs.test.ts > POST /v1/jobs > is limited to JOBS_PER_HOUR per person; the budget is not shared with another person"
       ],
-      "seconds": 11.7
+      "seconds": 10.4
     },
     {
       "id": "AP28-key-without-user",
@@ -883,7 +885,7 @@
         "when the job cannot be created after a fresh charge, the charge is given back under the same key",
         "is limited to JOBS_PER_HOUR per person; the budget is not shared with another person"
       ],
-      "seconds": 11.8
+      "seconds": 10.8
     },
     {
       "id": "AP28-input-path-allowed",
@@ -895,7 +897,7 @@
         "test/jobs.test.ts > POST /v1/jobs > validates kind, params and key; the client cannot choose a file path, an id, a price or another user",
         "test/jobs.test.ts > POST /v1/jobs > the client schemas agree with the worker's on a table of samples, except that the client cannot send inputPath"
       ],
-      "seconds": 10.4
+      "seconds": 9.5
     },
     {
       "id": "AP28-video-item-swapped",
@@ -905,7 +907,7 @@
         "each kind pays its own ledger item; a poem has no price and never calls the ledger (spend_key stays null)",
         "test/jobs.test.ts > POST /v1/jobs > each kind pays its own ledger item; a poem has no price and never calls the ledger (spend_key stays null)"
       ],
-      "seconds": 8.8
+      "seconds": 9.9
     },
     {
       "id": "AP28-poem-charged",
@@ -917,7 +919,7 @@
         "test/jobs.test.ts > POST /v1/jobs > each kind pays its own ledger item; a poem has no price and never calls the ledger (spend_key stays null)",
         "test/jobs.test.ts > GET /v1/jobs/:id > a failed paid job says refunded=true, hides the error text; a failed free one says refunded=false"
       ],
-      "seconds": 9.2
+      "seconds": 8.4
     },
     {
       "id": "AP28-owner-unchecked",
@@ -929,443 +931,7 @@
         "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
         "test/jobs.test.ts > GET /v1/jobs/:id > another person's job and a missing job both answer 404 NOT_FOUND; a malformed id is 400"
       ],
-      "seconds": 13.2
-    },
-    {
-      "id": "AP30-cursor-slot",
-      "cap": "AP30",
-      "caught": true,
-      "failedTests": [
-        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
-        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
-        "offset still works as before, and now also returns nextCursor that continues from the same place",
-        "test/pagination.test.ts > ornaments: keyset pagination > walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
-        "test/pagination.test.ts > ornaments: keyset pagination > a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)"
-      ],
-      "seconds": 12.9
-    },
-    {
-      "id": "AP30-next-cursor-off",
-      "cap": "AP30",
-      "caught": true,
-      "failedTests": [
-        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
-        "nextCursor is null exactly on the last page, also when the total is a multiple of the limit",
-        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
-        "offset still works as before, and now also returns nextCursor that continues from the same place",
-        "refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape"
-      ],
-      "seconds": 10.9
-    },
-    {
-      "id": "AP30-tiebreak",
-      "cap": "AP30",
-      "caught": true,
-      "failedTests": [
-        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
-        "nextCursor is null exactly on the last page, also when the total is a multiple of the limit",
-        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
-        "offset still works as before, and now also returns nextCursor that continues from the same place",
-        "test/pagination.test.ts > ornaments: keyset pagination > walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page"
-      ],
-      "seconds": 11.4
-    },
-    {
-      "id": "AP30-offset-with-cursor",
-      "cap": "AP30",
-      "caught": true,
-      "failedTests": [
-        "refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape",
-        "test/pagination.test.ts > ornaments: keyset pagination > refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape"
-      ],
-      "seconds": 12.4
-    },
-    {
-      "id": "AP31-closed-guess-allowed",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
-        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
-      ],
-      "seconds": 11.6
-    },
-    {
-      "id": "AP31-closed-quiz-open",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
-        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
-      ],
-      "seconds": 10.6
-    },
-    {
-      "id": "AP31-visibility-any-user",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "only the owner changes it; the answer says which value is stored",
-        "another user cannot read or change a resource of the first user on any operation that takes an id",
-        "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
-        "test/privacy.test.ts > tree visibility > only the owner changes it; the answer says which value is stored"
-      ],
-      "seconds": 13.3
-    },
-    {
-      "id": "AP31-visibility-exposed",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "every tree is \"link\" by default and the owner (only) sees the setting",
-        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
-        "test/privacy.test.ts > tree visibility > every tree is \"link\" by default and the owner (only) sees the setting",
-        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
-      ],
-      "seconds": 10.9
-    },
-    {
-      "id": "AP31-unlisted-ranked",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "day, region and friends hide unlisted and closed trees (live queries)",
-        "the cached boards are filtered too, also when a tree changed after the last refresh",
-        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > day, region and friends hide unlisted and closed trees (live queries)",
-        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
-      ],
-      "seconds": 9.5
-    },
-    {
-      "id": "AP31-region-unfiltered",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "day, region and friends hide unlisted and closed trees (live queries)",
-        "the cached boards are filtered too, also when a tree changed after the last refresh",
-        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > day, region and friends hide unlisted and closed trees (live queries)",
-        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
-      ],
-      "seconds": 9.2
-    },
-    {
-      "id": "AP31-cache-board-unfiltered",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "the cached boards are filtered too, also when a tree changed after the last refresh",
-        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
-      ],
-      "seconds": 10.5
-    },
-    {
-      "id": "AP31-sql-day-board-all",
-      "cap": "AP31",
-      "caught": true,
-      "failedTests": [
-        "the SQL test file passes on a fresh database",
-        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
-      ],
-      "seconds": 14.3
-    },
-    {
-      "id": "AP32-name-stored",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
-        "test/privacy.test.ts > hidden guesser name > stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\""
-      ],
       "seconds": 10.4
-    },
-    {
-      "id": "AP32-flag-not-stored",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
-        "the label is in the language of the reader",
-        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
-        "the admin side still knows who wrote it (the id is kept for abuse handling)",
-        "test/privacy.test.ts > hidden guesser name > stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\""
-      ],
-      "seconds": 10.2
-    },
-    {
-      "id": "AP32-tree-view-leak",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "the label is in the language of the reader",
-        "test/privacy.test.ts > hidden guesser name > the label is in the language of the reader"
-      ],
-      "seconds": 10.3
-    },
-    {
-      "id": "AP32-ornaments-leak",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "the label is in the language of the reader",
-        "test/privacy.test.ts > hidden guesser name > the label is in the language of the reader"
-      ],
-      "seconds": 10.7
-    },
-    {
-      "id": "AP32-name-required",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "a name is needed unless the name is hidden",
-        "test/privacy.test.ts > hidden guesser name > a name is needed unless the name is hidden"
-      ],
-      "seconds": 10.6
-    },
-    {
-      "id": "AP32-letter-hint-leak",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
-        "test/privacy.test.ts > hidden guesser name > letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both"
-      ],
-      "seconds": 9.6
-    },
-    {
-      "id": "AP32-letter-author-leak",
-      "cap": "AP32",
-      "caught": true,
-      "failedTests": [
-        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
-        "test/privacy.test.ts > hidden guesser name > letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both"
-      ],
-      "seconds": 9.3
-    },
-    {
-      "id": "AP34-review-twice",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "a flag is decided once: a second review, an unknown id and a bad status change nothing",
-        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > a flag is decided once: a second review, an unknown id and a bad status change nothing"
-      ],
-      "seconds": 7.4
-    },
-    {
-      "id": "AP34-review-actor-lost",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "confirming records who and when; the flag leaves the open list; nobody is banned or paid",
-        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > confirming records who and when; the flag leaves the open list; nobody is banned or paid"
-      ],
-      "seconds": 7.1
-    },
-    {
-      "id": "AP34-list-all-statuses",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "the list shows open flags with counts only, newest first, and follows the status filter",
-        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > the list shows open flags with counts only, newest first, and follows the status filter"
-      ],
-      "seconds": 7.2
-    },
-    {
-      "id": "AP34-sql-closer-never-flags",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "the SQL test file passes on a fresh database",
-        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
-      ],
-      "seconds": 17.4
-    },
-    {
-      "id": "AP34-sql-fresh-threshold",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "the SQL test file passes on a fresh database",
-        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
-      ],
-      "seconds": 15.4
-    },
-    {
-      "id": "AP34-sql-burst-threshold",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "the SQL test file passes on a fresh database",
-        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
-      ],
-      "seconds": 13.4
-    },
-    {
-      "id": "AP34-sql-referrer-threshold",
-      "cap": "AP34",
-      "caught": true,
-      "failedTests": [
-        "the SQL test file passes on a fresh database",
-        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
-      ],
-      "seconds": 17.3
-    },
-    {
-      "id": "AP35-consent-check-removed",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
-        "an age without consent is CONSENT_REQUIRED",
-        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
-        "test/gate.test.ts > consent + age gate in the API > every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
-        "test/gate.test.ts > consent + age gate in the API > an age without consent is CONSENT_REQUIRED"
-      ],
-      "seconds": 7.3
-    },
-    {
-      "id": "AP35-age-required-removed",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "consent without an age is AGE_REQUIRED; consent first, then age, opens the API",
-        "test/gate.test.ts > consent + age gate in the API > consent without an age is AGE_REQUIRED; consent first, then age, opens the API"
-      ],
-      "seconds": 7.1
-    },
-    {
-      "id": "AP35-age-restricted-removed",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent",
-        "test/gate.test.ts > consent + age gate in the API > an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent"
-      ],
-      "seconds": 5.9
-    },
-    {
-      "id": "AP35-stale-version-counts",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
-        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
-      ],
-      "seconds": 6.4
-    },
-    {
-      "id": "AP35-revoked-counts",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
-        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
-      ],
-      "seconds": 7.3
-    },
-    {
-      "id": "AP35-admin-gated",
-      "cap": "AP35",
-      "caught": true,
-      "failedTests": [
-        "staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions",
-        "test/gate.test.ts > consent + age gate in the API > staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions"
-      ],
-      "seconds": 7.2
-    },
-    {
-      "id": "AP36-restricted-flag-false",
-      "cap": "AP36",
-      "caught": true,
-      "failedTests": [
-        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
-        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
-      ],
-      "seconds": 9.9
-    },
-    {
-      "id": "AP36-banned-login-refused",
-      "cap": "AP36",
-      "caught": true,
-      "failedTests": [
-        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
-        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
-      ],
-      "seconds": 9.9
-    },
-    {
-      "id": "AP37-other-user",
-      "cap": "AP37",
-      "caught": true,
-      "failedTests": [
-        "always asks for the session user: no query or header can name another person",
-        "test/transactions.test.ts > GET /v1/me/transactions > always asks for the session user: no query or header can name another person"
-      ],
-      "seconds": 6
-    },
-    {
-      "id": "AP37-cursor-dropped",
-      "cap": "AP37",
-      "caught": true,
-      "failedTests": [
-        "returns the ledger's page under `transactions`, with the charge id of a purchase",
-        "test/transactions.test.ts > GET /v1/me/transactions > returns the ledger's page under `transactions`, with the charge id of a purchase"
-      ],
-      "seconds": 5.9
-    },
-    {
-      "id": "AP39-api-list-three",
-      "cap": "AP39",
-      "caught": true,
-      "failedTests": [
-        "the API list is the shared list of five",
-        "PUT /v1/me stores kk and tg; another language is still 400",
-        "GET /v1/questions serves the kk bank, and the person's own language when no lang is asked",
-        "a content report in tg is stored with its language (core.languages knows it)",
-        "test/languages.test.ts > Kazakh and Tajik > the API list is the shared list of five"
-      ],
-      "seconds": 7
-    },
-    {
-      "id": "AP39-invoice-list-three",
-      "cap": "AP39",
-      "caught": true,
-      "failedTests": [
-        "an unsupported language falls back to Uzbek; Kazakh and Tajik are supported",
-        "test/invoices.test.ts > POST /v1/invoices > an unsupported language falls back to Uzbek; Kazakh and Tajik are supported"
-      ],
-      "seconds": 7.7
-    },
-    {
-      "id": "AP38-file-owner",
-      "cap": "AP38",
-      "caught": true,
-      "failedTests": [
-        "is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id",
-        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id"
-      ],
-      "seconds": 9.8
-    },
-    {
-      "id": "AP38-file-path-id",
-      "cap": "AP38",
-      "caught": true,
-      "failedTests": [
-        "never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404",
-        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404"
-      ],
-      "seconds": 7.8
-    },
-    {
-      "id": "AP38-cursor-owner",
-      "cap": "AP38",
-      "caught": true,
-      "failedTests": [
-        "another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400",
-        "test/jobs-list-file.test.ts > GET /v1/jobs > another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400"
-      ],
-      "seconds": 9
     },
     {
       "id": "AP29-symlink-escape",
@@ -1375,7 +941,7 @@
         "cannot leave the directory: dot segments, encoded dots, backslashes, NUL and symlinks",
         "test/static.test.ts > /app/ static Mini App > cannot leave the directory: dot segments, encoded dots, backslashes, NUL and symlinks"
       ],
-      "seconds": 6.6
+      "seconds": 4.5
     },
     {
       "id": "AP29-spa-for-assets",
@@ -1388,7 +954,7 @@
         "test/static.test.ts > /app/ static Mini App > SPA fallback: a page route without extension returns index.html (no-cache); a missing file with an extension is a 404, never HTML",
         "test/static.test.ts > /app/ static Mini App > cannot leave the directory: dot segments, encoded dots, backslashes, NUL and symlinks"
       ],
-      "seconds": 5.6
+      "seconds": 4.6
     },
     {
       "id": "AP29-immutable-for-all",
@@ -1401,7 +967,7 @@
         "serves the admin dist under /admin/ with the same rules, independent of the Mini App directory",
         "test/static.test.ts > /app/ static Mini App > serves index.html at /app/ with no-cache, an ETag, the right type and nosniff"
       ],
-      "seconds": 8.2
+      "seconds": 4.5
     },
     {
       "id": "AP29-frame-ancestors",
@@ -1411,7 +977,7 @@
         "CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options",
         "test/static.test.ts > /app/ static Mini App > CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options"
       ],
-      "seconds": 9.1
+      "seconds": 4.5
     },
     {
       "id": "AP29-script-unsafe-inline",
@@ -1421,7 +987,7 @@
         "CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options",
         "test/static.test.ts > /app/ static Mini App > CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options"
       ],
-      "seconds": 8.9
+      "seconds": 4.4
     },
     {
       "id": "AP29-api-csp-overwrites",
@@ -1433,7 +999,7 @@
         "test/static.test.ts > /app/ static Mini App > CSP and framing: Telegram web may frame it, nobody else; scripts only from self and telegram.org; no x-frame-options",
         "test/static.test.ts > /admin/ static admin app (ADMIN_DIST_DIR) > serves the admin dist under /admin/ with the same rules, independent of the Mini App directory"
       ],
-      "seconds": 9.2
+      "seconds": 4.5
     },
     {
       "id": "AP29-etag-ignored",
@@ -1443,50 +1009,227 @@
         "answers If-None-Match with 304 and HEAD without a body",
         "test/static.test.ts > /app/ static Mini App > answers If-None-Match with 304 and HEAD without a body"
       ],
-      "seconds": 8.2
+      "seconds": 4.5
     },
     {
-      "id": "AP40-first-start-not-kept",
-      "cap": "AP40",
+      "id": "AP30-cursor-slot",
+      "cap": "AP30",
       "caught": true,
       "failedTests": [
-        "stores the code of a person who has no account yet, once: the first start wins",
-        "test/sources.test.ts > POST /internal/users/:id/source > stores the code of a person who has no account yet, once: the first start wins"
+        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
+        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
+        "offset still works as before, and now also returns nextCursor that continues from the same place",
+        "test/pagination.test.ts > ornaments: keyset pagination > walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
+        "test/pagination.test.ts > ornaments: keyset pagination > a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)"
       ],
-      "seconds": 24.3
+      "seconds": 9.3
     },
     {
-      "id": "AP40-route-regex-off",
-      "cap": "AP40",
+      "id": "AP30-next-cursor-off",
+      "cap": "AP30",
       "caught": true,
       "failedTests": [
-        "refuses {\"src\":\"IG\"} and stores nothing",
-        "refuses {\"src\":\"\"} and stores nothing",
-        "refuses {\"src\":\"a-b\"} and stores nothing",
-        "refuses {\"src\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} and stores nothing",
-        "refuses {\"src\":\"tg \"} and stores nothing"
+        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
+        "nextCursor is null exactly on the last page, also when the total is a multiple of the limit",
+        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
+        "offset still works as before, and now also returns nextCursor that continues from the same place",
+        "refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape"
       ],
-      "seconds": 31.2
+      "seconds": 9.1
     },
     {
-      "id": "AP40-event-src-dropped",
-      "cap": "AP40",
+      "id": "AP30-tiebreak",
+      "cap": "AP30",
       "caught": true,
       "failedTests": [
-        "src is the person's stored code, and no other prop is added",
-        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+        "walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page",
+        "nextCursor is null exactly on the last page, also when the total is a multiple of the limit",
+        "a guess that arrives between two pages does not shift or repeat anything already read (offset paging would)",
+        "offset still works as before, and now also returns nextCursor that continues from the same place",
+        "test/pagination.test.ts > ornaments: keyset pagination > walking by cursor returns every ornament exactly once, in the same order and with the same slots as one big page"
       ],
-      "seconds": 31.3
+      "seconds": 9.1
     },
     {
-      "id": "AP40-tree-created-lookup",
-      "cap": "AP40",
+      "id": "AP30-offset-with-cursor",
+      "cap": "AP30",
       "caught": true,
       "failedTests": [
-        "src is the person's stored code, and no other prop is added",
-        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+        "refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape",
+        "test/pagination.test.ts > ornaments: keyset pagination > refuses a bad cursor, a cursor together with an offset, and a forged cursor that is not the exact shape"
       ],
-      "seconds": 35.4
+      "seconds": 9.4
+    },
+    {
+      "id": "AP31-closed-guess-allowed",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
+        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "AP31-closed-quiz-open",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
+        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "AP31-visibility-any-user",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "only the owner changes it; the answer says which value is stored",
+        "another user cannot read or change a resource of the first user on any operation that takes an id",
+        "test/idor.test.ts > IDOR matrix: a second user against the first user's resources > another user cannot read or change a resource of the first user on any operation that takes an id",
+        "test/privacy.test.ts > tree visibility > only the owner changes it; the answer says which value is stored"
+      ],
+      "seconds": 9.7
+    },
+    {
+      "id": "AP31-visibility-exposed",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "every tree is \"link\" by default and the owner (only) sees the setting",
+        "closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again",
+        "test/privacy.test.ts > tree visibility > every tree is \"link\" by default and the owner (only) sees the setting",
+        "test/privacy.test.ts > tree visibility > closed: no new guess and no quiz for anybody; nothing is stored; the owner reopens and guesses work again"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "AP31-unlisted-ranked",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "day, region and friends hide unlisted and closed trees (live queries)",
+        "the cached boards are filtered too, also when a tree changed after the last refresh",
+        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > day, region and friends hide unlisted and closed trees (live queries)",
+        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "AP31-unlisted-ranked-period",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "friends: an unlisted or closed friend tree is never ranked, whatever the period",
+        "test/board.test.ts > region and friends boards > friends: an unlisted or closed friend tree is never ranked, whatever the period"
+      ],
+      "seconds": 10.7
+    },
+    {
+      "id": "AP31-region-unfiltered",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "day, region and friends hide unlisted and closed trees (live queries)",
+        "the cached boards are filtered too, also when a tree changed after the last refresh",
+        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > day, region and friends hide unlisted and closed trees (live queries)",
+        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "AP31-cache-board-unfiltered",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "the cached boards are filtered too, also when a tree changed after the last refresh",
+        "test/privacy.test.ts > tree visibility > rankings list \"link\" trees only > the cached boards are filtered too, also when a tree changed after the last refresh"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "id": "AP31-sql-day-board-all",
+      "cap": "AP31",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "AP32-name-stored",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
+        "test/privacy.test.ts > hidden guesser name > stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\""
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "AP32-flag-not-stored",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\"",
+        "the label is in the language of the reader",
+        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
+        "the admin side still knows who wrote it (the id is kept for abuse handling)",
+        "test/privacy.test.ts > hidden guesser name > stores the guesser id but not the typed name; the owner and everybody else read \"Anonim\""
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "AP32-tree-view-leak",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "the label is in the language of the reader",
+        "test/privacy.test.ts > hidden guesser name > the label is in the language of the reader"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "AP32-ornaments-leak",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "the label is in the language of the reader",
+        "test/privacy.test.ts > hidden guesser name > the label is in the language of the reader"
+      ],
+      "seconds": 8.3
+    },
+    {
+      "id": "AP32-name-required",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "a name is needed unless the name is hidden",
+        "test/privacy.test.ts > hidden guesser name > a name is needed unless the name is hidden"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "AP32-letter-hint-leak",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
+        "test/privacy.test.ts > hidden guesser name > letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "AP32-letter-author-leak",
+      "cap": "AP32",
+      "caught": true,
+      "failedTests": [
+        "letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both",
+        "test/privacy.test.ts > hidden guesser name > letters: a hidden guesser gives no hint letter and an opened letter says \"Anonim\" in the language of the owner; a shown one keeps both"
+      ],
+      "seconds": 9.1
     },
     {
       "id": "AP33-signature-unchecked",
@@ -1499,7 +1242,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims",
         "test/oidc.test.ts > POST /v1/auth/oidc > a signing key Telegram rotated in is found by one forced refresh; without a match the refresh happens once and the login fails"
       ],
-      "seconds": 15.4
+      "seconds": 14.5
     },
     {
       "id": "AP33-nonce-unchecked",
@@ -1511,7 +1254,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > a nonce the browser did not send is refused even when the token is genuine (replay of a token from another login)"
       ],
-      "seconds": 15.3
+      "seconds": 14.1
     },
     {
       "id": "AP33-audience-unchecked",
@@ -1521,7 +1264,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 16.6
+      "seconds": 14.1
     },
     {
       "id": "AP33-expiry-unchecked",
@@ -1531,7 +1274,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 14.4
+      "seconds": 14.1
     },
     {
       "id": "AP33-issuer-unchecked",
@@ -1541,7 +1284,7 @@
         "every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 17.7
+      "seconds": 14.1
     },
     {
       "id": "AP33-alg-any",
@@ -1551,7 +1294,7 @@
         "every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims",
         "test/oidc.test.ts > POST /v1/auth/oidc > every verification failure is the same 401: bad signature, other key, wrong algorithm, no kid match, tampered claims"
       ],
-      "seconds": 20.3
+      "seconds": 12.9
     },
     {
       "id": "AP33-redirect-unchecked",
@@ -1561,7 +1304,7 @@
         "the second allowed redirect URI works, an unlisted one never reaches Telegram",
         "test/oidc.test.ts > POST /v1/auth/oidc > the second allowed redirect URI works, an unlisted one never reaches Telegram"
       ],
-      "seconds": 20.3
+      "seconds": 14.5
     },
     {
       "id": "AP33-admin-role-unchecked",
@@ -1573,7 +1316,7 @@
         "test/oidc.test.ts > POST /v1/auth/oidc > a person without an admin role is refused like any other failure, and nothing is created",
         "test/oidc.test.ts > POST /v1/auth/oidc > every claim is checked: issuer, audience, expiry, issue time, nonce, and the numeric id"
       ],
-      "seconds": 15
+      "seconds": 14.2
     },
     {
       "id": "AP33-ban-ignored",
@@ -1583,7 +1326,7 @@
         "a banned staff member gets BANNED, a person who declared under 13 or a deleted account gets nothing",
         "test/oidc.test.ts > POST /v1/auth/oidc > a banned staff member gets BANNED, a person who declared under 13 or a deleted account gets nothing"
       ],
-      "seconds": 19.7
+      "seconds": 14.8
     },
     {
       "id": "AP33-ttl-wrong",
@@ -1593,7 +1336,7 @@
         "a verified staff member gets a 1-hour session that works on the staff routes; the code, verifier and redirect go to Telegram unchanged",
         "test/oidc.test.ts > POST /v1/auth/oidc > a verified staff member gets a 1-hour session that works on the staff routes; the code, verifier and redirect go to Telegram unchanged"
       ],
-      "seconds": 20
+      "seconds": 14.3
     },
     {
       "id": "AP33-unconfigured-open",
@@ -1603,7 +1346,7 @@
         "503 NOT_CONFIGURED until the Client ID, Secret and redirect list are all set (the body is still validated first)",
         "test/oidc.test.ts > POST /v1/auth/oidc > 503 NOT_CONFIGURED until the Client ID, Secret and redirect list are all set (the body is still validated first)"
       ],
-      "seconds": 19.8
+      "seconds": 14.4
     },
     {
       "id": "AP33-unavailable-as-401",
@@ -1613,7 +1356,286 @@
         "Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502",
         "test/oidc.test.ts > POST /v1/auth/oidc > Telegram refusing the code is a 401, Telegram being down is a 502 OIDC_UNAVAILABLE, a missing key set is a 502"
       ],
-      "seconds": 21.1
+      "seconds": 14.4
+    },
+    {
+      "id": "AP34-review-twice",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "a flag is decided once: a second review, an unknown id and a bad status change nothing",
+        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > a flag is decided once: a second review, an unknown id and a bad status change nothing"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "AP34-review-actor-lost",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "confirming records who and when; the flag leaves the open list; nobody is banned or paid",
+        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > confirming records who and when; the flag leaves the open list; nobody is banned or paid"
+      ],
+      "seconds": 5
+    },
+    {
+      "id": "AP34-list-all-statuses",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "the list shows open flags with counts only, newest first, and follows the status filter",
+        "test/marathon-flags.test.ts > finance.marathon_flag_review and the flags list > the list shows open flags with counts only, newest first, and follows the status filter"
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "AP34-sql-closer-never-flags",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 13.1
+    },
+    {
+      "id": "AP34-sql-fresh-threshold",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 14.1
+    },
+    {
+      "id": "AP34-sql-burst-threshold",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 13.3
+    },
+    {
+      "id": "AP34-sql-referrer-threshold",
+      "cap": "AP34",
+      "caught": true,
+      "failedTests": [
+        "the SQL test file passes on a fresh database",
+        "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
+      ],
+      "seconds": 9.6
+    },
+    {
+      "id": "AP35-consent-check-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+        "an age without consent is CONSENT_REQUIRED",
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > every operation outside the open list answers 403 CONSENT_REQUIRED for a person with no consent and no age",
+        "test/gate.test.ts > consent + age gate in the API > an age without consent is CONSENT_REQUIRED"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "AP35-age-required-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "consent without an age is AGE_REQUIRED; consent first, then age, opens the API",
+        "test/gate.test.ts > consent + age gate in the API > consent without an age is AGE_REQUIRED; consent first, then age, opens the API"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "AP35-age-restricted-removed",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent",
+        "test/gate.test.ts > consent + age gate in the API > an age the country rule does not allow is AGE_RESTRICTED (not AGE_REQUIRED), even with consent"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "AP35-stale-version-counts",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "AP35-revoked-counts",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused",
+        "test/gate.test.ts > consent + age gate in the API > terms alone, privacy alone, marketing alone, a stale version and a revoked grant are all refused"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "AP35-admin-gated",
+      "cap": "AP35",
+      "caught": true,
+      "failedTests": [
+        "staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions",
+        "test/gate.test.ts > consent + age gate in the API > staff routes are not gated: a staff member with no consent and no age still reaches /v1/admin/actions"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "AP36-restricted-flag-false",
+      "cap": "AP36",
+      "caught": true,
+      "failedTests": [
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
+      ],
+      "seconds": 8.4
+    },
+    {
+      "id": "AP36-banned-login-refused",
+      "cap": "AP36",
+      "caught": true,
+      "failedTests": [
+        "a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes",
+        "test/auth.test.ts > initData validation > a banned user logs in to a restricted session: restricted=true, 403 BANNED everywhere but the appeal routes"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "id": "AP37-other-user",
+      "cap": "AP37",
+      "caught": true,
+      "failedTests": [
+        "always asks for the session user: no query or header can name another person",
+        "test/transactions.test.ts > GET /v1/me/transactions > always asks for the session user: no query or header can name another person"
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "AP37-cursor-dropped",
+      "cap": "AP37",
+      "caught": true,
+      "failedTests": [
+        "returns the ledger's page under `transactions`, with the charge id of a purchase",
+        "test/transactions.test.ts > GET /v1/me/transactions > returns the ledger's page under `transactions`, with the charge id of a purchase"
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "AP37-payments-cursor-dropped",
+      "cap": "AP37",
+      "caught": true,
+      "failedTests": [
+        "returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor",
+        "test/payments.test.ts > GET /v1/me/payments > returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor"
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "AP38-file-owner",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id",
+        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > is 404 for someone else's job, a job that is not done, a poem (no file), an erased person's job and a swept file; 400 for a malformed id"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "AP38-file-path-id",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404",
+        "test/jobs-list-file.test.ts > GET /v1/jobs/:id/file > never serves a path the worker did not write for THIS job: another job's file, a traversal and a wrong extension are 404"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "AP38-cursor-owner",
+      "cap": "AP38",
+      "caught": true,
+      "failedTests": [
+        "another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400",
+        "test/jobs-list-file.test.ts > GET /v1/jobs > another person's job id as a cursor yields an empty page (no probing), a malformed cursor or limit is 400"
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "AP39-api-list-three",
+      "cap": "AP39",
+      "caught": true,
+      "failedTests": [
+        "the API list is the shared list of seven",
+        "PUT /v1/me stores kk, tg, tr and ar; another language is still 400",
+        "GET /v1/questions serves the kk bank, and the person's own language when no lang is asked",
+        "a content report in tg is stored with its language (core.languages knows it)",
+        "GET /v1/questions serves the tr and ar banks separately and a content report in ar is stored with its language"
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "AP39-invoice-list-three",
+      "cap": "AP39",
+      "caught": true,
+      "failedTests": [
+        "an unsupported language falls back to Uzbek; Kazakh and Tajik are supported",
+        "test/invoices.test.ts > POST /v1/invoices > an unsupported language falls back to Uzbek; Kazakh and Tajik are supported"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "AP40-first-start-not-kept",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "stores the code of a person who has no account yet, once: the first start wins",
+        "test/sources.test.ts > POST /internal/users/:id/source > stores the code of a person who has no account yet, once: the first start wins"
+      ],
+      "seconds": 15.5
+    },
+    {
+      "id": "AP40-route-regex-off",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "refuses {\"src\":\"IG\"} and stores nothing",
+        "refuses {\"src\":\"\"} and stores nothing",
+        "refuses {\"src\":\"a-b\"} and stores nothing",
+        "refuses {\"src\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} and stores nothing",
+        "refuses {\"src\":\"tg \"} and stores nothing"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "id": "AP40-event-src-dropped",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "src is the person's stored code, and no other prop is added",
+        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+      ],
+      "seconds": 12.9
+    },
+    {
+      "id": "AP40-tree-created-lookup",
+      "cap": "AP40",
+      "caught": true,
+      "failedTests": [
+        "src is the person's stored code, and no other prop is added",
+        "test/sources.test.ts > the tree_created event carries the source > src is the person's stored code, and no other prop is added"
+      ],
+      "seconds": 13.5
     },
     {
       "id": "AP41-lang-query-ignored",
@@ -1625,7 +1647,7 @@
         "test/legal.test.ts > language choice > ?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz",
         "test/legal.test.ts > /privacy and /terms > /<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches"
       ],
-      "seconds": 4.6
+      "seconds": 4.5
     },
     {
       "id": "AP41-lang-unchecked",
@@ -1635,7 +1657,7 @@
         "an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system",
         "test/legal.test.ts > /privacy and /terms > an unknown language, kind, file or method is a 404 JSON; the old name of a page does not leak the file system"
       ],
-      "seconds": 5.9
+      "seconds": 4.5
     },
     {
       "id": "AP41-csp-script-inline",
@@ -1645,7 +1667,7 @@
         "/<kind>/<lang> serves the page: type, no-cache, ETag, language, strict CSP, nosniff",
         "test/legal.test.ts > /privacy and /terms > /<kind>/<lang> serves the page: type, no-cache, ETag, language, strict CSP, nosniff"
       ],
-      "seconds": 6.1
+      "seconds": 4.5
     },
     {
       "id": "AP41-accept-q-ignored",
@@ -1655,7 +1677,7 @@
         "?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz",
         "test/legal.test.ts > language choice > ?lang wins when supported; else the best Accept-Language by q; regional tags count; else uz"
       ],
-      "seconds": 6.9
+      "seconds": 4.6
     },
     {
       "id": "AP41-etag-ignored",
@@ -1665,7 +1687,7 @@
         "answers If-None-Match with 304 and HEAD without a body",
         "test/legal.test.ts > /privacy and /terms > answers If-None-Match with 304 and HEAD without a body"
       ],
-      "seconds": 6.2
+      "seconds": 4.7
     },
     {
       "id": "AP41-redirect-cached",
@@ -1675,7 +1697,7 @@
         "/<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches",
         "test/legal.test.ts > /privacy and /terms > /<kind> redirects to the stable URL: ?lang, else Accept-Language, else uz; the redirect varies by language and is not cached by shared caches"
       ],
-      "seconds": 6.8
+      "seconds": 4.7
     },
     {
       "id": "AP41-off-when-unset",
@@ -1685,7 +1707,7 @@
         "test/legal.test.ts [ test/legal.test.ts ]",
         "test/legal.test.ts [ test/legal.test.ts ]"
       ],
-      "seconds": 5.7
+      "seconds": 4.6
     },
     {
       "id": "AP41-html-not-escaped",
@@ -1695,7 +1717,7 @@
         "headings, paragraphs, lists, tables, bold, code and e-mail links; everything else is escaped",
         "test/legal.test.ts > markdown renderer > headings, paragraphs, lists, tables, bold, code and e-mail links; everything else is escaped"
       ],
-      "seconds": 5.6
+      "seconds": 4.5
     },
     {
       "id": "AP41-rtl-dropped",
@@ -1705,7 +1727,7 @@
         "a page has no script, no inline style, no external request; RTL for Arabic; a switcher to every language; the other document linked",
         "test/legal.test.ts > markdown renderer > a page has no script, no inline style, no external request; RTL for Arabic; a switcher to every language; the other document linked"
       ],
-      "seconds": 5.8
+      "seconds": 4.5
     },
     {
       "id": "AP41-version-unchecked",
@@ -1715,7 +1737,7 @@
         "problemsOf catches a missing version, a leftover marker and a missing title",
         "test/legal.test.ts > the published texts in legal/ > problemsOf catches a missing version, a leftover marker and a missing title"
       ],
-      "seconds": 6
+      "seconds": 4.5
     },
     {
       "id": "AP41-dark-scheme-dropped",
@@ -1725,7 +1747,7 @@
         "the stylesheet uses the design tokens, follows prefers-color-scheme and makes no request",
         "test/legal.test.ts > markdown renderer > the stylesheet uses the design tokens, follows prefers-color-scheme and makes no request"
       ],
-      "seconds": 5.3
+      "seconds": 4.4
     },
     {
       "id": "AP41-consent-default-old",
@@ -1735,7 +1757,7 @@
         "the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION",
         "test/legal.test.ts > the published texts in legal/ > the version people accept is one value: the API default for terms and privacy is LEGAL_VERSION"
       ],
-      "seconds": 5.5
+      "seconds": 3.5
     },
     {
       "id": "AP42-other-user",
@@ -1745,7 +1767,7 @@
         "always asks for the session user: no query or header can name another person",
         "test/payments.test.ts > GET /v1/me/payments > always asks for the session user: no query or header can name another person"
       ],
-      "seconds": 7.4
+      "seconds": 4.1
     },
     {
       "id": "AP42-cursor-dropped",
@@ -1755,7 +1777,7 @@
         "returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor",
         "test/payments.test.ts > GET /v1/me/payments > returns the ledger's page under `payments` (ids only, no charge id) and pages with the cursor"
       ],
-      "seconds": 7.3
+      "seconds": 4.6
     },
     {
       "id": "AP42-both-refs-allowed",
@@ -1765,7 +1787,7 @@
         "POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502",
         "test/invoices.test.ts > Pro and ownership > POST /v1/me/refund-requests passes the user and charge to the ledger; ledger refusals keep their meaning; outages are 502"
       ],
-      "seconds": 9.8
+      "seconds": 7.2
     },
     {
       "id": "AP43-timezone-ignored",
@@ -1778,7 +1800,7 @@
         "date line, DST and hemisphere: the wish opens at local midnight of Jan 1 in UTC+14, UTC-12 and a summer-time zone",
         "a wish written on Dec 31 / Jan 1 keeps the year rule of next_new_year (the year after the zone-local date of writing)"
       ],
-      "seconds": 6.6
+      "seconds": 6.4
     },
     {
       "id": "AP43-auth-no-timezone",
@@ -1788,7 +1810,7 @@
         "accepts valid initData, upserts the user and emits user.registered.v1 once",
         "test/auth.test.ts > initData validation > accepts valid initData, upserts the user and emits user.registered.v1 once"
       ],
-      "seconds": 10.5
+      "seconds": 9.3
     },
     {
       "id": "AP43-moves-announced",
@@ -1798,7 +1820,7 @@
         "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
         "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
       ],
-      "seconds": 8.6
+      "seconds": 7.2
     },
     {
       "id": "AP43-moves-into-past",
@@ -1808,37 +1830,7 @@
         "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
         "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
       ],
-      "seconds": 8.6
-    },
-    {
-      "id": "AP43-limit-removed",
-      "cap": "AP43",
-      "caught": true,
-      "failedTests": [
-        "at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)",
-        "test/timezone.test.ts > PUT /v1/me { timezone } > at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)"
-      ],
-      "seconds": 8.5
-    },
-    {
-      "id": "AP43-moves-unlocked",
-      "cap": "AP43",
-      "caught": true,
-      "failedTests": [
-        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
-        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
-      ],
-      "seconds": 8.6
-    },
-    {
-      "id": "AP43-moves-others",
-      "cap": "AP43",
-      "caught": true,
-      "failedTests": [
-        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
-        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
-      ],
-      "seconds": 9.1
+      "seconds": 7.3
     },
     {
       "id": "AP43-moves-twice",
@@ -1848,7 +1840,80 @@
         "moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it",
         "test/timezone.test.ts > PUT /v1/me { timezone } > moves a closed wish to the new local New Year midnight, ONCE; the second change leaves it"
       ],
-      "seconds": 8.9
+      "seconds": 7.3
+    },
+    {
+      "id": "AP43-limit-removed",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > at most 5 real changes in 24 hours (429 TIMEZONE_LIMIT), then it works again; the last write wins (two devices)"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "AP43-moves-unlocked",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "AP43-moves-others",
+      "cap": "AP43",
+      "caught": true,
+      "failedTests": [
+        "touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past",
+        "test/timezone.test.ts > PUT /v1/me { timezone } > touches nothing that is open, announced, unlocked early, or somebody else's; and never moves a wish into the past"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "AP24-job-owner-check-off",
+      "cap": "AP24",
+      "caught": true,
+      "failedTests": [
+        "answers 404 for another person's job and for an unknown job, and stores nothing",
+        "test/content-reports.test.ts > job reports (the result of the caller's own AI job) > answers 404 for another person's job and for an unknown job, and stores nothing"
+      ],
+      "seconds": 19.7
+    },
+    {
+      "id": "AP24-job-shape-unchecked",
+      "cap": "AP24",
+      "caught": true,
+      "failedTests": [
+        "schema rejects job without jobId",
+        "schema rejects job with questionId",
+        "schema rejects job with textKey",
+        "API answers 400 INVALID_BODY for job without jobId and stores nothing",
+        "API answers 400 INVALID_BODY for job with questionId and stores nothing"
+      ],
+      "seconds": 18.2
+    },
+    {
+      "id": "AP08-ornament-id-to-all",
+      "cap": "AP08",
+      "caught": true,
+      "failedTests": [
+        "only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none",
+        "test/guess.test.ts > ornaments and leaderboards > only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none"
+      ],
+      "seconds": 11.1
+    },
+    {
+      "id": "AP08-ornaments-list-id-to-all",
+      "cap": "AP08",
+      "caught": true,
+      "failedTests": [
+        "only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none",
+        "test/guess.test.ts > ornaments and leaderboards > only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none"
+      ],
+      "seconds": 11.5
     },
     {
       "id": "AP44-tie-rank",
@@ -1858,7 +1923,7 @@
         "the cached board gives the same answer, with a computedAt",
         "test/board.test.ts > points board (live, then cached) > the cached board gives the same answer, with a computedAt"
       ],
-      "seconds": 14.1
+      "seconds": 11.4
     },
     {
       "id": "AP44-region-mixed",
@@ -1868,7 +1933,7 @@
         "region: only the caller's region; no region -> 409",
         "test/board.test.ts > region and friends boards > region: only the caller's region; no region -> 409"
       ],
-      "seconds": 15.5
+      "seconds": 10.9
     },
     {
       "id": "AP44-refunded-gift-counts",
@@ -1878,7 +1943,7 @@
         "gifts = received on the tree + sent by the user; refunded gifts and users without a tree do not count",
         "test/board.test.ts > gifts board > gifts = received on the tree + sent by the user; refunded gifts and users without a tree do not count"
       ],
-      "seconds": 16
+      "seconds": 11.1
     },
     {
       "id": "AP44-own-rank-ties",
@@ -1891,7 +1956,7 @@
         "test/board.test.ts > points board (live, then cached) > the cached board gives the same answer, with a computedAt",
         "test/board.test.ts > points board (live, then cached) > own rank outside the listed top is still returned (limit 1)"
       ],
-      "seconds": 14.5
+      "seconds": 10.9
     },
     {
       "id": "AP44-week-too-long",
@@ -1901,7 +1966,7 @@
         "periods: today = 24 h, week = 7 days, all = everything; deleted guesses never count",
         "test/board.test.ts > points board (live, then cached) > periods: today = 24 h, week = 7 days, all = everything; deleted guesses never count"
       ],
-      "seconds": 16
+      "seconds": 10.9
     },
     {
       "id": "AP44-unlisted-has-rank",
@@ -1911,7 +1976,7 @@
         "a user without a ranked score gets rank null; unlisted trees are not ranked",
         "test/board.test.ts > points board (live, then cached) > a user without a ranked score gets rank null; unlisted trees are not ranked"
       ],
-      "seconds": 15.5
+      "seconds": 11.6
     },
     {
       "id": "AP44-scope-mixed",
@@ -1923,7 +1988,7 @@
         "test/board.test.ts > query rules and compatibility > scope=day&category=points is rejected",
         "test/board.test.ts > query rules and compatibility > scope=day&period=week is rejected"
       ],
-      "seconds": 14.4
+      "seconds": 11.6
     },
     {
       "id": "AP44-stale-cache",
@@ -1933,7 +1998,7 @@
         "a cache older than 15 minutes is ignored: the live board answers",
         "test/board.test.ts > query rules and compatibility > a cache older than 15 minutes is ignored: the live board answers"
       ],
-      "seconds": 15.3
+      "seconds": 9.8
     },
     {
       "id": "AP45-gift-twice",
@@ -1945,7 +2010,7 @@
         "test/retention.test.ts > daily gift > a second claim the same local day is refused and books nothing; 20 parallel taps give exactly one grant",
         "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
       ],
-      "seconds": 14
+      "seconds": 10.1
     },
     {
       "id": "AP45-streak-never-resets",
@@ -1955,7 +2020,7 @@
         "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
         "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
       ],
-      "seconds": 15.1
+      "seconds": 11.1
     },
     {
       "id": "AP45-milestone-bonus-lost",
@@ -1965,7 +2030,7 @@
         "streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)",
         "test/retention.test.ts > daily gift > streak grows on consecutive local days, pays the milestone bonus, and resets after a missed day (best stays)"
       ],
-      "seconds": 14
+      "seconds": 11.1
     },
     {
       "id": "AP45-zone-guard-removed",
@@ -1975,7 +2040,7 @@
         "changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine",
         "test/retention.test.ts > daily gift > changing the zone cannot reopen the day: a \"new\" local date inside 24 hours of the last gift is refused; a day later it is fine"
       ],
-      "seconds": 13.4
+      "seconds": 11
     },
     {
       "id": "AP45-tree-not-required",
@@ -1985,7 +2050,7 @@
         "needs a tree (cheap fake accounts get nothing); the setting can switch that off",
         "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off"
       ],
-      "seconds": 16
+      "seconds": 11.2
     },
     {
       "id": "AP45-task-not-today-ignored",
@@ -1995,7 +2060,7 @@
         "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
         "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
       ],
-      "seconds": 13.2
+      "seconds": 10.9
     },
     {
       "id": "AP45-task-progress-ignored",
@@ -2005,7 +2070,7 @@
         "an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked",
         "test/retention.test.ts > daily tasks > an incomplete task cannot be claimed (the server re-reads the events), a task that is not today's is 404, nothing is booked"
       ],
-      "seconds": 14.8
+      "seconds": 11.1
     },
     {
       "id": "AP45-task-cap-removed",
@@ -2015,7 +2080,7 @@
         "a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap",
         "test/retention.test.ts > daily tasks > a task claim after a zone change inside 24 h is capped at three claims per rolling 24 hours; without a zone change there is no such cap"
       ],
-      "seconds": 15.1
+      "seconds": 11.1
     },
     {
       "id": "AP45-deleted-guess-counts",
@@ -2025,7 +2090,7 @@
         "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
         "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
       ],
-      "seconds": 13.7
+      "seconds": 11.3
     },
     {
       "id": "AP45-banned-guesser-counts",
@@ -2035,7 +2100,7 @@
         "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
         "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
       ],
-      "seconds": 15.6
+      "seconds": 10.4
     },
     {
       "id": "AP45-wish-per-tree-off",
@@ -2045,7 +2110,7 @@
         "a wish counts once per tree, and only on somebody else's tree",
         "test/retention.test.ts > daily tasks > a wish counts once per tree, and only on somebody else's tree"
       ],
-      "seconds": 14.7
+      "seconds": 10.2
     },
     {
       "id": "AP45-day-window-wide",
@@ -2055,7 +2120,7 @@
         "progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored",
         "test/retention.test.ts > daily tasks > progress counts only confirmed events of THIS local day: yesterday's, deleted, own and banned-guesser events are ignored"
       ],
-      "seconds": 13.7
+      "seconds": 11.5
     },
     {
       "id": "AP45-ledger-key-not-stable",
@@ -2068,7 +2133,7 @@
         "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
         "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
       ],
-      "seconds": 15.5
+      "seconds": 11.2
     },
     {
       "id": "AP45-never-marked-paid",
@@ -2078,7 +2143,7 @@
         "first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed",
         "test/retention.test.ts > daily gift > first claim: 1 point, streak 1, booked in the ledger under a user+day key, marked paid; the state shows it claimed"
       ],
-      "seconds": 15.3
+      "seconds": 11.1
     },
     {
       "id": "AP45-ledger-error-bubbles",
@@ -2088,7 +2153,7 @@
         "a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent",
         "test/retention.test.ts > daily gift > a ledger that is down does not lose the grant: it is saved unpaid, the worker's pending list carries the SAME key, and marking it paid is idempotent"
       ],
-      "seconds": 13.8
+      "seconds": 11.2
     },
     {
       "id": "AP45-open-not-recorded",
@@ -2098,7 +2163,7 @@
         "counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
         "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who"
       ],
-      "seconds": 14.1
+      "seconds": 11.1
     },
     {
       "id": "AP45-own-open-counts",
@@ -2110,7 +2175,7 @@
         "test/retention.test.ts > referral numbers > counts opens (first open of someone else's tree, once), joins, their guesses and tree levels; nothing about who",
         "test/retention.test.ts > referral numbers > opening a tree twice, deleting the tree or the viewer does not break the counter; unknown/own trees record nothing"
       ],
-      "seconds": 11.9
+      "seconds": 11
     },
     {
       "id": "AP45-erased-joined-counts",
@@ -2120,7 +2185,7 @@
         "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
         "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
       ],
-      "seconds": 12.8
+      "seconds": 11.5
     },
     {
       "id": "AP45-rewards-error-bubbles",
@@ -2130,7 +2195,7 @@
         "an erased account is no longer counted; a down ledger gives rewards null, the rest still answers",
         "test/retention.test.ts > referral numbers > an erased account is no longer counted; a down ledger gives rewards null, the rest still answers"
       ],
-      "seconds": 15.2
+      "seconds": 11.1
     },
     {
       "id": "AP45-erase-trigger-dropped",
@@ -2140,7 +2205,7 @@
         "erasing the account removes streak, claims and opens (the ledger keeps its entries)",
         "test/retention.test.ts > daily gift > erasing the account removes streak, claims and opens (the ledger keeps its entries)"
       ],
-      "seconds": 14.5
+      "seconds": 10.6
     },
     {
       "id": "AP45-config-ignored",
@@ -2152,7 +2217,7 @@
         "test/retention.test.ts > daily gift > needs a tree (cheap fake accounts get nothing); the setting can switch that off",
         "test/retention.test.ts > daily gift > amounts come from app_config: change the point value and the grant follows; disabled = FEATURE_OFF everywhere"
       ],
-      "seconds": 16.6
+      "seconds": 10.3
     }
   ]
 }

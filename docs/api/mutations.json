@@ -41,14 +41,13 @@
       "id": "AP01-banned-login",
       "cap": "AP01",
       "file": "services/api/src/app.ts",
-      "find": "if (row.banned_at) throw new ApiError(403, 'BANNED');",
-      "replace": "if (false) throw new ApiError(403, 'BANNED');",
+      "find": "restricted: row.banned_at !== null }",
+      "replace": "restricted: false }",
       "pkg": "services/api",
       "tests": [
-        "test/auth.test.ts",
-        "test/security.test.ts"
+        "test/auth.test.ts"
       ],
-      "why": "a banned user could log in and get a token"
+      "why": "a banned person would get an ordinary session (restricted=false): the Mini App would not send them to the decision screen"
     },
     {
       "id": "AP01-referrer-overwrite",
@@ -117,8 +116,8 @@
       "id": "AP02-banned-allow-all",
       "cap": "AP02",
       "file": "services/api/src/app.ts",
-      "find": "!BANNED_MAY.test(c.req.path)",
-      "replace": "!/^\\/v1\\//.test(c.req.path)",
+      "find": "if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');",
+      "replace": "if (u.banned_at && !/^\\/v1\\//.test(c.req.path)) throw new ApiError(403, 'BANNED');",
       "pkg": "services/api",
       "tests": [
         "test/security.test.ts"
@@ -1226,11 +1225,23 @@
       "id": "AP31-unlisted-ranked",
       "cap": "AP31",
       "file": "services/api/src/routes/leaderboard.ts",
-      "find": "where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (",
-      "replace": "where t.kind = 'personal' and t.deleted_at is null and t.owner_id in (",
+      "find": "left join core.guesses g on g.tree_id = t.id and g.deleted_at is null\n        where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (",
+      "replace": "left join core.guesses g on g.tree_id = t.id and g.deleted_at is null\n        where t.kind = 'personal' and t.deleted_at is null and t.owner_id in (",
       "pkg": "services/api",
       "tests": [
         "test/privacy.test.ts"
+      ],
+      "why": "an unlisted or closed tree would appear in the friends board"
+    },
+    {
+      "id": "AP31-unlisted-ranked-period",
+      "cap": "AP31",
+      "file": "services/api/src/routes/leaderboard.ts",
+      "find": "g.created_at >= ${since}\n          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (",
+      "replace": "g.created_at >= ${since}\n          where t.kind = 'personal' and t.deleted_at is null and t.owner_id in (",
+      "pkg": "services/api",
+      "tests": [
+        "test/board.test.ts"
       ],
       "why": "an unlisted or closed tree would appear in the friends board"
     },
@@ -1694,13 +1705,25 @@
       "id": "AP37-cursor-dropped",
       "cap": "AP37",
       "file": "services/api/src/routes/billing.ts",
-      "find": "q.limit, q.cursor);",
-      "replace": "q.limit);",
+      "find": "ledger.entries(c.get('userId'), q.limit, q.cursor)",
+      "replace": "ledger.entries(c.get('userId'), q.limit)",
       "pkg": "services/api",
       "tests": [
         "test/transactions.test.ts"
       ],
       "why": "the second page would repeat the first"
+    },
+    {
+      "id": "AP37-payments-cursor-dropped",
+      "cap": "AP37",
+      "file": "services/api/src/routes/billing.ts",
+      "find": "ledger.payments(c.get('userId'), q.limit, q.cursor)",
+      "replace": "ledger.payments(c.get('userId'), q.limit)",
+      "pkg": "services/api",
+      "tests": [
+        "test/payments.test.ts"
+      ],
+      "why": "the second page of the refund picker would repeat the first"
     },
     {
       "id": "AP38-file-owner",
