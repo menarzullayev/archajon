@@ -1,0 +1,40 @@
+@import 'tailwindcss';
+@import './tokens.css';
+@import '@fontsource-variable/rubik';
+@import '@fontsource-variable/manrope';
+
+@theme inline {
+  --color-bg: var(--c-bg);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-border);
+  --color-ink: var(--c-text);
+  --color-muted: var(--c-text-muted);
+  --color-primary: var(--c-primary);
+  --color-primary-ink: var(--c-primary-contrast);
+  --color-accent: var(--c-accent);
+  --color-accent-ink: var(--c-accent-contrast);
+  --color-danger: var(--c-danger);
+  --font-heading: var(--font-heading);
+  --font-body: var(--font-body);
+  --radius-base: var(--radius-base);
+}
+
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: 16px; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; }
+:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+.pt-safe { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); }
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tg-viewport-safe-area-inset-bottom, 0px)); }
+@keyframes bauble-shimmer { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1); } }
+.shimmer { animation: bauble-shimmer 1.8s var(--motion-ease-spring) infinite; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* responsive table: stacked labelled cards under 768px, a real table above (one DOM, see ui/kit.tsx Table) */
+@media (max-width: 767px) {
+  .rt thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rt, .rt tbody, .rt tr, .rt td { display: block; }
+  .rt tr { margin-bottom: .75rem; border: 1px solid var(--c-border); border-radius: var(--radius-base); background: var(--c-surface); padding: .25rem .5rem; }
+  .rt td { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 0; padding: .35rem 0; }
+  .rt td::before { content: attr(data-label); color: var(--c-text-muted); font-size: 14px; }
+}
