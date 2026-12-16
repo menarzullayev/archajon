@@ -7,6 +7,7 @@ import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
 import { nextStep, useOnboarding } from '../state/onboarding.ts';
 import { Button } from '../ui/Button.tsx';
 import { ChoiceRow } from '../ui/Option.tsx';
+import { LangFlag } from '../ui/LangFlag.tsx';
 import { Screen } from '../ui/Screen.tsx';
 
 export function Language() {
@@ -21,7 +22,7 @@ export function Language() {
     <Screen title={t('uiLangTitle')} hint={t('uiLangHint')} footer={<><Button variant="accent" onClick={() => go()}>{t('uiContinue')}</Button><Button variant="text" onClick={() => go(true)}>{t('uiContinueSilent')}</Button></>}>
       <Radio.Root value={lang} onValueChange={(v) => setLang(v as Lang)} aria-label={t('uiLangTitle')} className="flex flex-col gap-2">
         {LANGS.map((l) => (
-          <ChoiceRow key={l} value={l} leading={<span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-primary-ink">{l}</span>}
+          <ChoiceRow key={l} value={l} leading={<LangFlag lang={l} />}
             badge={l === telegramLang ? <span className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent-text">{t('uiTelegramLang')}</span> : undefined}>{LANG_NAMES[l]}</ChoiceRow>
         ))}
       </Radio.Root>

@@ -1851,6 +1851,54 @@
       "find": "if (!(await editHere(ctx, v.text, v.buttons))) {",
       "replace": "if (true as boolean) {",
       "why": "choosing a language would send a new message instead of rewriting the first one"
+    },
+    {
+      "id": "B32-lang-flag-leads",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "`${LANG_FLAGS[c]} ${c === l ? '✓ ' : ''}${LANG_NAMES[c]}`",
+      "replace": "`${c === l ? '✓ ' : ''}${LANG_NAMES[c]}`",
+      "why": "the language list buttons would lose the flag before each language"
+    },
+    {
+      "id": "B32-lang-menu-current-flag",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": ".replace('🌐', LANG_FLAGS[l])",
+      "replace": ".replace('🌐', '🌐')",
+      "why": "the 'Til: <lang>' button would keep the globe instead of showing the current language's flag"
+    },
+    {
+      "id": "B32-flag-wrong-lang",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "packages/shared/src/i18n/index.ts",
+      "find": "en: '🇬🇧'",
+      "replace": "en: '🇺🇸'",
+      "why": "English would get the US flag instead of the UK one"
+    },
+    {
+      "id": "B32-flag-not-in-pack",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/custom-emoji.test.ts"
+      ],
+      "file": "services/bot/src/emoji-data.ts",
+      "find": "  [\"🇸🇦\", \"5264761273530234522\"], // flag_sa\n",
+      "replace": "",
+      "why": "a flag missing from the pack map would silently stay a plain Unicode flag"
     }
   ]
 }

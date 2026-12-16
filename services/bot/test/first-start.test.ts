@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links, t, LANG_NAMES, type Lang } from '@archajon/shared';
+import { links, t, LANG_NAMES, LANG_FLAGS, type Lang } from '@archajon/shared';
 import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
@@ -23,7 +23,7 @@ const hello = (l: Lang, body: string, name = 'Ali') => `${t(l, 'startHello').rep
 const menu = (l: Lang, main: unknown[]) => [...main,
   [{ text: t(l, 'btnMenuLetters'), webApp: miniApp('letters') }, { text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }],
   [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
-  [{ text: t(l, 'btnHow'), callbackData: 'how' }, { text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]), callbackData: 'lang:menu' }]];
+  [{ text: t(l, 'btnHow'), callbackData: 'how' }, { text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]).replace('🌐', LANG_FLAGS[l]), callbackData: 'lang:menu' }]];
 const stateRow = async (id: number) => (await h.sql`select lang, step, data from bot.user_state where user_id = ${id}`)[0];
 
 describe('ARCHA.32: every person first sees Uzbek, whatever the Telegram client language is', () => {
@@ -263,8 +263,9 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     expect(e.buttons.map((r) => r.length)).toEqual([2, 2, 2, 1, 1]);                                   // 2 columns, Arabic alone, then "Orqaga"
     const flat = e.buttons.flat() as { text: string; callbackData: string }[];
     expect(flat.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s', 'lang:back']);
-    expect(flat[0]!.text).toBe("✓ O'zbekcha");
-    expect(flat.slice(1, 7).every((b) => !b.text.startsWith('✓'))).toBe(true);
+    expect(flat[0]!.text).toBe("🇺🇿 ✓ O'zbekcha");   // ARCHA.59: the flag leads, the tick follows it
+    expect(flat.slice(0, 7).map((b) => b.text.split(' ')[0])).toEqual(['🇺🇿', '🇷🇺', '🇬🇧', '🇰🇿', '🇹🇯', '🇹🇷', '🇸🇦']);
+    expect(flat.slice(1, 7).every((b) => !b.text.includes('✓'))).toBe(true);
     expect(flat[7]!.text).toBe(t('uz', 'btnBack'));
     await h.deliver(cbMsg(me, 'lang:back'));
     // back restores the original text and the whole bigger keyboard (ARCHA.57)
@@ -298,7 +299,7 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     expect(last().text).toBe(t('uz', 'lang'));
     expect(last().buttons!.map((r) => r.length)).toEqual([2, 2, 2, 1, 1]);
     expect((last().buttons!.flat() as { callbackData: string }[]).map((b) => b.callbackData)).toEqual(['lang:uz', 'lang:ru', 'lang:en', 'lang:kk', 'lang:tg', 'lang:tr', 'lang:ar', 'lang:close']);
-    expect(last().buttons![0]![0]).toMatchObject({ text: "✓ O'zbekcha" });
+    expect(last().buttons![0]![0]).toMatchObject({ text: "🇺🇿 ✓ O'zbekcha" });
     expect(last().buttons![4]).toEqual([{ text: t('uz', 'btnClose'), callbackData: 'lang:close' }]);
     await h.deliver(cbMsg(me, 'lang:close'));
     expect(h.tg.deleted.at(-1)).toEqual({ chatId: me.id, messageId: 77 });

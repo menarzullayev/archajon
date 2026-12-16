@@ -2209,7 +2209,7 @@
     },
     {
       "id": "B32",
-      "name": "Til menyusi va 'Qanday ishlaydi' o'sha xabarda (ARCHA.58, ARCHA.60): til tanlash /start xabarini tahrirlaydi (caption yoki matn), Orqaga tiklaydi, /lang shu selector ('Yopish'), 5 qadamli yo'riqnoma + holat tugmasi, /help guruhlangan",
+      "name": "Til menyusi va 'Qanday ishlaydi' o'sha xabarda (ARCHA.58, ARCHA.60), til bayroqlari (ARCHA.59): til tanlash /start xabarini tahrirlaydi (caption yoki matn), Orqaga tiklaydi, /lang shu selector ('Yopish'), 5 qadamli yo'riqnoma + holat tugmasi, /help guruhlangan",
       "moneyCritical": false,
       "cells": {
         "handler": {
@@ -2249,7 +2249,8 @@
             "test:services/bot/test/first-start.test.ts::ARCHA.58: /lang is the same selector",
             "test:services/bot/test/first-start.test.ts::ARCHA.60: the state button under",
             "test:services/bot/test/first-start.test.ts::ARCHA.60: /help groups the commands",
-            "test:services/bot/test/first-start.test.ts::ARCHA.58: a message that is too old to edit"
+            "test:services/bot/test/first-start.test.ts::ARCHA.58: a message that is too old to edit",
+            "test:services/bot/test/custom-emoji.test.ts::ARCHA.59: the 7 language flags"
           ]
         },
         "race": {
@@ -2267,7 +2268,11 @@
             "mutation:B32-how-new-message",
             "mutation:B32-how-share-button",
             "mutation:B32-lang-arabic-row",
-            "mutation:B32-lang-pick-new-message"
+            "mutation:B32-lang-pick-new-message",
+            "mutation:B32-lang-flag-leads",
+            "mutation:B32-lang-menu-current-flag",
+            "mutation:B32-flag-wrong-lang",
+            "mutation:B32-flag-not-in-pack"
           ]
         },
         "docs": {
