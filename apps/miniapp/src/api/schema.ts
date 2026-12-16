@@ -1417,8 +1417,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    /** @enum {string} */
-                    region?: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
+                    region?: ("toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston") | null;
                     /** @enum {string} */
                     languageCode?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     timezone?: string;

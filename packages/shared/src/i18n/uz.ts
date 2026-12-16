@@ -576,5 +576,6 @@ export const uz = {
   btnMenuPoints: "🎯 Ballarim",
   btnMenuGroup: "🎅 Guruhda o'ynash",
   btnMenuNews: "📢 Yangiliklar",
+  uiRegionOther: "Boshqa",
 };
 export type Key = keyof typeof uz;

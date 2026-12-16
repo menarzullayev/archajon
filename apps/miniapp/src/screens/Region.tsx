@@ -50,7 +50,7 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
   const qc = useQueryClient();
   const [country, setCountry] = useState<string>('UZ');
   const [query, setQuery] = useState('');
-  const [region, setRegion] = useState<Region | null>(null);
+  const [region, setRegion] = useState<Region | 'other' | null>(null);
   const [zone, setZone] = useState<string | null>(null);
   const [zoneOpen, setZoneOpen] = useState(false);
   const [zoneQuery, setZoneQuery] = useState('');
@@ -66,8 +66,10 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
 
   const save = useMutation({
     mutationFn: async () => {
-      const body: { region?: Region; timezone?: string } = {};
-      if (country === 'UZ' && region && region !== saved.region) body.region = region;
+      const body: { region?: Region | null; timezone?: string } = {};
+      // "Boshqa" (ARCHA.57 G7) leaves the regional ranking: the region is cleared
+      if (country === 'UZ' && region === 'other' && saved.region) body.region = null;
+      else if (country === 'UZ' && region && region !== 'other' && region !== saved.region) body.region = region;
       if (zone && zone !== saved.timezone) body.timezone = zone;
       if (Object.keys(body).length) await unwrap(api.PUT('/v1/me', { body }));
     },
@@ -108,8 +110,9 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
       {country === 'UZ' ? (
         <>
           <p className="m-0 font-semibold">{t('uiRegionTitle')}</p>
-          <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region)} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
+          <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region | 'other')} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
             {REGIONS.map((r) => <ChoiceRow key={r} value={r}>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
+            <ChoiceRow value="other">{t('uiRegionOther')}</ChoiceRow>
           </Radio.Root>
         </>
       ) : (

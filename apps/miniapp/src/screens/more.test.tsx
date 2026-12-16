@@ -269,6 +269,14 @@ describe('region and data', () => {
     await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: 'samarqand' });
   });
+  it('ARCHA.57 G7: "Boshqa" clears the saved region (PUT region null); with no saved region it sends nothing', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: 'buxoro', languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }), 'PUT /v1/me': () => json({ region: null, languageCode: 'uz' }) });
+    const r = mount('/region');
+    fireEvent.click(await screen.findByRole('radio', { name: 'Boshqa' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: null });
+  });
   it('region: a foreign country hides the Uzbek region list and sends nothing', async () => {
     h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
     const r = mount('/region');

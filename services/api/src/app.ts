@@ -42,7 +42,7 @@ export const OidcBody = z.strictObject({
   nonce: z.string().min(16).max(128),
 });
 export const MeBody = z
-  .strictObject({ region: z.enum(REGIONS).optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
+  .strictObject({ /** null = "Boshqa" (ARCHA.57 G7): the person leaves the regional ranking */ region: z.enum(REGIONS).nullable().optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined);
 
 export function createApp(deps: Deps): Hono<AppEnv> {
@@ -220,7 +220,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     // the device time zone (W3): validated, rate limited and applied to the owner's closed wishes by one database function
     if (b.timezone !== undefined) await dbCall(() => sql`select * from core.set_user_timezone(${uid}, ${b.timezone!})`);
     const [u] = await sql<{ region: string | null; language_code: string; timezone: string }[]>`
-      update core.users set region = coalesce(${b.region ?? null}, region), language_code = coalesce(${b.languageCode ?? null}, language_code)
+      update core.users set region = case when ${b.region !== undefined} then ${b.region ?? null}::text else region end, language_code = coalesce(${b.languageCode ?? null}, language_code)
       where id = ${uid} returning region, language_code, timezone`;
     return c.json({ region: u?.region ?? null, languageCode: u?.language_code, timezone: u?.timezone });
   });

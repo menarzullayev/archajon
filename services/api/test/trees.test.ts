@@ -158,6 +158,11 @@ describe('PUT /v1/me', () => {
     const t = await mkUser(env, 1);
     expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'samarqand', languageCode: 'ru' } })).json).toEqual({ region: 'samarqand', languageCode: 'ru', timezone: 'Asia/Tashkent' });
     expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'en' } })).json).toEqual({ region: 'samarqand', languageCode: 'en', timezone: 'Asia/Tashkent' });
+    // ARCHA.57 G7: null = "Boshqa": the person leaves the regional ranking; a request without region keeps whatever is stored
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: null } })).json).toEqual({ region: null, languageCode: 'en', timezone: 'Asia/Tashkent' });
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'buxoro' } })).json).toMatchObject({ region: 'buxoro' });
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'ru' } })).json).toMatchObject({ region: 'buxoro' });
+    await call(env, 'PUT', '/v1/me', { token: t, body: { region: 'samarqand', languageCode: 'en' } });   // back to what the rest of this test expects
     for (const body of [{ region: 'mars' }, { languageCode: 'de' }, {}, { region: 'buxoro', isAdmin: true }, { region: 5 }]) {
       expect((await call(env, 'PUT', '/v1/me', { token: t, body })).status).toBe(400);
     }
