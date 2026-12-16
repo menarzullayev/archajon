@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { links, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { memoryState } from './state.js';
 import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
@@ -67,6 +67,7 @@ export function createBot(d: BotDeps): Bot {
   const queue = d.payQueue ?? memoryPayQueue();
   // ARCHA.32: everyone sees Uzbek first; the language a person chooses is stored (bot.user_state) and loaded once per update by the middleware below.
   const loaded = new WeakMap<object, Lang>();
+  const statusSeen = new WeakMap<object, UserStatus>();
   const langOf = (ctx: Context): Lang => loaded.get(ctx.update) ?? 'uz';
   const track = (userId: number, name: FunnelEventName, props: Record<string, unknown> = {}) => { void d.api.track(userId, name, props).catch(() => {}); };
   const app = (param?: string) => links.miniApp(d.baseUrl) + (param ? `?startapp=${param}` : '');
@@ -96,6 +97,7 @@ export function createBot(d: BotDeps): Bot {
       if (!(cmd && BANNED_COMMANDS.has(cmd))) {
         // fail open: if the API is down a ban is not enforced in chat (the Mini App and payments enforce it themselves)
         const st = await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null);
+        if (st) statusSeen.set(ctx.update, st);   // /start reuses it instead of asking the API twice
         if (st?.banned) {
           if (ctx.callbackQuery) return void (await d.tg.answerCallbackQuery(ctx.callbackQuery.id));
           if (ctx.chat?.type !== 'private') return;   // in a group a banned person simply gets no answer
@@ -110,23 +112,53 @@ export function createBot(d: BotDeps): Bot {
     registerAdminCommands(bot, { ownerId: d.admin.ownerId, admin: d.admin.port, send: (chatId, text, buttons) => d.tg.sendMessage(chatId, text, buttons), answer: (id, text) => d.tg.answerCallbackQuery(id, text), langOf });
   }
 
-  const langButtons = (): Button[][] => {
-    const all = LANGS.map((c) => ({ text: LANG_NAMES[c], callbackData: `lang:${c}:s` }));
-    return [all.slice(0, 3), all.slice(3)].filter((r) => r.length > 0);
+  /** ARCHA.56: one "🌐 Language: <current>" button on the first message; it turns the message's buttons into the language list in place. */
+  const langMenuButton = (l: Lang): Button => ({ text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]), callbackData: 'lang:menu' });
+  const langList = (l: Lang): Button[][] => {
+    const all = LANGS.map((c) => ({ text: (c === l ? '✓ ' : '') + LANG_NAMES[c], callbackData: `lang:${c}:s` }));
+    return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [{ text: t(l, 'btnBack'), callbackData: 'lang:back' }]].filter((r) => r.length > 0);
   };
-  /** The first message: value proposition, one big primary button, "how it works", language buttons, and the animation when one is configured. */
+  /**
+   * ARCHA.56: what /start says depends on where the person is: a new person gets the pitch; someone who opened the Mini App but has no tree
+   * is asked to finish it; a tree nobody answered yet asks to invite friends; a tree with answers shows how many came in.
+   * The API is asked at most twice (700 ms each); if it is slow or down the person simply gets the pitch, never an error.
+   */
+  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][] }> {
+    const how: Button[] = [{ text: t(l, 'btnHow'), callbackData: 'how' }];
+    const lang: Button[] = [langMenuButton(l)];
+    const pitch = { text: t(l, 'startPitch'), buttons: [[open(ctx, t(l, 'btnMakeTree'))], how, lang] };
+    const uid = ctx.from?.id;
+    if (!uid) return pitch;
+    let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>>;
+    try {
+      tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS);
+    } catch {
+      return pitch;
+    }
+    const invite: Button = { text: t(l, 'btnInvite'), switchInline: '' };
+    if (tree && tree.guessCount > 0) {
+      return { text: t(l, 'startHasFriends').replace('{n}', String(tree.guessCount)), buttons: [[open(ctx, t(l, 'btnOpenMyTree'))], [invite], how, lang] };
+    }
+    if (tree) return { text: t(l, 'startTreeReady'), buttons: [[{ ...invite, style: 'primary' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }], how, lang] };
+    const st = statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid), STATUS_TIMEOUT_MS).then((s) => s, () => null);
+    if (st?.exists) return { text: t(l, 'startContinue'), buttons: [[open(ctx, t(l, 'btnContinue'))], how, lang] };
+    return pitch;
+  }
+  /** The first message (private chat): the state-aware text and buttons, as the animation's caption when one is configured. */
   async function sendFirst(ctx: Context, l: Lang) {
-    const buttons: Button[][] = [[open(ctx, t(l, 'btnMakeTree'))], [{ text: t(l, 'btnHow'), callbackData: 'how' }], ...langButtons()];
+    const { text, buttons } = await startView(ctx, l);
     const chatId = ctx.chat!.id;
+    // the menu button left of the composer carries the same name in the person's language; cosmetic, so a failure is ignored
+    void d.tg.setMenuButton(chatId, t(l, 'menuButton'), app()).catch(() => {});
     if (d.startAnimation) {
       try {
-        return await d.tg.sendAnimation(chatId, d.startAnimation, t(l, 'startPitch'), buttons);
+        return await d.tg.sendAnimation(chatId, d.startAnimation, text, buttons);
       } catch (e) {
         if (e instanceof BlockedError) throw e;
         // the animation is a nice-to-have: any other failure falls back to the text-only message
       }
     }
-    return d.tg.sendMessage(chatId, t(l, 'startPitch'), buttons);
+    return d.tg.sendMessage(chatId, text, buttons);
   }
 
   bot.command('start', async (ctx) => {
@@ -262,6 +294,14 @@ export function createBot(d: BotDeps): Bot {
         text = t(l, 'langSet');
         // chosen on the first message: show that message again in the new language
         if (m[2] && cb.message && isPrivate(ctx)) await sendFirst(ctx, l);
+        // ARCHA.56: the old first message keeps no language list behind it
+        if (m[2] && cb.message && isPrivate(ctx)) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, []).catch(() => {});
+        // /lang: the menu button follows the new language too (sendFirst already did it for the first message)
+        if (!m[2] && isPrivate(ctx)) void d.tg.setMenuButton(cb.from.id, t(l, 'menuButton'), app()).catch(() => {});
+      } else if (cb.data === 'lang:menu' && cb.message) {
+        await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(langOf(ctx)));
+      } else if (cb.data === 'lang:back' && cb.message) {
+        await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, (await startView(ctx, langOf(ctx))).buttons);
       } else if (cb.data === 'how' && cb.message) {
         await reply(ctx, t(langOf(ctx), 'howText'), [[open(ctx, t(langOf(ctx), 'btnMakeTree'))]]);
       } else if (cb.data === 'notif:on') {

@@ -40,17 +40,16 @@ describe('ARCHA.32: Uzbek is also the answer when the stored language cannot be 
 });
 
 describe('ARCHA.32: the first /start message', () => {
-  it('value proposition, a big primary web_app button, "how it works" and visible language buttons (uz, ru, en, kk, tg, tr, ar)', async () => {
+  it('value proposition, a big primary web_app button, "how it works" and one language button naming the current language', async () => {
     const me = person({ language_code: 'en' });
     await h.deliver(msg('/start', { from: me }));
     const m = last();
     expect(m.text).toBe(t('uz', 'startPitch'));
-    expect(m.text.split(/[.?!]\s/).length).toBeLessThanOrEqual(3);                     // one or two sentences
+    expect(m.text.split(/[.?!]\s/).length).toBeLessThanOrEqual(3);                     // at most three short sentences
     expect(m.buttons![0]).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]);
     expect(m.buttons![1]).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
-    const langs = m.buttons!.slice(2).flat() as { text: string; callbackData: string }[];
-    expect(langs.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s']);
-    expect(langs.map((b) => b.text)).toEqual(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية']);
+    // ARCHA.56: 3 rows instead of 9 buttons; the 7 languages sit behind one button that names the current one
+    expect(m.buttons!.slice(2)).toEqual([[{ text: t('uz', 'btnLangMenu').replace('{lang}', "O'zbekcha"), callbackData: 'lang:menu' }]]);
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
   });
   it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {
@@ -122,6 +121,138 @@ describe('ARCHA.32: the animation (sendAnimation) when a file_id / URL is config
     expect(JSON.stringify(calls[1]!.o['reply_markup'])).not.toContain('"style"');
     mode = '403';
     await expect(tgp.sendAnimation(1, 'FILE', 'caption', btn)).rejects.toBeInstanceOf(BlockedError);
+  });
+});
+
+describe('ARCHA.56: /start depends on where the person is', () => {
+  const tree = (guessCount: number) => ({ treeId: newTreeId(), title: 'T', guessCount });
+  const row = (i: number) => last().buttons![i];
+  it('a tree with answers: how many came in, "open my tree" first, then invite (inline share), how, language', async () => {
+    const me = person();
+    h.api.trees.set(me.id, tree(3));
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(t('uz', 'startHasFriends').replace('{n}', '3'));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }]);
+    expect(row(1)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '' }]);
+    expect(row(2)).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
+    expect(row(3)![0]).toMatchObject({ callbackData: 'lang:menu' });
+  });
+  it('a tree nobody answered yet: "invite friends" is the primary button, "open my tree" second', async () => {
+    const me = person();
+    h.api.trees.set(me.id, tree(0));
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(t('uz', 'startTreeReady'));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'primary' }]);
+    expect(row(1)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp() }]);
+  });
+  it('opened the Mini App but has no tree: asked to finish it with "continue"; the status the ban gate read is reused, not asked twice', async () => {
+    const me = person();
+    h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true });
+    const calls = h.api.statusCalls;
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(t('uz', 'startContinue'));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'primary' }]);
+    expect(h.api.statusCalls - calls).toBe(1);
+  });
+  it('the owner (no ban gate) is still recognised: the status is asked once by /start itself', async () => {
+    const ownerId = uid();
+    const tg = new FakeTelegram(); const api = new FakeApi();
+    api.status.set(ownerId, { exists: true, banned: false, language: null, notificationsOn: true });
+    const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(),
+      admin: { ownerId, port: {} as never } });
+    await bot.handleUpdate(msg('/start', { from: person({ id: ownerId }) }) as never);
+    expect(tg.sent.at(-1)!.text).toBe(t('uz', 'startContinue'));
+    expect(api.statusCalls).toBe(1);
+  });
+  it('the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state', async () => {
+    const me = person();
+    h.api.trees.set(me.id, tree(5));
+    h.api.fail = true;
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(t('uz', 'startPitch'));
+    h.api.fail = false; h.api.treeDelayMs = 900;
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(t('uz', 'startPitch'));
+    h.api.treeDelayMs = 0;
+  });
+  it('the animation carries the state-aware text as its caption', async () => {
+    const me = person();
+    anim.api.trees.set(me.id, tree(2));
+    await anim.deliver(msg('/start', { from: me }));
+    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, caption: t('uz', 'startHasFriends').replace('{n}', '2') });
+  });
+  it('the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer', async () => {
+    const me = person();
+    await h.deliver(msg('/start', { from: me }));
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('uz', 'menuButton'), url: miniApp() });
+    h.tg.failMenu = true;
+    const n = h.tg.sent.length;
+    await h.deliver(msg('/start', { from: me }));
+    expect(h.tg.sent.length).toBe(n + 1);
+    h.tg.failMenu = false;
+    await h.deliver(callback(me, 'lang:en'));                       // /lang: the menu follows the new language
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButton'), url: miniApp() });
+  });
+});
+
+describe('ARCHA.56: the language button opens the list in place', () => {
+  const cbMsg = (from: typeof U, data: string) => {
+    const u = callback(from, data);
+    return { ...u, callback_query: { ...u.callback_query, message: { ...u.callback_query.message, message_id: 77 } } };
+  };
+  it('"language" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons', async () => {
+    const me = person();
+    await h.deliver(cbMsg(me, 'lang:menu'));
+    const e = h.tg.edits.at(-1)!;
+    expect(e).toMatchObject({ chatId: me.id, messageId: 77 });
+    const flat = e.buttons.flat() as { text: string; callbackData: string }[];
+    expect(flat.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s', 'lang:back']);
+    expect(flat[0]!.text).toBe("✓ O'zbekcha");
+    expect(flat.slice(1, 7).every((b) => !b.text.startsWith('✓'))).toBe(true);
+    expect(flat[7]!.text).toBe(t('uz', 'btnBack'));
+    await h.deliver(cbMsg(me, 'lang:back'));
+    expect(h.tg.edits.at(-1)!.buttons.at(-1)![0]).toMatchObject({ callbackData: 'lang:menu' });
+    expect(h.tg.edits.at(-1)!.buttons[0]![0]).toMatchObject({ text: t('uz', 'btnMakeTree') });
+  });
+  it('picking a language there sends the first message in it and clears the list from the old message', async () => {
+    const me = person();
+    await h.deliver(cbMsg(me, 'lang:tr:s'));
+    expect(last().text).toBe(t('tr', 'startPitch'));
+    expect(h.tg.edits.at(-1)).toEqual({ chatId: me.id, messageId: 77, buttons: [] });
+  });
+});
+
+describe('ARCHA.56: the Telegram adapter for editing buttons and the menu button', () => {
+  const err = (code: number, description: string) => new GrammyError('x', { ok: false, error_code: code, description }, 'editMessageReplyMarkup', {});
+  it('edits the markup (empty list = no keyboard), ignores "not modified", retries without colour on a 400, maps 403 to BlockedError', async () => {
+    const calls: { chat: number; id: number; markup: string }[] = [];
+    let fail: Error | null = null; let richFail = false;
+    const tgp = grammyTelegram({ editMessageReplyMarkup: async (chat: number, id: number, o: { reply_markup: unknown }) => {
+      const markup = JSON.stringify(o.reply_markup); calls.push({ chat, id, markup });
+      if (fail) throw fail;
+      if (richFail && markup.includes('"style"')) throw err(400, 'bad style');
+      return true;
+    } } as never);
+    await tgp.editButtons(5, 9, []);
+    expect(calls.at(-1)).toEqual({ chat: 5, id: 9, markup: '{"inline_keyboard":[]}' });
+    await tgp.editButtons(5, 9, [[{ text: 'A', callbackData: 'a' }]]);
+    expect(calls.at(-1)!.markup).toContain('"callback_data":"a"');
+    fail = err(400, 'Bad Request: message is not modified');
+    await expect(tgp.editButtons(5, 9, [[{ text: 'A', callbackData: 'a' }]])).resolves.toBeUndefined();
+    fail = null; richFail = true; calls.length = 0;
+    await tgp.editButtons(5, 9, [[{ text: 'A', callbackData: 'a', style: 'primary' }]]);
+    expect(calls).toHaveLength(2);
+    expect(calls[1]!.markup).not.toContain('"style"');
+    fail = err(403, 'blocked');
+    await expect(tgp.editButtons(5, 9, [])).rejects.toBeInstanceOf(BlockedError);
+  });
+  it('sets the chat menu button as a web_app with the given text and URL; 403 is BlockedError', async () => {
+    const calls: unknown[] = []; let blocked = false;
+    const tgp = grammyTelegram({ setChatMenuButton: async (o: unknown) => { calls.push(o); if (blocked) throw err(403, 'blocked'); return true; } } as never);
+    await tgp.setMenuButton(5, 'Archam', 'https://x.test/app/');
+    expect(calls[0]).toEqual({ chat_id: 5, menu_button: { type: 'web_app', text: 'Archam', web_app: { url: 'https://x.test/app/' } } });
+    blocked = true;
+    await expect(tgp.setMenuButton(5, 'Archam', 'https://x.test/app/')).rejects.toBeInstanceOf(BlockedError);
   });
 });
 

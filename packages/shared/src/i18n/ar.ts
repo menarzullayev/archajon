@@ -40,7 +40,7 @@ export const ar: Record<Key, string> = {
   btnQorbobo: "🎅 ابدأ في البوت", btnTop: "🏆 الترتيب", btnCard: "🎁 بطاقة", btnVideo: "🎬 فيديو", btnLetters: "💌 الأمنيات", btnPrivacy: "🔒 الخصوصية",
   inlineShareTitle: "🎄 إرسال شجرتي", inlineShareText: "🎄 شجرتي: ما مدى معرفتك بي؟ أجب عن الأسئلة:",
   inlineCreateTitle: "✨ أنشئ شجرة", inlineCreateText: "🎄 Archajon: ما مدى معرفة أصدقائك بك؟ أنشئ شجرة:",
-  startPitch: "🎄 ما مدى معرفة أصدقائك بك؟ اصنع شجرتك من 10 أسئلة ودع أصدقاءك يخمّنون إجاباتك.",
+  startPitch: "🎄 ما مدى معرفة أصدقائك بك؟ أجب عن 10 أسئلة وأنشئ شجرة رأس السنة الخاصة بك. ثم دع أصدقاءك يحاولون تخمين إجاباتك.",
   startTreeNamed: "🎁 صديقك {name} صنع شجرة! ما مدى معرفتك به؟",
   btnMakeTree: "🎄 اصنع شجرتي", btnHow: "❓ كيف تعمل", btnGuess: "🎯 خمّن",
   howText: "❓ كيف تعمل\n1. اصنع شجرتك: أجب بنفسك عن 10 أسئلة.\n2. أرسل الرابط إلى أصدقائك: سيخمّنون ما أجبت به.\n3. شاهد النتيجة: من يعرفك أكثر؟",
@@ -555,4 +555,14 @@ export const ar: Record<Key, string> = {
   uiReadyView: "عرض شجرتي",
   uiOrnFound: "أصاب {n}/10",
   uiOrnFoundHint: "الإجابات الصحيحة من 10 أسئلة",
+  // ARCHA.56: state-aware /start
+  startTreeReady: "🎄 شجرتك جاهزة! ادعُ أصدقاءك ليكتشفوا مدى معرفتهم بك.",
+  startHasFriends: "🎄 مرحبًا بعودتك! عدد إجابات الأصدقاء على شجرتك: {n}. شاهد النتائج وادعُ المزيد من الأصدقاء.",
+  startContinue: "🎄 شجرتك لم تكتمل بعد. أجب عن الأسئلة العشرة لإكمالها: أصدقاؤك بانتظارك.",
+  btnOpenMyTree: "🎄 افتح شجرتي",
+  btnContinue: "✍️ متابعة",
+  btnInvite: "👥 ادعُ أصدقاءك",
+  btnLangMenu: "🌐 اللغة: {lang}",
+  menuButton: "شجرتي",
+  btnBack: "‹ رجوع",
 };

@@ -38,6 +38,11 @@ export class FakeTelegram implements TelegramPort {
     this.animations.push({ chatId, animation, caption, buttons });
   }
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
+  edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
+  async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); }
+  menus: { chatId: number; text: string; url: string }[] = [];
+  failMenu = false;
+  async setMenuButton(chatId: number, text: string, url: string) { if (this.failMenu) throw new Error('menu refused'); this.menus.push({ chatId, text, url }); }
   async answerPreCheckoutQuery(id: string, ok: boolean, error?: string) { this.preCheckout.push({ id, ok, error }); }
   async answerInlineQuery(id: string, results: InlineResult[], cacheTime: number) { this.inline.push({ id, results, cacheTime }); }
 }
@@ -67,14 +72,21 @@ export class FakeApi implements ApiPort {
   trees = new Map<number, TreeSummary>();
   byId = new Map<string, TreeSummary & { ownerId: number }>();
   fail = false;
-  async getTreeByOwner(userId: number) { if (this.fail) throw new Error('api down'); return this.trees.get(userId) ?? null; }
+  treeDelayMs = 0;
+  async getTreeByOwner(userId: number) {
+    if (this.treeDelayMs) await new Promise((r) => setTimeout(r, this.treeDelayMs));
+    if (this.fail) throw new Error('api down');
+    return this.trees.get(userId) ?? null;
+  }
   async getTree(id: string) { if (this.fail) throw new Error('api down'); return this.byId.get(id) ?? null; }
   members: { chatId: number; userId: number; title: string | undefined; present: boolean }[] = [];
   async confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean) { if (this.fail) throw new Error('api down'); this.members.push({ chatId, userId, title, present }); }
   status = new Map<number, UserStatus>();
   statusFail = false;
   statusDelayMs = 0;
+  statusCalls = 0;
   async userStatus(userId: number): Promise<UserStatus> {
+    this.statusCalls++;
     if (this.statusDelayMs) await new Promise((r) => setTimeout(r, this.statusDelayMs));
     if (this.statusFail) throw new Error('api down');
     return this.status.get(userId) ?? { exists: false, banned: false, language: null, notificationsOn: true };

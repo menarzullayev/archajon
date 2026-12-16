@@ -67,6 +67,10 @@ export interface TelegramPort {
   /** ARCHA.32 first message: an animation (file_id or https URL) with the text as caption. */
   sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<void>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;
+  /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
+  editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;
+  /** ARCHA.56: this chat's menu button (left of the composer) opens the Mini App with this text. */
+  setMenuButton(chatId: number, text: string, url: string): Promise<void>;
   answerPreCheckoutQuery(id: string, ok: boolean, errorMessage?: string): Promise<void>;
   answerInlineQuery(id: string, results: InlineResult[], cacheTime: number): Promise<void>;
 }

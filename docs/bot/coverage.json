@@ -551,7 +551,8 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/notifier.test.ts::a user who blocked the bot is marked blocked and never retried"
+            "test:services/bot/test/notifier.test.ts::a user who blocked the bot is marked blocked and never retried",
+            "test:services/bot/test/notifier.test.ts::the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language"
           ]
         },
         "race": {
@@ -564,7 +565,8 @@
           "status": "ok",
           "evidence": [
             "mutation:B08-finish-sent",
-            "mutation:B08-blocked-not-marked"
+            "mutation:B08-blocked-not-marked",
+            "mutation:B08-bot-language-ignored"
           ]
         },
         "docs": {
@@ -1462,19 +1464,21 @@
     },
     {
       "id": "B22",
-      "name": "Birinchi /start (ARCHA.32): qiymat taklifi, \"Archamni yasash\" (web_app, primary), \"Qanday ishlaydi\", til tugmalari, ixtiyoriy animatsiya, tree_ deep link",
+      "name": "Birinchi /start (ARCHA.32, ARCHA.56): holatga mos matn va tugmalar (yangi / archa chala / archa tayyor / javoblar bor), \"Qanday ishlaydi\", bitta \"Til\" tugmasi (ro'yxat o'sha xabarda), menyu tugmasi nomi, ixtiyoriy animatsiya, tree_ deep link",
       "cells": {
         "handler": {
           "status": "ok",
           "evidence": [
-            "grep:services/bot/src/bot.ts::async function sendFirst"
+            "grep:services/bot/src/bot.ts::async function sendFirst",
+            "grep:services/bot/src/bot.ts::async function startView"
           ]
         },
         "input": {
           "status": "ok",
           "evidence": [
             "test:services/bot/test/first-start.test.ts::start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
-            "test:services/bot/test/validation.test.ts::a valid uppercase tree id is accepted, a valid group id opens the group"
+            "test:services/bot/test/validation.test.ts::a valid uppercase tree id is accepted, a valid group id opens the group",
+            "test:services/bot/test/first-start.test.ts::the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state"
           ]
         },
         "auth": {
@@ -1488,22 +1492,31 @@
           "status": "ok",
           "evidence": [
             "test:services/bot/test/first-start.test.ts::the Telegram adapter sends the animation with caption and markup, retries without colour/icon on a 400, and maps 403 to BlockedError",
-            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call"
+            "test:services/bot/test/fixtures.test.ts::the sample is understood and reaches the expected port call",
+            "test:services/bot/test/first-start.test.ts::edits the markup (empty list = no keyboard), ignores \"not modified\", retries without colour on a 400, maps 403 to BlockedError",
+            "test:services/bot/test/first-start.test.ts::sets the chat menu button as a web_app with the given text and URL; 403 is BlockedError"
           ]
         },
         "i18n": {
           "status": "ok",
           "evidence": [
             "test:services/bot/test/first-start.test.ts::no language chosen -> uz for en, ru, fr, kk and a missing language_code",
-            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key"
+            "test:packages/shared/test/i18n.test.ts::every key exists in every language, non-empty, and no language has an extra key",
+            "test:services/bot/test/first-start.test.ts::the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer"
           ]
         },
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and visible language buttons (uz, ru, en, kk, tg, tr, ar)",
+            "test:services/bot/test/first-start.test.ts::value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language",
             "test:services/bot/test/first-start.test.ts::pressing /start again sends exactly the same message and changes nothing stored (idempotent)",
-            "test:services/bot/test/first-start.test.ts::\"how it works\" answers with the three short steps and the same primary button"
+            "test:services/bot/test/first-start.test.ts::\"how it works\" answers with the three short steps and the same primary button",
+            "test:services/bot/test/first-start.test.ts::a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+            "test:services/bot/test/first-start.test.ts::a tree nobody answered yet: \"invite friends\" is the primary button, \"open my tree\" second",
+            "test:services/bot/test/first-start.test.ts::opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
+            "test:services/bot/test/first-start.test.ts::the owner (no ban gate) is still recognised: the status is asked once by /start itself",
+            "test:services/bot/test/first-start.test.ts::\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+            "test:services/bot/test/first-start.test.ts::picking a language there sends the first message in it and clears the list from the old message"
           ]
         },
         "race": {
@@ -1517,7 +1530,15 @@
             "mutation:B22-blocked-retried",
             "mutation:B22-name-length",
             "mutation:B22-source-referral",
-            "mutation:B22-uz-default"
+            "mutation:B22-uz-default",
+            "mutation:B22-state-ignored",
+            "mutation:B22-invite-not-primary",
+            "mutation:B22-continue-missing",
+            "mutation:B22-api-no-timeout",
+            "mutation:B22-status-asked-twice",
+            "mutation:B22-lang-list-missing",
+            "mutation:B22-old-list-left",
+            "mutation:B22-menu-not-localized"
           ]
         },
         "docs": {
@@ -1530,7 +1551,8 @@
           "status": "ok",
           "evidence": [
             "grep:services/bot/src/config.ts::START_ANIMATION",
-            "test:services/bot/test/first-start.test.ts::first message = animation with the pitch as caption and the same buttons; no separate text message"
+            "test:services/bot/test/first-start.test.ts::first message = animation with the pitch as caption and the same buttons; no separate text message",
+            "test:services/bot/test/first-start.test.ts::the animation carries the state-aware text as its caption"
           ]
         }
       }

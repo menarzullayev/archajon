@@ -40,7 +40,7 @@ export const tr: Record<Key, string> = {
   btnQorbobo: "🎅 Botta başlat", btnTop: "🏆 Sıralama", btnCard: "🎁 Kart", btnVideo: "🎬 Video tebrik", btnLetters: "💌 Dilekler", btnPrivacy: "🔒 Gizlilik",
   inlineShareTitle: "🎄 Ağacımı gönder", inlineShareText: "🎄 Benim ağacım: beni ne kadar iyi tanıyorsun? Soruları yanıtla:",
   inlineCreateTitle: "✨ Ağaç oluştur", inlineCreateText: "🎄 Archajon: arkadaşların seni ne kadar iyi tanıyor? Bir ağaç oluştur:",
-  startPitch: "🎄 Arkadaşlarınız sizi ne kadar iyi tanıyor? 10 soruyla ağacınızı hazırlayın, arkadaşlarınız yanıtlarınızı tahmin etsin.",
+  startPitch: "🎄 Arkadaşlarınız sizi ne kadar iyi tanıyor? 10 soruyu cevaplayın ve yılbaşı ağacınızı oluşturun. Arkadaşlarınız da cevaplarınızı tahmin etmeye çalışsın.",
   startTreeNamed: "🎁 Arkadaşınız {name} bir yılbaşı ağacı hazırladı! Onu ne kadar iyi tanıyorsunuz?",
   btnMakeTree: "🎄 Ağacımı hazırla", btnHow: "❓ Nasıl çalışır", btnGuess: "🎯 Tahmin et",
   howText: "❓ Nasıl çalışır\n1. Ağacınızı hazırlayın: 10 soruyu kendiniz yanıtlayın.\n2. Bağlantıyı arkadaşlarınıza gönderin: ne yanıtladığınızı tahmin edecekler.\n3. Sonucu görün: sizi en iyi kim tanıyor?",
@@ -555,4 +555,14 @@ export const tr: Record<Key, string> = {
   uiReadyView: "Ağacımı gör",
   uiOrnFound: "{n}/10 bildi",
   uiOrnFoundHint: "10 sorudan doğru cevaplar",
+  // ARCHA.56: state-aware /start
+  startTreeReady: "🎄 Ağacınız hazır! Arkadaşlarınızı davet edin: sizi ne kadar iyi tanıdıklarını görsünler.",
+  startHasFriends: "🎄 Tekrar hoş geldiniz! Ağacınızdaki arkadaş cevapları: {n}. Sonuçlara bakın ve daha fazla arkadaş davet edin.",
+  startContinue: "🎄 Ağacınız henüz hazır değil. 10 soruyu cevaplayıp tamamlayın: arkadaşlarınız bekliyor.",
+  btnOpenMyTree: "🎄 Ağacımı aç",
+  btnContinue: "✍️ Devam et",
+  btnInvite: "👥 Arkadaş davet et",
+  btnLangMenu: "🌐 Dil: {lang}",
+  menuButton: "Ağacım",
+  btnBack: "‹ Geri",
 };
