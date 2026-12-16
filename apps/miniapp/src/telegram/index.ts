@@ -35,10 +35,28 @@ export function initTelegram(): TelegramLaunch {
   return { initData, startParam: params?.get('start_param') ?? null, scheme, language: telegramLanguage(initData) };
 }
 
+/** ARCHA.65: Telegram's header, background and bottom bar take the app background (tokens.css --c-bg), as the BotFather splash screen does. */
+export const CHROME_COLORS = { dark: '#012727', light: '#F3FBFB' } as const;
+
+type Setter = { (color: `#${string}`): void; isAvailable(): boolean };
+type ChromeApi = { setHeaderColor: Setter; setBackgroundColor: Setter; setBottomBarColor: Setter };
+
+export function paintChrome(theme: 'dark' | 'light', api: ChromeApi = miniApp as unknown as ChromeApi): void {
+  const color = CHROME_COLORS[theme];
+  for (const set of [api.setHeaderColor, api.setBackgroundColor, api.setBottomBarColor]) {
+    try { if (set.isAvailable()) set(color); } catch { /* older client: Telegram keeps its theme colour */ }
+  }
+}
+
+const currentTheme = (): 'dark' | 'light' => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
+
 /** Fills --tg-viewport-* (safe-area insets) and expands the app; a no-op outside Telegram. */
 export async function mountViewport(): Promise<void> {
   try {
     if (miniApp.mountSync.isAvailable()) miniApp.mountSync();
+    paintChrome(currentTheme());
+    // the theme is switched in two places (Toggles, profile); following the attribute keeps the header in step with both
+    new MutationObserver(() => paintChrome(currentTheme())).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     if (viewport.mount.isAvailable()) await viewport.mount();
     if (viewport.bindCssVars.isAvailable()) viewport.bindCssVars();
     if (viewport.expand.isAvailable()) viewport.expand();
