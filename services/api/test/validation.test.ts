@@ -124,12 +124,13 @@ describe('query strings', () => {
     'get /v1/me/payments': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
     'get /v1/jobs': ['?limit=0', '?limit=51', '?limit=x', '?cursor=nope'],
     'get /internal/users/:id/card/jobs/:jobId': ['?key=short', '?key=' + 'x'.repeat(65), '?lang=xx', '?lang=UZ'],
+    'get /internal/users/:id/marathon': ['', '?kind=all', '?kind=guesses&page=0', '?kind=guesses&page=11', '?kind=invites&page=x'],
   };
   it('query parameters out of range are refused with INVALID_QUERY', async () => {
     for (const [key, qs] of Object.entries(Q)) {
       const o = OPS.find((x) => opKey(x) === key)!;
       for (const q of qs) {
-        const r = await send(o, { query: q, path: o.params ? { id: '00000000-0000-4000-8000-000000000001' } : {} });
+        const r = await send(o, { query: q, path: o.params ? { id: o.params['id'] === 'integer' ? '1' : '00000000-0000-4000-8000-000000000001' } : {} });
         expect([r.status, r.json?.error], `${key}${q}`).toEqual([400, 'INVALID_QUERY']);
       }
     }

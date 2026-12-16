@@ -5,7 +5,7 @@ import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
-  BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PreCheckoutInput,
+  BlockedError, PointsError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
 } from './ports.js';
 
@@ -38,6 +38,34 @@ async function signedGet(fetchImpl: Fetch, key: string, url: string): Promise<un
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`internal call failed (HTTP ${res.status})`);
   return res.json();
+}
+
+/** ARCHA.62: the points doors of the API. A refusal carries its code (`{error}`) so the screen can say why; the code is never shown raw. */
+const PointsHome = z.object({ balance: z.number().int(), referral: z.object({ count: z.number().int(), points: z.number().int() }), pro: z.object({ active: z.boolean(), until: z.string().nullable() }) });
+const Rating = z.object({ day: z.string(), kind: z.enum(['guesses', 'invites']), page: z.number().int(), pages: z.number().int(), total: z.number().int(), rows: z.array(z.object({ rank: z.number().int(), name: z.string(), score: z.number().int(), mine: z.boolean() })), me: z.object({ rank: z.number().int(), score: z.number().int() }).nullable() });
+export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): PointsPort {
+  const call = async (method: 'GET' | 'POST', path: string, body?: unknown, timeoutMs = 8000): Promise<unknown> => {
+    const raw = body === undefined ? '' : JSON.stringify(body);
+    const res = await fetchImpl(`${baseUrl}${path}`, { method, headers: signedHeaders(hmacKey, raw), ...(method === 'POST' ? { body: raw } : {}), signal: AbortSignal.timeout(timeoutMs) });
+    if (!res.ok) {
+      const j = (await res.json().catch(() => null)) as { error?: unknown } | null;
+      throw typeof j?.error === 'string' ? new PointsError(j.error) : new Error(`internal call failed (HTTP ${res.status})`);
+    }
+    return res.json();
+  };
+  return {
+    async home(userId) { return PointsHome.parse(await call('GET', `/internal/users/${userId}/points`)); },
+    async spend(userId, itemId, key) {
+      return z.object({ charged: z.number().int(), balance: z.number().int(), duplicate: z.boolean(), proUntil: z.string().nullable() }).parse(await call('POST', `/internal/users/${userId}/points/spend`, { itemId, key }, 15000));
+    },
+    async invoice(userId, packId) {
+      return z.object({ link: z.string().url(), stars: z.number().int(), points: z.number().int() }).parse(await call('POST', `/internal/users/${userId}/points/invoice`, { packId }, 10000));
+    },
+    async transfer(userId, toUserId, amount, key) {
+      return z.object({ balance: z.number().int(), duplicate: z.boolean() }).parse(await call('POST', `/internal/users/${userId}/points/transfer`, { toUserId, amount, key }, 15000));
+    },
+    async rating(userId, kind, page) { return Rating.parse(await call('GET', `/internal/users/${userId}/marathon?kind=${kind}&page=${page}`)); },
+  };
 }
 
 const Tree = z.object({ treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional() });
@@ -202,6 +230,13 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
         await api.deleteMessage(chatId, messageId);
       } catch (e) {
         if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e);   // already deleted / too old: harmless
+      }
+    },
+    async sendUserPicker(chatId, text, buttonText, requestId) {
+      try {
+        await api.sendMessage(chatId, text, { reply_markup: { keyboard: [[{ text: buttonText, request_users: { request_id: requestId, user_is_bot: false, max_quantity: 1 } }]], resize_keyboard: true, one_time_keyboard: true } });
+      } catch (e) {
+        mapError(e);
       }
     },
     async setMenuButton(chatId, text, url) {

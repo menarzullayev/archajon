@@ -2661,6 +2661,114 @@
         "test/card-internal.test.ts"
       ],
       "why": "the card route would show other kinds of job (a poem)"
+    },
+    {
+      "id": "AP47-spend-allowlist",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "'all_card_designs'] as const;",
+      "replace": "'all_card_designs', 'ai_video'] as const;",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "the chat could spend points on an item that needs more context"
+    },
+    {
+      "id": "AP47-spend-key",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "`chat:${uid}:${b.itemId}:${b.key}`",
+      "replace": "`chat:${uid}:${b.itemId}`",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "two purchases would share one ledger key"
+    },
+    {
+      "id": "AP47-self-transfer",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "if (b.toUserId === uid) throw new ApiError(422, 'TRANSFER_SELF');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "a person could send points to themselves"
+    },
+    {
+      "id": "AP47-banned-recipient",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "if (!to || to.banned_at) throw",
+      "replace": "if (!to) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "points could go to a banned person"
+    },
+    {
+      "id": "AP47-pack-guard",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "if (!pack) throw new ApiError(404, 'UNKNOWN_ITEM');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "an unknown pack would reach the ledger"
+    },
+    {
+      "id": "AP47-hidden-name",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "r.mine || !r.name_hidden ?",
+      "replace": "true ?",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "a hidden name would be shown to everybody"
+    },
+    {
+      "id": "AP47-page-max",
+      "cap": "AP47",
+      "file": "services/api/src/routes/points-internal.ts",
+      "find": "min(1).max(10).default(1)",
+      "replace": "min(1).max(11).default(1)",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "an 11th page of ten would be served"
+    },
+    {
+      "id": "AP47-sql-my-row",
+      "cap": "AP47",
+      "file": "packages/db/migrations/0041_marathon_standings.sql",
+      "find": " or r.owner_id = p_user",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "the caller would not see their own place outside the page"
+    },
+    {
+      "id": "AP47-sql-invites",
+      "cap": "AP47",
+      "file": "packages/db/migrations/0041_marathon_standings.sql",
+      "find": "from core.marathon_invite_scores(p_day, p_tz) s where p_kind = 'invites')",
+      "replace": "from core.marathon_invite_scores(p_day, p_tz) s where p_kind = 'none')",
+      "pkg": "services/api",
+      "tests": [
+        "test/points-internal.test.ts"
+      ],
+      "why": "the invite list would be empty"
     }
   ]
 }

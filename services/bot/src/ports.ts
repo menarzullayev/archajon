@@ -75,6 +75,8 @@ export interface TelegramPort {
   editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean): Promise<boolean>;
   /** ARCHA.58: removes a message the bot sent (the /lang menu's "Yopish"); a message that is already gone is not an error. */
   deleteMessage(chatId: number, messageId: number): Promise<void>;
+  /** ARCHA.62 B2: a one-time reply keyboard whose only button is Telegram's own friend picker; the answer arrives as a `users_shared` message carrying `requestId`. */
+  sendUserPicker(chatId: number, text: string, buttonText: string, requestId: number): Promise<void>;
   /** ARCHA.56: this chat's menu button (left of the composer) opens the Mini App with this text. */
   setMenuButton(chatId: number, text: string, url: string): Promise<void>;
   answerPreCheckoutQuery(id: string, ok: boolean, errorMessage?: string): Promise<void>;
@@ -109,4 +111,22 @@ export interface PayQueuePort {
   unalerted(n: number): Promise<QueuedPayment[]>;
   alerted(key: string): Promise<void>;
   stats(): Promise<PayQueueStats>;
+}
+
+/** ARCHA.62: what the points screens of the chat need. Money rules stay in the ledger; the API checks the person and maps the answer. */
+export interface PointsHome { balance: number; referral: { count: number; points: number }; pro: { active: boolean; until: string | null } }
+export type ChatSpendItem = 'pro_30d' | 'all_tree_designs' | 'all_card_designs';
+export type MarathonKind = 'guesses' | 'invites';
+export interface RatingPage { day: string; kind: MarathonKind; page: number; pages: number; total: number; rows: { rank: number; name: string; score: number; mine: boolean }[]; me: { rank: number; score: number } | null }
+/** The API refused with a code the screen can explain (INSUFFICIENT_POINTS, TRANSFER_DAILY_LIMIT ...); anything else is a plain Error. */
+export class PointsError extends Error {
+  constructor(readonly code: string) { super(`points: ${code}`); this.name = 'PointsError'; }
+}
+export interface PointsPort {
+  home(userId: number): Promise<PointsHome>;
+  /** `key` identifies ONE press of a confirm button: a second press with the same key charges nothing more. */
+  spend(userId: number, itemId: ChatSpendItem, key: string): Promise<{ charged: number; balance: number; duplicate: boolean; proUntil: string | null }>;
+  invoice(userId: number, packId: string): Promise<{ link: string; stars: number; points: number }>;
+  transfer(userId: number, toUserId: number, amount: number, key: string): Promise<{ balance: number; duplicate: boolean }>;
+  rating(userId: number, kind: MarathonKind, page: number): Promise<RatingPage>;
 }

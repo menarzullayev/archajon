@@ -2467,6 +2467,111 @@
           ]
         }
       }
+    },
+    {
+      "id": "B35",
+      "name": "Ballar chatda (ARCHA.62 B1, B2, B7): '🎯 Ballarim' chatda ekran ochadi (balans, do'stlardan, narxlar), ichki ekranlar o'sha xabarni tahrirlaydi: Sarflash (Pro 60 ball, barcha dizaynlar), Ball sotib olish (5 paket, Stars), Do'stga yuborish (request_users), Marafon, Reyting (2 tab, sahifalash), Qoidalar; 7 tilda",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/points.ts::export function registerPoints",
+            "grep:services/bot/src/bot.ts::registerPoints"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/points.test.ts::a made-up item code or a malformed key never reaches the ledger",
+            "test:services/bot/test/points.test.ts::a shared-users message that is not from our picker",
+            "test:services/bot/test/points.test.ts::an unknown pack id shows the list again"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "the generic middleware (B24 banned person) answers every button press before these handlers; the person id comes from Telegram's callback, never from the button data"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/points.test.ts::httpPoints signs every call",
+            "test:services/bot/test/points.test.ts::the Telegram adapter sends the friend picker"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/points.test.ts::every screen is complete in all 7 languages"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/points.test.ts::home: balance, what friends brought",
+            "test:services/bot/test/points.test.ts::every inner screen has",
+            "test:services/bot/test/points.test.ts::an API that is down turns the SAME message into a short retry screen",
+            "test:services/bot/test/points.test.ts::refusals are explained on the same message",
+            "test:services/bot/test/points.test.ts::paging:"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/points.test.ts::a second press of the same button carries the same key"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B32-edit-notmodified-failed",
+            "mutation:B32-edit-400-ok",
+            "mutation:B32-caption-as-text",
+            "mutation:B32-lang-close-noop",
+            "mutation:B32-help-button-group",
+            "mutation:B32-how-new-message",
+            "mutation:B32-how-share-button",
+            "mutation:B32-lang-arabic-row",
+            "mutation:B32-lang-pick-new-message",
+            "mutation:B32-lang-flag-leads",
+            "mutation:B32-lang-menu-current-flag",
+            "mutation:B32-flag-wrong-lang",
+            "mutation:B32-flag-not-in-pack",
+            "mutation:B35-spend-item",
+            "mutation:B35-fresh-key",
+            "mutation:B35-balance-check",
+            "mutation:B35-always-new-message",
+            "mutation:B35-amount-guard",
+            "mutation:B35-shared-guard",
+            "mutation:B35-transfer-key",
+            "mutation:B35-picker-amount",
+            "mutation:B35-error-screen",
+            "mutation:B35-no-back",
+            "mutation:B35-no-invite",
+            "mutation:B35-mine-mark",
+            "mutation:B35-page-clamp",
+            "mutation:B35-prev-always",
+            "mutation:B35-pack-guard",
+            "mutation:B35-pro-date",
+            "mutation:B35-menu-entry",
+            "mutation:B35-start-back",
+            "mutation:B35-order",
+            "mutation:B35-http-code",
+            "mutation:B35-http-unsigned",
+            "mutation:B35-picker-onetime"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B35"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled work; webhook allowed_updates already carries message and callback_query"
+        }
+      }
     }
   ]
 }
