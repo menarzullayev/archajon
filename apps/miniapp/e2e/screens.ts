@@ -64,7 +64,8 @@ export const SCREENS: ShotScreen[] = [
   { name: 'tasks', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE }, 'GET /v1/me/daily': { json: DAILY }, 'GET /v1/me/referrals': { json: REFERRALS } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.getByTestId('home-tasks').click(); await p.getByTestId('referrals').getByText(String(REFERRALS.opened)).waitFor(); } },
   { name: 'board', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(1).click(); await p.getByRole('listitem').first().waitFor(); } },
   { name: 'store', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(3).click(); await p.getByRole('listitem').first().waitFor(); } },
-  { name: 'profile', open: profileRow(null, 'main ul button') },
+  // the profile is grouped rows (no <ul>): ready = the wallet row is there. 'main ul button' used to match the Home tiles by accident and failed whenever the tab switch was quick
+  { name: 'profile', open: async (p) => { await profileRow(null, 'main')(p); await p.locator('main').getByRole('button', { name: new RegExp(`^${await rowLabel(p, 0)}`) }).waitFor(); } },
   { name: 'letters', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('nav a').nth(2).click(); await p.getByRole('listitem').first().waitFor(); } },
   { name: 'wallet', open: profileRow(0, 'main ul button') },
   { name: 'promo', open: afterWallet(1, 'input') },
