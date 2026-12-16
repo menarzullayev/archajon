@@ -14,6 +14,8 @@ export const catalogFor = (role: string) => {
   return Object.entries(MATRIX).filter(([, [, who]]) => who.includes(letter)).map(([name, [risk]]) => ({ name, risk, reveals: REVEALS[name] ?? null }));
 };
 
+// the dashboard (the first screen) reads these two; an unmocked answer must still have their shape or the page crashes while a test is already on its way elsewhere
+const EMPTY: Record<string, unknown> = { 'system.status': { services: {}, failedSchedules: [] }, 'extras.owner_stats': { live: {}, rollups: [], funnel: [] } };
 export interface Calls { actions: Record<string, any>[]; other: { method: string; path: string; body: unknown }[] }
 type Results = Record<string, unknown | ((input: Record<string, any>) => unknown)>;
 /** Answers /v1/* like the real API's runner does: low = done; medium/high need a reason; high = prepare then confirm (single use). */
@@ -31,7 +33,7 @@ export async function mockApi(page: Page, role: string, results: Results = {}, e
     const b = req.postDataJSON() as Record<string, any>;
     calls.actions.push(b);
     const err = (status: number, error: string) => r.fulfill({ status, json: { error } });
-    const done = (name: string, input: Record<string, any>) => { const v = results[name]; return r.fulfill({ json: { status: 'done', action: name, result: typeof v === 'function' ? (v as (i: Record<string, any>) => unknown)(input) : (v ?? {}) } }); };
+    const done = (name: string, input: Record<string, any>) => { const v = results[name]; return r.fulfill({ json: { status: 'done', action: name, result: typeof v === 'function' ? (v as (i: Record<string, any>) => unknown)(input) : (v ?? EMPTY[name] ?? {}) } }); };
     if (b['cancel']) { pending.delete(b['cancel']); return r.fulfill({ json: { status: 'cancelled' } }); }
     if (b['confirm']) {
       const p = pending.get(b['confirm']);
