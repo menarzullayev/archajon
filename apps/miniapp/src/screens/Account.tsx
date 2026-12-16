@@ -12,6 +12,7 @@ import { useBoot } from '../boot.tsx';
 import { legalUrl, openLegal } from '../flows/legal.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
+import { LangFlag } from '../ui/LangFlag.tsx';
 import { haptic } from '../telegram/index.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
@@ -86,7 +87,7 @@ export function Settings() {
       <Screen title={t('uiSettingsTitle')}>
         <h2 className="text-h4">{t('uiLanguage')}</h2>
         <Radio.Root value={lang} onValueChange={(v) => pick(v as Lang)} aria-label={t('uiLanguage')} className="flex flex-col gap-2">
-          {LANGS.map((l) => <ChoiceRow key={l} value={l} leading={<span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold uppercase text-primary-ink">{l}</span>}>{LANG_NAMES[l]}</ChoiceRow>)}
+          {LANGS.map((l) => <ChoiceRow key={l} value={l} leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</ChoiceRow>)}
         </Radio.Root>
         <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
         <Group>

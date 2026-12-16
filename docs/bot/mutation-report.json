@@ -1654,6 +1654,53 @@
         "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons"
       ],
       "seconds": 7.5
+    },
+    {
+      "id": "B32-lang-flag-leads",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\"",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\""
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "B32-lang-menu-current-flag",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language",
+        "ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message",
+        "a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language"
+      ],
+      "seconds": 8.3
+    },
+    {
+      "id": "B32-flag-wrong-lang",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons"
+      ],
+      "seconds": 8.5
+    },
+    {
+      "id": "B32-flag-not-in-pack",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "the pack map has the 71 emoji, ids are digit strings, keys carry no variation selector",
+        "ARCHA.59: the 7 language flags are pack emoji with their own ids, and a flag-led label splits into icon + text",
+        "test/custom-emoji.test.ts > custom emoji entities > the pack map has the 71 emoji, ids are digit strings, keys carry no variation selector",
+        "test/custom-emoji.test.ts > language flags > ARCHA.59: the 7 language flags are pack emoji with their own ids, and a flag-led label splits into icon + text"
+      ],
+      "seconds": 7.2
     }
   ]
 }

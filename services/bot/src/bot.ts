@@ -1,7 +1,7 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { links, type FunnelEventName } from '@archajon/shared';
-import { LANGS, LANG_NAMES, t, type Lang } from './i18n.js';
+import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { memoryState } from './state.js';
@@ -140,10 +140,12 @@ export function createBot(d: BotDeps): Bot {
   }
 
   /** ARCHA.56: one "🌐 Language: <current>" button on the first message; it turns the message's buttons into the language list in place. */
-  const langMenuButton = (l: Lang): Button => ({ text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]), callbackData: 'lang:menu' });
+  const langMenuButton = (l: Lang): Button => ({ text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]).replace('🌐', LANG_FLAGS[l]),   // ARCHA.59: the current language's flag instead of the globe
+    callbackData: 'lang:menu' });
   /** ARCHA.58: one selector for /start (`:s` = shown on the first message, ends with "Orqaga") and /lang (ends with "Yopish"): 2 columns, the current one ticked, Arabic alone on the last row. */
   const langList = (l: Lang, onStart: boolean): Button[][] => {
-    const all = LANGS.map((c) => ({ text: (c === l ? '✓ ' : '') + LANG_NAMES[c], callbackData: onStart ? `lang:${c}:s` : `lang:${c}` }));
+    const all = LANGS.map((c) => ({ text: `${LANG_FLAGS[c]} ${c === l ? '✓ ' : ''}${LANG_NAMES[c]}`,   // ARCHA.59: the flag leads so it can become the button's custom emoji icon
+      callbackData: onStart ? `lang:${c}:s` : `lang:${c}` }));
     return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [onStart ? { text: t(l, 'btnBack'), callbackData: 'lang:back' } : { text: t(l, 'btnClose'), callbackData: 'lang:close' }]].filter((r) => r.length > 0);
   };
   /** ARCHA.58: rewrites the message a button was pressed on (its caption when it is the animation). false = it cannot be edited. */

@@ -12,6 +12,9 @@ export const LANGS = ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const;
 export type Lang = (typeof LANGS)[number];
 export const LANG_NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English', kk: 'Қазақша', tg: 'Тоҷикӣ', tr: 'Türkçe', ar: 'العربية' };
 
+/** ARCHA.59: the flag shown before each language (Unicode; the bot swaps in the animated archajon_emoji flag when custom emoji are on). */
+export const LANG_FLAGS: Record<Lang, string> = { uz: '🇺🇿', ru: '🇷🇺', en: '🇬🇧', kk: '🇰🇿', tg: '🇹🇯', tr: '🇹🇷', ar: '🇸🇦' };
+
 export function pickLang(code: string | undefined | null): Lang {
   const base = code?.toLowerCase().split('-')[0];
   return (LANGS as readonly string[]).includes(base ?? '') ? (base as Lang) : 'uz';

@@ -900,8 +900,8 @@
       "id": "I18N04-local-copy",
       "cap": "I18N04",
       "file": "services/bot/src/i18n.ts",
-      "find": "export { LANGS, LANG_NAMES, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';",
-      "replace": "import { DICTS as D } from '@archajon/shared';\nconst uz = D.uz;\nexport { LANGS, LANG_NAMES, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';\nexport { uz };",
+      "find": "export { LANGS, LANG_NAMES, LANG_FLAGS, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';",
+      "replace": "import { DICTS as D } from '@archajon/shared';\nconst uz = D.uz;\nexport { LANGS, LANG_NAMES, LANG_FLAGS, DICTS, pickLang, t, type Lang, type Key } from '@archajon/shared';\nexport { uz };",
       "pkg": "packages/shared",
       "tests": [
         "test/i18n.test.ts"

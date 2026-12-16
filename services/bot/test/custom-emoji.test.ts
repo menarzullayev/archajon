@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { GrammyError } from 'grammy';
 import { describe, expect, it } from 'vitest';
+import { LANG_FLAGS, LANGS } from '@archajon/shared';
 import { loadEnv } from '../src/config.js';
 import { customEmojiEntities, EMOJI_IDS, splitLeadingEmoji } from '../src/emoji.js';
 import { grammyTelegram } from '../src/http-ports.js';
@@ -14,8 +15,8 @@ const WARN = EMOJI_IDS.get('⚠')!;
 const INTENTIONALLY_PLAIN: string[] = ['📢', '🎮', '⚙', '🆘', '🔗'];   // ARCHA.57: the news button; the pack has no loudspeaker, Telegram shows the Unicode one
 
 describe('custom emoji entities', () => {
-  it('the pack map has the 64 emoji, ids are digit strings, keys carry no variation selector', () => {
-    expect(EMOJI_IDS.size).toBe(64);
+  it('the pack map has the 71 emoji, ids are digit strings, keys carry no variation selector', () => {
+    expect(EMOJI_IDS.size).toBe(71);
     for (const [k, id] of EMOJI_IDS) { expect(id).toMatch(/^\d+$/); expect(k).not.toContain('️'); }
   });
   it('surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly', () => {
@@ -131,6 +132,16 @@ describe('grammyTelegram with CUSTOM_EMOJI', () => {
     expect(got).toHaveLength(2);
     expect(got[1][0].input_message_content.entities).toBeUndefined();
     expect(got[1][0].reply_markup.inline_keyboard[0][0].icon_custom_emoji_id).toBeUndefined();
+  });
+});
+
+describe('language flags', () => {
+  it('ARCHA.59: the 7 language flags are pack emoji with their own ids, and a flag-led label splits into icon + text', () => {
+    const ids = LANGS.map((l) => EMOJI_IDS.get(LANG_FLAGS[l]));
+    expect(ids.every((i) => i && /^\d+$/.test(i))).toBe(true);
+    expect(new Set(ids).size).toBe(7);
+    expect(Object.values(LANG_FLAGS)).toEqual(['🇺🇿', '🇷🇺', '🇬🇧', '🇰🇿', '🇹🇯', '🇹🇷', '🇸🇦']);
+    expect(splitLeadingEmoji("🇺🇿 ✓ O'zbekcha")).toEqual({ id: EMOJI_IDS.get('🇺🇿'), rest: "✓ O'zbekcha" });
   });
 });
 
