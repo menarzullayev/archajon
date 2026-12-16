@@ -1,6 +1,8 @@
+import { openLink } from '@telegram-apps/sdk';
 import { useEffect, useState } from 'react';
 import { ApiFailure, errorView } from '../api/errors.ts';
 import type { Boot } from '../boot.tsx';
+import { BOT_USERNAME } from '../config.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { ScenePine } from './art.tsx';
 import { Button } from './Button.tsx';
@@ -21,7 +23,16 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useI18n();
   const v = errorView(error);
-  return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t(v.title)} hint={t(v.body)} footer={onRetry && <Button variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>} />;
+  const server = v.title === 'uiErrorTitle'; // not offline, not maintenance: the answer was an error, so its code and a way to write to support apply
+  const code = server && error instanceof ApiFailure ? error.code : null;
+  const support = server && BOT_USERNAME ? () => { try { if (openLink.isAvailable()) { openLink(`https://t.me/${BOT_USERNAME}`); return; } } catch { /* fall through */ } window.open(`https://t.me/${BOT_USERNAME}`, '_blank', 'noopener'); } : null;
+  return (
+    <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t(v.title)} hint={t(v.body)}
+      footer={(onRetry || support) && <>{onRetry && <Button variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>}{support && <Button variant="ghost" onClick={support}>{t('uiErrorHelp')}</Button>}</>}>
+      {code && <p className="m-0 text-sm text-muted">{t('uiErrorCode', { code })}</p>}
+      {v.title === 'uiMaintenanceTitle' && <p className="m-0 text-sm text-muted">{t('uiMaintenanceSafe')}</p>}
+    </Screen>
+  );
 }
 
 export function EmptyState({ text, children }: { text: string; children?: React.ReactNode }) {

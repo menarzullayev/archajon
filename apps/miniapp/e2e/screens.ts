@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test';
+import { DICTS, type Key, type Lang } from '@archajon/shared/i18n';
 import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, launchHash, mockApi, onboarded } from './harness.ts';
 
 // The screen catalogue used by the visual-regression and accessibility specs: how to reach each key screen with the mocked Telegram + API.
@@ -19,7 +20,7 @@ async function answerQuestions(page: Page, n: number) {
   for (let i = 0; i < n; i++) { await page.getByRole('radio').first().click(); await accent(page).click(); }
 }
 
-const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', hasTree: true };
+const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: true };
 const JOB = { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: "Archa yonadi, qor yog'adi,\nYangi yil quvonch olib keladi.", hasFile: false, refunded: false };
 const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me': { json: ME },
@@ -29,17 +30,21 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
   'GET /v1/me/moderation': { json: { actions: [{ id: 1, kind: 'warning', targetKind: 'tree', reason: 'spam', expiresAt: null, createdAt: '2026-12-10T00:00:00Z', appealStatus: null }] } },
   'GET /v1/trees/me/letters': { json: { letters: [{ id: 1, opened: true, body: 'Yangi yil muborak! Sog\'lik va baxt tilayman.', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-14T10:00:00Z' }, { id: 2, opened: false, hintLetter: 'J', createdAt: '2026-12-14T11:00:00Z' }] } },
   'GET /v1/jobs/j1': { json: JOB },
+  'GET /v1/jobs': { json: { jobs: [JOB], nextCursor: null } }, // the history list (Stitch 63) comes from the API now
   'GET /v1/me/transactions': { json: { transactions: [{ id: 5, delta: 25, balanceAfter: 40, reason: 'purchase_pack', chargeId: 'ch_ABCDEFGHIJ123456', createdAt: '2026-12-15T10:00:00Z' }, { id: 4, delta: -3, balanceAfter: 15, reason: 'spend_ai_image', chargeId: null, createdAt: '2026-12-14T10:00:00Z' }, { id: 3, delta: 5, balanceAfter: 18, reason: 'referral', chargeId: null, createdAt: '2026-12-13T10:00:00Z' }], nextCursor: 3 } },
   'GET /v1/me/payments': { json: { payments: [{ id: 9, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00Z' }, { id: 8, stars: 35, points: 10, requested: true, createdAt: '2026-12-14T10:00:00Z' }], nextCursor: null } },
 };
 /** Home with a tree -> profile tab -> row `row` (index in the list; labels differ per language). */
+// the profile page is grouped rows now (Stitch 53): pick a row by its Uzbek label, in the order the tests used to count them
+const PROFILE_ROWS: Key[] = ['uiWalletTitle', 'uiAiTitle', 'uiAchTitle', 'uiRegionTitle', 'uiLanguage', 'uiDataTitle', 'uiHelpTitle', 'uiAboutTitle', 'uiBlockedTitle'];
+const rowLabel = async (p: Page, row: number) => DICTS[(await p.locator('html').getAttribute('lang')) as Lang][PROFILE_ROWS[row]!]; // the row text in the page's own language
 const profileRow = (row: number | null, ready: string) => async (p: Page) => {
   await onboarded(p);
   await p.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
   await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
   await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
   await p.locator('nav a').nth(4).click();
-  if (row !== null) await p.locator('main ul button').nth(row).click();
+  if (row !== null) await p.locator('main').getByRole('button', { name: new RegExp(`^${await rowLabel(p, row)}`) }).click();
   await p.locator(ready).first().waitFor();
 };
 const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.locator(ready).first().waitFor(); };
@@ -68,14 +73,15 @@ export const SCREENS: ShotScreen[] = [
   { name: 'pro', open: afterWallet(4, 'button[data-variant=accent]') },
   { name: 'transactions', open: afterWallet(5, 'main ul li') },
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
-  { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('listitem').first().waitFor(); } },
+  { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('heading', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiAiHistory, level: 1 }).waitFor(); await p.getByRole('listitem').first().waitFor(); } }, // the hub's cards are list items too: wait for the history title first
   { name: 'achievements', open: profileRow(2, 'main ul li') },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
   { name: 'data', open: profileRow(5, 'main section button') },
   { name: 'help', open: profileRow(6, 'h1') },
-  { name: 'about', open: profileRow(7, 'main ul a') },
+  { name: 'about', open: profileRow(7, 'main a') },
   { name: 'blocked', open: profileRow(8, 'textarea') },
+  { name: 'own-question', open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.locator('#own-body').waitFor(); } }, // a page since Stitch 16, no longer a sheet
   { name: 'tree-settings', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('main button[title]').first().click(); await p.getByRole('radio').first().waitFor(); } },
   { name: 'maintenance', open: async (p) => { await onboarded(p); await mockApi(p, { ...AUTH, 'GET /v1/trees/me': { status: 503, json: { error: 'NOT_CONFIGURED' } } }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
 ];
@@ -84,10 +90,9 @@ export const SCREENS: ShotScreen[] = [
 export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
   { name: 'purchase', open: async (p) => { await SCREENS.find((s) => s.name === 'store')!.open(p); await p.getByRole('listitem').first().getByRole('button').click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'share', open: async (p) => { await SCREENS.find((s) => s.name === 'home-tree')!.open(p); await p.locator('main button[data-variant=accent]').first().click(); await p.getByRole('dialog').waitFor(); } },
-  { name: 'own-question', open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'guess-delete', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: OWNER_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.getByRole('button', { name: /Александра-Константиновна/ }).click(); await p.getByRole('dialog').locator('button[data-variant=ghost]').first().click(); await p.getByRole('dialog').locator('button[data-variant=accent]').waitFor(); } },
   { name: 'ai-report', open: async (p) => { await SCREENS.find((x) => x.name === 'ai-history')!.open(p); await p.getByRole('listitem').first().getByRole('button').click(); await p.getByText(JOB.text.split('\n')[0]!).waitFor(); await p.locator('main button[data-variant=text]').click(); await p.getByRole('dialog').waitFor(); } },
-  { name: 'delete-confirm', open: async (p) => { await SCREENS.find((s) => s.name === 'tree-settings')!.open(p); await p.locator('main button[data-variant=ghost]').last().click(); await p.getByRole('dialog').waitFor(); } },
+  { name: 'delete-confirm', open: async (p) => { await SCREENS.find((s) => s.name === 'tree-settings')!.open(p); await p.getByRole('button', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiDeleteTree }).click(); await p.getByRole('dialog').waitFor(); } },
 ];
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */

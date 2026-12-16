@@ -9,7 +9,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   let created = false;
   const seen = await mockApi(page, {
     ...AUTH,
-    'GET /v1/trees/me': () => (created ? { json: TREE } : NO_TREE),
+    'GET /v1/trees/me': () => (created ? { json: { ...TREE, guessCount: 0, ornaments: [] } } : NO_TREE), // a fresh tree has no guesses yet, which is when the ready screen shows
     'GET /v1/questions': { json: { questions: bank } },
     'POST /v1/trees': () => { created = true; return { status: 201, json: { id: TREE_ID } }; },
   });
@@ -29,11 +29,13 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
     await page.getByRole('radio', { name: 'c' }).click();
     await page.getByRole('button', { name: 'Keyingi' }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Archang tayyor' })).toBeVisible();
-  await expect(page.getByTestId('tree').locator('canvas, svg').first()).toBeVisible(); // WebGL tree or the 2D fallback
+  await expect(page.getByRole('heading', { name: 'Archangga nom ber' })).toBeVisible(); // the name step (Stitch 13); the tree preview moved to the ready screen
   await expect(page.getByRole('button', { name: 'Archani yaratish' })).toBeDisabled();
   await page.getByLabel('Archa nomi').fill('Anvarning archasi');
   await page.getByRole('button', { name: 'Archani yaratish' }).click();
+  await expect(page.getByRole('heading', { name: 'Archang tayyor!' })).toBeVisible(); // Stitch 18
+  await expect(page.getByTestId('tree').locator('canvas, svg').first()).toBeVisible(); // WebGL tree or the 2D fallback
+  await page.getByRole('button', { name: "Archamni ko'rish" }).click();
   await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();
   const post = seen.posts.find((p) => p.path === '/v1/trees')!.body as { questions: { questionId: number; correct: number }[] };
   expect(post).toMatchObject({ title: 'Anvarning archasi', topic: 'friends' });
@@ -68,9 +70,10 @@ test('share sheet shows the t.me link and copies it; profile lists friends best 
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE } });
   await page.goto(`/${launchHash()}`);
-  await page.getByRole('button', { name: "Do'stlarga yuborish" }).first().click();
-  await expect(page.getByLabel('Havolani nusxalash').first()).toHaveValue(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
-  await page.getByRole('button', { name: 'Havolani nusxalash' }).click();
+  await page.getByRole('button', { name: 'Ulashish' }).first().click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('textbox', { name: 'Havolani nusxalash' })).toHaveValue(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
+  await dialog.getByRole('button', { name: 'Havolani nusxalash' }).last().click(); // the tile and the field's copy button both copy: use the button next to the link
   await expect(page.getByText('Nusxalandi').first()).toBeVisible(); // Radix also keeps a hidden live-region copy for screen readers
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`https://t.me/archajon_test_bot?startapp=tree_${TREE_ID}`);
   await page.getByRole('dialog').getByRole('button', { name: 'Yopish' }).click(); // Escape would first dismiss the toast that has focus
@@ -134,7 +137,7 @@ test('maintenance: a 503 from the API shows the maintenance screen with a retry'
 });
 
 const TX = (id: number, delta: number, reason: string, chargeId: string | null = null) => ({ id, delta, balanceAfter: 10, reason, chargeId, createdAt: '2026-12-15T10:00:00Z' });
-const toHistory = async (page: import('@playwright/test').Page) => { await page.goto(`/${launchHash()}`); await page.locator('nav a').nth(4).click(); await page.locator('main ul button').nth(0).click(); await page.getByRole('button', { name: 'Hamyon tarixi' }).click(); };
+const toHistory = async (page: import('@playwright/test').Page) => { await page.goto(`/${launchHash()}`); await page.locator('nav a').nth(4).click(); await page.locator('main').getByRole('button', { name: /^Hamyon/ }).click(); await page.getByRole('button', { name: 'Hamyon tarixi' }).click(); }; // profile row 'Hamyon' -> wallet -> history
 
 test('wallet history: rows with points, Stars and a short payment reference; "show more" loads the next page', async ({ page }) => {
   let second = false;
@@ -341,7 +344,7 @@ test('home shows the level progress; deleting a tree warns about data loss and c
   await page.getByRole('button', { name: 'Archa sozlamalari' }).click();
   await page.getByRole('button', { name: "Archani o'chirish" }).click();
   await expect(page.getByRole('alert')).toContainText('Diqqat: 2 ta shar');
-  await page.getByRole('button', { name: 'Yopish' }).click();
+  await page.getByRole('button', { name: 'Bekor qilish' }).click(); // the confirm dialog's cancel (coral dialog, Stitch 23)
   expect(seen.posts.filter((p) => p.path.includes('/trees'))).toEqual([]);
   await expect(page.getByRole('heading', { name: 'Archa sozlamalari' })).toBeVisible();
 });
@@ -379,11 +382,11 @@ for (const [name, code, status, text] of [['a delete', 'FORBIDDEN', 403, "Bu ama
 
 test('AI result: report with a reason; an API error is shown and the sheet stays', async ({ page }) => {
   let fail = true;
-  const seen = await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me': { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', hasTree: true } }, 'GET /v1/jobs/j1': { json: { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: 'Archa yonadi', hasFile: false, refunded: false } },
+  const seen = await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/me': { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', hasTree: true } }, 'GET /v1/jobs/j1': { json: { id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: 'Archa yonadi', hasFile: false, refunded: false } }, 'GET /v1/jobs': { json: { jobs: [{ id: 'j1', kind: 'poem', state: 'done', createdAt: '2026-12-14T10:00:00Z', finishedAt: '2026-12-14T10:01:00Z', text: 'Archa yonadi', hasFile: false, refunded: false }], nextCursor: null } },
     'POST /v1/content-reports': () => (fail ? { status: 404, json: { error: 'NOT_FOUND' } } : { status: 201, json: { id: 1, created: true } }) });
   await page.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
   await page.goto(`/${launchHash()}`);
-  await page.locator('nav a').nth(4).click(); await page.locator('main ul button').nth(1).click(); await page.locator('main > div > button').last().click();
+  await page.locator('nav a').nth(4).click(); await page.locator('main').getByRole('button', { name: /^AI studiya/ }).click(); await page.getByRole('button', { name: 'Yaratilganlar' }).click(); // profile row -> AI hub -> the person's own jobs
   await page.getByRole('listitem').first().getByRole('button').click();
   await page.getByRole('button', { name: 'Shikoyat qilish' }).click();
   await expect(page.getByRole('button', { name: 'Yuborish' })).toBeDisabled();

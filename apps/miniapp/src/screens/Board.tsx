@@ -8,7 +8,6 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
-import { Chip } from '../ui/Chip.tsx';
 import { Nav } from '../ui/Nav.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -35,7 +34,7 @@ function Rows({ entries, category }: { entries: Entry[]; category: Category }) {
         <span className="w-6 shrink-0 text-center font-heading text-base font-bold text-muted">{e.rank}</span>
         <BaubleAvatar name={e.ownerName} slot={e.rank} size={40} />
         <span className="min-w-0 flex-1 truncate">{e.title} <span className="text-muted">· {who(e)}</span></span>
-        <Chip icon="star">{score(e)}</Chip>
+        <span className="shrink-0 font-heading text-sm font-bold text-accent-text">{score(e)}</span>
       </button>
     </li>
   );
@@ -47,7 +46,7 @@ function Rows({ entries, category }: { entries: Entry[]; category: Category }) {
       <div className={`flex w-full flex-col items-center justify-center gap-1 rounded-(--radius-base) px-1 text-center ${h} ${e.isMe ? 'border-2 border-accent bg-surface-2' : 'bg-surface'}`}>
         <span className="font-heading text-lg font-bold text-accent-text">{e.rank}</span>
         <span className="w-full truncate text-sm font-semibold">{who(e)}</span>
-        <span className="text-sm text-muted">{score(e)}</span>
+        <span className="text-sm font-bold text-accent-text">{score(e)}</span>
       </div>
     </li>
   );
@@ -65,9 +64,12 @@ function MyRank({ me, category }: { me: NonNullable<Data['me']>; category: Categ
   const text = me.treeId === null ? t('uiRankNoTree') : !me.listed ? t('uiRankUnlisted') : me.rank === null ? t('uiRankNone')
     : `${t('uiRankOf', { rank: me.rank })} · ${category === 'gifts' ? t('uiGiftsN', { n: me.score }) : t('uiBaubles', { n: me.score })}`;
   return (
-    <section aria-label={t('uiYourRank')} className="sticky bottom-16 z-10 flex flex-col gap-0.5 rounded-(--radius-base) border-2 border-accent bg-surface-2 p-3 shadow-sheet">
-      <h2 className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
-      <p data-testid="my-rank" className="m-0 font-heading text-base font-bold">{text}</p>
+    <section aria-label={t('uiYourRank')} className="sticky bottom-16 z-10 flex items-center gap-3 rounded-(--radius-base) border-2 border-accent bg-surface-2 p-3 shadow-sheet">
+      <BaubleAvatar name={me.title ?? t('uiYou')} slot={me.rank ?? 0} size={44} />
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <h2 className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
+        <p data-testid="my-rank" className="m-0 font-heading text-base font-bold">{text}</p>
+      </div>
     </section>
   );
 }

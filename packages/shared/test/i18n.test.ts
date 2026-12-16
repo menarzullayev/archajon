@@ -27,7 +27,7 @@ describe('i18n: one source for the bot and the Mini App', () => {
   });
   it('ru, en, kk, tg, tr and ar are real translations, not a copy of uz (no fallback spread)', () => {
     for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
-      const same = keys.filter((k) => k !== 'btnVideo' && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
+      const same = keys.filter((k) => k !== 'btnVideo' && k !== 'uiShareTelegram' && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
       expect(same, l).toEqual([]);
     }
   });

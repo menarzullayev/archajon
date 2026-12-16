@@ -14,6 +14,7 @@ vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, ret
 
 const { I18nProvider } = await import('../i18n/index.tsx');
 const { Letters, WriteLetter } = await import('./Letters.tsx');
+const { LetterView } = await import('./letters/LetterView.tsx');
 const { Home } = await import('./Home.tsx');
 const { Promo, SendPoints, Refund, Transactions, shortRef, packStars } = await import('./Money.tsx');
 const { TreeSettings } = await import('./TreeSettings.tsx');
@@ -31,7 +32,7 @@ const route = (table: Record<string, () => Response>) => async (req: Request) =>
 };
 function mount(initial: string) {
   const router = createMemoryRouter([
-    { path: '/letters', element: <Letters /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
+    { path: '/letters', element: <Letters /> }, { path: '/letters/:id', element: <LetterView /> }, { path: '/letter/new/:treeId', element: <WriteLetter /> }, { path: '/g/:id', element: <p>guess</p> },
     { path: '/promo', element: <Promo /> }, { path: '/send', element: <SendPoints /> }, { path: '/refund', element: <Refund /> }, { path: '/transactions', element: <Transactions /> }, { path: '/wallet', element: <p>wallet</p> },
     { path: '/tree/settings', element: <TreeSettings /> }, { path: '/home', element: <Home /> }, { path: '/profile', element: <p>profile</p> },
     { path: '/ai/new/:kind', element: <AiNew /> }, { path: '/ai/job/:id', element: <AiJob /> }, { path: '/region', element: <RegionPick /> }, { path: '/board', element: <p>board</p> }, { path: '/data', element: <DataScreen /> },
@@ -45,6 +46,26 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 1, ornaments: [] };
 
 describe('letters', () => {
+  it('the sent tab says the list is not in the API yet; a letter opens, deletes, and the box offers restore', async () => {
+    let deleted = false;
+    h.handler = route({
+      'GET /v1/trees/me/letters': () => json({ letters: deleted ? [] : [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-15T10:00:00Z' }] }),
+      'DELETE /v1/letters/1': () => { deleted = true; return json({ deleted: true }); },
+      'POST /v1/letters/1/restore': () => { deleted = false; return json({ restored: true }); },
+    });
+    const r = mount('/letters');
+    fireEvent.click(await screen.findByRole('tab', { name: 'Yuborilgan' }));
+    expect(screen.getByText(/Yuborilgan maktublar ro'yxati hali mavjud emas/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Kelgan' }));
+    fireEvent.click(await screen.findByRole('link', { name: /Dilnoza/ }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/letters/1'));
+    fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/letters'));
+    fireEvent.click(await screen.findByRole('button', { name: 'Qaytarish' }));
+    await screen.findByText('Salom!');
+    expect(calls.some((c) => c.method === 'DELETE' && c.path === '/v1/letters/1')).toBe(true);
+    expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/letters/1/restore')).toBe(true);
+  });
   it('lists an open and a sealed letter; unlocking a sealed one posts to the API and reloads', async () => {
     let opened = false;
     h.handler = route({
@@ -156,6 +177,22 @@ describe('money forms', () => {
     mount('/refund');
     await screen.findByRole('button', { name: 'Qayta urinish' });
   });
+  it('send points: the −/+ buttons and the quick amounts set the amount, stay inside 1..daily limit', async () => {
+    h.handler = route({});
+    mount('/send');
+    const amount = await screen.findByLabelText('Ball soni') as HTMLInputElement;
+    const minus = screen.getByRole('button', { name: 'Kamaytirish' }), plus = screen.getByRole('button', { name: 'Oshirish' });
+    expect(minus.hasAttribute('disabled')).toBe(true);           // nothing below 1
+    fireEvent.click(plus);
+    expect(amount.value).toBe('1');
+    fireEvent.click(screen.getByRole('button', { name: '20 ball' }));
+    expect(amount.value).toBe('20');
+    expect(screen.getByRole('button', { name: '20 ball' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(minus);
+    expect(amount.value).toBe('19');
+    fireEvent.click(screen.getByRole('button', { name: '50 ball' }));
+    expect(plus.hasAttribute('disabled')).toBe(true);            // the daily limit is 50
+  });
 });
 
 describe('tree settings', () => {
@@ -170,7 +207,7 @@ describe('tree settings', () => {
     fireEvent.click(screen.getByRole('button', { name: "Archani o'chirish" }));
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false); // not yet: the sheet asks first
     expect((await screen.findByRole('alert')).textContent).toMatch(new RegExp(`Diqqat: ${TREE.guessCount} ta shar`)); // the data-loss warning names what is lost
-    fireEvent.click(await screen.findByRole('button', { name: "O'chirish" }));
+    fireEvent.click(await screen.findByRole('button', { name: "Ha, o'chirish" }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
   });
   it('closing the delete sheet deletes nothing', async () => {
@@ -178,7 +215,7 @@ describe('tree settings', () => {
     const r = mount('/tree/settings');
     fireEvent.click(await screen.findByRole('button', { name: "Archani o'chirish" }));
     await screen.findByRole('alert');
-    fireEvent.click(screen.getByRole('button', { name: 'Yopish' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
     expect(calls.some((c) => c.method === 'DELETE')).toBe(false);
     expect(r.state.location.pathname).toBe('/tree/settings');
@@ -224,12 +261,22 @@ describe('AI studio', () => {
 });
 
 describe('region and data', () => {
-  it('region: picking one PUTs it to /v1/me', async () => {
-    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', hasTree: false }), 'PUT /v1/me': () => json({ region: 'samarqand', languageCode: 'uz' }) });
+  it('region: picking one and pressing Tayyor PUTs it to /v1/me (the time zone is sent only when changed)', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }), 'PUT /v1/me': () => json({ region: 'samarqand', languageCode: 'uz' }) });
     const r = mount('/region');
     fireEvent.click(await screen.findByRole('radio', { name: 'Samarqand' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: 'samarqand' });
+  });
+  it('region: a foreign country hides the Uzbek region list and sends nothing', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
+    const r = mount('/region');
+    fireEvent.click(await screen.findByRole('radio', { name: /Qozog/ }));
+    expect(screen.queryByRole('radio', { name: 'Samarqand' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    expect(calls.find((c) => c.method === 'PUT')).toBeUndefined();
   });
   it('account deletion is two steps (ask, confirm) and a pending one can be cancelled', async () => {
     let pending = false;
@@ -242,7 +289,7 @@ describe('region and data', () => {
     mount('/data');
     fireEvent.click(await screen.findByRole('button', { name: "Hisobni o'chirish" }));
     expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/me/deletion')).toBe(false);
-    fireEvent.click(await screen.findByRole('button', { name: 'Tasdiqlash' }));
+    fireEvent.click(await screen.findByRole('button', { name: "Ha, o'chirish" }));
     await screen.findByText(/O'chirish so'raldi/);
     fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await screen.findByRole('button', { name: "Hisobni o'chirish" });
@@ -267,6 +314,24 @@ describe('transaction history', () => {
     await screen.findByText("Do'st taklifi");
     expect(seen).toEqual([null, '29']);
     expect(screen.queryByRole('button', { name: "Yana ko'rsatish" })).toBeNull(); // last page: nothing more to load
+  });
+  it('filter chips: incoming and outgoing rows are split by the sign of the delta; a filter with no rows says so', async () => {
+    h.handler = () => json({ transactions: [tx(30, 25, 'purchase_pack'), tx(29, -3, 'spend_ai_image')], nextCursor: null });
+    mount('/transactions');
+    await screen.findByText('+25 ball');
+    fireEvent.click(screen.getByRole('button', { name: 'Chiqim' }));
+    expect(screen.queryByText('+25 ball')).toBeNull();
+    expect(screen.getByText('−3 ball')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chiqim' }).getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'Kirim' }));
+    expect(screen.queryByText('−3 ball')).toBeNull();
+    expect(screen.getByText('+25 ball')).toBeTruthy();
+    h.handler = () => json({ transactions: [tx(30, 25, 'purchase_pack')], nextCursor: null });
+    cleanup();
+    mount('/transactions');
+    await screen.findByText('+25 ball');
+    fireEvent.click(screen.getByRole('button', { name: 'Chiqim' }));
+    await screen.findByText("Bu filtrda harakat yo'q");
   });
   it('an empty history says so', async () => {
     h.handler = () => json({ transactions: [], nextCursor: null });

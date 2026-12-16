@@ -3,7 +3,7 @@
 [data-theme='dark'] {
   color-scheme: dark;
   --c-bg: #012727;
-  --c-surface: #0A3433;
+  --c-surface: #0B3332;
   --c-surface-2: #10413F;
   --c-border: #1C5753;
   --c-text: #DBF2F3;
@@ -31,9 +31,9 @@
   --size-row: 56px;
   --size-option: 64px;
   --size-tabbar: 64px;
-  --radius-base: 12px;
-  --radius-dialog: 16px;
-  --radius-sheet: 20px;
+  --radius-base: 16px;
+  --radius-dialog: 24px;
+  --radius-sheet: 24px;
   --radius-pill: 999px;
   --motion-duration-press: 120ms;
   --motion-duration-fast: 200ms;
