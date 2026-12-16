@@ -58,7 +58,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/auth.test.ts::accepts valid initData, upserts the user and emits user.registered.v1 once",
-            "test:services/api/test/auth.test.ts::sets referrer_id for a NEW user, emits the outbox event and credits the ledger",
+            "test:services/api/test/auth.test.ts::sets referrer_id for a NEW user and emits the outbox event",
             "test:services/api/test/auth.test.ts::cannot be overwritten: an existing user logging in with another tree link keeps referrer",
             "test:services/api/test/auth.test.ts::a failing ledger never fails login and the referrer is still recorded"
           ]
@@ -81,7 +81,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/load-race.test.ts::scenario 1: concurrent first logins of one new user and of many new users",
-            "test:services/api/test/load-race.test.ts::scenario 2: parallel registrations through one tree link credit each referral once"
+            "test:services/api/test/load-race.test.ts::scenario 2: parallel newcomers through one tree link are credited once each"
           ]
         },
         "mutation": {
@@ -1817,7 +1817,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/trees.test.ts::creates a tree with 10 built-in questions and emits tree.created.v1",
-            "test:services/api/test/auth.test.ts::sets referrer_id for a NEW user, emits the outbox event and credits the ledger"
+            "test:services/api/test/auth.test.ts::sets referrer_id for a NEW user and emits the outbox event"
           ]
         },
         "caller": {
@@ -3693,6 +3693,78 @@
           "evidence": [
             "grep:docs/api/STATUS.md::AP45"
           ]
+        }
+      }
+    },
+    {
+      "id": "AP46",
+      "name": "Taklif balli (ARCHA.62 B5): havola orqali kelgan yangi odam o'z archasini yaratsa yoki TAKLIF QILGAN odamning archasiga taxmin qilsa +1 (bir do'st — bir marta, ledger himoyasi saqlanadi); kirishning o'zi ball bermaydi",
+      "moneyCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/trees.ts::async function creditReferral"
+          ]
+        },
+        "validation": {
+          "status": "na",
+          "why": "no new input: the inviter is read from core.users.referrer_id, never from the request"
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::a user nobody invited triggers no referral call; a failing ledger never fails the tree or the guess"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::B5: the referral point is paid when the newcomer creates their own tree, once",
+            "test:services/api/test/auth.test.ts::B5: ... or when the newcomer guesses on the INVITER"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/ledger-client.ts::creditReferral"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/auth.test.ts::opening the app credits NOTHING",
+            "test:services/api/test/auth.test.ts::never self-refers and does not credit existing users"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/load-race.test.ts::scenario 2: parallel newcomers through one tree link are credited once each"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP46-no-tree-credit",
+            "mutation:AP46-no-guess-credit",
+            "mutation:AP46-any-tree",
+            "mutation:AP46-ledger-fatal"
+          ]
+        },
+        "openapi": {
+          "status": "na",
+          "why": "no route or schema changed"
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled work"
         }
       }
     }

@@ -125,14 +125,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
       return { row, referrerId, restricted: row.banned_at !== null };
     });
 
-    if (result.row.inserted && result.referrerId !== null) {
-      try {
-        await ledger.creditReferral({ referrerId: result.referrerId, newUserId: user.id });
-      } catch (e) {
-        // Best effort: never fail login; no ids or messages in the log.
-        console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');
-      }
-    }
+    // ARCHA.62 B5: the referral point is no longer paid for opening the app; it is paid when the newcomer creates a tree or guesses on the inviter's tree (routes/trees.ts)
 
     if (!result.restricted) await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});
     const token = signSession(user.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY);

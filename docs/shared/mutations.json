@@ -281,8 +281,8 @@
       "id": "PR01-subscription-period",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "periodSeconds: 2_592_000",
-      "replace": "periodSeconds: 2_678_400",
+      "find": "stars: 59, periodSeconds: 2_592_000",
+      "replace": "stars: 59, periodSeconds: 2_678_400",
       "pkg": "packages/shared",
       "tests": [
         "test/prices-contract.test.ts",
@@ -294,8 +294,8 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-15.1'",
-      "replace": "PRICES_VERSION = '2026-12-15'",
+      "find": "PRICES_VERSION = '2026-12-16.1'",
+      "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
         "test/prices-contract.test.ts"
@@ -447,8 +447,8 @@
       "id": "LT02-credit-only",
       "cap": "LT02",
       "file": "packages/shared/src/ledger.ts",
-      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task']",
-      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'admin_adjust']",
+      "find": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites']",
+      "replace": "CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites', 'admin_adjust']",
       "pkg": "packages/shared",
       "tests": [
         "test/contracts.test.ts"
@@ -979,6 +979,18 @@
         "test/funnel.test.ts"
       ],
       "why": "every start and tree_created event would need a source (a breaking change)"
+    },
+    {
+      "id": "PR01-pro-points",
+      "cap": "PR01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "points: 60, periodSeconds",
+      "replace": "points: 61, periodSeconds",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the Pro-for-points price would change without a new PRICES_VERSION"
     }
   ]
 }

@@ -480,153 +480,6 @@
       "seconds": 6
     },
     {
-      "id": "W18-rank1",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
-        "a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside",
-        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30"
-      ],
-      "seconds": 7.7
-    },
-    {
-      "id": "W18-top100",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
-      ],
-      "seconds": 10.5
-    },
-    {
-      "id": "W18-self-guess",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30"
-      ],
-      "seconds": 11.2
-    },
-    {
-      "id": "W18-deleted-guess",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "an equal score is decided by the older tree; a deleted guess does not count",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count"
-      ],
-      "seconds": 10.6
-    },
-    {
-      "id": "W18-day-end",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "test/marathon.test.ts > closing -> paying: payRewards through the REAL ledger > pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\""
-      ],
-      "seconds": 10.5
-    },
-    {
-      "id": "W18-time-zone",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "an equal score is decided by the older tree; a deleted guess does not count",
-        "the day is the OWNER's local day: the same instant is one day for an owner in the east and another for an owner in the west",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count"
-      ],
-      "seconds": 10.7
-    },
-    {
-      "id": "W18-tie-break",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "an equal score is decided by the older tree; a deleted guess does not count",
-        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
-      ],
-      "seconds": 11.5
-    },
-    {
-      "id": "W18-day-over",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "a day that is not over is left open; nobody scored = no marathon row at all",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > a day that is not over is left open; nobody scored = no marathon row at all"
-      ],
-      "seconds": 11.4
-    },
-    {
-      "id": "W18-status",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
-        "an equal score is decided by the older tree; a deleted guess does not count",
-        "a day that is not over is left open; nobody scored = no marathon row at all",
-        "a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed",
-        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
-      ],
-      "seconds": 11.2
-    },
-    {
-      "id": "W18-lookback-guard",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "a look-back outside 1..30 days is refused (AJ021), so a typo cannot scan the whole history",
-        "test/marathon.test.ts > closer arguments > a look-back outside 1..30 days is refused (AJ021), so a typo cannot scan the whole history"
-      ],
-      "seconds": 9.7
-    },
-    {
-      "id": "W18-deleted-owner",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed"
-      ],
-      "seconds": 9.8
-    },
-    {
-      "id": "W18-reward-tiers",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
-        "a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside",
-        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
-        "test/marathon.test.ts > closer arguments > a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside"
-      ],
-      "seconds": 11.6
-    },
-    {
-      "id": "W18-handler-log",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "runs the SQL function on the core role, logs each closed marathon (counts only) and is idempotent",
-        "test/marathon.test.ts > the worker schedule core.close_marathons > runs the SQL function on the core role, logs each closed marathon (counts only) and is idempotent"
-      ],
-      "seconds": 11.3
-    },
-    {
       "id": "W20-fraud-alert",
       "cap": "W20",
       "caught": true,
@@ -803,16 +656,6 @@
         "test/providers.test.ts > Gemini video (submit, poll, download) > failure modes: no operation, provider error (message cut), no video in a finished operation, never finishing"
       ],
       "seconds": 9.6
-    },
-    {
-      "id": "W18-no-lock",
-      "cap": "W18",
-      "caught": true,
-      "failedTests": [
-        "12 closers racing for a marathon row that is already committed and open: it is closed once, nobody fails",
-        "test/survivors2.test.ts > closing a marathon that already exists (the race the first test could not see) > 12 closers racing for a marathon row that is already committed and open: it is closed once, nobody fails"
-      ],
-      "seconds": 10.8
     },
     {
       "id": "W05-final-failure-event",
@@ -1092,52 +935,6 @@
         "test/job-refund.test.ts > failed job: refund, notification, owner alert > the alert is throttled per job kind: two poems within 6 hours = one message, a different kind is a different alert"
       ],
       "seconds": 7
-    },
-    {
-      "id": "W17-reason",
-      "cap": "W17",
-      "caught": true,
-      "failedTests": [
-        "credits every owed prize with its key and reason, then marks it paid in core",
-        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > credits every owed prize with its key and reason, then marks it paid in core"
-      ],
-      "seconds": 8.1
-    },
-    {
-      "id": "W17-all-failed",
-      "cap": "W17",
-      "caught": true,
-      "failedTests": [
-        "when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success",
-        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success"
-      ],
-      "seconds": 6.9
-    },
-    {
-      "id": "W17-key",
-      "cap": "W17",
-      "caught": true,
-      "failedTests": [
-        "credits every owed prize with its key and reason, then marks it paid in core",
-        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
-        "a prize the ledger refuses (daily earn limit 50) stays owed and is not marked paid; the others are still paid",
-        "test/marathon.test.ts > closing -> paying: payRewards through the REAL ledger > pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
-        "test/marathon.test.ts > closing -> paying: payRewards through the REAL ledger > a prize the ledger refuses (daily earn limit 50) stays owed and is not marked paid; the others are still paid"
-      ],
-      "seconds": 12.6
-    },
-    {
-      "id": "W17-mark-after-credit",
-      "cap": "W17",
-      "caught": true,
-      "failedTests": [
-        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
-        "a prize the ledger refuses (daily earn limit 50) stays owed and is not marked paid; the others are still paid",
-        "credits every owed prize with its key and reason, then marks it paid in core",
-        "a prize the ledger already booked (duplicate) is still marked paid, so a crash between the two steps heals itself",
-        "one refused prize (earn limit) is left unmarked and logged without stopping the others"
-      ],
-      "seconds": 12.2
     },
     {
       "id": "W23-claim-ignores-erased",
@@ -1432,6 +1229,294 @@
         "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid"
       ],
       "seconds": 9.2
+    },
+    {
+      "id": "W18-rank1",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
+        "a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside",
+        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30"
+      ],
+      "seconds": 11.2
+    },
+    {
+      "id": "W18-top100",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
+      ],
+      "seconds": 11.7
+    },
+    {
+      "id": "W18-self-guess",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30"
+      ],
+      "seconds": 10.9
+    },
+    {
+      "id": "W18-deleted-guess",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "an equal score is decided by the older tree; a deleted guess does not count",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count"
+      ],
+      "seconds": 11
+    },
+    {
+      "id": "W18-day-end",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "test/marathon.test.ts > closing -> paying: payRewards through the REAL ledger > pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\""
+      ],
+      "seconds": 10.8
+    },
+    {
+      "id": "W18-time-zone",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "an equal score is decided by the older tree; a deleted guess does not count",
+        "the day is the OWNER's local day: the same instant is one day for an owner in the east and another for an owner in the west",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "id": "W18-tie-break",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "an equal score is decided by the older tree; a deleted guess does not count",
+        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > an equal score is decided by the older tree; a deleted guess does not count",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "W18-day-over",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "a day that is not over is left open; nobody scored = no marathon row at all",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > a day that is not over is left open; nobody scored = no marathon row at all"
+      ],
+      "seconds": 12.3
+    },
+    {
+      "id": "W18-no-lock",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "12 closers racing for a marathon row that is already committed and open: it is closed once, nobody fails",
+        "test/survivors2.test.ts > closing a marathon that already exists (the race the first test could not see) > 12 closers racing for a marathon row that is already committed and open: it is closed once, nobody fails"
+      ],
+      "seconds": 12.9
+    },
+    {
+      "id": "W18-status",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "scores other users' guesses on the local day, ranks by score then older tree, and pays 50 / 30 / 30",
+        "an equal score is decided by the older tree; a deleted guess does not count",
+        "a day that is not over is left open; nobody scored = no marathon row at all",
+        "a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed",
+        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5"
+      ],
+      "seconds": 10.7
+    },
+    {
+      "id": "W18-lookback-guard",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "a look-back outside 1..30 days is refused (AJ021), so a typo cannot scan the whole history",
+        "test/marathon.test.ts > closer arguments > a look-back outside 1..30 days is refused (AJ021), so a typo cannot scan the whole history"
+      ],
+      "seconds": 13.3
+    },
+    {
+      "id": "W18-deleted-owner",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > a user who deleted their account or a deleted tree earns nothing; a closed marathon is never recomputed"
+      ],
+      "seconds": 11.8
+    },
+    {
+      "id": "W18-reward-tiers",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
+        "a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside",
+        "test/marathon.test.ts > closing the marathon (SQL function through the worker role) > only the top 100 are stored: 105 owners with one guess each -> 100 rows, prizes 50 + 2x30 + 7x15 + 90x5",
+        "test/marathon.test.ts > closer arguments > a prize table of 100 ranks: steps 50 / 30 / 15 / 5, nothing outside"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "W18-handler-log",
+      "cap": "W18",
+      "caught": true,
+      "failedTests": [
+        "runs the SQL function on the core role, logs each closed marathon (counts only) and is idempotent",
+        "test/marathon.test.ts > the worker schedule core.close_marathons > runs the SQL function on the core role, logs each closed marathon (counts only) and is idempotent"
+      ],
+      "seconds": 13
+    },
+    {
+      "id": "W17-reason",
+      "cap": "W17",
+      "caught": true,
+      "failedTests": [
+        "credits every owed prize with its key and reason, then marks it paid in core",
+        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > credits every owed prize with its key and reason, then marks it paid in core"
+      ],
+      "seconds": 9.7
+    },
+    {
+      "id": "W17-all-failed",
+      "cap": "W17",
+      "caught": true,
+      "failedTests": [
+        "when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success",
+        "test/rewards.test.ts > paying achievement and marathon prizes through the ledger > when nothing at all can be paid the schedule fails (visible in last_error); nothing owed is a quiet success"
+      ],
+      "seconds": 8.2
+    },
+    {
+      "id": "W17-key",
+      "cap": "W17",
+      "caught": true,
+      "failedTests": [
+        "credits every owed prize with its key and reason, then marks it paid in core",
+        "ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid",
+        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
+        "a prize the ledger refuses (daily earn limit 50) stays owed and is not marked paid; the others are still paid",
+        "test/marathon.test.ts > closing -> paying: payRewards through the REAL ledger > pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\""
+      ],
+      "seconds": 13.1
+    },
+    {
+      "id": "W17-mark-after-credit",
+      "cap": "W17",
+      "caught": true,
+      "failedTests": [
+        "pays every prize once with the daily_marathon reason, marks it paid and turns the marathon \"paid\"",
+        "a prize the ledger refuses (daily earn limit 50) stays owed and is not marked paid; the others are still paid",
+        "credits every owed prize with its key and reason, then marks it paid in core",
+        "ARCHA.51c: an unpaid daily gift or task is booked under its own reason, key and ref, then marked paid",
+        "a prize the ledger already booked (duplicate) is still marked paid, so a crash between the two steps heals itself"
+      ],
+      "seconds": 10.8
+    },
+    {
+      "id": "W28-day-end",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "is its own marathon next to \"most guesses\": both close, each pays its own list, and a pure-invite day creates no guesses marathon",
+        "only the top 100 inviters are stored: 105 inviters with one friend each -> 100 rows, same prize tiers as the guesses marathon",
+        "is closed once under 12 parallel closers",
+        "is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons",
+        "test/marathon-invites.test.ts > the invite marathon > is its own marathon next to \"most guesses\": both close, each pays its own list, and a pure-invite day creates no guesses marathon"
+      ],
+      "seconds": 12.4
+    },
+    {
+      "id": "W28-other-tree",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "counts a friend once, on the day they created their tree or first guessed on the inviter's tree; ranks by count then earlier first invite; same prize tiers",
+        "test/marathon-invites.test.ts > the invite marathon > counts a friend once, on the day they created their tree or first guessed on the inviter's tree; ranks by count then earlier first invite; same prize tiers"
+      ],
+      "seconds": 12.5
+    },
+    {
+      "id": "W28-deleted",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "deleted people and a deleted inviter do not count; a friend counts for the INVITER's local day",
+        "test/marathon-invites.test.ts > the invite marathon > deleted people and a deleted inviter do not count; a friend counts for the INVITER's local day"
+      ],
+      "seconds": 13
+    },
+    {
+      "id": "W28-inviter-zone",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "deleted people and a deleted inviter do not count; a friend counts for the INVITER's local day",
+        "only the top 100 inviters are stored: 105 inviters with one friend each -> 100 rows, same prize tiers as the guesses marathon",
+        "is closed once under 12 parallel closers",
+        "is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons",
+        "test/marathon-invites.test.ts > the invite marathon > deleted people and a deleted inviter do not count; a friend counts for the INVITER's local day"
+      ],
+      "seconds": 13.7
+    },
+    {
+      "id": "W28-tiebreak",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "counts a friend once, on the day they created their tree or first guessed on the inviter's tree; ranks by count then earlier first invite; same prize tiers",
+        "only the top 100 inviters are stored: 105 inviters with one friend each -> 100 rows, same prize tiers as the guesses marathon",
+        "test/marathon-invites.test.ts > the invite marathon > counts a friend once, on the day they created their tree or first guessed on the inviter's tree; ranks by count then earlier first invite; same prize tiers",
+        "test/marathon-invites.test.ts > the invite marathon > only the top 100 inviters are stored: 105 inviters with one friend each -> 100 rows, same prize tiers as the guesses marathon"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "W28-reason",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons",
+        "test/marathon-invites.test.ts > the invite marathon > is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons"
+      ],
+      "seconds": 11.9
+    },
+    {
+      "id": "W28-worker-reason",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons",
+        "test/marathon-invites.test.ts > the invite marathon > is paid through the REAL ledger under marathon_invites, once, and does not hit the daily_marathon limit of a person who won both marathons"
+      ],
+      "seconds": 13.2
+    },
+    {
+      "id": "W28-top100",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [],
+      "seconds": 11.8
     }
   ]
 }

@@ -907,8 +907,8 @@
       "id": "W17-reason",
       "cap": "W17",
       "file": "services/worker/src/rewards.ts",
-      "find": "reason: kind === 'marathon' ? 'daily_marathon' : 'achievement'",
-      "replace": "reason: kind === 'marathon' ? 'achievement' : 'daily_marathon'",
+      "find": "marathon: 'daily_marathon', marathon_invites",
+      "replace": "marathon: 'achievement', marathon_invites",
       "pkg": "services/worker",
       "tests": [
         "test/rewards.test.ts"
@@ -968,9 +968,9 @@
     {
       "id": "W18-top100",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
-      "find": "where r.rk <= 100;",
-      "replace": "where r.rk <= 101;",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "core.marathon_scores(m.day, m.timezone) s) r\n         where r.rk <= 100;",
+      "replace": "core.marathon_scores(m.day, m.timezone) s) r\n         where r.rk <= 101;",
       "pkg": "services/worker",
       "tests": [
         "test/marathon.test.ts"
@@ -1028,7 +1028,7 @@
     {
       "id": "W18-tie-break",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "order by s.score desc, s.tree_created, s.tree_id",
       "replace": "order by s.score desc, s.tree_created desc, s.tree_id",
       "pkg": "services/worker",
@@ -1040,7 +1040,7 @@
     {
       "id": "W18-day-over",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "(x.day + 1)::timestamp at time zone x.timezone <= now()",
       "replace": "x.day::timestamp at time zone x.timezone <= now()",
       "pkg": "services/worker",
@@ -1052,7 +1052,7 @@
     {
       "id": "W18-no-lock",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "order by x.day, x.id for update skip locked",
       "replace": "order by x.day, x.id",
       "pkg": "services/worker",
@@ -1065,7 +1065,7 @@
     {
       "id": "W18-status",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "update core.marathons set status = 'closed' where id = m.id;",
       "replace": "update core.marathons set status = 'open' where id = m.id;",
       "pkg": "services/worker",
@@ -1077,7 +1077,7 @@
     {
       "id": "W18-lookback-guard",
       "cap": "W18",
-      "file": "packages/db/migrations/0023_marathon_close.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "p_lookback > 30 then raise",
       "replace": "p_lookback > 3000 then raise",
       "pkg": "services/worker",
@@ -1616,6 +1616,102 @@
         "test/rewards.test.ts"
       ],
       "why": "an unpaid daily task would be booked under the wrong reason"
+    },
+    {
+      "id": "W28-day-end",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "q.at < ((p_day + 1)::timestamp at time zone p_tz)",
+      "replace": "q.at < ((p_day + 2)::timestamp at time zone p_tz)",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "a friend of the next day would count for this day"
+    },
+    {
+      "id": "W28-other-tree",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "on t.id = g.tree_id and t.owner_id = u.referrer_id",
+      "replace": "on t.id = g.tree_id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "a guess on somebody else's tree would count as an invite"
+    },
+    {
+      "id": "W28-deleted",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "from core.users u where u.referrer_id is not null and u.deleted_at is null) q",
+      "replace": "from core.users u where u.referrer_id is not null) q",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "a deleted account would still count as an invited friend"
+    },
+    {
+      "id": "W28-inviter-zone",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "r.timezone = p_tz",
+      "replace": "true",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "the day would not be the inviter's local day"
+    },
+    {
+      "id": "W28-tiebreak",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "order by s.score desc, s.first_at, s.owner_id",
+      "replace": "order by s.score desc, s.first_at desc, s.owner_id",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "a tie would go to the later inviter"
+    },
+    {
+      "id": "W28-reason",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "case m.kind when 'invites' then 'marathon_invites' else 'marathon' end",
+      "replace": "'marathon'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "the invite prize would be paid under the guesses reason and hit its limit"
+    },
+    {
+      "id": "W28-worker-reason",
+      "cap": "W28",
+      "file": "services/worker/src/rewards.ts",
+      "find": "marathon_invites: 'marathon_invites'",
+      "replace": "marathon_invites: 'daily_marathon'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "the worker would book the invite prize under the guesses reason"
+    },
+    {
+      "id": "W28-top100",
+      "cap": "W28",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "core.marathon_invite_scores(m.day, m.timezone) s) r\n         where r.rk <= 100;",
+      "replace": "core.marathon_invite_scores(m.day, m.timezone) s) r\n         where r.rk <= 101;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/marathon-invites.test.ts"
+      ],
+      "why": "a 101st inviter would get a place"
     }
   ]
 }

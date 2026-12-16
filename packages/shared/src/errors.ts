@@ -39,6 +39,7 @@ export const ERRORS = {
   REF_REQUIRED: e(422, 'errInvalid', 'ledger'),
   KEY_REUSED: e(409, 'errConflict', 'ledger'),
   ALREADY_OWNED: e(409, 'errAlreadyDone', 'ledger', 'api'),
+  PRO_SUBSCRIPTION_ACTIVE: e(409, 'errAlreadyDone', 'ledger', 'api'),
   NOT_REFUNDABLE: e(409, 'errRefundDenied', 'ledger', 'api'),
   REFUND_WINDOW_CLOSED: e(409, 'errRefundDenied', 'ledger', 'api'),
   POINTS_USED: e(409, 'errRefundDenied', 'ledger', 'api'),

@@ -1918,6 +1918,130 @@
           "why": "no scheduled work"
         }
       }
+    },
+    {
+      "id": "L32",
+      "name": "Pro ball bilan (ARCHA.62 B3): 60 ball = 30 kun Pro, bir martalik; Stars obunasi faol bo'lsa rad etiladi",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0039_points_in_chat.sql::pro_30d"
+          ]
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "done in the service transaction (spend.ts grantPro)"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/pro-points.test.ts::charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/prices.ts::PRO_POINTS"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/pro-points.test.ts::buying again while Pro lasts EXTENDS",
+            "test:services/ledger/test/pro-points.test.ts::too few points -> INSUFFICIENT_POINTS",
+            "test:services/ledger/test/pro-points.test.ts::an active Stars subscription is not touched",
+            "test:services/ledger/test/pro-points.test.ts::the spend is not refundable"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/pro-points.test.ts::parallel buys with the same key charge once"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L32-no-extend",
+            "mutation:L32-stars-guard",
+            "mutation:L32-auto-renew",
+            "mutation:L32-refundable",
+            "mutation:L32-reason",
+            "mutation:L32-price"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/FLOWS.md::## Pro ball bilan (ARCHA.62 B3)"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled work; the existing ledger.expire_subscriptions ends it"
+        }
+      }
+    },
+    {
+      "id": "L33",
+      "name": "Marafon 'eng ko'p taklif' sovrini: o'z sababi marathon_invites va o'z kunlik limiti (ikkala marafonni yutgan odam kesilmaydi)",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0039_points_in_chat.sql::('marathon_invites', 50, 50)"
+          ]
+        },
+        "dbfn": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0039_points_in_chat.sql::case m.kind when 'invites' then 'marathon_invites'"
+          ]
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/pro-points.test.ts::is credited by the worker path"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/rewards.ts::marathon_invites"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/pro-points.test.ts::is credited by the worker path"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the ledger idempotency key and the earn limit under advisory lock (L01/L04) make parallel payers harmless"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L33-invites-limit"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/FLOWS.md::marathon_invites"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0021_ledger_rewards.sql::'ledger.pay_rewards'"
+          ]
+        }
+      }
     }
   ]
 }

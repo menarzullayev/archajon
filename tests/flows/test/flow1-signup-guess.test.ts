@@ -20,11 +20,11 @@ describe('signup -> tree -> friend guess -> points -> leaderboard', () => {
     expect((await call(f, 'POST', '/v1/trees', { token: owner.token, body: { title: 'again', topic: 'friends', questions: CORRECT.map((c, i) => ({ questionId: i + 1, correct: c })) } })).json.error).toBe('TREE_EXISTS');
     expect(await balanceOf(f, owner.id)).toBe(0);
 
-    // the friend opens the owner's shared link: signup with start_param = tree_<id> -> referral credit through the REAL signed ledger call
+    // the friend opens the owner's shared link: signup with start_param = tree_<id>. ARCHA.62 B5: opening the app pays nothing yet ...
     const friend = await signup(f, uid(), `tree_${treeId}`);
     expect(friend.isNew).toBe(true);
     await acceptLegalAndAge(f, friend);
-    expect(await balanceOf(f, owner.id)).toBe(1);
+    expect(await balanceOf(f, owner.id)).toBe(0);
 
     const quiz = await call(f, 'GET', `/v1/trees/${treeId}/quiz`, { token: friend.token });
     expect(quiz.json.questions).toHaveLength(10);
@@ -33,6 +33,8 @@ describe('signup -> tree -> friend guess -> points -> leaderboard', () => {
     expect(guess.status).toBe(201);
     expect(guess.json).toMatchObject({ score: 8, guessCount: 1 });
     expect((await call(f, 'POST', `/v1/trees/${treeId}/guess`, { token: friend.token, body: { answers: CORRECT, displayName: 'Do\'st' } })).json.error).toBe('ALREADY_GUESSED');
+    // ... the friend's first guess on the inviter's tree pays the referral point through the REAL signed ledger call
+    expect(await balanceOf(f, owner.id)).toBe(1);
 
     // the same friend opening the link again (re-login, replayed referral) must not pay the owner twice
     expect((await signup(f, friend.id, `tree_${treeId}`)).isNew).toBe(false);

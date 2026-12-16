@@ -1806,6 +1806,69 @@
           ]
         }
       }
+    },
+    {
+      "id": "W28",
+      "name": "Ikkinchi kunlik marafon 'eng ko'p taklif' (ARCHA.62 B6, migratsiya 0039): core.marathon_invite_scores, core.close_marathons ikki turni yopadi, sovrin marathon_invites sababi bilan to'lanadi",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0039_points_in_chat.sql::function core.marathon_invite_scores"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/marathon-invites.test.ts::counts a friend once, on the day they created their tree or first guessed"
+          ]
+        },
+        "role": {
+          "status": "na",
+          "why": "the same core role and the same core.close_marathons schedule as W18"
+        },
+        "idempotency": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/marathon-invites.test.ts::is paid through the REAL ledger under marathon_invites, once"
+          ]
+        },
+        "retry": {
+          "status": "na",
+          "why": "a prize the ledger refused stays unpaid and is retried by payRewards (W17)"
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/marathon-invites.test.ts::is closed once under 12 parallel closers"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:W28-day-end",
+            "mutation:W28-other-tree",
+            "mutation:W28-deleted",
+            "mutation:W28-inviter-zone",
+            "mutation:W28-tiebreak",
+            "mutation:W28-reason",
+            "mutation:W28-worker-reason",
+            "mutation:W28-top100"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W28"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W28"
+          ]
+        }
+      }
     }
   ]
 }

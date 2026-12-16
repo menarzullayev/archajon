@@ -35,7 +35,9 @@
             "spend_letter_unlock",
             "spend_ai_video",
             "daily_gift",
-            "daily_task"
+            "daily_task",
+            "spend_pro",
+            "marathon_invites"
           ]
         },
         "ref": {
@@ -419,6 +421,9 @@
         },
         "free": {
           "type": "boolean"
+        },
+        "proUntil": {
+          "type": "string"
         }
       },
       "required": [
@@ -557,7 +562,9 @@
       "spend_letter_unlock",
       "spend_ai_video",
       "daily_gift",
-      "daily_task"
+      "daily_task",
+      "spend_pro",
+      "marathon_invites"
     ],
     "ENTRY_REASONS": [
       "admin_adjust",
@@ -565,14 +572,16 @@
       "daily_marathon",
       "achievement",
       "daily_gift",
-      "daily_task"
+      "daily_task",
+      "marathon_invites"
     ],
     "CREDIT_ONLY_ENTRY_REASONS": [
       "signup_bonus",
       "daily_marathon",
       "achievement",
       "daily_gift",
-      "daily_task"
+      "daily_task",
+      "marathon_invites"
     ],
     "LEDGER_ERRORS": {
       "INSUFFICIENT_POINTS": "AJ001",

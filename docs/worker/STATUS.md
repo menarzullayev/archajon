@@ -106,3 +106,7 @@ Sinov kaliti `letters_opened:2026` (mahalliy ochilish yili), haqiqiysi `letters_
 
 ## W27: kunlik sovg'a/vazifa to'lovini tugatish (W7, ARCHA.51c, migratsiya 0037)
 `core.pending_rewards()` endi bajarilmagan `core.daily_claims` ni ham qaytaradi (`kind` = `daily_gift` / `daily_task`); `ledger.pay_rewards` ularni shu sabab va API'dagi kalit bilan yozadi, `core.mark_reward_paid` belgilaydi.
+
+## W28: ikkinchi kunlik marafon "eng ko'p taklif" (ARCHA.62 B6, migratsiya 0039)
+`core.marathons.kind` (`guesses` | `invites`), `core.marathon_invite_scores(day, tz)`: taklif qilgan odamning mahalliy kuni bo'yicha, havola orqali kelgan do'st o'z archasini yaratgan yoki taklif qilganning archasiga birinchi marta taxmin qilgan payt (B5 bilan bir lahza), har do'st bir marta. `core.close_marathons()` ikkala turni yopadi (bir xil jadval, imzo o'zgarmagan), sovrin pog'onasi bir xil (`core.marathon_reward`); firibgarlik belgisi (`flag_marathon`) faqat `guesses` uchun. Sovrin `core.pending_rewards()` da `marathon_invites` turi bilan chiqadi va ledgerga `marathon_invites` sababi bilan yoziladi.
+Dalil: `services/worker/test/marathon-invites.test.ts` (5 test), mutatsiya `W28-*` (7 ta). Cheklov: ledgerning kunlik taklif limiti (50) chetga chiqsa ball berilmaydi, lekin marafon hisobiga taklif baribir tushadi.

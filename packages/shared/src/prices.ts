@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-15.1';
+export const PRICES_VERSION = '2026-12-16.1';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -28,6 +28,9 @@ export type PointCostId = keyof typeof POINT_COSTS;
 /** D7: a user may ask for a refund of a points pack within this many days, only while the points are unused. */
 export const REFUND_WINDOW_DAYS = 7;
 export const PRO_SUBSCRIPTION = { id: 'pro', stars: 59, periodSeconds: 2_592_000 } as const;
+
+/** ARCHA.62 B3: 30 days of Pro bought with points, one-off (not a subscription). It extends the Pro end date like a Stars period; refused while a Stars subscription is active. */
+export const PRO_POINTS = { id: 'pro_30d', points: 60, periodSeconds: 2_592_000 } as const;
 
 /** Points a user earns. Referral points are credited only for genuinely new users (anti-fraud lives in the ledger service). */
 export const POINT_EARN = { referral: 1, signup_bonus: 0 } as const;
