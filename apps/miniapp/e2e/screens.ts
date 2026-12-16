@@ -49,7 +49,8 @@ const profileRow = (row: number | null, ready: string) => async (p: Page) => {
     // leave the profile before looking for the target's marker: a loose marker ('h1', 'main ul button') would match the profile itself
     await p.waitForURL((u) => u.pathname !== '/profile');
   }
-  await p.locator(ready).first().waitFor();
+  if (ready === '@title' && row !== null) await p.getByRole('heading', { level: 1, name: new RegExp(`^${await rowLabel(p, row)}`) }).waitFor();
+  else await p.locator(ready).first().waitFor();
 };
 const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.waitForURL((u) => u.pathname !== '/wallet'); await p.locator(ready).first().waitFor(); };
 
@@ -82,7 +83,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'achievements', open: profileRow(2, 'main ul li') },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
-  { name: 'data', open: profileRow(5, 'main section button') },
+  { name: 'data', open: profileRow(5, '@title') },
   { name: 'help', open: profileRow(6, 'h1') },
   { name: 'about', open: profileRow(7, 'main a') },
   { name: 'blocked', open: profileRow(8, 'textarea') },
