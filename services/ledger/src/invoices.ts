@@ -1,18 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
-import { InvoicePayload, PRO_SUBSCRIPTION, findPack, type InvoiceRequest } from '@archajon/shared';
+import { CARD_TEXT, InvoicePayload, PRO_SUBSCRIPTION, findPack, isPremiumDesign, type CardDesign, type InvoiceRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 
 export type Item =
   | { kind: 'points_pack'; itemId: string; points: number; stars: number }
   | { kind: 'subscription'; itemId: string; stars: number }
-  | { kind: 'gift'; itemId: string; stars: number; giftId: string; treeId: string; ownerId: number };
+  | { kind: 'gift'; itemId: string; stars: number; giftId: string; treeId: string; ownerId: number }
+  /** ARCHA.61: a premium chat-card design, owned for good once paid */
+  | { kind: 'design'; itemId: string; stars: number; designId: string };
 export type Resolved = { ok: true; item: Item; invoiceId: string | null } | { ok: false; error: string };
 
 export const INVOICE_TTL_MINUTES = 60;
 export const MAX_OPEN_INVOICES = 10;
 const INV_PREFIX = 'inv:';
+const DESIGN_PREFIX = 'card_design_';
 const BAD = { ok: false as const, error: "To'lov ma'lumoti noto'g'ri." };
 
 /** Legacy stateless payload (JSON of kind/item/user): only built-in packs and Pro, price from the shared constants. */
@@ -60,6 +63,10 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
     if (!treeId || !Number.isInteger(ownerId)) return BAD;
     return { ok: true, invoiceId: inv.id, item: { kind: 'gift', itemId: inv.item_id, stars: inv.stars, giftId: inv.item_id.slice(5), treeId, ownerId } };
   }
+  if (inv.item_id.startsWith(DESIGN_PREFIX)) {
+    const designId = inv.item_id.slice(DESIGN_PREFIX.length);
+    return isPremiumDesign(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;
+  }
   if (inv.item_id === PRO_SUBSCRIPTION.id) return { ok: true, invoiceId: inv.id, item: { kind: 'subscription', itemId: inv.item_id, stars: inv.stars } };
   const points = Number(m['points']);
   if (!Number.isInteger(points) || points <= 0) return BAD;
@@ -67,13 +74,13 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
 }
 
 const NAMES = {
-  uz: { pack: (n: number) => `${n} ball`, packDesc: 'Archajon: ball paketi', pro: 'Archajon Pro (30 kun)', proDesc: 'Pro obuna, har 30 kunda yangilanadi', giftDesc: "Archajon: daraxtga virtual sovg'a" },
-  ru: { pack: (n: number) => `${n} баллов`, packDesc: 'Archajon: пакет баллов', pro: 'Archajon Pro (30 дней)', proDesc: 'Подписка Pro, продлевается каждые 30 дней', giftDesc: 'Archajon: виртуальный подарок на ёлку' },
-  en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree' },
-  kk: { pack: (n: number) => `${n} ұпай`, packDesc: 'Archajon: ұпай пакеті', pro: 'Archajon Pro (30 күн)', proDesc: 'Pro жазылымы, әр 30 күн сайын жаңарады', giftDesc: 'Archajon: шыршаға виртуалды сыйлық' },
-  tg: { pack: (n: number) => `${n} хол`, packDesc: 'Archajon: бастаи холҳо', pro: 'Archajon Pro (30 рӯз)', proDesc: 'Обунаи Pro, ҳар 30 рӯз нав мешавад', giftDesc: 'Archajon: тӯҳфаи виртуалӣ барои арча' },
-  tr: { pack: (n: number) => `${n} puan`, packDesc: 'Archajon: puan paketi', pro: 'Archajon Pro (30 gün)', proDesc: 'Pro aboneliği, her 30 günde bir yenilenir', giftDesc: 'Archajon: ağaca sanal bir hediye' },
-  ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة' },
+  uz: { pack: (n: number) => `${n} ball`, packDesc: 'Archajon: ball paketi', pro: 'Archajon Pro (30 kun)', proDesc: 'Pro obuna, har 30 kunda yangilanadi', giftDesc: "Archajon: daraxtga virtual sovg'a", designDesc: "Archajon: karta dizayni, bir marta to'lanadi va cheksiz ishlatiladi" },
+  ru: { pack: (n: number) => `${n} баллов`, packDesc: 'Archajon: пакет баллов', pro: 'Archajon Pro (30 дней)', proDesc: 'Подписка Pro, продлевается каждые 30 дней', giftDesc: 'Archajon: виртуальный подарок на ёлку', designDesc: 'Archajon: дизайн открытки, платится один раз, без ограничений' },
+  en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree', designDesc: 'Archajon: a card design, paid once and yours for good' },
+  kk: { pack: (n: number) => `${n} ұпай`, packDesc: 'Archajon: ұпай пакеті', pro: 'Archajon Pro (30 күн)', proDesc: 'Pro жазылымы, әр 30 күн сайын жаңарады', giftDesc: 'Archajon: шыршаға виртуалды сыйлық', designDesc: 'Archajon: хат дизайны, бір рет төленеді, шектеусіз' },
+  tg: { pack: (n: number) => `${n} хол`, packDesc: 'Archajon: бастаи холҳо', pro: 'Archajon Pro (30 рӯз)', proDesc: 'Обунаи Pro, ҳар 30 рӯз нав мешавад', giftDesc: 'Archajon: тӯҳфаи виртуалӣ барои арча', designDesc: 'Archajon: тарроҳии корт, як бор пардохт мешавад ва бемаҳдуд аст' },
+  tr: { pack: (n: number) => `${n} puan`, packDesc: 'Archajon: puan paketi', pro: 'Archajon Pro (30 gün)', proDesc: 'Pro aboneliği, her 30 günde bir yenilenir', giftDesc: 'Archajon: ağaca sanal bir hediye', designDesc: 'Archajon: kart tasarımı, bir kez ödenir ve sınırsız kullanılır' },
+  ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة', designDesc: 'Archajon: تصميم بطاقة، يُدفع مرة واحدة ويبقى لك' },
 } as const;
 
 export type InvoiceFailure = { code: 404 | 409 | 422 | 429 | 502; error: string };
@@ -102,10 +109,15 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
   } else {
     const [row] = await d.sql<{ item_id: string; kind: string; points: number | null; stars: number }[]>`
       select item_id, kind, points, stars from ledger.price_catalog
-      where item_id = ${r.itemId} and kind in ('points_pack', 'subscription') and valid_from <= now() and (valid_to is null or valid_to > now())`;
+      where item_id = ${r.itemId} and kind in ('points_pack', 'subscription', 'design_unlock') and valid_from <= now() and (valid_to is null or valid_to > now())`;
     if (!row) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
     stars = row.stars;
     if (row.kind === 'subscription') { subscription = true; title = n.pro; description = n.proDesc; }
+    else if (row.kind === 'design_unlock') {
+      const designId = row.item_id.slice(DESIGN_PREFIX.length);
+      if (!row.item_id.startsWith(DESIGN_PREFIX) || !isPremiumDesign(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+      title = CARD_TEXT[r.lang].designs[designId as CardDesign]; description = n.designDesc; meta = { designId };
+    }
     else { title = n.pack(row.points ?? 0); description = n.packDesc; meta = { points: row.points }; }
   }
   const itemId = gift ? `gift:${r.itemId}` : r.itemId;

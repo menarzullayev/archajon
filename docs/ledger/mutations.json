@@ -903,78 +903,6 @@
       "why": "the referral summary would count free daily grants as referral earnings"
     },
     {
-      "id": "L32-no-extend",
-      "cap": "L32",
-      "file": "services/ledger/src/spend.ts",
-      "find": "greatest(ledger.subscriptions.current_period_end, now())",
-      "replace": "now()",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "a second purchase would restart the 30 days instead of extending them"
-    },
-    {
-      "id": "L32-stars-guard",
-      "cap": "L32",
-      "file": "services/ledger/src/spend.ts",
-      "find": "sub && sub.status === 'active' &&",
-      "replace": "sub && false &&",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "points would be taken on top of an active Stars subscription whose end date Telegram sets"
-    },
-    {
-      "id": "L32-auto-renew",
-      "cap": "L32",
-      "file": "services/ledger/src/spend.ts",
-      "find": "now() + make_interval(secs => ${PRO_POINTS.periodSeconds}), 'cancelled')",
-      "replace": "now() + make_interval(secs => ${PRO_POINTS.periodSeconds}), 'active')",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "a one-off Pro would look like a renewing subscription"
-    },
-    {
-      "id": "L32-refundable",
-      "cap": "L32",
-      "file": "services/ledger/src/spend.ts",
-      "find": "if (policy?.grantsPro) return",
-      "replace": "if (false) return",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "points could be refunded while the Pro days stay"
-    },
-    {
-      "id": "L32-reason",
-      "cap": "L32",
-      "file": "services/ledger/src/spend.ts",
-      "find": "{ reason: 'spend_pro', own: null, grantsPro: true }",
-      "replace": "{ reason: 'spend_design', own: null, grantsPro: true }",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "the spend would be booked under the wrong reason"
-    },
-    {
-      "id": "L32-price",
-      "cap": "L32",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "('pro_30d','point_cost',60,",
-      "replace": "('pro_30d','point_cost',61,",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/pro-points.test.ts"
-      ],
-      "why": "the catalogue price would differ from the decided 60 points"
-    },
-    {
       "id": "L33-invites-limit",
       "cap": "L33",
       "file": "packages/db/migrations/0039_points_in_chat.sql",
@@ -985,6 +913,114 @@
         "test/pro-points.test.ts"
       ],
       "why": "one invite prize could be paid many times a day"
+    },
+    {
+      "id": "L32-ai-wish-price",
+      "cap": "L32",
+      "file": "packages/db/migrations/0040_card_chat.sql",
+      "find": "('card_ai_wish', 'point_cost', 1, null,",
+      "replace": "('card_ai_wish', 'point_cost', 2, null,",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an AI wish would cost 2 points instead of 1"
+    },
+    {
+      "id": "L32-video-price",
+      "cap": "L32",
+      "file": "packages/db/migrations/0040_card_chat.sql",
+      "find": "('card_video', 'point_cost', 2, null,",
+      "replace": "('card_video', 'point_cost', 5, null,",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an animated card would cost 5 points instead of 2"
+    },
+    {
+      "id": "L32-design-price",
+      "cap": "L32",
+      "file": "packages/db/migrations/0040_card_chat.sql",
+      "find": "('card_design_gold', 'design_unlock', null, 15,",
+      "replace": "('card_design_gold', 'design_unlock', null, 1,",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a premium design would cost 1 Star instead of 15"
+    },
+    {
+      "id": "L32-video-free-flag",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "firstFree: 'card_video_free_used' }",
+      "replace": "firstFree: 'video_greeting_free_used' }",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the free greeting video and the free card animation would share one free use"
+    },
+    {
+      "id": "L32-ai-wish-reason",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "card_ai_wish: { reason: 'spend_ai_image', own: null }",
+      "replace": "card_ai_wish: { reason: 'spend_design', own: 'self' }",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an AI wish would be booked as a design and be owned for good (the second one refused)"
+    },
+    {
+      "id": "L32-design-grant",
+      "cap": "L32",
+      "file": "services/ledger/src/app.ts",
+      "find": "await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, ${item.itemId}, 'stars') on conflict do nothing`;",
+      "replace": "await tx`select 1`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a paid premium design would not be granted"
+    },
+    {
+      "id": "L32-design-premium-only",
+      "cap": "L32",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "return isPremiumDesign(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;",
+      "replace": "return { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } };",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a payment for a free or unknown design would be accepted"
+    },
+    {
+      "id": "L32-design-refund",
+      "cap": "L32",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (d) await tx`delete from ledger.entitlements where user_id = ${userId} and item_id = ${d.item_id} and source = 'stars'`;",
+      "replace": "if (d) await tx`select 1`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a refunded design would stay owned"
+    },
+    {
+      "id": "L32-design-catalogue-only",
+      "cap": "L32",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (!row.item_id.startsWith(DESIGN_PREFIX) || !isPremiumDesign(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an invoice could be made for a free design"
     }
   ]
 }
