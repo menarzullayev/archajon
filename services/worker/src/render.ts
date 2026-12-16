@@ -7,6 +7,9 @@ const COMPOSITION = 'Greeting';
 let bundled: Promise<string> | undefined;
 const bundleOnce = () => (bundled ??= bundleVideo().catch((e) => { bundled = undefined; throw e; }));
 
+/** Builds the video bundle now (the first card of a restarted worker would otherwise wait for it, about a minute). */
+export const warmBundle = (): Promise<string> => bundleOnce();
+
 /** Remotion greeting renderer. */
 export function remotionGreeting(opts: { browserExecutable?: string | undefined; concurrency?: number } = {}): GreetingPort {
   return {

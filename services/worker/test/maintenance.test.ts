@@ -34,9 +34,10 @@ describe('outbox reactions', () => {
     await outboxHandler('ledger', port)({ id: 4, topic: 'gift.paid.v1', payload: { orderId: ID, treeId: ID, senderId: 8, ownerId: 7, giftId: 'star', stars: 50 } });
     expect(calls[0]!.params).toEqual(['guess.submitted.v1', 7, ID, 8]);   // FLOWS-1: the achievements first, then the notification
     expect(calls[1]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9 }), `guess:${ID}:8`]);
-    expect(calls[2]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
-    expect(calls[3]!.params).toEqual([ID, ID, 8, 'star', 50]);
-    expect(calls.every((c) => c.schema === 'core')).toBe(true);
+    expect(calls[2]).toMatchObject({ schema: 'jobs', params: [ID] });   // ARCHA.61: the kind is read first (a card job sends no push)
+    expect(calls[3]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
+    expect(calls[4]!.params).toEqual([ID, ID, 8, 'star', 50]);
+    expect(calls.filter((c) => c.schema !== 'jobs').every((c) => c.schema === 'core')).toBe(true);
   });
   it('a refunded payment is announced to the user once (the key is the charge)', async () => {
     const { port, calls } = fakePort();

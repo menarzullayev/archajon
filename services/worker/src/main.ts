@@ -3,7 +3,7 @@ import { loadEnv, toConfig } from './config.js';
 import { startHealth } from './health.js';
 import { sweep } from './janitor.js';
 import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
-import { remotionCard, remotionGreeting } from './render.js';
+import { remotionCard, remotionGreeting, warmBundle } from './render.js';
 import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
 import { clamdEngine } from './clamd.js';
@@ -24,6 +24,7 @@ const image: ImagePort = env.OPENAI_API_KEY ? openaiImage(env.OPENAI_API_KEY) : 
 const video: VideoPort = env.GEMINI_API_KEY ? geminiVideo(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY');
 const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }), card: remotionCard({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
 
+void warmBundle().then(() => log('video bundle ready'), (e) => log(`video bundle failed (built again on the first card): ${e instanceof Error ? e.name : 'unknown'}`));
 const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
 const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;
 const ring = env.FIELD_KEYS ? parseKeyRing(env.FIELD_KEYS) : undefined;
