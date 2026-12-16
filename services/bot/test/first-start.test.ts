@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links, t, LANG_NAMES, LANG_FLAGS, type Lang } from '@archajon/shared';
+import { links, t, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
 import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
@@ -51,7 +51,14 @@ describe('ARCHA.32: the first /start message', () => {
     await h.deliver(msg('/start', { from: me }));
     const m = last();
     expect(m.text).toBe(hello('uz', t('uz', 'startPitch')));
-    expect(t('uz', 'startPitch').split(/[.?!]\s/).length).toBeLessThanOrEqual(3);      // at most three short sentences
+    // ARCHA.67-S2: title, question, 4 lines (10 questions, named baubles, top guessers, letters), call to action; the longest first
+    // message (32-char name + pitch + players + countdown) must still fit Telegram's 1 024-character animation caption in every language
+    for (const l of LANGS) {
+      const pitch = t(l, 'startPitch');
+      expect(pitch.split('\n').filter((s) => /^(✨|🎁|🏆|💌) /u.test(s)), l).toHaveLength(4);
+      const longest = [hello(l, pitch, 'W'.repeat(32)), '', t(l, 'startPlayers').replace('{n}', '999 999 999'), t(l, 'startCountdown').replace('{n}', '45')].join('\n');
+      expect(longest.length, l).toBeLessThanOrEqual(1024);
+    }
     // ARCHA.57: the primary button, then the same full menu for everybody; the 7 languages sit behind one button that names the current one
     expect(m.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]));
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
