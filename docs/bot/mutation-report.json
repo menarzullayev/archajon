@@ -1701,6 +1701,81 @@
         "test/custom-emoji.test.ts > language flags > ARCHA.59: the 7 language flags are pack emoji with their own ids, and a flag-led label splits into icon + text"
       ],
       "seconds": 7.2
+    },
+    {
+      "id": "B33-alias-middleware-missing",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "/tree (en) answers like /archa",
+        "/yolka (ru) answers like /archa",
+        "/agac (tr) answers like /archa",
+        "/shajara (ar) answers like /archa",
+        "/shyrsha (kk) answers like /archa"
+      ],
+      "seconds": 8.3
+    },
+    {
+      "id": "B33-alias-case",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "leaves canonical, unknown, non-leading and plain-text commands alone",
+        "test/commands.test.ts > ARCHA.65 localized command names > leaves canonical, unknown, non-leading and plain-text commands alone"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "B33-entity-not-shifted",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "rewrites a localized command to its canonical name and shifts the other entities",
+        "test/commands.test.ts > ARCHA.65 localized command names > rewrites a localized command to its canonical name and shifts the other entities"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "B33-no-readback",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error",
+        "test/commands.test.ts > ARCHA.65 profile script > applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error"
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "B33-default-scope-missing",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "plans name, descriptions and two menus for every language plus the fallback and the default scope",
+        "a dry run calls nothing",
+        "test/commands.test.ts > ARCHA.65 profile script > plans name, descriptions and two menus for every language plus the fallback and the default scope",
+        "test/commands.test.ts > ARCHA.65 profile script > a dry run calls nothing"
+      ],
+      "seconds": 13.2
+    },
+    {
+      "id": "B33-menu-button-old",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error",
+        "test/commands.test.ts > ARCHA.65 profile script > applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error"
+      ],
+      "seconds": 13.9
+    },
+    {
+      "id": "B33-token-in-error",
+      "cap": "B33",
+      "caught": true,
+      "failedTests": [
+        "applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error",
+        "test/commands.test.ts > ARCHA.65 profile script > applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error"
+      ],
+      "seconds": 11.9
     }
   ]
 }

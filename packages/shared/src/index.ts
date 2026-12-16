@@ -8,3 +8,5 @@ export * from './errors.js';
 export * from './i18n/index.js';
 export * from './funnel.js';
 export * from './legal.js';
+export * from './commands.js';
+export * from './bot-profile.js';

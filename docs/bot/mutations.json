@@ -1899,6 +1899,90 @@
       "find": "  [\"🇸🇦\", \"5264761273530234522\"], // flag_sa\n",
       "replace": "",
       "why": "a flag missing from the pack map would silently stay a plain Unicode flag"
+    },
+    {
+      "id": "B33-alias-middleware-missing",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "  bot.use(aliasCommands);",
+      "replace": "  // alias middleware removed",
+      "why": "without the middleware /tree, /yolka ... would be unknown commands"
+    },
+    {
+      "id": "B33-alias-case",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/src/commands.ts",
+      "find": "const name = (at === -1 ? raw : raw.slice(0, at)).toLowerCase();",
+      "replace": "const name = at === -1 ? raw : raw.slice(0, at);",
+      "why": "Telegram commands are case-insensitive for users: /YOLKA must work"
+    },
+    {
+      "id": "B33-entity-not-shifted",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/src/commands.ts",
+      "find": "{ ...e, offset: e.offset + delta }",
+      "replace": "e",
+      "why": "entities after a renamed command would point at the wrong characters"
+    },
+    {
+      "id": "B33-no-readback",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/scripts/apply-profile.ts",
+      "find": "if (!ok) mismatches.push(",
+      "replace": "if (false) mismatches.push(",
+      "why": "a value Telegram did not store would pass unnoticed"
+    },
+    {
+      "id": "B33-default-scope-missing",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/scripts/apply-profile.ts",
+      "find": "    if (!lang) calls.push({ method: 'setMyCommands', params: { commands: menuCommands('uz', 'private', skip) } });   // default scope\n",
+      "replace": "",
+      "why": "the old 10-command default menu would stay for chats outside the two scopes"
+    },
+    {
+      "id": "B33-menu-button-old",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/scripts/apply-profile.ts",
+      "find": "text: DEFAULT_MENU_BUTTON, web_app: current.web_app",
+      "replace": "text: \"O'ynash\", web_app: current.web_app",
+      "why": "the default menu button must be renamed to Archam (P5)"
+    },
+    {
+      "id": "B33-token-in-error",
+      "cap": "B33",
+      "pkg": "services/bot",
+      "tests": [
+        "test/commands.test.ts"
+      ],
+      "file": "services/bot/scripts/apply-profile.ts",
+      "find": "throw new Error(`${method} failed: ${body.description ?? res.status}`);",
+      "replace": "throw new Error(`${method} failed for ${o.token}: ${body.description ?? res.status}`);",
+      "why": "the bot token must never reach a log or an error message"
     }
   ]
 }
