@@ -25,15 +25,17 @@ export type Calls = { llm: unknown[]; image: unknown[]; video: unknown[]; greeti
 export function fakePorts(o: { fail?: string; llmDelayMs?: number } = {}): { ports: Ports; calls: Calls } {
   const calls: Calls = { llm: [], image: [], video: [], greeting: [], card: [] };
   const maybeFail = () => { if (o.fail) throw new Error(o.fail); };
+  /** the real encoder (Remotion) refuses an output file that does not end in a video extension: found on the live server */
+  const needsVideoExt = (p: string) => { if (!/\.(mp4|mkv|mov)$/.test(p)) throw new Error('the output filename must end in one of the following: mp4, mkv, mov'); };
   const ports: Ports = {
     llm: { generate: async (r) => { calls.llm.push(r); if (o.llmDelayMs) await new Promise((x) => setTimeout(x, o.llmDelayMs)); maybeFail(); return { text: `poem for ${r.prompt}` }; } },
     image: { generate: async (r) => { calls.image.push(r); maybeFail(); return { bytes: Buffer.from('PNGDATA'), ext: 'png' as const }; } },
     video: { generate: async (r) => { calls.video.push(r); maybeFail(); return { bytes: Buffer.from('MP4DATA') }; } },
-    greeting: { render: async (r) => { calls.greeting.push(r); maybeFail(); writeFileSync(r.outPath, 'MP4'); return { frames: 180, fps: 30 }; } },
+    greeting: { render: async (r) => { calls.greeting.push(r); needsVideoExt(r.outPath); maybeFail(); writeFileSync(r.outPath, 'MP4'); return { frames: 180, fps: 30 }; } },
     card: {
       // a renderer that dies half way leaves a partial file behind: the handler must clean it up
       still: async (r) => { calls.card.push(['still', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
-      video: async (r) => { calls.card.push(['video', r]); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 180, fps: 30 }; },
+      video: async (r) => { calls.card.push(['video', r]); needsVideoExt(r.outPath); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 180, fps: 30 }; },
     },
   };
   return { ports, calls };

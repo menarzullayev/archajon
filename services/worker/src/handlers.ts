@@ -88,24 +88,26 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
     case 'card_video': {
       const p = parseParams('card_video', job.params);
       const o = outPaths(mediaDir, job.id, 'mp4');
+      const tmp = `${o.tmp}.mp4`;   // the encoder insists on a video extension
       try {
-        const { frames, fps } = await ports.card.video({ ...p, outPath: o.tmp });
-        await rename(o.tmp, o.final);
+        const { frames, fps } = await ports.card.video({ ...p, outPath: tmp });
+        await rename(tmp, o.final);
         return { result: { file: o.rel, bytes: (await stat(o.final)).size, frames, videoFps: fps, renderMs: ms() } };
       } finally {
-        await rm(o.tmp, { force: true });
+        await rm(tmp, { force: true });
       }
     }
     case 'greeting_video': {
       const p = parseParams('greeting_video', job.params);
       const o = outPaths(mediaDir, job.id, 'mp4');
+      const tmp = `${o.tmp}.mp4`;   // the encoder insists on a video extension
       try {
-        const { frames, fps } = await ports.greeting.render({ ...p, outPath: o.tmp });
-        await rename(o.tmp, o.final);
+        const { frames, fps } = await ports.greeting.render({ ...p, outPath: tmp });
+        await rename(tmp, o.final);
         const renderMs = ms();
         return { result: { file: o.rel, frames, renderMs, renderFps: Number(((frames * 1000) / renderMs).toFixed(2)), videoFps: fps } };
       } finally {
-        await rm(o.tmp, { force: true });
+        await rm(tmp, { force: true });
       }
     }
   }
