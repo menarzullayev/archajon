@@ -1997,6 +1997,68 @@
           ]
         }
       }
+    },
+    {
+      "id": "W31",
+      "name": "Animatsiya namunasi (ARCHA.64 K3): `card_preview` job (3.5 s, 360x540, ovozsiz, crf 40, kesib o'tuvchi suv belgisi 7 tilda), Remotion `CardPreview` kompozitsiyasi",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/handlers.ts::case 'card_preview'",
+            "test:services/worker/test/card.test.ts::card_preview: a small MP4 named by the job id",
+            "test:services/worker/test/card.test.ts::real card render"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_preview takes the look of card_video, nothing else"
+          ]
+        },
+        "role": {
+          "status": "na",
+          "why": "o'sha jobs roli va o'sha jarayon; yangi vakolat yo'q"
+        },
+        "idempotency": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_preview: a small MP4 named by the job id"
+          ]
+        },
+        "retry": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::a render that throws leaves no file and no temp file"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "yangi umumiy holat yo'q: har job o'z job id nomli fayliga yozadi"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:W31-preview-params",
+            "mutation:W31-preview-output",
+            "mutation:W31-preview-cost",
+            "mutation:W31-preview-crf",
+            "mutation:W31-preview-length"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W31"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W31"
+          ]
+        }
+      }
     }
   ]
 }

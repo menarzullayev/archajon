@@ -2908,6 +2908,102 @@
         "test/card.test.ts"
       ],
       "why": "the old text of the style question would stay above the collage"
+    },
+    {
+      "id": "B38-skip-pro",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "if (st.pro || st.videoFree) { await fullVideo(ctx, uid, chatId, l, d, st); return; }",
+      "replace": "if (false as boolean) { await fullVideo(ctx, uid, chatId, l, d, st); return; }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "Pro would have to look at a sample before every animation"
+    },
+    {
+      "id": "B38-skip-free",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "if (st.pro || st.videoFree) { await fullVideo(",
+      "replace": "if (st.pro) { await fullVideo(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the free first animation would be preceded by a sample"
+    },
+    {
+      "id": "B38-sample-kind",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "kind: 'card_preview', params",
+      "replace": "kind: 'card_video', params",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would be the full (charged) animation"
+    },
+    {
+      "id": "B38-stars-button",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "if (pack.ok) rows.push([{ text: t.btnVideoStars",
+      "replace": "if (false as boolean) rows.push([{ text: t.btnVideoStars",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the Stars way to the full video would be missing"
+    },
+    {
+      "id": "B38-points-button",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "callbackData: 'c:vfull', style: 'primary' }]];",
+      "replace": "callbackData: 'c:x', style: 'primary' }]];",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the points button would only cancel"
+    },
+    {
+      "id": "B38-vfull-step",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "      case 'vfull': {   // the full animation after the sample: 2 points (Stars arrive as the same 2 points through the pack)\n        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }",
+      "replace": "      case 'vfull': {   // the full animation after the sample: 2 points (Stars arrive as the same 2 points through the pack)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a stale full-video button could start an animation without a card"
+    },
+    {
+      "id": "B38-sample-removed",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; await store.set(uid, d); }\n          await fullVideo",
+      "replace": "await fullVideo",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would stay in the chat after the full video is made"
+    },
+    {
+      "id": "B38-sample-fail-note",
+      "cap": "B38",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!bytes) { await quiet(tg.editText(chatId, note, t.sampleFail, [])); return; }",
+      "replace": "if (!bytes) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a sample that fails would leave \"preparing\" on the screen for ever"
     }
   ]
 }

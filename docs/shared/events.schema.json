@@ -170,7 +170,8 @@
           "card_image",
           "card_video",
           "card_wish",
-          "card_fonts"
+          "card_fonts",
+          "card_preview"
         ]
       }
     },

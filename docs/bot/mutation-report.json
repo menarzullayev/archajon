@@ -2603,6 +2603,94 @@
         "test/card.test.ts > ARCHA.64 K6: the lettering collage > while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed"
       ],
       "seconds": 8.1
+    },
+    {
+      "id": "B38-skip-pro",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "starts a card_video job with the same look and tells what it costs: free first",
+        "a paid one says so (the API reports the charge); Pro says unlimited",
+        "no points: the toast and the wallet button, no video",
+        "a failed or late animation: the \"preparing\" message becomes the failure message (the worker gives the points back)",
+        "an animation whose file is gone is a failure too"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B38-skip-free",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "starts a card_video job with the same look and tells what it costs: free first",
+        "a paid one says so (the API reports the charge); Pro says unlimited",
+        "no points: the toast and the wallet button, no video",
+        "a failed or late animation: the \"preparing\" message becomes the failure message (the worker gives the points back)",
+        "an animation whose file is gone is a failure too"
+      ],
+      "seconds": 5.8
+    },
+    {
+      "id": "B38-sample-kind",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "from the second one: a card_preview job with the look first, no charge, no full video yet",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > from the second one: a card_preview job with the look first, no charge, no full video yet"
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "B38-stars-button",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it"
+      ],
+      "seconds": 3.9
+    },
+    {
+      "id": "B38-points-button",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it",
+        "a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B38-vfull-step",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "the full-video button is only for a finished card",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > the full-video button is only for a finished card"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "B38-sample-removed",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "the points button starts the full video (the API charges 2 points) and removes the sample",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > the points button starts the full video (the API charges 2 points) and removes the sample"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B38-sample-fail-note",
+      "cap": "B38",
+      "caught": true,
+      "failedTests": [
+        "a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)",
+        "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)"
+      ],
+      "seconds": 5.7
     }
   ]
 }

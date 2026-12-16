@@ -35,9 +35,11 @@ export interface CardApi {
   /** The Stars invoice link of a premium design. error: the person already owns it. */
   unlock(userId: number, design: CardDesign, lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'OWNED' | 'UNAVAILABLE' }>;
   startJob(userId: number, job:
-    | { kind: 'card_image' | 'card_video'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean; signature: string | null }; key: string }
+    | { kind: 'card_image' | 'card_video' | 'card_preview'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean; signature: string | null }; key: string }
     | { kind: 'card_fonts'; params: { name: string; design: CardDesign; language: string }; key: string }
     | { kind: 'card_wish'; params: { recipientKind: CardKind; language: string }; key: string; free: boolean }): Promise<CardJobStart>;
+  /** ARCHA.64 K3: the Stars invoice link of the small points pack for the full animation (8 Stars -> 2 points). */
+  packInvoice(userId: number, pack: 'video', lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'UNAVAILABLE' }>;
   /** Opens every premium design for points (the ledger prices and books it). Stars go through `unlock`. */
   unlockPoints(userId: number, key: string): Promise<{ ok: true } | { ok: false; error: 'INSUFFICIENT_POINTS' | 'OWNED' | 'UNAVAILABLE' }>;
   job(userId: number, jobId: string, o: { key?: string; lang?: string }): Promise<CardJobState>;

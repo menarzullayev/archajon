@@ -351,6 +351,11 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
       if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };
       return { ok: false, error: r.status === 409 ? 'OWNED' : 'UNAVAILABLE' };
     },
+    async packInvoice(uid, pack, lang) {
+      const r = await post(`${root(uid)}/pack-invoice`, { pack, lang }, 8000);
+      if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };
+      return { ok: false, error: 'UNAVAILABLE' };
+    },
     async unlockPoints(uid, key) {
       const r = await post(`${root(uid)}/unlock-points`, { key }, 8000);
       if (r.status === 200) return { ok: true };

@@ -2775,6 +2775,46 @@
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget"
       ],
       "seconds": 19.6
+    },
+    {
+      "id": "AP50-preview-free",
+      "cap": "AP50",
+      "caught": true,
+      "failedTests": [
+        "a card_preview job is free (no spend, even for a person with no points), 202, kept with the look; a locked design and a blocked word are refused like for a card",
+        "test/card-internal.test.ts > ARCHA.64 K3: the sample and the small Stars pack > a card_preview job is free (no spend, even for a person with no points), 202, kept with the look; a locked design and a blocked word are refused like for a card"
+      ],
+      "seconds": 13.9
+    },
+    {
+      "id": "AP50-pack-item",
+      "cap": "AP50",
+      "caught": true,
+      "failedTests": [
+        "pack-invoice asks the ledger for the card_video_pack invoice in the language of the buyer and returns link and Stars",
+        "test/card-internal.test.ts > ARCHA.64 K3: the sample and the small Stars pack > pack-invoice asks the ledger for the card_video_pack invoice in the language of the buyer and returns link and Stars"
+      ],
+      "seconds": 13.9
+    },
+    {
+      "id": "AP50-pack-429",
+      "cap": "AP50",
+      "caught": true,
+      "failedTests": [
+        "an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401",
+        "test/card-internal.test.ts > ARCHA.64 K3: the sample and the small Stars pack > an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "AP50-pack-hmac",
+      "cap": "AP50",
+      "caught": true,
+      "failedTests": [
+        "an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401",
+        "test/card-internal.test.ts > ARCHA.64 K3: the sample and the small Stars pack > an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401"
+      ],
+      "seconds": 13.9
     }
   ]
 }

@@ -2047,6 +2047,56 @@
           ]
         }
       }
+    },
+    {
+      "id": "CD03",
+      "name": "Kichik amal paketlari narxi (ARCHA.64 K3): `ACTION_PACKS` (card_video_pack = ⭐8 -> 2 ball), narx snapshoti, PRICES_VERSION 2026-12-16.6, ledger `prices/sync` ham yuritadi",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/prices.ts::export const ACTION_PACKS"
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::ACTION_PACKS"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/test/migrate.test.ts::ACTION_PACKS"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/prices-contract.test.ts::code and snapshot are identical",
+            "test:packages/shared/test/prices-contract.test.ts::a price change must bump PRICES_VERSION"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/prices-contract.test.ts::the version only moves forward"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:CD03-pack-stars",
+            "mutation:CD03-pack-points"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::CD03"
+          ]
+        }
+      }
     }
   ]
 }

@@ -136,3 +136,24 @@ describe('ARCHA.61 card: a design invoice row that is not a premium design is ne
     expect(await owns(u, 'card_design_classic')).toBeUndefined();
   });
 });
+
+describe('ARCHA.64 K3: 8 Stars buy the 2 points of one full animation', () => {
+  it('an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2', async () => {
+    const u = uid();
+    const r = await invoice(u, 'card_video_pack', { lang: 'ru' });
+    expect([r.status, r.json.stars]).toEqual([201, 8]);
+    expect(tg.links[0]).toMatchObject({ title: '2 баллов', stars: 8 });
+    const p = await payloadOf(r.json.invoiceId);
+    expect((await paid(u, p, 8, `tgc-${u}-vp`)).json).toMatchObject({ duplicate: false, kind: 'points_pack', balance: 2 });
+    expect((await paid(u, p, 8, `tgc-${u}-vp`)).json).toMatchObject({ duplicate: true });
+    expect(await balanceOf(u)).toBe(2);
+    await spend(u, 'card_video', `cv-${u}-first`);   // the first animation is free
+    expect((await spend(u, 'card_video', `cv-${u}-second`)).json).toMatchObject({ charged: 2, balance: 0 });
+  });
+  it('a payment with another amount credits nothing', async () => {
+    const u = uid();
+    const p = await payloadOf((await invoice(u, 'card_video_pack')).json.invoiceId);
+    expect((await paid(u, p, 7, `tgc-${u}-bad`)).status).toBe(422);
+    expect(await balanceOf(u)).toBe(0);
+  });
+});

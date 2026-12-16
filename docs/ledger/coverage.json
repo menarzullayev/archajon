@@ -2196,6 +2196,67 @@
           "why": "rejalashtirilgan ish yo'q"
         }
       }
+    },
+    {
+      "id": "L36",
+      "name": "Animatsiya uchun kichik Stars paketi (ARCHA.64 K3): `card_video_pack` = ⭐8 -> 2 ball (bitta to'liq animatsiyaning narxi), mavjud points_pack mexanizmi, migratsiya 0044",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0044_card_video_sample.sql::'card_video_pack', 'points_pack', 2, 8"
+          ]
+        },
+        "dbfn": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0044_card_video_sample.sql::create or replace function jobs.enqueue",
+            "test:services/worker/test/enqueue.test.ts::accepts every valid shape and refuses every invalid one"
+          ]
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::ACTION_PACKS"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::PACK_ITEMS"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an invoice for card_video_pack costs 8 Stars",
+            "test:services/ledger/test/card.test.ts::a payment with another amount credits nothing"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an invoice for card_video_pack costs 8 Stars"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L36-pack-stars",
+            "mutation:L36-pack-points"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L36"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
+        }
+      }
     }
   ]
 }

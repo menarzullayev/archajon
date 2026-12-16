@@ -62,6 +62,7 @@ export class FakeProviders {
     greeting: { render: async () => { throw new Error('not used in flows'); } },
     card: {
       still: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDPNG')); },
+      preview: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDPREVIEW')); return { frames: 105, fps: 30 }; },
       fonts: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDFONTS')); },
       video: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDMP4')); return { frames: 180, fps: 30 }; },
     },

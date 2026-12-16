@@ -1661,6 +1661,58 @@
         "test/card.test.ts > card handlers > card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only"
       ],
       "seconds": 16.1
+    },
+    {
+      "id": "W31-preview-params",
+      "cap": "W31",
+      "caught": true,
+      "failedTests": [
+        "card_preview takes the look of card_video, nothing else",
+        "card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video",
+        "test/card.test.ts > card params > card_preview takes the look of card_video, nothing else",
+        "test/card.test.ts > card handlers > card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video"
+      ],
+      "seconds": 17.6
+    },
+    {
+      "id": "W31-preview-output",
+      "cap": "W31",
+      "caught": true,
+      "failedTests": [
+        "card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video",
+        "test/card.test.ts > card handlers > card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video"
+      ],
+      "seconds": 17.8
+    },
+    {
+      "id": "W31-preview-cost",
+      "cap": "W31",
+      "caught": true,
+      "failedTests": [
+        "card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video",
+        "test/card.test.ts > card handlers > card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video"
+      ],
+      "seconds": 15.4
+    },
+    {
+      "id": "W31-preview-crf",
+      "cap": "W31",
+      "caught": true,
+      "failedTests": [
+        "draws a 1024x1536 PNG in every script, and a 6 s 720x1080 clip with a sound track",
+        "test/card.test.ts > real card render (needs chrome-headless-shell) > draws a 1024x1536 PNG in every script, and a 6 s 720x1080 clip with a sound track"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "W31-preview-length",
+      "cap": "W31",
+      "caught": true,
+      "failedTests": [
+        "draws a 1024x1536 PNG in every script, and a 6 s 720x1080 clip with a sound track",
+        "test/card.test.ts > real card render (needs chrome-headless-shell) > draws a 1024x1536 PNG in every script, and a 6 s 720x1080 clip with a sound track"
+      ],
+      "seconds": 15.6
     }
   ]
 }

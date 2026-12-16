@@ -53,6 +53,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /internal/users/:id/source': { src: 'tg' },
   'post /internal/users/:id/card/unlock': { design: 'gold', lang: 'uz' },
   'post /internal/users/:id/card/unlock-points': { key: 'card-pts-0001' },
+  'post /internal/users/:id/card/pack-invoice': { pack: 'video', lang: 'uz' },
   'post /internal/users/:id/card/jobs': { kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: 'Onajon, yangi yil muborak!', mark: true }, idempotencyKey: 'matrix-card-0001' },
   'post /internal/users/:id/points/spend': { itemId: 'pro_30d', key: 'k0123456789' },
   'post /internal/users/:id/points/invoice': { packId: 'pack_5' },

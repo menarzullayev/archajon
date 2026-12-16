@@ -15607,12 +15607,207 @@
         }
       }
     },
+    "/internal/users/{id}/card/pack-invoice": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "ARCHA.64: a Stars invoice link for a small points pack of the card flow (the animation: 8 Stars -> 2 points; the ledger credits after the verified payment; bot, HMAC)",
+        "operationId": "postInternalUsersIdCardPackInvoice",
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pack": {
+                    "type": "string",
+                    "enum": [
+                      "video"
+                    ]
+                  },
+                  "lang": {
+                    "type": "string",
+                    "enum": [
+                      "uz",
+                      "ru",
+                      "en",
+                      "kk",
+                      "tg",
+                      "tr",
+                      "ar"
+                    ]
+                  }
+                },
+                "required": [
+                  "pack",
+                  "lang"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "link": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "stars": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    }
+                  },
+                  "required": [
+                    "link",
+                    "stars"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_ID, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "error codes: UNKNOWN_ITEM",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: TOO_MANY_OPEN_INVOICES",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "error codes: PAYMENT_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/users/{id}/card/jobs": {
       "post": {
         "tags": [
           "internal"
         ],
-        "summary": "Start a card picture (free), the lettering collage (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)",
+        "summary": "Start a card picture (free), the lettering collage (free), the free watermarked sample of the animation, an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)",
         "operationId": "postInternalUsersIdCardJobs",
         "security": [
           {
@@ -15746,6 +15941,111 @@
                       "kind": {
                         "type": "string",
                         "const": "card_video"
+                      },
+                      "params": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "recipientKind": {
+                            "type": "string",
+                            "enum": [
+                              "friend",
+                              "mother",
+                              "father",
+                              "teacher",
+                              "colleague",
+                              "beloved",
+                              "family"
+                            ]
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "uz",
+                              "ru",
+                              "en",
+                              "kk",
+                              "tg",
+                              "tr",
+                              "ar"
+                            ]
+                          },
+                          "design": {
+                            "type": "string",
+                            "enum": [
+                              "classic",
+                              "night",
+                              "snowfall",
+                              "lights",
+                              "gifts",
+                              "registan",
+                              "gold",
+                              "atlas",
+                              "diamond",
+                              "neon",
+                              "aurora",
+                              "suzani"
+                            ]
+                          },
+                          "style": {
+                            "type": "string",
+                            "enum": [
+                              "classic",
+                              "script",
+                              "bold"
+                            ]
+                          },
+                          "wish": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                          },
+                          "mark": {
+                            "type": "boolean"
+                          },
+                          "signature": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[\\p{L}][\\p{L}\\p{M}\\p{N} ,،'’ʻ‘`-]{0,62}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "recipientKind",
+                          "language",
+                          "design",
+                          "style",
+                          "wish",
+                          "mark"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "idempotencyKey": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{8,64}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "params",
+                      "idempotencyKey"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "card_preview"
                       },
                       "params": {
                         "type": "object",

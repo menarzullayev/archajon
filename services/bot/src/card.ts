@@ -169,6 +169,28 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     try { await fn(); } finally { busy.delete(uid); }
   }
 
+  /** The full animation: the API charges it (the first free, Pro free, else 2 points); the file is sent when the worker is done. */
+  async function fullVideo(ctx: Context, uid: number, chatId: number, l: Lang, d: CardDraft, st: CardState): Promise<void> {
+    const c = ct(l);
+    const cbId = ctx.callbackQuery!.id;
+    const wish = await lookFor(d, l);
+    const markOff = st.pro && await store.markOff(uid).catch(() => false);
+    const key = newKey();
+    const started = await api.startJob(uid, { kind: 'card_video', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: !markOff, signature: signLine(d, l) }, key }).catch(() => null);
+    if (!started?.ok) {
+      if (started && started.error === 'INSUFFICIENT_POINTS') { await env.answer(cbId, c.videoNoPoints); await tg.sendText(chatId, c.videoNoPoints, [[env.walletButton(l)]]); }
+      else await env.answer(cbId, c.animFail);
+      return;
+    }
+    await env.answer(cbId, st.pro ? c.videoPro : started.charged === 0 ? c.videoFree : c.videoPaid);
+    const note = await tg.sendText(chatId, c.animating);
+    const done = await wait(uid, started.jobId, to.video);
+    const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
+    if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, [])); return; }   // the worker gives the points (or the free one) back
+    await tg.sendVideo(chatId, bytes, markOff ? undefined : c.caption.replace('{link}', CARD_START_LINK), [[{ text: c.btnAnimate, callbackData: 'c:anim' }]]);
+    await quiet(tg.deleteMessage(chatId, note));
+  }
+
   /** The style question: a collage of the three lettering styles written with the name on the chosen design, then the three buttons. When the collage cannot be drawn the question is asked as plain text. */
   async function askStyle(uid: number, chatId: number, l: Lang, d: CardDraft, cancel: string): Promise<void> {
     const c = ct(l);
@@ -451,26 +473,38 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         }, false);
         return;
       }
-      case 'anim': {
+      case 'anim': {   // Pro and the first animation: the full video at once; everybody else sees a cheap watermarked sample first (K3)
         if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
         await exclusive(ctx, async () => {
           const st = await stateOf(uid);
+          if (st.pro || st.videoFree) { await fullVideo(ctx, uid, chatId, l, d, st); return; }
+          const t = ct64(l);
           const wish = await lookFor(d, l);
-          const markOff = st.pro && await store.markOff(uid).catch(() => false);
-          const key = newKey();
-          const started = await api.startJob(uid, { kind: 'card_video', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: !markOff, signature: signLine(d, l) }, key }).catch(() => null);
-          if (!started?.ok) {
-            if (started && started.error === 'INSUFFICIENT_POINTS') { await env.answer(cb.id, c.videoNoPoints); await tg.sendText(chatId, c.videoNoPoints, [[env.walletButton(l)]]); }
-            else await env.answer(cb.id, c.animFail);
-            return;
-          }
-          await env.answer(cb.id, st.pro ? c.videoPro : started.charged === 0 ? c.videoFree : c.videoPaid);
-          const note = await tg.sendText(chatId, c.animating);
+          const started = await api.startJob(uid, { kind: 'card_preview', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: true, signature: signLine(d, l) }, key: newKey() }).catch(() => null);
+          if (!started?.ok) { await env.answer(cb.id, started && started.error === 'RATE_LIMITED' ? c.tooMany : t.sampleFail); return; }
+          await env.answer(cb.id, t.sampling);
+          const note = await tg.sendText(chatId, t.sampling);
           const done = await wait(uid, started.jobId, to.video);
           const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
-          if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, [])); return; }   // the worker gives the points (or the free one) back
-          await tg.sendVideo(chatId, bytes, markOff ? undefined : c.caption.replace('{link}', CARD_START_LINK), [[{ text: c.btnAnimate, callbackData: 'c:anim' }]]);
+          if (!bytes) { await quiet(tg.editText(chatId, note, t.sampleFail, [])); return; }
+          const pts = String(POINT_COSTS.card_video);
+          const pack = await api.packInvoice(uid, 'video', l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
+          const rows: Button[][] = [[{ text: t.btnVideoPoints.replace('{points}', pts), callbackData: 'c:vfull', style: 'primary' }]];
+          if (pack.ok) rows.push([{ text: t.btnVideoStars.replace('{stars}', String(pack.stars)), url: pack.link }]);
+          rows.push(cancelBtn(l, 'c:xp'));
+          const msg = await tg.sendVideo(chatId, bytes, t.sampleCaption.replace('{points}', pts).replace('{stars}', pack.ok ? String(pack.stars) : '8'), rows);
           await quiet(tg.deleteMessage(chatId, note));
+          if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
+          d.promptId = msg;   // the sample is a side message of the finished card: "cancel" (c:xp) removes it
+          await store.set(uid, d);
+        }, false);
+        return;
+      }
+      case 'vfull': {   // the full animation after the sample: 2 points (Stars arrive as the same 2 points through the pack)
+        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
+        await exclusive(ctx, async () => {
+          if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; await store.set(uid, d); }
+          await fullVideo(ctx, uid, chatId, l, d, await stateOf(uid));
         }, false);
         return;
       }

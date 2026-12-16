@@ -57,6 +57,10 @@ export const CARD_SHEET = { width: 1024, height: 1536 } as const;
 export const CARD_STILL = { id: 'Card', ...CARD_SHEET, fps: 30, durationInFrames: 1 } as const;
 export const CARD_CLIP = { id: 'CardVideo', width: 720, height: 1080, fps: 30, durationInFrames: 180 } as const;
 export const CARD_MARK = '@archajon_game';
+/** The word across a sample (per language: the person must understand it is a sample). */
+export const PREVIEW_WORD: Record<GreetingProps['language'], string> = { uz: 'NAMUNA', ru: 'ОБРАЗЕЦ', en: 'SAMPLE', kk: 'ҮЛГІ', tg: 'НАМУНА', tr: 'ÖRNEK', ar: 'عيّنة' };
+/** ARCHA.64 K3: the free sample of an animation: small, short, no sound, a watermark across it. */
+export const CARD_PREVIEW = { id: 'CardPreview', width: 360, height: 540, fps: 30, durationInFrames: 105 } as const;
 export const CARD_FONTS = { id: 'CardFonts', width: 1024, height: 1536, fps: 30, durationInFrames: 1 } as const;
 export const CARD_FONTS_DEFAULTS: CardFontsProps = { name: 'Aziza', design: 'classic', language: 'uz' };
 /** The names under the three samples of the collage (the same words as the style buttons of the bot). */

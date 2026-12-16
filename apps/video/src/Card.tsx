@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, Img, continueRender, delayRender, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, STYLE_LABELS, TEXTS, type CardFontsProps, type CardProps, type CardStyle } from './brand.js';
+import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, PREVIEW_WORD, STYLE_LABELS, TEXTS, type CardFontsProps, type CardProps, type CardStyle } from './brand.js';
 
 // ---- fonts: subsets of Noto (Latin, Cyrillic, Arabic) and the brand fonts live in public/fonts; the stacks fall back script by script ----
 const FACES: Array<[string, string, string]> = [
@@ -103,6 +103,9 @@ export const CardFonts = (p: CardFontsProps) => {
   );
 };
 
+/** The sample of an animation (ARCHA.64 K3): the same clip, small, short, silent, with the watermark. */
+export const CardPreview = (p: CardProps) => <CardVideo {...p} preview />;
+
 /** The still picture: frame 0, everything shown. */
 export const Card = (p: CardProps) => {
   useFonts();
@@ -113,7 +116,7 @@ const FLAKES = Array.from({ length: 70 }, (_, i) => ({ x: random(`fx${i}`) * 102
 const STARS = Array.from({ length: 16 }, (_, i) => ({ x: 60 + random(`sx${i}`) * 904, y: 40 + random(`sy${i}`) * 430, s: 22 + random(`ss${i}`) * 40, ph: random(`sp${i}`) * 6.28, v: 0.08 + random(`sv${i}`) * 0.12 }));
 
 /** The animated card: snow falls, stars twinkle and drift, the card slowly zooms, the text arrives one part after another, a music-box tune plays (6 s). */
-export const CardVideo = (p: CardProps) => {
+export const CardVideo = (p: CardProps & { preview?: boolean }) => {
   useFonts();
   const frame = useCurrentFrame();
   const { width, durationInFrames, fps } = useVideoConfig();
@@ -134,7 +137,13 @@ export const CardVideo = (p: CardProps) => {
         </svg>
       </div>
       <AbsoluteFill style={{ background: BRAND.bg, opacity: 1 - out }} />
-      <Audio src={staticFile('music/card-jingle.wav')} volume={interpolate(frame, [0, 10, durationInFrames - fps, durationInFrames], [0, 0.9, 0.9, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />
+      {p.preview ? (
+        <AbsoluteFill style={{ alignItems: 'center', justifyContent: 'center', pointerEvents: 'none' }}>
+          {[-0.28, 0, 0.28].map((y) => (
+            <div key={y} style={{ position: 'absolute', top: `${50 + y * 100}%`, transform: 'translateY(-50%) rotate(-24deg)', color: '#ffffff', opacity: 0.42, fontFamily: "'Noto Sans', 'Noto Sans Arabic', sans-serif", fontWeight: 700, fontSize: Math.round(width / 11), letterSpacing: 2, whiteSpace: 'nowrap', textShadow: '0 0 12px rgba(0,0,0,0.6)' }}>{PREVIEW_WORD[p.language]} · ARCHAJON</div>
+          ))}
+        </AbsoluteFill>
+      ) : <Audio src={staticFile('music/card-jingle.wav')} volume={interpolate(frame, [0, 10, durationInFrames - fps, durationInFrames], [0, 0.9, 0.9, 0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} />}
     </AbsoluteFill>
   );
 };

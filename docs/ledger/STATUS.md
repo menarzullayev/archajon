@@ -68,3 +68,6 @@ Narxlar `ledger.price_catalog` da (`packages/shared/src/prices.ts` bilan bir xil
 ## L35: premium dizaynlar bitta to'lov bilan (ARCHA.64 K4)
 Migratsiya 0043: `card_design_all` (⭐12, `design_unlock`), yakka `card_design_gold/atlas` qatorlari yopildi (`valid_to`); ochiq hisob-faktura eski narxda to'lanadi, egalik saqlanadi. Ball yo'li: ledger `all_card_designs` (3 ball, o'zi egalik beradi, Pro'da bor). Hisob-faktura nomi 7 tilda (`CARD_TEXT64.packTitle`). `jobs.enqueue` imzo, 12 dizayn va `card_fonts` ni biladi.
 Tekshirilgan: `services/ledger/test/card.test.ts`, `services/worker/test/enqueue.test.ts`, mutatsiyalar `L35-*`.
+
+## L36: animatsiya uchun kichik Stars paketi (ARCHA.64 K3)
+Migratsiya 0044: katalogda `card_video_pack` (points_pack, 2 ball, ⭐8); hisob-faktura va to'lov mavjud points_pack yo'lidan o'tadi (kod o'zgarmadi), `prices/sync` `ACTION_PACKS` ni ham yuritadi. Tekshirilgan: `services/ledger/test/card.test.ts`, mutatsiyalar `L36-*`.

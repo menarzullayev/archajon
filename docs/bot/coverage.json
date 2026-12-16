@@ -2766,6 +2766,85 @@
           "why": "yangi sozlama yo'q: karta oqimi mavjud CARD_CHAT bayrog'i ostida"
         }
       }
+    },
+    {
+      "id": "B38",
+      "moneyCritical": true,
+      "name": "Animatsiya namunasi (ARCHA.64 K3): 1-animatsiya bepul va Pro to'g'ridan-to'g'ri to'liq video; qolganlarga avval suv belgili 3.5 s shaxsiy namuna (`card_preview`), keyin [2 ball] yoki [⭐8 -> 2 ball] bilan to'liq video",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/card.ts::case 'vfull'",
+            "grep:services/bot/src/card.ts::async function fullVideo",
+            "grep:services/bot/src/card.ts::kind: 'card_preview'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::the full-video button is only for a finished card"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::Pro and the first (free) animation skip the sample",
+            "test:services/bot/test/card.test.ts::too few points on the full video"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async packInvoice",
+            "test:services/bot/test/card-ports.test.ts::packInvoice: posts the pack and language"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::every language has every key, non-empty, with the same {placeholders} as uz"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::from the second one: a card_preview job with the look first",
+            "test:services/bot/test/card.test.ts::the sample video says what the full one is and costs",
+            "test:services/bot/test/card.test.ts::the points button starts the full video",
+            "test:services/bot/test/card.test.ts::a sample that cannot be made is told"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::a second press while the card is being drawn is told to wait"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B38-skip-pro",
+            "mutation:B38-skip-free",
+            "mutation:B38-sample-kind",
+            "mutation:B38-stars-button",
+            "mutation:B38-points-button",
+            "mutation:B38-vfull-step",
+            "mutation:B38-sample-removed",
+            "mutation:B38-sample-fail-note"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B38"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "yangi sozlama yo'q"
+        }
+      }
     }
   ]
 }

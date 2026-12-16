@@ -20,11 +20,16 @@ const Look = { name: Name, recipientKind: z.enum(CARD_KINDS), language: z.enum(L
 export const CardJobBody = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('card_image'), params: z.strictObject(Look), idempotencyKey: Key }),
   z.strictObject({ kind: z.literal('card_video'), params: z.strictObject(Look), idempotencyKey: Key }),
+  /** ARCHA.64 K3: the free sample (3.5 s, watermarked) of the animation a person is about to buy */
+  z.strictObject({ kind: z.literal('card_preview'), params: z.strictObject(Look), idempotencyKey: Key }),
   z.strictObject({ kind: z.literal('card_fonts'), params: z.strictObject({ name: Name, design: Look.design, language: Look.language }), idempotencyKey: Key }),
   /** `free`: the bot says this is one of the 3 free AI wishes of the day (the counter is the bot's); otherwise 1 point is charged. */
   z.strictObject({ kind: z.literal('card_wish'), params: z.strictObject({ recipientKind: Look.recipientKind, language: Look.language }), idempotencyKey: Key, free: z.boolean() }),
 ]);
 export const UnlockBody = z.strictObject({ design: z.enum(CARD_DESIGN_IDS), lang: z.enum(LANGS) });
+/** The small Stars packs of the card flow (prices.ts ACTION_PACKS): what the person has too few points for, bought in Stars. */
+export const PACK_ITEMS = { video: 'card_video_pack' } as const;
+export const PackInvoiceBody = z.strictObject({ pack: z.enum(['video']), lang: z.enum(LANGS) });
 export const UnlockPointsBody = z.strictObject({ key: z.string().regex(/^[A-Za-z0-9_-]{8,32}$/) });
 export const StatusQuery = z.object({ key: Key.optional(), lang: z.enum(LANGS).optional() });
 
@@ -69,6 +74,22 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     }
   });
 
+  // ARCHA.64 K3: 8 Stars -> 2 points for the full animation (the ledger prices the pack and credits the points after the verified payment)
+  app.post('/internal/users/:id/card/pack-invoice', async (c) => {
+    const raw = await guard(c);
+    const uid = userId(c);
+    let b: z.infer<typeof PackInvoiceBody>;
+    try { b = PackInvoiceBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
+    try {
+      const r = await ledger.createInvoice({ userId: uid, itemId: PACK_ITEMS[b.pack], lang: b.lang });
+      return c.json({ link: r.link, stars: r.stars });
+    } catch (e) {
+      if (e instanceof LedgerError && e.status < 500 && e.code === 'UNKNOWN_ITEM') throw new ApiError(404, 'UNKNOWN_ITEM');
+      if (e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES') throw new ApiError(429, 'TOO_MANY_OPEN_INVOICES');
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
   app.post('/internal/users/:id/card/unlock-points', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
@@ -105,7 +126,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
 
     // what it costs: a picture nothing; an animation 2 points (the first free, Pro unlimited: both decided by the ledger / here); an AI wish 1 point unless it is one of the free ones
-    const item = b.kind === 'card_image' || b.kind === 'card_fonts' ? null : b.kind === 'card_video' ? (e.pro.active ? null : 'card_video') : b.free ? null : 'card_ai_wish';
+    const item = b.kind === 'card_image' || b.kind === 'card_fonts' || b.kind === 'card_preview' ? null : b.kind === 'card_video' ? (e.pro.active ? null : 'card_video') : b.free ? null : 'card_ai_wish';
     return c.json(await startJob({ sql, ledger }, uid, b.kind, b.params, b.idempotencyKey, item), 202);
   });
 

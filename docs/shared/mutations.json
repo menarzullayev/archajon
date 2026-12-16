@@ -65,7 +65,7 @@
       "id": "EV06-schema-weaken",
       "cap": "EV06",
       "file": "packages/shared/src/events.ts",
-      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts']) }),\n  'user.deletion",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_preview']) }),\n  'user.deletion",
       "replace": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video']) }),\n  'user.deletion",
       "pkg": "packages/shared",
       "tests": [
@@ -294,7 +294,7 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.5'",
+      "find": "PRICES_VERSION = '2026-12-16.6'",
       "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
@@ -1185,6 +1185,30 @@
         "test/prices-contract.test.ts"
       ],
       "why": "the premium pack would cost 20 Stars"
+    },
+    {
+      "id": "CD03-pack-stars",
+      "cap": "CD03",
+      "file": "packages/shared/src/prices.ts",
+      "find": "{ id: 'card_video_pack', points: 2, stars: 8 }",
+      "replace": "{ id: 'card_video_pack', points: 2, stars: 80 }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the Stars of the animation pack would change without a new PRICES_VERSION"
+    },
+    {
+      "id": "CD03-pack-points",
+      "cap": "CD03",
+      "file": "packages/shared/src/prices.ts",
+      "find": "{ id: 'card_video_pack', points: 2, stars: 8 }",
+      "replace": "{ id: 'card_video_pack', points: 3, stars: 8 }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the animation pack would credit 3 points"
     }
   ]
 }

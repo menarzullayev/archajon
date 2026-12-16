@@ -4088,6 +4088,86 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP50",
+      "securityCritical": true,
+      "name": "Animatsiya namunasi API (ARCHA.64 K3): `card_preview` job (bepul, animatsiya soatlik chegarasida, qulflangan dizayn va bloklangan so'z rad), POST .../card/pack-invoice (⭐8 -> 2 ball paketi, HMAC)",
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/pack-invoice'",
+            "grep:services/api/src/routes/card-internal.ts::card_preview"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::an unknown pack or extra field is 400"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::an unknown pack or extra field is 400, an unknown catalogue item 404"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a card_preview job is free",
+            "test:services/api/test/card-internal.test.ts::samples share the small hourly budget"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::pack-invoice asks the ledger for the card_video_pack invoice",
+            "test:tests/flows/test/flow8-card.test.ts::a sample is free for anyone"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async packInvoice"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a card_preview job is free"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/jobs.ts::export async function startJob"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP50-preview-free",
+            "mutation:AP50-pack-item",
+            "mutation:AP50-pack-429",
+            "mutation:AP50-pack-hmac"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/internal/users/{id}/card/pack-invoice",
+            "grep:docs/api/openapi.json::card_preview"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP50"
+          ]
+        }
+      }
     }
   ]
 }

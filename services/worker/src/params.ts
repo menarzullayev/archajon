@@ -32,6 +32,7 @@ export const ParamSchemas = {
   card_image: z.strictObject(CardLook),
   card_video: z.strictObject(CardLook),
   card_wish: z.strictObject({ recipientKind: z.enum(CARD_KINDS), language: Language }),
+  card_preview: z.strictObject(CardLook),
   card_fonts: z.strictObject({ name: Name, design: z.enum(CARD_DESIGN_IDS), language: Language }),
 } as const;
 

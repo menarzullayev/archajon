@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.5",
+  "version": "2026-12-16.6",
   "content": {
     "packs": [
       {
@@ -67,7 +67,14 @@
       "periodSeconds": 2592000
     },
     "card": {
-      "designStars": 12
+      "designStars": 12,
+      "actionPacks": [
+        {
+          "id": "card_video_pack",
+          "points": 2,
+          "stars": 8
+        }
+      ]
     },
     "marathon": {
       "first": 50,
