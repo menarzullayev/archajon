@@ -5,7 +5,8 @@ import { createApp } from './app.js';
 import { createBot } from './bot.js';
 import { parseKeyRing } from '@archajon/shared';
 import { loadEnv } from './config.js';
-import { grammyTelegram, httpApi, httpLedger } from './http-ports.js';
+import { grammyCardTelegram, grammyTelegram, httpApi, httpCardApi, httpLedger } from './http-ports.js';
+import { pgCardStore } from './card-store.js';
 import { createAdminWatcher, pgCursor } from './admin.js';
 import { httpAdmin } from './admin-port.js';
 import { createNotifier, pgNotifications } from './notifier.js';
@@ -23,7 +24,7 @@ const state = pgState(sql);
 const payQueue = pgPayQueue(sql);
 const ledger = httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY);
 const bot = createBot({
-  state, payQueue, ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}),
+  state, payQueue, ...(env.CARD_CHAT === '1' ? { card: { api: httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY), tg: grammyCardTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' }), store: pgCardStore(sql), aiWish: env.CARD_AI_WISH === '1' } } : {}), ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}),
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger, api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY),
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),

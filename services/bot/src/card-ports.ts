@@ -1,0 +1,79 @@
+import type { CardDesign, CardKind, CardStyle } from '@archajon/shared';
+import type { Button } from './ports.js';
+
+/** What the bot remembers while a person makes a card (bot.user_state.data.card). */
+export interface CardDraft {
+  step: 'name' | 'kind' | 'design' | 'style' | 'ready' | 'rename';
+  name?: string;
+  kind?: CardKind;
+  design?: CardDesign;
+  style?: CardStyle;
+  /** index into CARD_WISHES[lang][kind]; -1 while `wish` is an AI wish */
+  wishIdx: number;
+  wish?: string;
+  /** the bot's own message of the flow: a text while the person chooses, the picture afterwards (edited in place) */
+  msgId?: number;
+  /** a side message of the flow (the new-name question, the design list of a finished card): removed when it is answered */
+  promptId?: number;
+  /** Telegram file_id of the last picture: what "📤 Yuborish" sends (inline) */
+  fileId?: string;
+  /** the caption of that picture (carries the viral link unless Pro switched the mark off) */
+  caption?: string;
+}
+
+export interface CardState { pro: boolean; designs: string[]; videoFree: boolean }
+export type CardJobStart = { ok: true; jobId: string; charged: number } | { ok: false; error: 'INSUFFICIENT_POINTS' | 'DESIGN_LOCKED' | 'TEXT_BLOCKED' | 'RATE_LIMITED' | 'UNAVAILABLE' };
+export type CardJobState = { state: 'queued' | 'running' | 'done' | 'failed' | 'rejected'; text: string | null; hasFile: boolean };
+
+/** Port to the API's /internal/users/:id/card routes. Every money rule lives behind it (ledger, entitlements, limits). Throws on transport failure. */
+export interface CardApi {
+  state(userId: number): Promise<CardState>;
+  /** The Stars invoice link of a premium design. error: the person already owns it. */
+  unlock(userId: number, design: CardDesign, lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'OWNED' | 'UNAVAILABLE' }>;
+  startJob(userId: number, job:
+    | { kind: 'card_image' | 'card_video'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean }; key: string }
+    | { kind: 'card_wish'; params: { recipientKind: CardKind; language: string }; key: string; free: boolean }): Promise<CardJobStart>;
+  job(userId: number, jobId: string, o: { key?: string; lang?: string }): Promise<CardJobState>;
+  file(userId: number, jobId: string): Promise<Uint8Array>;
+}
+
+/** The Telegram calls of the card flow: media and in-place edits. 403 -> BlockedError. */
+export interface CardTelegram {
+  sendText(chatId: number, text: string, buttons?: Button[][]): Promise<number>;
+  /** false when the message is gone or cannot be edited (the caller then sends a new one) */
+  editText(chatId: number, messageId: number, text: string, buttons?: Button[][]): Promise<boolean>;
+  sendPhoto(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<{ messageId: number; fileId: string }>;
+  /** replaces the picture of a message the bot sent; null when that message is gone */
+  editPhoto(chatId: number, messageId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<{ fileId: string } | null>;
+  sendVideo(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<number>;
+  deleteMessage(chatId: number, messageId: number): Promise<void>;
+}
+
+/** The bot's own memory of the card flow. */
+export interface CardStore {
+  get(userId: number): Promise<CardDraft | null>;
+  set(userId: number, draft: CardDraft | null): Promise<void>;
+  /** Pro's choice to leave the "@archajon_game" mark off; default false (mark on). */
+  markOff(userId: number): Promise<boolean>;
+  setMarkOff(userId: number, off: boolean): Promise<void>;
+  /** Takes one of the `max` free AI wishes of `day`; false when they are used up. Atomic per person. */
+  takeAiFree(userId: number, day: string, max: number): Promise<boolean>;
+  /** Gives one back (the wish was not delivered). */
+  giveBackAiFree(userId: number, day: string): Promise<void>;
+  /** How many free AI wishes are left today. */
+  aiFreeLeft(userId: number, day: string, max: number): Promise<number>;
+}
+
+export interface CardDeps {
+  api: CardApi;
+  tg: CardTelegram;
+  store: CardStore;
+  /** The AI wish button exists only when the worker has a language-model key (env CARD_AI_WISH=1). Without it the button is hidden. */
+  aiWish: boolean;
+  /** Milliseconds between two looks at a running job (tests: 0). */
+  pollMs?: number;
+  /** Longest wait for a picture / for an animation / for a wish, ms. */
+  timeouts?: { image: number; video: number; wish: number };
+}
+
+export type { Button };

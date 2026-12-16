@@ -1517,6 +1517,100 @@
       "caught": true,
       "failedTests": [],
       "seconds": 11.8
+    },
+    {
+      "id": "W28-wish-task",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text",
+        "test/card.test.ts > card handlers > card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text"
+      ],
+      "seconds": 20.1
+    },
+    {
+      "id": "W28-wish-cut",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "keeps a short wish whole, cuts a long one at the last sentence end, or at the limit when there is none",
+        "test/card.test.ts > cardWishText > keeps a short wish whole, cuts a long one at the last sentence end, or at the limit when there is none"
+      ],
+      "seconds": 21.9
+    },
+    {
+      "id": "W28-wish-empty",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_wish with an empty completion fails the job (and so gets the points back)",
+        "test/card.test.ts > card handlers > card_wish with an empty completion fails the job (and so gets the points back)"
+      ],
+      "seconds": 20.2
+    },
+    {
+      "id": "W28-name-rule",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_image refuses link as name",
+        "card_image refuses empty name",
+        "test/card.test.ts > card params > card_image refuses link as name",
+        "test/card.test.ts > card params > card_image refuses empty name"
+      ],
+      "seconds": 18.8
+    },
+    {
+      "id": "W28-design-enum",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_image refuses unknown design",
+        "invalid params fail at once without calling a port",
+        "test/card.test.ts > card params > card_image refuses unknown design",
+        "test/card.test.ts > card handlers > invalid params fail at once without calling a port"
+      ],
+      "seconds": 19.8
+    },
+    {
+      "id": "W28-mark-required",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_image refuses mark missing",
+        "test/card.test.ts > card params > card_image refuses mark missing"
+      ],
+      "seconds": 19.6
+    },
+    {
+      "id": "W28-output-name",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_image: draws a PNG named by the job id, records its size, no temp file is left",
+        "test/card.test.ts > card handlers > card_image: draws a PNG named by the job id, records its size, no temp file is left"
+      ],
+      "seconds": 20.3
+    },
+    {
+      "id": "W28-still-cleanup",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "a render that throws leaves no file and no temp file",
+        "test/card.test.ts > card handlers > a render that throws leaves no file and no temp file"
+      ],
+      "seconds": 22.6
+    },
+    {
+      "id": "W28-video-frames",
+      "cap": "W28",
+      "caught": true,
+      "failedTests": [
+        "card_video: an MP4 named by the job id with frames and fps",
+        "test/card.test.ts > card handlers > card_video: an MP4 named by the job id with frames and fps"
+      ],
+      "seconds": 19.8
     }
   ]
 }

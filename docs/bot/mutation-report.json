@@ -1776,6 +1776,226 @@
         "test/commands.test.ts > ARCHA.65 profile script > applies through a fake Bot API, reports a value that did not stick, and never puts the token in an error"
       ],
       "seconds": 11.9
+    },
+    {
+      "id": "B34-ai-free-limit",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "the first three are free (the API is told free:true), the fourth is paid (free:false); the toast says what is left or what was taken",
+        "no points: the toast and a message with the wallet button; the free ones already taken stay taken",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > the first three are free (the API is told free:true), the fourth is paid (free:false); the toast says what is left or what was taken",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > no points: the toast and a message with the wallet button; the free ones already taken stay taken"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "B34-ai-free-giveback",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a free wish that could not even start gives its free use back",
+        "a failed job: the person is told, the free use comes back, the card is unchanged",
+        "a moderated (rejected) AI wish is never shown; the person is told and the free use comes back",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > a free wish that could not even start gives its free use back",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > a failed job: the person is told, the free use comes back, the card is unchanged"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "B34-ai-free-flag",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "the first three are free (the API is told free:true), the fourth is paid (free:false); the toast says what is left or what was taken",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > the first three are free (the API is told free:true), the fourth is paid (free:false); the toast says what is left or what was taken"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "B34-ai-key-gate",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "without a key (aiWish off) the button is not on the card and the callback does nothing",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > without a key (aiWish off) the button is not on the card and the callback does nothing"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "B34-ai-button-hidden",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "without a key (aiWish off) the button is not on the card and the callback does nothing",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > without a key (aiWish off) the button is not on the card and the callback does nothing"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "B34-ai-rejected-shown",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a failed job: the person is told, the free use comes back, the card is unchanged",
+        "a moderated (rejected) AI wish is never shown; the person is told and the free use comes back",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > a failed job: the person is told, the free use comes back, the card is unchanged",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > a moderated (rejected) AI wish is never shown; the person is told and the free use comes back"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B34-premium-lock",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot",
+        "if the API cannot make the invoice the person is told, and the design stays locked",
+        "if the API says it is already owned the list is shown again",
+        "test/card.test.ts > premium designs (Stars, once) > a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot",
+        "test/card.test.ts > premium designs (Stars, once) > if the API cannot make the invoice the person is told, and the design stays locked"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B34-premium-state-down",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "an API that is down for the design state treats every premium design as locked (never gives one away)",
+        "test/card.test.ts > premium designs (Stars, once) > an API that is down for the design state treats every premium design as locked (never gives one away)"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "B34-mark-pro-only",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a person whose Pro ended gets the mark again even if they had switched it off (the switch is a Pro right)",
+        "test/card.test.ts > the viral mark: on by default, a Pro choice to switch off > a person whose Pro ended gets the mark again even if they had switched it off (the switch is a Pro right)"
+      ],
+      "seconds": 8.9
+    },
+    {
+      "id": "B34-mark-switch-pro-only",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a free user has no switch, and pressing it does nothing",
+        "test/card.test.ts > the viral mark: on by default, a Pro choice to switch off > a free user has no switch, and pressing it does nothing"
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "B34-name-check",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a link is refused with the characters message and the flow waits",
+        "a handle is refused with the characters message and the flow waits",
+        "digits is refused with the characters message and the flow waits",
+        "symbols is refused with the characters message and the flow waits",
+        "an emoji is refused with the characters message and the flow waits"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B34-busy-guard",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a second press while the card is being drawn is told to wait and starts nothing",
+        "test/card.test.ts > share, failures and limits > a second press while the card is being drawn is told to wait and starts nothing"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B34-day-zone",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "the day is the Tashkent calendar day",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > the day is the Tashkent calendar day"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B34-pg-lock",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "the free AI wishes are exactly 3 a day even when pressed in parallel; the next day starts again; giving back never goes below zero",
+        "test/card.test.ts > the bot memory (Postgres) > the free AI wishes are exactly 3 a day even when pressed in parallel; the next day starts again; giving back never goes below zero"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B34-viral-link",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "on by default: the job says mark:true and the caption carries the link",
+        "a person whose Pro ended gets the mark again even if they had switched it off (the switch is a Pro right)",
+        "test/card.test.ts > the viral mark: on by default, a Pro choice to switch off > on by default: the job says mark:true and the caption carries the link",
+        "test/card.test.ts > the viral mark: on by default, a Pro choice to switch off > a person whose Pro ended gets the mark again even if they had switched it off (the switch is a Pro right)"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "B34-wallet-param",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "no points: the toast and a message with the wallet button; the free ones already taken stay taken",
+        "no points: the toast and the wallet button, no video",
+        "test/card.test.ts > the AI wish: 3 free a day, then 1 point; hidden when there is no key > no points: the toast and a message with the wallet button; the free ones already taken stay taken",
+        "test/card.test.ts > the animation: first free, then 2 points, Pro unlimited > no points: the toast and the wallet button, no video"
+      ],
+      "seconds": 12.9
+    },
+    {
+      "id": "B34-support-closed",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "the card flow closes a support intake that was open, so the next text is the name",
+        "test/card.test.ts > the name is validated (plain text, length cap, no links) > the card flow closes a support intake that was open, so the next text is the name"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B34-name-deleted",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "a valid name is taken, the typed message is deleted, and the \"who\" question is edited into the same message",
+        "test/card.test.ts > the flow: name -> who -> design -> lettering -> picture > a valid name is taken, the typed message is deleted, and the \"who\" question is edited into the same message"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B34-edit-in-place",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "another wish steps through the list, wraps, and edits the picture in place",
+        "a new name: a side question, the name is taken, the side message and the typed name are deleted, the picture is edited in place",
+        "another design: the list is a side message; a free one redraws the card in place and removes the list",
+        "the AI text becomes the wish of the card (edited in place); the job asks for the kind and the language, never the name",
+        "Pro sees the switch; pressing it redraws the card without the mark and without the link; the choice is kept for the animation and the next card"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B34-unlock-link",
+      "cap": "B34",
+      "caught": true,
+      "failedTests": [
+        "unlock: the link and price on success, OWNED on 409, UNAVAILABLE on anything else",
+        "test/card-ports.test.ts > httpCardApi > unlock: the link and price on success, OWNED on 409, UNAVAILABLE on anything else"
+      ],
+      "seconds": 5.6
     }
   ]
 }

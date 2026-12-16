@@ -13,8 +13,12 @@ async function call(url: string, init: RequestInit, timeoutMs: number): Promise<
   return res;
 }
 
-const poemPrompt = (p: { prompt: string; language: string }) =>
-  `Write a short, warm New Year poem (4-8 lines) in ${{ uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English', kk: 'Kazakh (Cyrillic script)', tg: 'Tajik (Cyrillic script)', tr: 'Turkish', ar: 'Modern Standard Arabic (Arabic script, right to left)' }[p.language]}. Topic: ${p.prompt}. Output only the poem.`;
+const LANG_NAME: Record<string, string> = { uz: 'Uzbek (Latin script)', ru: 'Russian', en: 'English', kk: 'Kazakh (Cyrillic script)', tg: 'Tajik (Cyrillic script)', tr: 'Turkish', ar: 'Modern Standard Arabic (Arabic script, right to left)' };
+const WHO: Record<string, string> = { friend: 'a friend', mother: 'their mother', father: 'their father', teacher: 'a teacher', colleague: 'a colleague', beloved: 'their beloved', family: 'their family' };
+const poemPrompt = (p: { prompt: string; language: string; task?: 'wish' }) =>
+  p.task === 'wish'
+    ? `Write ONE short, warm, sincere New Year wish for a greeting card to ${WHO[p.prompt] ?? 'a loved one'}, in ${LANG_NAME[p.language]}: one or two sentences, at most 200 characters. No names, no hashtags, no emoji, no quotation marks, no links. Output only the wish.`
+    : `Write a short, warm New Year poem (4-8 lines) in ${LANG_NAME[p.language]}. Topic: ${p.prompt}. Output only the poem.`;
 
 export function openaiLlm(apiKey: string, model = 'gpt-4o-mini'): LlmPort {
   return {

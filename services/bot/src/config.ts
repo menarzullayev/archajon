@@ -22,6 +22,10 @@ const Env = BaseConfig.extend({
   /** the hour (UTC) after which the daily summary is sent to the owner once a day */
   ADMIN_SUMMARY_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(4),
   /** ARCHA.32: Telegram file_id (or https URL) of the animation the first /start message shows. Default none: the message is text only. Set by the owner's media flow once the animation exists. */
+  /** ARCHA.61: `0` = /karta only opens the Mini App (the card flow in the chat is off). */
+  CARD_CHAT: z.enum(['0', '1']).default('1'),
+  /** ARCHA.61: `1` = show the "✨ AI tilak" button. Set it only when the worker has a language-model key (OPENAI_API_KEY or GEMINI_API_KEY): without a key every AI wish would fail. */
+  CARD_AI_WISH: z.enum(['0', '1']).default('0'),
   START_ANIMATION: z.string().min(1).max(512).optional(),
 });
 export type Config = z.infer<typeof Env>;

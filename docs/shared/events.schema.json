@@ -166,7 +166,10 @@
           "ai_image",
           "ai_video",
           "greeting_video",
-          "poem"
+          "poem",
+          "card_image",
+          "card_video",
+          "card_wish"
         ]
       }
     },

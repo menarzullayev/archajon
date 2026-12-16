@@ -881,6 +881,103 @@
         "test/pro-points.test.ts > marathon_invites prize reason > is credited by the worker path (/v1/entries), is credit-only, and has its own daily limit apart from daily_marathon"
       ],
       "seconds": 6.9
+    },
+    {
+      "id": "L32-ai-wish-price",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept",
+        "test/card.test.ts > ARCHA.61 card: points items > an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "L32-video-price",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag",
+        "a failed animation gives the free one back; a paid one is refunded in points",
+        "test/card.test.ts > ARCHA.61 card: points items > the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag",
+        "test/card.test.ts > ARCHA.61 card: points items > a failed animation gives the free one back; a paid one is refunded in points"
+      ],
+      "seconds": 13.8
+    },
+    {
+      "id": "L32-design-price",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "an invoice for a premium design costs 15 Stars from the catalogue, in the language of the buyer",
+        "pre-checkout accepts the invoice amount only, for its owner only",
+        "a refunded design payment takes the design back, and only that design",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > an invoice for a premium design costs 15 Stars from the catalogue, in the language of the buyer",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > pre-checkout accepts the invoice amount only, for its owner only"
+      ],
+      "seconds": 10.1
+    },
+    {
+      "id": "L32-video-free-flag",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag",
+        "test/card.test.ts > ARCHA.61 card: points items > the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "L32-ai-wish-reason",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept",
+        "test/card.test.ts > ARCHA.61 card: points items > an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "L32-design-grant",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "paying grants the design for good (source stars), says which one, and the same charge twice grants nothing more",
+        "a refunded design payment takes the design back, and only that design",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > paying grants the design for good (source stars), says which one, and the same charge twice grants nothing more",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a refunded design payment takes the design back, and only that design"
+      ],
+      "seconds": 8.9
+    },
+    {
+      "id": "L32-design-premium-only",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)",
+        "test/card.test.ts > ARCHA.61 card: a design invoice row that is not a premium design is never accepted > pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)"
+      ],
+      "seconds": 18.6
+    },
+    {
+      "id": "L32-design-refund",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "a refunded design payment takes the design back, and only that design",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a refunded design payment takes the design back, and only that design"
+      ],
+      "seconds": 17.4
+    },
+    {
+      "id": "L32-design-catalogue-only",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)",
+        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)"
+      ],
+      "seconds": 15.3
     }
   ]
 }

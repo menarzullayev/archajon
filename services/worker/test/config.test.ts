@@ -41,7 +41,7 @@ describe('environment', () => {
 
 describe('job costs', () => {
   it('every job kind has a cost and the runner reads it from the table', () => {
-    expect(Object.keys(COST_MICRO_USD).sort()).toEqual(['ai_image', 'ai_video', 'greeting_video', 'poem']);
+    expect(Object.keys(COST_MICRO_USD).sort()).toEqual(['ai_image', 'ai_video', 'card_image', 'card_video', 'card_wish', 'greeting_video', 'poem']);
     for (const k of Object.keys(COST_MICRO_USD) as (keyof typeof COST_MICRO_USD)[]) expect(costFor(k)).toBe(COST_MICRO_USD[k]);
     expect(costFor('ai_video')).toBeGreaterThan(costFor('ai_image'));
   });

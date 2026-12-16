@@ -1618,100 +1618,112 @@
       "why": "an unpaid daily task would be booked under the wrong reason"
     },
     {
-      "id": "W28-day-end",
+      "id": "W28-wish-task",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "q.at < ((p_day + 1)::timestamp at time zone p_tz)",
-      "replace": "q.at < ((p_day + 2)::timestamp at time zone p_tz)",
+      "file": "services/worker/src/handlers.ts",
+      "find": "{ prompt: p.recipientKind, language: p.language, task: 'wish' }",
+      "replace": "{ prompt: p.recipientKind, language: p.language }",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "a friend of the next day would count for this day"
+      "why": "the AI would write a poem instead of one short wish"
     },
     {
-      "id": "W28-other-tree",
+      "id": "W28-wish-cut",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "on t.id = g.tree_id and t.owner_id = u.referrer_id",
-      "replace": "on t.id = g.tree_id",
+      "file": "services/worker/src/handlers.ts",
+      "find": "const cut = [...t].slice(0, CARD_WISH_MAX).join('');",
+      "replace": "const cut = [...t].slice(0, CARD_WISH_MAX + 50).join('');",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "a guess on somebody else's tree would count as an invite"
+      "why": "an over-long AI wish would not fit the picture"
     },
     {
-      "id": "W28-deleted",
+      "id": "W28-wish-empty",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "from core.users u where u.referrer_id is not null and u.deleted_at is null) q",
-      "replace": "from core.users u where u.referrer_id is not null) q",
+      "file": "services/worker/src/handlers.ts",
+      "find": "const wish = cardWishText(text);\n      if (!wish) throw new Error('empty completion');",
+      "replace": "const wish = cardWishText(text);",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "a deleted account would still count as an invited friend"
+      "why": "an empty AI answer would count as a done wish (no refund)"
     },
     {
-      "id": "W28-inviter-zone",
+      "id": "W28-name-rule",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "r.timezone = p_tz",
-      "replace": "true",
+      "file": "services/worker/src/params.ts",
+      "find": "const CardLook = { name: Name,",
+      "replace": "const CardLook = { name: z.string(),",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "the day would not be the inviter's local day"
+      "why": "a link could be drawn on a card"
     },
     {
-      "id": "W28-tiebreak",
+      "id": "W28-design-enum",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "order by s.score desc, s.first_at, s.owner_id",
-      "replace": "order by s.score desc, s.first_at desc, s.owner_id",
+      "file": "services/worker/src/params.ts",
+      "find": "design: z.enum(CARD_DESIGN_IDS),",
+      "replace": "design: z.string(),",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "a tie would go to the later inviter"
+      "why": "an unknown design name would reach the renderer"
     },
     {
-      "id": "W28-reason",
+      "id": "W28-mark-required",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "case m.kind when 'invites' then 'marathon_invites' else 'marathon' end",
-      "replace": "'marathon'",
+      "file": "services/worker/src/params.ts",
+      "find": "wish: CardWish, mark: z.boolean() };",
+      "replace": "wish: CardWish, mark: z.boolean().default(true) };",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "the invite prize would be paid under the guesses reason and hit its limit"
+      "why": "a card without the mark flag would silently get the mark"
     },
     {
-      "id": "W28-worker-reason",
+      "id": "W28-output-name",
       "cap": "W28",
-      "file": "services/worker/src/rewards.ts",
-      "find": "marathon_invites: 'marathon_invites'",
-      "replace": "marathon_invites: 'daily_marathon'",
+      "file": "services/worker/src/handlers.ts",
+      "find": "const o = outPaths(mediaDir, job.id, 'png');",
+      "replace": "const o = outPaths(mediaDir, job.id, 'jpg');",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "the worker would book the invite prize under the guesses reason"
+      "why": "the picture would be saved under a path the API does not serve"
     },
     {
-      "id": "W28-top100",
+      "id": "W28-still-cleanup",
       "cap": "W28",
-      "file": "packages/db/migrations/0039_points_in_chat.sql",
-      "find": "core.marathon_invite_scores(m.day, m.timezone) s) r\n         where r.rk <= 100;",
-      "replace": "core.marathon_invite_scores(m.day, m.timezone) s) r\n         where r.rk <= 101;",
+      "file": "services/worker/src/handlers.ts",
+      "find": "await ports.card.still({ ...p, outPath: o.tmp });\n        await rename(o.tmp, o.final);\n        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };\n      } finally {\n        await rm(o.tmp, { force: true });\n      }",
+      "replace": "await ports.card.still({ ...p, outPath: o.tmp });\n        await rename(o.tmp, o.final);\n        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };\n      } finally {\n      }",
       "pkg": "services/worker",
       "tests": [
-        "test/marathon-invites.test.ts"
+        "test/card.test.ts"
       ],
-      "why": "a 101st inviter would get a place"
+      "why": "a failed render would leave a temp file"
+    },
+    {
+      "id": "W28-video-frames",
+      "cap": "W28",
+      "file": "services/worker/src/handlers.ts",
+      "find": "frames, videoFps: fps, renderMs: ms() } };",
+      "replace": "frames: 0, videoFps: fps, renderMs: ms() } };",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the render statistics would be wrong"
     }
   ]
 }

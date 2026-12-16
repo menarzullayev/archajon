@@ -1,0 +1,185 @@
+// ARCHA.61: the bot's card routes: /internal/users/:id/card (state), /unlock (premium design invoice), /jobs (start, state, file).
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { CARD_COSTLY_PER_HOUR, CARD_IMAGES_PER_HOUR } from '../src/routes/card-internal.ts';
+import { call, makeEnv, reset, type Env } from './helpers.ts';
+import { internalCall } from './matrix.ts';
+
+const media = mkdtempSync(join(tmpdir(), 'archajon-card-media-'));
+mkdirSync(join(media, 'out'));
+let env: Env;
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media }); });
+afterAll(async () => { await env.close(); });
+beforeEach(async () => {
+  await reset(env);
+  await env.admin`truncate jobs.jobs, core.rate_limit_counters cascade`;
+  await env.admin`delete from core.text_blocklist`;
+  env.ledger.spends = []; env.ledger.refunds = []; env.ledger.invoices = []; env.ledger.entitlementsAnswer = null; env.ledger.spendError = null; env.ledger.invoiceError = null; env.ledger.fail = false;
+});
+
+const U = 4242;
+const look = { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: "Onajon, mehringiz mening eng katta boyligim.", mark: true };
+const startJob = (body: unknown, id = U) => internalCall(env, 'POST', `/internal/users/${id}/card/jobs`, body);
+const image = (over: Record<string, unknown> = {}, key = 'card-key-0001') => ({ kind: 'card_image', params: { ...look, ...over }, idempotencyKey: key });
+const video = (over: Record<string, unknown> = {}, key = 'card-vid-0001') => ({ kind: 'card_video', params: { ...look, ...over }, idempotencyKey: key });
+const wish = (free: boolean, key = 'card-wish-0001') => ({ kind: 'card_wish', params: { recipientKind: 'friend', language: 'ru' }, idempotencyKey: key, free });
+const owns = (...ids: string[]) => { env.ledger.entitlementsAnswer = { userId: U, pro: { active: false }, items: ids.map((id) => ({ id, source: 'stars' as const })) }; };
+const pro = () => { env.ledger.entitlementsAnswer = { userId: U, pro: { active: true, until: '2030-01-01T00:00:00.000Z' }, items: [] }; };
+const jobs = () => env.admin`select user_id::int as u, kind, params, spend_key from jobs.jobs order by created_at`;
+const mkJob = async (kind: string, state: string, result: unknown, key = 'k-' + Math.random()) => (await env.admin<{ id: string }[]>`insert into jobs.jobs(user_id, kind, params, idempotency_key, state, result, finished_at) values (${U}, ${kind}, '{}'::jsonb, ${key}, ${state}, ${result === null ? null : env.admin.json(result as never)}, now()) returning id`)[0]!.id;
+
+describe('GET /internal/users/:id/card', () => {
+  it('says who is Pro, which premium designs are owned and whether the first animation is still free', async () => {
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card`)).json).toEqual({ pro: false, designs: [], videoFree: true });
+    owns('card_design_gold', 'card_video_free_used', 'card_design_nope', 'all_card_designs');
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card`)).json).toEqual({ pro: false, designs: ['gold'], videoFree: false });
+    pro();
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card`)).json.pro).toBe(true);
+  });
+  it('a ledger that is down answers 502, a bad id 400, no signature 401', async () => {
+    env.ledger.fail = true;
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card`)).status).toBe(502);
+    env.ledger.fail = false;
+    expect((await internalCall(env, 'GET', '/internal/users/0/card')).status).toBe(400);
+    expect((await call(env, 'GET', `/internal/users/${U}/card`)).status).toBe(401);
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card`, undefined, { key: 'wrong-key-wrong-key' })).status).toBe(401);
+  });
+});
+
+describe('POST /internal/users/:id/card/unlock', () => {
+  it('opens a Stars invoice for a premium design in the buyer\'s language', async () => {
+    const r = await internalCall(env, 'POST', `/internal/users/${U}/card/unlock`, { design: 'gold', lang: 'tr' });
+    expect([r.status, r.json]).toEqual([200, { link: 'https://t.me/$fake-card_design_gold', stars: 35 }]);
+    expect(env.ledger.invoices).toEqual([{ userId: U, itemId: 'card_design_gold', lang: 'tr' }]);
+  });
+  it('refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502', async () => {
+    expect((await internalCall(env, 'POST', `/internal/users/${U}/card/unlock`, { design: 'classic', lang: 'uz' })).status).toBe(404);
+    owns('card_design_atlas');
+    expect((await internalCall(env, 'POST', `/internal/users/${U}/card/unlock`, { design: 'atlas', lang: 'uz' })).status).toBe(409);
+    for (const body of [{ design: 'nope', lang: 'uz' }, { design: 'gold', lang: 'xx' }, { design: 'gold', lang: 'uz', stars: 1 }, {}]) expect((await internalCall(env, 'POST', `/internal/users/${U}/card/unlock`, body)).status, JSON.stringify(body)).toBe(400);
+    env.ledger.entitlementsAnswer = null;
+    env.ledger.invoiceError = { status: 502, code: 'TELEGRAM_INVOICE_FAILED' };
+    expect((await internalCall(env, 'POST', `/internal/users/${U}/card/unlock`, { design: 'gold', lang: 'uz' })).status).toBe(502);
+    expect(env.ledger.invoices.every((i) => i.userId === U)).toBe(true);
+  });
+});
+
+describe('POST /internal/users/:id/card/jobs', () => {
+  it('a card picture is free: no ledger call, the job is queued with the validated params', async () => {
+    const r = await startJob(image());
+    expect([r.status, r.json]).toEqual([202, { jobId: expect.stringMatching(/^[0-9a-f-]{36}$/), created: true, charged: 0 }]);
+    expect(env.ledger.spends).toEqual([]);
+    expect(await jobs()).toEqual([{ u: U, kind: 'card_image', params: look, spend_key: null }]);
+  });
+  it('a retry with the same key is the same job', async () => {
+    const a = await startJob(image()); const b = await startJob(image());
+    expect([b.json.jobId, b.json.created]).toEqual([a.json.jobId, false]);
+    expect(await jobs()).toHaveLength(1);
+  });
+  it('an animation: the ledger charges card_video (the first one is free there); Pro is never charged', async () => {
+    expect((await startJob(video())).status).toBe(202);
+    expect(env.ledger.spends).toEqual([{ userId: U, itemId: 'card_video', idempotencyKey: `job:${U}:card-vid-0001` }]);
+    expect((await jobs())[0]!.spend_key).toBe(`job:${U}:card-vid-0001`);
+    pro();
+    expect((await startJob(video({}, 'card-vid-0002'))).json.charged).toBe(0);
+    expect(env.ledger.spends).toHaveLength(1);
+  });
+  it('an AI wish: free ones are never charged, the others cost card_ai_wish; no points is 409', async () => {
+    expect((await startJob(wish(true))).status).toBe(202);
+    expect(env.ledger.spends).toEqual([]);
+    expect((await startJob(wish(false, 'card-wish-0002'))).status).toBe(202);
+    expect(env.ledger.spends).toEqual([{ userId: U, itemId: 'card_ai_wish', idempotencyKey: `job:${U}:card-wish-0002` }]);
+    env.ledger.spendError = { status: 409, code: 'INSUFFICIENT_POINTS' };
+    const r = await startJob(wish(false, 'card-wish-0003'));
+    expect([r.status, r.json.error]).toEqual([409, 'INSUFFICIENT_POINTS']);
+    expect(await jobs()).toHaveLength(2);
+  });
+  it('a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it', async () => {
+    const locked = await startJob(image({ design: 'gold' }));
+    expect([locked.status, locked.json.error]).toEqual([403, 'DESIGN_LOCKED']);
+    expect((await startJob(video({ design: 'atlas' }))).status).toBe(403);
+    expect(env.ledger.spends).toEqual([]);   // refused before any charge
+    owns('card_design_gold');
+    expect((await startJob(image({ design: 'gold' }, 'card-key-0002'))).status).toBe(202);
+    expect((await startJob(image({ design: 'atlas' }, 'card-key-0003'))).status).toBe(403);   // owning gold does not open atlas
+  });
+  it('the name and the wish go through the text blocklist; nothing is charged or queued', async () => {
+    await env.admin`insert into core.text_blocklist(pattern, kind) values ('badword', 'word'), ('evil', 'word')`;
+    const r1 = await startJob(video({ name: 'Badword' })); const r2 = await startJob(image({ wish: 'you are evil' }, 'card-key-0009'));
+    expect([r1.status, r1.json.error, r2.status, r2.json.error]).toEqual([422, 'TEXT_BLOCKED', 422, 'TEXT_BLOCKED']);
+    expect(env.ledger.spends).toEqual([]);
+    expect(await jobs()).toHaveLength(0);
+  });
+  it.each([
+    ['link in the name', image({ name: 't.me/x' })], ['digits first', image({ name: '1Ali' })], ['name too long', image({ name: 'a'.repeat(25) })], ['unknown design', image({ design: 'neon' })],
+    ['unknown style', image({ style: 'comic' })], ['unknown kind', image({ recipientKind: 'boss' })], ['unknown language', image({ language: 'fr' })], ['empty wish', image({ wish: '  ' })],
+    ['long wish', image({ wish: 'w'.repeat(301) })], ['control char in the wish', image({ wish: 'a\u0007b' })], ['mark not boolean', image({ mark: 'yes' })], ['short key', image({}, 'short')],
+    ['extra param', image({ inputPath: '/etc/passwd' })], ['unknown job kind', { kind: 'ai_image', params: { prompt: 'x' }, idempotencyKey: 'card-key-0001' }], ['wish with a name', { kind: 'card_wish', params: { recipientKind: 'friend', language: 'ru', name: 'Ali' }, idempotencyKey: 'card-wish-0009', free: true }],
+    ['wish without free', { kind: 'card_wish', params: { recipientKind: 'friend', language: 'ru' }, idempotencyKey: 'card-wish-0009' }],
+  ])('refuses %s (400) and does nothing', async (_n, body) => {
+    expect((await startJob(body)).status).toBe(400);
+    expect(env.ledger.spends).toEqual([]);
+    expect(await jobs()).toHaveLength(0);
+  });
+  it('pictures are limited per hour (own budget), animations and wishes have a smaller one', async () => {
+    await env.admin`select core.hit_rate_limit(${`cj:${U}`}, 3600, 1000000) from generate_series(1, ${CARD_IMAGES_PER_HOUR})`;
+    const r = await startJob(image());
+    expect([r.status, r.json.error]).toEqual([429, 'RATE_LIMITED']);
+    await env.admin`select core.hit_rate_limit(${`cx:${U}`}, 3600, 1000000) from generate_series(1, ${CARD_COSTLY_PER_HOUR})`;
+    expect((await startJob(video())).status).toBe(429);
+    expect((await startJob(wish(true))).status).toBe(429);
+    expect(env.ledger.spends).toEqual([]);   // the limit is checked before the charge
+  });
+  it('a ledger that is down for the entitlement check is 502 and nothing is queued; no signature is 401', async () => {
+    env.ledger.fail = true;
+    expect((await startJob(image())).status).toBe(502);
+    env.ledger.fail = false;
+    expect((await call(env, 'POST', `/internal/users/${U}/card/jobs`, { body: image() })).status).toBe(401);
+    expect(await jobs()).toHaveLength(0);
+  });
+});
+
+describe('GET /internal/users/:id/card/jobs/:jobId', () => {
+  const state = (id: string, q = '') => internalCall(env, 'GET', `/internal/users/${U}/card/jobs/${id}${q}`);
+  it('shows the state of an own card job and the text of a finished AI wish', async () => {
+    const w = await mkJob('card_wish', 'done', { text: 'Yangi yil muborak!' });
+    expect((await state(w)).json).toEqual({ state: 'done', text: 'Yangi yil muborak!', hasFile: false, refunded: false });
+    const i = await mkJob('card_image', 'done', { file: `out/x.png` });
+    expect((await state(i)).json).toEqual({ state: 'done', text: null, hasFile: true, refunded: false });
+    expect((await state(await mkJob('card_image', 'queued', null))).json.state).toBe('queued');
+  });
+  it('is 404 for another kind of job, someone else\'s job and an unknown id; 400 for a malformed id or query', async () => {
+    expect((await state(await mkJob('poem', 'done', { text: 'p' }))).status).toBe(404);
+    const other = (await env.admin<{ id: string }[]>`insert into jobs.jobs(user_id, kind, params, idempotency_key, state) values (99, 'card_image', '{}'::jsonb, 'other-key-1', 'queued') returning id`)[0]!.id;
+    expect((await state(other)).status).toBe(404);
+    expect((await state('00000000-0000-4000-8000-000000000000')).status).toBe(404);
+    expect((await state('not-a-uuid')).status).toBe(400);
+    expect((await state(await mkJob('card_wish', 'queued', null), '?key=short')).status).toBe(400);
+  });
+  it('a blocked AI wish is never shown: state rejected, and the point is refunded under the job key', async () => {
+    await env.admin`insert into core.text_blocklist(pattern, kind) values ('evil', 'word')`;
+    const w = await mkJob('card_wish', 'done', { text: 'An evil wish' });
+    expect((await state(w, '?key=card-wish-0002&lang=en')).json).toEqual({ state: 'rejected', text: null, hasFile: false, refunded: true });
+    expect(env.ledger.refunds).toEqual([{ userId: U, idempotencyKey: `job:${U}:card-wish-0002` }]);
+    expect((await state(w, '?lang=en')).json.state).toBe('rejected');   // without a key nothing is refunded (a free wish)
+    expect(env.ledger.refunds).toHaveLength(1);
+  });
+  it('an empty AI wish is rejected too', async () => {
+    expect((await state(await mkJob('card_wish', 'done', { text: '   ' }))).json.state).toBe('rejected');
+  });
+});
+
+describe('GET /internal/users/:id/card/jobs/:jobId/file', () => {
+  it('streams the finished picture or video of the person\'s own job, nothing else', async () => {
+    const id = await mkJob('card_image', 'done', null);
+    writeFileSync(join(media, 'out', `${id}.png`), 'PNGBYTES');
+    await env.admin`update jobs.jobs set result = ${env.admin.json({ file: `out/${id}.png` })} where id = ${id}`;
+    const ok = await internalCall(env, 'GET', `/internal/users/${U}/card/jobs/${id}/file`);
+    expect(ok.status).toBe(200);
+    expect((await internalCall(env, 'GET', `/internal/users/77/card/jobs/${id}/file`)).status).toBe(404);   // another person
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card/jobs/bad/file`)).status).toBe(400);
+    expect((await call(env, 'GET', `/internal/users/${U}/card/jobs/${id}/file`)).status).toBe(401);
+  });
+});

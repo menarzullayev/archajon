@@ -42,6 +42,48 @@ export const JOB_ITEM: Record<keyof typeof JobParams, string | null> = { poem: n
 export const JobsQuery = z.object({ limit: z.coerce.number().int().min(1).max(50).default(20), cursor: z.string().uuid().optional() });
 const FILE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg', mp4: 'video/mp4' };
 
+/**
+ * The ONE way a job starts (the public POST /v1/jobs and the bot's card jobs): the ledger spend and the job row share one key, so a retry after any
+ * failure converges on one job and one charge; when the job cannot be created, what THIS call charged is given back.
+ */
+export async function startJob({ sql, ledger }: Pick<Deps, 'sql' | 'ledger'>, uid: number, kind: string, params: object, idempotencyKey: string, item: string | null): Promise<{ jobId: string; created: boolean; charged: number }> {
+  const key = `job:${uid}:${idempotencyKey}`;
+  let charged = 0;
+  let chargedNow = false;
+  if (item) {
+    try {
+      const s = await ledger.spend({ userId: uid, itemId: item, idempotencyKey: key });
+      chargedNow = !s.duplicate;
+      charged = chargedNow ? s.charged : 0;
+    } catch (e) {
+      if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');
+      if (e instanceof LedgerError && e.code === 'KEY_REUSED') throw new ApiError(409, 'JOB_KEY_REUSED');
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  }
+  try {
+    const [r] = await dbCall(() => sql<{ job_id: string; created: boolean }[]>`
+      select job_id, created from jobs.enqueue(${uid}, ${kind}, ${sql.json(params as never)}, ${key}, ${item ? key : null}, ${randomUUID()}::uuid)`);
+    return { jobId: r!.job_id, created: r!.created, charged };
+  } catch (e) {
+    if (chargedNow) await ledger.refundSpend({ userId: uid, idempotencyKey: key }).catch((x) => console.error('job spend refund failed', x instanceof Error ? x.name : 'unknown'));
+    throw e;
+  }
+}
+
+/** The finished file of a job of this person. The path comes from the database row (written by the worker), never from the request. */
+export async function jobFile({ sql, config }: Pick<Deps, 'sql' | 'config'>, uid: number, id: string): Promise<Response> {
+  const [f] = await sql<{ path: string }[]>`select path from jobs.job_file(${uid}, ${id}::uuid)`;
+  if (!f) throw new ApiError(404, 'NOT_FOUND');
+  if (!config.MEDIA_DIR) throw new ApiError(503, 'NOT_CONFIGURED');
+  const m = /^out\/([0-9a-f-]{36})\.(png|jpg|mp4)$/.exec(f.path);
+  if (!m || m[1] !== id) throw new ApiError(404, 'NOT_FOUND');
+  const full = join(config.MEDIA_DIR, f.path);
+  const info = await stat(full).catch(() => null);
+  if (!info?.isFile()) throw new ApiError(404, 'NOT_FOUND');   // the file was swept after its retention
+  return new Response(Readable.toWeb(createReadStream(full)) as ReadableStream, { headers: { 'content-type': FILE_TYPES[m[2]!]!, 'content-length': String(info.size), 'content-disposition': `attachment; filename="archajon-${id.slice(0, 8)}.${m[2]}"`, 'cache-control': 'no-store' } });
+}
+
 export function registerJobs(app: Hono<AppEnv>, { sql, ledger, config }: Deps): void {
   app.post('/v1/jobs', async (c) => {
     const uid = c.get('userId');
@@ -49,31 +91,8 @@ export function registerJobs(app: Hono<AppEnv>, { sql, ledger, config }: Deps): 
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`jb:${uid}`}, 3600, ${JOBS_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
 
-    // one key for the ledger spend AND the job row: both are idempotent on it, so a retry after any failure converges on one job and one charge
-    const key = `job:${uid}:${b.idempotencyKey}`;
-    const item = JOB_ITEM[b.kind];
-    let charged = 0;
-    let chargedNow = false;
-    if (item) {
-      try {
-        const s = await ledger.spend({ userId: uid, itemId: item, idempotencyKey: key });
-        chargedNow = !s.duplicate;
-        charged = chargedNow ? s.charged : 0;
-      } catch (e) {
-        if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');
-        if (e instanceof LedgerError && e.code === 'KEY_REUSED') throw new ApiError(409, 'JOB_KEY_REUSED');
-        throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
-      }
-    }
-    try {
-      const [r] = await dbCall(() => sql<{ job_id: string; created: boolean }[]>`
-        select job_id, created from jobs.enqueue(${uid}, ${b.kind}, ${sql.json(b.params as never)}, ${key}, ${item ? key : null}, ${randomUUID()}::uuid)`);
-      return c.json({ jobId: r!.job_id, created: r!.created, charged }, 202);
-    } catch (e) {
-      // the job was not created: give back what THIS call charged (a replayed spend belongs to the job that already exists)
-      if (chargedNow) await ledger.refundSpend({ userId: uid, idempotencyKey: key }).catch((x) => console.error('job spend refund failed', x instanceof Error ? x.name : 'unknown'));
-      throw e;
-    }
+    const r = await startJob({ sql, ledger }, uid, b.kind, b.params, b.idempotencyKey, JOB_ITEM[b.kind]);
+    return c.json(r, 202);
   });
 
   // Owner only by construction: the lookup is by (id, caller) inside a security-definer function; another person's job answers like a missing one.
@@ -98,16 +117,5 @@ export function registerJobs(app: Hono<AppEnv>, { sql, ledger, config }: Deps): 
   });
 
   // The finished image/video of the caller's own job. The path comes from the database row (written by the worker), never from the request.
-  app.get('/v1/jobs/:id/file', async (c) => {
-    const id = treeIdParam(c);
-    const [f] = await sql<{ path: string }[]>`select path from jobs.job_file(${c.get('userId')}, ${id}::uuid)`;
-    if (!f) throw new ApiError(404, 'NOT_FOUND');
-    if (!config.MEDIA_DIR) throw new ApiError(503, 'NOT_CONFIGURED');
-    const m = /^out\/([0-9a-f-]{36})\.(png|jpg|mp4)$/.exec(f.path);
-    if (!m || m[1] !== id) throw new ApiError(404, 'NOT_FOUND');
-    const full = join(config.MEDIA_DIR, f.path);
-    const info = await stat(full).catch(() => null);
-    if (!info?.isFile()) throw new ApiError(404, 'NOT_FOUND');   // the file was swept after its retention
-    return new Response(Readable.toWeb(createReadStream(full)) as ReadableStream, { headers: { 'content-type': FILE_TYPES[m[2]!]!, 'content-length': String(info.size), 'content-disposition': `attachment; filename="archajon-${id.slice(0, 8)}.${m[2]}"`, 'cache-control': 'no-store' } });
-  });
+  app.get('/v1/jobs/:id/file', (c) => jobFile({ sql, config }, c.get('userId'), treeIdParam(c)));
 }

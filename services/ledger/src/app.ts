@@ -320,7 +320,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       const v = await resolveInvoice(tx, b.userId, b.invoicePayload, b.totalAmount, 'XTR', { forPayment: true });
       if (!v.ok) return { invalid: v.error } as const;
       const { item } = v;
-      const kind = item.kind === 'gift' ? 'item' : item.kind;
+      const kind = item.kind === 'gift' || item.kind === 'design' ? 'item' : item.kind;
       const ins = await tx<{ id: string }[]>`
         insert into ledger.stars_payments(telegram_charge_id, provider_charge_id, user_id, invoice_payload, stars, kind)
         values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${kind})
@@ -351,6 +351,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         // while Pro is paid, the standard designs are included (D3); they are taken back when the subscription ends
         await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, 'all_tree_designs', 'subscription'), (${b.userId}, 'all_card_designs', 'subscription') on conflict do nothing`;
         out = { duplicate: false, kind: item.kind, currentPeriodEnd: sub[0]?.current_period_end };
+      } else if (item.kind === 'design') {
+        // ARCHA.61: a premium card design is owned for good (the same payment again is stopped by stars_payments above)
+        await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, ${item.itemId}, 'stars') on conflict do nothing`;
+        out = { duplicate: false, kind: 'item', design: item.designId };
       } else {
         // a virtual gift: the order row (and its gift.paid event) is written by the database function
         const [o] = await tx<{ id: string }[]>`select ledger.record_gift_order(${item.treeId}::uuid, ${b.userId}, ${item.ownerId}, ${item.giftId}, ${chargeId}) as id`;
@@ -425,7 +429,9 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     }
     if (pay.kind === 'item') {
       const o = (await tx<{ id: string }[]>`select id from ledger.gift_orders where telegram_charge_id = ${chargeId}`)[0];
-      return { duplicate: true, kind: 'item', orderId: o?.id };
+      if (o) return { duplicate: true, kind: 'item', orderId: o.id };
+      const d = (await tx<{ item_id: string }[]>`select i.item_id from ledger.stars_payments p join ledger.invoices i on i.payload = p.invoice_payload where p.telegram_charge_id = ${chargeId} and left(i.item_id, 12) = 'card_design_'`)[0];
+      return { duplicate: true, kind: 'item', ...(d ? { design: d.item_id.slice('card_design_'.length) } : {}) };
     }
     const s = (await tx<{ current_period_end: Date }[]>`
       select current_period_end from ledger.subscriptions where user_id = ${pay.user_id}`)[0];
@@ -467,7 +473,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
           await emitPoints(tx, userId, -clawedBack, r.balance, 'refund');
         }
       } else if (pay.kind === 'item') {
-        await tx`select ledger.refund_gift_order(${chargeId})`;
+        // a refunded premium card design is taken back; any other item is a gift order
+        const d = (await tx<{ item_id: string }[]>`select item_id from ledger.invoices where payload = ${pay.invoice_payload} and left(item_id, 12) = 'card_design_'`)[0];
+        if (d) await tx`delete from ledger.entitlements where user_id = ${userId} and item_id = ${d.item_id} and source = 'stars'`;
+        else await tx`select ledger.refund_gift_order(${chargeId})`;
       } else if (pay.kind === 'subscription') {
         // Only end the subscription if this charge is the one currently funding it.
         const ended = await tx`update ledger.subscriptions set status = 'expired', current_period_end = least(current_period_end, now()), updated_at = now()

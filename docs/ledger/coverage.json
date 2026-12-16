@@ -1920,71 +1920,6 @@
       }
     },
     {
-      "id": "L32",
-      "name": "Pro ball bilan (ARCHA.62 B3): 60 ball = 30 kun Pro, bir martalik; Stars obunasi faol bo'lsa rad etiladi",
-      "moneyCritical": true,
-      "cells": {
-        "schema": {
-          "status": "ok",
-          "evidence": [
-            "grep:packages/db/migrations/0039_points_in_chat.sql::pro_30d"
-          ]
-        },
-        "dbfn": {
-          "status": "na",
-          "why": "done in the service transaction (spend.ts grantPro)"
-        },
-        "service": {
-          "status": "ok",
-          "evidence": [
-            "test:services/ledger/test/pro-points.test.ts::charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew"
-          ]
-        },
-        "caller": {
-          "status": "ok",
-          "evidence": [
-            "grep:packages/shared/src/prices.ts::PRO_POINTS"
-          ]
-        },
-        "test": {
-          "status": "ok",
-          "evidence": [
-            "test:services/ledger/test/pro-points.test.ts::buying again while Pro lasts EXTENDS",
-            "test:services/ledger/test/pro-points.test.ts::too few points -> INSUFFICIENT_POINTS",
-            "test:services/ledger/test/pro-points.test.ts::an active Stars subscription is not touched",
-            "test:services/ledger/test/pro-points.test.ts::the spend is not refundable"
-          ]
-        },
-        "race": {
-          "status": "ok",
-          "evidence": [
-            "test:services/ledger/test/pro-points.test.ts::parallel buys with the same key charge once"
-          ]
-        },
-        "mutation": {
-          "status": "ok",
-          "evidence": [
-            "mutation:L32-no-extend",
-            "mutation:L32-stars-guard",
-            "mutation:L32-auto-renew",
-            "mutation:L32-refundable",
-            "mutation:L32-reason",
-            "mutation:L32-price"
-          ]
-        },
-        "docs": {
-          "status": "ok",
-          "evidence": [
-            "grep:docs/ledger/FLOWS.md::## Pro ball bilan (ARCHA.62 B3)"
-          ]
-        },
-        "ops": {
-          "status": "na",
-          "why": "no scheduled work; the existing ledger.expire_subscriptions ends it"
-        }
-      }
-    },
-    {
       "id": "L33",
       "name": "Marafon 'eng ko'p taklif' sovrini: o'z sababi marathon_invites va o'z kunlik limiti (ikkala marafonni yutgan odam kesilmaydi)",
       "moneyCritical": true,
@@ -2040,6 +1975,81 @@
           "evidence": [
             "grep:packages/db/migrations/0021_ledger_rewards.sql::'ledger.pay_rewards'"
           ]
+        }
+      }
+    },
+    {
+      "id": "L32",
+      "name": "Tabrik kartasi pullari (ARCHA.61): premium dizayn ⭐15 bir marta (Stars hisob-faktura, to'lov, qaytarish), AI tilak 1 ball, animatsiya 2 ball (1-chisi bepul, alohida bepul belgi), narxlar katalogdan (migratsiya 0040)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0040_card_chat.sql::'design_unlock'",
+            "grep:packages/db/migrations/0040_card_chat.sql::('card_ai_wish', 'point_cost', 1, null"
+          ]
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "ledger.apply_entry va spend jadvali o'zgarmadi; faqat price_catalog'ga 4 qator va tur cheklovi"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/spend.ts::card_video:",
+            "grep:services/ledger/src/invoices.ts::DESIGN_PREFIX",
+            "grep:services/ledger/src/app.ts::item.kind === 'design'"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::ledger.createInvoice",
+            "grep:services/api/src/routes/jobs.ts::ledger.spend"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an AI wish costs 1 point",
+            "test:services/ledger/test/card.test.ts::the first animated card is free, the second costs 2",
+            "test:services/ledger/test/card.test.ts::an invoice for a premium design costs 15 Stars",
+            "test:services/ledger/test/card.test.ts::paying grants the design for good",
+            "test:services/ledger/test/card.test.ts::a refunded design payment takes the design back",
+            "test:services/ledger/test/card.test.ts::a payment with the wrong amount grants nothing",
+            "test:services/ledger/test/card.test.ts::a design invoice row that is not a premium design is never accepted"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/spend.ts::pg_advisory_xact_lock",
+            "test:services/ledger/test/card.test.ts::the same charge twice grants nothing more"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L32-ai-wish-price",
+            "mutation:L32-video-price",
+            "mutation:L32-design-price",
+            "mutation:L32-video-free-flag",
+            "mutation:L32-ai-wish-reason",
+            "mutation:L32-design-grant",
+            "mutation:L32-design-premium-only",
+            "mutation:L32-design-refund",
+            "mutation:L32-design-catalogue-only"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L32"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
         }
       }
     }

@@ -2,7 +2,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { PRO_POINTS, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
-type Policy = { reason: string; own: 'ref' | 'self' | null; ownPrefix?: string; refRequired?: boolean; firstFree?: boolean; grantsPro?: boolean };
+type Policy = { reason: string; own: 'ref' | 'self' | null; ownPrefix?: string; refRequired?: boolean; /** the entitlement that marks the first, free use of this item (one per user) */ firstFree?: string; grantsPro?: boolean };
 
 /**
  * What each purchasable item is: which ledger reason it is booked under, whether paying it grants lasting ownership
@@ -14,14 +14,15 @@ export const SPEND_POLICY: Record<string, Policy> = {
   premium_3d_design: { reason: 'spend_design', own: 'ref', ownPrefix: 'design3d', refRequired: true },
   all_tree_designs: { reason: 'spend_design', own: 'self' },
   all_card_designs: { reason: 'spend_design', own: 'self' },
-  video_greeting: { reason: 'spend_video', own: null, firstFree: true },
+  video_greeting: { reason: 'spend_video', own: null, firstFree: 'video_greeting_free_used' },
+  card_video: { reason: 'spend_video', own: null, firstFree: 'card_video_free_used' },   // ARCHA.61: an animated chat card
+  card_ai_wish: { reason: 'spend_ai_image', own: null },   // ARCHA.61: an AI wish after the 3 free a day (the daily count is the bot's)
   ai_image: { reason: 'spend_ai_image', own: null },
   ai_video: { reason: 'spend_ai_video', own: null },
   retry: { reason: 'spend_retry', own: null },
   letter_unlock: { reason: 'spend_letter_unlock', own: null, refRequired: true },
   [PRO_POINTS.id]: { reason: 'spend_pro', own: null, grantsPro: true },   // ARCHA.62 B3: 30 days of Pro, one-off
 };
-const FREE_VIDEO = 'video_greeting_free_used';
 
 export type SpendResult =
   | { ok: true; charged: number; balance: number; duplicate: boolean; free?: true; entryId?: number; proUntil?: Date }
@@ -58,7 +59,7 @@ export async function spend(sql: Sql, d: SpendDeps, r: SpendRequest): Promise<Sp
     }
     let points = price.points; let free = false;
     if (policy.firstFree) {
-      const first = await tx`insert into ledger.entitlements(user_id, item_id, source) values (${r.userId}, ${FREE_VIDEO}, 'points') on conflict do nothing returning 1`;
+      const first = await tx`insert into ledger.entitlements(user_id, item_id, source) values (${r.userId}, ${policy.firstFree}, 'points') on conflict do nothing returning 1`;
       if (first.length > 0) { points = 0; free = true; }
     }
     let entryId: number | null = null; let balance = await balanceOf(tx, r.userId);
@@ -108,7 +109,7 @@ export async function refundSpend(sql: Sql, d: SpendDeps, r: SpendRefundRequest)
       balance = e.balance;
       await d.onCharged(tx, r.userId, row.points, e.balance, 'refund');
     } else if (policy?.firstFree) {
-      await tx`delete from ledger.entitlements where user_id = ${r.userId} and item_id = ${FREE_VIDEO}`;   // the free greeting was not delivered: it is free again
+      await tx`delete from ledger.entitlements where user_id = ${r.userId} and item_id = ${policy.firstFree}`;   // the free greeting was not delivered: it is free again
     }
     const owned = policy?.own === 'ref' && row.ref ? `${policy.ownPrefix}:${row.ref.toLowerCase()}` : policy?.own === 'self' ? row.item_id : null;
     if (owned) await tx`delete from ledger.entitlements where user_id = ${r.userId} and item_id = ${owned} and source = 'points'`;

@@ -56,3 +56,7 @@ Yangi HMAC marshrutlar: `GET /v1/reports/subscriptions`, `GET|POST /v1/promo-cod
 
 ## L31: bepul kunlik berishlar (W7, ARCHA.51c, migratsiya 0037)
 `daily_gift` va `daily_task` sabablari: faqat kredit, `POST /v1/entries` orqali, zaxira `earn_limits` (30/12 va 12/2). Ledgerda bitta balans; bepul/pullik farqi sabab bo'yicha (qarang `docs/ledger/RETENTION-DESIGN.md`, 4-bo'lim). `GET /v1/referrals/:userId`: taklif kreditlari soni va balli.
+
+## L32: tabrik kartasi pullari (ARCHA.61)
+Migratsiya 0039: `card_ai_wish` 1 ball, `card_video` 2 ball (1-chisi bepul, `card_video_free_used` belgisi greeting videosiniki bilan aralashmaydi), `card_design_gold` va `card_design_atlas` ⭐15 (`design_unlock` turi). `POST /v1/invoices` premium dizayn uchun hisob-faktura ochadi (bepul/noma'lum dizayn 404), to'lov `entitlements` ga `stars` manbasi bilan yoziladi va javobda `design` qaytadi, qaytarilsa dizayn olib qo'yiladi.
+Tekshirilgan: `services/ledger/test/card.test.ts` (11 test), mutatsiyalar `L32-*`.

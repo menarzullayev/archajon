@@ -2362,6 +2362,111 @@
           ]
         }
       }
+    },
+    {
+      "id": "B34",
+      "name": "Tabrik kartasi bot chatida (ARCHA.61): /karta va menyu tugmasi -> ism -> kimga -> dizayn -> yozuv -> tayyor rasm; tilak almashtirish, AI tilak (kuniga 3 bepul, keyin 1 ball), ism/dizayn o'zgartirish, animatsiya (1-chisi bepul, keyin 2 ball, Pro cheksiz), premium dizayn ⭐15, viral belgi (Pro o'chira oladi), inline ulashish",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::const card = d.card ? registerCard",
+            "grep:services/bot/src/card.ts::bot.callbackQuery(/^c:/",
+            "grep:services/bot/src/bot.ts::if (d.card && q.query.trim() === 'card')"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::is refused with the characters message and the flow waits",
+            "test:services/bot/test/card.test.ts::a name over 24 letters is refused with the length message",
+            "test:services/bot/test/card.test.ts::an unknown kind, design or style in a button is ignored",
+            "test:services/bot/test/card.test.ts::buttons that do not belong to the current step are refused"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::a free user has no switch, and pressing it does nothing",
+            "test:services/bot/test/card.test.ts::a locked design opens the Stars invoice",
+            "test:services/bot/test/card.test.ts::a person whose Pro ended gets the mark again"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::export function httpCardApi",
+            "grep:services/bot/src/http-ports.ts::export function grammyCardTelegram",
+            "test:services/bot/test/card-ports.test.ts::startJob: the body carries the key",
+            "test:services/bot/test/card-ports.test.ts::editPhoto: the new file_id"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::every language has every key, non-empty, with the same {placeholders} as uz",
+            "test:packages/shared/test/card.test.ts::every language has every kind with 5 to 8 distinct wishes",
+            "test:services/bot/test/card.test.ts::the card is made in the language of the person"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::every step edits the one message",
+            "test:services/bot/test/card.test.ts::another wish steps through the list, wraps, and edits the picture in place",
+            "test:services/bot/test/card.test.ts::a new name: a side question",
+            "test:services/bot/test/card.test.ts::the first three are free",
+            "test:services/bot/test/card.test.ts::a paid one says so",
+            "test:services/bot/test/card.test.ts::share, failures and limits"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::a second press while the card is being drawn is told to wait",
+            "test:services/bot/test/card.test.ts::the free AI wishes are exactly 3 a day even when pressed in parallel"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B34-ai-free-limit",
+            "mutation:B34-ai-free-giveback",
+            "mutation:B34-ai-free-flag",
+            "mutation:B34-ai-key-gate",
+            "mutation:B34-ai-button-hidden",
+            "mutation:B34-ai-rejected-shown",
+            "mutation:B34-premium-lock",
+            "mutation:B34-premium-state-down",
+            "mutation:B34-mark-pro-only",
+            "mutation:B34-mark-switch-pro-only",
+            "mutation:B34-name-check",
+            "mutation:B34-busy-guard",
+            "mutation:B34-day-zone",
+            "mutation:B34-pg-lock",
+            "mutation:B34-viral-link",
+            "mutation:B34-wallet-param",
+            "mutation:B34-support-closed",
+            "mutation:B34-name-deleted",
+            "mutation:B34-edit-in-place",
+            "mutation:B34-unlock-link"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B34"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/config.ts::CARD_AI_WISH",
+            "grep:docs/bot/STATUS.md::CARD_AI_WISH"
+          ]
+        }
+      }
     }
   ]
 }

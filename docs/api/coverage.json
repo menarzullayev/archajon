@@ -3698,73 +3698,103 @@
     },
     {
       "id": "AP46",
-      "name": "Taklif balli (ARCHA.62 B5): havola orqali kelgan yangi odam o'z archasini yaratsa yoki TAKLIF QILGAN odamning archasiga taxmin qilsa +1 (bir do'st — bir marta, ledger himoyasi saqlanadi); kirishning o'zi ball bermaydi",
-      "moneyCritical": true,
+      "securityCritical": true,
+      "name": "Tabrik kartasi uchun bot yo'llari (ARCHA.61): GET /internal/users/:id/card, POST .../card/unlock, POST .../card/jobs, GET .../card/jobs/:jobId (+ /file): HMAC, premium dizayn egaligi, Pro, narx (rasm bepul, animatsiya, AI tilak), matn bloklash, soatlik chegara, AI tilak moderatsiyasi va ball qaytarish",
       "cells": {
         "route": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/routes/trees.ts::async function creditReferral"
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/jobs'",
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/unlock'",
+            "grep:services/api/src/routes/card-internal.ts::app.get('/internal/users/:id/card/jobs/:jobId/file'"
           ]
         },
         "validation": {
-          "status": "na",
-          "why": "no new input: the inviter is read from core.users.referrer_id, never from the request"
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::refuses %s (400) and does nothing",
+            "test:services/api/test/card-internal.test.ts::refuses a free design (404), an owned one (409), an unknown one and extra fields (400)",
+            "test:services/api/test/card-internal.test.ts::is 404 for another kind of job"
+          ]
         },
         "auth": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+            "test:services/api/test/card-internal.test.ts::a ledger that is down answers 502, a bad id 400, no signature 401",
+            "test:services/api/test/card-internal.test.ts::a ledger that is down for the entitlement check is 502",
+            "test:services/api/test/security.test.ts::internal routes refuse missing, forged, stale and body-mismatched signatures"
           ]
         },
         "errors": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/auth.test.ts::a user nobody invited triggers no referral call; a failing ledger never fails the tree or the guess"
+            "test:services/api/test/card-internal.test.ts::a premium design needs the entitlement (403 DESIGN_LOCKED)",
+            "test:services/api/test/card-internal.test.ts::an AI wish: free ones are never charged",
+            "test:services/api/test/card-internal.test.ts::pictures are limited per hour",
+            "test:services/api/test/card-internal.test.ts::the name and the wish go through the text blocklist"
           ]
         },
         "effect": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/auth.test.ts::B5: the referral point is paid when the newcomer creates their own tree, once",
-            "test:services/api/test/auth.test.ts::B5: ... or when the newcomer guesses on the INVITER"
+            "test:services/api/test/card-internal.test.ts::a card picture is free: no ledger call",
+            "test:services/api/test/card-internal.test.ts::an animation: the ledger charges card_video",
+            "test:services/api/test/card-internal.test.ts::a blocked AI wish is never shown"
           ]
         },
         "caller": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/ledger-client.ts::creditReferral"
+            "grep:services/bot/src/http-ports.ts::export function httpCardApi",
+            "test:services/bot/test/card-ports.test.ts::startJob: the body carries the key"
           ]
         },
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/auth.test.ts::opening the app credits NOTHING",
-            "test:services/api/test/auth.test.ts::never self-refers and does not credit existing users"
+            "test:services/api/test/card-internal.test.ts::says who is Pro, which premium designs are owned",
+            "test:services/api/test/card-internal.test.ts::a retry with the same key is the same job",
+            "test:services/api/test/card-internal.test.ts::an empty AI wish is rejected too"
           ]
         },
         "race": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/load-race.test.ts::scenario 2: parallel newcomers through one tree link are credited once each"
+            "test:services/api/test/card-internal.test.ts::a retry with the same key is the same job",
+            "grep:services/api/src/routes/jobs.ts::export async function startJob"
           ]
         },
         "mutation": {
           "status": "ok",
           "evidence": [
-            "mutation:AP46-no-tree-credit",
-            "mutation:AP46-no-guess-credit",
-            "mutation:AP46-any-tree",
-            "mutation:AP46-ledger-fatal"
+            "mutation:AP46-design-lock",
+            "mutation:AP46-pro-video-free",
+            "mutation:AP46-wish-free-flag",
+            "mutation:AP46-image-free",
+            "mutation:AP46-blocklist",
+            "mutation:AP46-name-rule",
+            "mutation:AP46-moderate-wish",
+            "mutation:AP46-refund-rejected",
+            "mutation:AP46-hmac",
+            "mutation:AP46-rate-limit",
+            "mutation:AP46-unlock-owned",
+            "mutation:AP46-unlock-free",
+            "mutation:AP46-own-jobs-only"
           ]
         },
         "openapi": {
-          "status": "na",
-          "why": "no route or schema changed"
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/internal/users/{id}/card/jobs",
+            "grep:docs/api/openapi.json::DESIGN_LOCKED",
+            "grep:docs/api/openapi.json::TEXT_BLOCKED"
+          ]
         },
         "ops": {
-          "status": "na",
-          "why": "no scheduled work"
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP46"
+          ]
         }
       }
     }

@@ -2258,6 +2258,144 @@
         "test/visibility-flags-sql.test.ts > 0028 visibility + marathon flags > the SQL test file passes on a fresh database"
       ],
       "seconds": 20.2
+    },
+    {
+      "id": "AP46-design-lock",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it"
+      ],
+      "seconds": 12.5
+    },
+    {
+      "id": "AP46-pro-video-free",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "an animation: the ledger charges card_video (the first one is free there); Pro is never charged",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > an animation: the ledger charges card_video (the first one is free there); Pro is never charged"
+      ],
+      "seconds": 12.2
+    },
+    {
+      "id": "AP46-wish-free-flag",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "an AI wish: free ones are never charged, the others cost card_ai_wish; no points is 409",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > an AI wish: free ones are never charged, the others cost card_ai_wish; no points is 409"
+      ],
+      "seconds": 12.4
+    },
+    {
+      "id": "AP46-image-free",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "a card picture is free: no ledger call, the job is queued with the validated params",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a card picture is free: no ledger call, the job is queued with the validated params"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "id": "AP46-blocklist",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "the name and the wish go through the text blocklist; nothing is charged or queued",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the name and the wish go through the text blocklist; nothing is charged or queued"
+      ],
+      "seconds": 13.3
+    },
+    {
+      "id": "AP46-name-rule",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "refuses link in the name (400) and does nothing",
+        "refuses digits first (400) and does nothing",
+        "refuses name too long (400) and does nothing",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses link in the name (400) and does nothing",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses digits first (400) and does nothing"
+      ],
+      "seconds": 14.9
+    },
+    {
+      "id": "AP46-moderate-wish",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "a blocked AI wish is never shown: state rejected, and the point is refunded under the job key",
+        "an empty AI wish is rejected too",
+        "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > a blocked AI wish is never shown: state rejected, and the point is refunded under the job key",
+        "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > an empty AI wish is rejected too"
+      ],
+      "seconds": 15.2
+    },
+    {
+      "id": "AP46-refund-rejected",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "a blocked AI wish is never shown: state rejected, and the point is refunded under the job key",
+        "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > a blocked AI wish is never shown: state rejected, and the point is refunded under the job key"
+      ],
+      "seconds": 21.1
+    },
+    {
+      "id": "AP46-hmac",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "a ledger that is down answers 502, a bad id 400, no signature 401",
+        "a ledger that is down for the entitlement check is 502 and nothing is queued; no signature is 401",
+        "streams the finished picture or video of the person's own job, nothing else",
+        "test/card-internal.test.ts > GET /internal/users/:id/card > a ledger that is down answers 502, a bad id 400, no signature 401",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a ledger that is down for the entitlement check is 502 and nothing is queued; no signature is 401"
+      ],
+      "seconds": 26.3
+    },
+    {
+      "id": "AP46-rate-limit",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "pictures are limited per hour (own budget), animations and wishes have a smaller one",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > pictures are limited per hour (own budget), animations and wishes have a smaller one"
+      ],
+      "seconds": 29.8
+    },
+    {
+      "id": "AP46-unlock-owned",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock > refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502"
+      ],
+      "seconds": 31.4
+    },
+    {
+      "id": "AP46-unlock-free",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock > refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502"
+      ],
+      "seconds": 32.4
+    },
+    {
+      "id": "AP46-own-jobs-only",
+      "cap": "AP46",
+      "caught": true,
+      "failedTests": [
+        "is 404 for another kind of job, someone else's job and an unknown id; 400 for a malformed id or query",
+        "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > is 404 for another kind of job, someone else's job and an unknown id; 400 for a malformed id or query"
+      ],
+      "seconds": 31.5
     }
   ]
 }
