@@ -2,7 +2,7 @@ import type { Lang } from '@archajon/shared';
 
 export interface LlmPort {
   /** Returns the generated text. Must throw on provider errors. */
-  generate(req: { prompt: string; language: Lang }): Promise<{ text: string }>;
+  generate(req: { prompt: string; language: Lang; /** 'wish': one short greeting-card wish for a kind of person (`prompt` is the kind); default: a poem about `prompt` */ task?: 'wish' }): Promise<{ text: string }>;
 }
 export interface ImagePort {
   generate(req: { prompt: string; inputPath?: string }): Promise<{ bytes: Uint8Array; ext: 'png' | 'jpg' }>;
@@ -14,9 +14,18 @@ export interface GreetingPort {
   /** Renders to `outPath` (the caller owns temp-file/rename handling). */
   render(req: { name: string; recipientKind: string; language: string; outPath: string }): Promise<{ frames: number; fps: number }>;
 }
+export interface CardRequest { name: string; recipientKind: string; language: string; design: string; style: string; wish: string; mark: boolean; outPath: string }
+/** ARCHA.61: the chat card, drawn on the server. */
+export interface CardPort {
+  /** A PNG of the finished card. */
+  still(req: CardRequest): Promise<void>;
+  /** The animated card: a 6 s h264 clip with a music-box tune. */
+  video(req: CardRequest): Promise<{ frames: number; fps: number }>;
+}
 export interface Ports {
   llm: LlmPort;
   image: ImagePort;
   video: VideoPort;
   greeting: GreetingPort;
+  card: CardPort;
 }

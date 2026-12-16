@@ -1809,51 +1809,60 @@
     },
     {
       "id": "W28",
-      "name": "Ikkinchi kunlik marafon 'eng ko'p taklif' (ARCHA.62 B6, migratsiya 0039): core.marathon_invite_scores, core.close_marathons ikki turni yopadi, sovrin marathon_invites sababi bilan to'lanadi",
+      "name": "Tabrik kartasi joblari (ARCHA.61): card_image (PNG, Remotion renderStill), card_video (6 s MP4 qor, yulduz, musiqa) va card_wish (AI tilak); parametrlar, chiqish nomi job id bo'yicha, yiqilganda ball qaytarish",
       "cells": {
         "handler": {
           "status": "ok",
           "evidence": [
-            "grep:packages/db/migrations/0039_points_in_chat.sql::function core.marathon_invite_scores"
+            "grep:services/worker/src/handlers.ts::case 'card_image'",
+            "grep:services/worker/src/handlers.ts::case 'card_video'",
+            "grep:services/worker/src/handlers.ts::case 'card_wish'",
+            "test:services/worker/test/card.test.ts::card_image: draws a PNG named by the job id",
+            "test:services/worker/test/card.test.ts::real card render"
           ]
         },
         "input": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/marathon-invites.test.ts::counts a friend once, on the day they created their tree or first guessed"
+            "test:services/worker/test/card.test.ts::card_image refuses %s",
+            "test:services/worker/test/card.test.ts::card_wish refuses a name or a prompt",
+            "grep:services/worker/src/params.ts::card_image: z.strictObject(CardLook)"
           ]
         },
         "role": {
           "status": "na",
-          "why": "the same core role and the same core.close_marathons schedule as W18"
+          "why": "o'sha jobs roli va o'sha jarayon; yangi vakolat yo'q"
         },
         "idempotency": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/marathon-invites.test.ts::is paid through the REAL ledger under marathon_invites, once"
+            "test:services/worker/test/card.test.ts::card_image: draws a PNG named by the job id",
+            "grep:packages/db/migrations/0040_card_chat.sql::AJ_JOB_KEY_REUSED"
           ]
         },
         "retry": {
-          "status": "na",
-          "why": "a prize the ledger refused stays unpaid and is retried by payRewards (W17)"
-        },
-        "race": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/marathon-invites.test.ts::is closed once under 12 parallel closers"
+            "test:services/worker/test/card.test.ts::card_wish with an empty completion fails the job",
+            "test:services/worker/test/job-refund.test.ts::refunds the spend key once"
           ]
+        },
+        "race": {
+          "status": "na",
+          "why": "yangi umumiy holat yo'q: har job o'z job id nomli fayliga yozadi"
         },
         "mutation": {
           "status": "ok",
           "evidence": [
-            "mutation:W28-day-end",
-            "mutation:W28-other-tree",
-            "mutation:W28-deleted",
-            "mutation:W28-inviter-zone",
-            "mutation:W28-tiebreak",
-            "mutation:W28-reason",
-            "mutation:W28-worker-reason",
-            "mutation:W28-top100"
+            "mutation:W28-wish-task",
+            "mutation:W28-wish-cut",
+            "mutation:W28-wish-empty",
+            "mutation:W28-name-rule",
+            "mutation:W28-design-enum",
+            "mutation:W28-mark-required",
+            "mutation:W28-output-name",
+            "mutation:W28-still-cleanup",
+            "mutation:W28-video-frames"
           ]
         },
         "ops": {

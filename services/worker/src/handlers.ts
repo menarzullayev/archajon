@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { CARD_WISH_MAX } from '@archajon/shared';
 import { PermanentError, parseParams, resolveInside, type JobKind } from './params.js';
 import type { Ports } from './ports.js';
 
@@ -27,6 +28,15 @@ export function selfiePath(mediaDir: string, kind: string, params: unknown): str
   } catch {
     return undefined;
   }
+}
+
+/** An AI wish as shown on the card: one paragraph, quotes and line breaks removed, cut at the last full sentence if over the limit. Empty = unusable. */
+export function cardWishText(raw: string): string {
+  const t = raw.replace(/[\s\u0000-\u001f]+/g, ' ').replace(/^["'«»“”„‘’\s]+|["'«»“”„‘’\s]+$/g, '').trim();
+  if ([...t].length <= CARD_WISH_MAX) return t;
+  const cut = [...t].slice(0, CARD_WISH_MAX).join('');
+  const end = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('؟'), cut.lastIndexOf('?'));
+  return end > 40 ? cut.slice(0, end + 1) : cut.trimEnd();
 }
 
 export type HandlerResult = { result: Record<string, unknown> };
@@ -56,6 +66,35 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
       await writeFile(o.tmp, gen.bytes);
       await rename(o.tmp, o.final);
       return { result: { file: o.rel, bytes: gen.bytes.byteLength, renderMs: ms() } };
+    }
+    case 'card_wish': {
+      const p = parseParams('card_wish', job.params);
+      const { text } = await ports.llm.generate({ prompt: p.recipientKind, language: p.language, task: 'wish' });
+      const wish = cardWishText(text);
+      if (!wish) throw new Error('empty completion');
+      return { result: { text: wish, renderMs: ms() } };
+    }
+    case 'card_image': {
+      const p = parseParams('card_image', job.params);
+      const o = outPaths(mediaDir, job.id, 'png');
+      try {
+        await ports.card.still({ ...p, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };
+      } finally {
+        await rm(o.tmp, { force: true });
+      }
+    }
+    case 'card_video': {
+      const p = parseParams('card_video', job.params);
+      const o = outPaths(mediaDir, job.id, 'mp4');
+      try {
+        const { frames, fps } = await ports.card.video({ ...p, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, frames, videoFps: fps, renderMs: ms() } };
+      } finally {
+        await rm(o.tmp, { force: true });
+      }
     }
     case 'greeting_video': {
       const p = parseParams('greeting_video', job.params);

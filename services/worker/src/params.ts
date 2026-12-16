@@ -1,7 +1,7 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import { realpathSync } from 'node:fs';
 import { z } from 'zod';
-import { LANGS } from '@archajon/shared';
+import { CARD_DESIGN_IDS, CARD_KINDS, CARD_STYLES, CARD_WISH_MAX, LANGS } from '@archajon/shared';
 
 /** Thrown for errors a retry cannot fix (bad params, path escape). The runner fails the job at once. */
 export class PermanentError extends Error {}
@@ -16,6 +16,10 @@ const Prompt = z.string().trim().min(1).max(500).refine((s) => !/[\u0000-\u0008\
 /** A selfie path as stored by whoever enqueued the job; confinement is checked separately by resolveInside. */
 const InputPath = z.string().min(1).max(260).refine((s) => !s.includes('\0'), 'NUL in path');
 
+/** ARCHA.61: the look of a chat card. The wish may hold any text (it is drawn, never run), but no control characters. */
+const CardWish = z.string().trim().min(1).max(CARD_WISH_MAX).refine((s) => !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s), 'control characters');
+const CardLook = { name: Name, recipientKind: z.enum(CARD_KINDS), language: Language, design: z.enum(CARD_DESIGN_IDS), style: z.enum(CARD_STYLES), wish: CardWish, mark: z.boolean() };
+
 export const ParamSchemas = {
   poem: z.strictObject({ prompt: Prompt, language: Language }),
   ai_image: z.strictObject({ prompt: Prompt, inputPath: InputPath.optional() }),
@@ -25,6 +29,9 @@ export const ParamSchemas = {
     recipientKind: z.enum(['friend', 'family', 'colleague', 'teacher']),
     language: Language,
   }),
+  card_image: z.strictObject(CardLook),
+  card_video: z.strictObject(CardLook),
+  card_wish: z.strictObject({ recipientKind: z.enum(CARD_KINDS), language: Language }),
 } as const;
 
 export type JobKind = keyof typeof ParamSchemas;

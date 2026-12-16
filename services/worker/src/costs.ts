@@ -15,6 +15,9 @@ export const COST_MICRO_USD = {
   ai_image: 40_000,
   ai_video: 700_000,   // Veo 3.1 Fast, one 6-8 s clip: $0.60-0.80 (IQTISODIYOT-BIRLIK.md)
   greeting_video: 2_000,
+  card_image: 3_000,    // ARCHA.61: a still of the Remotion composition, CPU only
+  card_video: 8_000,    // ARCHA.61: 6 s of frames with audio, CPU only
+  card_wish: 1_500,     // ARCHA.61: one short completion, like a poem
 } as const satisfies Record<EventPayload<'job.requested.v1'>['kind'], number>;
 
 export function costFor(kind: Kind): number {

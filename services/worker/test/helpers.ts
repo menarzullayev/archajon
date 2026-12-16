@@ -19,17 +19,22 @@ export const config = (dir: string, workerId: string, o: Partial<WorkerConfig> =
   workerId, inputMaxAgeMs: 24 * 3600_000, ...o,
 });
 
-export type Calls = { llm: unknown[]; image: unknown[]; video: unknown[]; greeting: unknown[] };
+export type Calls = { llm: unknown[]; image: unknown[]; video: unknown[]; greeting: unknown[]; card: unknown[] };
 
 /** Fake ports; `fail` makes every port throw. Never touches the network or a browser. */
 export function fakePorts(o: { fail?: string; llmDelayMs?: number } = {}): { ports: Ports; calls: Calls } {
-  const calls: Calls = { llm: [], image: [], video: [], greeting: [] };
+  const calls: Calls = { llm: [], image: [], video: [], greeting: [], card: [] };
   const maybeFail = () => { if (o.fail) throw new Error(o.fail); };
   const ports: Ports = {
     llm: { generate: async (r) => { calls.llm.push(r); if (o.llmDelayMs) await new Promise((x) => setTimeout(x, o.llmDelayMs)); maybeFail(); return { text: `poem for ${r.prompt}` }; } },
     image: { generate: async (r) => { calls.image.push(r); maybeFail(); return { bytes: Buffer.from('PNGDATA'), ext: 'png' as const }; } },
     video: { generate: async (r) => { calls.video.push(r); maybeFail(); return { bytes: Buffer.from('MP4DATA') }; } },
     greeting: { render: async (r) => { calls.greeting.push(r); maybeFail(); writeFileSync(r.outPath, 'MP4'); return { frames: 180, fps: 30 }; } },
+    card: {
+      // a renderer that dies half way leaves a partial file behind: the handler must clean it up
+      still: async (r) => { calls.card.push(['still', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
+      video: async (r) => { calls.card.push(['video', r]); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 180, fps: 30 }; },
+    },
   };
   return { ports, calls };
 }

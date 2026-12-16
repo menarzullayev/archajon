@@ -3,7 +3,7 @@ import { loadEnv, toConfig } from './config.js';
 import { startHealth } from './health.js';
 import { sweep } from './janitor.js';
 import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
-import { remotionGreeting } from './render.js';
+import { remotionCard, remotionGreeting } from './render.js';
 import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
 import { clamdEngine } from './clamd.js';
@@ -22,7 +22,7 @@ const llm: LlmPort = env.LLM_PROVIDER === 'gemini'
   : env.OPENAI_API_KEY ? openaiLlm(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
 const image: ImagePort = env.OPENAI_API_KEY ? openaiImage(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
 const video: VideoPort = env.GEMINI_API_KEY ? geminiVideo(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY');
-const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
+const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }), card: remotionCard({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
 
 const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
 const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;

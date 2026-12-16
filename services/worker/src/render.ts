@@ -1,16 +1,18 @@
 import { bundleVideo } from './bundle.js';
-import type { GreetingPort } from './ports.js';
+import type { CardPort, CardRequest, GreetingPort } from './ports.js';
 
 const COMPOSITION = 'Greeting';
 
-/** Remotion greeting renderer. The bundle is built once per process; heavy deps are imported lazily. */
+// One bundle of apps/video per process, shared by the greeting and the card renderers; heavy deps are imported lazily.
+let bundled: Promise<string> | undefined;
+const bundleOnce = () => (bundled ??= bundleVideo().catch((e) => { bundled = undefined; throw e; }));
+
+/** Remotion greeting renderer. */
 export function remotionGreeting(opts: { browserExecutable?: string | undefined; concurrency?: number } = {}): GreetingPort {
-  let serveUrl: Promise<string> | undefined;
   return {
     async render({ name, recipientKind, language, outPath }) {
       const { renderMedia, selectComposition } = await import('@remotion/renderer');
-      serveUrl ??= bundleVideo().catch((e) => { serveUrl = undefined; throw e; });
-      const url = await serveUrl;
+      const url = await bundleOnce();
       const inputProps = { name, recipientKind, language };
       const browserExecutable = opts.browserExecutable ?? null;
       const chromiumOptions = { gl: 'swangle' as const };
@@ -20,6 +22,31 @@ export function remotionGreeting(opts: { browserExecutable?: string | undefined;
         ...(opts.concurrency ? { concurrency: opts.concurrency } : {}),
       });
       return { frames: composition.durationInFrames, fps: composition.fps };
+    },
+  };
+}
+
+/** ARCHA.61: the chat card (a PNG still and a 6 s clip) from the Card and CardVideo compositions. */
+export function remotionCard(opts: { browserExecutable?: string | undefined; concurrency?: number } = {}): CardPort {
+  const common = async (id: 'Card' | 'CardVideo', r: CardRequest) => {
+    const { selectComposition } = await import('@remotion/renderer');
+    const { outPath: _o, ...inputProps } = r;
+    const serveUrl = await bundleOnce();
+    const browserExecutable = opts.browserExecutable ?? null;
+    const chromiumOptions = { gl: 'swangle' as const };
+    return { serveUrl, inputProps, browserExecutable, chromiumOptions, composition: await selectComposition({ serveUrl, id, inputProps, browserExecutable, chromiumOptions }) };
+  };
+  return {
+    async still(r) {
+      const { renderStill } = await import('@remotion/renderer');
+      const c = await common('Card', r);
+      await renderStill({ composition: c.composition, serveUrl: c.serveUrl, output: r.outPath, inputProps: c.inputProps, imageFormat: 'png', browserExecutable: c.browserExecutable, chromiumOptions: c.chromiumOptions });
+    },
+    async video(r) {
+      const { renderMedia } = await import('@remotion/renderer');
+      const c = await common('CardVideo', r);
+      await renderMedia({ composition: c.composition, serveUrl: c.serveUrl, codec: 'h264', outputLocation: r.outPath, inputProps: c.inputProps, browserExecutable: c.browserExecutable, chromiumOptions: c.chromiumOptions, ...(opts.concurrency ? { concurrency: opts.concurrency } : {}) });
+      return { frames: c.composition.durationInFrames, fps: c.composition.fps };
     },
   };
 }
