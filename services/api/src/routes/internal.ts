@@ -6,16 +6,28 @@ import { internalBody } from '../internal-auth.ts';
 import { track } from '../funnel.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
 import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
+import * as L from '../letters-core.ts';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
 export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE) });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
+const Id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
+/** ARCHA.63: what the bot may ask about a person's letters (one door, one op per call; the person is named in the path, the HMAC says the bot is asking). */
+export const LettersOp = z.discriminatedUnion('op', [
+  z.strictObject({ op: z.literal('status') }), z.strictObject({ op: z.literal('inbox') }), z.strictObject({ op: z.literal('sent') }), z.strictObject({ op: z.literal('targets') }),
+  z.strictObject({ op: z.literal('write'), treeId: z.string().uuid(), body: z.string().trim().min(1).max(500), self: z.boolean().optional() }),
+  z.strictObject({ op: z.literal('unlock'), letterId: Id }), z.strictObject({ op: z.literal('unlockAll') }),
+  z.strictObject({ op: z.literal('invoice'), letterId: Id.optional() }),
+  z.strictObject({ op: z.literal('block'), letterId: Id, on: z.boolean() }),
+  z.strictObject({ op: z.literal('delete'), letterId: Id }),
+]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Service-to-service endpoints for the bot. They sit outside /v1 (no session) and are protected only by the HMAC. */
-export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps): void {
+export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
+  const { sql, config, now } = deps;
   const userId = (c: Ctx): number => {
     const uid = Number(c.req.param('id'));
     if (!Number.isSafeInteger(uid) || uid <= 0) throw new ApiError(400, 'INVALID_ID');
@@ -121,5 +133,25 @@ export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps):
     const name = b.name as FunnelEventName;
     if (!FunnelEvents[name].safeParse(b.props).success) throw new ApiError(400, 'INVALID_BODY');
     try { return c.json({ tracked: await track(sql, config.ANON_PEPPER, b.userId, name, b.props as never) }); } catch { return c.json({ tracked: false }); }
+  });
+
+  // ARCHA.63: the chat's letters (status message, lists, writing, early opening, blocking). Same rules as /v1: the API logic is shared (letters-core.ts).
+  app.post('/internal/users/:id/letters', async (c) => {
+    const uid = userId(c);
+    const b = await json(c, LettersOp);
+    const [u] = await sql`select 1 from core.users where id = ${uid} and deleted_at is null and banned_at is null`;
+    if (!u) throw new ApiError(404, 'NO_ACCOUNT');
+    switch (b.op) {
+      case 'status': return c.json(await L.status(deps, uid));
+      case 'inbox': return c.json(await L.inbox(deps, uid));
+      case 'sent': return c.json(await L.sent(deps, uid));
+      case 'targets': return c.json(await L.targets(deps, uid));
+      case 'write': return c.json(await L.writeLetter(deps, uid, b.treeId.toLowerCase(), b.body, b.self === true), 201);
+      case 'unlock': return c.json(await L.unlockOne(deps, uid, b.letterId));
+      case 'unlockAll': return c.json(await L.unlockAll(deps, uid));
+      case 'invoice': return c.json(await L.earlyInvoice(deps, uid, b.letterId ?? null), 201);
+      case 'block': return c.json(await L.block(deps, uid, b.letterId, b.on));
+      case 'delete': return c.json(await L.remove(deps, uid, b.letterId));
+    }
   });
 }

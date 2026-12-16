@@ -77,6 +77,24 @@ describe('outbox reactions on real databases', () => {
     await expect(outboxHandler('core', port)({ id: 9, topic: 'user.deleted.v1', payload: { userId: u } })).resolves.toBeUndefined();   // at-least-once: the repeat is harmless
   });
 
+  it('a paid Stars unlock opens a closed letter of the owner against the real core; a replay and another person\'s event change nothing, a self letter stays sealed', async () => {
+    const owner = await user(); const author = await user(); const stranger = await user();
+    const [t] = await admin<{ id: string }[]>`insert into core.trees(owner_id, title, topic) values (${owner}, 'u', 'friends') returning id`;
+    const [a] = await admin<{ id: number }[]>`insert into core.letters(tree_id, author_id, body, opens_at) values (${t!.id}, ${author}, 'one', now() + interval '30 days') returning id`;
+    const [b] = await admin<{ id: number }[]>`insert into core.letters(tree_id, author_id, body, opens_at) values (${t!.id}, ${author}, 'two', now() + interval '30 days') returning id`;
+    const [s] = await admin<{ id: number }[]>`insert into core.letters(tree_id, author_id, body, opens_at, self_letter) values (${t!.id}, ${owner}, 'self', now() + interval '400 days', true) returning id`;
+    const open = async (id: number) => (await admin`select core.letter_is_open(${id}) as o`)[0]!.o as boolean;
+    const h = outboxHandler('ledger', port);
+    await h({ id: 30, topic: 'letter.unlock_paid.v1', payload: { ownerId: stranger, letterId: Number(a!.id), chargeId: 'ch-s', stars: 15 } });
+    expect([await open(Number(a!.id)), await open(Number(b!.id))]).toEqual([false, false]);   // not the owner: nothing opens
+    await h({ id: 31, topic: 'letter.unlock_paid.v1', payload: { ownerId: owner, letterId: Number(a!.id), chargeId: 'ch-1', stars: 15 } });
+    await h({ id: 31, topic: 'letter.unlock_paid.v1', payload: { ownerId: owner, letterId: Number(a!.id), chargeId: 'ch-1', stars: 15 } });
+    expect([await open(Number(a!.id)), await open(Number(b!.id))]).toEqual([true, false]);
+    await h({ id: 32, topic: 'letter.unlock_paid.v1', payload: { ownerId: owner, letterId: null, chargeId: 'ch-2', stars: 39 } });
+    expect([await open(Number(a!.id)), await open(Number(b!.id)), await open(Number(s!.id))]).toEqual([true, true, false]);
+    expect((await admin`select count(*)::int as n from core.letter_unlocks where owner_id = ${owner}`)[0]!.n).toBe(2);
+  });
+
   it('gift paid and gift refunded work against the real core (record_gift / remove_gift) and repeat safely', async () => {
     const owner = await user(); const sender = await user();
     const [t] = await admin<{ id: string }[]>`insert into core.trees(owner_id, title, topic) values (${owner}, 'g', 'friends') returning id`;

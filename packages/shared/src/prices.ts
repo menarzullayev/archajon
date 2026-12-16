@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-16.3';
+export const PRICES_VERSION = '2026-12-16.4';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -22,6 +22,7 @@ export const POINT_COSTS = {
   letter_unlock: 3, // open one wish letter before it is due (ARCHA.19)
   card_ai_wish: 1, // ARCHA.61: an AI wish for a chat card, after the 3 free a day
   card_video: 2, // ARCHA.61: an animated chat card; the first one per user is free, Pro is unlimited
+  letters_unlock_all: 10, // open every closed letter in the box at once (ARCHA.63 M9)
   ai_video: 35, // Veo costs ~$0.60-0.80 per clip: 35 points keeps a margin of about 50% (ARCHA.21)
 } as const;
 export type PointCostId = keyof typeof POINT_COSTS;
@@ -49,3 +50,11 @@ export const MAX_POINTS_PER_PURCHASE = 100;
 export function findPack(id: string) {
   return POINT_PACKS.find((p) => p.id === id);
 }
+
+/** ARCHA.63 M9: opening early for Telegram Stars (XTR) instead of points: one letter, or every closed letter in the box. */
+export const LETTER_UNLOCK_STARS = { one: 15, all: 39 } as const;
+
+/** ARCHA.63 M7: letters one person may write per local day (Pro: a higher total), and at most this many to one tree. */
+export const LETTER_LIMITS = { daily: 20, proDaily: 50, perTree: 3 } as const;
+/** ARCHA.63 M8: after the first letter, one random word of the body is shown every 3 days, 3 words at most; only words longer than 4 letters. */
+export const LETTER_HINTS = { everyDays: 3, maxWords: 3, minLetters: 5 } as const;

@@ -21,7 +21,7 @@ const callback = (from: typeof U, data: string, o: { id?: string; fromStart?: bo
 /** ARCHA.57: the first line greets by name; the full menu follows the state button(s). */
 const hello = (l: Lang, body: string, name = 'Ali') => `${t(l, 'startHello').replace('{name}', name)}\n\n${body}`;
 const menu = (l: Lang, main: unknown[]) => [...main,
-  [{ text: t(l, 'btnMenuLetters'), webApp: miniApp('letters') }, { text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }],
+  [{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }, { text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }],
   [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
   [{ text: t(l, 'btnHow'), callbackData: 'how' }, { text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]).replace('🌐', LANG_FLAGS[l]), callbackData: 'lang:menu' }]];
 const stateRow = async (id: number) => (await h.sql`select lang, step, data from bot.user_state where user_id = ${id}`)[0];
@@ -641,7 +641,7 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
     expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
     expect(tg.sent).toHaveLength(4);
-    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done']);
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done', 'letter_received']);
   });
   it('without /stop (or without the check wired) everything is sent', async () => {
     for (const isOff of [async () => false, undefined]) {

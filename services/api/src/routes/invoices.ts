@@ -9,7 +9,7 @@ export const InvoiceBody = z.strictObject({ itemId: z.string().regex(/^[a-z0-9_]
 
 // what the ledger says -> what the Mini App sees
 const MAP: Record<string, [ApiError['status'], string]> = {
-  UNKNOWN_ITEM: [404, 'UNKNOWN_ITEM'], GIFT_TARGET_REQUIRED: [422, 'GIFT_TARGET_REQUIRED'], GIFT_TO_SELF: [422, 'GIFT_TO_SELF'],
+  UNKNOWN_ITEM: [404, 'UNKNOWN_ITEM'], GIFT_TARGET_REQUIRED: [422, 'GIFT_TARGET_REQUIRED'], GIFT_TO_SELF: [422, 'GIFT_TO_SELF'], LETTER_TARGET_REQUIRED: [422, 'LETTER_TARGET_REQUIRED'],
   TOO_MANY_OPEN_INVOICES: [429, 'TOO_MANY_OPEN_INVOICES'], TELEGRAM_INVOICE_FAILED: [502, 'PAYMENT_UNAVAILABLE'],
 };
 

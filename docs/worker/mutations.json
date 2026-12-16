@@ -1724,6 +1724,18 @@
         "test/card.test.ts"
       ],
       "why": "the render statistics would be wrong"
+    },
+    {
+      "id": "W29-unlock-ref",
+      "cap": "W29",
+      "file": "services/worker/src/outbox-consumer.ts",
+      "find": "[u.ownerId, u.letterId, `stars:${u.chargeId}`]",
+      "replace": "[u.ownerId, u.letterId, `stars:x`]",
+      "pkg": "services/worker",
+      "tests": [
+        "test/maintenance.test.ts"
+      ],
+      "why": "every paid opening would carry the same reference instead of its charge"
     }
   ]
 }

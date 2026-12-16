@@ -3,9 +3,11 @@ import { z } from 'zod';
 import { ct, links, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
 import { memoryState } from './state.js';
+import { memoryDrafts } from './drafts.js';
+import { registerLetters } from './letters.js';
 import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
 import { aliasCommands } from './commands.js';
@@ -28,6 +30,8 @@ export interface BotDeps {
   payQueue?: PayQueuePort;
   /** The bot's own memory (language, /stop switch, command rate limit). Absent: process memory only (tests); production passes pgState. */
   state?: StatePort;
+  /** ARCHA.63: the letter a person is writing in the chat (bot.user_state). Absent: process memory only (tests); production passes pgDrafts. */
+  drafts?: DraftPort;
   /** ARCHA.32: Telegram file_id or https URL of the first-message animation. Absent: text only. */
   startAnimation?: string;
   /** ARCHA.62: the points screens in the chat (home, spend, buy, send, marathon, rating, rules). Absent: "🎯 Ballarim" opens the Mini App wallet as before. */
@@ -164,6 +168,13 @@ export function createBot(d: BotDeps): Bot {
     if (!m) return Promise.resolve(false);
     return d.tg.editMessage(m.chat.id, m.message_id, text, buttons, !('text' in m && typeof m.text === 'string'));
   };
+  // ARCHA.63: the wishes box in the chat (status message, lists, writing a letter, opening early)
+  const drafts = d.drafts ?? memoryDrafts();
+  const lettersUi = registerLetters(bot, {
+    api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate,
+    reply: (ctx, text, buttons) => reply(ctx, text, buttons),
+    zoneOf: async (ctx) => (statusSeen.get(ctx.update) ?? (ctx.from ? await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null) : null))?.timezone ?? null,
+  });
   // ARCHA.57 G2: the real players count, asked of the API at most every 10 minutes (a failure keeps the last known value)
   let players: { n: number | null; at: number } = { n: null, at: 0 };
   const now = () => (d.now ? d.now() : new Date());
@@ -184,7 +195,7 @@ export function createBot(d: BotDeps): Bot {
   const menu = (l: Lang, main: Button[][]): Button[][] => [
     ...main,
     ...(d.card ? [[{ text: ct(l).menuCard, callbackData: 'c:new' }]] : []),
-    [{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }, d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
+    [{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }, d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
     [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
     [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
   ];
@@ -318,7 +329,8 @@ export function createBot(d: BotDeps): Bot {
   simple('top', 'top', 'btnTop', 'top');
   simple('karta', 'karta', 'btnCard', 'card');
   simple('video', 'video', 'btnVideo', 'video');
-  simple('maktub', 'maktub', 'btnLetters', 'letters');
+  // ARCHA.63: in a private chat /maktub is the box itself; in a group it points to the Mini App as before
+  bot.command('maktub', (ctx) => (isPrivate(ctx) ? lettersUi.open(ctx, false) : reply(ctx, t(langOf(ctx), 'maktub'), [[open(ctx, t(langOf(ctx), 'btnLetters'), 'letters')]])));
 
   bot.command('qorbobo', (ctx) => {
     const l = langOf(ctx);
@@ -344,6 +356,7 @@ export function createBot(d: BotDeps): Bot {
   });
   bot.command('cancel', async (ctx) => {
     if (d.support && isPrivate(ctx) && ctx.from && await d.support.cancel(ctx.from.id)) return reply(ctx, t(langOf(ctx), 'supportCancelled'));
+    if (isPrivate(ctx) && ctx.from && await drafts.clear(ctx.from.id)) return reply(ctx, t(langOf(ctx), 'ltCancelled'));
     return reply(ctx, t(langOf(ctx), 'unknown'));
   });
   bot.command('privacy', (ctx) => {

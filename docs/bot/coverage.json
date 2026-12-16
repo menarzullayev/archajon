@@ -2574,6 +2574,104 @@
           "why": "no scheduled work; webhook allowed_updates already carries message and callback_query"
         }
       }
+    },
+    {
+      "id": "B36",
+      "name": "Maktublar qutisi chatda (ARCHA.63): /maktub holat xabari (soni, Yangi yilgacha kun+soat, oxirgi ishora, qolgan limit), Qutim/Yuborilganlar ro'yxati xabarni tahrirlab, chatda yozish (qoralama -> Muhrlash, o'ziga), muddatdan oldin ochish (ball yoki Stars), muallifni bloklash, o'chirish, letter_received push",
+      "moneyCritical": true,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/letters.ts::export function registerLetters",
+            "grep:services/bot/src/bot.ts::registerLetters(bot"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/letters.test.ts::500 characters fit, 501 do not",
+            "test:services/bot/test/letters.test.ts::a command while writing is a command",
+            "test:services/bot/test/letters.test.ts::seal with no text, or after the draft expired"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/letters.test.ts::the box buttons are ignored outside a private chat",
+            "test:services/bot/test/letters.test.ts::no tree (or no account)"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async function lettersCall",
+            "test:services/bot/test/letters.test.ts::signs one POST per op",
+            "test:services/bot/test/letters.test.ts::a refusal becomes a LettersError",
+            "grep:services/bot/src/drafts.ts::export function pgDrafts"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/letters.test.ts::every view renders in all seven languages",
+            "test:services/bot/test/letters.test.ts::shows only the first letter of the hint, in every language",
+            "test:services/bot/test/letters.test.ts::the numbers shown follow the state in every language"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/letters.test.ts::empty box: the text, the days and hours",
+            "test:services/bot/test/letters.test.ts::the whole way: choose, send the text",
+            "test:services/bot/test/letters.test.ts::one letter: asks first",
+            "test:services/bot/test/letters.test.ts::the whole box: 10 points or 39 Stars",
+            "test:services/bot/test/letters.test.ts::limits: no slot left",
+            "test:services/bot/test/letters.test.ts::deleting asks first",
+            "test:services/bot/test/letters.test.ts::blocks, then the same button lifts it",
+            "test:services/bot/test/notifier.test.ts::ARCHA.63 M3: letter_received"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "har bosish mustaqil; kunlik limit va muhrlash API tomonida advisory lock ostida (AP46)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B36-page-size",
+            "mutation:B36-max-chars",
+            "mutation:B36-private-only",
+            "mutation:B36-seal-keeps-draft",
+            "mutation:B36-self-flag",
+            "mutation:B36-limit-keeps-draft",
+            "mutation:B36-open-without-ask",
+            "mutation:B36-stars-price-one",
+            "mutation:B36-block-toggle",
+            "mutation:B36-delete-only-sealed",
+            "mutation:B36-inbox-order",
+            "mutation:B36-self-has-buttons",
+            "mutation:B36-countdown-ceil",
+            "mutation:B36-zone-fallback",
+            "mutation:B36-text-eats-commands",
+            "mutation:B36-draft-window",
+            "mutation:B36-draft-wipes-state",
+            "mutation:B36-push-hint-whole",
+            "mutation:B36-push-ignores-stop",
+            "mutation:B36-menu-letters-miniapp"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B36"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "yangi env yo'q; bot.user_state qatoridan foydalanadi (migratsiya 0042 faqat API/ledger uchun)"
+        }
+      }
     }
   ]
 }

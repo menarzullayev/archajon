@@ -24,14 +24,14 @@ describe('wishes box', () => {
   it('before opens_at the owner sees only id, hint and created_at', async () => {
     const r = await post(author, { body: SECRET });
     expect(r.status).toBe(201);
-    expect(Object.keys(r.json).sort()).toEqual(['createdAt', 'id']);
+    expect(Object.keys(r.json).sort()).toEqual(['createdAt', 'id', 'opensAt', 'remaining', 'self', 'treeRemaining']);
     const [row] = await env.admin`select opens_at from core.letters`;
     expect(row?.opens_at.toISOString()).toBe('2026-12-31T19:00:00.000Z'); // 2027-01-01 00:00 Asia/Tashkent
     await env.admin`update core.letters set opens_at = now() + interval '1 day'`;
     const l = await mine();
     expect(l.status).toBe(200);
     expect(l.json.letters).toHaveLength(1);
-    expect(Object.keys(l.json.letters[0]).sort()).toEqual(['createdAt', 'hintLetter', 'id', 'opened']);
+    expect(Object.keys(l.json.letters[0]).sort()).toEqual(['blocked', 'createdAt', 'hintLetter', 'hintWords', 'id', 'opened', 'opensAt', 'self']);
     expect(l.json.letters[0]).toMatchObject({ opened: false, hintLetter: 'Z' });
     expect(l.text).not.toContain(SECRET);
     expect(l.text).not.toContain('authorId');

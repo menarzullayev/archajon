@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.3",
+  "version": "2026-12-16.4",
   "content": {
     "packs": [
       {
@@ -39,7 +39,22 @@
       "letter_unlock": 3,
       "card_ai_wish": 1,
       "card_video": 2,
+      "letters_unlock_all": 10,
       "ai_video": 35
+    },
+    "letterStars": {
+      "one": 15,
+      "all": 39
+    },
+    "letterLimits": {
+      "daily": 20,
+      "proDaily": 50,
+      "perTree": 3
+    },
+    "letterHints": {
+      "everyDays": 3,
+      "maxWords": 3,
+      "minLetters": 5
     },
     "subscription": {
       "id": "pro",

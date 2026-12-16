@@ -9,10 +9,14 @@ export type Item =
   | { kind: 'subscription'; itemId: string; stars: number }
   | { kind: 'gift'; itemId: string; stars: number; giftId: string; treeId: string; ownerId: number }
   /** ARCHA.61: a premium chat-card design, owned for good once paid */
-  | { kind: 'design'; itemId: string; stars: number; designId: string };
+  | { kind: 'design'; itemId: string; stars: number; designId: string }
+  /** ARCHA.63 M9: an early opening paid with Stars: one closed letter (letterId) or the whole box of ownerId (letterId null) */
+  | { kind: 'letter_unlock'; itemId: string; stars: number; letterId: number | null; ownerId: number };
 export type Resolved = { ok: true; item: Item; invoiceId: string | null } | { ok: false; error: string };
 
 export const INVOICE_TTL_MINUTES = 60;
+export const LETTER_ONE = 'letter_unlock_stars';
+export const LETTER_ALL = 'letters_unlock_all_stars';
 export const MAX_OPEN_INVOICES = 10;
 const INV_PREFIX = 'inv:';
 const DESIGN_PREFIX = 'card_design_';
@@ -67,6 +71,11 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
     const designId = inv.item_id.slice(DESIGN_PREFIX.length);
     return isPremiumDesign(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;
   }
+  if (inv.item_id === LETTER_ONE || inv.item_id === LETTER_ALL) {
+    const ownerId = Number(m['ownerId']); const letterId = inv.item_id === LETTER_ONE ? Number(m['letterId']) : null;
+    if (!Number.isInteger(ownerId) || (inv.item_id === LETTER_ONE && !Number.isInteger(letterId))) return BAD;
+    return { ok: true, invoiceId: inv.id, item: { kind: 'letter_unlock', itemId: inv.item_id, stars: inv.stars, letterId, ownerId } };
+  }
   if (inv.item_id === PRO_SUBSCRIPTION.id) return { ok: true, invoiceId: inv.id, item: { kind: 'subscription', itemId: inv.item_id, stars: inv.stars } };
   const points = Number(m['points']);
   if (!Number.isInteger(points) || points <= 0) return BAD;
@@ -74,13 +83,13 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
 }
 
 const NAMES = {
-  uz: { pack: (n: number) => `${n} ball`, packDesc: 'Archajon: ball paketi', pro: 'Archajon Pro (30 kun)', proDesc: 'Pro obuna, har 30 kunda yangilanadi', giftDesc: "Archajon: daraxtga virtual sovg'a", designDesc: "Archajon: karta dizayni, bir marta to'lanadi va cheksiz ishlatiladi" },
-  ru: { pack: (n: number) => `${n} баллов`, packDesc: 'Archajon: пакет баллов', pro: 'Archajon Pro (30 дней)', proDesc: 'Подписка Pro, продлевается каждые 30 дней', giftDesc: 'Archajon: виртуальный подарок на ёлку', designDesc: 'Archajon: дизайн открытки, платится один раз, без ограничений' },
-  en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree', designDesc: 'Archajon: a card design, paid once and yours for good' },
-  kk: { pack: (n: number) => `${n} ұпай`, packDesc: 'Archajon: ұпай пакеті', pro: 'Archajon Pro (30 күн)', proDesc: 'Pro жазылымы, әр 30 күн сайын жаңарады', giftDesc: 'Archajon: шыршаға виртуалды сыйлық', designDesc: 'Archajon: хат дизайны, бір рет төленеді, шектеусіз' },
-  tg: { pack: (n: number) => `${n} хол`, packDesc: 'Archajon: бастаи холҳо', pro: 'Archajon Pro (30 рӯз)', proDesc: 'Обунаи Pro, ҳар 30 рӯз нав мешавад', giftDesc: 'Archajon: тӯҳфаи виртуалӣ барои арча', designDesc: 'Archajon: тарроҳии корт, як бор пардохт мешавад ва бемаҳдуд аст' },
-  tr: { pack: (n: number) => `${n} puan`, packDesc: 'Archajon: puan paketi', pro: 'Archajon Pro (30 gün)', proDesc: 'Pro aboneliği, her 30 günde bir yenilenir', giftDesc: 'Archajon: ağaca sanal bir hediye', designDesc: 'Archajon: kart tasarımı, bir kez ödenir ve sınırsız kullanılır' },
-  ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة', designDesc: 'Archajon: تصميم بطاقة، يُدفع مرة واحدة ويبقى لك' },
+  uz: { pack: (n: number) => `${n} ball`, packDesc: 'Archajon: ball paketi', pro: 'Archajon Pro (30 kun)', proDesc: 'Pro obuna, har 30 kunda yangilanadi', giftDesc: "Archajon: daraxtga virtual sovg'a", designDesc: "Archajon: karta dizayni, bir marta to'lanadi va cheksiz ishlatiladi", letter: 'Maktubni oldindan ochish', letters: 'Qutidagi barcha maktublarni ochish', letterDesc: "Archajon: Yangi yildan oldin maktub(lar)ni ochish" },
+  ru: { pack: (n: number) => `${n} баллов`, packDesc: 'Archajon: пакет баллов', pro: 'Archajon Pro (30 дней)', proDesc: 'Подписка Pro, продлевается каждые 30 дней', giftDesc: 'Archajon: виртуальный подарок на ёлку', designDesc: 'Archajon: дизайн открытки, платится один раз, без ограничений', letter: 'Открыть письмо заранее', letters: 'Открыть все письма в ящике', letterDesc: 'Archajon: открыть письма до Нового года' },
+  en: { pack: (n: number) => `${n} points`, packDesc: 'Archajon: points pack', pro: 'Archajon Pro (30 days)', proDesc: 'Pro subscription, renews every 30 days', giftDesc: 'Archajon: a virtual gift for a tree', designDesc: 'Archajon: a card design, paid once and yours for good', letter: 'Open a letter early', letters: 'Open every letter in the box', letterDesc: 'Archajon: open letters before New Year' },
+  kk: { pack: (n: number) => `${n} ұпай`, packDesc: 'Archajon: ұпай пакеті', pro: 'Archajon Pro (30 күн)', proDesc: 'Pro жазылымы, әр 30 күн сайын жаңарады', giftDesc: 'Archajon: шыршаға виртуалды сыйлық', designDesc: 'Archajon: хат дизайны, бір рет төленеді, шектеусіз', letter: 'Хатты ертерек ашу', letters: 'Қорапшадағы барлық хатты ашу', letterDesc: 'Archajon: хаттарды Жаңа жылға дейін ашу' },
+  tg: { pack: (n: number) => `${n} хол`, packDesc: 'Archajon: бастаи холҳо', pro: 'Archajon Pro (30 рӯз)', proDesc: 'Обунаи Pro, ҳар 30 рӯз нав мешавад', giftDesc: 'Archajon: тӯҳфаи виртуалӣ барои арча', designDesc: 'Archajon: тарроҳии корт, як бор пардохт мешавад ва бемаҳдуд аст', letter: 'Кушодани мактуб пеш аз мӯҳлат', letters: 'Кушодани ҳамаи мактубҳо дар қуттӣ', letterDesc: 'Archajon: кушодани мактубҳо пеш аз Соли нав' },
+  tr: { pack: (n: number) => `${n} puan`, packDesc: 'Archajon: puan paketi', pro: 'Archajon Pro (30 gün)', proDesc: 'Pro aboneliği, her 30 günde bir yenilenir', giftDesc: 'Archajon: ağaca sanal bir hediye', designDesc: 'Archajon: kart tasarımı, bir kez ödenir ve sınırsız kullanılır', letter: 'Mektubu erken aç', letters: 'Kutudaki tüm mektupları aç', letterDesc: 'Archajon: mektupları Yeni Yıldan önce aç' },
+  ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة', designDesc: 'Archajon: تصميم بطاقة، يُدفع مرة واحدة ويبقى لك', letter: 'فتح الرسالة مبكرًا', letters: 'فتح كل الرسائل في الصندوق', letterDesc: 'Archajon: فتح الرسائل قبل رأس السنة' },
 } as const;
 
 export type InvoiceFailure = { code: 404 | 409 | 422 | 429 | 502; error: string };
@@ -99,6 +108,7 @@ export async function createInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Pr
 async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
   const n = NAMES[r.lang];
   let stars: number; let title: string; let description: string; let meta: Record<string, unknown> = {}; let subscription = false;
+  if (r.itemId === LETTER_ONE || r.itemId === LETTER_ALL) return createLetterInvoice(d, r);
   const [gift] = await d.sql<{ stars: number; name_uz: string; name_ru: string | null; name_en: string | null }[]>`
     select stars, name_uz, name_ru, name_en from ledger.gift_catalog where id = ${r.itemId} and active`;
   if (gift) {
@@ -146,6 +156,41 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
     return { ok: true, invoiceId: row!.id, link, stars, expiresAt: row!.expires_at.toISOString() };
   } catch {
     await d.sql`update ledger.invoices set status = 'cancelled' where id = ${row!.id}`;
+    return { ok: false, code: 502, error: 'TELEGRAM_INVOICE_FAILED' };
+  }
+}
+
+/** ARCHA.63 M9: the price comes from the catalogue row (kind letter_unlock); the API says whose letter it is (the ledger never reads core). */
+async function createLetterInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
+  const n = NAMES[r.lang];
+  const all = r.itemId === LETTER_ALL;
+  if (!r.ownerId || (!all && !r.letterId)) return { ok: false, code: 422, error: 'LETTER_TARGET_REQUIRED' };
+  const [row] = await d.sql<{ stars: number }[]>`
+    select stars from ledger.price_catalog where item_id = ${r.itemId} and kind = 'letter_unlock' and valid_from <= now() and (valid_to is null or valid_to > now())`;
+  if (!row) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+  const stars = row.stars;
+  const key = String(all ? '' : r.letterId);
+  const reuse = await d.sql<{ id: string; link: string; stars: number; expires_at: Date }[]>`
+    select id, link, stars, expires_at from ledger.invoices
+    where user_id = ${r.userId} and item_id = ${r.itemId} and status = 'created' and expires_at > now() and link is not null
+      and coalesce(meta->>'letterId', '') = ${key} and meta->>'ownerId' = ${String(r.ownerId)} and stars = ${stars}
+    order by created_at desc limit 1`;
+  if (reuse[0]) return { ok: true, invoiceId: reuse[0].id, link: reuse[0].link, stars: reuse[0].stars, expiresAt: reuse[0].expires_at.toISOString() };
+  const [open] = await d.sql<{ n: number }[]>`select count(*)::int as n from ledger.invoices where user_id = ${r.userId} and status = 'created' and expires_at > now()`;
+  if (open!.n >= MAX_OPEN_INVOICES) return { ok: false, code: 429, error: 'TOO_MANY_OPEN_INVOICES' };
+  const payload = `inv:${randomUUID()}`;
+  const meta = all ? { ownerId: r.ownerId } : { ownerId: r.ownerId, letterId: r.letterId };
+  const [inv] = await d.sql<{ id: string; expires_at: Date }[]>`
+    insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta)
+    values (${r.userId}, ${r.itemId}, ${stars}, ${payload}, 'created', now() + make_interval(mins => ${INVOICE_TTL_MINUTES}), ${d.sql.json(meta as never)})
+    returning id, expires_at`;
+  try {
+    const input = { title: all ? n.letters : n.letter, description: n.letterDesc, payload, stars };
+    const link = await d.createLink(input).catch(() => d.createLink(input));
+    await d.sql`update ledger.invoices set link = ${link} where id = ${inv!.id}`;
+    return { ok: true, invoiceId: inv!.id, link, stars, expiresAt: inv!.expires_at.toISOString() };
+  } catch {
+    await d.sql`update ledger.invoices set status = 'cancelled' where id = ${inv!.id}`;
     return { ok: false, code: 502, error: 'TELEGRAM_INVOICE_FAILED' };
   }
 }

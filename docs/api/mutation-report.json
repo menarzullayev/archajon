@@ -2486,6 +2486,174 @@
         "test/points-internal.test.ts > GET /internal/users/:id/marathon (today, in the person's own cohort) > \"invites\": a friend who came through the link counts when they create a tree or guess on the inviter's tree"
       ],
       "seconds": 7
+    },
+    {
+      "id": "AP48-limit-day",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "20 a day in total: the 21st is refused; Pro may write 50; the answer shows how many are left",
+        "ten parallel sends with one slot left: exactly one succeeds",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > 20 a day in total: the 21st is refused; Pro may write 50; the answer shows how many are left",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > ten parallel sends with one slot left: exactly one succeeds"
+      ],
+      "seconds": 14.4
+    },
+    {
+      "id": "AP48-limit-tree",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "3 a day to one tree: the 4th is refused (429 LETTER_LIMIT_TREE), another tree is still fine",
+        "a deleted letter does not give the slot back; yesterday's letters do not count; the status says when the day ends",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > 3 a day to one tree: the 4th is refused (429 LETTER_LIMIT_TREE), another tree is still fine",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > a deleted letter does not give the slot back; yesterday's letters do not count; the status says when the day ends"
+      ],
+      "seconds": 13.1
+    },
+    {
+      "id": "AP48-limit-no-lock",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "a send waits for the author's lock: while another send of the same person is inside, it does not run (and runs once the lock is free)",
+        "test/letters-chat.test.ts [ test/letters-chat.test.ts ]",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > a send waits for the author's lock: while another send of the same person is inside, it does not run (and runs once the lock is free)"
+      ],
+      "seconds": 134.4
+    },
+    {
+      "id": "AP48-deleted-free-slot",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "a deleted letter does not give the slot back; yesterday's letters do not count; the status says when the day ends",
+        "test/letters-chat.test.ts > M7: limits, enforced by the server > a deleted letter does not give the slot back; yesterday's letters do not count; the status says when the day ends"
+      ],
+      "seconds": 18.5
+    },
+    {
+      "id": "AP48-self-one-year",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "needs self:true on the own tree, opens one New Year later than a normal letter, and is flagged",
+        "test/letters-chat.test.ts > M5: a letter to oneself > needs self:true on the own tree, opens one New Year later than a normal letter, and is flagged"
+      ],
+      "seconds": 18.1
+    },
+    {
+      "id": "AP48-self-unlock",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "cannot be opened early (points or Stars), cannot be deleted, is not moved by a timezone change; the DB refuses an unlock row too",
+        "test/letters-chat.test.ts > M5: a letter to oneself > cannot be opened early (points or Stars), cannot be deleted, is not moved by a timezone change; the DB refuses an unlock row too"
+      ],
+      "seconds": 14.5
+    },
+    {
+      "id": "AP48-block-ignored",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "the owner blocks the author of a (still closed) letter: new letters are refused (403 BLOCKED), unblocking lets them write again",
+        "a refused letter (blocked, over the limit) queues nothing",
+        "every op answers the same as /v1 for the person named in the path",
+        "test/letters-chat.test.ts > M4: blocking an author, who is offered to write to > the owner blocks the author of a (still closed) letter: new letters are refused (403 BLOCKED), unblocking lets them write again",
+        "test/letters-chat.test.ts > M3: one letter_received push per letter, with nothing secret in it > a refused letter (blocked, over the limit) queues nothing"
+      ],
+      "seconds": 13.4
+    },
+    {
+      "id": "AP48-hint-short-words",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word",
+        "test/letters-chat.test.ts > M8: early words > hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word"
+      ],
+      "seconds": 13
+    },
+    {
+      "id": "AP48-hint-names",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word",
+        "test/letters-chat.test.ts > M8: early words > hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word"
+      ],
+      "seconds": 12.2
+    },
+    {
+      "id": "AP48-hint-digits",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word",
+        "test/letters-chat.test.ts > M8: early words > hintWords: deterministic, de-duplicated, fewer eligible words than slots gives fewer, apostrophes stay inside a word"
+      ],
+      "seconds": 12.6
+    },
+    {
+      "id": "AP48-hint-every-3-days",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "none on day 0-2, then one every 3 days, three at most; never a name, a number or a short word; the order never changes",
+        "test/letters-chat.test.ts > M8: early words > none on day 0-2, then one every 3 days, three at most; never a name, a number or a short word; the order never changes"
+      ],
+      "seconds": 12.8
+    },
+    {
+      "id": "AP48-delete-opened",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "the author can delete a sealed letter, not an opened one; the owner of the box can remove any",
+        "test/letters-chat.test.ts > M6: the sent list > the author can delete a sealed letter, not an opened one; the owner of the box can remove any"
+      ],
+      "seconds": 14.5
+    },
+    {
+      "id": "AP48-sent-hidden-name",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "the author reads their own text; status, date, recipient and whether the owner opened it; others see nothing of it",
+        "test/letters-chat.test.ts > M6: the sent list > the author reads their own text; status, date, recipient and whether the owner opened it; others see nothing of it"
+      ],
+      "seconds": 14
+    },
+    {
+      "id": "AP48-push-to-self",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "self:true on someone else's tree is refused; no push is queued for a letter to oneself",
+        "test/letters-chat.test.ts > M5: a letter to oneself > self:true on someone else's tree is refused; no push is queued for a letter to oneself"
+      ],
+      "seconds": 13.8
+    },
+    {
+      "id": "AP48-unlock-all-key",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "the whole box for points: every closed letter opens, the key names the newest one, a second try finds nothing",
+        "test/letters-chat.test.ts > M9: opening early > the whole box for points: every closed letter opens, the key names the newest one, a second try finds nothing"
+      ],
+      "seconds": 13.8
+    },
+    {
+      "id": "AP48-body-leak",
+      "cap": "AP48",
+      "caught": true,
+      "failedTests": [
+        "a letter to oneself exposes no words (its text is yours, but sealed)",
+        "test/letters-chat.test.ts > M8: early words > a letter to oneself exposes no words (its text is yours, but sealed)"
+      ],
+      "seconds": 19.6
     }
   ]
 }

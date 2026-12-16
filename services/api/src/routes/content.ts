@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { dbCall } from '../db-errors.ts';
 import { ApiError } from '../errors.ts';
 import { parseBody, treeIdParam, type AppEnv, type Ctx, type Deps } from '../http.ts';
+import { assertDeletable } from '../letters-core.ts';
 
 const NumId = z.coerce.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 const numIdParam = (c: Ctx): number => {
@@ -29,6 +30,7 @@ export function registerContent(app: Hono<AppEnv>, { sql }: Deps): void {
     app.delete(`/v1/${path}/:id`, async (c) => {
       const uid = c.get('userId');
       const id = idOf(c);
+      if (kind === 'letter') await assertDeletable({ sql }, uid, Number(id));   // ARCHA.63: not an opened letter, not a letter to oneself
       const [r] = await dbCall(() => sql<{ ok: boolean }[]>`select core.soft_delete(${kind}, ${id}, ${uid}) as ok`);
       return c.json({ deleted: r!.ok });
     });

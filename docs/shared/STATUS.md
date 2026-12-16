@@ -29,6 +29,7 @@ Har topicning nomida versiya bor. Sxema o'zgarsa `docs/shared/events.schema.json
 | payment.refunded.v1 | ledger (`app.ts`) | worker |
 | refund.rejected.v1 | ledger (`app.ts`) | worker |
 | gift.refunded.v1 | db (0017) | worker |
+| letter.unlock_paid.v1 | ledger (`app.ts`, ARCHA.63) | worker (`core.unlock_letters_paid`) |
 | job.finished.v1 | worker (`runner.ts`) | worker |
 
 Ruxsat ro'yxatlari `packages/shared/test/event-wiring.test.ts` ichida (`NO_PRODUCER`, `NO_CONSUMER`): har yozuvda sabab bor va test ro'yxat eskirsa (topicga yozuvchi/o'quvchi paydo bo'lsa) yiqiladi.

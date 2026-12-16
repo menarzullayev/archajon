@@ -1927,6 +1927,61 @@
           ]
         }
       }
+    },
+    {
+      "id": "EV15",
+      "name": "Event letter.unlock_paid.v1: schema, producer, consumer, test",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/events.ts::'letter.unlock_paid.v1':",
+            "grep:docs/shared/events.schema.json::\"letter.unlock_paid.v1\""
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::letter.unlock_paid.v1"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/outbox-consumer.ts::e.topic === 'letter.unlock_paid.v1'",
+            "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+            "grep:docs/shared/event-samples.json::\"letter.unlock_paid.v1\"",
+            "grep:services/ledger/test/letters.test.ts::letter.unlock_paid.v1",
+            "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+            "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:EV15-schema-weaken"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::letter.unlock_paid.v1"
+          ]
+        }
+      }
     }
   ]
 }

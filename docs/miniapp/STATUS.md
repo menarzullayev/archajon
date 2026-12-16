@@ -192,3 +192,5 @@ Topshiriq 4 ta edi; birinchi PR (#43) da faqat hamyon tarixi qurildi, qolgan 3 t
 - **Testlar:** API (`guess.test.ts` owner-only id, `content-reports.test.ts` job: egasi, begona 404, idempotent, 6 ta body negativ), DB (`v8_content_reports_test.sql` job + 2 ta bite), 4 yangi mutatsiya (AP24 x2, AP08 x2); Mini App unit 9 ta, e2e flow 4 ta, sheet'lar 8 ko'rinishda (axe + snapshot) va 320 px (ru, tr, ar).
 
 - Bundle budget (Stitch P1-P10 merge): main `index-*.js` limit 235 -> 250 kB gzip and CSS 12 -> 13 kB. Cause: about 120 new texts in 7 languages, all bundled in the main chunk (the dictionary ships every language), plus new screens. Follow-up that removes the cost for good: load only the active language's dictionary.
+
+- Bundle budget (ARCHA.63): Mini App main `index-*.js` 255 -> 275 kB gzip and admin 224 -> 240 kB: about 64 letters-in-chat texts x 7 languages in the shared dictionary (measured 268.3 kB and 235.3 kB locally; Cyrillic and Arabic gzip poorly). The long-term fix is still loading only the active language.

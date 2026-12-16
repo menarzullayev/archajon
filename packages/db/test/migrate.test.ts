@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { CARD_DESIGNS, CARD_DESIGN_STARS, PRICES_VERSION, POINT_PACKS, POINT_COSTS, PRO_POINTS, PRO_SUBSCRIPTION, designItem } from '@archajon/shared';
+import { CARD_DESIGNS, CARD_DESIGN_STARS, PRICES_VERSION, POINT_PACKS, POINT_COSTS, PRO_POINTS, PRO_SUBSCRIPTION, designItem, LETTER_UNLOCK_STARS } from '@archajon/shared';
 import { ChecksumMismatch, migrate } from '../src/migrate.js';
 
 declare module 'vitest' {
@@ -86,8 +86,8 @@ describe('migrator', () => {
 });
 
 describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)', () => {
-  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
-  const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)',\s*'(points_pack|point_cost|subscription|design_unlock)',\s*(null|\d+),\s*(null|\d+),/g)]
+  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040|0041|0042)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
+  const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)',\s*'(points_pack|point_cost|subscription|design_unlock|letter_unlock)',\s*(null|\d+),\s*(null|\d+),/g)]
     .map((m) => ({ id: m[1]!, kind: m[2]!, points: m[3] === 'null' ? null : Number(m[3]), stars: m[4] === 'null' ? null : Number(m[4]) }));
 
   it('every pack matches', () => {
@@ -104,7 +104,7 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
     expect(seedRows.find((r) => r.id === PRO_SUBSCRIPTION.id)).toMatchObject({ kind: 'subscription', stars: PRO_SUBSCRIPTION.stars });
     // ARCHA.62 B3: Pro for points is a catalogue row of its own (30 days for 60 points)
     expect(seedRows.find((r) => r.id === PRO_POINTS.id)).toMatchObject({ kind: 'point_cost', points: PRO_POINTS.points, stars: null });
-    expect(seedRows.length).toBe(POINT_PACKS.length + Object.keys(POINT_COSTS).length + 2 + CARD_DESIGNS.filter((d) => d.premium).length);
+    expect(seedRows.length).toBe(POINT_PACKS.length + Object.keys(POINT_COSTS).length + 2 + CARD_DESIGNS.filter((d) => d.premium).length + Object.keys(LETTER_UNLOCK_STARS).length);
   });
   it('every premium card design costs CARD_DESIGN_STARS and the free ones are not for sale (ARCHA.61)', () => {
     for (const d of CARD_DESIGNS) {
@@ -113,7 +113,11 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
       else expect(row, d.id).toBeUndefined();
     }
   });
+  it('the Stars prices of opening letters early match (one letter, the whole box)', () => {
+    expect(seedRows.find((r) => r.id === 'letter_unlock_stars')).toMatchObject({ kind: 'letter_unlock', points: null, stars: LETTER_UNLOCK_STARS.one });
+    expect(seedRows.find((r) => r.id === 'letters_unlock_all_stars')).toMatchObject({ kind: 'letter_unlock', points: null, stars: LETTER_UNLOCK_STARS.all });
+  });
   it('is bound to the price version it was written for', () => {
-    expect(PRICES_VERSION).toBe('2026-12-16.3');
+    expect(PRICES_VERSION).toBe('2026-12-16.4');
   });
 });

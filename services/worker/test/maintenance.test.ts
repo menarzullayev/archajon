@@ -39,6 +39,14 @@ describe('outbox reactions', () => {
     expect(calls[4]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.filter((c) => c.schema !== 'jobs').every((c) => c.schema === 'core')).toBe(true);
   });
+  it('a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused', async () => {
+    const { port, calls } = fakePort();
+    await outboxHandler('ledger', port)({ id: 20, topic: 'letter.unlock_paid.v1', payload: { ownerId: 7, letterId: 55, chargeId: 'ch-9', stars: 15 } });
+    await outboxHandler('ledger', port)({ id: 21, topic: 'letter.unlock_paid.v1', payload: { ownerId: 7, letterId: null, chargeId: 'ch-10', stars: 39 } });
+    expect(calls.map((c) => [c.schema, c.sql.match(/\w+\.\w+/)![0], c.params])).toEqual([['core', 'core.unlock_letters_paid', [7, 55, 'stars:ch-9']], ['core', 'core.unlock_letters_paid', [7, null, 'stars:ch-10']]]);
+    await expect(outboxHandler('ledger', port)({ id: 22, topic: 'letter.unlock_paid.v1', payload: { ownerId: 7, chargeId: 'ch-11' } })).rejects.toThrow();
+    expect(calls).toHaveLength(2);
+  });
   it('a refunded payment is announced to the user once (the key is the charge)', async () => {
     const { port, calls } = fakePort();
     await outboxHandler('ledger', port)({ id: 8, topic: 'payment.refunded.v1', payload: { userId: 7, chargeId: 'ch-1', kind: 'points_pack', stars: 19 } });

@@ -978,6 +978,53 @@
         "test/card.test.ts > ARCHA.61 card: premium design for Stars > a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)"
       ],
       "seconds": 15.3
+    },
+    {
+      "id": "L34-letter-payment-kind",
+      "cap": "L34",
+      "caught": true,
+      "failedTests": [
+        "pre-checkout accepts the exact price from the owner only; paid writes ONE letter.unlock_paid.v1 event (a replay writes none), the invoice is paid",
+        "the whole box: the event carries letterId null and 39 Stars",
+        "a refund returns the Stars through Telegram once; no gift order is touched and the payment is marked refunded",
+        "test/letters.test.ts > Stars: payment of a letter invoice > pre-checkout accepts the exact price from the owner only; paid writes ONE letter.unlock_paid.v1 event (a replay writes none), the invoice is paid",
+        "test/letters.test.ts > Stars: payment of a letter invoice > the whole box: the event carries letterId null and 39 Stars"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "L34-letter-reuse-any-letter",
+      "cap": "L34",
+      "caught": true,
+      "failedTests": [
+        "the whole box: 39, no letter id in the meta; the same request is handed the same open invoice",
+        "too many open invoices is 429",
+        "test/letters.test.ts > Stars: POST /v1/invoices for a letter > the whole box: 39, no letter id in the meta; the same request is handed the same open invoice",
+        "test/letters.test.ts > Stars: POST /v1/invoices for a letter > too many open invoices is 429"
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "L34-box-needs-ref",
+      "cap": "L34",
+      "caught": true,
+      "failedTests": [
+        "costs 10, needs a reference, and the same key is free the second time",
+        "test/letters.test.ts > points: the whole box > costs 10, needs a reference, and the same key is free the second time"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "id": "L34-letter-event-ignored",
+      "cap": "L34",
+      "caught": true,
+      "failedTests": [
+        "pre-checkout accepts the exact price from the owner only; paid writes ONE letter.unlock_paid.v1 event (a replay writes none), the invoice is paid",
+        "the whole box: the event carries letterId null and 39 Stars",
+        "test/letters.test.ts > Stars: payment of a letter invoice > pre-checkout accepts the exact price from the owner only; paid writes ONE letter.unlock_paid.v1 event (a replay writes none), the invoice is paid",
+        "test/letters.test.ts > Stars: payment of a letter invoice > the whole box: the event carries letterId null and 39 Stars"
+      ],
+      "seconds": 9.5
     }
   ]
 }

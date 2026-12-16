@@ -2769,6 +2769,199 @@
         "test/points-internal.test.ts"
       ],
       "why": "the invite list would be empty"
+    },
+    {
+      "id": "AP48-limit-day",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "if (c!.total >= u0.limit) throw",
+      "replace": "if (c!.total > u0.limit) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "one letter more than the daily limit would be allowed"
+    },
+    {
+      "id": "AP48-limit-tree",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "if (c!.tree >= LETTER_LIMITS.perTree) throw",
+      "replace": "if (c!.tree > LETTER_LIMITS.perTree) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a fourth letter to one tree in a day would be allowed"
+    },
+    {
+      "id": "AP48-limit-no-lock",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "    await tx`select pg_advisory_xact_lock(hashtextextended(${`letters:${uid}`}, 7))`;   // two parallel sends cannot both take the last slot\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "parallel sends could all pass the check and break the daily limit"
+    },
+    {
+      "id": "AP48-deleted-free-slot",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "from core.letters l, b where l.author_id = ${uid} and l.created_at >= b.s`;",
+      "replace": "from core.letters l, b where l.author_id = ${uid} and l.deleted_at is null and l.created_at >= b.s`;",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "deleting a letter would give the daily slot back (a spam loop)"
+    },
+    {
+      "id": "AP48-self-one-year",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "core.next_new_year(coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent'), core.next_new_year(coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent'), now())))",
+      "replace": "core.next_new_year(coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent'), now()))",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a letter to oneself would open at the same New Year as the others"
+    },
+    {
+      "id": "AP48-self-unlock",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "  if (l.self_letter) throw new ApiError(409, 'SELF_SEALED');\n  if (l.open) return { opened: true, charged: 0 };",
+      "replace": "  if (l.open) return { opened: true, charged: 0 };",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a letter to oneself could be paid open"
+    },
+    {
+      "id": "AP48-block-ignored",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "if (!self && (await d.sql`select 1 from core.user_blocks",
+      "replace": "if (false && (await d.sql`select 1 from core.user_blocks",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a blocked author could keep writing"
+    },
+    {
+      "id": "AP48-hint-short-words",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "letters < LETTER_HINTS.minLetters",
+      "replace": "letters < 1",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "short words (and, the, bu) would be shown as hints"
+    },
+    {
+      "id": "AP48-hint-names",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": " || (first !== first.toLowerCase())",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a capitalised word (a name) could be shown as a hint"
+    },
+    {
+      "id": "AP48-hint-digits",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "|| /\\p{N}/u.test(word)",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a word with a number in it (a phone, a year) could be shown as a hint"
+    },
+    {
+      "id": "AP48-hint-every-3-days",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "Math.floor((nowMs - createdAt.getTime()) / (LETTER_HINTS.everyDays * DAY_MS))",
+      "replace": "Math.ceil((nowMs - createdAt.getTime()) / (LETTER_HINTS.everyDays * DAY_MS))",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "the first word would come out on day 0 instead of day 3"
+    },
+    {
+      "id": "AP48-delete-opened",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "if (l.author_id === uid && l.owner_id !== uid && l.open) throw",
+      "replace": "if (l.author_id === uid && l.owner_id !== uid && false) throw",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "an author could delete a letter the owner has already read"
+    },
+    {
+      "id": "AP48-sent-hidden-name",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "case when coalesce(us.show_name_publicly, true) and not l.self_letter then o.first_name end as name",
+      "replace": "case when not l.self_letter then o.first_name end as name",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "an owner who hides their name would be named in the sender's list"
+    },
+    {
+      "id": "AP48-push-to-self",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "if (!self) await tx`select core.enqueue_notification",
+      "replace": "if (true) await tx`select core.enqueue_notification",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a letter to oneself would send a \"new secret letter\" push"
+    },
+    {
+      "id": "AP48-unlock-all-key",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "idempotencyKey: key, ref: `box:${uid}:${maxId}` }",
+      "replace": "idempotencyKey: `unlockall:${uid}`, ref: `box:${uid}:${maxId}` }",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts"
+      ],
+      "why": "a later box would be treated as an already paid one and open free"
+    },
+    {
+      "id": "AP48-body-leak",
+      "cap": "AP48",
+      "file": "services/api/src/letters-core.ts",
+      "find": "case when not core.letter_is_open(l.id) and not l.self_letter then l.body end as src",
+      "replace": "l.body as src",
+      "pkg": "services/api",
+      "tests": [
+        "test/letters-chat.test.ts",
+        "test/letters.test.ts"
+      ],
+      "why": "a self letter (sealed for a year) would hand its words to the hint code"
     }
   ]
 }

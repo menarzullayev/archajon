@@ -1021,6 +1021,54 @@
         "test/card.test.ts"
       ],
       "why": "an invoice could be made for a free design"
+    },
+    {
+      "id": "L34-letter-payment-kind",
+      "cap": "L34",
+      "file": "services/ledger/src/app.ts",
+      "find": "item.kind === 'gift' || item.kind === 'design' || item.kind === 'letter_unlock' ? 'item' : item.kind",
+      "replace": "item.kind === 'gift' || item.kind === 'design' ? 'item' : item.kind",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a paid letter opening would be recorded under a kind the payment table refuses"
+    },
+    {
+      "id": "L34-letter-reuse-any-letter",
+      "cap": "L34",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "      and coalesce(meta->>'letterId', '') = ${key} and meta->>'ownerId'",
+      "replace": "      and meta->>'ownerId'",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "asking for another letter would hand out the invoice of the first one"
+    },
+    {
+      "id": "L34-box-needs-ref",
+      "cap": "L34",
+      "file": "services/ledger/src/spend.ts",
+      "find": "letters_unlock_all: { reason: 'spend_letter_unlock', own: null, refRequired: true }",
+      "replace": "letters_unlock_all: { reason: 'spend_letter_unlock', own: null }",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the box could be bought with no reference to what it covers"
+    },
+    {
+      "id": "L34-letter-event-ignored",
+      "cap": "L34",
+      "file": "services/ledger/src/app.ts",
+      "find": "await emit(tx, 'letter.unlock_paid.v1', { ownerId: item.ownerId, letterId: item.letterId, chargeId, stars: b.totalAmount });",
+      "replace": "",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a paid opening would never reach the worker: Stars taken, letter still closed"
     }
   ]
 }

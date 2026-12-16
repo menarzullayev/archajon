@@ -102,7 +102,7 @@
         "caller": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/routes/letters.ts::letter_unlock"
+            "grep:services/api/src/letters-core.ts::letter_unlock"
           ]
         },
         "test": {
@@ -2050,6 +2050,76 @@
         "ops": {
           "status": "na",
           "why": "rejalashtirilgan ish yo'q"
+        }
+      }
+    },
+    {
+      "id": "L34",
+      "name": "Maktubni muddatdan oldin ochish (ARCHA.63 M9): bitta 3 ball yoki ⭐15, hammasi 10 ball (letters_unlock_all) yoki ⭐39; Stars narxi katalogda (kind letter_unlock), invoys meta ownerId/letterId, to'lov outbox letter.unlock_paid.v1 ni yozadi, qaytarishda gift buyurtmasi tegilmaydi",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0042_letters_chat.sql::'letter_unlock'",
+            "grep:packages/db/migrations/0042_letters_chat.sql::letters_unlock_all"
+          ]
+        },
+        "dbfn": {
+          "status": "na",
+          "why": "ledger funksiyasi yo'q: hodisani to'lov tranzaksiyasida ilova yozadi; ochish core.unlock_letters_paid (worker, W29)"
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/invoices.ts::async function createLetterInvoice",
+            "grep:services/ledger/src/app.ts::letter.unlock_paid.v1",
+            "grep:services/ledger/src/spend.ts::letters_unlock_all",
+            "test:services/ledger/test/letters.test.ts::one letter: the price is the catalogue"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/letters-core.ts::letters_unlock_all_stars",
+            "grep:services/api/src/letters-core.ts::letters_unlock_all"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/letters.test.ts::Stars: one letter 15, the whole box 39",
+            "test:services/ledger/test/letters.test.ts::the whole box: the event carries letterId null",
+            "test:services/ledger/test/letters.test.ts::a payment for the wrong amount",
+            "test:services/ledger/test/letters.test.ts::a refund returns the Stars",
+            "test:services/ledger/test/letters.test.ts::without enough points nothing is charged"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/letters.test.ts::the same request is handed the same open invoice",
+            "grep:services/ledger/src/invoices.ts::pg_advisory_xact_lock"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L34-letter-payment-kind",
+            "mutation:L34-letter-reuse-any-letter",
+            "mutation:L34-box-needs-ref",
+            "mutation:L34-letter-event-ignored"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L34"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "jadval yo'q; migratsiya 0042 narx qatorlarini qo'shadi"
         }
       }
     }

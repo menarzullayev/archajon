@@ -22,6 +22,7 @@ export const SPEND_POLICY: Record<string, Policy> = {
   retry: { reason: 'spend_retry', own: null },
   letter_unlock: { reason: 'spend_letter_unlock', own: null, refRequired: true },
   [PRO_POINTS.id]: { reason: 'spend_pro', own: null, grantsPro: true },   // ARCHA.62 B3: 30 days of Pro, one-off
+  letters_unlock_all: { reason: 'spend_letter_unlock', own: null, refRequired: true },   // ARCHA.63 M9: the whole box (ref = the box and the newest letter it covers)
 };
 
 export type SpendResult =

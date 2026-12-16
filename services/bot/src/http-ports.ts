@@ -5,7 +5,7 @@ import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
-  BlockedError, PointsError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
+  BlockedError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
 } from './ports.js';
 
@@ -72,8 +72,46 @@ const Tree = z.object({ treeId: z.string().uuid(), title: z.string().nullable(),
 const Status = z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable().optional() });
 const Updated = z.object({ updated: z.boolean() });
 
+/** One letters op: the answer, or a LettersError carrying the API's error word (the body of a refusal is {error: CODE}). */
+async function lettersCall(fetchImpl: Fetch, key: string, baseUrl: string, userId: number, op: Record<string, unknown>): Promise<unknown> {
+  const raw = JSON.stringify(op);
+  const res = await fetchImpl(`${baseUrl}/internal/users/${userId}/letters`, { method: 'POST', headers: signedHeaders(key, raw), body: raw, signal: AbortSignal.timeout(8000) });
+  if (!res.ok) {
+    const code = await res.json().then((j) => (typeof (j as { error?: unknown }).error === 'string' ? (j as { error: string }).error : 'ERROR'), () => 'ERROR');
+    throw new LettersError(res.status, code);
+  }
+  return res.json();
+}
+const IsoDate = z.string();
+const LetterStatusSchema: z.ZodType<LettersStatus> = z.object({
+  hasTree: z.boolean(), state: z.enum(['none', 'waiting', 'openingDay', 'opened']), total: z.number().int(), opened: z.number().int(), closed: z.number().int(), treeId: z.string().nullable(), opensAt: IsoDate.nullable(), selfOpensAt: IsoDate.nullable(),
+  latestHint: z.object({ letter: z.string().nullable(), words: z.array(z.string()) }).nullable(),
+  limits: z.object({ dailyLimit: z.number().int(), usedToday: z.number().int(), remaining: z.number().int(), perTree: z.number().int(), resetsAt: IsoDate, pro: z.boolean() }),
+});
+const InboxSchema: z.ZodType<{ letters: InboxLetter[] }> = z.object({ letters: z.array(z.union([
+  z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string().nullable(), hintLetter: z.string().nullable(), createdAt: IsoDate, self: z.boolean(), blocked: z.boolean() }),
+  z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), hintWords: z.array(z.string()), createdAt: IsoDate, opensAt: IsoDate, self: z.boolean(), blocked: z.boolean() }),
+])) });
+const SentSchema: z.ZodType<{ letters: SentLetter[] }> = z.object({ letters: z.array(z.object({
+  id: z.number().int(), treeId: z.string(), recipientName: z.string().nullable(), self: z.boolean(), body: z.string(), createdAt: IsoDate, opensAt: IsoDate,
+  status: z.enum(['sealed', 'opened']), openedByOwner: z.boolean(), canDelete: z.boolean() })) });
+const TargetsSchema: z.ZodType<{ targets: LetterTarget[]; ownTreeId: string | null }> = z.object({ targets: z.array(z.object({ treeId: z.string(), name: z.string().nullable() })), ownTreeId: z.string().nullable() });
+
 export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): ApiPort {
+  const op = (userId: number, body: Record<string, unknown>) => lettersCall(fetchImpl, hmacKey, baseUrl, userId, body);
   return {
+    letters: {
+      status: async (u) => LetterStatusSchema.parse(await op(u, { op: 'status' })),
+      inbox: async (u) => InboxSchema.parse(await op(u, { op: 'inbox' })).letters,
+      sent: async (u) => SentSchema.parse(await op(u, { op: 'sent' })).letters,
+      targets: async (u) => TargetsSchema.parse(await op(u, { op: 'targets' })),
+      write: async (u, treeId, body, self) => z.object({ id: z.number().int(), opensAt: IsoDate, self: z.boolean(), remaining: z.number().int() }).parse(await op(u, { op: 'write', treeId, body, ...(self ? { self: true } : {}) })),
+      unlock: async (u, letterId) => z.object({ opened: z.literal(true), charged: z.number().int() }).parse(await op(u, { op: 'unlock', letterId })),
+      unlockAll: async (u) => z.object({ opened: z.number().int(), charged: z.number().int() }).parse(await op(u, { op: 'unlockAll' })),
+      invoice: async (u, letterId) => z.object({ link: z.string().url(), stars: z.number().int() }).parse(await op(u, { op: 'invoice', ...(letterId !== null ? { letterId } : {}) })),
+      block: async (u, letterId, on) => { await op(u, { op: 'block', letterId, on }); },
+      remove: async (u, letterId) => { await op(u, { op: 'delete', letterId }); },
+    },
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
       return j === null ? null : Tree.parse(j);
