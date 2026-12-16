@@ -34,7 +34,7 @@ describe('i18n: one source for the bot and the Mini App', () => {
   it('kk and tg are written in Cyrillic: no Latin word of 4+ letters outside the brand, commands and placeholders', () => {
     for (const l of ['kk', 'tg'] as const)
       for (const k of keys) {
-        const text = t(l, k).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars|ID|OIDC/g, '');
+        const text = t(l, k).replace(/\{\w+\}|\/\w+|@\w+|Archajon|Telegram|Stars|ID|OIDC/g, '');
         expect(text, `${l}.${k}`).not.toMatch(/[A-Za-z]{4,}/);
       }
   });
@@ -45,7 +45,7 @@ describe('i18n: one source for the bot and the Mini App', () => {
   it('tr is Latin Turkish and ar is Arabic script: no Latin word of 4+ letters in ar outside the brand, commands and placeholders', () => {
     expect(Object.values(DICTS.tr).join('')).toMatch(/[çğıöşü]/);
     for (const k of keys) {
-      const text = t('ar', k).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars|ID|OIDC|API|AI|Pro|URL|JSON|CSV|PDF|Wi-Fi/g, '');
+      const text = t('ar', k).replace(/\{\w+\}|\/\w+|@\w+|Archajon|Telegram|Stars|ID|OIDC|API|AI|Pro|URL|JSON|CSV|PDF|Wi-Fi/g, '');
       expect(text, `ar.${k}`).not.toMatch(/[A-Za-z]{4,}/);
       expect(text, `ar.${k}`).toMatch(/[\u0600-\u06FF]|^[^\p{L}]*$/u);
     }

@@ -141,9 +141,16 @@ export function createBot(d: BotDeps): Bot {
 
   /** ARCHA.56: one "🌐 Language: <current>" button on the first message; it turns the message's buttons into the language list in place. */
   const langMenuButton = (l: Lang): Button => ({ text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]), callbackData: 'lang:menu' });
-  const langList = (l: Lang): Button[][] => {
-    const all = LANGS.map((c) => ({ text: (c === l ? '✓ ' : '') + LANG_NAMES[c], callbackData: `lang:${c}:s` }));
-    return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [{ text: t(l, 'btnBack'), callbackData: 'lang:back' }]].filter((r) => r.length > 0);
+  /** ARCHA.58: one selector for /start (`:s` = shown on the first message, ends with "Orqaga") and /lang (ends with "Yopish"): 2 columns, the current one ticked, Arabic alone on the last row. */
+  const langList = (l: Lang, onStart: boolean): Button[][] => {
+    const all = LANGS.map((c) => ({ text: (c === l ? '✓ ' : '') + LANG_NAMES[c], callbackData: onStart ? `lang:${c}:s` : `lang:${c}` }));
+    return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [onStart ? { text: t(l, 'btnBack'), callbackData: 'lang:back' } : { text: t(l, 'btnClose'), callbackData: 'lang:close' }]].filter((r) => r.length > 0);
+  };
+  /** ARCHA.58: rewrites the message a button was pressed on (its caption when it is the animation). false = it cannot be edited. */
+  const editHere = (ctx: Context, text: string, buttons: Button[][]): Promise<boolean> => {
+    const m = ctx.callbackQuery?.message;
+    if (!m) return Promise.resolve(false);
+    return d.tg.editMessage(m.chat.id, m.message_id, text, buttons, !('text' in m && typeof m.text === 'string'));
   };
   // ARCHA.57 G2: the real players count, asked of the API at most every 10 minutes (a failure keeps the last known value)
   let players: { n: number | null; at: number } = { n: null, at: 0 };
@@ -167,10 +174,12 @@ export function createBot(d: BotDeps): Bot {
    * ARCHA.57: the text opens with "Salom, <name>!", may end with the players count (> 1 000) and the days to New Year; the menu is the same for everybody.
    * The API is asked at most twice (700 ms each); if it is slow or down the person simply gets the pitch, never an error.
    */
-  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][] }> {
+  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][]; howMain: Button }> {
     const uid = ctx.from?.id;
     let body = t(l, 'startPitch');
     let main: Button[][] = [[open(ctx, t(l, 'btnMakeTree'))]];
+    // ARCHA.60: the state button under "how it works"
+    let howMain: Button = open(ctx, t(l, 'btnMakeTree'));
     let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>> = null;
     let treeKnown = !!uid;
     if (uid) {
@@ -180,12 +189,14 @@ export function createBot(d: BotDeps): Bot {
     if (treeKnown && tree && tree.guessCount > 0) {
       body = t(l, 'startHasFriends').replace('{n}', String(tree.guessCount));
       main = [[open(ctx, t(l, 'btnOpenMyTree'))], [invite]];
+      howMain = { text: t(l, 'btnHowResults'), webApp: app() };
     } else if (treeKnown && tree) {
       body = t(l, 'startTreeReady');
       main = [[{ ...invite, style: 'primary' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }]];
+      howMain = { text: t(l, 'btnHowShare'), switchInline: '' };
     } else if (treeKnown && uid) {
       const st = statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid), STATUS_TIMEOUT_MS).then((s) => s, () => null);
-      if (st?.exists) { body = t(l, 'startContinue'); main = [[open(ctx, t(l, 'btnContinue'))]]; }
+      if (st?.exists) { body = t(l, 'startContinue'); main = [[open(ctx, t(l, 'btnContinue'))]]; howMain = open(ctx, t(l, 'btnContinue')); }
     }
     const lines: string[] = [];
     const name = greetingName(ctx.from?.first_name);
@@ -197,7 +208,7 @@ export function createBot(d: BotDeps): Bot {
     const days = daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
     if (days !== null) extra.push(t(l, 'startCountdown').replace('{n}', String(days)));
     if (extra.length) lines.push('', ...extra);
-    return { text: lines.join('\n'), buttons: menu(l, main) };
+    return { text: lines.join('\n'), buttons: menu(l, main), howMain };
   }
   /** The first message (private chat): the state-aware text and buttons, as the animation's caption when one is configured. */
   async function sendFirst(ctx: Context, l: Lang) {
@@ -295,11 +306,10 @@ export function createBot(d: BotDeps): Bot {
     return reply(ctx, t(l, 'qorbobo'), [[{ text: t(l, 'btnQorbobo'), url: `${botLink}?start=qorbobo`, style: 'success' }]]);
   });
 
-  bot.command('lang', (ctx) => {
-    const rows: Button[][] = LANGS.map((c) => [{ text: LANG_NAMES[c], callbackData: `lang:${c}` }]);
-    return reply(ctx, t(langOf(ctx), 'lang'), rows);
-  });
-  bot.command('help', (ctx) => reply(ctx, t(langOf(ctx), 'help')));
+  bot.command('lang', (ctx) => reply(ctx, t(langOf(ctx), 'lang'), langList(langOf(ctx), false)));
+  // ARCHA.60: the commands in groups; in a private chat the first button opens "how it works" in place
+  const helpButtons = (l: Lang): Button[][] => [[{ text: t(l, 'btnHow'), callbackData: 'how:help' }]];
+  bot.command('help', (ctx) => reply(ctx, t(langOf(ctx), 'help'), isPrivate(ctx) ? helpButtons(langOf(ctx)) : undefined));
   bot.command('paysupport', async (ctx) => {
     if (!d.support || !isPrivate(ctx) || !ctx.from) return reply(ctx, t(langOf(ctx), 'paysupport'));
     await d.support.begin(ctx.from.id);
@@ -347,22 +357,45 @@ export function createBot(d: BotDeps): Bot {
         track(cb.from.id, 'language_changed', { lang: l });
         loaded.set(ctx.update, l);
         text = t(l, 'langSet');
-        // chosen on the first message: show that message again in the new language
-        if (m[2] && cb.message && isPrivate(ctx)) await sendFirst(ctx, l);
-        // ARCHA.56: the old first message keeps no language list behind it
-        if (m[2] && cb.message && isPrivate(ctx)) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, []).catch(() => {});
-        // /lang: the menu button follows the new language too (sendFirst already did it for the first message)
-        if (!m[2] && isPrivate(ctx)) void d.tg.setMenuButton(cb.from.id, t(l, 'menuButton'), app()).catch(() => {});
+        if (cb.message && isPrivate(ctx)) {
+          // the menu button follows the new language in both cases
+          void d.tg.setMenuButton(cb.from.id, t(l, 'menuButton'), app()).catch(() => {});
+          if (m[2]) {
+            // ARCHA.58: chosen on the first message: that same message is rewritten in the new language, no new one is sent
+            const v = await startView(ctx, l);
+            if (!(await editHere(ctx, v.text, v.buttons))) {
+              // too old to edit: the first message again, and the old one keeps no language list
+              await sendFirst(ctx, l);
+              await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, []).catch(() => {});
+            }
+          } else {
+            // /lang: the menu message becomes the confirmation
+            await editHere(ctx, t(l, 'langSet'), []);
+          }
+        }
+      } else if (cb.data === 'lang:close' && cb.message) {
+        await d.tg.deleteMessage(cb.message.chat.id, cb.message.message_id);
       } else if (cb.data === 'lang:menu' && cb.message) {
-        await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(langOf(ctx)));
-      } else if (cb.data === 'lang:back' && cb.message) {
-        await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, (await startView(ctx, langOf(ctx))).buttons);
+        // ARCHA.58: the text asks for a language (the animation stays); "Orqaga" brings the first message back
+        const lg = langOf(ctx);
+        if (!(await editHere(ctx, t(lg, 'lang'), langList(lg, true)))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(lg, true));
+      } else if ((cb.data === 'lang:back' || cb.data === 'how:back') && cb.message) {
+        const v = await startView(ctx, langOf(ctx));
+        if (!(await editHere(ctx, v.text, v.buttons))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, v.buttons);
       } else if (cb.data === 'group' && cb.message) {
         // ARCHA.57 G5: the same answer as /qorbobo in a private chat
         const lg = langOf(ctx);
         await reply(ctx, t(lg, 'qorboboPrivate'), [[{ text: t(lg, 'btnQorbobo'), url: `${botLink}?startgroup=qorbobo` }]]);
-      } else if (cb.data === 'how' && cb.message) {
-        await reply(ctx, t(langOf(ctx), 'howText'), [[open(ctx, t(langOf(ctx), 'btnMakeTree'))]]);
+      } else if ((cb.data === 'how' || cb.data === 'how:help') && cb.message) {
+        // ARCHA.60: the 5 steps replace the message in place (a repeated press changes nothing); the state button and "Orqaga" under it
+        const lg = langOf(ctx);
+        const v = await startView(ctx, lg);
+        const back: Button = { text: t(lg, 'btnBack'), callbackData: cb.data === 'how' ? 'how:back' : 'how:helpback' };
+        const rows: Button[][] = [[v.howMain], [back]];
+        if (!(await editHere(ctx, t(lg, 'howText'), rows))) await reply(ctx, t(lg, 'howText'), rows);
+      } else if (cb.data === 'how:helpback' && cb.message) {
+        const lg = langOf(ctx);
+        if (!(await editHere(ctx, t(lg, 'help'), helpButtons(lg)))) await reply(ctx, t(lg, 'help'), helpButtons(lg));
       } else if (cb.data === 'notif:on') {
         await state.setNotifyOff(cb.from.id, false);
         void d.api.setNotifications(cb.from.id, true).catch(() => {});

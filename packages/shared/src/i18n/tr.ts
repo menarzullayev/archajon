@@ -14,7 +14,7 @@ export const tr: Record<Key, string> = {
   qorboboPrivate: "🎅 Noel Baba oyunu grupta oynanır. Botu bir gruba ekleyin ve orada /qorbobo gönderin.",
   lang: "🌐 Dil seçin:",
   langSet: "Dil değiştirildi.",
-  help: "❓ Yardım\n/start: ağacı aç\n/archa: ağacım\n/top: sıralama\n/karta: tebrik kartı\n/video: video tebrik\n/maktub: dilekler\n/qorbobo: grup oyunu\n/lang: dil\n/paysupport: ödeme yardımı\n/feedback: geri bildirim\n/stop: bildirimleri kapat\n/privacy: gizlilik",
+  help: "❓ Yardım\n\n🎮 Oyun\n/start: ağacı aç\n/archa: ağacım\n/top: sıralama\n/karta: tebrik kartı\n/video: video tebrik\n/maktub: dilekler\n/qorbobo: grup oyunu\n\n⚙️ Ayarlar\n/lang: dil\n/stop: bildirimleri kapat\n\n🆘 Destek\n/paysupport: ödeme yardımı\n/feedback: geri bildirim\n/privacy: gizlilik",
   nRefundRejected: "İade talebiniz reddedildi. Sorularınız için: /paysupport.",
   nPaymentRefunded: "↩️ Ödemeniz iade edildi (Telegram Yıldızı). Sorularınız için: /paysupport.",
   nModRestrict: "⚠️ Bir moderatör kararı sizi ilgilendiriyor. Katılmıyorsanız itiraz edebilirsiniz.", nModRelief: "✅ Önceki karar geri alındı.",
@@ -43,7 +43,7 @@ export const tr: Record<Key, string> = {
   startPitch: "🎄 Arkadaşlarınız sizi ne kadar iyi tanıyor? 10 soruyu cevaplayın ve yılbaşı ağacınızı oluşturun. Arkadaşlarınız da cevaplarınızı tahmin etmeye çalışsın.",
   startTreeNamed: "🎁 Arkadaşınız {name} bir yılbaşı ağacı hazırladı! Onu ne kadar iyi tanıyorsunuz?",
   btnMakeTree: "🎄 Ağacımı hazırla", btnHow: "❓ Nasıl çalışır", btnGuess: "🎯 Tahmin et",
-  howText: "❓ Nasıl çalışır\n1. Ağacınızı hazırlayın: 10 soruyu kendiniz yanıtlayın.\n2. Bağlantıyı arkadaşlarınıza gönderin: ne yanıtladığınızı tahmin edecekler.\n3. Sonucu görün: sizi en iyi kim tanıyor?",
+  howText: "❓ Nasıl çalışır\n\n1. 🎄 Ağacını hazırla: 10 soruyu cevapla.\n2. 🔗 Arkadaşlarınla paylaş: Telegram'da, Hikâye'de veya grupta. Herhangi bir sohbette @archajon_game yaz: ağaç kartın çıkar.\n3. 🎯 Arkadaşların seni sınar: cevaplarını bulmaya çalışırlar (grupta da).\n4. 🏆 Puan topla ve sıralamaya katıl.\n5. 💌 Mektuplar 1 Ocak saat 00:00'da açılır.\n\n🔒 Cevaplarını yalnızca arkadaşların tahmin eder; ayrıntılar: /privacy\n/help: tüm komutlar",
   bannedShort: "Hesabınız şimdilik kısıtlandı. Karara katılmıyorsanız itiraz edebilirsiniz.", btnAppeal: "📋 İtiraz et",
   stopDone: "✅ Tüm bildirimler kapatıldı. İstediğiniz zaman tekrar açabilirsiniz.", btnResume: "🔔 Tekrar aç",
   resumeDone: "🔔 Bildirimler açıldı: günde en fazla 3 tane, geceleri (22:00-08:00) gönderilmez.",
@@ -574,4 +574,8 @@ export const tr: Record<Key, string> = {
   btnMenuGroup: "🎅 Grupta oyna",
   btnMenuNews: "📢 Haberler",
   uiRegionOther: "Diğer",
+  // ARCHA.58/60
+  btnClose: "✕ Kapat",
+  btnHowShare: "🔗 Ağacımı paylaş",
+  btnHowResults: "🏆 Sonuçları gör",
 };

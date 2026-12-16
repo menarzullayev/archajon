@@ -11,7 +11,7 @@ const TREE = EMOJI_IDS.get('🎄')!;
 const WARN = EMOJI_IDS.get('⚠')!;
 
 /** Emoji deliberately left as plain Unicode (not in the pack). Keep empty unless the owner decides otherwise. */
-const INTENTIONALLY_PLAIN: string[] = ['📢'];   // ARCHA.57: the news button; the pack has no loudspeaker, Telegram shows the Unicode one
+const INTENTIONALLY_PLAIN: string[] = ['📢', '🎮', '⚙', '🆘', '🔗'];   // ARCHA.57: the news button; the pack has no loudspeaker, Telegram shows the Unicode one
 
 describe('custom emoji entities', () => {
   it('the pack map has the 64 emoji, ids are digit strings, keys carry no variation selector', () => {

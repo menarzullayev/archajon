@@ -14,7 +14,7 @@ export const en: Record<Key, string> = {
   qorboboPrivate: '🎅 The Santa game is played in a group. Add the bot to a group and send /qorbobo there.',
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
-  help: '❓ Help\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n/lang: language\n/paysupport: payment help\n/feedback: feedback\n/stop: turn notifications off\n/privacy: privacy',
+  help: "❓ Help\n\n🎮 Game\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n\n⚙️ Settings\n/lang: language\n/stop: turn notifications off\n\n🆘 Support\n/paysupport: payment help\n/feedback: feedback\n/privacy: privacy",
   nRefundRejected: 'Your refund request was declined. Questions: /paysupport.',
   nPaymentRefunded: '↩️ Your payment was refunded (Telegram Stars). Questions: /paysupport.',
   nModRestrict: '⚠️ A moderator decision concerns you. If you disagree, you can appeal it.', nModRelief: '✅ The earlier decision was reversed.',
@@ -44,7 +44,7 @@ export const en: Record<Key, string> = {
   startPitch: "🎄 How well do your friends know you? Answer 10 questions and create your New Year tree. Then let your friends try to guess your answers.",
   startTreeNamed: '🎁 Your friend {name} made a tree! How well do you know them?',
   btnMakeTree: '🎄 Make my tree', btnHow: '❓ How it works', btnGuess: '🎯 Make a guess',
-  howText: '❓ How it works\n1. Make your tree: answer 10 questions yourself.\n2. Send the link to friends: they guess what you answered.\n3. See the result: who knows you best?',
+  howText: "❓ How it works\n\n1. 🎄 Make your tree: answer 10 questions.\n2. 🔗 Share it with friends: in Telegram, in a Story or in a group. In any chat type @archajon_game: your tree card appears.\n3. 🎯 Friends test you: they try to guess your answers (in a group too).\n4. 🏆 Earn points and join the ranking.\n5. 💌 Letters open on 1 January at 00:00.\n\n🔒 Only your friends guess your answers; details: /privacy\n/help: all commands",
   bannedShort: 'Your account is restricted for now. If you disagree with the decision, you can appeal it.', btnAppeal: '📋 Appeal',
   stopDone: '✅ All notifications are off. You can switch them back on any time.', btnResume: '🔔 Turn back on',
   resumeDone: '🔔 Notifications are on: at most 3 a day and none at night (22:00-08:00).',
@@ -577,4 +577,8 @@ export const en: Record<Key, string> = {
   btnMenuGroup: "🎅 Play in a group",
   btnMenuNews: "📢 News",
   uiRegionOther: "Other",
+  // ARCHA.58/60
+  btnClose: "✕ Close",
+  btnHowShare: "🔗 Share my tree",
+  btnHowResults: "🏆 See results",
 };

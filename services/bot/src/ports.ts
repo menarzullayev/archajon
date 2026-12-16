@@ -71,6 +71,10 @@ export interface TelegramPort {
   answerCallbackQuery(id: string, text?: string): Promise<void>;
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;
+  /** ARCHA.58: replaces the text (or, for a media message, the caption) and the buttons of a message the bot sent. false = Telegram refuses (too old, not found): the caller sends a new message. */
+  editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean): Promise<boolean>;
+  /** ARCHA.58: removes a message the bot sent (the /lang menu's "Yopish"); a message that is already gone is not an error. */
+  deleteMessage(chatId: number, messageId: number): Promise<void>;
   /** ARCHA.56: this chat's menu button (left of the composer) opens the Mini App with this text. */
   setMenuButton(chatId: number, text: string, url: string): Promise<void>;
   answerPreCheckoutQuery(id: string, ok: boolean, errorMessage?: string): Promise<void>;

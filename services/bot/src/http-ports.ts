@@ -102,7 +102,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'setChatMenuButton'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'deleteMessage' | 'setChatMenuButton'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -173,6 +173,34 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
           try { await edit(false); return; } catch (e2) { mapError(e2); }
         }
         mapError(e);
+      }
+    },
+    async editMessage(chatId, messageId, text, buttons, media) {
+      const edit = (rich: boolean) => {
+        const entities = rich ? entitiesOf(text, emoji) : [];
+        const reply_markup = markup(buttons, rich, emoji) as InlineKeyboardMarkup;
+        return media
+          ? api.editMessageCaption(chatId, messageId, { caption: text, ...(entities.length ? { caption_entities: entities } : {}), reply_markup })
+          : api.editMessageText(chatId, messageId, text, { ...(entities.length ? { entities } : {}), reply_markup });
+      };
+      const notModified = (e: unknown) => e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description);
+      try {
+        await edit(true);
+        return true;
+      } catch (e) {
+        if (notModified(e)) return true;   // the same content again (a repeated press): nothing to do
+        if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e);
+        if (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0) {
+          try { await edit(false); return true; } catch (e2) { if (notModified(e2)) return true; if (!(e2 instanceof GrammyError && e2.error_code === 400)) mapError(e2); }
+        }
+        return false;   // 400: message too old, not found or not editable
+      }
+    },
+    async deleteMessage(chatId, messageId) {
+      try {
+        await api.deleteMessage(chatId, messageId);
+      } catch (e) {
+        if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e);   // already deleted / too old: harmless
       }
     },
     async setMenuButton(chatId, text, url) {
