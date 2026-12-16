@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.6",
+  "version": "2026-12-16.7",
   "content": {
     "packs": [
       {
@@ -73,6 +73,11 @@
           "id": "card_video_pack",
           "points": 2,
           "stars": 8
+        },
+        {
+          "id": "ai_portrait_pack",
+          "points": 6,
+          "stars": 25
         }
       ]
     },

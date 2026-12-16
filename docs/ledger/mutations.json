@@ -1165,6 +1165,42 @@
         "test/card.test.ts"
       ],
       "why": "the Stars would credit more points than one animation costs"
+    },
+    {
+      "id": "L37-pack-stars",
+      "cap": "L37",
+      "file": "packages/db/migrations/0045_card_ai_portrait.sql",
+      "find": "values ('ai_portrait_pack', 'points_pack', 6, 25, now());",
+      "replace": "values ('ai_portrait_pack', 'points_pack', 6, 1, now());",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an AI portrait would cost 1 Star"
+    },
+    {
+      "id": "L37-pack-points",
+      "cap": "L37",
+      "file": "packages/db/migrations/0045_card_ai_portrait.sql",
+      "find": "values ('ai_portrait_pack', 'points_pack', 6, 25, now());",
+      "replace": "values ('ai_portrait_pack', 'points_pack', 5, 25, now());",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the Stars would credit fewer points than the portrait costs"
+    },
+    {
+      "id": "L37-door-input",
+      "cap": "L37",
+      "file": "packages/db/migrations/0045_card_ai_portrait.sql",
+      "find": "if p_kind = 'card_portrait' and coalesce(jsonb_typeof(p_params->'inputPath'), '') <> 'string' then",
+      "replace": "if false and coalesce(jsonb_typeof(p_params->'inputPath'), '') <> 'string' then",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "a portrait job without a selfie would pass the database door"
     }
   ]
 }

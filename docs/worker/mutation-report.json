@@ -1713,6 +1713,80 @@
         "test/card.test.ts > real card render (needs chrome-headless-shell) > draws a 1024x1536 PNG in every script, and a 6 s 720x1080 clip with a sound track"
       ],
       "seconds": 15.6
+    },
+    {
+      "id": "W32-portrait-params",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "card_portrait takes a prompt and a selfie path (both required) and nothing else, like ai_image with a selfie",
+        "test/card.test.ts > card params > card_portrait takes a prompt and a selfie path (both required) and nothing else, like ai_image with a selfie"
+      ],
+      "seconds": 19.5
+    },
+    {
+      "id": "W32-portrait-handler",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "card_portrait: the image provider is asked with the prompt and the selfie path inside MEDIA_DIR/inputs (checked by the scanner), the result is a file named by the job id",
+        "card_portrait with a path that escapes inputs or a missing file fails at once (the points go back) and never calls the provider",
+        "test/card.test.ts > card handlers > card_portrait: the image provider is asked with the prompt and the selfie path inside MEDIA_DIR/inputs (checked by the scanner), the result is a file named by the job id",
+        "test/card.test.ts > card handlers > card_portrait with a path that escapes inputs or a missing file fails at once (the points go back) and never calls the provider"
+      ],
+      "seconds": 17.2
+    },
+    {
+      "id": "W32-portrait-cost",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "card_portrait: the image provider is asked with the prompt and the selfie path inside MEDIA_DIR/inputs (checked by the scanner), the result is a file named by the job id",
+        "test/card.test.ts > card handlers > card_portrait: the image provider is asked with the prompt and the selfie path inside MEDIA_DIR/inputs (checked by the scanner), the result is a file named by the job id"
+      ],
+      "seconds": 19.7
+    },
+    {
+      "id": "W32-selfie-path-kind",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "selfiePath resolves the input of card_portrait inside MEDIA_DIR/inputs and nothing for a path that escapes it",
+        "test/card.test.ts > ARCHA.64 K7: a portrait job knows its selfie (the janitor and the scanner use the path) > selfiePath resolves the input of card_portrait inside MEDIA_DIR/inputs and nothing for a path that escapes it"
+      ],
+      "seconds": 18.6
+    },
+    {
+      "id": "W32-sweep-window",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "removes only card selfies older than the window; a fresh one, a file of another feature and a folder stay",
+        "the janitor pass (sweepExpiredFiles) also sweeps the stale selfies, and counts them",
+        "test/card.test.ts > ARCHA.64 K7: selfies nobody used are swept > removes only card selfies older than the window; a fresh one, a file of another feature and a folder stay",
+        "test/card.test.ts > ARCHA.64 K7: a portrait job knows its selfie (the janitor and the scanner use the path) > the janitor pass (sweepExpiredFiles) also sweeps the stale selfies, and counts them"
+      ],
+      "seconds": 18.7
+    },
+    {
+      "id": "W32-sweep-pattern",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "removes only card selfies older than the window; a fresh one, a file of another feature and a folder stay",
+        "test/card.test.ts > ARCHA.64 K7: selfies nobody used are swept > removes only card selfies older than the window; a fresh one, a file of another feature and a folder stay"
+      ],
+      "seconds": 19.3
+    },
+    {
+      "id": "W32-sweep-called",
+      "cap": "W32",
+      "caught": true,
+      "failedTests": [
+        "the janitor pass (sweepExpiredFiles) also sweeps the stale selfies, and counts them",
+        "test/card.test.ts > ARCHA.64 K7: a portrait job knows its selfie (the janitor and the scanner use the path) > the janitor pass (sweepExpiredFiles) also sweeps the stale selfies, and counts them"
+      ],
+      "seconds": 19
     }
   ]
 }

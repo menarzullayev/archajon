@@ -2691,6 +2691,128 @@
         "test/card.test.ts > ARCHA.64 K3: the sample before a paid animation > a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)"
       ],
       "seconds": 5.7
+    },
+    {
+      "id": "B39-consent-first",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "a style goes to the consent line FIRST: the selfie is not asked for, and nothing is said to be accepted, before the person agrees",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > a style goes to the consent line FIRST: the selfie is not asked for, and nothing is said to be accepted, before the person agrees"
+      ],
+      "seconds": 4.3
+    },
+    {
+      "id": "B39-photo-step-gate",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "a style goes to the consent line FIRST: the selfie is not asked for, and nothing is said to be accepted, before the person agrees",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > a style goes to the consent line FIRST: the selfie is not asked for, and nothing is said to be accepted, before the person agrees"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "B39-accepted-after-upload",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "a selfie that cannot be stored (or downloaded) says so and never says \"received\"",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > a selfie that cannot be stored (or downloaded) says so and never says \"received\""
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "B39-text-not-photo",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "while the selfie is awaited a text is told to send a photo (not \"accepted\"), and nothing is stored",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > while the selfie is awaited a text is told to send a photo (not \"accepted\"), and nothing is stored"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B39-selfie-deleted",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "a photo is downloaded, stored through the API, removed from the chat; ONLY THEN \"selfie received\" with the 6-point and the 25-Stars buttons",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > a photo is downloaded, stored through the API, removed from the chat; ONLY THEN \"selfie received\" with the 6-point and the 25-Stars buttons"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "B39-portrait-hidden",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "/karta asks for the name in a message with a cancel button; nothing is sent to the API yet",
+        "the entry is on the first screen only with the key; without it the first screen has just the cancel button",
+        "test/card.test.ts > the flow: name -> who -> design -> lettering -> picture > /karta asks for the name in a message with a cancel button; nothing is sent to the API yet",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > the entry is on the first screen only with the key; without it the first screen has just the cancel button"
+      ],
+      "seconds": 4.4
+    },
+    {
+      "id": "B39-pt-key-gate",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "the entry is on the first screen only with the key; without it the first screen has just the cancel button",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > the entry is on the first screen only with the key; without it the first screen has just the cancel button"
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "B39-ptgo-gate",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "too few points: the wallet button; a failed job says so (the worker gives the points back); a second press on a stale button does nothing",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > too few points: the wallet button; a failed job says so (the worker gives the points back); a second press on a stale button does nothing"
+      ],
+      "seconds": 5.8
+    },
+    {
+      "id": "B39-ptgo-key",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "the points button starts the portrait job through the API with the style, the stored selfie and a fresh key, then sends the picture and ends the flow",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > the points button starts the portrait job through the API with the style, the stored selfie and a fresh key, then sends the picture and ends the flow"
+      ],
+      "seconds": 6.3
+    },
+    {
+      "id": "B39-ptgo-no-points",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "too few points: the wallet button; a failed job says so (the worker gives the points back); a second press on a stale button does nothing",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > too few points: the wallet button; a failed job says so (the worker gives the points back); a second press on a stale button does nothing"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B39-flow-ends",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "the points button starts the portrait job through the API with the style, the stored selfie and a fresh key, then sends the picture and ends the flow",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > the points button starts the portrait job through the API with the style, the stored selfie and a fresh key, then sends the picture and ends the flow"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "B39-custom-check",
+      "cap": "B39",
+      "caught": true,
+      "failedTests": [
+        "\"I'll write it\": the words are asked, a link or @username is refused, a good text goes on to the consent and then to the job",
+        "test/card.test.ts > ARCHA.64 K7: the AI portrait (hidden without an image-model key) > \"I'll write it\": the words are asked, a link or @username is refused, a good text goes on to the consent and then to the job"
+      ],
+      "seconds": 6
     }
   ]
 }

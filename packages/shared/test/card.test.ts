@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_ALL_ITEM, CARD_DESIGNS, CARD_KINDS, CARD_NAME_MAX, CARD_OWN_WISH_MAX, CARD_SIGN_LINE, CARD_STYLES, CARD_TEXT, CARD_TEXT64, CARD_WISHES, CARD_WISH_MAX, LANGS, cardName, cardOwnWish, cardSignName, designItem, isPremiumDesign, nextWish, ownedPremiumDesigns } from '../src/index.js';
+import { CARD_ALL_ITEM, CARD_DESIGNS, CARD_KINDS, CARD_NAME_MAX, CARD_OWN_WISH_MAX, CARD_SIGN_LINE, CARD_STYLES, CARD_TEXT, CARD_TEXT64, CARD_WISHES, CARD_WISH_MAX, LANGS, cardName, cardOwnWish, cardSignName, designItem, isPremiumDesign, nextWish, ownedPremiumDesigns, PORTRAIT_STYLES, SELFIE_MAX_BYTES, SELFIE_REF, portraitPrompt, selfieRef } from '../src/index.js';
 
 const tokens = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 
@@ -168,5 +168,26 @@ describe('ARCHA.64 K4: which premium designs a person owns', () => {
     expect(ownedPremiumDesigns([designItem('atlas')])).toEqual(['atlas']);
     expect(ownedPremiumDesigns([designItem('classic'), 'all_tree_designs', 'card_video_free_used'])).toEqual([]);
     expect(ownedPremiumDesigns([])).toEqual([]);
+  });
+});
+
+describe('ARCHA.64 K7: the AI portrait prompt and the selfie name', () => {
+  it('a sample style makes a fixed prompt that keeps the face and fits the 500-character job limit; custom words go after the fixed frame and are cut to the limit', () => {
+    for (const s of PORTRAIT_STYLES) {
+      const p = portraitPrompt(s);
+      expect(p.length, s).toBeLessThanOrEqual(500);
+      expect(p).toContain('Keep the face clearly recognisable');
+      expect(p).toContain('no text and no watermark');
+    }
+    expect(new Set(PORTRAIT_STYLES.map((s) => portraitPrompt(s))).size).toBe(4);
+    expect(portraitPrompt('custom', '  as a knight ')).toMatch(/Keep the face clearly recognisable.*Style: as a knight$/);
+    expect(portraitPrompt('custom', 'x'.repeat(1000))).toHaveLength(500);
+  });
+  it('the selfie name carries the person and an uuid; anything else is not a selfie name', () => {
+    const ref = selfieRef(4242, '11111111-2222-4333-8444-555555555555', 'jpg');
+    expect(ref).toBe('sf-4242-11111111-2222-4333-8444-555555555555.jpg');
+    expect(SELFIE_REF.exec(ref)![1]).toBe('4242');
+    for (const bad of ['sf-0-11111111-2222-4333-8444-555555555555.jpg', '../sf-1-11111111-2222-4333-8444-555555555555.jpg', 'sf-1-x.jpg', 'sf-1-11111111-2222-4333-8444-555555555555.gif', 'sf-1-11111111-2222-4333-8444-555555555555.jpg/..', 'sf--1-11111111-2222-4333-8444-555555555555.jpg']) expect(SELFIE_REF.test(bad), bad).toBe(false);
+    expect(SELFIE_MAX_BYTES).toBe(3_000_000);
   });
 });

@@ -1,15 +1,20 @@
-import type { CardDesign, CardKind, CardStyle } from '@archajon/shared';
+import type { CardDesign, CardKind, CardStyle, PortraitStyle } from '@archajon/shared';
 import type { Button } from './ports.js';
 
 /** What the bot remembers while a person makes a card (bot.user_state.data.card). */
 export interface CardDraft {
-  step: 'name' | 'kind' | 'design' | 'style' | 'ready' | 'rename' | 'sign' | 'ownwish';
+  step: 'name' | 'kind' | 'design' | 'style' | 'ready' | 'rename' | 'sign' | 'ownwish' | 'ptstyle' | 'ptcustom' | 'ptconsent' | 'ptphoto' | 'ptpay';
   name?: string;
   kind?: CardKind;
   design?: CardDesign;
   style?: CardStyle;
   /** the sender's name for the sign-off ("Hurmat bilan, {sign}"); null: no sign-off; absent (a draft made before ARCHA.64): none */
   sign?: string | null;
+  /** K7, the AI portrait: the chosen style (or `custom` with ptPrompt), the stored selfie (a name the API made) and the sample album messages */
+  ptStyle?: PortraitStyle | 'custom';
+  ptPrompt?: string;
+  ptRef?: string;
+  albumIds?: number[];
   /** the lettering collage message of the style question (removed when the style is chosen) */
   fontId?: number;
   /** index into CARD_WISHES[lang][kind]; -1 while `wish` is an AI wish */
@@ -39,7 +44,11 @@ export interface CardApi {
     | { kind: 'card_fonts'; params: { name: string; design: CardDesign; language: string }; key: string }
     | { kind: 'card_wish'; params: { recipientKind: CardKind; language: string }; key: string; free: boolean }): Promise<CardJobStart>;
   /** ARCHA.64 K3: the Stars invoice link of the small points pack for the full animation (8 Stars -> 2 points). */
-  packInvoice(userId: number, pack: 'video', lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'UNAVAILABLE' }>;
+  packInvoice(userId: number, pack: 'video' | 'portrait', lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'UNAVAILABLE' }>;
+  /** ARCHA.64 K7: stores the selfie (the API checks its real type and size and names the file). */
+  uploadSelfie(userId: number, bytes: Uint8Array): Promise<{ ok: true; ref: string } | { ok: false; error: 'NOT_AN_IMAGE' | 'TOO_BIG' | 'RATE_LIMITED' | 'UNAVAILABLE' }>;
+  /** ARCHA.64 K7: the AI portrait job (6 points through the ledger, unless the Stars pack was bought first). */
+  startPortrait(userId: number, job: { style: PortraitStyle | 'custom'; prompt?: string; ref: string; language: string; key: string }): Promise<CardJobStart>;
   /** Opens every premium design for points (the ledger prices and books it). Stars go through `unlock`. */
   unlockPoints(userId: number, key: string): Promise<{ ok: true } | { ok: false; error: 'INSUFFICIENT_POINTS' | 'OWNED' | 'UNAVAILABLE' }>;
   job(userId: number, jobId: string, o: { key?: string; lang?: string }): Promise<CardJobState>;
@@ -56,6 +65,10 @@ export interface CardTelegram {
   editPhoto(chatId: number, messageId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<{ fileId: string } | null>;
   sendVideo(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<number>;
   deleteMessage(chatId: number, messageId: number): Promise<void>;
+  /** ARCHA.64 K7: the sample pictures of the portrait styles, as one album (ids of its messages). */
+  sendAlbum(chatId: number, items: Array<{ bytes: Uint8Array; caption?: string }>): Promise<number[]>;
+  /** ARCHA.64 K7: the bytes of a photo the person sent (null: gone or not allowed). */
+  downloadPhoto(fileId: string): Promise<Uint8Array | null>;
 }
 
 /** The bot's own memory of the card flow. */
@@ -81,8 +94,10 @@ export interface CardDeps {
   aiWish: boolean;
   /** Milliseconds between two looks at a running job (tests: 0). */
   pollMs?: number;
-  /** Longest wait for a picture / for an animation / for a wish, ms. */
-  timeouts?: { image: number; video: number; wish: number };
+  /** Longest wait for a picture / for an animation / for a wish / for a portrait, ms. */
+  timeouts?: { image: number; video: number; wish: number; portrait?: number };
+  /** The AI portrait exists only when the worker has an image-model key (env CARD_AI_PORTRAIT=1); the four sample pictures are given here. Without it the button is hidden. */
+  portrait?: { samples: Record<PortraitStyle, Uint8Array> };
 }
 
 export type { Button };

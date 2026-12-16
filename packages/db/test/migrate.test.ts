@@ -86,7 +86,7 @@ describe('migrator', () => {
 });
 
 describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)', () => {
-  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040|0041|0042|0043|0044)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
+  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040|0041|0042|0043|0044|0045)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
   const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)',\s*'(points_pack|point_cost|subscription|design_unlock|letter_unlock)',\s*(null|\d+),\s*(null|\d+),/g)]
     .map((m) => ({ id: m[1]!, kind: m[2]!, points: m[3] === 'null' ? null : Number(m[3]), stars: m[4] === 'null' ? null : Number(m[4]) }));
 
@@ -120,8 +120,9 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
   it('the small action packs (ARCHA.64) are points packs of the catalogue with the same price as in the code', () => {
     for (const p of ACTION_PACKS) expect(seedRows.find((r) => r.id === p.id), p.id).toMatchObject({ kind: 'points_pack', points: p.points, stars: p.stars });
     expect(ACTION_PACKS.find((p) => p.id === 'card_video_pack')!.points).toBe(POINT_COSTS.card_video);   // the Stars buy exactly one full animation
+    expect(ACTION_PACKS.find((p) => p.id === 'ai_portrait_pack')!.points).toBe(POINT_COSTS.ai_image);   // and exactly one AI portrait
   });
   it('is bound to the price version it was written for', () => {
-    expect(PRICES_VERSION).toBe('2026-12-16.6');
+    expect(PRICES_VERSION).toBe('2026-12-16.7');
   });
 });

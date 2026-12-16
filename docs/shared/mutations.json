@@ -65,7 +65,7 @@
       "id": "EV06-schema-weaken",
       "cap": "EV06",
       "file": "packages/shared/src/events.ts",
-      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_preview']) }),\n  'user.deletion",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_preview', 'card_portrait']) }),\n  'user.deletion",
       "replace": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video']) }),\n  'user.deletion",
       "pkg": "packages/shared",
       "tests": [
@@ -294,7 +294,7 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.6'",
+      "find": "PRICES_VERSION = '2026-12-16.7'",
       "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
@@ -1209,6 +1209,78 @@
         "test/prices-contract.test.ts"
       ],
       "why": "the animation pack would credit 3 points"
+    },
+    {
+      "id": "CD04-prompt-face",
+      "cap": "CD04",
+      "file": "packages/shared/src/card.ts",
+      "find": "const PORTRAIT_BASE = 'Create a portrait of the person in the attached selfie. Keep the face clearly recognisable",
+      "replace": "const PORTRAIT_BASE = 'Create a portrait of the person in the attached selfie. Keep the face",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the image model would be free to change the face"
+    },
+    {
+      "id": "CD04-prompt-cut",
+      "cap": "CD04",
+      "file": "packages/shared/src/card.ts",
+      "find": "${(custom ?? '').trim()}`.slice(0, 500);",
+      "replace": "${(custom ?? '').trim()}`.slice(0, 900);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the prompt would pass the 500-character job limit"
+    },
+    {
+      "id": "CD04-ref-user",
+      "cap": "CD04",
+      "file": "packages/shared/src/card.ts",
+      "find": "/^sf-([1-9][0-9]{0,14})-",
+      "replace": "/^sf-([0-9]{0,14})-",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a selfie name without a person would be accepted"
+    },
+    {
+      "id": "CD04-ref-ext",
+      "cap": "CD04",
+      "file": "packages/shared/src/card.ts",
+      "find": "\\.(jpg|png)$/;",
+      "replace": "\\.(jpg|png|gif)$/;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a gif would be a selfie name"
+    },
+    {
+      "id": "CD04-selfie-max",
+      "cap": "CD04",
+      "file": "packages/shared/src/card.ts",
+      "find": "export const SELFIE_MAX_BYTES = 3_000_000;",
+      "replace": "export const SELFIE_MAX_BYTES = 9_000_000;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "selfies of 9 MB would be allowed"
+    },
+    {
+      "id": "CD04-pack-stars",
+      "cap": "CD04",
+      "file": "packages/shared/src/prices.ts",
+      "find": "{ id: 'ai_portrait_pack', points: 6, stars: 25 }",
+      "replace": "{ id: 'ai_portrait_pack', points: 6, stars: 250 }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the portrait pack would cost 250 Stars without a new PRICES_VERSION"
     }
   ]
 }

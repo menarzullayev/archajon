@@ -342,7 +342,7 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
   const post = async (url: string, body: unknown, timeoutMs: number) => {
     const raw = JSON.stringify(body);
     const res = await fetchImpl(url, { method: 'POST', headers: signedHeaders(hmacKey, raw), body: raw, signal: AbortSignal.timeout(timeoutMs) });
-    return { status: res.status, json: (await res.json().catch(() => ({}))) as { error?: string; jobId?: string; charged?: number; link?: string; stars?: number } };
+    return { status: res.status, json: (await res.json().catch(() => ({}))) as { error?: string; jobId?: string; charged?: number; link?: string; stars?: number; ref?: string } };
   };
   return {
     async state(uid) { return CardStateBody.parse(await signedGet(fetchImpl, hmacKey, root(uid))); },
@@ -350,6 +350,17 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
       const r = await post(`${root(uid)}/unlock`, { design, lang }, 8000);
       if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };
       return { ok: false, error: r.status === 409 ? 'OWNED' : 'UNAVAILABLE' };
+    },
+    async uploadSelfie(uid, bytes) {
+      const r = await post(`${root(uid)}/selfie`, { image: Buffer.from(bytes).toString('base64') }, 30_000);
+      if (r.status === 201 && r.json.ref) return { ok: true, ref: r.json.ref };
+      return { ok: false, error: r.json.error === 'FILE_TOO_LARGE' || r.status === 413 ? 'TOO_BIG' : r.status === 422 ? 'NOT_AN_IMAGE' : r.status === 429 ? 'RATE_LIMITED' : 'UNAVAILABLE' };
+    },
+    async startPortrait(uid, job): Promise<CardJobStart> {
+      const r = await post(`${root(uid)}/portrait`, { style: job.style, ...(job.prompt ? { prompt: job.prompt } : {}), ref: job.ref, language: job.language, idempotencyKey: job.key }, 15000);
+      if (r.status === 202 && r.json.jobId) return { ok: true, jobId: r.json.jobId, charged: r.json.charged ?? 0 };
+      const e = r.json.error;
+      return { ok: false, error: e === 'INSUFFICIENT_POINTS' ? e : e === 'TEXT_BLOCKED' ? e : e === 'RATE_LIMITED' ? e : 'UNAVAILABLE' };
     },
     async packInvoice(uid, pack, lang) {
       const r = await post(`${root(uid)}/pack-invoice`, { pack, lang }, 8000);
@@ -380,7 +391,7 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
   };
 }
 
-type CardApiSubset = Pick<Api, 'sendMessage' | 'editMessageText' | 'sendPhoto' | 'editMessageMedia' | 'sendVideo' | 'deleteMessage'>;
+type CardApiSubset = Pick<Api, 'sendMessage' | 'editMessageText' | 'sendPhoto' | 'editMessageMedia' | 'sendVideo' | 'deleteMessage' | 'sendMediaGroup' | 'getFile' | 'token'>;
 const photoId = (m: { photo?: Array<{ file_id: string }> }): string => m.photo?.at(-1)?.file_id ?? '';
 
 /** The card flow's Telegram calls. A rejected rich keyboard (colour, custom emoji) is retried plain, like everywhere else; "message not found" and "not modified" are answers, not errors. */
@@ -430,6 +441,21 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
     async sendVideo(chatId, bytes, caption, buttons) {
       const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
       return m.message_id;
+    },
+    async sendAlbum(chatId, items) {
+      const ms = await api.sendMediaGroup(chatId, items.map((it, i) => ({ type: 'photo' as const, media: new InputFile(it.bytes, `portrait-${i}.jpg`), ...(it.caption ? { caption: it.caption } : {}) })));
+      return ms.map((m) => m.message_id);
+    },
+    async downloadPhoto(fileId) {
+      try {
+        const f = await api.getFile(fileId);
+        if (!f.file_path || (f.file_size ?? 0) > 5_000_000) return null;
+        const res = await fetch(`https://api.telegram.org/file/bot${api.token}/${f.file_path}`, { signal: AbortSignal.timeout(30_000) });
+        return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 403) return mapError(e);
+        return null;
+      }
     },
     async deleteMessage(chatId, messageId) {
       try { await api.deleteMessage(chatId, messageId); } catch (e) { if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e); }   // already gone (or older than 48 h): nothing to do

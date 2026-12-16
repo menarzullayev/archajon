@@ -4168,6 +4168,102 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP51",
+      "securityCritical": true,
+      "name": "AI portret API (ARCHA.64 K7): POST .../card/selfie (base64, haqiqiy tur JPEG/PNG, 3 MB, faylga API nom beradi, soatiga 10), POST .../card/portrait (uslubdan prompt, faqat o'z selfisi, ai_image 6 ball, bloklash, soatlik chegara), pack-invoice portrait (⭐25 -> 6 ball)",
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/selfie'",
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/portrait'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a body of 100 KB is fine here",
+            "test:services/api/test/card-internal.test.ts::over 3 MB is 422 FILE_TOO_LARGE",
+            "test:services/api/test/card-internal.test.ts::a custom style carries the words after the fixed frame"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a blocked word in the words is 422 before anything is charged",
+            "test:services/api/test/card-internal.test.ts::over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a person may upload only a few selfies an hour",
+            "test:services/api/test/card-internal.test.ts::portraits share the small hourly budget"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::stores a JPEG or a PNG under a name the API makes",
+            "test:services/api/test/card-internal.test.ts::the portrait job: ai_image is charged 6 points"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async uploadSelfie",
+            "grep:services/bot/src/http-ports.ts::async startPortrait"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::pack-invoice for the portrait asks the ledger for ai_portrait_pack",
+            "test:tests/flows/test/flow8-card.test.ts::a selfie is stored, the portrait job costs 6 points"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/jobs.ts::export async function startJob"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP51-selfie-magic",
+            "mutation:AP51-selfie-min",
+            "mutation:AP51-selfie-size",
+            "mutation:AP51-selfie-name",
+            "mutation:AP51-selfie-rate",
+            "mutation:AP51-portrait-owner",
+            "mutation:AP51-portrait-exists",
+            "mutation:AP51-portrait-item",
+            "mutation:AP51-portrait-prompt",
+            "mutation:AP51-portrait-blocklist",
+            "mutation:AP51-portrait-refine",
+            "mutation:AP51-portrait-pack",
+            "mutation:AP51-portrait-budget",
+            "mutation:AP51-bodylimit-selfie",
+            "mutation:AP51-bodylimit-others"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/internal/users/{id}/card/selfie",
+            "grep:docs/api/openapi.json::/internal/users/{id}/card/portrait"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP51"
+          ]
+        }
+      }
     }
   ]
 }

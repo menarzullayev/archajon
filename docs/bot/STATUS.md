@@ -174,3 +174,7 @@ Qo'shimcha: `/ballar` buyrug'i (kanonik nom, ARCHA.65 til taxalluslarini shunga 
 ## B38: animatsiya namunasi (ARCHA.64 K3)
 🎬 Animatsiya: Pro va 1-chi (bepul) animatsiya to'g'ridan-to'g'ri to'liq video. Qolganlarga avval `card_preview` (3.5 s, 360x540, ovozsiz, suv belgisi "NAMUNA · ARCHAJON", past sifat) va ikki tugma: 🪙 2 ball (`c:vfull`: API 2 ball yechadi, namuna o'chadi, to'liq video keladi) va ⭐8 (hisob-faktura havolasi: `card_video_pack` 8 Stars -> 2 ball, to'lovdan keyin 🪙 ni bosing). Pul faqat API/ledger orqali, kalit har bosishga xos.
 Tekshirilgan: `services/bot/test/card.test.ts`, mutatsiyalar `B38-*`. Tekshirilmagan: haqiqiy Telegram'da namunani ko'rish: jonli sinovda.
+
+## B39: AI portret (ARCHA.64 K7)
+`/karta` birinchi ekranida "🤖 AI portret" (faqat `CARD_AI_PORTRAIT=1`: worker'da `OPENAI_API_KEY`/`GEMINI_API_KEY` bo'lganda; hsm'da hozir kalit yo'q, shuning uchun `0` va tugma yashirin). Oqim: 4 uslub namunasi albomi (`services/bot/assets/portrait/*.jpg`) + "O'zim yozaman" (200 belgi, havola/@ rad) -> ROZILIK qatori (selfi faqat portret uchun, natija tayyor bo'lgach 24 soat ichida o'chadi) -> selfi so'raladi -> API saqlagandan KEYIN "selfi qabul qilindi" (foto kelmasa yoki saqlanmasa aytilmaydi; matn yozilsa "rasm yuboring") va [🪙 6 ball] / [⭐25 -> 6 ball] -> `card_portrait` job -> natija rasm. Selfi xabari chatdan o'chiriladi.
+Tekshirilgan: `services/bot/test/card.test.ts`, `card-ports.test.ts`, mutatsiyalar `B39-*`. Tekshirilmagan: haqiqiy rasm provayderi va Telegram'da albom/selfi (kalit yo'q).

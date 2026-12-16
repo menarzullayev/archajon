@@ -2845,6 +2845,96 @@
           "why": "yangi sozlama yo'q"
         }
       }
+    },
+    {
+      "id": "B39",
+      "moneyCritical": true,
+      "name": "AI portret (ARCHA.64 K7): /karta birinchi ekranida \"🤖 AI portret\" (kalit bo'lmasa yashirin, `CARD_AI_PORTRAIT`), 4 uslub namunasi albomi + \"O'zim yozaman\", selfidan oldin rozilik qatori, selfi saqlangandan KEYIN 'qabul qilindi', 6 ball yoki ⭐25, natija rasm",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/card.ts::case 'pt':",
+            "grep:services/bot/src/card.ts::case 'ptgo':",
+            "grep:services/bot/src/card.ts::bot.on('message:photo'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::while the selfie is awaited a text is told to send a photo",
+            "test:services/bot/test/card.test.ts::a selfie that cannot be stored",
+            "test:services/bot/test/card.test.ts::the words are asked, a link or @username is refused"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::the entry is on the first screen only with the key",
+            "test:services/bot/test/card.test.ts::too few points: the wallet button"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async uploadSelfie",
+            "grep:services/bot/src/http-ports.ts::async startPortrait",
+            "test:services/bot/test/card-ports.test.ts::uploadSelfie: posts the photo as base64",
+            "test:services/bot/test/card-ports.test.ts::startPortrait: the body carries style"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::every language has every key, non-empty, with the same {placeholders} as uz"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::the button shows the four sample pictures as an album",
+            "test:services/bot/test/card.test.ts::a style goes to the consent line FIRST",
+            "test:services/bot/test/card.test.ts::a photo is downloaded, stored through the API",
+            "test:services/bot/test/card.test.ts::the points button starts the portrait job through the API"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::a second press while the card is being drawn is told to wait"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B39-consent-first",
+            "mutation:B39-photo-step-gate",
+            "mutation:B39-accepted-after-upload",
+            "mutation:B39-text-not-photo",
+            "mutation:B39-selfie-deleted",
+            "mutation:B39-portrait-hidden",
+            "mutation:B39-pt-key-gate",
+            "mutation:B39-ptgo-gate",
+            "mutation:B39-ptgo-key",
+            "mutation:B39-ptgo-no-points",
+            "mutation:B39-flow-ends",
+            "mutation:B39-custom-check"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B39"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/config.ts::CARD_AI_PORTRAIT",
+            "grep:docs/bot/STATUS.md::CARD_AI_PORTRAIT"
+          ]
+        }
+      }
     }
   ]
 }

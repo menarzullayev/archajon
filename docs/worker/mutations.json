@@ -1844,6 +1844,90 @@
         "test/card.test.ts"
       ],
       "why": "the sample would be 10 seconds long"
+    },
+    {
+      "id": "W32-portrait-params",
+      "cap": "W32",
+      "file": "services/worker/src/params.ts",
+      "find": "card_portrait: z.strictObject({ prompt: Prompt, inputPath: InputPath }),",
+      "replace": "card_portrait: z.object({ prompt: z.string(), inputPath: z.string().optional() }),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a portrait job with no selfie or an odd prompt would run"
+    },
+    {
+      "id": "W32-portrait-handler",
+      "cap": "W32",
+      "file": "services/worker/src/handlers.ts",
+      "find": "    case 'ai_video':\n    case 'card_portrait': {",
+      "replace": "    case 'ai_video': {",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a portrait job would have no handler"
+    },
+    {
+      "id": "W32-portrait-cost",
+      "cap": "W32",
+      "file": "services/worker/src/costs.ts",
+      "find": "card_portrait: 40_000,",
+      "replace": "card_portrait: 1,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a portrait would be counted as almost free in the provider cost report"
+    },
+    {
+      "id": "W32-selfie-path-kind",
+      "cap": "W32",
+      "file": "services/worker/src/handlers.ts",
+      "find": "kind !== 'ai_video' && kind !== 'card_portrait') return undefined;",
+      "replace": "kind !== 'ai_video') return undefined;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the selfie of a portrait would not be known to the janitor"
+    },
+    {
+      "id": "W32-sweep-window",
+      "cap": "W32",
+      "file": "services/worker/src/files-sweep.ts",
+      "find": "export const STALE_SELFIE_HOURS = 48;",
+      "replace": "export const STALE_SELFIE_HOURS = 6000;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "unused selfies would stay on the disk for 250 days"
+    },
+    {
+      "id": "W32-sweep-pattern",
+      "cap": "W32",
+      "file": "services/worker/src/files-sweep.ts",
+      "find": "if (!SELFIE_REF.test(name)) continue;",
+      "replace": "",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sweep would delete the files of other features"
+    },
+    {
+      "id": "W32-sweep-called",
+      "cap": "W32",
+      "file": "services/worker/src/files-sweep.ts",
+      "find": "return n + (await sweepStaleSelfies(c.mediaDir));",
+      "replace": "return n;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "unused selfies would never be removed"
     }
   ]
 }

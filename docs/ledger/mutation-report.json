@@ -1120,6 +1120,36 @@
         "test/card.test.ts > ARCHA.64 K3: 8 Stars buy the 2 points of one full animation > an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2"
       ],
       "seconds": 4.5
+    },
+    {
+      "id": "L37-pack-stars",
+      "cap": "L37",
+      "caught": true,
+      "failedTests": [
+        "an invoice for ai_portrait_pack costs 25 Stars, paying credits 6 points once, and the portrait (ai_image) then costs exactly those 6",
+        "test/card.test.ts > ARCHA.64 K7: 25 Stars buy the 6 points of one AI portrait > an invoice for ai_portrait_pack costs 25 Stars, paying credits 6 points once, and the portrait (ai_image) then costs exactly those 6"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "L37-pack-points",
+      "cap": "L37",
+      "caught": true,
+      "failedTests": [
+        "an invoice for ai_portrait_pack costs 25 Stars, paying credits 6 points once, and the portrait (ai_image) then costs exactly those 6",
+        "test/card.test.ts > ARCHA.64 K7: 25 Stars buy the 6 points of one AI portrait > an invoice for ai_portrait_pack costs 25 Stars, paying credits 6 points once, and the portrait (ai_image) then costs exactly those 6"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "L37-door-input",
+      "cap": "L37",
+      "caught": true,
+      "failedTests": [
+        "accepts every valid shape and refuses every invalid one, exactly as zod does",
+        "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
+      ],
+      "seconds": 5.8
     }
   ]
 }

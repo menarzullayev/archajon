@@ -216,3 +216,26 @@ describe('ARCHA.64 K3: the sample before a paid animation', () => {
     await expectLedgerInvariants(f, [u.id]);
   });
 });
+
+describe('ARCHA.64 K7: the AI portrait', () => {
+  it('a selfie is stored, the portrait job costs 6 points and is drawn by the worker from that selfie; the Stars pack gives the 6 points; another person cannot use the selfie', async () => {
+    const u = await signup(f, uid()); const other = await signup(f, uid());
+    const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000, 3)]).toString('base64');
+    const up = await internal('POST', `/internal/users/${u.id}/card/selfie`, { image: jpg });
+    expect(up.status).toBe(201);
+    const body = (ref: string, key: string) => ({ style: 'oil', ref, language: 'uz', idempotencyKey: key });
+    const poor = await internal('POST', `/internal/users/${u.id}/card/portrait`, body(up.json.ref, `prt-${u.id}-0001`));
+    expect([poor.status, poor.json.error]).toEqual([409, 'INSUFFICIENT_POINTS']);
+    expect((await internal('POST', `/internal/users/${other.id}/card/portrait`, body(up.json.ref, `prt-${other.id}-0001`))).status).toBe(404);
+
+    const inv = await internal('POST', `/internal/users/${u.id}/card/pack-invoice`, { pack: 'portrait', lang: 'uz' });
+    expect([inv.status, inv.json.stars]).toEqual([200, 25]);
+    const [row] = await f.admin<{ payload: string }[]>`select payload from ledger.invoices where user_id = ${u.id} and item_id = 'ai_portrait_pack'`;
+    expect((await internalLedger(f, 'POST', '/v1/stars/paid', { userId: u.id, telegramChargeId: `chg-${u.id}-pt`, invoicePayload: row!.payload, totalAmount: 25 })).json).toMatchObject({ kind: 'points_pack', balance: 6 });
+    const r = await internal('POST', `/internal/users/${u.id}/card/portrait`, body(up.json.ref, `prt-${u.id}-0002`));
+    expect(r.json).toMatchObject({ created: true, charged: 6 });
+    expect(await finish(r.json.jobId)).toBe('done');
+    expect(await balanceOf(f, u.id)).toBe(0);
+    await expectLedgerInvariants(f, [u.id]);
+  });
+});

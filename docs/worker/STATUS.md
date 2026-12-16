@@ -124,3 +124,6 @@ Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render: kollaj ham), 
 
 ## W31: animatsiya namunasi (ARCHA.64 K3)
 `card_preview`: Remotion `CardPreview` (360x540, 105 kadr, crf 40, ovozsiz, 3 qatorli burchak suv belgisi tilga mos so'z bilan), vaqtincha fayl `.mp4` bilan tugaydi (ARCHA.61 topilmasi), `card_` push'i yo'q. Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render: hajmi < 400 KB), mutatsiyalar `W31-*`.
+
+## W32: AI portret joblari (ARCHA.64 K7)
+`card_portrait`: `ai_image` bilan bir xil handler/provayder (selfi `MEDIA_DIR/inputs`, skaner `scanJobInput`, 23 soatda `job_inputs` orqali o'chadi); `card_` prefiksi tufayli "buyurtma tayyor" push'i yo'q. Ishlatilmagan selfilar (`sf-*`) `jobs.sweep_expired_files` ichida 48 soatdan keyin o'chiriladi. Tekshirilgan: `services/worker/test/card.test.ts`, mutatsiyalar `W32-*`.

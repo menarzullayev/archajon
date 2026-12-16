@@ -1,9 +1,9 @@
 // ARCHA.61: the bot's card routes: /internal/users/:id/card (state), /unlock (premium design invoice), /jobs (start, state, file).
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { CARD_COSTLY_PER_HOUR, CARD_FONTS_PER_HOUR, CARD_IMAGES_PER_HOUR } from '../src/routes/card-internal.ts';
+import { CARD_COSTLY_PER_HOUR, CARD_FONTS_PER_HOUR, CARD_IMAGES_PER_HOUR, SELFIES_PER_HOUR } from '../src/routes/card-internal.ts';
 import { call, makeEnv, reset, type Env } from './helpers.ts';
 import { internalCall } from './matrix.ts';
 
@@ -265,5 +265,91 @@ describe('GET /internal/users/:id/card/jobs/:jobId/file', () => {
     expect((await internalCall(env, 'GET', `/internal/users/77/card/jobs/${id}/file`)).status).toBe(404);   // another person
     expect((await internalCall(env, 'GET', `/internal/users/${U}/card/jobs/bad/file`)).status).toBe(400);
     expect((await call(env, 'GET', `/internal/users/${U}/card/jobs/${id}/file`)).status).toBe(401);
+  });
+});
+
+describe('ARCHA.64 K7: the AI portrait (selfie upload and the job)', () => {
+  const jpeg = (n = 5000, tail = 7) => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(n, tail)]);
+  const png = () => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(3000, 1)]);
+  const upload = (bytes: Buffer | string, id = U) => internalCall(env, 'POST', `/internal/users/${id}/card/selfie`, { image: typeof bytes === 'string' ? bytes : bytes.toString('base64') });
+  const portrait = (over: Record<string, unknown> = {}, id = U) => internalCall(env, 'POST', `/internal/users/${id}/card/portrait`, { style: 'anime', ref: 'sf-4242-00000000-0000-4000-8000-000000000000.jpg', language: 'en', idempotencyKey: 'prt-key-0001', ...over });
+  const stored = async (bytes: Buffer = jpeg()) => (await upload(bytes)).json.ref as string;
+  beforeEach(() => { for (const f of existsSync(join(media, 'inputs')) ? readdirSync(join(media, 'inputs')) : []) writeFileSync(join(media, 'inputs', f), ''); });
+
+  it('stores a JPEG or a PNG under a name the API makes (sf-<user>-<uuid>), byte for byte, and answers 201 with that name only', async () => {
+    const b = jpeg();
+    const r = await upload(b);
+    expect(r.status).toBe(201);
+    expect(r.json.ref).toMatch(new RegExp(`^sf-${U}-[0-9a-f-]{36}\\.jpg$`));
+    expect(Object.keys(r.json)).toEqual(['ref']);
+    expect(readFileSync(join(media, 'inputs', r.json.ref)).equals(b)).toBe(true);
+    expect((await upload(png())).json.ref).toMatch(/\.png$/);
+    expect((await upload(b)).json.ref).not.toBe(r.json.ref);   // every upload is a file of its own
+  });
+  it('a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored', async () => {
+    const before = readdirSync(join(media, 'inputs')).length;
+    expect((await upload(jpeg(100_000))).status).toBe(201);
+    for (const bad of [Buffer.from('<html>' + 'x'.repeat(5000)), Buffer.from([0xff, 0xd8, 0xff, 1]), Buffer.alloc(5000, 0), Buffer.from('GIF89a' + 'x'.repeat(5000))]) expect((await upload(bad)).status).toBe(422);
+    expect(readdirSync(join(media, 'inputs')).length).toBe(before + 1);
+  });
+  it('over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap', async () => {
+    expect((await upload(jpeg(3_000_001))).json.error).toBe('FILE_TOO_LARGE');
+    expect((await upload('not base64 !!')).status).toBe(400);
+    expect((await internalCall(env, 'POST', `/internal/users/${U}/card/selfie`, { image: jpeg().toString('base64'), name: 'x' })).status).toBe(400);
+    expect((await call(env, 'POST', `/internal/users/${U}/card/selfie`, { body: { image: jpeg().toString('base64') } })).status).toBe(401);
+    expect((await internalCall(env, 'POST', `/internal/users/${U}/card/jobs`, { kind: 'card_image', params: { ...look, wish: 'x'.repeat(70_000) }, idempotencyKey: 'card-key-big1' })).status).toBe(413);
+  });
+  it('a person may upload only a few selfies an hour (each is a file on the disk)', async () => {
+    await env.admin`select core.hit_rate_limit(${`sf:${U}`}, 3600, 1000000) from generate_series(1, ${SELFIES_PER_HOUR})`;
+    const r = await upload(jpeg());
+    expect([r.status, r.json.error]).toEqual([429, 'RATE_LIMITED']);
+  });
+  it('the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait', async () => {
+    const ref = await stored();
+    const r = await portrait({ ref });
+    expect(r.status).toBe(202);
+    expect(env.ledger.spends).toEqual([{ userId: U, itemId: 'ai_image', idempotencyKey: `job:${U}:prt-key-0001` }]);
+    const [j] = await jobs();
+    expect(j).toMatchObject({ kind: 'card_portrait' });
+    expect(j!.params).toEqual({ prompt: expect.stringContaining('anime illustration'), inputPath: ref });
+    expect((j!.params as { prompt: string }).prompt.length).toBeLessThanOrEqual(500);
+    const again = await portrait({ ref });   // the same key: the same job, one charge
+    expect(again.json.jobId).toBe(r.json.jobId);
+    expect(await jobs()).toHaveLength(1);
+  });
+  it('a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none', async () => {
+    const ref = await stored();
+    expect((await portrait({ ref, style: 'custom', prompt: 'as a knight' })).status).toBe(202);
+    expect(((await jobs())[0]!.params as { prompt: string }).prompt).toMatch(/Keep the face clearly recognisable.*Style: as a knight$/);
+    for (const [i, bad] of [{ style: 'custom' }, { style: 'custom', prompt: 't.me/x' }, { style: 'custom', prompt: '@ali' }, { style: 'custom', prompt: 'a'.repeat(201) }, { style: 'anime', prompt: 'extra words' }, { style: 'comic' }, { ref: 'sf-4242-x.jpg' }, { ref: '../../etc/passwd' }, { extra: 1 }].entries())
+      expect((await portrait({ ref, idempotencyKey: `prt-bad-000${i}`, ...bad })).status, JSON.stringify(bad)).toBe(400);
+    expect(await jobs()).toHaveLength(1);
+  });
+  it('a blocked word in the words is 422 before anything is charged; somebody else\'s selfie and a missing file answer like nothing (404); too few points 409 and no job', async () => {
+    const ref = await stored();
+    await env.admin`insert into core.text_blocklist(pattern, kind) values ('badword', 'word')`;
+    const r = await portrait({ ref, style: 'custom', prompt: 'a badword here' });
+    expect([r.status, r.json.error]).toEqual([422, 'TEXT_BLOCKED']);
+    const theirs = (await upload(jpeg(), 999)).json.ref as string;   // a real file, but another person's
+    expect((await portrait({ ref: theirs })).status).toBe(404);
+    expect((await portrait({ ref: `sf-${U}-11111111-2222-4333-8444-555555555555.jpg` })).status).toBe(404);   // not stored
+    expect(env.ledger.spends).toEqual([]);
+    env.ledger.spendError = { status: 409, code: 'INSUFFICIENT_POINTS' };
+    const poor = await portrait({ ref });
+    expect([poor.status, poor.json.error]).toEqual([409, 'INSUFFICIENT_POINTS']);
+    expect(await jobs()).toHaveLength(0);
+  });
+  it('portraits share the small hourly budget of the costly card jobs; the card status route shows the job and its file like any card job', async () => {
+    const ref = await stored();
+    await env.admin`select core.hit_rate_limit(${`cx:${U}`}, 3600, 1000000) from generate_series(1, ${CARD_COSTLY_PER_HOUR})`;
+    expect((await portrait({ ref })).status).toBe(429);
+    await env.admin`truncate core.rate_limit_counters`;
+    const r = await portrait({ ref });
+    expect((await internalCall(env, 'GET', `/internal/users/${U}/card/jobs/${r.json.jobId}`)).json).toMatchObject({ state: 'queued' });
+  });
+  it('pack-invoice for the portrait asks the ledger for ai_portrait_pack', async () => {
+    const r = await internalCall(env, 'POST', `/internal/users/${U}/card/pack-invoice`, { pack: 'portrait', lang: 'tr' });
+    expect([r.status, r.json.link]).toEqual([200, 'https://t.me/$fake-ai_portrait_pack']);
+    expect(env.ledger.invoices).toEqual([{ userId: U, itemId: 'ai_portrait_pack', lang: 'tr' }]);
   });
 });

@@ -22,11 +22,20 @@ class FakeCardApi implements CardApi {
   pointsKeys: string[] = [];
   packResult: Awaited<ReturnType<CardApi['packInvoice']>> = { ok: true, link: 'https://t.me/$pack-1', stars: 8 };
   packAsks: string[] = [];
+  selfies: Uint8Array[] = [];
+  selfieResult: Awaited<ReturnType<CardApi['uploadSelfie']>> = { ok: true, ref: 'sf-4242-11111111-2222-4333-8444-555555555555.jpg' };
+  portraits: Array<Parameters<CardApi['startPortrait']>[1]> = [];
+  portraitResult: CardJobStart | null = null;
   fileFails = false;
   fileDelayMs = 0;
   async state() { if (this.stateFail) throw new Error('api down'); return this.st; }
   async unlock(userId: number, design: CardDesign, lang: string) { this.unlocks.push({ userId, design, lang }); return this.unlockResult; }
-  async packInvoice(_u: number, pack: 'video', lang: string) { this.packAsks.push(`${pack}:${lang}`); return this.packResult; }
+  async uploadSelfie(_u: number, bytes: Uint8Array) { this.selfies.push(bytes); return this.selfieResult; }
+  async startPortrait(userId: number, job: Parameters<CardApi['startPortrait']>[1]): Promise<CardJobStart> {
+    this.portraits.push(job); this.starts.push({ userId, job: { kind: 'card_portrait' } as never });
+    return this.portraitResult ?? { ok: true, jobId: `pt-${this.portraits.length}`, charged: 6 };
+  }
+  async packInvoice(_u: number, pack: 'video' | 'portrait', lang: string) { this.packAsks.push(`${pack}:${lang}`); return this.packResult; }
   async unlockPoints(_u: number, key: string) { this.pointsKeys.push(key); return this.pointsResult; }
   fontsOn = false;   // the lettering collage is off unless a test asks for it: the style question is then plain text, as before
   async startJob(userId: number, job: Parameters<CardApi['startJob']>[1]): Promise<CardJobStart> {
@@ -55,6 +64,10 @@ class FakeCardTelegram implements CardTelegram {
   async editPhoto(chatId: number, id: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][]) { if (this.gone.has(id)) return null; this.ops.push({ op: 'editPhoto', chatId, id, text: caption, buttons }); return { fileId: `file-${++this.fileSeq}` }; }
   async sendVideo(chatId: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][]) { const id = ++this.next; this.ops.push({ op: 'sendVideo', chatId, id, text: caption, buttons }); return id; }
   async deleteMessage(chatId: number, id: number) { this.ops.push({ op: 'delete', chatId, id }); }
+  albums: Array<{ chatId: number; n: number; caption?: string | undefined }> = [];
+  photoBytes: Uint8Array | null = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
+  async sendAlbum(chatId: number, items: Array<{ bytes: Uint8Array; caption?: string }>) { this.albums.push({ chatId, n: items.length, caption: items[0]?.caption }); return items.map(() => ++this.next); }
+  async downloadPhoto(_fileId: string) { return this.photoBytes; }
   of(op: string) { return this.ops.filter((o) => o.op === op); }
   last() { return this.ops.at(-1)!; }
 }
@@ -828,5 +841,119 @@ describe('ARCHA.64 K3: the sample before a paid animation', () => {
     await say('/karta'); await press('c:vfull');
     expect(toast()).toBe(T.stale);
     expect(api.starts).toEqual([]);
+  });
+});
+
+describe('ARCHA.64 K7: the AI portrait (hidden without an image-model key)', () => {
+  const samples = { cartoon: new Uint8Array([1]), anime: new Uint8Array([2]), oil: new Uint8Array([3]), festive: new Uint8Array([4]) };
+  const h5 = setup({ card: { ...deps, portrait: { samples } }, lang: 'en' });
+  afterAll(() => h5.sql.end());
+  let k = 0;
+  const go = (d: string) => h5.deliver({ update_id: uid(), callback_query: { id: `pq${++k}`, from: U, chat_instance: 'x', data: d, message: msg('x').message } });
+  const tell = (t: string) => h5.deliver(msg(t));
+  const photo = () => h5.deliver({ update_id: uid(), message: { message_id: 77, date: 1, chat: { id: U.id, type: 'private', first_name: 'Ali' }, from: U, photo: [{ file_id: 'small', file_unique_id: 'a', width: 90, height: 90, file_size: 3000 }, { file_id: 'big', file_unique_id: 'b', width: 1280, height: 1280, file_size: 200000 }] } });
+  const toasts = () => h5.tg.callbacks.at(-1)?.text;
+  const toPay = async () => { await tell('/karta'); await go('c:pt'); await go('c:pts:anime'); await go('c:ptok'); await photo(); };
+
+  it('the entry is on the first screen only with the key; without it the first screen has just the cancel button', async () => {
+    await say('/karta');
+    expect(data(ctg.last().buttons)).toEqual(['c:x']);
+    await tell('/karta');
+    expect(data(ctg.last().buttons)).toEqual(['c:pt', 'c:x']);
+    expect(label(ctg.last().buttons, 'c:pt')).toBe(T64.btnPortrait);
+    await press('c:pt');
+    expect(toast()).toBe(T.stale);   // no key: a hand-made button does nothing
+  });
+  it('the button shows the four sample pictures as an album and the style buttons with the price; no free sample, nothing is asked of the API yet', async () => {
+    await tell('/karta'); await go('c:pt');
+    expect(ctg.albums.at(-1)).toMatchObject({ n: 4, caption: T64.ptSampleCaption });
+    expect(ctg.last().text).toBe(T64.ptStyleAsk.replace('{points}', '6').replace('{stars}', '25'));
+    expect(data(ctg.last().buttons)).toEqual(['c:pts:cartoon', 'c:pts:anime', 'c:pts:oil', 'c:pts:festive', 'c:pts:custom', 'c:x']);
+    expect(api.selfies).toEqual([]); expect(api.portraits).toEqual([]);
+  });
+  it('a style goes to the consent line FIRST: the selfie is not asked for, and nothing is said to be accepted, before the person agrees', async () => {
+    await tell('/karta'); await go('c:pt'); await go('c:pts:oil');
+    expect(ctg.last().text).toBe(T64.ptConsent);
+    expect(data(ctg.last().buttons)).toEqual(['c:ptok', 'c:x']);
+    expect((await store.get(U.id))?.step).toBe('ptconsent');
+    await photo();   // a photo before the consent is not taken
+    expect(api.selfies).toEqual([]);
+    await go('c:ptok');
+    expect(ctg.last().text).toBe(T64.ptPhotoAsk);
+  });
+  it('while the selfie is awaited a text is told to send a photo (not "accepted"), and nothing is stored', async () => {
+    await tell('/karta'); await go('c:pt'); await go('c:pts:oil'); await go('c:ptok');
+    await tell('hello');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.ptPhotoNeed });
+    expect(api.selfies).toEqual([]);
+    expect(ctg.ops.some((o) => o.text === T64.ptSelfieOk.replace('{points}', '6').replace('{stars}', '8'))).toBe(false);
+  });
+  it('a photo is downloaded, stored through the API, removed from the chat; ONLY THEN "selfie received" with the 6-point and the 25-Stars buttons', async () => {
+    await toPay();
+    expect(api.selfies).toHaveLength(1);
+    expect(ctg.of('delete').map((o) => o.id)).toContain(77);   // the person's own photo message is not left in the chat
+    const last = ctg.of('editText').at(-1)!;
+    expect(last.text).toBe(T64.ptSelfieOk.replace('{points}', '6').replace('{stars}', '8'));
+    expect(label(last.buttons, 'c:ptgo')).toBe(T64.btnPtPoints.replace('{points}', '6'));
+    expect(flat(last.buttons).find((b) => 'url' in b)).toMatchObject({ url: 'https://t.me/$pack-1' });
+    expect((await store.get(U.id))).toMatchObject({ step: 'ptpay', ptRef: 'sf-4242-11111111-2222-4333-8444-555555555555.jpg' });
+    expect(api.packAsks.at(-1)).toBe('portrait:en');
+  });
+  it('a selfie that cannot be stored (or downloaded) says so and never says "received"', async () => {
+    await tell('/karta'); await go('c:pt'); await go('c:pts:anime'); await go('c:ptok');
+    api.selfieResult = { ok: false, error: 'NOT_AN_IMAGE' };
+    await photo();
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.ptPhotoFail });
+    expect((await store.get(U.id))?.step).toBe('ptphoto');
+    api.selfieResult = { ok: true, ref: 'sf-4242-11111111-2222-4333-8444-555555555555.jpg' }; ctg.photoBytes = null;
+    await photo();
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.ptPhotoFail });
+    expect(api.selfies).toHaveLength(1);   // the first (rejected) upload only: the failed download uploaded nothing
+    ctg.photoBytes = new Uint8Array([0xff, 0xd8, 0xff, 1]);
+  });
+  it('the points button starts the portrait job through the API with the style, the stored selfie and a fresh key, then sends the picture and ends the flow', async () => {
+    await toPay();
+    await go('c:ptgo');
+    expect(api.portraits.at(-1)).toMatchObject({ style: 'anime', ref: 'sf-4242-11111111-2222-4333-8444-555555555555.jpg', language: 'en' });
+    expect(api.portraits.at(-1)!.key).toMatch(/^[0-9a-f]{32}$/);
+    expect(toasts()).toBe(T64.ptDrawing);
+    const ph = ctg.of('sendPhoto').at(-1)!;
+    expect(ph.text).toContain(T64.ptDone);
+    expect(ph.text).toContain(CARD_START_LINK);
+    expect(await store.get(U.id)).toBeNull();
+  });
+  it('too few points: the wallet button; a failed job says so (the worker gives the points back); a second press on a stale button does nothing', async () => {
+    await toPay();
+    api.portraitResult = { ok: false, error: 'INSUFFICIENT_POINTS' };
+    await go('c:ptgo');
+    expect(toasts()).toBe(T64.ptNoPoints.replace('{points}', '6'));
+    expect(flat(ctg.last().buttons)[0]).toMatchObject({ webApp: expect.stringContaining('startapp=wallet') });
+    api.portraitResult = null; api.jobAnswer = { state: 'failed', text: null, hasFile: false };
+    await go('c:ptgo');
+    expect(ctg.of('editText').at(-1)).toMatchObject({ text: T64.ptFail });
+    api.jobAnswer = { state: 'done', text: null, hasFile: true };
+    await store.set(U.id, { step: 'ptconsent', wishIdx: 0, ptStyle: 'anime' });   // a draft that has not reached the payment step (no selfie yet)
+    await go('c:ptgo');
+    expect(toasts()).toBe(T.stale);
+    expect(api.portraits).toHaveLength(2);   // the two real presses above only
+  });
+  it('"I\'ll write it": the words are asked, a link or @username is refused, a good text goes on to the consent and then to the job', async () => {
+    await tell('/karta'); await go('c:pt'); await go('c:pts:custom');
+    expect(ctg.last().text).toBe(T64.ptCustomAsk);
+    await tell('see t.me/x'); expect(ctg.last().text).toBe(T64.ownWishLink);
+    await tell('a'.repeat(201)); expect(ctg.last().text).toBe(T64.ownWishLong);
+    await tell('in an astronaut suit');
+    expect(ctg.last().text).toBe(T64.ptConsent);
+    await go('c:ptok'); await photo(); await go('c:ptgo');
+    expect(api.portraits.at(-1)).toMatchObject({ style: 'custom', prompt: 'in an astronaut suit' });
+  });
+  it('the Stars way is only offered when the API gave an invoice; cancel at any step forgets the flow and removes the album', async () => {
+    api.packResult = { ok: false, error: 'UNAVAILABLE' };
+    await toPay();
+    expect(flat(ctg.of('editText').at(-1)!.buttons).some((b) => 'url' in b)).toBe(false);
+    await tell('/karta'); await go('c:pt');
+    await go('c:x');
+    expect(await store.get(U.id)).toBeNull();
+    expect(ctg.of('delete').length).toBeGreaterThanOrEqual(4);
   });
 });

@@ -26,6 +26,8 @@ const Env = BaseConfig.extend({
   CARD_CHAT: z.enum(['0', '1']).default('1'),
   /** ARCHA.61: `1` = show the "✨ AI tilak" button. Set it only when the worker has a language-model key (OPENAI_API_KEY or GEMINI_API_KEY): without a key every AI wish would fail. */
   CARD_AI_WISH: z.enum(['0', '1']).default('0'),
+  /** ARCHA.64 K7: the "AI portrait" entry of /karta. Needs the worker to have an image-model key (OPENAI_API_KEY or GEMINI_API_KEY); hidden while 0. */
+  CARD_AI_PORTRAIT: z.enum(['0', '1']).default('0'),
   START_ANIMATION: z.string().min(1).max(512).optional(),
 });
 export type Config = z.infer<typeof Env>;

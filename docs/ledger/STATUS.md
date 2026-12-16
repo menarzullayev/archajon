@@ -71,3 +71,6 @@ Tekshirilgan: `services/ledger/test/card.test.ts`, `services/worker/test/enqueue
 
 ## L36: animatsiya uchun kichik Stars paketi (ARCHA.64 K3)
 Migratsiya 0044: katalogda `card_video_pack` (points_pack, 2 ball, ⭐8); hisob-faktura va to'lov mavjud points_pack yo'lidan o'tadi (kod o'zgarmadi), `prices/sync` `ACTION_PACKS` ni ham yuritadi. Tekshirilgan: `services/ledger/test/card.test.ts`, mutatsiyalar `L36-*`.
+
+## L37: AI portret uchun kichik Stars paketi (ARCHA.64 K7)
+Migratsiya 0045: `ai_portrait_pack` (points_pack, 6 ball, ⭐25) va `card_portrait` job turi (`jobs.enqueue` selfisiz portretni rad etadi). Tekshirilgan: `services/ledger/test/card.test.ts`, `services/worker/test/enqueue.test.ts`, mutatsiyalar `L37-*`.

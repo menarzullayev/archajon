@@ -104,6 +104,53 @@ const bytes = new Uint8Array([1, 2, 3]);
 const btn = [[{ text: 'a', callbackData: 'c:x' }]];
 const styled = [[{ text: 'a', callbackData: 'c:x', style: 'primary' as const }]];
 
+describe('ARCHA.64 K7: the portrait ports', () => {
+  it('uploadSelfie: posts the photo as base64 to /selfie; 201 with a ref is stored, each refusal is its own value', async () => {
+    const ok = fake(() => ({ status: 201, json: { ref: 'sf-7-x.jpg' } }));
+    expect(await httpCardApi(API, HMAC_KEY, ok.f).uploadSelfie(7, new Uint8Array([0xff, 0xd8, 0xff, 1]))).toEqual({ ok: true, ref: 'sf-7-x.jpg' });
+    expect(ok.calls[0]!.url).toBe(`${API}/internal/users/7/card/selfie`);
+    expect(JSON.parse(ok.calls[0]!.body)).toEqual({ image: Buffer.from([0xff, 0xd8, 0xff, 1]).toString('base64') });
+    const bad = (status: number, error?: string) => httpCardApi(API, HMAC_KEY, fake(() => ({ status, json: error ? { error } : {} })).f).uploadSelfie(7, new Uint8Array([1]));
+    expect(await bad(422, 'NOT_AN_IMAGE')).toEqual({ ok: false, error: 'NOT_AN_IMAGE' });
+    expect(await bad(422, 'FILE_TOO_LARGE')).toEqual({ ok: false, error: 'TOO_BIG' });
+    expect(await bad(413)).toEqual({ ok: false, error: 'TOO_BIG' });
+    expect(await bad(429)).toEqual({ ok: false, error: 'RATE_LIMITED' });
+    expect(await bad(502)).toEqual({ ok: false, error: 'UNAVAILABLE' });
+    expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ status: 201, json: {} })).f).uploadSelfie(7, new Uint8Array([1]))).toEqual({ ok: false, error: 'UNAVAILABLE' });   // 201 without a ref is nothing stored
+  });
+  it('startPortrait: the body carries style, the stored selfie, the language and the key (and the words only for a custom style); refusals are values', async () => {
+    const ok = fake(() => ({ status: 202, json: { jobId: 'j9', created: true, charged: 6 } }));
+    const api = httpCardApi(API, HMAC_KEY, ok.f);
+    expect(await api.startPortrait(7, { style: 'anime', ref: 'sf-7-x.jpg', language: 'ru', key: 'k'.repeat(16) })).toEqual({ ok: true, jobId: 'j9', charged: 6 });
+    expect(ok.calls[0]!.url).toBe(`${API}/internal/users/7/card/portrait`);
+    expect(JSON.parse(ok.calls[0]!.body)).toEqual({ style: 'anime', ref: 'sf-7-x.jpg', language: 'ru', idempotencyKey: 'k'.repeat(16) });
+    await api.startPortrait(7, { style: 'custom', prompt: 'a knight', ref: 'sf-7-x.jpg', language: 'en', key: 'k'.repeat(16) });
+    expect(JSON.parse(ok.calls[1]!.body)).toMatchObject({ style: 'custom', prompt: 'a knight' });
+    const refuse = (status: number, error: string) => httpCardApi(API, HMAC_KEY, fake(() => ({ status, json: { error } })).f).startPortrait(7, { style: 'oil', ref: 'sf-7-x.jpg', language: 'uz', key: 'k'.repeat(16) });
+    expect(await refuse(409, 'INSUFFICIENT_POINTS')).toEqual({ ok: false, error: 'INSUFFICIENT_POINTS' });
+    expect(await refuse(422, 'TEXT_BLOCKED')).toEqual({ ok: false, error: 'TEXT_BLOCKED' });
+    expect(await refuse(429, 'RATE_LIMITED')).toEqual({ ok: false, error: 'RATE_LIMITED' });
+    expect(await refuse(404, 'NOT_FOUND')).toEqual({ ok: false, error: 'UNAVAILABLE' });
+    expect(await refuse(502, 'PAYMENT_UNAVAILABLE')).toEqual({ ok: false, error: 'UNAVAILABLE' });
+  });
+  it('sendAlbum sends the samples as one media group and returns the message ids; downloadPhoto reads the Telegram file (null when gone or too big)', async () => {
+    const sent: unknown[][] = [];
+    const tg = grammyCardTelegram({ sendMediaGroup: async (...a: unknown[]) => { sent.push(a); return [{ message_id: 5 }, { message_id: 6 }]; } } as never);
+    expect(await tg.sendAlbum(9, [{ bytes: new Uint8Array([1]), caption: 'cap' }, { bytes: new Uint8Array([2]) }])).toEqual([5, 6]);
+    expect((sent[0]![1] as Array<Record<string, unknown>>).map((m) => [m['type'], m['caption']])).toEqual([['photo', 'cap'], ['photo', undefined]]);
+    const real = globalThis.fetch;
+    try {
+      globalThis.fetch = (async (u: string) => ({ ok: true, arrayBuffer: async () => new Uint8Array([7, 7]).buffer, url: u })) as never;
+      const ok = grammyCardTelegram({ getFile: async () => ({ file_path: 'photos/a.jpg', file_size: 100 }), token: 'TOK' } as never);
+      expect([...(await ok.downloadPhoto('f1'))!]).toEqual([7, 7]);
+      expect(await grammyCardTelegram({ getFile: async () => ({ file_path: 'photos/a.jpg', file_size: 9_000_000 }), token: 'TOK' } as never).downloadPhoto('f1')).toBeNull();
+      expect(await grammyCardTelegram({ getFile: async () => ({ file_size: 1 }), token: 'TOK' } as never).downloadPhoto('f1')).toBeNull();
+      expect(await grammyCardTelegram({ getFile: async () => { throw tgErr(400, 'wrong file_id'); }, token: 'TOK' } as never).downloadPhoto('f1')).toBeNull();
+      await expect(grammyCardTelegram({ getFile: async () => { throw tgErr(403, 'blocked'); }, token: 'TOK' } as never).downloadPhoto('f1')).rejects.toBeInstanceOf(BlockedError);
+    } finally { globalThis.fetch = real; }
+  });
+});
+
 describe('grammyCardTelegram', () => {
   it('sendText returns the message id and passes the buttons', async () => {
     const calls: unknown[][] = [];

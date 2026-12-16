@@ -3142,6 +3142,186 @@
         "test/card-internal.test.ts"
       ],
       "why": "anybody could ask for pack invoices without the HMAC"
+    },
+    {
+      "id": "AP51-selfie-magic",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const ext = bytes.subarray(0, 3).equals(JPEG) ? 'jpg' : bytes.subarray(0, 8).equals(PNG) ? 'png' : null;",
+      "replace": "const ext = 'jpg';",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "any file (a script, an HTML page) would be stored as a selfie"
+    },
+    {
+      "id": "AP51-selfie-min",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (!ext || bytes.length < 1000) throw new ApiError(422, 'NOT_AN_IMAGE');",
+      "replace": "if (!ext) throw new ApiError(422, 'NOT_AN_IMAGE');",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a 4-byte \"image\" would be stored"
+    },
+    {
+      "id": "AP51-selfie-size",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (bytes.length > SELFIE_MAX_BYTES) throw new ApiError(422, 'FILE_TOO_LARGE');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a 3 MB+ file would be stored"
+    },
+    {
+      "id": "AP51-selfie-name",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const ref = selfieRef(uid, randomUUID(), ext);",
+      "replace": "const ref = selfieRef(uid, '00000000-0000-4000-8000-000000000000', ext);",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "every selfie of a person would overwrite the previous one"
+    },
+    {
+      "id": "AP51-selfie-rate",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }\n    const ref = selfieRef",
+      "replace": "const ref = selfieRef",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a person could fill the disk with selfies"
+    },
+    {
+      "id": "AP51-portrait-owner",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (Number(SELFIE_REF.exec(b.ref)![1]) !== uid) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a person could make a portrait from somebody else's selfie"
+    },
+    {
+      "id": "AP51-portrait-exists",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (!(await stat(join(config.MEDIA_DIR, 'inputs', b.ref)).catch(() => null))?.isFile()) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "points would be charged for a portrait whose selfie is gone"
+    },
+    {
+      "id": "AP51-portrait-item",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.idempotencyKey, 'ai_image'), 202);",
+      "replace": "b.idempotencyKey, null), 202);",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the AI portrait would be free"
+    },
+    {
+      "id": "AP51-portrait-prompt",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "{ prompt: portraitPrompt(b.style, b.prompt), inputPath: b.ref }",
+      "replace": "{ prompt: b.prompt ?? 'x', inputPath: b.ref }",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the style would not reach the image model"
+    },
+    {
+      "id": "AP51-portrait-blocklist",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const [bad] = await sql<{ s: string | null }[]>`select core.text_blocked(${b.prompt}, ${b.language}) as s`;",
+      "replace": "const bad = [{ s: null }];",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a blocked word could be sent to the image model"
+    },
+    {
+      "id": "AP51-portrait-refine",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "}).refine((b) => (b.style === 'custom') === (b.prompt !== undefined));",
+      "replace": "});",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a custom style with no words (or words with a sample style) would be accepted"
+    },
+    {
+      "id": "AP51-portrait-pack",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "portrait: 'ai_portrait_pack' }",
+      "replace": "portrait: 'card_video_pack' }",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the 25-Stars button would sell the animation pack"
+    },
+    {
+      "id": "AP51-portrait-budget",
+      "cap": "AP51",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "${CARD_COSTLY_PER_HOUR}) as ok`;\n    if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }\n    return c.json(await startJob({ sql, ledger }, uid, 'card_portrait'",
+      "replace": "1000000) as ok`;\n    if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }\n    return c.json(await startJob({ sql, ledger }, uid, 'card_portrait'",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "portraits would have no hourly limit"
+    },
+    {
+      "id": "AP51-bodylimit-selfie",
+      "cap": "AP51",
+      "file": "services/api/src/app.ts",
+      "find": "? selfie(c, next) : small(c, next)))",
+      "replace": "? small(c, next) : small(c, next)))",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a normal photo (over 64 KB) would be refused"
+    },
+    {
+      "id": "AP51-bodylimit-others",
+      "cap": "AP51",
+      "file": "services/api/src/app.ts",
+      "find": "/^\\/internal\\/users\\/[0-9]+\\/card\\/selfie$/.test(c.req.path)",
+      "replace": "/^\\/internal\\/users\\/[0-9]+\\/card\\/.*$/.test(c.req.path)",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the big body cap would apply to every card route"
     }
   ]
 }

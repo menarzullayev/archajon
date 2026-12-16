@@ -97,3 +97,6 @@ Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD02-*`.
 
 ## CD03: amal paketlari narxi (ARCHA.64 K3)
 `ACTION_PACKS` (`card_video_pack`: 2 ball = ⭐8), PRICES_VERSION 2026-12-16.6. Tekshirilgan: `packages/shared/test/prices-contract.test.ts`, mutatsiyalar `CD03-*`.
+
+## CD04: AI portret ta'riflari (ARCHA.64 K7)
+`PORTRAIT_STYLES` (cartoon, anime, oil, festive), `portraitPrompt`, `selfieRef`, `SELFIE_REF`, `SELFIE_MAX_BYTES`; `ACTION_PACKS` ga `ai_portrait_pack`; PRICES_VERSION 2026-12-16.7. Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD04-*`.

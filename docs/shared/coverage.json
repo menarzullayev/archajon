@@ -2097,6 +2097,64 @@
           ]
         }
       }
+    },
+    {
+      "id": "CD04",
+      "name": "AI portret ta'riflari (ARCHA.64 K7): `PORTRAIT_STYLES`, `portraitPrompt` (yuz saqlanadi, 500 belgi), `selfieRef`/`SELFIE_REF`, `SELFIE_MAX_BYTES`, `ACTION_PACKS.ai_portrait_pack` (⭐25 -> 6 ball), PRICES_VERSION 2026-12-16.7",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/card.ts::export function portraitPrompt",
+            "grep:packages/shared/src/card.ts::export const SELFIE_REF"
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::portraitPrompt",
+            "grep:services/bot/src/card.ts::PORTRAIT_STYLES"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::SELFIE_REF",
+            "grep:services/worker/src/files-sweep.ts::SELFIE_REF"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::a sample style makes a fixed prompt that keeps the face",
+            "test:packages/shared/test/card.test.ts::the selfie name carries the person and an uuid",
+            "test:packages/shared/test/prices-contract.test.ts::code and snapshot are identical"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::the selfie name carries the person and an uuid"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:CD04-prompt-face",
+            "mutation:CD04-prompt-cut",
+            "mutation:CD04-ref-user",
+            "mutation:CD04-ref-ext",
+            "mutation:CD04-selfie-max",
+            "mutation:CD04-pack-stars"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::CD04"
+          ]
+        }
+      }
     }
   ]
 }

@@ -3004,6 +3004,150 @@
         "test/card.test.ts"
       ],
       "why": "a sample that fails would leave \"preparing\" on the screen for ever"
+    },
+    {
+      "id": "B39-consent-first",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "else { d.step = 'ptconsent'; await show(chatId, d, 'msgId', ct64(l).ptConsent,",
+      "replace": "else { d.step = 'ptphoto'; await show(chatId, d, 'msgId', ct64(l).ptConsent,",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the selfie would be taken before the person agreed"
+    },
+    {
+      "id": "B39-photo-step-gate",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!deps.portrait || !d || d.step !== 'ptphoto') return next();",
+      "replace": "if (!deps.portrait || !d) return next();",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "any photo sent in the card flow would be uploaded as a selfie"
+    },
+    {
+      "id": "B39-accepted-after-upload",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!up?.ok) { await tg.sendText(chatId, t.ptPhotoFail); return; }",
+      "replace": "if (false as boolean) { await tg.sendText(chatId, t.ptPhotoFail); return; }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "\"selfie received\" would be said although the file was not stored"
+    },
+    {
+      "id": "B39-text-not-photo",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (d && d.step === 'ptphoto') { await tg.sendText(chatId, ct64(l).ptPhotoNeed); return; }",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a text sent instead of the selfie would get no answer"
+    },
+    {
+      "id": "B39-selfie-deleted",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the selfie is not left in the chat either",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the person's selfie would stay in the chat"
+    },
+    {
+      "id": "B39-portrait-hidden",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "deps.portrait ? [[{ text: ct64(l).btnPortrait",
+      "replace": "true ? [[{ text: ct64(l).btnPortrait",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the portrait button would show although there is no image-model key"
+    },
+    {
+      "id": "B39-pt-key-gate",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!deps.portrait || d.step !== 'name') { await env.answer(cb.id, c.stale); return; }",
+      "replace": "if (d.step !== 'name') { await env.answer(cb.id, c.stale); return; }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a hand-made button would open the portrait flow without a key"
+    },
+    {
+      "id": "B39-ptgo-gate",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!deps.portrait || d.step !== 'ptpay' || !d.ptRef || !d.ptStyle) {",
+      "replace": "if (!deps.portrait) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a stale draw button could start a portrait with no selfie"
+    },
+    {
+      "id": "B39-ptgo-key",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "ref: d.ptRef!, language: l, key: newKey() }",
+      "replace": "ref: d.ptRef!, language: l, key: 'fixedfixed' }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "every portrait would be charged under the same key"
+    },
+    {
+      "id": "B39-ptgo-no-points",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (started && started.error === 'INSUFFICIENT_POINTS') { await env.answer(cb.id, t.ptNoPoints",
+      "replace": "if (false as boolean) { await env.answer(cb.id, t.ptNoPoints",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "too few points would give no wallet button"
+    },
+    {
+      "id": "B39-flow-ends",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "await store.set(uid, null);   // the flow is over: the selfie reference is forgotten (the file is deleted by the janitor)",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the selfie reference would stay in the draft after the portrait"
+    },
+    {
+      "id": "B39-custom-check",
+      "cap": "B39",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).ptCustomAsk); return; }",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a link or @username could be put in the own portrait words"
     }
   ]
 }
