@@ -306,6 +306,44 @@
     ],
     "additionalProperties": false
   },
+  "letter.unlock_paid.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "ownerId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "letterId": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "exclusiveMinimum": 0,
+            "maximum": 9007199254740991
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "chargeId": {
+        "type": "string"
+      },
+      "stars": {
+        "type": "integer",
+        "exclusiveMinimum": 0,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "ownerId",
+      "letterId",
+      "chargeId",
+      "stars"
+    ],
+    "additionalProperties": false
+  },
   "gift.refunded.v1": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",

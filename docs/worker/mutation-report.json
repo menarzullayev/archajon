@@ -1611,6 +1611,16 @@
         "test/card.test.ts > card handlers > card_video: an MP4 named by the job id with frames and fps"
       ],
       "seconds": 19.8
+    },
+    {
+      "id": "W29-unlock-ref",
+      "cap": "W29",
+      "caught": true,
+      "failedTests": [
+        "a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused",
+        "test/maintenance.test.ts > outbox reactions > a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused"
+      ],
+      "seconds": 8.2
     }
   ]
 }

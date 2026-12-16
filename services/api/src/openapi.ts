@@ -8,6 +8,7 @@ import { MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody }
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
+import { LettersOp } from './routes/internal.ts';
 import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
 import { ReportBody } from './routes/content.ts';
 import { AgeBody, ConsentBody } from './routes/consent.ts';
@@ -56,9 +57,11 @@ const deleted = z.object({ deleted: z.boolean() });
 const restored = z.object({ restored: z.boolean() });
 const money = z.object({ balance: z.number().int(), duplicate: z.boolean() });
 const letter = z.union([
-  z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string(), hintLetter: z.string().nullable(), createdAt: date }),
-  z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), createdAt: date }),
+  z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string().nullable(), hintLetter: z.string().nullable(), createdAt: date, self: z.boolean(), blocked: z.boolean() }),
+  z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), hintWords: z.array(z.string()), createdAt: date, opensAt: date, self: z.boolean(), blocked: z.boolean() }),
 ]);
+const limits = z.object({ dailyLimit: z.number().int(), usedToday: z.number().int(), remaining: z.number().int(), perTree: z.number().int(), resetsAt: date, pro: z.boolean() });
+const invoiceLink = z.object({ invoiceId: z.string(), link: z.string(), stars: z.number().int(), expiresAt: z.string() });
 const adminAction = z.object({ id: z.number().int() });
 const decision = z.object({ version: z.string(), granted: z.boolean(), at: date }).nullable();
 
@@ -85,7 +88,14 @@ export const Responses = {
     me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
     entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
   }),
-  letterSent: z.object({ id: z.number().int(), createdAt: date }),
+  letterSent: z.object({ id: z.number().int(), createdAt: date, opensAt: date, self: z.boolean(), remaining: z.number().int(), treeRemaining: z.number().int() }),
+  lettersSent: z.object({ letters: z.array(z.object({ id: z.number().int(), treeId, recipientName: z.string().nullable(), self: z.boolean(), body: z.string(), createdAt: date, opensAt: date, status: z.enum(['sealed', 'opened']), openedByOwner: z.boolean(), canDelete: z.boolean() })) }),
+  lettersStatus: z.object({ hasTree: z.boolean(), state: z.enum(['none', 'waiting', 'openingDay', 'opened']), total: z.number().int(), opened: z.number().int(), closed: z.number().int(), treeId: treeId.nullable(), opensAt: date.nullable(), selfOpensAt: date.nullable(), latestHint: z.object({ letter: z.string().nullable(), words: z.array(z.string()) }).nullable(), limits }),
+  lettersTargets: z.object({ targets: z.array(z.object({ treeId, name: z.string().nullable() })), ownTreeId: treeId.nullable() }),
+  lettersBlocked: z.object({ blocked: z.boolean() }),
+  unlockAll: z.object({ opened: z.number().int(), charged: z.number().int(), balance: z.number().int().optional() }),
+  invoiceLink,
+  lettersOp: z.record(z.string(), z.unknown()),
   letters: z.object({ letters: z.array(letter) }),
   unlock: z.object({ opened: z.literal(true), charged: z.number().int(), balance: z.number().int().optional() }),
   deleted, restored,
@@ -208,12 +218,27 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Board: legacy `scope` (day / region / friends) or `category` (points / gifts / region / friends) x `period` (today / week / all) with the caller\'s own rank in `me`; guessCount = the score of the category', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
   { method: 'post', path: '/v1/trees/:id/letters', tag: 'letters', summary: 'Write a wish letter to a tree owner', auth: 'session', params: { id: 'uuid' }, body: LetterBody, status: 201, response: Responses.letterSent,
-    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE'), ...E(404, 'NOT_FOUND') } },
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'NOT_OWN_TREE', 'BLOCKED'), ...E(404, 'NOT_FOUND'), ...E(429, 'LETTER_LIMIT_DAY', 'LETTER_LIMIT_TREE') } },
   { method: 'get', path: '/v1/trees/me/letters', tag: 'letters', summary: 'The owner\'s wishes box (closed letters have no text)', auth: 'session', status: 200, response: Responses.letters, errors: E(404, 'NOT_FOUND') },
   { method: 'post', path: '/v1/letters/:id/unlock', tag: 'letters', summary: 'Open one letter early for points', auth: 'session', params: { id: 'integer' }, status: 200, response: Responses.unlock,
-    errors: { ...idErr, ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+    errors: { ...idErr, ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS', 'SELF_SEALED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/letters/unlock-all', tag: 'letters', summary: 'Open every closed letter of the box for points (ARCHA.63 M9)', auth: 'session', status: 200, response: Responses.unlockAll,
+    errors: { ...E(409, 'INSUFFICIENT_POINTS', 'NOTHING_TO_OPEN'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/letters/:id/unlock-invoice', tag: 'letters', summary: 'A Telegram Stars invoice to open one closed letter early', auth: 'session', params: { id: 'integer' }, status: 201, response: Responses.invoiceLink,
+    errors: { ...idErr, ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND'), ...E(409, 'SELF_SEALED', 'ALREADY_OPEN'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/letters/unlock-all-invoice', tag: 'letters', summary: 'A Telegram Stars invoice to open every closed letter of the box', auth: 'session', status: 201, response: Responses.invoiceLink,
+    errors: { ...E(409, 'NOTHING_TO_OPEN'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/letters/sent', tag: 'letters', summary: 'The letters the caller wrote (own text included), with recipient, date and status', auth: 'session', status: 200, response: Responses.lettersSent },
+  { method: 'get', path: '/v1/letters/status', tag: 'letters', summary: 'Box summary for the chat: counts, state, date it opens, newest hint, limits left', auth: 'session', status: 200, response: Responses.lettersStatus },
+  { method: 'get', path: '/v1/letters/targets', tag: 'letters', summary: 'People the caller played with (either direction): who the chat offers to write to', auth: 'session', status: 200, response: Responses.lettersTargets },
+  { method: 'post', path: '/v1/letters/:id/block', tag: 'letters', summary: 'The box owner blocks the author of a letter from writing again', auth: 'session', params: { id: 'integer' }, status: 200, response: Responses.lettersBlocked,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'OWN_LETTER') } },
+  { method: 'delete', path: '/v1/letters/:id/block', tag: 'letters', summary: 'Lifts that block', auth: 'session', params: { id: 'integer' }, status: 200, response: Responses.lettersBlocked,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'OWN_LETTER') } },
+  { method: 'post', path: '/internal/users/:id/letters', tag: 'internal', summary: 'The chat\'s letters: one op per call (status, inbox, sent, targets, write, unlock, unlockAll, invoice, block, delete); same rules as /v1 (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: LettersOp, status: 200, response: Responses.lettersOp,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'OWN_TREE', 'NOT_OWN_TREE', 'BLOCKED', 'NOT_OWNER'), ...E(404, 'NOT_FOUND', 'NO_ACCOUNT'), ...E(409, 'INSUFFICIENT_POINTS', 'SELF_SEALED', 'ALREADY_OPEN', 'NOTHING_TO_OPEN', 'OWN_LETTER'), ...E(429, 'LETTER_LIMIT_DAY', 'LETTER_LIMIT_TREE', 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   ...(['trees', 'letters', 'guesses'] as const).flatMap((k): Op[] => [
-    { method: 'delete', path: `/v1/${k}/:id`, tag: 'content', summary: `Soft-delete a ${k.slice(0, -1)} (idempotent)`, auth: 'session', params: { id: k === 'trees' ? 'uuid' : 'integer' }, status: 200, response: Responses.deleted, errors: { ...idErr, ...E(403, 'FORBIDDEN'), ...E(404, 'NOT_FOUND') } },
+    { method: 'delete', path: `/v1/${k}/:id`, tag: 'content', summary: `Soft-delete a ${k.slice(0, -1)} (idempotent)`, auth: 'session', params: { id: k === 'trees' ? 'uuid' : 'integer' }, status: 200, response: Responses.deleted, errors: { ...idErr, ...E(403, 'FORBIDDEN'), ...E(404, 'NOT_FOUND'), ...(k === 'letters' ? E(409, 'SELF_SEALED', 'ALREADY_OPEN') : {}) } },
     { method: 'post', path: `/v1/${k}/:id/restore`, tag: 'content', summary: `Restore a soft-deleted ${k.slice(0, -1)} inside the window`, auth: 'session', params: { id: k === 'trees' ? 'uuid' : 'integer' }, status: 200, response: Responses.restored,
       errors: { ...idErr, ...E(403, 'FORBIDDEN', 'REMOVED_BY_MODERATION'), ...E(404, 'NOT_FOUND'), ...E(409, 'RESTORE_CONFLICT'), ...E(410, 'RESTORE_EXPIRED') } },
   ]),

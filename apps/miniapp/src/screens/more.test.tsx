@@ -46,16 +46,28 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 1, ornaments: [] };
 
 describe('letters', () => {
-  it('the sent tab says the list is not in the API yet; a letter opens, deletes, and the box offers restore', async () => {
+  it('the sent tab lists what I wrote (recipient, status, my text, delete only while sealed); a letter opens, deletes, and the box offers restore', async () => {
     let deleted = false;
     h.handler = route({
       'GET /v1/trees/me/letters': () => json({ letters: deleted ? [] : [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: '2026-12-15T10:00:00Z' }] }),
+      'GET /v1/letters/sent': () => json({ letters: [
+        { id: 7, treeId: '11111111-1111-4111-8111-111111111111', recipientName: 'Madina', self: false, body: 'Yangi yil muborak', createdAt: '2026-12-15T10:00:00Z', opensAt: '2026-12-31T19:00:00Z', status: 'sealed', openedByOwner: false, canDelete: true },
+        { id: 8, treeId: '11111111-1111-4111-8111-111111111111', recipientName: null, self: true, body: 'Menga', createdAt: '2026-12-15T10:00:00Z', opensAt: '2027-12-31T19:00:00Z', status: 'sealed', openedByOwner: false, canDelete: false },
+        { id: 9, treeId: '11111111-1111-4111-8111-111111111111', recipientName: null, self: false, body: 'Ochilgan', createdAt: '2026-12-15T10:00:00Z', opensAt: '2026-12-16T10:00:00Z', status: 'opened', openedByOwner: true, canDelete: false },
+      ] }),
+      'DELETE /v1/letters/7': () => json({ deleted: true }),
       'DELETE /v1/letters/1': () => { deleted = true; return json({ deleted: true }); },
       'POST /v1/letters/1/restore': () => { deleted = false; return json({ restored: true }); },
     });
     const r = mount('/letters');
     fireEvent.click(await screen.findByRole('tab', { name: 'Yuborilgan' }));
-    expect(screen.getByText(/Yuborilgan maktublar ro'yxati hali mavjud emas/)).toBeTruthy();
+    await screen.findByText('Yangi yil muborak');
+    expect(screen.getByText('Madina')).toBeTruthy();
+    expect(screen.getByText('Menga')).toBeTruthy();
+    expect(screen.getByText(/egasi muddatdan oldin ochgan/)).toBeTruthy();   // a letter the owner opened early
+    expect(screen.getAllByRole('button', { name: "O'chirish" })).toHaveLength(1);   // only the sealed, not-to-myself one can be deleted
+    fireEvent.click(screen.getByRole('button', { name: "O'chirish" }));
+    await waitFor(() => expect(calls.some((c) => c.method === 'DELETE' && c.path === '/v1/letters/7')).toBe(true));
     fireEvent.click(screen.getByRole('tab', { name: 'Kelgan' }));
     fireEvent.click(await screen.findByRole('link', { name: /Dilnoza/ }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/letters/1'));
@@ -69,12 +81,13 @@ describe('letters', () => {
   it('lists an open and a sealed letter; unlocking a sealed one posts to the API and reloads', async () => {
     let opened = false;
     h.handler = route({
-      'GET /v1/trees/me/letters': () => json({ letters: [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: 'x' }, opened ? { id: 2, opened: true, body: 'Ochildi', authorName: 'Jasur', hintLetter: 'J', createdAt: 'x' } : { id: 2, opened: false, hintLetter: 'J', createdAt: 'x' }] }),
+      'GET /v1/trees/me/letters': () => json({ letters: [{ id: 1, opened: true, body: 'Salom!', authorName: 'Dilnoza', hintLetter: 'D', createdAt: 'x' }, opened ? { id: 2, opened: true, body: 'Ochildi', authorName: 'Jasur', hintLetter: 'J', createdAt: 'x' } : { id: 2, opened: false, hintLetter: 'J', hintWords: ['kitob', 'orzu'], createdAt: 'x' }] }),
       'POST /v1/letters/2/unlock': () => { opened = true; return json({ opened: true, charged: 3 }); },
     });
     mount('/letters');
     await screen.findByText('Salom!');
     expect(screen.getByText(/Yopiq maktub: J/)).toBeTruthy();
+    expect(screen.getByText(/kitob · orzu/)).toBeTruthy();   // the words that have come out early
     fireEvent.click(screen.getByRole('button', { name: '3 ballga ochish' }));
     await screen.findByText('Ochildi');
     expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/letters/2/unlock')).toBe(true);

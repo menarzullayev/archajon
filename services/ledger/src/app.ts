@@ -320,7 +320,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       const v = await resolveInvoice(tx, b.userId, b.invoicePayload, b.totalAmount, 'XTR', { forPayment: true });
       if (!v.ok) return { invalid: v.error } as const;
       const { item } = v;
-      const kind = item.kind === 'gift' || item.kind === 'design' ? 'item' : item.kind;
+      const kind = item.kind === 'gift' || item.kind === 'design' || item.kind === 'letter_unlock' ? 'item' : item.kind;
       const ins = await tx<{ id: string }[]>`
         insert into ledger.stars_payments(telegram_charge_id, provider_charge_id, user_id, invoice_payload, stars, kind)
         values (${chargeId}, ${b.providerChargeId ?? null}, ${b.userId}, ${b.invoicePayload}, ${b.totalAmount}, ${kind})
@@ -355,6 +355,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         // ARCHA.61: a premium card design is owned for good (the same payment again is stopped by stars_payments above)
         await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, ${item.itemId}, 'stars') on conflict do nothing`;
         out = { duplicate: false, kind: 'item', design: item.designId };
+      } else if (item.kind === 'letter_unlock') {
+        // ARCHA.63 M9: an early opening: the worker opens the letter(s) in core from this event; the ledger only records the payment
+        await emit(tx, 'letter.unlock_paid.v1', { ownerId: item.ownerId, letterId: item.letterId, chargeId, stars: b.totalAmount });
+        out = { duplicate: false, kind: 'item', letterId: item.letterId };
       } else {
         // a virtual gift: the order row (and its gift.paid event) is written by the database function
         const [o] = await tx<{ id: string }[]>`select ledger.record_gift_order(${item.treeId}::uuid, ${b.userId}, ${item.ownerId}, ${item.giftId}, ${chargeId}) as id`;

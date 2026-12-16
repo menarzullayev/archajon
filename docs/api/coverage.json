@@ -3883,6 +3883,120 @@
           "why": "no scheduled work"
         }
       }
+    },
+    {
+      "id": "AP48",
+      "name": "Maktublar chatda (ARCHA.63): o'ziga maktub (bir yildan keyin ochiladi), kunlik limit 20/50 va archaga 3, muallifni bloklash, 3 kunda 1 so'z ishora, yuborilganlar ro'yxati, holat va 'Kimga yozamiz', hammasini ball yoki Stars bilan ochish, letter_received push; bot eshigi POST /internal/users/:id/letters; migratsiya 0042",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/letters.ts::/v1/letters/status",
+            "grep:services/api/src/routes/letters.ts::/v1/letters/unlock-all",
+            "grep:services/api/src/routes/internal.ts::/internal/users/:id/letters"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/letters-chat.test.ts::is signed (401 without), refuses unknown ops and extra fields (400)",
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/idor.test.ts::every operation with a path id is classified in the matrix",
+            "test:services/api/test/letters-chat.test.ts::only the box owner blocks",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/letters-chat.test.ts::cannot be opened early (points or Stars)",
+            "test:services/api/test/letters-chat.test.ts::3 a day to one tree",
+            "test:services/api/test/letters-chat.test.ts::20 a day in total",
+            "test:services/api/test/letters-chat.test.ts::the owner blocks the author of a (still closed) letter",
+            "test:services/api/test/letters-chat.test.ts::the author can delete a sealed letter, not an opened one",
+            "test:services/api/test/letters-chat.test.ts::not enough points leaves everything closed"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/letters-chat.test.ts::needs self:true on the own tree",
+            "test:services/api/test/letters-chat.test.ts::none on day 0-2, then one every 3 days",
+            "test:services/api/test/letters-chat.test.ts::the author reads their own text",
+            "test:services/api/test/letters-chat.test.ts::the whole box for points",
+            "test:services/api/test/letters-chat.test.ts::goes to the owner, carries only the hint letter",
+            "test:services/api/test/letters-chat.test.ts::no tree, empty box, closed letters, opening day, opened",
+            "test:services/api/test/letters-chat.test.ts::a paid Stars unlock (worker side)"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::/internal/users/${userId}/letters",
+            "grep:apps/miniapp/src/api/hooks.ts::sentLettersQuery",
+            "test:apps/miniapp/src/screens/more.test.tsx::the sent tab lists what I wrote"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/letters-chat.test.ts::the body itself never leaves the server",
+            "test:services/api/test/letters-chat.test.ts::hintWords: deterministic",
+            "test:services/api/test/letters-chat.test.ts::a deleted letter does not give the slot back",
+            "test:services/api/test/letters-chat.test.ts::every op answers the same as /v1",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/letters-chat.test.ts::ten parallel sends with one slot left",
+            "grep:services/api/src/letters-core.ts::pg_advisory_xact_lock"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP48-limit-day",
+            "mutation:AP48-limit-tree",
+            "mutation:AP48-limit-no-lock",
+            "mutation:AP48-deleted-free-slot",
+            "mutation:AP48-self-one-year",
+            "mutation:AP48-self-unlock",
+            "mutation:AP48-block-ignored",
+            "mutation:AP48-hint-short-words",
+            "mutation:AP48-hint-names",
+            "mutation:AP48-hint-digits",
+            "mutation:AP48-hint-every-3-days",
+            "mutation:AP48-delete-opened",
+            "mutation:AP48-sent-hidden-name",
+            "mutation:AP48-push-to-self",
+            "mutation:AP48-unlock-all-key",
+            "mutation:AP48-body-leak"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/letters/sent",
+            "grep:docs/api/openapi.json::LETTER_LIMIT_DAY",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP48",
+            "grep:packages/db/migrations/0042_letters_chat.sql::self_letter"
+          ]
+        }
+      }
     }
   ]
 }

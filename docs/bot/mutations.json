@@ -2499,6 +2499,247 @@
         "test/points.test.ts"
       ],
       "why": "/ballar would open nothing"
+    },
+    {
+      "id": "B36-page-size",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "export const PAGE_SIZE = 5;",
+      "replace": "export const PAGE_SIZE = 50;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a page of the list would no longer be small enough for one Telegram message"
+    },
+    {
+      "id": "B36-max-chars",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "export const LETTER_MAX_CHARS = 500;",
+      "replace": "export const LETTER_MAX_CHARS = 5000;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a letter longer than the API accepts would be previewed and then fail at sealing"
+    },
+    {
+      "id": "B36-private-only",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "if (!ctx.callbackQuery.message || !d.isPrivate(ctx)) return;",
+      "replace": "if (!ctx.callbackQuery.message) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the box buttons would work in a group chat"
+    },
+    {
+      "id": "B36-seal-keeps-draft",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "      const r = await d.api.write(uid, treeId, dr.text, dr.target === 'self');\n      await d.drafts.clear(uid);",
+      "replace": "      const r = await d.api.write(uid, treeId, dr.text, dr.target === 'self');",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a sealed letter would stay a draft: the next plain message would be taken for another letter"
+    },
+    {
+      "id": "B36-self-flag",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "const r = await d.api.write(uid, treeId, dr.text, dr.target === 'self');",
+      "replace": "const r = await d.api.write(uid, treeId, dr.text, false);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a letter to oneself would be sent as an ordinary letter and refused as OWN_TREE"
+    },
+    {
+      "id": "B36-limit-keeps-draft",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "        await d.drafts.clear(uid);\n        const s = await d.api.status(uid).catch(() => null);",
+      "replace": "        const s = await d.api.status(uid).catch(() => null);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "after a limit or a block the draft would linger and be sealed again by accident"
+    },
+    {
+      "id": "B36-open-without-ask",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "          const k = numberOf(all, id);\n",
+      "replace": "          const k = numberOf(all, id);\n          await d.api.unlock(uid, id);\n",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "merely asking about an early opening would spend points"
+    },
+    {
+      "id": "B36-stars-price-one",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "{ k: k || id, pts: POINT_COSTS.letter_unlock, stars: LETTER_UNLOCK_STARS.one }",
+      "replace": "{ k: k || id, pts: POINT_COSTS.letter_unlock, stars: LETTER_UNLOCK_STARS.all }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the question would name the price of the whole box for one letter"
+    },
+    {
+      "id": "B36-block-toggle",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "callbackData: `lt:b:${x.id}:${x.blocked ? 0 : 1}:${page}`",
+      "replace": "callbackData: `lt:b:${x.id}:1:${page}`",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a blocked author could never be unblocked from the list"
+    },
+    {
+      "id": "B36-delete-only-sealed",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "    if (x.canDelete) dels.push(",
+      "replace": "    dels.push(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a delete button would be offered for opened letters and letters to oneself"
+    },
+    {
+      "id": "B36-inbox-order",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "const numbered = all.map((x, i) => ({ x, k: i + 1 })).reverse();",
+      "replace": "const numbered = all.map((x, i) => ({ x, k: i + 1 }));",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the newest letter would be at the bottom of the first page"
+    },
+    {
+      "id": "B36-self-has-buttons",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "    if (x.self) continue;\n    const row: Button[] = [];",
+      "replace": "    const row: Button[] = [];",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a letter to oneself could be opened early or blocked from the list"
+    },
+    {
+      "id": "B36-countdown-ceil",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "d: Math.floor(ms / DAY_MS)",
+      "replace": "d: Math.ceil(ms / DAY_MS)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the countdown would show a day more than is left"
+    },
+    {
+      "id": "B36-zone-fallback",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "catch { return DEFAULT_ZONE; } };",
+      "replace": "catch { return 'UTC'; } };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a bad time zone would show UTC dates instead of Tashkent"
+    },
+    {
+      "id": "B36-text-eats-commands",
+      "cap": "B36",
+      "file": "services/bot/src/letters.ts",
+      "find": "if (!d.isPrivate(ctx) || ctx.message.text.startsWith('/')) return next();",
+      "replace": "if (!d.isPrivate(ctx)) return next();",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "while writing, /help or /cancel would become the text of the letter"
+    },
+    {
+      "id": "B36-draft-window",
+      "cap": "B36",
+      "file": "services/bot/src/drafts.ts",
+      "find": "const WINDOW_MINUTES = 30;",
+      "replace": "const WINDOW_MINUTES = 3000;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "a forgotten draft would swallow plain messages for two days"
+    },
+    {
+      "id": "B36-draft-wipes-state",
+      "cap": "B36",
+      "file": "services/bot/src/drafts.ts",
+      "find": "data = (bot.user_state.data - 'letterText') || ${sql.json({ letterName: name.slice(0, 40) })}",
+      "replace": "data = ${sql.json({ letterName: name.slice(0, 40) })}",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "starting a letter would switch /stop notifications back on"
+    },
+    {
+      "id": "B36-push-hint-whole",
+      "cap": "B36",
+      "file": "services/bot/src/notifier.ts",
+      "find": "[...p['hint']].slice(0, 1).join('')",
+      "replace": "[...p['hint']].slice(0, 9).join('')",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts"
+      ],
+      "why": "the push would carry more than the first letter of the hint"
+    },
+    {
+      "id": "B36-push-ignores-stop",
+      "cap": "B36",
+      "file": "services/bot/src/notifier.ts",
+      "find": "'job_done', 'broadcast', 'letter_received']",
+      "replace": "'job_done', 'broadcast']",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "a person who pressed /stop would still get letter pushes"
+    },
+    {
+      "id": "B36-menu-letters-miniapp",
+      "cap": "B36",
+      "file": "services/bot/src/bot.ts",
+      "find": "[{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }",
+      "replace": "[{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/letters.test.ts",
+        "test/first-start.test.ts"
+      ],
+      "why": "the menu button would leave the chat for the Mini App"
     }
   ]
 }

@@ -39,6 +39,10 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
+    case 'letter_received': {   // ARCHA.63 M3: one push per letter; the body and the author never travel in it, only the first letter of the hint
+      const hint = typeof p['hint'] === 'string' ? [...p['hint']].slice(0, 1).join('') : '';
+      return { text: hint ? t(l, 'nLetterReceived').replace('{hint}', hint) : t(l, 'nLetterReceivedHidden'), buttons: [[{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0', style: 'primary' }]] };
+    }
     case 'letters_opened': return { text: t(l, 'nLettersOpened').replace('{n}', String(Math.max(0, Math.trunc(Number(p['count']) || 0)))), buttons: open(t(l, 'btnOpenWishes'), 'letters') };
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;
@@ -46,7 +50,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
 }
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
-export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast'];
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast', 'letter_received'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
 export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */

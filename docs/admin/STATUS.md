@@ -165,3 +165,5 @@ Pushlar (har daqiqada API'dan so'raladi, kursor `bot.user_state.data.adminCursor
 **Bundle (W7):** admin asosiy JS chegarasi 200 -> **203 kB** (umumiy lug'atga 32 retention matni x 7 til, o'lchangan 202.2 kB).
 
 - Bundle budget (Stitch P1-P10 merge): main `index-*.js` limit 205 -> 220 kB gzip. Cause: about 120 new texts in 7 languages, all bundled in the main chunk (the dictionary ships every language), plus new screens. Follow-up that removes the cost for good: load only the active language's dictionary.
+
+- Bundle budget (ARCHA.63): admin `index-*.js` 224 -> 240 kB gzip, shared dictionary growth (see docs/miniapp/STATUS.md).

@@ -41,7 +41,12 @@ describe('ARCHA.65 localized command names', () => {
     expect(JSON.stringify(last().buttons)).toContain('switchInline');
   });
 
-  it.each([['/otkrytka', 'card'], ['/letters', 'letters'], ['/mektup', 'letters'], ['/rasail', 'letters']])('%s opens the same section as the canonical command', async (cmd, param) => {
+  it.each([['/letters'], ['/mektup'], ['/rasail']])('%s opens the letters box in the chat, like /maktub (ARCHA.63)', async (cmd) => {
+    await h.deliver(msg(cmd));
+    expect(last().buttons![0]![0]).toMatchObject({ callbackData: 'lt:in:0' });
+  });
+
+  it.each([['/otkrytka', 'card']])('%s opens the same section as the canonical command', async (cmd, param) => {
     await h.deliver(msg(cmd));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=${param}` });
   });

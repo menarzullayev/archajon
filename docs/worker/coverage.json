@@ -1878,6 +1878,63 @@
           ]
         }
       }
+    },
+    {
+      "id": "W29",
+      "name": "Stars bilan to'langan maktub ochilishi (ARCHA.63 M9): ledger outbox letter.unlock_paid.v1 -> core.unlock_letters_paid (bitta maktub yoki egasining hamma yopiq maktubi, o'ziga yozilgani hech qachon)",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/outbox-consumer.ts::letter.unlock_paid.v1",
+            "test:services/worker/test/maintenance.test.ts::a paid Stars unlock opens the letter"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/maintenance.test.ts::a bad payload is refused",
+            "grep:docs/shared/event-samples.json::letter.unlock_paid.v1"
+          ]
+        },
+        "role": {
+          "status": "na",
+          "why": "core xodisalari bilan bir xil outbox iste'molchisi va ruxsatlar"
+        },
+        "idempotency": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/real-roles.test.ts::a paid Stars unlock opens a closed letter of the owner against the real core",
+            "grep:packages/db/migrations/0042_letters_chat.sql::on conflict do nothing"
+          ]
+        },
+        "retry": {
+          "status": "na",
+          "why": "outbox iste'molchisi o'zi qayta urinadi (dead-letter); funksiya idempotent"
+        },
+        "race": {
+          "status": "na",
+          "why": "letter_unlocks birlamchi kaliti: ikki ishchi bir xil qatorni ikki marta yoza olmaydi"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:W29-unlock-ref"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W29"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W29"
+          ]
+        }
+      }
     }
   ]
 }

@@ -2240,6 +2240,218 @@
         "test/points.test.ts > /ballar > opens the home screen as a new message in a private chat; nothing in a group; a down API gives the retry screen"
       ],
       "seconds": 6.9
+    },
+    {
+      "id": "B36-page-size",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "pages of 5 with the oldest at the end",
+        "test/letters.test.ts > M6: the sent list > pages of 5 with the oldest at the end"
+      ],
+      "seconds": 10.3
+    },
+    {
+      "id": "B36-max-chars",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "500 characters fit, 501 do not (the draft stays and the person may try again); emoji count as one",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > 500 characters fit, 501 do not (the draft stays and the person may try again); emoji count as one"
+      ],
+      "seconds": 10.1
+    },
+    {
+      "id": "B36-private-only",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "the box buttons are ignored outside a private chat (and still answered)",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > the box buttons are ignored outside a private chat (and still answered)"
+      ],
+      "seconds": 9.4
+    },
+    {
+      "id": "B36-seal-keeps-draft",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "the whole way: choose, send the text, see the preview, seal; the API gets the tree, the text and self=false",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > the whole way: choose, send the text, see the preview, seal; the API gets the tree, the text and self=false"
+      ],
+      "seconds": 9.7
+    },
+    {
+      "id": "B36-self-flag",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "a letter to myself goes to my own tree with self=true and says when it opens (one year on)",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > a letter to myself goes to my own tree with self=true and says when it opens (one year on)"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "B36-limit-keeps-draft",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "limits: no slot left stops before writing (when it resets, in my zone); the server refusals at the end explain themselves",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > limits: no slot left stops before writing (when it resets, in my zone); the server refusals at the end explain themselves"
+      ],
+      "seconds": 9.9
+    },
+    {
+      "id": "B36-open-without-ask",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "one letter: asks first, offers points (3) and Stars (15, an invoice link); paying with points opens it and shows the list again",
+        "test/letters.test.ts > M9: opening early > one letter: asks first, offers points (3) and Stars (15, an invoice link); paying with points opens it and shows the list again"
+      ],
+      "seconds": 7.9
+    },
+    {
+      "id": "B36-stars-price-one",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "one letter: asks first, offers points (3) and Stars (15, an invoice link); paying with points opens it and shows the list again",
+        "test/letters.test.ts > M9: opening early > one letter: asks first, offers points (3) and Stars (15, an invoice link); paying with points opens it and shows the list again"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "id": "B36-block-toggle",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "numbered from the oldest, newest first; closed show only the hint and the date; opened show author and text; blocked are marked",
+        "test/letters.test.ts > M1: the incoming list > numbered from the oldest, newest first; closed show only the hint and the date; opened show author and text; blocked are marked"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "B36-delete-only-sealed",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "recipient, date, status (sealed with its date / opened / opened early by the owner), the text, delete buttons only where allowed",
+        "test/letters.test.ts > M6: the sent list > recipient, date, status (sealed with its date / opened / opened early by the owner), the text, delete buttons only where allowed"
+      ],
+      "seconds": 10.4
+    },
+    {
+      "id": "B36-inbox-order",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "numbered from the oldest, newest first; closed show only the hint and the date; opened show author and text; blocked are marked",
+        "empty box; a letter to oneself has no buttons and shows \"to myself\"; pages of 5",
+        "test/letters.test.ts > M1: the incoming list > numbered from the oldest, newest first; closed show only the hint and the date; opened show author and text; blocked are marked",
+        "test/letters.test.ts > M1: the incoming list > empty box; a letter to oneself has no buttons and shows \"to myself\"; pages of 5"
+      ],
+      "seconds": 10.2
+    },
+    {
+      "id": "B36-self-has-buttons",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "empty box; a letter to oneself has no buttons and shows \"to myself\"; pages of 5",
+        "test/letters.test.ts > M1: the incoming list > empty box; a letter to oneself has no buttons and shows \"to myself\"; pages of 5"
+      ],
+      "seconds": 8.1
+    },
+    {
+      "id": "B36-countdown-ceil",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "empty box: the text, the days and hours to New Year (and the date), what is left today, the buttons",
+        "the numbers shown follow the state in every language (no placeholder is left in the text)",
+        "dateIn / whenIn use the person's zone (an unknown zone is Tashkent); countdown never goes below zero",
+        "test/letters.test.ts > M2: /maktub is the status message > empty box: the text, the days and hours to New Year (and the date), what is left today, the buttons",
+        "test/letters.test.ts > M2: /maktub is the status message > the numbers shown follow the state in every language (no placeholder is left in the text)"
+      ],
+      "seconds": 8.1
+    },
+    {
+      "id": "B36-zone-fallback",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "dateIn / whenIn use the person's zone (an unknown zone is Tashkent); countdown never goes below zero",
+        "test/letters.test.ts > the views and helpers > dateIn / whenIn use the person's zone (an unknown zone is Tashkent); countdown never goes below zero"
+      ],
+      "seconds": 9.8
+    },
+    {
+      "id": "B36-text-eats-commands",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "cancelling (button or /cancel) drops the draft",
+        "a command while writing is a command, not the letter",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > cancelling (button or /cancel) drops the draft",
+        "test/letters.test.ts > M1/M4: writing a letter in the chat > a command while writing is a command, not the letter"
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "B36-draft-window",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "pgDrafts keeps the /stop switch, expires after 30 minutes, and a support step replaces the draft",
+        "memoryDrafts behaves the same",
+        "test/letters.test.ts > the draft store > pgDrafts keeps the /stop switch, expires after 30 minutes, and a support step replaces the draft",
+        "test/letters.test.ts > the draft store > memoryDrafts behaves the same"
+      ],
+      "seconds": 8.5
+    },
+    {
+      "id": "B36-draft-wipes-state",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "pgDrafts keeps the /stop switch, expires after 30 minutes, and a support step replaces the draft",
+        "test/letters.test.ts > the draft store > pgDrafts keeps the /stop switch, expires after 30 minutes, and a support step replaces the draft"
+      ],
+      "seconds": 8.2
+    },
+    {
+      "id": "B36-push-hint-whole",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "shows only the first letter of the hint, in every language, with the inbox button; a hidden author gives no hint",
+        "test/letters.test.ts > M3: the letter_received push > shows only the first letter of the hint, in every language, with the inbox button; a hidden author gives no hint"
+      ],
+      "seconds": 8.1
+    },
+    {
+      "id": "B36-push-ignores-stop",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "is sent as an ordinary (loud) message with the inbox button, and a person who pressed /stop gets it cancelled at send time",
+        "test/notifier.test.ts > ARCHA.63 M3: letter_received > is sent as an ordinary (loud) message with the inbox button, and a person who pressed /stop gets it cancelled at send time"
+      ],
+      "seconds": 9.3
+    },
+    {
+      "id": "B36-menu-letters-miniapp",
+      "cap": "B36",
+      "caught": true,
+      "failedTests": [
+        "value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language",
+        "ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message",
+        "a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language"
+      ],
+      "seconds": 11.6
     }
   ]
 }

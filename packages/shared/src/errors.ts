@@ -91,6 +91,17 @@ export const ERRORS = {
   AGE_ALREADY_SET: e(409, 'errAlreadyDone', 'api'),
   CONSENT_VERSION_STALE: e(409, 'errConflict', 'api'),
   JOB_KEY_REUSED: e(409, 'errConflict', 'api', 'db'),
+  // ARCHA.63 letters in the chat
+  NOT_OWN_TREE: e(403, 'errForbidden', 'api'),
+  BLOCKED: e(403, 'errLetterBlocked', 'api'),
+  LETTER_LIMIT_DAY: e(429, 'errLetterLimitDay', 'api'),
+  LETTER_LIMIT_TREE: e(429, 'errLetterLimitTree', 'api'),
+  SELF_SEALED: e(409, 'errSelfSealed', 'api', 'db'),
+  NOTHING_TO_OPEN: e(409, 'errNothingToOpen', 'api'),
+  ALREADY_OPEN: e(409, 'errAlreadyOpen', 'api'),
+  OWN_LETTER: e(409, 'errForbidden', 'api'),
+  NO_ACCOUNT: e(404, 'errNotFound', 'api'),
+  LETTER_TARGET_REQUIRED: e(422, 'errInvalid', 'ledger'),
   // ARCHA.35 tree privacy and web login
   TREE_CLOSED: e(403, 'errTreeClosed', 'api'),
   OIDC_UNAVAILABLE: e(502, 'errOidcUnavailable', 'api'),

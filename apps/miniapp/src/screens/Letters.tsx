@@ -3,7 +3,7 @@ import { POINT_COSTS } from '@archajon/shared/prices';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
-import { lettersQuery } from '../api/hooks.ts';
+import { lettersQuery, sentLettersQuery } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { haptic } from '../telegram/index.ts';
@@ -24,7 +24,8 @@ export function Letters() {
   const deleted = (useLocation().state as { deleted?: number } | null)?.deleted;
   const [tab, setTab] = useState<'in' | 'out'>('in');
   const q = useQuery({ ...lettersQuery(api) });
-  const { unlock, restore } = useLetterActions();
+  const sentQ = useQuery({ ...sentLettersQuery(api), enabled: tab === 'out' });
+  const { unlock, del, restore } = useLetterActions();
   return (
     <Authed>
       <Screen title={t('uiLettersTitle')} hint={t('uiLettersHint')} footer={tab === 'in' ? <Button variant="accent" icon="mail" onClick={() => navigate('/')}>{t('uiLetterWrite')}</Button> : undefined}>
@@ -33,7 +34,22 @@ export function Letters() {
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)} className={`press min-h-11 rounded-full text-sm font-semibold ${tab === k ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(k === 'in' ? 'uiLetterTabIncoming' : 'uiLetterTabSent')}</button>
           ))}
         </div>
-        {tab === 'out' ? <EmptyState text={t('uiLetterSentSoon')} /> : (
+        {tab === 'out' ? (
+          <Q q={sentQ} rows={3}>{(d) => (d.letters.length === 0 ? <EmptyState text={t('ltSentEmpty')} /> : (
+            <ul className="m-0 flex flex-col gap-3 p-0">
+              {d.letters.map((l) => (
+                <li key={l.id} className="list-none">
+                  <Card tone="surface" className="flex flex-col gap-2">
+                    <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{l.self ? t('ltSelfName') : l.recipientName ?? t('ltAnon')}</span><time className="shrink-0 text-sm text-muted">{fmtDate(lang, l.createdAt)}</time></span>
+                    <span className="text-sm text-muted">{l.status === 'opened' ? t(l.openedByOwner ? 'ltStOwner' : 'ltStOpened') : t('ltStSealed', { date: fmtDate(lang, l.opensAt, { day: 'numeric', month: 'short', year: 'numeric' }) })}</span>
+                    <span className="line-clamp-3 break-words">{l.body}</span>
+                    {l.canDelete && <Button variant="ghost" disabled={del.isPending} onClick={() => del.mutate(l.id)}>{t('uiDelete')}</Button>}
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          ))}</Q>
+        ) : (
           <Q q={q} rows={3}>{(d) => {
             const letters = d.letters as Letter[];
             return (
@@ -65,6 +81,7 @@ export function Letters() {
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                   <span className="flex items-center justify-between gap-2"><span className="truncate font-semibold">{t('uiLetterLocked', { l: l.hintLetter ?? '?' })}</span><time className="shrink-0 text-sm text-muted">{fmtDate(lang, l.createdAt)}</time></span>
                                   <span className="text-sm text-muted">{t('uiLetterOpensNY')}</span>
+                                  {!l.opened && l.hintWords && l.hintWords.length > 0 && <span className="text-sm text-muted">{t('ltHintLine', { hint: l.hintWords.join(' · ') })}</span>}
                                 </div>
                               )}
                             </div>

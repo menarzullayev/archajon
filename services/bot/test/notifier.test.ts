@@ -151,3 +151,17 @@ describe('render', () => {
     expect(render(n('export_failed', { lang: 'xx' }), BASE)!.text).toContain('Ma\'lumotlarni');
   });
 });
+
+describe('ARCHA.63 M3: letter_received', () => {
+  it('is sent as an ordinary (loud) message with the inbox button, and a person who pressed /stop gets it cancelled at send time', async () => {
+    const sent = await enqueue(5101, 'letter_received', { hint: 'Z', lang: 'en' }, 'letter:1');
+    const stopped = await enqueue(5102, 'letter_received', { hint: 'Z', lang: 'en' }, 'letter:2');
+    await createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, isOff: async (u) => u === 5102 }).drain();
+    expect((await status(sent!)).status).toBe('sent');
+    expect((await status(stopped!)).status).toBe('cancelled');
+    const m = tg.sent.find((s) => s.chatId === 5101)!;
+    expect(m.silent).toBeUndefined();
+    expect(m.text).toContain('Z…');
+    expect(m.buttons![0]![0]).toMatchObject({ callbackData: 'lt:in:0', style: 'primary' });
+  });
+});

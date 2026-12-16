@@ -29,6 +29,7 @@ export const useBoard = (category: Category, period: Period, enabled: boolean) =
 
 // Screens added after the first release: each key matches one GET route of docs/api/openapi.json.
 export const lettersQuery = (a: Api) => ({ queryKey: ['letters'] as const, queryFn: () => unwrap(a.GET('/v1/trees/me/letters')), retry: noRetryOn4xx });
+export const sentLettersQuery = (a: Api) => ({ queryKey: ['letters', 'sent'] as const, queryFn: () => unwrap(a.GET('/v1/letters/sent')), retry: noRetryOn4xx });
 export const entitlementsQuery = (a: Api) => ({ queryKey: ['me', 'entitlements'] as const, queryFn: () => unwrap(a.GET('/v1/me/entitlements')), retry: noRetryOn4xx });
 export const deletionQuery = (a: Api) => ({ queryKey: ['me', 'deletion'] as const, queryFn: async (): Promise<{ status: string; graceUntil?: string }> => unwrap(a.GET('/v1/me/deletion')), retry: noRetryOn4xx });
 export const exportsQuery = (a: Api) => ({ queryKey: ['me', 'export'] as const, queryFn: () => unwrap(a.GET('/v1/me/export')), retry: noRetryOn4xx });

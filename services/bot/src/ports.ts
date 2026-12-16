@@ -23,8 +23,50 @@ export interface LedgerPort {
 export interface TreeSummary { treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined }
 export interface UserStatus { exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean; /** IANA zone the device reported (ARCHA.45); absent from an old API */ timezone?: string | null | undefined }
 
+/** ARCHA.63: what the API answers about a person's letters (POST /internal/users/:id/letters). Dates arrive as ISO strings. */
+export interface LettersStatus {
+  hasTree: boolean; state: 'none' | 'waiting' | 'openingDay' | 'opened'; total: number; opened: number; closed: number; treeId: string | null; opensAt: string | null;
+  /** when a letter to oneself written now opens (one New Year later than the others) */
+  selfOpensAt: string | null;
+  latestHint: { letter: string | null; words: string[] } | null;
+  limits: { dailyLimit: number; usedToday: number; remaining: number; perTree: number; resetsAt: string; pro: boolean };
+}
+export type InboxLetter =
+  | { id: number; opened: true; body: string; authorName: string | null; hintLetter: string | null; createdAt: string; self: boolean; blocked: boolean }
+  | { id: number; opened: false; hintLetter: string | null; hintWords: string[]; createdAt: string; opensAt: string; self: boolean; blocked: boolean };
+export interface SentLetter { id: number; treeId: string; recipientName: string | null; self: boolean; body: string; createdAt: string; opensAt: string; status: 'sealed' | 'opened'; openedByOwner: boolean; canDelete: boolean }
+export interface LetterTarget { treeId: string; name: string | null }
+/** A refusal from the API: `code` is the error word (LETTER_LIMIT_DAY, BLOCKED, INSUFFICIENT_POINTS ...). */
+export class LettersError extends Error {
+  constructor(readonly status: number, readonly code: string) { super(code); this.name = 'LettersError'; }
+}
+export interface LettersApi {
+  status(userId: number): Promise<LettersStatus>;
+  inbox(userId: number): Promise<InboxLetter[]>;
+  sent(userId: number): Promise<SentLetter[]>;
+  targets(userId: number): Promise<{ targets: LetterTarget[]; ownTreeId: string | null }>;
+  write(userId: number, treeId: string, body: string, self: boolean): Promise<{ id: number; opensAt: string; self: boolean; remaining: number }>;
+  unlock(userId: number, letterId: number): Promise<{ opened: true; charged: number }>;
+  unlockAll(userId: number): Promise<{ opened: number; charged: number }>;
+  /** A Telegram Stars invoice link for one letter, or (null) for the whole box. */
+  invoice(userId: number, letterId: number | null): Promise<{ link: string; stars: number }>;
+  block(userId: number, letterId: number, on: boolean): Promise<void>;
+  remove(userId: number, letterId: number): Promise<void>;
+}
+
+/** The letter being written in the chat: who it goes to ('self' or a tree id) and, once sent, its text. Lives 30 minutes (bot.user_state). */
+export interface DraftPort {
+  begin(userId: number, target: string, name: string): Promise<void>;
+  get(userId: number): Promise<{ target: string; name: string; text: string | null } | null>;
+  setText(userId: number, text: string): Promise<void>;
+  /** true when there was a draft */
+  clear(userId: number): Promise<boolean>;
+}
+
 /** Port to services/api. Needs internal endpoints that do not exist yet: see REQUESTED CHANGES. */
 export interface ApiPort {
+  /** ARCHA.63: the chat's letters. */
+  letters: LettersApi;
   /** The caller's own tree, or null when the user has none. */
   getTreeByOwner(userId: number): Promise<TreeSummary | null>;
   /** Existence check for a deep-link tree id; null when unknown. Never returns answers. */

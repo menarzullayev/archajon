@@ -80,6 +80,10 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
     } else if (source === 'ledger' && e.topic === 'gift.paid.v1') {
       const g = EventSchemas['gift.paid.v1'].parse(e.payload);
       await q('core', 'select core.record_gift($1, $2, $3, $4, $5)', [g.orderId, g.treeId, g.senderId, g.giftId, g.stars]);
+    } else if (source === 'ledger' && e.topic === 'letter.unlock_paid.v1') {
+      // ARCHA.63 M9: a letter (or the whole box) was paid for with Stars: open it for its owner
+      const u = EventSchemas['letter.unlock_paid.v1'].parse(e.payload);
+      await q('core', 'select core.unlock_letters_paid($1::bigint, $2::bigint, $3)', [u.ownerId, u.letterId, `stars:${u.chargeId}`]);
     }
     // every other topic has no reaction here: it is acked by the batch and ignored
   };

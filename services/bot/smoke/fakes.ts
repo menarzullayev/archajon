@@ -1,4 +1,4 @@
-import type { ApiPort, LedgerPort, TreeSummary } from '../src/ports.js';
+import { LettersError, type ApiPort, type LedgerPort, type LettersApi, type TreeSummary } from '../src/ports.js';
 
 /** The smoke test talks to the real Telegram only; ledger and API stay fake so no money or game data is touched. */
 export class FakeLedgerForSmoke implements LedgerPort {
@@ -17,4 +17,9 @@ export class FakeApiForSmoke implements ApiPort {
   async recordSource() { return false; }
   async playersCount() { return 0; }
   async track() {}
+  letters: LettersApi = {
+    status: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, inbox: async () => [], sent: async () => [], targets: async () => ({ targets: [], ownTreeId: null }),
+    write: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, unlock: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, unlockAll: async () => { throw new LettersError(404, 'NO_ACCOUNT'); },
+    invoice: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, block: async () => {}, remove: async () => {},
+  };
 }

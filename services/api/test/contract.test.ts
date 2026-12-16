@@ -97,8 +97,20 @@ describe('response contract', () => {
     const guessId = (await env.admin`select id from core.guesses where guesser_id = 2`)[0]!.id as number;
     await hit('delete', '/v1/guesses/:id', { token: guest, path: { id: String(guessId) } });
     await hit('post', '/v1/guesses/:id/restore', { token: guest, path: { id: String(guessId) } });
-    await hit('delete', '/v1/letters/:id', { token: guest, path: { id: String(w2.json.id) } });
-    await hit('post', '/v1/letters/:id/restore', { token: guest, path: { id: String(w2.json.id) } });
+    // ARCHA.63: the chat's letters
+    await hit('get', '/v1/letters/status', { token: owner });
+    await hit('get', '/v1/letters/targets', { token: owner });
+    await hit('get', '/v1/letters/sent', { token: guest });
+    await hit('post', '/v1/trees/:id/letters', { token: owner, path: { id: treeId }, body: { body: 'to me, a year on', self: true } });
+    const w3 = await hit('post', '/v1/trees/:id/letters', { token: guest, path: { id: treeId }, body: { body: 'third wish' } });
+    await hit('post', '/v1/letters/:id/unlock-invoice', { token: owner, path: { id: String(w3.json.id) }, status: 201 });
+    await hit('post', '/v1/letters/unlock-all-invoice', { token: owner, status: 201 });
+    await hit('post', '/v1/letters/:id/block', { token: owner, path: { id: String(w3.json.id) } });
+    await hit('delete', '/v1/letters/:id/block', { token: owner, path: { id: String(w3.json.id) } });
+    await hit('post', '/internal/users/:id/letters', { internal: true, path: { id: '1' }, body: { op: 'status' } });
+    await hit('delete', '/v1/letters/:id', { token: guest, path: { id: String(w3.json.id) } });
+    await hit('post', '/v1/letters/:id/restore', { token: guest, path: { id: String(w3.json.id) } });
+    await hit('post', '/v1/letters/unlock-all', { token: owner });
 
     // reports and moderation
     await hit('post', '/v1/reports', { token: owner, body: { targetKind: 'letter', targetId: String(w1.json.id), reason: 'abuse', details: 'rude' } });

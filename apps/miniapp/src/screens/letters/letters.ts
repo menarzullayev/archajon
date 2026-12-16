@@ -5,7 +5,7 @@ import { useI18n } from '../../i18n/index.tsx';
 import { haptic } from '../../telegram/index.ts';
 import { useToast } from '../../ui/Toast.tsx';
 
-export type Letter = { id: number; opened: boolean; hintLetter: string | null; createdAt: string; body?: string; authorName?: string };
+export type Letter = { id: number; opened: boolean; hintLetter: string | null; createdAt: string; body?: string; authorName?: string | null; hintWords?: string[] };
 
 /** Local date text; '' for a value the device cannot read, so one bad date never breaks a row. */
 export function fmtDate(lang: string, iso: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short' }): string {

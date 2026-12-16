@@ -113,7 +113,7 @@ describe('commands', () => {
     h.api.fail = false;
     expect(last().text).toContain('Temporary error');
   });
-  it.each([['/top', 'top'], ['/karta', 'card'], ['/video', 'video'], ['/maktub', 'letters']])('%s opens the Mini App section', async (cmd, param) => {
+  it.each([['/top', 'top'], ['/karta', 'card'], ['/video', 'video']])('%s opens the Mini App section', async (cmd, param) => {
     await h.deliver(msg(cmd));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=${param}` });
   });

@@ -5,10 +5,11 @@ import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
 import type { Lang } from '../src/i18n.js';
 import { memoryState, pgState } from '../src/state.js';
+import { pgDrafts } from '../src/drafts.js';
 import { signedHeaders } from '../src/hmac.js';
 import type { SupportPort } from '../src/support.js';
 import {
-  BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
+  BlockedError, LettersError, type ApiPort, type Button, type InboxLetter, type InlineResult, type LetterTarget, type LettersApi, type LettersStatus, type SentLetter, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary, type UserStatus,
   PointsError, type ChatSpendItem, type MarathonKind, type PointsHome, type PointsPort, type RatingPage,
 } from '../src/ports.js';
@@ -113,6 +114,33 @@ export class FakeApi implements ApiPort {
   playersFail = false;
   async playersCount() { this.playersCalls++; if (this.playersFail) throw new Error('api down'); return this.playersN; }
   async track(userId: number, name: string, props: Record<string, unknown>) { this.events.push({ userId, name, props }); }
+  /** ARCHA.63: scriptable answers of the letters door; `lettersError` makes the next call refuse with that API word. */
+  lettersStatus: LettersStatus = { hasTree: true, state: 'none', total: 0, opened: 0, closed: 0, treeId: 'tree-own', opensAt: '2027-01-01T00:00:00+05:00', selfOpensAt: '2028-01-01T00:00:00+05:00', latestHint: null,
+    limits: { dailyLimit: 20, usedToday: 0, remaining: 20, perTree: 3, resetsAt: '2026-06-02T00:00:00+05:00', pro: false } };
+  lettersInbox: InboxLetter[] = [];
+  lettersSent: SentLetter[] = [];
+  lettersTargets: LetterTarget[] = [];
+  lettersError: { code: string; status?: number } | null = null;
+  lettersCalls: { op: string; userId: number; args: unknown[] }[] = [];
+  invoiceFail = false;
+  private lc<T>(op: string, userId: number, args: unknown[], v: T): T {
+    this.lettersCalls.push({ op, userId, args });
+    if (this.lettersError) { const e = this.lettersError; this.lettersError = null; throw new LettersError(e.status ?? 409, e.code); }
+    if (this.fail) throw new Error('api down');
+    return v;
+  }
+  letters: LettersApi = {
+    status: async (u) => this.lc('status', u, [], this.lettersStatus),
+    inbox: async (u) => this.lc('inbox', u, [], this.lettersInbox),
+    sent: async (u) => this.lc('sent', u, [], this.lettersSent),
+    targets: async (u) => this.lc('targets', u, [], { targets: this.lettersTargets, ownTreeId: 'tree-own' }),
+    write: async (u, treeId, body, self) => this.lc('write', u, [treeId, body, self], { id: 1, opensAt: self ? '2028-01-01T00:00:00+05:00' : '2027-01-01T00:00:00+05:00', self, remaining: 19 }),
+    unlock: async (u, id) => this.lc('unlock', u, [id], { opened: true as const, charged: 3 }),
+    unlockAll: async (u) => this.lc('unlockAll', u, [], { opened: 2, charged: 10 }),
+    invoice: async (u, id) => { if (this.invoiceFail) throw new Error('no invoice'); return this.lc('invoice', u, [id], { link: id === null ? 'https://t.me/$all' : `https://t.me/$one${id}`, stars: id === null ? 39 : 15 }); },
+    block: async (u, id, on) => this.lc('block', u, [id, on], undefined),
+    remove: async (u, id) => this.lc('remove', u, [id], undefined),
+  };
 }
 
 /** ARCHA.62: the points doors of the API, faked: records every call; `fail` = the API is down, `refuse` = it answers with that error code on the next call. */
@@ -149,7 +177,7 @@ export function setup(o: { points?: PointsPort; support?: SupportPort; ledger?: 
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), ...(o.memoryState ? {} : { drafts: pgDrafts(sql) }), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, ...(o.payQueue ? { payQueue: o.payQueue } : {}) });
   // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
   // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.

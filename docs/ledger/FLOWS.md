@@ -62,3 +62,6 @@ Admin: `GET /v1/refund-requests?status=`, `POST /v1/refund-requests/:id/decision
 - Faol Stars obunasi bor odamga `409 PRO_SUBSCRIPTION_ACTIVE`, ball yechilmaydi (Telegram tugash sanasini o'zi belgilaydi, ustiga qo'shilgan kunlar yo'qolardi). Obunasi o'chirilgan (`cancelled`) yoki tugagan odam ball bilan uzaytira oladi.
 - Qaytarib bo'lmaydi: `POST /v1/spend/refund` shu sarfga `409 NOT_REFUNDABLE`. Bir kalit — bitta yechish (`spend_log`).
 - Stars obunasi ⭐59/30 kun o'zgarmaydi. `marathon_invites`: "eng ko'p taklif" marafoni sovrini o'z sababi va o'z kunlik limiti (50) bilan, `daily_marathon` bilan hisoblanmaydi (ikkalasini yutgan odam 100 oladi).
+## Maktubni oldindan ochish (ARCHA.63)
+- Ball: `POST /v1/letters/:id/unlock` (`letter_unlock`, 3 ball) va `POST /v1/letters/unlock-all` (`letters_unlock_all`, 10 ball) -> ledger `POST /v1/spend` (sabab `spend_letter_unlock`) -> `core.letter_unlocks`.
+- Stars (XTR): `POST /v1/letters/:id/unlock-invoice` yoki `unlock-all-invoice` -> ledger `POST /v1/invoices` (`letter_unlock_stars` ⭐15 / `letters_unlock_all_stars` ⭐39) -> to'lov `POST /v1/stars/paid` -> outbox `letter.unlock_paid.v1` -> worker `core.unlock_letters_paid`. O'ziga yozilgan maktub hech qaysi yo'l bilan ochilmaydi.

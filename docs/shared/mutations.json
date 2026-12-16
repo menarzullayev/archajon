@@ -294,7 +294,7 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.3'",
+      "find": "PRICES_VERSION = '2026-12-16.4'",
       "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
@@ -1064,6 +1064,18 @@
         "test/prices-contract.test.ts"
       ],
       "why": "a premium design would cost 20 Stars"
+    },
+    {
+      "id": "EV15-schema-weaken",
+      "cap": "EV15",
+      "file": "packages/shared/src/events.ts",
+      "find": "letterId: z.number().int().positive().nullable()",
+      "replace": "letterId: z.number().int().nullable()",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of letter.unlock_paid.v1 was weakened (a letter id of 0 or below accepted) without a snapshot update / new version"
     }
   ]
 }
