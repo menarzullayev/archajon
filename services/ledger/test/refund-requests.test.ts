@@ -138,7 +138,12 @@ describe('the admin decides', () => {
     const [a, b] = await Promise.all([decide(id, 'approve'), decide(id, 'reject')]);
     const final = await statusOf(id);
     expect(['refunded', 'rejected']).toContain(final);
-    expect([a.json.status, b.json.status].filter((s) => s === final)).toHaveLength(1);
+    // one decision won (200); the other lost and says NOT_PENDING (409) whatever state it saw: its body may carry the winner's status too,
+    // so the winner is told apart by the HTTP status, not by the body status
+    expect([a.status, b.status].sort()).toEqual([200, 409]);
+    const [won, lost] = a.status === 200 ? [a, b] : [b, a];
+    expect(won.json.status).toBe(final);
+    expect(lost.json.error).toBe('NOT_PENDING');
     expect(tg.calls).toHaveLength(final === 'refunded' ? 1 : 0);
   });
   it('RACE: asking ten times at once makes one request', async () => {
