@@ -65,7 +65,7 @@
       "id": "EV06-schema-weaken",
       "cap": "EV06",
       "file": "packages/shared/src/events.ts",
-      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish']) }),\n  'user.deletion",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts']) }),\n  'user.deletion",
       "replace": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video']) }),\n  'user.deletion",
       "pkg": "packages/shared",
       "tests": [
@@ -294,7 +294,7 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.4'",
+      "find": "PRICES_VERSION = '2026-12-16.5'",
       "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
@@ -1056,7 +1056,7 @@
       "id": "CD01-design-stars",
       "cap": "CD01",
       "file": "packages/shared/src/prices.ts",
-      "find": "export const CARD_DESIGN_STARS = 15;",
+      "find": "export const CARD_DESIGN_STARS = 12;",
       "replace": "export const CARD_DESIGN_STARS = 20;",
       "pkg": "packages/shared",
       "tests": [
@@ -1076,6 +1076,115 @@
         "test/events.test.ts"
       ],
       "why": "the schema of letter.unlock_paid.v1 was weakened (a letter id of 0 or below accepted) without a snapshot update / new version"
+    },
+    {
+      "id": "CD02-own-wish-max",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "export const CARD_OWN_WISH_MAX = 200;",
+      "replace": "export const CARD_OWN_WISH_MAX = 300;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an own wish could be 300 characters"
+    },
+    {
+      "id": "CD02-own-wish-link",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "if (LINK.test(wish)) return { ok: false, reason: 'link' };",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "links and @username would be allowed in an own wish"
+    },
+    {
+      "id": "CD02-link-at",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "const LINK = /@|＠|https?:",
+      "replace": "const LINK = /https?:",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "@username would be allowed"
+    },
+    {
+      "id": "CD02-link-domain",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "|[\\p{L}\\p{N}-]+\\.(?:com|net|org",
+      "replace": "|[\\p{L}\\p{N}-]+\\.(?:zzz|net|org",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a bare domain like example.com would be allowed"
+    },
+    {
+      "id": "CD02-sign-name-max",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "export const CARD_SIGN_NAME_MAX = 24;",
+      "replace": "export const CARD_SIGN_NAME_MAX = 60;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a very long Telegram name would be put under the card"
+    },
+    {
+      "id": "CD02-sign-name-letters",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "return /^[\\p{L}]/u.test(cut) ? cut : null;",
+      "replace": "return cut || null;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a name of digits or symbols would be used as the sign-off"
+    },
+    {
+      "id": "CD02-pack-all",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "const all = have.has(CARD_ALL_ITEM) || have.has(CARD_ALL_POINTS_ITEM);",
+      "replace": "const all = have.has(CARD_ALL_ITEM);",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "people with Pro or the points pack would not get the premium designs"
+    },
+    {
+      "id": "CD02-designs-premium",
+      "cap": "CD02",
+      "file": "packages/shared/src/card.ts",
+      "find": "{ id: 'suzani', premium: true }",
+      "replace": "{ id: 'suzani', premium: false }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the suzani design would be free"
+    },
+    {
+      "id": "CD02-design-stars",
+      "cap": "CD02",
+      "file": "packages/shared/src/prices.ts",
+      "find": "export const CARD_DESIGN_STARS = 12;",
+      "replace": "export const CARD_DESIGN_STARS = 20;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts",
+        "test/prices-contract.test.ts"
+      ],
+      "why": "the premium pack would cost 20 Stars"
     }
   ]
 }

@@ -1894,7 +1894,7 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:packages/shared/test/card.test.ts::8 designs: 6 free and 2 premium",
+            "test:packages/shared/test/card.test.ts::12 designs: 6 free and 6 premium",
             "test:packages/shared/test/card.test.ts::accepts letters in every script",
             "test:packages/shared/test/card.test.ts::every language has every kind with 5 to 8 distinct wishes",
             "test:packages/shared/test/card.test.ts::\"another wish\" steps forward and wraps around",
@@ -1979,6 +1979,71 @@
           "status": "ok",
           "evidence": [
             "grep:docs/shared/STATUS.md::letter.unlock_paid.v1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "CD02",
+      "name": "Tabrik kartasi ta'riflari (ARCHA.64): 12 dizayn (6 bepul + 6 premium), bitta paket egaligi (`ownedPremiumDesigns`), imzo ismi (`cardSignName`), o'z tilagi qoidasi (`cardOwnWish`: 200 belgi, havola/@ yo'q), ⭐12 / 3 ball, yangi matnlar (`CARD_TEXT64`, 7 tilda)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/card.ts::export function ownedPremiumDesigns",
+            "grep:packages/shared/src/card-i18n64.ts::export const CARD_TEXT64"
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::ownedPremiumDesigns",
+            "grep:services/bot/src/card.ts::cardSignName"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::cardWishHasLink",
+            "grep:services/bot/src/card.ts::cardOwnWish"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::12 designs: 6 free and 6 premium",
+            "test:packages/shared/test/card.test.ts::the pack (points, Stars or Pro) opens all six",
+            "test:packages/shared/test/card.test.ts::keeps letters, marks, digits, spaces, apostrophes and hyphens",
+            "test:packages/shared/test/card.test.ts::accepts plain text up to 200 characters",
+            "test:packages/shared/test/card.test.ts::the numbers of the decision"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::refuses links and @username in any spelling",
+            "test:packages/shared/test/card.test.ts::does not refuse ordinary sentences with dots and numbers",
+            "test:packages/shared/test/card.test.ts::the sign-off line of every language"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:CD02-own-wish-max",
+            "mutation:CD02-own-wish-link",
+            "mutation:CD02-link-at",
+            "mutation:CD02-link-domain",
+            "mutation:CD02-sign-name-max",
+            "mutation:CD02-sign-name-letters",
+            "mutation:CD02-pack-all",
+            "mutation:CD02-designs-premium",
+            "mutation:CD02-design-stars"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::CD02"
           ]
         }
       }

@@ -939,18 +939,6 @@
       "why": "an animated card would cost 5 points instead of 2"
     },
     {
-      "id": "L32-design-price",
-      "cap": "L32",
-      "file": "packages/db/migrations/0040_card_chat.sql",
-      "find": "('card_design_gold', 'design_unlock', null, 15,",
-      "replace": "('card_design_gold', 'design_unlock', null, 1,",
-      "pkg": "services/ledger",
-      "tests": [
-        "test/card.test.ts"
-      ],
-      "why": "a premium design would cost 1 Star instead of 15"
-    },
-    {
       "id": "L32-video-free-flag",
       "cap": "L32",
       "file": "services/ledger/src/spend.ts",
@@ -990,7 +978,7 @@
       "id": "L32-design-premium-only",
       "cap": "L32",
       "file": "services/ledger/src/invoices.ts",
-      "find": "return isPremiumDesign(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;",
+      "find": "return isDesignId(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;",
       "replace": "return { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } };",
       "pkg": "services/ledger",
       "tests": [
@@ -1014,7 +1002,7 @@
       "id": "L32-design-catalogue-only",
       "cap": "L32",
       "file": "services/ledger/src/invoices.ts",
-      "find": "if (!row.item_id.startsWith(DESIGN_PREFIX) || !isPremiumDesign(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };",
+      "find": "if (!row.item_id.startsWith(DESIGN_PREFIX) || !isDesignId(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };",
       "replace": "",
       "pkg": "services/ledger",
       "tests": [
@@ -1069,6 +1057,90 @@
         "test/letters.test.ts"
       ],
       "why": "a paid opening would never reach the worker: Stars taken, letter still closed"
+    },
+    {
+      "id": "L35-pack-stars",
+      "cap": "L35",
+      "file": "packages/db/migrations/0043_card_designs_all.sql",
+      "find": "values ('card_design_all', 'design_unlock', null, 12, now());",
+      "replace": "values ('card_design_all', 'design_unlock', null, 1, now());",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "every premium design would cost 1 Star instead of 12"
+    },
+    {
+      "id": "L35-old-designs-closed",
+      "cap": "L35",
+      "file": "packages/db/migrations/0043_card_designs_all.sql",
+      "find": "update ledger.price_catalog set valid_to = now() where item_id in ('card_design_gold', 'card_design_atlas') and valid_to is null;",
+      "replace": "select 1;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the single designs would still be sold for 15 Stars next to the pack"
+    },
+    {
+      "id": "L35-pack-title",
+      "cap": "L35",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "title = row.item_id === CARD_ALL_ITEM ? CARD_TEXT64[r.lang].packTitle : CARD_TEXT[r.lang].designs[designId as CardDesign];",
+      "replace": "title = CARD_TEXT[r.lang].designs[designId as CardDesign];",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the Stars invoice of the pack would have no title in the language of the buyer"
+    },
+    {
+      "id": "L35-pack-id-check",
+      "cap": "L35",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "const isDesignId = (id: string): boolean => id === 'all' || isPremiumDesign(id);",
+      "replace": "const isDesignId = (id: string): boolean => true;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "an invoice row for a free design would be accepted"
+    },
+    {
+      "id": "L35-points-owned",
+      "cap": "L35",
+      "file": "services/ledger/src/spend.ts",
+      "find": "all_card_designs: { reason: 'spend_design', own: 'self' },",
+      "replace": "all_card_designs: { reason: 'spend_design', own: null },",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the pack bought with points would not be owned (and could be bought again)"
+    },
+    {
+      "id": "L35-migration-designs",
+      "cap": "L35",
+      "file": "packages/db/migrations/0043_card_designs_all.sql",
+      "find": "'registan','gold','atlas','diamond','neon','aurora','suzani')",
+      "replace": "'registan','gold','atlas')",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "the database door would refuse the four new designs"
+    },
+    {
+      "id": "L35-migration-signature",
+      "cap": "L35",
+      "file": "packages/db/migrations/0043_card_designs_all.sql",
+      "find": "not between 1 and 63) then raise exception 'AJ_BAD_JOB: signature'",
+      "replace": "not between 1 and 6300) then raise exception 'AJ_BAD_JOB: signature'",
+      "pkg": "services/worker",
+      "tests": [
+        "test/enqueue.test.ts"
+      ],
+      "why": "a 64-character sign-off would pass the database door"
     }
   ]
 }

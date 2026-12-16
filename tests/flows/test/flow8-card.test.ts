@@ -54,8 +54,8 @@ describe('card picture (free)', () => {
   });
 });
 
-describe('premium design for Stars', () => {
-  it('locked until paid: the job is refused, the invoice costs 15 Stars, paying opens it for good', async () => {
+describe('premium designs: one purchase opens all six (Stars or points)', () => {
+  it('locked until paid: the job is refused, the invoice costs 12 Stars, paying opens every premium design for good', async () => {
     const u = await signup(f, uid());
     expect((await internal('GET', `/internal/users/${u.id}/card`)).json).toEqual({ pro: false, designs: [], videoFree: true });
     const locked = await start(u.id, 'card_image', { ...look, design: 'gold' }, `img-${u.id}-0003`);
@@ -63,20 +63,42 @@ describe('premium design for Stars', () => {
 
     const inv = await internal('POST', `/internal/users/${u.id}/card/unlock`, { design: 'gold', lang: 'uz' });
     expect(inv.status).toBe(200);
-    expect(inv.json.stars).toBe(15);
-    const [row] = await f.admin<{ payload: string; id: string }[]>`select payload, id from ledger.invoices where user_id = ${u.id} and item_id = 'card_design_gold'`;
-    expect((await internalLedger(f, 'POST', '/v1/stars/pre-checkout', { userId: u.id, invoicePayload: row!.payload, totalAmount: 15, currency: 'XTR' })).json).toEqual({ ok: true });
-    const paid = await internalLedger(f, 'POST', '/v1/stars/paid', { userId: u.id, telegramChargeId: `chg-${u.id}-gold`, invoicePayload: row!.payload, totalAmount: 15 });
-    expect(paid.json).toMatchObject({ duplicate: false, kind: 'item', design: 'gold' });
+    expect(inv.json.stars).toBe(12);
+    const [row] = await f.admin<{ payload: string; id: string }[]>`select payload, id from ledger.invoices where user_id = ${u.id} and item_id = 'card_design_all'`;
+    expect((await internalLedger(f, 'POST', '/v1/stars/pre-checkout', { userId: u.id, invoicePayload: row!.payload, totalAmount: 12, currency: 'XTR' })).json).toEqual({ ok: true });
+    const paid = await internalLedger(f, 'POST', '/v1/stars/paid', { userId: u.id, telegramChargeId: `chg-${u.id}-all`, invoicePayload: row!.payload, totalAmount: 12 });
+    expect(paid.json).toMatchObject({ duplicate: false, kind: 'item', design: 'all' });
 
-    expect((await internal('GET', `/internal/users/${u.id}/card`)).json.designs).toEqual(['gold']);
+    expect((await internal('GET', `/internal/users/${u.id}/card`)).json.designs).toEqual(['gold', 'atlas', 'diamond', 'neon', 'aurora', 'suzani']);
     expect((await internal('POST', `/internal/users/${u.id}/card/unlock`, { design: 'gold', lang: 'uz' })).status).toBe(409);   // already owned
-    const open = await start(u.id, 'card_image', { ...look, design: 'gold' }, `img-${u.id}-0004`);
-    expect(open.status).toBe(202);
-    expect(await finish(open.json.jobId)).toBe('done');
-    expect((await start(u.id, 'card_image', { ...look, design: 'atlas' }, `img-${u.id}-0005`)).status).toBe(403);   // gold does not open atlas
+    for (const [i, d] of ['gold', 'atlas', 'neon'].entries()) {
+      const open = await start(u.id, 'card_image', { ...look, design: d, signature: 'Hurmat bilan, Ali' }, `img-${u.id}-010${i}`);
+      expect(open.status, d).toBe(202);
+      expect(await finish(open.json.jobId)).toBe('done');
+    }
     expect(await balanceOf(f, u.id)).toBe(0);   // no points were involved
     await expectLedgerInvariants(f, [u.id]);
+  });
+  it('with points: 3 points open the same six designs; too few points opens nothing; a second try is "already owned"', async () => {
+    const u = await signup(f, uid());
+    const poor = await internal('POST', `/internal/users/${u.id}/card/unlock-points`, { key: `pts-${u.id}-0001` });
+    expect([poor.status, poor.json.error]).toEqual([409, 'INSUFFICIENT_POINTS']);
+    expect((await internal('GET', `/internal/users/${u.id}/card`)).json.designs).toEqual([]);
+    await buyPack(f, u.id, 'pack_5');
+    expect((await internal('POST', `/internal/users/${u.id}/card/unlock-points`, { key: `pts-${u.id}-0002` })).json).toMatchObject({ charged: 3, balance: 2 });
+    expect((await internal('GET', `/internal/users/${u.id}/card`)).json.designs).toHaveLength(6);
+    expect((await internal('POST', `/internal/users/${u.id}/card/unlock-points`, { key: `pts-${u.id}-0003` })).json.error).toBe('ALREADY_OWNED');
+    expect((await start(u.id, 'card_image', { ...look, design: 'suzani' }, `img-${u.id}-0201`)).status).toBe(202);
+    expect(await balanceOf(f, u.id)).toBe(2);
+    await expectLedgerInvariants(f, [u.id]);
+  });
+  it('the lettering collage is a free job of its own: drawn by the worker, readable as a file, no points', async () => {
+    const u = await signup(f, uid());
+    const r = await start(u.id, 'card_fonts', { name: 'Aziza', design: 'night', language: 'uz' }, `fnt-${u.id}-0001`);
+    expect(r.json).toMatchObject({ created: true, charged: 0 });
+    expect(await finish(r.json.jobId)).toBe('done');
+    expect((await internal('GET', `/internal/users/${u.id}/card/jobs/${r.json.jobId}/file`)).bytes.toString()).toBe('CARDFONTS');
+    expect(await balanceOf(f, u.id)).toBe(0);
   });
 });
 

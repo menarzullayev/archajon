@@ -3,11 +3,15 @@ import type { Button } from './ports.js';
 
 /** What the bot remembers while a person makes a card (bot.user_state.data.card). */
 export interface CardDraft {
-  step: 'name' | 'kind' | 'design' | 'style' | 'ready' | 'rename';
+  step: 'name' | 'kind' | 'design' | 'style' | 'ready' | 'rename' | 'sign' | 'ownwish';
   name?: string;
   kind?: CardKind;
   design?: CardDesign;
   style?: CardStyle;
+  /** the sender's name for the sign-off ("Hurmat bilan, {sign}"); null: no sign-off; absent (a draft made before ARCHA.64): none */
+  sign?: string | null;
+  /** the lettering collage message of the style question (removed when the style is chosen) */
+  fontId?: number;
   /** index into CARD_WISHES[lang][kind]; -1 while `wish` is an AI wish */
   wishIdx: number;
   wish?: string;
@@ -31,8 +35,11 @@ export interface CardApi {
   /** The Stars invoice link of a premium design. error: the person already owns it. */
   unlock(userId: number, design: CardDesign, lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'OWNED' | 'UNAVAILABLE' }>;
   startJob(userId: number, job:
-    | { kind: 'card_image' | 'card_video'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean }; key: string }
+    | { kind: 'card_image' | 'card_video'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean; signature: string | null }; key: string }
+    | { kind: 'card_fonts'; params: { name: string; design: CardDesign; language: string }; key: string }
     | { kind: 'card_wish'; params: { recipientKind: CardKind; language: string }; key: string; free: boolean }): Promise<CardJobStart>;
+  /** Opens every premium design for points (the ledger prices and books it). Stars go through `unlock`. */
+  unlockPoints(userId: number, key: string): Promise<{ ok: true } | { ok: false; error: 'INSUFFICIENT_POINTS' | 'OWNED' | 'UNAVAILABLE' }>;
   job(userId: number, jobId: string, o: { key?: string; lang?: string }): Promise<CardJobState>;
   file(userId: number, jobId: string): Promise<Uint8Array>;
 }

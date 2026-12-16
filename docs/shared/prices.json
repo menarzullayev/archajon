@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.4",
+  "version": "2026-12-16.5",
   "content": {
     "packs": [
       {
@@ -65,6 +65,9 @@
       "id": "pro_30d",
       "points": 60,
       "periodSeconds": 2592000
+    },
+    "card": {
+      "designStars": 12
     },
     "marathon": {
       "first": 50,

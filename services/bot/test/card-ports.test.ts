@@ -18,7 +18,7 @@ function fake(answer: (c: Call) => { status?: number; json?: unknown; bytes?: Ui
   return { f, calls };
 }
 const API = 'http://api.test';
-const look = { name: 'Aziza', recipientKind: 'mother' as const, language: 'uz', design: 'classic' as const, style: 'script' as const, wish: 'Salom', mark: true };
+const look = { name: 'Aziza', recipientKind: 'mother' as const, language: 'uz', design: 'classic' as const, style: 'script' as const, wish: 'Salom', mark: true, signature: null };
 
 describe('httpCardApi', () => {
   it('state: a signed GET, parsed; a malformed or failed answer throws', async () => {
@@ -38,6 +38,17 @@ describe('httpCardApi', () => {
     expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ status: 409, json: { error: 'ALREADY_OWNED' } })).f).unlock(7, 'gold', 'ru')).toEqual({ ok: false, error: 'OWNED' });
     for (const status of [404, 502, 500]) expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ status })).f).unlock(7, 'gold', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });
     expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ json: {} })).f).unlock(7, 'gold', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });   // 200 without a link is not an invoice
+  });
+  it('unlockPoints: posts the key to /unlock-points; 200 is ok, each refusal is its own value, anything else is unavailable', async () => {
+    const ok = fake(() => ({ json: { charged: 3, balance: 2, duplicate: false } }));
+    expect(await httpCardApi(API, HMAC_KEY, ok.f).unlockPoints(7, 'k'.repeat(16))).toEqual({ ok: true });
+    expect(ok.calls[0]!.url).toBe(`${API}/internal/users/7/card/unlock-points`);
+    expect(JSON.parse(ok.calls[0]!.body)).toEqual({ key: 'k'.repeat(16) });
+    const refuse = (status: number, error: string) => httpCardApi(API, HMAC_KEY, fake(() => ({ status, json: { error } })).f).unlockPoints(7, 'k'.repeat(16));
+    expect(await refuse(409, 'INSUFFICIENT_POINTS')).toEqual({ ok: false, error: 'INSUFFICIENT_POINTS' });
+    expect(await refuse(409, 'ALREADY_OWNED')).toEqual({ ok: false, error: 'OWNED' });
+    expect(await refuse(502, 'PAYMENT_UNAVAILABLE')).toEqual({ ok: false, error: 'UNAVAILABLE' });
+    expect(await refuse(400, 'INVALID_BODY')).toEqual({ ok: false, error: 'UNAVAILABLE' });
   });
   it('startJob: the body carries the key (and free for a wish); 202 is a job, each refusal is its own value', async () => {
     const { f, calls } = fake(() => ({ status: 202, json: { jobId: 'j1', created: true, charged: 2 } }));

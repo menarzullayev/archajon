@@ -2264,10 +2264,12 @@
       "cap": "AP46",
       "caught": true,
       "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it"
       ],
-      "seconds": 12.5
+      "seconds": 18.6
     },
     {
       "id": "AP46-pro-video-free",
@@ -2277,7 +2279,7 @@
         "an animation: the ledger charges card_video (the first one is free there); Pro is never charged",
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > an animation: the ledger charges card_video (the first one is free there); Pro is never charged"
       ],
-      "seconds": 12.2
+      "seconds": 26.9
     },
     {
       "id": "AP46-wish-free-flag",
@@ -2287,40 +2289,45 @@
         "an AI wish: free ones are never charged, the others cost card_ai_wish; no points is 409",
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > an AI wish: free ones are never charged, the others cost card_ai_wish; no points is 409"
       ],
-      "seconds": 12.4
+      "seconds": 27
     },
     {
       "id": "AP46-image-free",
       "cap": "AP46",
       "caught": true,
       "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "a card picture is free: no ledger call, the job is queued with the validated params",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a card picture is free: no ledger call, the job is queued with the validated params"
       ],
-      "seconds": 12.7
+      "seconds": 30.6
     },
     {
       "id": "AP46-blocklist",
       "cap": "AP46",
       "caught": true,
       "failedTests": [
+        "the sign-off is accepted (also null) and kept in the job; it goes through the blocklist like the name",
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "the name and the wish go through the text blocklist; nothing is charged or queued",
-        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the name and the wish go through the text blocklist; nothing is charged or queued"
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the sign-off is accepted (also null) and kept in the job; it goes through the blocklist like the name",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget"
       ],
-      "seconds": 13.3
+      "seconds": 25.9
     },
     {
       "id": "AP46-name-rule",
       "cap": "AP46",
       "caught": true,
       "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
         "refuses link in the name (400) and does nothing",
         "refuses digits first (400) and does nothing",
         "refuses name too long (400) and does nothing",
-        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses link in the name (400) and does nothing",
-        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses digits first (400) and does nothing"
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget"
       ],
-      "seconds": 14.9
+      "seconds": 22.5
     },
     {
       "id": "AP46-moderate-wish",
@@ -2332,7 +2339,7 @@
         "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > a blocked AI wish is never shown: state rejected, and the point is refunded under the job key",
         "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > an empty AI wish is rejected too"
       ],
-      "seconds": 15.2
+      "seconds": 22.6
     },
     {
       "id": "AP46-refund-rejected",
@@ -2342,7 +2349,7 @@
         "a blocked AI wish is never shown: state rejected, and the point is refunded under the job key",
         "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > a blocked AI wish is never shown: state rejected, and the point is refunded under the job key"
       ],
-      "seconds": 21.1
+      "seconds": 17.8
     },
     {
       "id": "AP46-hmac",
@@ -2350,12 +2357,12 @@
       "caught": true,
       "failedTests": [
         "a ledger that is down answers 502, a bad id 400, no signature 401",
+        "too few points 409 INSUFFICIENT_POINTS, already owned 409 ALREADY_OWNED, a down ledger 502, a bad key or extra field 400, no signature 401",
         "a ledger that is down for the entitlement check is 502 and nothing is queued; no signature is 401",
         "streams the finished picture or video of the person's own job, nothing else",
-        "test/card-internal.test.ts > GET /internal/users/:id/card > a ledger that is down answers 502, a bad id 400, no signature 401",
-        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a ledger that is down for the entitlement check is 502 and nothing is queued; no signature is 401"
+        "test/card-internal.test.ts > GET /internal/users/:id/card > a ledger that is down answers 502, a bad id 400, no signature 401"
       ],
-      "seconds": 26.3
+      "seconds": 19.2
     },
     {
       "id": "AP46-rate-limit",
@@ -2365,7 +2372,7 @@
         "pictures are limited per hour (own budget), animations and wishes have a smaller one",
         "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > pictures are limited per hour (own budget), animations and wishes have a smaller one"
       ],
-      "seconds": 29.8
+      "seconds": 17.2
     },
     {
       "id": "AP46-unlock-owned",
@@ -2375,7 +2382,7 @@
         "refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502",
         "test/card-internal.test.ts > POST /internal/users/:id/card/unlock > refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502"
       ],
-      "seconds": 31.4
+      "seconds": 17.8
     },
     {
       "id": "AP46-unlock-free",
@@ -2385,7 +2392,7 @@
         "refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502",
         "test/card-internal.test.ts > POST /internal/users/:id/card/unlock > refuses a free design (404), an owned one (409), an unknown one and extra fields (400); a down ledger is 502"
       ],
-      "seconds": 32.4
+      "seconds": 18.7
     },
     {
       "id": "AP46-own-jobs-only",
@@ -2395,7 +2402,7 @@
         "is 404 for another kind of job, someone else's job and an unknown id; 400 for a malformed id or query",
         "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > is 404 for another kind of job, someone else's job and an unknown id; 400 for a malformed id or query"
       ],
-      "seconds": 31.5
+      "seconds": 14.7
     },
     {
       "id": "AP47-spend-allowlist",
@@ -2652,6 +2659,120 @@
       "failedTests": [
         "a letter to oneself exposes no words (its text is yours, but sealed)",
         "test/letters-chat.test.ts > M8: early words > a letter to oneself exposes no words (its text is yours, but sealed)"
+      ],
+      "seconds": 19.6
+    },
+    {
+      "id": "AP49-owned-designs",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "says who is Pro, which premium designs are owned and whether the first animation is still free",
+        "test/card-internal.test.ts > GET /internal/users/:id/card > says who is Pro, which premium designs are owned and whether the first animation is still free"
+      ],
+      "seconds": 16
+    },
+    {
+      "id": "AP49-design-lock-pack",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
+        "a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > a premium design needs the entitlement (403 DESIGN_LOCKED), owning it opens it"
+      ],
+      "seconds": 18.9
+    },
+    {
+      "id": "AP49-unlock-item",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "opens a Stars invoice for a premium design in the buyer's language",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock > opens a Stars invoice for a premium design in the buyer's language"
+      ],
+      "seconds": 17.7
+    },
+    {
+      "id": "AP49-unlock-points-item",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "spends the ledger item all_card_designs once under a key of the person and the press",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock-points > spends the ledger item all_card_designs once under a key of the person and the press"
+      ],
+      "seconds": 17.7
+    },
+    {
+      "id": "AP49-unlock-points-key",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "spends the ledger item all_card_designs once under a key of the person and the press",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock-points > spends the ledger item all_card_designs once under a key of the person and the press"
+      ],
+      "seconds": 15.9
+    },
+    {
+      "id": "AP49-unlock-points-409",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "too few points 409 INSUFFICIENT_POINTS, already owned 409 ALREADY_OWNED, a down ledger 502, a bad key or extra field 400, no signature 401",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/unlock-points > too few points 409 INSUFFICIENT_POINTS, already owned 409 ALREADY_OWNED, a down ledger 502, a bad key or extra field 400, no signature 401"
+      ],
+      "seconds": 16.3
+    },
+    {
+      "id": "AP49-wish-link",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "refuses link in the wish (400) and does nothing",
+        "refuses @username in the wish (400) and does nothing",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses link in the wish (400) and does nothing",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses @username in the wish (400) and does nothing"
+      ],
+      "seconds": 16.4
+    },
+    {
+      "id": "AP49-signature-rule",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "refuses sign-off with a link (400) and does nothing",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > refuses sign-off with a link (400) and does nothing"
+      ],
+      "seconds": 15.1
+    },
+    {
+      "id": "AP49-signature-blocklist",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "the sign-off is accepted (also null) and kept in the job; it goes through the blocklist like the name",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the sign-off is accepted (also null) and kept in the job; it goes through the blocklist like the name"
+      ],
+      "seconds": 15.6
+    },
+    {
+      "id": "AP49-fonts-free",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget"
+      ],
+      "seconds": 15.1
+    },
+    {
+      "id": "AP49-fonts-budget",
+      "cap": "AP49",
+      "caught": true,
+      "failedTests": [
+        "the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget",
+        "test/card-internal.test.ts > POST /internal/users/:id/card/jobs > the lettering collage is free (no spend), refused for a locked design like the card itself, checks the name, and has its own hourly budget"
       ],
       "seconds": 19.6
     }

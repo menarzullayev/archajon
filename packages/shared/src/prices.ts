@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-16.4';
+export const PRICES_VERSION = '2026-12-16.5';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -27,8 +27,8 @@ export const POINT_COSTS = {
 } as const;
 export type PointCostId = keyof typeof POINT_COSTS;
 
-/** ARCHA.61: a premium card design is bought once for Telegram Stars and is then the user's for good. */
-export const CARD_DESIGN_STARS = 15;
+/** ARCHA.61: every premium card design is opened by one purchase: this many Telegram Stars (or POINT_COSTS.all_card_designs points), then the user's for good. */
+export const CARD_DESIGN_STARS = 12;
 
 /** Pro = real Telegram Stars subscription. Telegram only allows a 30-day period (2592000 s). */
 /** D7: a user may ask for a refund of a points pack within this many days, only while the points are unused. */

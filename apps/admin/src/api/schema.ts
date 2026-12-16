@@ -1210,8 +1210,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** A Stars invoice link for one premium card design (15 Stars, owned for good once paid; bot, HMAC) */
+        /** A Stars invoice link for the pack that opens EVERY premium card design (12 Stars, owned for good once paid; bot, HMAC) */
         post: operations["postInternalUsersIdCardUnlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/users/{id}/card/unlock-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ARCHA.64: every premium card design for points (3 points through the ledger; the key is the person's press; bot, HMAC) */
+        post: operations["postInternalUsersIdCardUnlockPoints"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1227,7 +1244,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start a card picture (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC) */
+        /** Start a card picture (free), the lettering collage (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC) */
         post: operations["postInternalUsersIdCardJobs"];
         delete?: never;
         options?: never;
@@ -9104,7 +9121,7 @@ export interface operations {
             content: {
                 "application/json": {
                     /** @enum {string} */
-                    design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas";
+                    design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas" | "diamond" | "neon" | "aurora" | "suzani";
                     /** @enum {string} */
                     lang: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 };
@@ -9192,6 +9209,93 @@ export interface operations {
             };
         };
     };
+    postInternalUsersIdCardUnlockPoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    key: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        charged: number;
+                        balance: number;
+                        duplicate: boolean;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: INSUFFICIENT_POINTS, ALREADY_OWNED */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYMENT_UNAVAILABLE */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     postInternalUsersIdCardJobs: {
         parameters: {
             query?: never;
@@ -9213,11 +9317,12 @@ export interface operations {
                         /** @enum {string} */
                         language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                         /** @enum {string} */
-                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas";
+                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas" | "diamond" | "neon" | "aurora" | "suzani";
                         /** @enum {string} */
                         style: "classic" | "script" | "bold";
                         wish: string;
                         mark: boolean;
+                        signature?: string | null;
                     };
                     idempotencyKey: string;
                 } | {
@@ -9230,11 +9335,23 @@ export interface operations {
                         /** @enum {string} */
                         language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                         /** @enum {string} */
-                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas";
+                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas" | "diamond" | "neon" | "aurora" | "suzani";
                         /** @enum {string} */
                         style: "classic" | "script" | "bold";
                         wish: string;
                         mark: boolean;
+                        signature?: string | null;
+                    };
+                    idempotencyKey: string;
+                } | {
+                    /** @constant */
+                    kind: "card_fonts";
+                    params: {
+                        name: string;
+                        /** @enum {string} */
+                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas" | "diamond" | "neon" | "aurora" | "suzani";
+                        /** @enum {string} */
+                        language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     };
                     idempotencyKey: string;
                 } | {

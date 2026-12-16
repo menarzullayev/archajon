@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, Img, continueRender, delayRender, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, TEXTS, type CardProps, type CardStyle } from './brand.js';
+import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, STYLE_LABELS, TEXTS, type CardFontsProps, type CardProps, type CardStyle } from './brand.js';
 
 // ---- fonts: subsets of Noto (Latin, Cyrillic, Arabic) and the brand fonts live in public/fonts; the stacks fall back script by script ----
 const FACES: Array<[string, string, string]> = [
@@ -29,7 +29,12 @@ const WISH_FONT: Record<CardStyle, string> = {
 /** The name on one line: as big as the column allows, never below 64 px. */
 export const nameSize = (name: string, width: number, style: CardStyle): number => Math.max(64, Math.min(150, Math.floor(width / (NAME_FONT[style].factor * Math.max(1, [...name].length)))));
 /** The wish: smaller when longer (a wish is up to 300 characters). */
-export const wishSize = (wish: string): number => { const n = [...wish].length; return n <= 90 ? 52 : n <= 130 ? 46 : n <= 180 ? 41 : n <= 240 ? 36 : 32; };
+export const wishSize = (wish: string, signed = false): number => { const n = [...wish].length; const s = n <= 90 ? 52 : n <= 130 ? 46 : n <= 180 ? 41 : n <= 240 ? 36 : 32; return signed ? s - 4 : s; };   // the sign-off needs a line more: the wish is a little smaller
+
+/** A small fir tree (an emoji font cannot be counted on in the server's browser, so the 🎄 of the mark is drawn). */
+const FirTree = ({ color }: { color: string }) => (
+  <svg width="30" height="34" viewBox="0 0 30 34"><path d="M15 1 L24 12 H19 L27 22 H20 L28 31 H2 L10 22 H3 L11 12 H6 Z" fill={color} /><rect x="13" y="30" width="4" height="4" fill={color} /></svg>
+);
 
 const Sparkle = ({ x, y, size, opacity }: { x: number; y: number; size: number; opacity: number }) => (
   <svg width={size} height={size} viewBox="-10 -10 20 20" style={{ position: 'absolute', left: x - size / 2, top: y - size / 2, opacity }}>
@@ -64,12 +69,37 @@ export const CardFace = ({ p, t, animated }: { p: CardProps; t: number; animated
           })}
         </div>
         <div style={{ height: 5, width: 360 * line, background: BRAND.gold, borderRadius: 3, margin: '26px 0 30px' }} />
-        <div style={{ color: BRAND.snow, fontFamily: WISH_FONT[p.style], fontSize: wishSize(p.wish), lineHeight: 1.4, opacity: wishIn, fontWeight: 400, overflowWrap: 'anywhere' }}>{p.wish}</div>
+        <div style={{ color: BRAND.snow, fontFamily: WISH_FONT[p.style], fontSize: wishSize(p.wish, !!p.signature), lineHeight: 1.4, opacity: wishIn, fontWeight: 400, overflowWrap: 'anywhere' }}>{p.wish}</div>
+        {p.signature ? <div style={{ marginTop: 22, color: lay.markFg, fontFamily: nf.family, fontWeight: nf.weight, fontSize: 36, lineHeight: 1.3, opacity: wishIn }}>{p.signature}</div> : null}
       </div>
       {p.mark ? (
-        <div style={{ position: 'absolute', right: 30, bottom: 26, padding: '8px 20px', borderRadius: 999, background: 'rgba(1,39,39,0.82)', color: BRAND.gold, fontFamily: "'Noto Sans', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: 1, direction: 'ltr' }}>{CARD_MARK}</div>
+        <div style={{ position: 'absolute', right: 30, bottom: 26, padding: '8px 20px 8px 16px', borderRadius: 999, background: lay.markBg, border: `2px solid ${lay.markFg}`, color: lay.markFg, fontFamily: "'Noto Sans', sans-serif", fontSize: 30, fontWeight: 700, letterSpacing: 1, direction: 'ltr', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <FirTree color={lay.markFg} />{CARD_MARK}
+        </div>
       ) : null}
     </div>
+  );
+};
+
+/** ARCHA.64 K6: the three lettering styles with the recipient's name, one under another, on the chosen design. */
+export const CardFonts = (p: CardFontsProps) => {
+  useFonts();
+  const rtl = p.language === 'ar';
+  const labels = STYLE_LABELS[p.language];
+  const lay = CARD_LAYOUT[p.design];
+  // the same sheet as the card: the three samples sit in the calm band between the top art and the tree
+  return (
+    <AbsoluteFill style={{ background: BRAND.bg }}>
+      <Img src={staticFile(`designs/${p.design}.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <div style={{ position: 'absolute', left: (CARD_SHEET.width - lay.width) / 2, width: lay.width, top: lay.top + 10, display: 'flex', flexDirection: 'column', gap: 24, alignItems: 'center', textAlign: 'center', direction: rtl ? 'rtl' : 'ltr' }}>
+        {(['classic', 'script', 'bold'] as const).map((st, i) => (
+          <div key={st} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
+            <div style={{ color: BRAND.gold, fontFamily: WISH_FONT[st], fontSize: 32, fontWeight: 700 }}>{i + 1}. {labels[st]}</div>
+            <div style={{ whiteSpace: 'nowrap', fontFamily: NAME_FONT[st].family, fontWeight: NAME_FONT[st].weight, fontSize: Math.min(100, nameSize(p.name, lay.width, st)), lineHeight: 1.25, color: BRAND.snow, textShadow: `0 0 28px ${BRAND.tealGlow}` }}>{p.name}</div>
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
   );
 };
 

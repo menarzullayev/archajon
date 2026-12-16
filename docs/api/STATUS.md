@@ -154,3 +154,8 @@ Mantiq bitta joyda: `services/api/src/letters-core.ts`; `/v1/...` (Mini App) va 
 - **Ochish (M9):** `POST /v1/letters/:id/unlock` (3 ball), `POST /v1/letters/unlock-all` (10 ball, kalit `unlockall:<user>:<eng yangi yopiq maktub id>`: keyin kelgan maktub yangi xarid), `POST /v1/letters/:id/unlock-invoice` va `POST /v1/letters/unlock-all-invoice` (Stars, ledger narx beradi: ⭐15 / ⭐39). To'lovdan keyin maktubni ledger hodisasi bilan worker ochadi (W29).
 - **Push (M3):** yozilganda `core.enqueue_notification(owner, 'letter_received', {hint})` shu tranzaksiyada; 0041 da funksiya `notify_letters` sozlamasini ham o'qiydi.
 - **Tekshirilgan:** `test/letters-chat.test.ts` (30 ta, parallel yuborish, limitlar, ishoralar), `letters.test.ts`, `contract/idor/validation/openapi` matritsalari; mutatsiyalar `AP48-*` (16 ta).
+
+
+## AP49: karta API qo'shimchalari (ARCHA.64)
+`GET /internal/users/:id/card` endi `designs` ni paket egaligidan (`all_card_designs`, `card_design_all`) yoki eski yakka dizayndan hisoblaydi; `POST .../card/unlock` bitta ⭐12 paket hisob-fakturasini beradi; yangi `POST .../card/unlock-points` (3 ball, kalit botning har bosilishiga xos); imzo (`signature`) bloklash ro'yxatidan o'tadi, tilakda havola/@ rad; yangi `card_fonts` job (bepul, `cf:` soatlik chegara 60).
+Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8-card.test.ts`, mutatsiyalar `AP49-*`.

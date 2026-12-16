@@ -13,3 +13,4 @@ export * from './bot-profile.js';
 export * from './card.js';
 export * from './card-wishes.js';
 export * from './card-i18n.js';
+export * from './card-i18n64.js';

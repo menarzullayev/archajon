@@ -116,3 +116,8 @@ Dalil: `services/worker/test/marathon-invites.test.ts` (5 test), mutatsiya `W28-
 Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render bilan), mutatsiyalar `W28-*`. Shriftlar va rasmlar litsenziyasi: egasi tekshiradi.
 ## W29: Stars bilan to'langan maktub ochilishi (ARCHA.63 M9, migratsiya 0042)
 `outboxHandler`: ledger `letter.unlock_paid.v1 {ownerId, letterId|null, chargeId, stars}` -> `core.unlock_letters_paid(owner, letter, 'stars:<charge>')`: egasining yopiq maktubini (yoki, `letterId` null bo'lsa, archasidagi hamma yopiq maktubni) `core.letter_unlocks` ga yozadi; o'ziga yozilgan maktubga hech qachon tegmaydi; `on conflict do nothing` (takroriy yetkazish zararsiz). Dalil: `maintenance.test.ts`, `real-roles.test.ts` (haqiqiy core), mutatsiya `W29-unlock-ref`.
+
+
+## W30: karta kollaji va imzo (ARCHA.64)
+`card_fonts` (PNG 1024x1536: 3 yozuv uslubi ism bilan tanlangan dizaynda), `signature` parametri, 4 yangi dizayn (`diamond`, `neon`, `aurora`, `suzani`), burchak belgisi dizayn rangida (arqa daraxt SVG: server brauzerida emoji shrifti bo'lmasligi mumkin). Shriftlar: `apps/video/scripts/check-font-coverage.py` 7 til harflarini 3 uslub uchun tekshiradi.
+Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render: kollaj ham), mutatsiyalar `W30-*`.

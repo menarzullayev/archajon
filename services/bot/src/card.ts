@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import {
-  CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_DESIGN_STARS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, cardName, ct, nextWish,
+  CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
   type CardDesign, type CardKind, type CardStyle, type Lang,
 } from '@archajon/shared';
 import type { CardDeps, CardDraft, CardState } from './card-ports.js';
@@ -36,8 +36,9 @@ export interface CardEnv {
 const quiet = async <T>(p: Promise<T>): Promise<T | null> => p.catch((e) => { if (e instanceof Error && e.name === 'BlockedError') throw e; return null; });
 
 export function cardPaidNotice(l: Lang, design: string): { text: string; buttons: Button[][] } | null {
-  if (!CARD_DESIGNS.some((d) => d.id === design)) return null;
   const c = ct(l);
+  if (design === 'all') return { text: ct64(l).unlockedAll, buttons: [[{ text: c.btnContinue, callbackData: 'c:cont', style: 'primary' }]] };   // ARCHA.64: one purchase opens every premium design
+  if (!CARD_DESIGNS.some((d) => d.id === design)) return null;
   return { text: c.unlocked.replace('{design}', c.designs[design as CardDesign]), buttons: [[{ text: c.btnContinue, callbackData: 'c:cont', style: 'primary' }]] };
 }
 
@@ -55,16 +56,19 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
   };
   const designsKb = (l: Lang, owned: readonly string[], cancel: string): Button[][] => {
     const c = ct(l);
-    const b = CARD_DESIGNS.map((d): Button => ({ text: !d.premium ? c.designs[d.id] : owned.includes(d.id) ? `✨ ${c.designs[d.id]}` : `🔒 ${c.designs[d.id]} ⭐${CARD_DESIGN_STARS}`, callbackData: `c:d:${d.id}` }));
-    return [b.slice(0, 2), b.slice(2, 4), b.slice(4, 6), b.slice(6, 8), cancelBtn(l, cancel)];
+    const b = CARD_DESIGNS.map((d): Button => ({ text: !d.premium ? c.designs[d.id] : owned.includes(d.id) ? `✨ ${c.designs[d.id]}` : `🔒 ${c.designs[d.id]}`, callbackData: `c:d:${d.id}` }));
+    const rows: Button[][] = [];
+    for (let i = 0; i < b.length; i += 2) rows.push(b.slice(i, i + 2));
+    return [...rows, cancelBtn(l, cancel)];
   };
-  const stylesKb = (l: Lang): Button[][] => [CARD_STYLES.map((s): Button => ({ text: ct(l).styles[s], callbackData: `c:s:${s}` })), cancelBtn(l)];
+  const stylesKb = (l: Lang, cancel = 'c:x'): Button[][] => [CARD_STYLES.map((s): Button => ({ text: ct(l).styles[s], callbackData: `c:s:${s}` })), cancelBtn(l, cancel)];
   const resultKb = (l: Lang, st: CardState, markOff: boolean): Button[][] => {
     const c = ct(l);
     const rows: Button[][] = [
       [{ text: c.btnShare, switchInline: 'card', style: 'primary' }],
       deps.aiWish ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish, callbackData: 'c:ai' }] : [{ text: c.btnOtherWish, callbackData: 'c:other' }],
-      [{ text: c.btnRename, callbackData: 'c:rename' }, { text: c.btnDesign, callbackData: 'c:design' }],
+      [{ text: ct64(l).btnOwnWish, callbackData: 'c:ow' }, { text: ct64(l).btnEdit, callbackData: 'c:edit' }],
+      [{ text: c.btnDesign, callbackData: 'c:design' }, { text: ct64(l).btnFont, callbackData: 'c:font' }],
       [{ text: c.btnAnimate, callbackData: 'c:anim' }],
     ];
     if (st.pro) rows.push([{ text: markOff ? c.markOff : c.markOn, callbackData: 'c:mark' }]);   // only Pro may switch the mark off
@@ -92,10 +96,13 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     await env.cancelSupport?.(uid).catch(() => {});
     const old = await store.get(uid);
     if (old?.promptId !== undefined) await quiet(tg.deleteMessage(chatId, old.promptId));
-    const d: CardDraft = { step: 'name', wishIdx: 0 };
+    const d: CardDraft = { step: 'name', wishIdx: 0, sign: cardSignName(ctx.from!.first_name) };   // K1: the sign-off is the sender's Telegram name until they change it
     d.msgId = await tg.sendText(chatId, ct(l).askName, [cancelBtn(l)]);
     await store.set(uid, d);
   }
+
+  /** "Hurmat bilan, Ali": the sign-off line of the card in the person's language; null when there is none. */
+  const signLine = (d: CardDraft, l: Lang): string | null => (d.sign ? ct64(l).signLine.replace('{name}', d.sign) : null);
 
   async function lookFor(d: CardDraft, l: Lang): Promise<string> {
     const list = CARD_WISHES[l][d.kind!];
@@ -115,7 +122,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
   }
 
   /** Draws the card and puts it on the flow's message (a new picture message the first time, an in-place edit afterwards). false: it could not be drawn (the person is told). */
-  async function render(uid: number, chatId: number, l: Lang, d: CardDraft): Promise<boolean> {
+  async function render(uid: number, chatId: number, l: Lang, d: CardDraft, onBlocked?: () => Promise<void>): Promise<boolean> {
     const c = ct(l);
     if (!complete(d)) return false;
     const wish = await lookFor(d, l);
@@ -130,7 +137,8 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       await store.set(uid, d);
       return false;
     };
-    const started = await api.startJob(uid, { kind: 'card_image', params: { name: d.name, recipientKind: d.kind, language: l, design: d.design, style: d.style, wish, mark: !markOff }, key: newKey() }).catch(() => null);
+    const started = await api.startJob(uid, { kind: 'card_image', params: { name: d.name, recipientKind: d.kind, language: l, design: d.design, style: d.style, wish, mark: !markOff, signature: signLine(d, l) }, key: newKey() }).catch(() => null);
+    if (started && !started.ok && started.error === 'TEXT_BLOCKED' && onBlocked) { await onBlocked(); return false; }
     if (!started?.ok) return fail();
     const done = await wait(uid, started.jobId, to.image);
     if (done?.state !== 'done') return fail();
@@ -161,6 +169,20 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     try { await fn(); } finally { busy.delete(uid); }
   }
 
+  /** The style question: a collage of the three lettering styles written with the name on the chosen design, then the three buttons. When the collage cannot be drawn the question is asked as plain text. */
+  async function askStyle(uid: number, chatId: number, l: Lang, d: CardDraft, cancel: string): Promise<void> {
+    const c = ct(l);
+    const plain = async () => { await show(chatId, d, cancel === 'c:x' ? 'msgId' : 'promptId', c.askStyle, stylesKb(l, cancel)); };
+    if (!d.name || !d.design) { await plain(); return; }
+    const started = await api.startJob(uid, { kind: 'card_fonts', params: { name: d.name, design: d.design, language: l }, key: newKey() }).catch(() => null);
+    const done = started?.ok ? await wait(uid, started.jobId, to.image) : null;
+    const bytes = started?.ok && done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
+    if (!bytes) { await plain(); return; }
+    const sent = await tg.sendPhoto(chatId, bytes, c.askStyle, stylesKb(l, cancel));
+    d.fontId = sent.messageId;
+    if (cancel === 'c:x' && d.msgId !== undefined) { await quiet(tg.deleteMessage(chatId, d.msgId)); delete d.msgId; }   // the text it replaces
+  }
+
   async function showDesigns(chatId: number, l: Lang, d: CardDraft, uid: number): Promise<void> {
     const st = await stateOf(uid);
     await show(chatId, d, surface(d), ct(l).askDesign, designsKb(l, st.designs, d.promptId !== undefined ? 'c:xp' : 'c:x'));
@@ -175,18 +197,39 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (ctx.chat.type !== 'private' || text.startsWith('/')) return next();
     const uid = ctx.from.id; const chatId = ctx.chat.id; const l = env.langOf(ctx); const c = ct(l);
     const d = await store.get(uid);
-    if (!d || (d.step !== 'name' && d.step !== 'rename')) return next();
+    if (!d || (d.step !== 'name' && d.step !== 'rename' && d.step !== 'sign' && d.step !== 'ownwish')) return next();
+    if (d.step === 'ownwish') {   // K2: the person's own wish: free, plain text, no link and no @username
+      const w = cardOwnWish(text);
+      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).askOwnWish); return; }
+      await quiet(tg.deleteMessage(chatId, ctx.message.message_id));
+      const before = { wish: d.wish, wishIdx: d.wishIdx };
+      d.wish = w.wish; d.wishIdx = -1; d.step = 'ready';
+      if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
+      await store.set(uid, d);
+      await exclusive2(uid, async () => {
+        const ok = await render(uid, chatId, l, d, async () => {   // the blocklist refused it: the card keeps its old wish
+          if (before.wish !== undefined) d.wish = before.wish; else delete d.wish;
+          d.wishIdx = before.wishIdx;
+          await store.set(uid, d);
+          await tg.sendText(chatId, ct64(l).ownWishBlocked);
+        });
+        return ok;
+      });
+      return;
+    }
     const r = cardName(text);
     if (!r.ok) { await tg.sendText(chatId, r.reason === 'long' ? c.nameLong : c.nameChars); return; }
     await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the typed name is not left in the chat
-    d.name = r.name;
     if (d.step === 'name') {
+      d.name = r.name;
       d.step = 'kind';
       await show(chatId, d, 'msgId', c.askKind.replace('{name}', r.name), kindsKb(l));
       await store.set(uid, d);
       return;
     }
     if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
+    if (d.step === 'sign') d.sign = r.name;   // K1: another name under the card (the recipient is unchanged)
+    else d.name = r.name;
     d.step = 'ready';
     await store.set(uid, d);
     await exclusive2(uid, () => render(uid, chatId, l, d));
@@ -211,13 +254,15 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       case 'x': {   // cancel the card being made
         await env.answer(cb.id);
         await store.set(uid, null);
+        if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
         if (d.msgId !== undefined) await quiet(tg.editText(chatId, d.msgId, c.cancelled, []));
         return;
       }
-      case 'xp': {   // close a side question (new name, design list) and keep the finished card
+      case 'xp': {   // close a side question (new name, sign-off, own wish, design list, lettering) and keep the finished card
         await env.answer(cb.id);
         if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
-        delete d.promptId; d.step = d.fileId ? 'ready' : d.step;
+        if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
+        delete d.promptId; delete d.fontId; d.step = d.fileId ? 'ready' : d.step;
         await store.set(uid, d);
         return;
       }
@@ -238,7 +283,9 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           if (!st.designs.includes(design.id)) {
             const inv = await api.unlock(uid, design.id, l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
             if (!inv.ok) { if (inv.error === 'UNAVAILABLE') await tg.sendText(chatId, c.unlockFail); else await showDesigns(chatId, l, d, uid); await store.set(uid, d); return; }
-            await show(chatId, d, surface(d), c.unlockAsk.replace('{design}', c.designs[design.id]).replace('{stars}', String(inv.stars)), [
+            const t = ct64(l);
+            await show(chatId, d, surface(d), t.unlockAskAll.replace('{design}', c.designs[design.id]).replace('{n}', String(CARD_DESIGNS.filter((x) => x.premium).length)), [
+              [{ text: t.btnUnlockPoints.replace('{points}', String(POINT_COSTS.all_card_designs)), callbackData: 'c:up' }],
               [{ text: c.btnUnlock.replace('{stars}', String(inv.stars)), url: inv.link, style: 'primary' }], cancelBtn(l, 'c:back'),
             ]);
             await store.set(uid, d);
@@ -248,11 +295,21 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         d.design = design.id;
         if (d.step === 'design') {   // while the card is being made: the lettering is next
           d.step = 'style';
-          await show(chatId, d, 'msgId', c.askStyle, stylesKb(l));
+          await exclusive(ctx, async () => { await askStyle(uid, chatId, l, d, 'c:x'); }, true);
           await store.set(uid, d);
           return;
         }
         await exclusive(ctx, async () => { await render(uid, chatId, l, d); });   // a finished card: draw it again with the new design
+        return;
+      }
+      case 'up': {   // K4: every premium design for points (the ledger prices and books it; a repeat is told "already yours")
+        await env.answer(cb.id);
+        const t = ct64(l);
+        const r = await api.unlockPoints(uid, newKey()).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
+        if (r.ok || r.error === 'OWNED') { await showDesigns(chatId, l, d, uid); await tg.sendText(chatId, t.unlockedAll); }
+        else if (r.error === 'INSUFFICIENT_POINTS') await tg.sendText(chatId, t.unlockNoPoints.replace('{points}', String(POINT_COSTS.all_card_designs)), [[env.walletButton(l)]]);
+        else await tg.sendText(chatId, t.unlockPointsFail);
+        await store.set(uid, d);
         return;
       }
       case 'back': {   // from the unlock offer to the design list
@@ -268,10 +325,12 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         await store.set(uid, d);
         return;
       }
-      case 's': {   // the lettering: the picture is next
-        if (d.step !== 'style' || !CARD_STYLES.includes(arg as CardStyle)) { await env.answer(cb.id, c.stale); return; }
+      case 's': {   // the lettering: the picture is next (while making the card, or from "🔤 Shrift" of a finished one)
+        if ((d.step !== 'style' && d.step !== 'ready') || !CARD_STYLES.includes(arg as CardStyle)) { await env.answer(cb.id, c.stale); return; }
         await env.answer(cb.id);
         d.style = arg as CardStyle;
+        if (d.fontId !== undefined) { await quiet(tg.deleteMessage(chatId, d.fontId)); delete d.fontId; }
+        if (d.step === 'ready' && d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
         await exclusive(ctx, async () => { await render(uid, chatId, l, d); });
         return;
       }
@@ -286,6 +345,57 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         const n = nextWish(l, d.kind, d.wishIdx);
         d.wishIdx = n.index;
         await exclusive(ctx, async () => { await render(uid, chatId, l, d); });
+        return;
+      }
+      case 'font': {   // K6: the three lettering styles written with the name, on the chosen design
+        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
+        if (d.fontId !== undefined) { await quiet(tg.deleteMessage(chatId, d.fontId)); delete d.fontId; }
+        await exclusive(ctx, async () => { await askStyle(uid, chatId, l, d, 'c:xp'); }, true);
+        await store.set(uid, d);
+        return;
+      }
+      case 'edit': {   // K1: what to change: the recipient's name or the sign-off
+        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
+        d.promptId = await tg.sendText(chatId, ct64(l).editAsk, [[{ text: ct64(l).btnEditName, callbackData: 'c:rename' }, { text: ct64(l).btnEditSign, callbackData: 'c:sign' }], cancelBtn(l, 'c:xp')]);
+        await store.set(uid, d);
+        return;
+      }
+      case 'sign': {   // the sign-off: another name, none, or the Telegram name again
+        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        const t = ct64(l);
+        const line = signLine(d, l);
+        await show(chatId, d, 'promptId', line ? t.signNow.replace('{line}', line) : t.signNone, [[{ text: t.btnSignOther, callbackData: 'c:signo' }], [{ text: t.btnSignOff, callbackData: 'c:sign0' }, { text: t.btnSignMine, callbackData: 'c:signm' }], cancelBtn(l, 'c:xp')]);
+        await store.set(uid, d);
+        return;
+      }
+      case 'signo': {
+        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        d.step = 'sign';
+        await show(chatId, d, 'promptId', ct64(l).signPrompt, [cancelBtn(l, 'c:xp')]);
+        await store.set(uid, d);
+        return;
+      }
+      case 'sign0':
+      case 'signm': {
+        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        d.sign = op === 'sign0' ? null : cardSignName(ctx.from.first_name);
+        if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
+        await exclusive(ctx, async () => { await render(uid, chatId, l, d); });
+        return;
+      }
+      case 'ow': {   // K2: the person's own wish, free
+        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        d.step = 'ownwish';
+        await show(chatId, d, 'promptId', ct64(l).askOwnWish, [cancelBtn(l, 'c:xp')]);
+        await store.set(uid, d);
         return;
       }
       case 'rename': {
@@ -348,7 +458,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           const wish = await lookFor(d, l);
           const markOff = st.pro && await store.markOff(uid).catch(() => false);
           const key = newKey();
-          const started = await api.startJob(uid, { kind: 'card_video', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: !markOff }, key }).catch(() => null);
+          const started = await api.startJob(uid, { kind: 'card_video', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: !markOff, signature: signLine(d, l) }, key }).catch(() => null);
           if (!started?.ok) {
             if (started && started.error === 'INSUFFICIENT_POINTS') { await env.answer(cb.id, c.videoNoPoints); await tg.sendText(chatId, c.videoNoPoints, [[env.walletButton(l)]]); }
             else await env.answer(cb.id, c.animFail);

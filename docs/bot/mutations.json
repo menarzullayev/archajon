@@ -2740,6 +2740,174 @@
         "test/first-start.test.ts"
       ],
       "why": "the menu button would leave the chat for the Mini App"
+    },
+    {
+      "id": "B37-sign-default",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "sign: cardSignName(ctx.from!.first_name) };",
+      "replace": "sign: null };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the card would have no sign-off unless the person asks for one"
+    },
+    {
+      "id": "B37-sign-sent",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "wish, mark: !markOff, signature: signLine(d, l) }, key: newKey() })",
+      "replace": "wish, mark: !markOff, signature: null }, key: newKey() })",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sign-off would never reach the picture"
+    },
+    {
+      "id": "B37-sign-mine",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "d.sign = op === 'sign0' ? null : cardSignName(ctx.from.first_name);",
+      "replace": "d.sign = cardSignName(ctx.from.first_name);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "\"no sign-off\" would put the Telegram name back"
+    },
+    {
+      "id": "B37-sign-vs-name",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (d.step === 'sign') d.sign = r.name;",
+      "replace": "if (d.step === 'sign') d.name = r.name;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "typing another sign-off name would change the recipient's name"
+    },
+    {
+      "id": "B37-sign-step-text",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "d.step !== 'rename' && d.step !== 'sign' && d.step !== 'ownwish')) return next();",
+      "replace": "d.step !== 'rename' && d.step !== 'ownwish')) return next();",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the typed sign-off name would be taken by the other handlers"
+    },
+    {
+      "id": "B37-ownwish-check",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!w.ok) { await tg.sendText(chatId, w.reason",
+      "replace": "if (false as boolean) { await tg.sendText(chatId, w.reason",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a link or an @username in the own wish would be drawn on the card"
+    },
+    {
+      "id": "B37-ownwish-restore",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (before.wish !== undefined) d.wish = before.wish; else delete d.wish;",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a wish refused by the blocklist would stay on the card"
+    },
+    {
+      "id": "B37-unlock-points-key",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "api.unlockPoints(uid, newKey())",
+      "replace": "api.unlockPoints(uid, 'fixed')",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "every press would spend under the same key (a second person would be refused)"
+    },
+    {
+      "id": "B37-unlock-no-points",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "else if (r.error === 'INSUFFICIENT_POINTS') await tg.sendText(chatId, t.unlockNoPoints",
+      "replace": "else if (false as boolean) await tg.sendText(chatId, t.unlockNoPoints",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a person with too few points would be told the unlock failed, without the wallet button"
+    },
+    {
+      "id": "B37-unlock-points-price",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "t.btnUnlockPoints.replace('{points}', String(POINT_COSTS.all_card_designs))",
+      "replace": "t.btnUnlockPoints.replace('{points}', '1')",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the button would promise 1 point"
+    },
+    {
+      "id": "B37-paid-notice-all",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (design === 'all') return",
+      "replace": "if (false as boolean) return",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a person who paid the pack would get no thank-you"
+    },
+    {
+      "id": "B37-fonts-fallback",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!bytes) { await plain(); return; }",
+      "replace": "if (!bytes) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "when the collage cannot be drawn the person would get no style question at all"
+    },
+    {
+      "id": "B37-fonts-cleanup",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (d.fontId !== undefined) { await quiet(tg.deleteMessage(chatId, d.fontId)); delete d.fontId; }\n        if (d.step === 'ready' && d.promptId",
+      "replace": "if (d.step === 'ready' && d.promptId",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the collage would stay in the chat after the style is chosen"
+    },
+    {
+      "id": "B37-fonts-text-removed",
+      "cap": "B37",
+      "file": "services/bot/src/card.ts",
+      "find": "if (cancel === 'c:x' && d.msgId !== undefined) { await quiet(tg.deleteMessage(chatId, d.msgId)); delete d.msgId; }",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the old text of the style question would stay above the collage"
     }
   ]
 }

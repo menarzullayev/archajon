@@ -2452,6 +2452,157 @@
         "letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language"
       ],
       "seconds": 11.6
+    },
+    {
+      "id": "B37-sign-default",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "is \"Yours sincerely, {Telegram first name}\" by default and goes to the picture job",
+        "a first name with emoji, digits or a link keeps only its letters; one with no letters gives no sign-off",
+        "✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > is \"Yours sincerely, {Telegram first name}\" by default and goes to the picture job",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > a first name with emoji, digits or a link keeps only its letters; one with no letters gives no sign-off"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "B37-sign-sent",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "is \"Yours sincerely, {Telegram first name}\" by default and goes to the picture job",
+        "a first name with emoji, digits or a link keeps only its letters; one with no letters gives no sign-off",
+        "✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > is \"Yours sincerely, {Telegram first name}\" by default and goes to the picture job",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > a first name with emoji, digits or a link keeps only its letters; one with no letters gives no sign-off"
+      ],
+      "seconds": 10.2
+    },
+    {
+      "id": "B37-sign-mine",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > ✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again"
+      ],
+      "seconds": 10.3
+    },
+    {
+      "id": "B37-sign-vs-name",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > ✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again"
+      ],
+      "seconds": 9.3
+    },
+    {
+      "id": "B37-sign-step-text",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "the typed sign-off name is plain text like the recipient name: a link is refused",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > ✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off > the typed sign-off name is plain text like the recipient name: a link is refused"
+      ],
+      "seconds": 8
+    },
+    {
+      "id": "B37-ownwish-check",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "refuses a text over 200 characters, a link and an @username (nothing is drawn)",
+        "test/card.test.ts > ARCHA.64 K2: my own wish > refuses a text over 200 characters, a link and an @username (nothing is drawn)"
+      ],
+      "seconds": 8.8
+    },
+    {
+      "id": "B37-ownwish-restore",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "when the blocklist refuses it the old wish stays and the person is told",
+        "test/card.test.ts > ARCHA.64 K2: my own wish > when the blocklist refuses it the old wish stays and the person is told"
+      ],
+      "seconds": 10.6
+    },
+    {
+      "id": "B37-unlock-points-key",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "the points button spends once through the API (a fresh key per press) and then lists the designs and says they are open",
+        "test/card.test.ts > ARCHA.64 K4: one purchase opens every premium design > the points button spends once through the API (a fresh key per press) and then lists the designs and says they are open"
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "B37-unlock-no-points",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "too few points: the person is told how many are needed and gets the wallet button; the design stays locked",
+        "test/card.test.ts > ARCHA.64 K4: one purchase opens every premium design > too few points: the person is told how many are needed and gets the wallet button; the design stays locked"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "id": "B37-unlock-points-price",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot",
+        "test/card.test.ts > premium designs (Stars, once) > a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot"
+      ],
+      "seconds": 10.1
+    },
+    {
+      "id": "B37-paid-notice-all",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "the notice after a Stars payment for the pack says every premium design is open (and an old single-design payment still has its own)",
+        "test/card.test.ts > ARCHA.64 K4: one purchase opens every premium design > the notice after a Stars payment for the pack says every premium design is open (and an old single-design payment still has its own)"
+      ],
+      "seconds": 10.6
+    },
+    {
+      "id": "B37-fonts-fallback",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "every step edits the one message; the picture is a new message that replaces it (the wizard text is deleted)",
+        "an owned premium design goes straight on to the lettering",
+        "when the collage cannot be drawn the style question is plain text, as before",
+        "test/card.test.ts > the flow: name -> who -> design -> lettering -> picture > every step edits the one message; the picture is a new message that replaces it (the wizard text is deleted)",
+        "test/card.test.ts > premium designs (Stars, once) > an owned premium design goes straight on to the lettering"
+      ],
+      "seconds": 10.5
+    },
+    {
+      "id": "B37-fonts-cleanup",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed",
+        "test/card.test.ts > ARCHA.64 K6: the lettering collage > while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed"
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "B37-fonts-text-removed",
+      "cap": "B37",
+      "caught": true,
+      "failedTests": [
+        "while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed",
+        "test/card.test.ts > ARCHA.64 K6: the lettering collage > while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed"
+      ],
+      "seconds": 8.1
     }
   ]
 }

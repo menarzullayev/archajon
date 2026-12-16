@@ -169,7 +169,8 @@
           "poem",
           "card_image",
           "card_video",
-          "card_wish"
+          "card_wish",
+          "card_fonts"
         ]
       }
     },

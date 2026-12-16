@@ -44,21 +44,35 @@ export const TEXTS: Record<GreetingProps['language'], { title: string; kinds: Re
 
 // ---- ARCHA.61: the chat card (a still picture and a 6 s animated clip). The lists mirror packages/shared/src/card.ts (the worker test keeps them equal). ----
 export type CardKind = 'friend' | 'mother' | 'father' | 'teacher' | 'colleague' | 'beloved' | 'family';
-export type CardDesign = 'classic' | 'night' | 'snowfall' | 'lights' | 'gifts' | 'registan' | 'gold' | 'atlas';
+export type CardDesign = 'classic' | 'night' | 'snowfall' | 'lights' | 'gifts' | 'registan' | 'gold' | 'atlas' | 'diamond' | 'neon' | 'aurora' | 'suzani';
 export type CardStyle = 'classic' | 'script' | 'bold';
-export type CardProps = { name: string; recipientKind: CardKind; language: GreetingProps['language']; design: CardDesign; style: CardStyle; wish: string; mark: boolean };
+export type CardProps = { name: string; recipientKind: CardKind; language: GreetingProps['language']; design: CardDesign; style: CardStyle; wish: string; mark: boolean;
+  /** the whole sign-off line ("Hurmat bilan, Ali"), drawn under the wish; none when absent or null (ARCHA.64 K1) */
+  signature?: string | null };
+/** The collage of the three lettering styles on one design, with the recipient's name (ARCHA.64 K6). */
+export type CardFontsProps = { name: string; design: CardDesign; language: GreetingProps['language'] };
 
 /** Everything is laid out on a 1024x1536 sheet; the clip scales it down. */
 export const CARD_SHEET = { width: 1024, height: 1536 } as const;
 export const CARD_STILL = { id: 'Card', ...CARD_SHEET, fps: 30, durationInFrames: 1 } as const;
 export const CARD_CLIP = { id: 'CardVideo', width: 720, height: 1080, fps: 30, durationInFrames: 180 } as const;
 export const CARD_MARK = '@archajon_game';
+export const CARD_FONTS = { id: 'CardFonts', width: 1024, height: 1536, fps: 30, durationInFrames: 1 } as const;
+export const CARD_FONTS_DEFAULTS: CardFontsProps = { name: 'Aziza', design: 'classic', language: 'uz' };
+/** The names under the three samples of the collage (the same words as the style buttons of the bot). */
+export const STYLE_LABELS: Record<GreetingProps['language'], Record<CardStyle, string>> = {
+  uz: { classic: 'Klassik', script: "Qo'lyozma", bold: 'Oddiy' }, ru: { classic: 'Классика', script: 'Рукопись', bold: 'Простой' }, en: { classic: 'Classic', script: 'Handwriting', bold: 'Plain' },
+  kk: { classic: 'Классика', script: 'Қолжазба', bold: 'Қарапайым' }, tg: { classic: 'Классикӣ', script: 'Дастхат', bold: 'Оддӣ' }, tr: { classic: 'Klasik', script: 'El yazısı', bold: 'Sade' }, ar: { classic: 'كلاسيكي', script: 'خط اليد', bold: 'بسيط' },
+};
 
 export const CARD_DEFAULTS: CardProps = { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: "Onajon, mehringiz mening eng katta boyligim. Yangi yilda sog'-salomat bo'ling!", mark: true };
 
-/** Where the text starts on each design (px from the top of the 1536 sheet) and how wide its column is. Framed designs leave less room. The text flows down from `top`; the trees start near y=950. */
-export const CARD_LAYOUT: Record<CardDesign, { width: number; top: number }> = {
-  classic: { width: 860, top: 270 }, night: { width: 860, top: 270 }, snowfall: { width: 860, top: 270 },
-  lights: { width: 860, top: 290 }, gifts: { width: 860, top: 320 }, registan: { width: 860, top: 300 },
-  gold: { width: 660, top: 370 }, atlas: { width: 700, top: 340 },
+/** Where the text starts on each design (px from the top of the 1536 sheet), how wide its column is, and the colours of the corner mark (text, chip) that suit the design. Framed designs leave less room. The text flows down from `top`; the trees start near y=950. */
+const TEAL_CHIP = 'rgba(1,39,39,0.82)';
+export const CARD_LAYOUT: Record<CardDesign, { width: number; top: number; markFg: string; markBg: string }> = {
+  classic: { width: 860, top: 270, markFg: BRAND.gold, markBg: TEAL_CHIP }, night: { width: 860, top: 270, markFg: BRAND.gold, markBg: TEAL_CHIP }, snowfall: { width: 860, top: 270, markFg: BRAND.gold, markBg: TEAL_CHIP },
+  lights: { width: 860, top: 290, markFg: BRAND.gold, markBg: TEAL_CHIP }, gifts: { width: 860, top: 320, markFg: BRAND.gold, markBg: TEAL_CHIP }, registan: { width: 860, top: 300, markFg: BRAND.gold, markBg: TEAL_CHIP },
+  gold: { width: 660, top: 370, markFg: BRAND.gold, markBg: TEAL_CHIP }, atlas: { width: 700, top: 340, markFg: BRAND.gold, markBg: TEAL_CHIP },
+  diamond: { width: 620, top: 400, markFg: '#bfeff5', markBg: 'rgba(1,39,39,0.88)' }, neon: { width: 700, top: 380, markFg: '#ff5ad2', markBg: 'rgba(8,2,30,0.88)' },
+  aurora: { width: 760, top: 470, markFg: '#c7b3ff', markBg: 'rgba(1,39,39,0.86)' }, suzani: { width: 620, top: 400, markFg: '#ff8c7a', markBg: 'rgba(1,39,39,0.88)' },
 };

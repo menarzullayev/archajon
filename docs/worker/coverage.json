@@ -1935,6 +1935,68 @@
           ]
         }
       }
+    },
+    {
+      "id": "W30",
+      "name": "Karta kollaji va imzo (ARCHA.64 K1, K6): `card_fonts` joblari (3 yozuv uslubi bitta rasmda, ism bilan), `signature` parametri (card_image/card_video), 4 yangi dizayn, dizaynga mos burchak belgisi",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/handlers.ts::case 'card_fonts'",
+            "test:services/worker/test/card.test.ts::card_fonts: a PNG named by the job id",
+            "test:services/worker/test/card.test.ts::real card render"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_fonts takes a name, a design and a language, nothing else",
+            "test:services/worker/test/card.test.ts::the sign-off line is optional"
+          ]
+        },
+        "role": {
+          "status": "na",
+          "why": "o'sha jobs roli va o'sha jarayon; yangi vakolat yo'q"
+        },
+        "idempotency": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_fonts: a PNG named by the job id"
+          ]
+        },
+        "retry": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::a render that throws leaves no file and no temp file"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "yangi umumiy holat yo'q: har job o'z job id nomli fayliga yozadi"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:W30-signature-rule",
+            "mutation:W30-fonts-params",
+            "mutation:W30-fonts-output",
+            "mutation:W30-fonts-cost"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W30"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W30"
+          ]
+        }
+      }
     }
   ]
 }

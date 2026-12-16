@@ -351,6 +351,11 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
       if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };
       return { ok: false, error: r.status === 409 ? 'OWNED' : 'UNAVAILABLE' };
     },
+    async unlockPoints(uid, key) {
+      const r = await post(`${root(uid)}/unlock-points`, { key }, 8000);
+      if (r.status === 200) return { ok: true };
+      return { ok: false, error: r.json.error === 'INSUFFICIENT_POINTS' ? 'INSUFFICIENT_POINTS' : r.json.error === 'ALREADY_OWNED' ? 'OWNED' : 'UNAVAILABLE' };
+    },
     async startJob(uid, job): Promise<CardJobStart> {
       const body = job.kind === 'card_wish' ? { kind: job.kind, params: job.params, idempotencyKey: job.key, free: job.free } : { kind: job.kind, params: job.params, idempotencyKey: job.key };
       const r = await post(`${root(uid)}/jobs`, body, 15000);

@@ -162,3 +162,11 @@ Qo'shimcha: `/ballar` buyrug'i (kanonik nom, ARCHA.65 til taxalluslarini shunga 
 - **Push (M3):** `letter_received` har maktubga bittadan: "Senga yangi maxfiy maktub keldi! Ishora: Z…" (yashirin ism bo'lsa ishorasiz) + [📬 Qutim]; matn va muallif **hech qachon** yo'q (payload'da faqat bosh harf). Navbatda oddiy (ovozli) bildirishnoma: /stop, `notify_all` va `notify_letters` sozlamasi hisobga olinadi (yuborish paytida ham), kuniga 3 ta limit va tinch soatlar amal qiladi; til `langOf`.
 - **Tekshirilgan:** `services/bot/test/letters.test.ts` (40 ta) + `notifier.test.ts` (1 yangi); mutatsiyalar `B36-*` (20 ta); `pnpm bot:coverage --strict`.
 - **Tekshirilmagan / cheklov:** invoys havolasi har "ochish" so'rovida olinadi (ledger bir soatga qayta ishlatadi); Stars to'lovidan keyin ro'yxatni o'zi yangilamaydi (odam Qutim'ni qayta ochadi); "Kimga yozamiz" faqat chatdagi odamlar, havolasi bor har kim Mini App yoki havola orqali yoza oladi.
+
+
+## B37: karta qo'shimchalari (ARCHA.64 K1, K2, K4, K6)
+- **Imzo (K1):** karta tagida "Hurmat bilan, {Telegram ismi}" (7 tilda; ism faqat harf/raqam/probel/tutuq, 24 belgi, harfdan boshlansa). ✏️ O'zgartirish -> 👤 Qabul qiluvchi ismi / ✍️ Imzo (boshqa ism, imzosiz, Telegramdagi ismim).
+- **O'z tilagi (K2):** ✍️ O'z tilagim: bepul, 200 belgigacha, havola va @username rad (bot va API ikkalasida), `core.text_blocked` API'da; rad etilsa eski tilak qoladi. Yozilgan xabar chatdan o'chiriladi.
+- **12 dizayn (K4):** 6 bepul + 6 premium (gold, atlas, diamond, neon, aurora, suzani). Bitta to'lov hammasini ochadi: 3 ball (`all_card_designs`, Pro'da bor) yoki ⭐12 (`card_design_all`). Eski gold/atlas egalari saqlanadi.
+- **Shrift (K6):** 3 uslub (Klassik / Qo'lyozma / Oddiy); tanlashdan oldin tanlangan dizaynda qabul qiluvchi ismi bilan kollaj (`card_fonts` job, bepul); chiqmasa oddiy matnli savol. Tayyor kartada 🔤 Shrift.
+- **Tekshirilgan:** `services/bot/test/card.test.ts`, mutatsiyalar `B37-*`. **Tekshirilmagan:** haqiqiy Telegram'da kollaj va ball bilan ochish: jonli sinovda.

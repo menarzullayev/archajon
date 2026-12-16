@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { CARD_DESIGNS, CARD_KINDS, CARD_NAME_MAX, CARD_STYLES, CARD_TEXT, CARD_WISHES, CARD_WISH_MAX, LANGS, cardName, designItem, isPremiumDesign, nextWish } from '../src/index.js';
+import { CARD_ALL_ITEM, CARD_DESIGNS, CARD_KINDS, CARD_NAME_MAX, CARD_OWN_WISH_MAX, CARD_SIGN_LINE, CARD_STYLES, CARD_TEXT, CARD_TEXT64, CARD_WISHES, CARD_WISH_MAX, LANGS, cardName, cardOwnWish, cardSignName, designItem, isPremiumDesign, nextWish, ownedPremiumDesigns } from '../src/index.js';
 
 const tokens = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 
 describe('ARCHA.61 card: definitions', () => {
-  it('8 designs: 6 free and 2 premium; the premium ones are gold and atlas', () => {
+  it('12 designs: 6 free and 6 premium (gold and atlas first: people own them from before)', () => {
     expect(CARD_DESIGNS.filter((d) => !d.premium)).toHaveLength(6);
-    expect(CARD_DESIGNS.filter((d) => d.premium).map((d) => d.id)).toEqual(['gold', 'atlas']);
+    expect(CARD_DESIGNS.filter((d) => d.premium).map((d) => d.id)).toEqual(['gold', 'atlas', 'diamond', 'neon', 'aurora', 'suzani']);
     expect(isPremiumDesign('gold')).toBe(true);
     expect(isPremiumDesign('classic')).toBe(false);
     expect(isPremiumDesign('nope')).toBe(false);
@@ -88,20 +88,85 @@ describe('ARCHA.61 card: texts of the flow', () => {
   });
   it('kk and tg have no Latin word of 4+ letters (Cyrillic scripts) outside placeholders and the brand', () => {
     for (const l of ['kk', 'tg'] as const) {
-      const flat = JSON.stringify(Object.values(CARD_TEXT[l]).flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)))).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars/g, '');
+      const flat = JSON.stringify([...Object.values(CARD_TEXT[l]), ...Object.values(CARD_TEXT64[l])].flatMap((v) => (typeof v === 'string' ? [v] : Object.values(v)))).replace(/\{\w+\}|\/\w+|Archajon|Telegram|Stars|username/g, '');
       expect(flat, l).not.toMatch(/[A-Za-z]{4,}/);
     }
   });
 });
 
 describe('ARCHA.61 card: the numbers of the decision', () => {
-  it('3 free AI wishes a day, a premium design costs 15 Stars, the AI wish 1 point and the animation 2 points', async () => {
+  it('3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points', async () => {
     const m = await import('../src/index.js');
     expect(m.CARD_AI_FREE_PER_DAY).toBe(3);
-    expect(m.CARD_DESIGN_STARS).toBe(15);
+    expect(m.CARD_DESIGN_STARS).toBe(12);
+    expect(m.POINT_COSTS.all_card_designs).toBe(3);
     expect(m.POINT_COSTS.card_ai_wish).toBe(1);
     expect(m.POINT_COSTS.card_video).toBe(2);
     expect(m.CARD_MARK).toBe('@archajon_game');
     expect(m.CARD_START_LINK).toBe('https://t.me/archajon_game?start=src_card');
+  });
+});
+
+describe('ARCHA.64: the texts of the second decision', () => {
+  const uz = CARD_TEXT64.uz;
+  it('every language has every key, non-empty, with the same {placeholders} as uz', () => {
+    for (const l of LANGS) {
+      expect(Object.keys(CARD_TEXT64[l]).sort(), l).toEqual(Object.keys(uz).sort());
+      for (const [k, v] of Object.entries(CARD_TEXT64[l])) {
+        expect(v.trim().length, `${l}.${k}`).toBeGreaterThan(0);
+        expect(tokens(v), `${l}.${k}`).toEqual(tokens((uz as unknown as Record<string, string>)[k]!));
+      }
+    }
+  });
+  it('the sign-off line of every language with a long, apostrophe, Cyrillic or Arabic name is a legal line (the worker accepts it) and fits the card', () => {
+    for (const l of LANGS) for (const n of ['Aziza', "G'ayrat Ğ", 'Анна-Мария', 'Ғуломҷон', 'ليلى', 'a'.repeat(24)]) {
+      const line = CARD_TEXT64[l].signLine.replace('{name}', n);
+      expect(line, `${l}: ${line}`).toMatch(CARD_SIGN_LINE);
+    }
+  });
+  it('button texts stay short', () => {
+    for (const l of LANGS) {
+      const t = CARD_TEXT64[l];
+      for (const s of [t.btnSignOther, t.btnSignOff, t.btnSignMine, t.btnEdit, t.btnEditName, t.btnEditSign, t.btnOwnWish, t.btnFont, t.btnUnlockPoints.replace('{points}', '3')]) expect([...s].length, `${l}: ${s}`).toBeLessThanOrEqual(40);
+    }
+  });
+});
+
+describe('ARCHA.64 K1: the sign-off name from a Telegram first name', () => {
+  it('keeps letters, marks, digits, spaces, apostrophes and hyphens; at most 24 characters; starts with a letter', () => {
+    expect(cardSignName('Sardor')).toBe('Sardor');
+    expect(cardSignName("  G'ayrat   Karimov ")).toBe("G'ayrat Karimov");
+    expect(cardSignName('🔥 Ali 🔥')).toBe('Ali');
+    expect(cardSignName('Ali_t.me/x')).toBe('Ali t me x');
+    expect(cardSignName('A'.repeat(40))).toBe('A'.repeat(24));
+    for (const none of [undefined, null, '', '🔥🔥', '123', '@@@']) expect(cardSignName(none as never), String(none)).toBeNull();
+  });
+});
+
+describe('ARCHA.64 K2: the person\'s own wish', () => {
+  it('accepts plain text up to 200 characters (any script) and collapses line breaks', () => {
+    expect(cardOwnWish('  Yangi yil muborak!\nSog\'-salomat bo\'ling.  ')).toEqual({ ok: true, wish: "Yangi yil muborak! Sog'-salomat bo'ling." });
+    expect(cardOwnWish('ا'.repeat(200))).toMatchObject({ ok: true });
+    expect(cardOwnWish('a'.repeat(201))).toEqual({ ok: false, reason: 'long' });
+    expect(CARD_OWN_WISH_MAX).toBe(200);
+    expect(cardOwnWish('   ')).toEqual({ ok: false, reason: 'empty' });
+  });
+  it('refuses links and @username in any spelling that reaches the picture', () => {
+    for (const bad of ['@archajon', 'write @ me', 'ＡＢ＠cd', 'https://x.io', 'http:x', 'www.x', 't.me/x', 'telegram.me/x', 'wa.me/123', 'example.com', 'ali.RU yozing', 'a.uz', 'x.io/y', '//evil'])
+      expect(cardOwnWish(`Salom ${bad} salom`), bad).toEqual({ ok: false, reason: 'link' });
+  });
+  it('does not refuse ordinary sentences with dots and numbers', () => {
+    for (const ok of ['Yangi yil.Sog\'lik bo\'lsin', '2027 yil baxt keltirsin. Rahmat!', 'С Новым годом... Счастья!', 'Happy 2027, dear.']) expect(cardOwnWish(ok), ok).toMatchObject({ ok: true });
+  });
+});
+
+describe('ARCHA.64 K4: which premium designs a person owns', () => {
+  it('the pack (points, Stars or Pro) opens all six; before that only the single designs bought earlier; a free item opens none', () => {
+    const premium = CARD_DESIGNS.filter((d) => d.premium).map((d) => d.id);
+    expect(ownedPremiumDesigns(['all_card_designs'])).toEqual(premium);
+    expect(ownedPremiumDesigns([CARD_ALL_ITEM])).toEqual(premium);
+    expect(ownedPremiumDesigns([designItem('atlas')])).toEqual(['atlas']);
+    expect(ownedPremiumDesigns([designItem('classic'), 'all_tree_designs', 'card_video_free_used'])).toEqual([]);
+    expect(ownedPremiumDesigns([])).toEqual([]);
   });
 });

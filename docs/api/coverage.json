@@ -3997,6 +3997,97 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP49",
+      "securityCritical": true,
+      "name": "Tabrik kartasi API qo'shimchalari (ARCHA.64): premium egalik paketdan (ball/Stars/Pro) yoki eski yakka dizayndan, POST .../card/unlock (⭐12 paket), POST .../card/unlock-points (3 ball), imzo va tilakda havola/@ rad, card_fonts joblari (bepul, o'z soatlik chegarasi)",
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::app.post('/internal/users/:id/card/unlock-points'",
+            "grep:services/api/src/routes/card-internal.ts::card_fonts"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::refuses %s (400) and does nothing",
+            "test:services/api/test/card-internal.test.ts::too few points 409 INSUFFICIENT_POINTS"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::too few points 409 INSUFFICIENT_POINTS, already owned 409 ALREADY_OWNED, a down ledger 502, a bad key or extra field 400, no signature 401"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::a premium design needs the entitlement (403 DESIGN_LOCKED)",
+            "test:services/api/test/card-internal.test.ts::the lettering collage is free (no spend)"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::spends the ledger item all_card_designs once",
+            "test:services/api/test/card-internal.test.ts::the sign-off is accepted (also null)"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async unlockPoints",
+            "test:services/bot/test/card-ports.test.ts::unlockPoints: posts the key"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/card-internal.test.ts::says who is Pro, which premium designs are owned",
+            "test:tests/flows/test/flow8-card.test.ts::locked until paid",
+            "test:tests/flows/test/flow8-card.test.ts::with points: 3 points open the same six designs"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/jobs.ts::export async function startJob"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP49-owned-designs",
+            "mutation:AP49-design-lock-pack",
+            "mutation:AP49-unlock-item",
+            "mutation:AP49-unlock-points-item",
+            "mutation:AP49-unlock-points-key",
+            "mutation:AP49-unlock-points-409",
+            "mutation:AP49-wish-link",
+            "mutation:AP49-signature-rule",
+            "mutation:AP49-signature-blocklist",
+            "mutation:AP49-fonts-free",
+            "mutation:AP49-fonts-budget"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/internal/users/{id}/card/unlock-points",
+            "grep:docs/api/openapi.json::card_fonts"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP49"
+          ]
+        }
+      }
     }
   ]
 }

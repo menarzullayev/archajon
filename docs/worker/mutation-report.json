@@ -1526,7 +1526,7 @@
         "card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text",
         "test/card.test.ts > card handlers > card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text"
       ],
-      "seconds": 20.1
+      "seconds": 28.3
     },
     {
       "id": "W28-wish-cut",
@@ -1536,7 +1536,7 @@
         "keeps a short wish whole, cuts a long one at the last sentence end, or at the limit when there is none",
         "test/card.test.ts > cardWishText > keeps a short wish whole, cuts a long one at the last sentence end, or at the limit when there is none"
       ],
-      "seconds": 21.9
+      "seconds": 25.2
     },
     {
       "id": "W28-wish-empty",
@@ -1546,7 +1546,7 @@
         "card_wish with an empty completion fails the job (and so gets the points back)",
         "test/card.test.ts > card handlers > card_wish with an empty completion fails the job (and so gets the points back)"
       ],
-      "seconds": 20.2
+      "seconds": 23.8
     },
     {
       "id": "W28-name-rule",
@@ -1558,7 +1558,7 @@
         "test/card.test.ts > card params > card_image refuses link as name",
         "test/card.test.ts > card params > card_image refuses empty name"
       ],
-      "seconds": 18.8
+      "seconds": 22.7
     },
     {
       "id": "W28-design-enum",
@@ -1570,7 +1570,7 @@
         "test/card.test.ts > card params > card_image refuses unknown design",
         "test/card.test.ts > card handlers > invalid params fail at once without calling a port"
       ],
-      "seconds": 19.8
+      "seconds": 17.9
     },
     {
       "id": "W28-mark-required",
@@ -1580,7 +1580,7 @@
         "card_image refuses mark missing",
         "test/card.test.ts > card params > card_image refuses mark missing"
       ],
-      "seconds": 19.6
+      "seconds": 19.5
     },
     {
       "id": "W28-output-name",
@@ -1590,7 +1590,7 @@
         "card_image: draws a PNG named by the job id, records its size, no temp file is left",
         "test/card.test.ts > card handlers > card_image: draws a PNG named by the job id, records its size, no temp file is left"
       ],
-      "seconds": 20.3
+      "seconds": 16.7
     },
     {
       "id": "W28-still-cleanup",
@@ -1600,7 +1600,7 @@
         "a render that throws leaves no file and no temp file",
         "test/card.test.ts > card handlers > a render that throws leaves no file and no temp file"
       ],
-      "seconds": 22.6
+      "seconds": 18.1
     },
     {
       "id": "W28-video-frames",
@@ -1610,7 +1610,7 @@
         "card_video: an MP4 named by the job id with frames and fps",
         "test/card.test.ts > card handlers > card_video: an MP4 named by the job id with frames and fps"
       ],
-      "seconds": 19.8
+      "seconds": 18.5
     },
     {
       "id": "W29-unlock-ref",
@@ -1621,6 +1621,46 @@
         "test/maintenance.test.ts > outbox reactions > a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused"
       ],
       "seconds": 8.2
+    },
+    {
+      "id": "W30-signature-rule",
+      "cap": "W30",
+      "caught": true,
+      "failedTests": [
+        "the sign-off line is optional (old jobs have none), may be null, and is plain text: no link, no @, no dot, at most 63 characters",
+        "test/card.test.ts > card params > the sign-off line is optional (old jobs have none), may be null, and is plain text: no link, no @, no dot, at most 63 characters"
+      ],
+      "seconds": 25.4
+    },
+    {
+      "id": "W30-fonts-params",
+      "cap": "W30",
+      "caught": true,
+      "failedTests": [
+        "card_fonts takes a name, a design and a language, nothing else",
+        "test/card.test.ts > card params > card_fonts takes a name, a design and a language, nothing else"
+      ],
+      "seconds": 22.2
+    },
+    {
+      "id": "W30-fonts-output",
+      "cap": "W30",
+      "caught": true,
+      "failedTests": [
+        "card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only",
+        "test/card.test.ts > card handlers > card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only"
+      ],
+      "seconds": 20.9
+    },
+    {
+      "id": "W30-fonts-cost",
+      "cap": "W30",
+      "caught": true,
+      "failedTests": [
+        "card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only",
+        "test/card.test.ts > card handlers > card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only"
+      ],
+      "seconds": 16.1
     }
   ]
 }

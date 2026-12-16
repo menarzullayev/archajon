@@ -90,3 +90,7 @@ AES-256-GCM, har qiymatga yangi 12 bayt nonce, `nonce | shifrmatn | 16 bayt tag`
 ## CD01: tabrik kartasi ta'riflari (ARCHA.61)
 `packages/shared/src/card.ts` (turlar, dizaynlar, uslublar, ism qoidasi, raqamlar), `card-wishes.ts` (7 tilda 7 turga 5 tadan qo'lda yozilgan tilak: 245 ta; egasi o'qib chiqadi), `card-i18n.ts` (oqim matnlari). Narxlar `prices.ts` da (`PRICES_VERSION` 2026-12-16.1).
 Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD01-*`.
+
+## CD02: karta ta'riflari (ARCHA.64)
+12 dizayn, `ownedPremiumDesigns`, `cardSignName`, `cardOwnWish`, `cardWishHasLink`, `CARD_TEXT64`; `CARD_DESIGN_STARS` = 12 (PRICES_VERSION 2026-12-16.5, `docs/shared/prices.json`).
+Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD02-*`.
