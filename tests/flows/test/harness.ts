@@ -4,7 +4,7 @@
 // and verified by the real ledger, so a wrong key or body would fail here exactly as in production.
 import { LEGAL_VERSION } from '@archajon/shared';
 import { createHmac } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import postgres from 'postgres';
@@ -60,6 +60,10 @@ export class FakeProviders {
     image: { generate: async () => { if (this.fail) throw new Error(this.fail); return { bytes: Buffer.from('PNG'), ext: 'png' as const }; } },
     video: { generate: async () => { if (this.fail) throw new Error(this.fail); return { bytes: Buffer.from('MP4') }; } },
     greeting: { render: async () => { throw new Error('not used in flows'); } },
+    card: {
+      still: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDPNG')); },
+      video: async (r) => { if (this.fail) throw new Error(this.fail); writeFileSync(r.outPath, Buffer.from('CARDMP4')); return { frames: 180, fps: 30 }; },
+    },
   };
 }
 
@@ -86,7 +90,9 @@ export async function boot() {
   }) as typeof fetch;
   const noBot = (async () => { throw new Error('bot service is not part of the flows'); }) as typeof fetch;
 
-  const config = loadConfig({ BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: HMAC_KEY, DATABASE_URL_CORE: inject('coreUrl'), LEDGER_URL, ADMIN_ADJUST_DAILY_LIMIT: '2000' });
+  const mediaDir = mkdtempSync(join(tmpdir(), 'archajon-flows-media-'));
+  mkdirSync(join(mediaDir, 'out'), { recursive: true });
+  const config = loadConfig({ BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: HMAC_KEY, DATABASE_URL_CORE: inject('coreUrl'), LEDGER_URL, ADMIN_ADJUST_DAILY_LIMIT: '2000', MEDIA_DIR: mediaDir });
   const api = createApi({
     sql: coreSql, config, now: Date.now,
     ledger: new HttpLedgerClient(LEDGER_URL, HMAC_KEY, Date.now, toLedger),
@@ -94,7 +100,6 @@ export async function boot() {
   });
 
   const port = pgMaintenance({ core: inject('coreUrl'), ledger: inject('ledgerUrl'), bot: inject('botUrl'), analytics: inject('analyticsUrl') }, jobsSql, (u) => postgres(u, { max: 6, onnotice: () => {} }));
-  const mediaDir = mkdtempSync(join(tmpdir(), 'archajon-flows-media-'));
   const wcfg = (id: string): WorkerConfig => ({ databaseUrl: '', maintenanceUrls: {}, mediaDir, port: 0, concurrency: 4, lockSeconds: 600, pollMs: 50, backoffBaseSeconds: 1, workerId: id, inputMaxAgeMs: 86_400_000 });
   const alert = { botToken: BOT_TOKEN, ownerChatId: OWNER_CHAT };
   const refund = httpLedgerRefund(LEDGER_URL, HMAC_KEY, toLedger);
