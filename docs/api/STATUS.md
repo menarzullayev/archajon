@@ -137,3 +137,7 @@ Dizayn: `docs/ledger/RETENTION-DESIGN.md`. **API:** `GET /v1/me/daily` (kunlik s
 
 ## AP46: taklif balli (ARCHA.62 B5)
 Avval ball kirishning o'zida (`POST /v1/auth`, yangi odam + `tree_<id>` havolasi) berilardi. Endi: havola orqali kelgan YANGI odam o'z archasini yaratganda (`POST /v1/trees`) yoki taklif qilgan odamning archasiga taxmin qilganda (`POST /v1/trees/:id/guess`, egasi = `referrer_id`) +1; bir do'st bir marta (ledger kaliti `ref:<taklif qiluvchi>:<yangi>`), o'zini taklif qilish, avvalgi taklif qiluvchi va kunlik limit (50) himoyasi ledgerda o'zgarmagan. Ledger yiqilsa daraxt/taxmin baribir muvaffaqiyatli. Dalil: `services/api/test/auth.test.ts` (B5), `load-race.test.ts` scenario 2, mutatsiya `AP46-*` (4 ta).
+
+## AP46: tabrik kartasi bot yo'llari (ARCHA.61)
+`/internal/users/:id/card` (Pro, ega bo'lingan premium dizaynlar, bepul animatsiya), `/card/unlock` (Stars hisob-faktura havolasi), `/card/jobs` (ish boshlash: `card_image`, `card_video`, `card_wish`; narx va egalik shu yerda hal bo'ladi), `/card/jobs/:jobId` (holat; AI tilak moderatsiyasi va ball qaytarish), `/card/jobs/:jobId/file`. Soatiga 60 rasm va 20 animatsiya/AI tilak. Ish boshlash (`startJob`) `POST /v1/jobs` bilan umumiy.
+Tekshirilgan: `services/api/test/card-internal.test.ts` (33 test), mutatsiyalar `AP46-*`, OpenAPI.

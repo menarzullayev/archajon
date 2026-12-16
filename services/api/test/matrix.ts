@@ -50,6 +50,8 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /internal/users/:id/language': { lang: 'ru' },
   'post /internal/users/:id/notifications': { on: false },
   'post /internal/users/:id/source': { src: 'tg' },
+  'post /internal/users/:id/card/unlock': { design: 'gold', lang: 'uz' },
+  'post /internal/users/:id/card/jobs': { kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: 'Onajon, yangi yil muborak!', mark: true }, idempotencyKey: 'matrix-card-0001' },
   'post /v1/admin/actions': { name: 'users.search', input: { q: 'x' } },
   'post /internal/admin/actions': { actor: 1, name: 'users.search', input: { q: 'x' } },
   'post /internal/funnel': { userId: 2, name: 'start_pressed', props: { source: 'plain' } },

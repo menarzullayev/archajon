@@ -135,6 +135,15 @@ describe('response contract', () => {
     await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
     await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
     await hit('post', '/internal/users/:id/source', { internal: true, path: { id: '2' }, body: { src: 'tg' } });
+    // ARCHA.61: the chat card (a job that is made, shown and its file fetched)
+    await hit('get', '/internal/users/:id/card', { internal: true, path: { id: '2' } });
+    await hit('post', '/internal/users/:id/card/unlock', { internal: true, path: { id: '2' }, body: { design: 'gold', lang: 'uz' } });
+    const cardJob = await hit('post', '/internal/users/:id/card/jobs', { internal: true, path: { id: '2' }, body: { kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: 'Onajon, yangi yil muborak!', mark: true }, idempotencyKey: 'contract-card-0001' } });
+    await hit('get', '/internal/users/:id/card/jobs/:jobId', { internal: true, path: { id: '2', jobId: cardJob.json.jobId } });
+    mkdirSync(join(media, 'out'), { recursive: true });
+    writeFileSync(join(media, 'out', `${cardJob.json.jobId}.png`), 'PNG');
+    await env.admin`update jobs.jobs set state = 'done', result = ${env.admin.json({ file: `out/${cardJob.json.jobId}.png` })} where id = ${cardJob.json.jobId}`;
+    await hit('get', '/internal/users/:id/card/jobs/:jobId/file', { internal: true, path: { id: '2', jobId: cardJob.json.jobId } });
     await hit('post', '/internal/funnel', { internal: true, body: { userId: 2, name: 'start_pressed', props: { source: 'plain' } } });
     await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'a secret to keep' } });
     await hit('get', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' } });

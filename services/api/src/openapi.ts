@@ -3,6 +3,7 @@ import { ADMIN_ROLES } from './admin/types.ts';
 import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from './routes/internal.ts';
+import { CardJobBody, StatusQuery, UnlockBody } from './routes/card-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
@@ -127,6 +128,9 @@ export const Responses = {
   }),
   consentRecorded: z.object({ id: z.number().int(), created: z.boolean() }),
   age: z.object({ band: z.enum(['under13', '13_15', '16_17', '18plus']), allowed: z.boolean(), blocked: z.boolean() }),
+  cardState: z.object({ pro: z.boolean(), designs: z.array(z.string()), videoFree: z.boolean() }),
+  cardUnlock: z.object({ link: z.string().url(), stars: z.number().int().positive() }),
+  cardJob: z.object({ state: z.enum(['queued', 'running', 'done', 'failed', 'rejected']), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean() }),
   jobAccepted: z.object({ jobId: z.string().uuid(), created: z.boolean(), charged: z.number().int() }),
   job: z.object({
     id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']),
@@ -268,6 +272,12 @@ export const OPS: Op[] = [
   { method: 'post', path: '/internal/users/:id/notifications', tag: 'internal', summary: '/stop and turn-back-on: the notification master switch (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: NotificationsBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/source', tag: 'internal', summary: 'The first marketing source of a person, from /start src_<code> (bot, HMAC; recorded=false when the person already has one; no account needed)', auth: 'hmac', params: { id: 'integer' }, body: SourceBody, status: 200, response: Responses.sourceRecorded, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'get', path: '/internal/stats/players', tag: 'internal', summary: 'Real players: people with a personal tree, not deleted (bot, HMAC; the bot shows it above 1 000 and caches it)', auth: 'hmac', status: 200, response: z.object({ players: z.number().int().nonnegative() }), errors: { ...E(401, 'UNAUTHORIZED') } },
+  // ARCHA.61: the chat card (bot, HMAC)
+  { method: 'get', path: '/internal/users/:id/card', tag: 'internal', summary: 'What the chat card needs to know about a person: Pro, the premium designs they own, whether the first animation is still free (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.cardState, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/card/unlock', tag: 'internal', summary: 'A Stars invoice link for one premium card design (15 Stars, owned for good once paid; bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: UnlockBody, status: 200, response: Responses.cardUnlock, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'UNKNOWN_ITEM'), ...E(409, 'ALREADY_OWNED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/card/jobs', tag: 'internal', summary: 'Start a card picture (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: CardJobBody, status: 202, response: Responses.jobAccepted, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'DESIGN_LOCKED'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED'), ...E(422, 'TEXT_BLOCKED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/internal/users/:id/card/jobs/:jobId', tag: 'internal', summary: 'State of one of the person\'s card jobs; a finished AI wish is checked against the text blocklist (state rejected, its point refunded when `key` is the idempotency key; bot, HMAC)', auth: 'hmac', params: { id: 'integer', jobId: 'uuid' }, query: StatusQuery, status: 200, response: Responses.cardJob, errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/internal/users/:id/card/jobs/:jobId/file', tag: 'internal', summary: 'The finished picture or clip of one of the person\'s card jobs (bot, HMAC)', auth: 'hmac', params: { id: 'integer', jobId: 'uuid' }, status: 200, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'post', path: '/internal/funnel', tag: 'internal', summary: 'One anonymised funnel event of the first-start flow (bot, HMAC; tracked=false when ANON_PEPPER is not set)', auth: 'hmac', body: FunnelBody, status: 200, response: Responses.tracked, errors: { ...E(400, 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
 ];
 

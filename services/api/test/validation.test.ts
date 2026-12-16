@@ -123,6 +123,7 @@ describe('query strings', () => {
     'get /v1/me/transactions': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
     'get /v1/me/payments': ['?limit=0', '?limit=51', '?limit=x', '?cursor=0', '?cursor=x'],
     'get /v1/jobs': ['?limit=0', '?limit=51', '?limit=x', '?cursor=nope'],
+    'get /internal/users/:id/card/jobs/:jobId': ['?key=short', '?key=' + 'x'.repeat(65), '?lang=xx', '?lang=UZ'],
   };
   it('query parameters out of range are refused with INVALID_QUERY', async () => {
     for (const [key, qs] of Object.entries(Q)) {

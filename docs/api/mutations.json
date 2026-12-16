@@ -2507,52 +2507,160 @@
       "why": "amounts would be fixed in the migration instead of app_config"
     },
     {
-      "id": "AP46-no-tree-credit",
+      "id": "AP46-design-lock",
       "cap": "AP46",
-      "file": "services/api/src/routes/trees.ts",
-      "find": "await creditReferral(sql, ledger, uid);",
-      "replace": "void 0;",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (b.kind !== 'card_wish' && isPremiumDesign(b.params.design) && !e.items.some((i) => i.id === designItem(b.params.design))) throw new ApiError(403, 'DESIGN_LOCKED');",
+      "replace": "",
       "pkg": "services/api",
       "tests": [
-        "test/auth.test.ts"
+        "test/card-internal.test.ts"
       ],
-      "why": "creating a tree would not pay the referral point"
+      "why": "a premium design could be used without owning it"
     },
     {
-      "id": "AP46-no-guess-credit",
+      "id": "AP46-pro-video-free",
       "cap": "AP46",
-      "file": "services/api/src/routes/trees.ts",
-      "find": "await creditReferral(sql, ledger, uid, out.ownerId);",
-      "replace": "void 0;",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "(e.pro.active ? null : 'card_video')",
+      "replace": "'card_video'",
       "pkg": "services/api",
       "tests": [
-        "test/auth.test.ts"
+        "test/card-internal.test.ts"
       ],
-      "why": "a guess on the inviter's tree would not pay the referral point"
+      "why": "Pro would be charged for animations"
     },
     {
-      "id": "AP46-any-tree",
+      "id": "AP46-wish-free-flag",
       "cap": "AP46",
-      "file": "services/api/src/routes/trees.ts",
-      "find": "(onlyInviter !== undefined && u.referrer_id !== onlyInviter)",
-      "replace": "false",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.free ? null : 'card_ai_wish'",
+      "replace": "null",
       "pkg": "services/api",
       "tests": [
-        "test/auth.test.ts"
+        "test/card-internal.test.ts"
       ],
-      "why": "a guess on any tree would pay the referral point"
+      "why": "AI wishes would never be charged"
     },
     {
-      "id": "AP46-ledger-fatal",
+      "id": "AP46-image-free",
       "cap": "AP46",
-      "file": "services/api/src/routes/trees.ts",
-      "find": "console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');",
-      "replace": "throw e;",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.kind === 'card_image' ? null : b.kind",
+      "replace": "b.kind === 'card_image' ? 'card_video' : b.kind",
       "pkg": "services/api",
       "tests": [
-        "test/auth.test.ts"
+        "test/card-internal.test.ts"
       ],
-      "why": "a failing ledger would fail the tree or the guess"
+      "why": "a card picture would be charged as an animation"
+    },
+    {
+      "id": "AP46-blocklist",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (bad!.s) throw new ApiError(422, 'TEXT_BLOCKED');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a blocked word could be put in a name or a wish"
+    },
+    {
+      "id": "AP46-name-rule",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const Name = z.string().refine((s) => { const n = cardName(s); return n.ok && n.name === s; });",
+      "replace": "const Name = z.string();",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a link or a handle could be written on the card"
+    },
+    {
+      "id": "AP46-moderate-wish",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (bad!.s || !j.result_text?.trim()) {",
+      "replace": "if (false) {",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a blocked AI wish would be shown"
+    },
+    {
+      "id": "AP46-refund-rejected",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (q.data.key) await ledger.refundSpend(",
+      "replace": "if (false) await ledger.refundSpend(",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the point of a rejected AI wish would not be given back"
+    },
+    {
+      "id": "AP46-hmac",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const guard = (c: Ctx): Promise<string> => internalBody(c, config.INTERNAL_HMAC_KEY, now());",
+      "replace": "const guard = (c: Ctx): Promise<string> => c.req.text();",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "anybody could call the card routes without the HMAC"
+    },
+    {
+      "id": "AP46-rate-limit",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.kind === 'card_image' ? CARD_IMAGES_PER_HOUR : CARD_COSTLY_PER_HOUR",
+      "replace": "CARD_IMAGES_PER_HOUR",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "animations and AI wishes would get the big picture budget"
+    },
+    {
+      "id": "AP46-unlock-owned",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "throw new ApiError(409, 'ALREADY_OWNED');",
+      "replace": "{}",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a person could be sold a design they already own"
+    },
+    {
+      "id": "AP46-unlock-free",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (!isPremiumDesign(b.design)) throw new ApiError(404, 'UNKNOWN_ITEM');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "an invoice could be asked for a free design"
+    },
+    {
+      "id": "AP46-own-jobs-only",
+      "cap": "AP46",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (!j || !j.kind.startsWith('card_')) throw new ApiError(404, 'NOT_FOUND');",
+      "replace": "if (!j) throw new ApiError(404, 'NOT_FOUND');",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the card route would show other kinds of job (a poem)"
     }
   ]
 }

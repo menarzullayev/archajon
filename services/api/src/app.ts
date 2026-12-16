@@ -11,6 +11,7 @@ import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
 import { registerAdmin } from './routes/admin.ts';
 import { registerInternal } from './routes/internal.ts';
+import { registerCardInternal } from './routes/card-internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
@@ -233,6 +234,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
   registerJobs(app, deps);
   registerAdmin(app, deps);
   registerInternal(app, deps);
+  registerCardInternal(app, deps);
   registerStatic(app, deps);
   registerLegal(app, deps);
   return app;
