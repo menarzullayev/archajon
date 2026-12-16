@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-15.1",
+  "version": "2026-12-16.1",
   "content": {
     "packs": [
       {
@@ -42,6 +42,11 @@
     "subscription": {
       "id": "pro",
       "stars": 59,
+      "periodSeconds": 2592000
+    },
+    "proPoints": {
+      "id": "pro_30d",
+      "points": 60,
       "periodSeconds": 2592000
     },
     "earn": {

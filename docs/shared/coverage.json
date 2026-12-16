@@ -871,7 +871,8 @@
             "mutation:PR01-cost",
             "mutation:PR01-subscription-period",
             "mutation:PR01-version-format",
-            "mutation:PR01-pack-added"
+            "mutation:PR01-pack-added",
+            "mutation:PR01-pro-points"
           ]
         },
         "docs": {

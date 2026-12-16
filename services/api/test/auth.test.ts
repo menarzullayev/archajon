@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signSession } from '../src/auth.ts';
-import { BOT_TOKEN, SESSION_KEY, call, initDataFor, login, makeEnv, mkTree, mkUser, reset, seedQuestions, signInitData, type Env } from './helpers.ts';
+import { BOT_TOKEN, CORRECT, SESSION_KEY, call, guessBody, initDataFor, login, makeEnv, mkTree, mkUser, reset, seedQuestions, signInitData, type Env } from './helpers.ts';
 
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
@@ -162,7 +162,7 @@ describe('referral', () => {
     return mkTree(env, t);
   }
 
-  it('sets referrer_id for a NEW user, emits the outbox event and credits the ledger', async () => {
+  it('sets referrer_id for a NEW user and emits the outbox event; opening the app credits NOTHING (ARCHA.62 B5)', async () => {
     const treeId = await ownerWithTree();
     const r = await login(env, { id: 600, first_name: 'New' }, `tree_${treeId}`);
     expect(r.status).toBe(200);
@@ -170,7 +170,36 @@ describe('referral', () => {
     expect(u?.referrer_id).toBe(500);
     const ob = await env.admin`select payload from core.outbox where topic = 'user.registered.v1'`;
     expect(ob[0]?.payload).toEqual({ userId: 600, referrerId: 500 });
+    expect(env.ledger.calls).toEqual([]);
+  });
+
+  it('B5: the referral point is paid when the newcomer creates their own tree, once', async () => {
+    const treeId = await ownerWithTree();
+    const t = (await login(env, { id: 600, first_name: 'New' }, `tree_${treeId}`)).token;
+    await mkTree(env, t);
     expect(env.ledger.calls).toEqual([{ referrerId: 500, newUserId: 600 }]);
+  });
+
+  it('B5: ... or when the newcomer guesses on the INVITER\'s tree; a guess on somebody else\'s tree pays nothing', async () => {
+    const treeId = await ownerWithTree();
+    const other = await mkTree(env, await mkUser(env, 501, 'Other'));
+    const t = (await login(env, { id: 600, first_name: 'New' }, `tree_${treeId}`)).token;
+    expect((await call(env, 'POST', `/v1/trees/${other}/guess`, { token: t, body: guessBody(CORRECT, 'New') })).status).toBe(201);
+    expect(env.ledger.calls).toEqual([]);
+    const r = await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: t, body: guessBody(CORRECT, 'New') });
+    expect(r.status).toBe(201);
+    expect(r.json).not.toHaveProperty('ownerId');
+    expect(env.ledger.calls).toEqual([{ referrerId: 500, newUserId: 600 }]);
+  });
+
+  it('B5: a user nobody invited triggers no referral call; a failing ledger never fails the tree or the guess', async () => {
+    const treeId = await ownerWithTree();
+    const plain = await mkUser(env, 650, 'Plain');
+    expect((await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: plain, body: guessBody(CORRECT, 'P') })).status).toBe(201);
+    expect(env.ledger.calls).toEqual([]);
+    const t = (await login(env, { id: 600, first_name: 'New' }, `tree_${treeId}`)).token;
+    env.ledger.fail = true;
+    expect((await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: t, body: guessBody(CORRECT, 'New') })).status).toBe(201);
   });
 
   it('also reads the SIGNED start_param inside initData (and prefers it over the body)', async () => {
@@ -190,7 +219,7 @@ describe('referral', () => {
     expect((await login(env, { id: 600, first_name: 'New' }, `tree_${tree2.json.id}`)).status).toBe(200);   // the repeat login still works (the DB trigger would refuse a rewrite)
     const [u] = await env.admin`select referrer_id from core.users where id = 600`;
     expect(u?.referrer_id).toBe(500);
-    expect(env.ledger.calls).toHaveLength(1); // no second credit
+    expect(env.ledger.calls).toHaveLength(0); // opening the app credits nothing; the inviter of record stays 500
   });
 
   it('never self-refers and does not credit existing users', async () => {

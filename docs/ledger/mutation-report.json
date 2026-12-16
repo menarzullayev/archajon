@@ -800,6 +800,87 @@
         "test/retention.test.ts > GET /v1/referrals/:userId > counts only this person's referral credits and their points"
       ],
       "seconds": 7.7
+    },
+    {
+      "id": "L32-no-extend",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "buying again while Pro lasts EXTENDS from the current end (60 days), and a lapsed Pro restarts from now",
+        "an active Stars subscription is not touched: 409 PRO_SUBSCRIPTION_ACTIVE, nothing charged",
+        "parallel buys with the same key charge once; 10 parallel buys with different keys from 600 points charge 10 times and never go negative",
+        "test/pro-points.test.ts > Pro for points > buying again while Pro lasts EXTENDS from the current end (60 days), and a lapsed Pro restarts from now",
+        "test/pro-points.test.ts > Pro for points > an active Stars subscription is not touched: 409 PRO_SUBSCRIPTION_ACTIVE, nothing charged"
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "L32-stars-guard",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "an active Stars subscription is not touched: 409 PRO_SUBSCRIPTION_ACTIVE, nothing charged",
+        "test/pro-points.test.ts > Pro for points > an active Stars subscription is not touched: 409 PRO_SUBSCRIPTION_ACTIVE, nothing charged"
+      ],
+      "seconds": 9
+    },
+    {
+      "id": "L32-auto-renew",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew, gives the standard designs and logs the start",
+        "buying again while Pro lasts EXTENDS from the current end (60 days), and a lapsed Pro restarts from now",
+        "parallel buys with the same key charge once; 10 parallel buys with different keys from 600 points charge 10 times and never go negative",
+        "test/pro-points.test.ts > Pro for points > charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew, gives the standard designs and logs the start",
+        "test/pro-points.test.ts > Pro for points > buying again while Pro lasts EXTENDS from the current end (60 days), and a lapsed Pro restarts from now"
+      ],
+      "seconds": 14.4
+    },
+    {
+      "id": "L32-refundable",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "the spend is not refundable: the days of Pro already given are not taken back",
+        "test/pro-points.test.ts > Pro for points > the spend is not refundable: the days of Pro already given are not taken back"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "id": "L32-reason",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew, gives the standard designs and logs the start",
+        "parallel buys with the same key charge once; 10 parallel buys with different keys from 600 points charge 10 times and never go negative",
+        "test/pro-points.test.ts > Pro for points > charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew, gives the standard designs and logs the start",
+        "test/pro-points.test.ts > Pro for points > parallel buys with the same key charge once; 10 parallel buys with different keys from 600 points charge 10 times and never go negative"
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "L32-price",
+      "cap": "L32",
+      "caught": true,
+      "failedTests": [
+        "charges 60 points under spend_pro, starts 30 days of Pro with no auto-renew, gives the standard designs and logs the start",
+        "a replay of the same key charges nothing more and adds no days",
+        "an active Stars subscription is not touched: 409 PRO_SUBSCRIPTION_ACTIVE, nothing charged",
+        "the spend is not refundable: the days of Pro already given are not taken back",
+        "parallel buys with the same key charge once; 10 parallel buys with different keys from 600 points charge 10 times and never go negative"
+      ],
+      "seconds": 6.4
+    },
+    {
+      "id": "L33-invites-limit",
+      "cap": "L33",
+      "caught": true,
+      "failedTests": [
+        "is credited by the worker path (/v1/entries), is credit-only, and has its own daily limit apart from daily_marathon",
+        "test/pro-points.test.ts > marathon_invites prize reason > is credited by the worker path (/v1/entries), is credit-only, and has its own daily limit apart from daily_marathon"
+      ],
+      "seconds": 6.9
     }
   ]
 }

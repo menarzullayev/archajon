@@ -4,7 +4,7 @@
 import { LEGAL_VERSION } from '@archajon/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { levelFor } from '../src/domain.ts';
-import { CORRECT, call, guessBody, initDataFor, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { CORRECT, call, grantGate, guessBody, initDataFor, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
@@ -40,19 +40,24 @@ describe('registration', () => {
     expect(new Set(many.map((r) => r.json.token)).size).toBe(60);                      // every account has its own session
   });
 
-  it('scenario 2: parallel registrations through one tree link credit each referral once', async () => {
+  it('scenario 2: parallel newcomers through one tree link are credited once each, and only when they guess (ARCHA.62 B5)', async () => {
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);
     const link = `tree_${treeId}`;
     const rs = await all(25, (i) => call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, { id: 7000 + i, first_name: `R${i}` }), startParam: link } }));
     expect(tally(rs)).toEqual({ 200: 25 });
     expect(await one(env.admin`select count(*)::int as n from core.users where referrer_id = 1`)).toEqual({ n: 25 });
+    expect(env.ledger.calls).toHaveLength(0);                                  // opening the app is not enough
+    for (let i = 0; i < 25; i++) await grantGate(env, 7000 + i);
+    const tokens = rs.map((r) => r.json.token as string);
+    await all(25, (i) => call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: tokens[i]!, body: guessBody(CORRECT, `R${i}`) }));
     expect(env.ledger.calls).toHaveLength(25);
     expect(new Set(env.ledger.calls.map((c) => c.newUserId)).size).toBe(25);
     expect(env.ledger.calls.every((c) => c.referrerId === 1)).toBe(true);
-    // the same new user logging in 15 times at once through the link is credited once
+    // the same newcomer guessing 15 times at once is accepted once, so the ledger is asked once
     env.ledger.calls = [];
-    const dup = initDataFor(env, { id: 7100, first_name: 'Dup' }, { startParam: link });
-    await all(15, () => call(env, 'POST', '/v1/auth', { body: { initData: dup } }));
+    const dup = (await call(env, 'POST', '/v1/auth', { body: { initData: initDataFor(env, { id: 7100, first_name: 'Dup' }, { startParam: link }) } })).json.token as string;
+    await grantGate(env, 7100);
+    await all(15, () => call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: dup, body: guessBody(CORRECT, 'Dup') }));
     expect(env.ledger.calls).toEqual([{ referrerId: 1, newUserId: 7100 }]);
   });
 });

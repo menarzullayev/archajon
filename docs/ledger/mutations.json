@@ -901,6 +901,90 @@
         "test/retention.test.ts"
       ],
       "why": "the referral summary would count free daily grants as referral earnings"
+    },
+    {
+      "id": "L32-no-extend",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "greatest(ledger.subscriptions.current_period_end, now())",
+      "replace": "now()",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "a second purchase would restart the 30 days instead of extending them"
+    },
+    {
+      "id": "L32-stars-guard",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "sub && sub.status === 'active' &&",
+      "replace": "sub && false &&",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "points would be taken on top of an active Stars subscription whose end date Telegram sets"
+    },
+    {
+      "id": "L32-auto-renew",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "now() + make_interval(secs => ${PRO_POINTS.periodSeconds}), 'cancelled')",
+      "replace": "now() + make_interval(secs => ${PRO_POINTS.periodSeconds}), 'active')",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "a one-off Pro would look like a renewing subscription"
+    },
+    {
+      "id": "L32-refundable",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "if (policy?.grantsPro) return",
+      "replace": "if (false) return",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "points could be refunded while the Pro days stay"
+    },
+    {
+      "id": "L32-reason",
+      "cap": "L32",
+      "file": "services/ledger/src/spend.ts",
+      "find": "{ reason: 'spend_pro', own: null, grantsPro: true }",
+      "replace": "{ reason: 'spend_design', own: null, grantsPro: true }",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "the spend would be booked under the wrong reason"
+    },
+    {
+      "id": "L32-price",
+      "cap": "L32",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "('pro_30d','point_cost',60,",
+      "replace": "('pro_30d','point_cost',61,",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "the catalogue price would differ from the decided 60 points"
+    },
+    {
+      "id": "L33-invites-limit",
+      "cap": "L33",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
+      "find": "values ('marathon_invites', 50, 50)",
+      "replace": "values ('marathon_invites', 500, 500)",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/pro-points.test.ts"
+      ],
+      "why": "one invite prize could be paid many times a day"
     }
   ]
 }

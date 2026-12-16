@@ -72,7 +72,18 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
 
 const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, t.visibility, u.first_name as owner_name`;
 
-export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
+/** ARCHA.62 B5: pays the inviter's referral point once the newcomer did something real. Idempotent in the ledger (one point per friend, anti-fraud there); never fails the request. */
+async function creditReferral(sql: Sql, ledger: Deps['ledger'], userId: number, onlyInviter?: number): Promise<void> {
+  try {
+    const [u] = await sql<{ referrer_id: number | null }[]>`select referrer_id from core.users where id = ${userId}`;
+    if (!u?.referrer_id || (onlyInviter !== undefined && u.referrer_id !== onlyInviter)) return;
+    await ledger.creditReferral({ referrerId: Number(u.referrer_id), newUserId: userId });
+  } catch (e) {
+    console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');   // no ids or messages in the log
+  }
+}
+
+export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps): void {
   app.get('/v1/questions', async (c) => {
     const q = parseQuery(c, QuestionsQuery);
     const uid = c.get('userId');
@@ -122,6 +133,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
     // the funnel event carries the person's marketing source (the code only) when there is one; a failed lookup never fails the request
     const src = await sql<{ source: string }[]>`select source from core.user_sources where user_id = ${uid}`.then((r) => r[0]?.source, () => undefined);
     await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', src ? { src } : {});
+    await creditReferral(sql, ledger, uid);
     return c.json({ id }, 201);
   });
 
@@ -214,8 +226,10 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config }: Deps): void {
       const level = levelFor(n);
       await tx`update core.trees set level = ${level} where id = ${id}`;
       await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });
-      return { score, correctAnswers, level, guessCount: n };
+      return { score, correctAnswers, level, guessCount: n, ownerId: t.owner_id };
     });
-    return c.json(out, 201);
+    await creditReferral(sql, ledger, uid, out.ownerId);
+    const { ownerId: _owner, ...answer } = out;
+    return c.json(answer, 201);
   });
 }

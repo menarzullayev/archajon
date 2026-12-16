@@ -1548,7 +1548,7 @@
     {
       "id": "AP34-sql-closer-never-flags",
       "cap": "AP34",
-      "file": "packages/db/migrations/0028_visibility_hidename_marathon_flags.sql",
+      "file": "packages/db/migrations/0039_points_in_chat.sql",
       "find": "    perform core.flag_marathon(m.id);\n",
       "replace": "",
       "pkg": "packages/db",
@@ -2505,6 +2505,54 @@
         "test/retention.test.ts"
       ],
       "why": "amounts would be fixed in the migration instead of app_config"
+    },
+    {
+      "id": "AP46-no-tree-credit",
+      "cap": "AP46",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "await creditReferral(sql, ledger, uid);",
+      "replace": "void 0;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "creating a tree would not pay the referral point"
+    },
+    {
+      "id": "AP46-no-guess-credit",
+      "cap": "AP46",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "await creditReferral(sql, ledger, uid, out.ownerId);",
+      "replace": "void 0;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a guess on the inviter's tree would not pay the referral point"
+    },
+    {
+      "id": "AP46-any-tree",
+      "cap": "AP46",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "(onlyInviter !== undefined && u.referrer_id !== onlyInviter)",
+      "replace": "false",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a guess on any tree would pay the referral point"
+    },
+    {
+      "id": "AP46-ledger-fatal",
+      "cap": "AP46",
+      "file": "services/api/src/routes/trees.ts",
+      "find": "console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');",
+      "replace": "throw e;",
+      "pkg": "services/api",
+      "tests": [
+        "test/auth.test.ts"
+      ],
+      "why": "a failing ledger would fail the tree or the guess"
     }
   ]
 }
