@@ -7,6 +7,7 @@ import { BlockedError, type ApiPort, type Button, type InlineResult, type Ledger
 import { memoryState } from './state.js';
 import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
+import { aliasCommands } from './commands.js';
 import type { AdminPort } from './admin-port.js';
 
 export interface BotDeps {
@@ -104,6 +105,8 @@ export function createBot(d: BotDeps): Bot {
     isPrivate(ctx) ? { text, webApp: app(param), style: 'primary' } : { text, url: botLink, style: 'primary' };
   const reply = (ctx: Context, text: string, buttons?: Button[][]) => d.tg.sendMessage(ctx.chat!.id, text, buttons);
   const appealButton = (ctx: Context, l: Lang): Button => ({ ...open(ctx, t(l, 'btnAppeal'), 'appeal') });
+
+  bot.use(aliasCommands);   // ARCHA.65: /yolka, /tree, /agac ... reach the canonical handlers
 
   // ---- gates, in this order: bots, the command limit, the stored language, the ban ----
   bot.use(async (ctx, next) => {

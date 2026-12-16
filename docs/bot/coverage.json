@@ -2286,6 +2286,82 @@
           "why": "sozlama yo'q"
         }
       }
+    },
+    {
+      "id": "B33",
+      "name": "Har tilga o'z buyruq nomi va bot profili (ARCHA.65): /yolka, /tree, /agac ... kanonik handler'ga (middleware), shaxsiy 9 + guruh 3 menyu 7 tilda, tavsif/qisqa tavsif, standart menyu tugmasi 'Archam'; scripts/apply-profile.ts o'rnatadi va getMy* bilan qayta o'qiydi",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::bot.use(aliasCommands)",
+            "grep:services/bot/src/commands.ts::export function rewriteAlias"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/commands.test.ts::leaves canonical, unknown, non-leading and plain-text commands alone",
+            "test:services/bot/test/commands.test.ts::every menu name is a valid Telegram command"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi vakolat yo'q; skript tokenni faqat env'dan oladi va xatoda chiqarmaydi"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/commands.test.ts::applies through a fake Bot API",
+            "test:services/bot/test/commands.test.ts::reads every value back with the matching getter"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/commands.test.ts::fits the Telegram limits and points at the Start button",
+            "test:packages/shared/test/commands.test.ts::every name is a valid, unambiguous Telegram command"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/commands.test.ts::answers like /archa",
+            "test:services/bot/test/commands.test.ts::opens the same section as the canonical command",
+            "test:services/bot/test/commands.test.ts::a group alias (/santa) reaches the group game handler",
+            "test:services/bot/test/commands.test.ts::plans name, descriptions and two menus"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "middleware faqat shu update'ning matnini o'zgartiradi"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B33-alias-middleware-missing",
+            "mutation:B33-alias-case",
+            "mutation:B33-entity-not-shifted",
+            "mutation:B33-no-readback",
+            "mutation:B33-default-scope-missing",
+            "mutation:B33-menu-button-old",
+            "mutation:B33-token-in-error"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B33"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/scripts/apply-profile.ts::--dry-run"
+          ]
+        }
+      }
     }
   ]
 }

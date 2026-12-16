@@ -1,4 +1,6 @@
 # BotFather: languages, commands and descriptions (docs only)
+
+> **Superseded by ARCHA.65 (2026-12-16):** the menus, per-language command names, descriptions and the default menu button now live in `packages/shared/src/commands.ts` and `packages/shared/src/bot-profile.ts` and are applied by `services/bot/scripts/apply-profile.ts` (read back with getMy*). The lists below are the older hand-pasted draft.
 Nothing here was sent to BotFather or the Bot API (no real calls). It is the list the owner pastes by hand, or a later setup script reads. Command names stay Latin in every language (Telegram requires `a-z0-9_`); only the descriptions are translated. Source of every description: the `help` text of `packages/shared/src/i18n/<lang>.ts` (one source).
 ## Languages
 Telegram `language_code` values to register with `setMyCommands` / `setMyName` / `setMyDescription` / `setMyShortDescription`: `uz`, `ru`, `en`, `kk`, `tg`, `tr`, `ar`. A call without `language_code` is the default for every other language and should carry the Uzbek text (`uz`), the product's default.
