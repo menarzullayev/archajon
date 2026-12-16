@@ -1141,6 +1141,30 @@
         "test/enqueue.test.ts"
       ],
       "why": "a 64-character sign-off would pass the database door"
+    },
+    {
+      "id": "L36-pack-stars",
+      "cap": "L36",
+      "file": "packages/db/migrations/0044_card_video_sample.sql",
+      "find": "values ('card_video_pack', 'points_pack', 2, 8, now());",
+      "replace": "values ('card_video_pack', 'points_pack', 2, 1, now());",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the full animation would cost 1 Star"
+    },
+    {
+      "id": "L36-pack-points",
+      "cap": "L36",
+      "file": "packages/db/migrations/0044_card_video_sample.sql",
+      "find": "values ('card_video_pack', 'points_pack', 2, 8, now());",
+      "replace": "values ('card_video_pack', 'points_pack', 5, 8, now());",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the Stars would credit more points than one animation costs"
     }
   ]
 }

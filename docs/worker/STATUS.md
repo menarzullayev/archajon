@@ -121,3 +121,6 @@ Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render bilan), mutats
 ## W30: karta kollaji va imzo (ARCHA.64)
 `card_fonts` (PNG 1024x1536: 3 yozuv uslubi ism bilan tanlangan dizaynda), `signature` parametri, 4 yangi dizayn (`diamond`, `neon`, `aurora`, `suzani`), burchak belgisi dizayn rangida (arqa daraxt SVG: server brauzerida emoji shrifti bo'lmasligi mumkin). Shriftlar: `apps/video/scripts/check-font-coverage.py` 7 til harflarini 3 uslub uchun tekshiradi.
 Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render: kollaj ham), mutatsiyalar `W30-*`.
+
+## W31: animatsiya namunasi (ARCHA.64 K3)
+`card_preview`: Remotion `CardPreview` (360x540, 105 kadr, crf 40, ovozsiz, 3 qatorli burchak suv belgisi tilga mos so'z bilan), vaqtincha fayl `.mp4` bilan tugaydi (ARCHA.61 topilmasi), `card_` push'i yo'q. Tekshirilgan: `services/worker/test/card.test.ts` (haqiqiy render: hajmi < 400 KB), mutatsiyalar `W31-*`.

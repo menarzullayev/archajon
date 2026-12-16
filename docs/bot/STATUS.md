@@ -170,3 +170,7 @@ Qo'shimcha: `/ballar` buyrug'i (kanonik nom, ARCHA.65 til taxalluslarini shunga 
 - **12 dizayn (K4):** 6 bepul + 6 premium (gold, atlas, diamond, neon, aurora, suzani). Bitta to'lov hammasini ochadi: 3 ball (`all_card_designs`, Pro'da bor) yoki ⭐12 (`card_design_all`). Eski gold/atlas egalari saqlanadi.
 - **Shrift (K6):** 3 uslub (Klassik / Qo'lyozma / Oddiy); tanlashdan oldin tanlangan dizaynda qabul qiluvchi ismi bilan kollaj (`card_fonts` job, bepul); chiqmasa oddiy matnli savol. Tayyor kartada 🔤 Shrift.
 - **Tekshirilgan:** `services/bot/test/card.test.ts`, mutatsiyalar `B37-*`. **Tekshirilmagan:** haqiqiy Telegram'da kollaj va ball bilan ochish: jonli sinovda.
+
+## B38: animatsiya namunasi (ARCHA.64 K3)
+🎬 Animatsiya: Pro va 1-chi (bepul) animatsiya to'g'ridan-to'g'ri to'liq video. Qolganlarga avval `card_preview` (3.5 s, 360x540, ovozsiz, suv belgisi "NAMUNA · ARCHAJON", past sifat) va ikki tugma: 🪙 2 ball (`c:vfull`: API 2 ball yechadi, namuna o'chadi, to'liq video keladi) va ⭐8 (hisob-faktura havolasi: `card_video_pack` 8 Stars -> 2 ball, to'lovdan keyin 🪙 ni bosing). Pul faqat API/ledger orqali, kalit har bosishga xos.
+Tekshirilgan: `services/bot/test/card.test.ts`, mutatsiyalar `B38-*`. Tekshirilmagan: haqiqiy Telegram'da namunani ko'rish: jonli sinovda.

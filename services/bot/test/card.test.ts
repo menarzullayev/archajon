@@ -20,10 +20,13 @@ class FakeCardApi implements CardApi {
   unlockResult: Awaited<ReturnType<CardApi['unlock']>> = { ok: true, link: 'https://t.me/$invoice-1', stars: 12 };
   pointsResult: Awaited<ReturnType<CardApi['unlockPoints']>> = { ok: true };
   pointsKeys: string[] = [];
+  packResult: Awaited<ReturnType<CardApi['packInvoice']>> = { ok: true, link: 'https://t.me/$pack-1', stars: 8 };
+  packAsks: string[] = [];
   fileFails = false;
   fileDelayMs = 0;
   async state() { if (this.stateFail) throw new Error('api down'); return this.st; }
   async unlock(userId: number, design: CardDesign, lang: string) { this.unlocks.push({ userId, design, lang }); return this.unlockResult; }
+  async packInvoice(_u: number, pack: 'video', lang: string) { this.packAsks.push(`${pack}:${lang}`); return this.packResult; }
   async unlockPoints(_u: number, key: string) { this.pointsKeys.push(key); return this.pointsResult; }
   fontsOn = false;   // the lettering collage is off unless a test asks for it: the style question is then plain text, as before
   async startJob(userId: number, job: Parameters<CardApi['startJob']>[1]): Promise<CardJobStart> {
@@ -764,5 +767,66 @@ describe('ARCHA.64 K6: the lettering collage', () => {
   it('when the collage cannot be drawn the style question is plain text, as before', async () => {
     await say('/karta'); await say('Aziza'); await press('c:k:mother'); await press('c:d:night');
     expect(ctg.last()).toMatchObject({ op: 'editText', text: T.askStyle });
+  });
+});
+
+describe('ARCHA.64 K3: the sample before a paid animation', () => {
+  const noFree = () => { api.st = { pro: false, designs: [], videoFree: false }; };
+  it('Pro and the first (free) animation skip the sample: the full video starts at once', async () => {
+    await make(); await press('c:anim');
+    expect(api.starts.at(-1)!.job.kind).toBe('card_video');
+    api.starts.length = 0; api.st = { pro: true, designs: [], videoFree: false }; await press('c:anim');
+    expect(api.starts.map((x) => x.job.kind)).toEqual(['card_video']);
+  });
+  it('from the second one: a card_preview job with the look first, no charge, no full video yet', async () => {
+    noFree(); await make('Aziza', 'friend', 'night', 'bold');
+    await press('c:anim');
+    expect(api.starts.at(-1)!.job).toMatchObject({ kind: 'card_preview', params: { name: 'Aziza', recipientKind: 'friend', design: 'night', style: 'bold', mark: true } });
+    expect(api.starts.some((x) => x.job.kind === 'card_video')).toBe(false);
+    expect(toast()).toBe(T64.sampling);
+  });
+  it('the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it', async () => {
+    noFree(); await make(); await press('c:anim');
+    const v = ctg.of('sendVideo').at(-1)!;
+    expect(v.text).toBe(T64.sampleCaption.replace('{points}', '2').replace('{stars}', '8'));
+    expect(label(v.buttons, 'c:vfull')).toBe(T64.btnVideoPoints.replace('{points}', '2'));
+    expect(flat(v.buttons).find((b) => 'url' in b)).toMatchObject({ url: 'https://t.me/$pack-1', text: T64.btnVideoStars.replace('{stars}', '8') });
+    expect(data(v.buttons)).toEqual(['c:vfull', 'c:xp']);
+    expect(api.packAsks).toEqual(['video:en']);
+    await press('c:xp');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(v.id);
+  });
+  it('the points button starts the full video (the API charges 2 points) and removes the sample', async () => {
+    noFree(); await make(); await press('c:anim');
+    const v = ctg.of('sendVideo').at(-1)!;
+    api.startResult = { ok: true, jobId: 'jv', charged: 2 };
+    await press('c:vfull');
+    expect(api.starts.at(-1)!.job.kind).toBe('card_video');
+    expect(toast()).toBe(T.videoPaid);
+    expect(ctg.of('delete').map((o) => o.id)).toContain(v.id);
+    expect(ctg.of('sendVideo')).toHaveLength(2);
+  });
+  it('too few points on the full video: the wallet button', async () => {
+    noFree(); await make(); await press('c:anim');
+    api.startResult = { ok: false, error: 'INSUFFICIENT_POINTS' };
+    await press('c:vfull');
+    expect(toast()).toBe(T.videoNoPoints);
+    expect(flat(ctg.last().buttons)[0]).toMatchObject({ webApp: expect.stringContaining('startapp=wallet') });
+  });
+  it('a sample that cannot be made is told and nothing is charged; no Stars link when the API cannot make one (the points button stays)', async () => {
+    noFree(); await make();
+    api.jobAnswer = { state: 'failed', text: null, hasFile: false };
+    await press('c:anim');
+    expect(ctg.of('editText').at(-1)).toMatchObject({ text: T64.sampleFail });
+    expect(ctg.of('sendVideo')).toEqual([]);
+    api.jobAnswer = { state: 'done', text: null, hasFile: true }; api.packResult = { ok: false, error: 'UNAVAILABLE' };
+    await press('c:anim');
+    expect(data(ctg.of('sendVideo').at(-1)!.buttons)).toEqual(['c:vfull', 'c:xp']);
+    expect(flat(ctg.of('sendVideo').at(-1)!.buttons).some((b) => 'url' in b)).toBe(false);
+  });
+  it('the full-video button is only for a finished card', async () => {
+    await say('/karta'); await press('c:vfull');
+    expect(toast()).toBe(T.stale);
+    expect(api.starts).toEqual([]);
   });
 });

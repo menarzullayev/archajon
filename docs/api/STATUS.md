@@ -159,3 +159,6 @@ Mantiq bitta joyda: `services/api/src/letters-core.ts`; `/v1/...` (Mini App) va 
 ## AP49: karta API qo'shimchalari (ARCHA.64)
 `GET /internal/users/:id/card` endi `designs` ni paket egaligidan (`all_card_designs`, `card_design_all`) yoki eski yakka dizayndan hisoblaydi; `POST .../card/unlock` bitta ⭐12 paket hisob-fakturasini beradi; yangi `POST .../card/unlock-points` (3 ball, kalit botning har bosilishiga xos); imzo (`signature`) bloklash ro'yxatidan o'tadi, tilakda havola/@ rad; yangi `card_fonts` job (bepul, `cf:` soatlik chegara 60).
 Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8-card.test.ts`, mutatsiyalar `AP49-*`.
+
+## AP50: animatsiya namunasi API (ARCHA.64 K3)
+`card_preview` job (bepul, `cx:` soatlik chegara 20: animatsiya bilan umumiy), `POST /internal/users/:id/card/pack-invoice` (`{pack: 'video', lang}` -> ⭐8 hisob-faktura havolasi). Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8-card.test.ts`, mutatsiyalar `AP50-*`.

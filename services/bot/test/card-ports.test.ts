@@ -39,6 +39,14 @@ describe('httpCardApi', () => {
     for (const status of [404, 502, 500]) expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ status })).f).unlock(7, 'gold', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });
     expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ json: {} })).f).unlock(7, 'gold', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });   // 200 without a link is not an invoice
   });
+  it('packInvoice: posts the pack and language to /pack-invoice; a link and Stars are an invoice, anything else is unavailable', async () => {
+    const ok = fake(() => ({ json: { link: 'https://t.me/$p', stars: 8 } }));
+    expect(await httpCardApi(API, HMAC_KEY, ok.f).packInvoice(7, 'video', 'ru')).toEqual({ ok: true, link: 'https://t.me/$p', stars: 8 });
+    expect(ok.calls[0]!.url).toBe(`${API}/internal/users/7/card/pack-invoice`);
+    expect(JSON.parse(ok.calls[0]!.body)).toEqual({ pack: 'video', lang: 'ru' });
+    for (const status of [404, 429, 502]) expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ status })).f).packInvoice(7, 'video', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });
+    expect(await httpCardApi(API, HMAC_KEY, fake(() => ({ json: {} })).f).packInvoice(7, 'video', 'ru')).toEqual({ ok: false, error: 'UNAVAILABLE' });
+  });
   it('unlockPoints: posts the key to /unlock-points; 200 is ok, each refusal is its own value, anything else is unavailable', async () => {
     const ok = fake(() => ({ json: { charged: 3, balance: 2, duplicate: false } }));
     expect(await httpCardApi(API, HMAC_KEY, ok.f).unlockPoints(7, 'k'.repeat(16))).toEqual({ ok: true });

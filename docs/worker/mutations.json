@@ -1784,6 +1784,66 @@
         "test/card.test.ts"
       ],
       "why": "the collage would not be counted in the cost report"
+    },
+    {
+      "id": "W31-preview-params",
+      "cap": "W31",
+      "file": "services/worker/src/params.ts",
+      "find": "card_preview: z.strictObject(CardLook),",
+      "replace": "card_preview: z.object({ name: z.string() }),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would accept anything"
+    },
+    {
+      "id": "W31-preview-output",
+      "cap": "W31",
+      "file": "services/worker/src/handlers.ts",
+      "find": "const p = parseParams('card_preview', job.params);\n      const o = outPaths(mediaDir, job.id, 'mp4');",
+      "replace": "const p = parseParams('card_preview', job.params);\n      const o = outPaths(mediaDir, job.id, 'webm');",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would be saved under a path the API does not serve"
+    },
+    {
+      "id": "W31-preview-cost",
+      "cap": "W31",
+      "file": "services/worker/src/costs.ts",
+      "find": "card_preview: 2_000,",
+      "replace": "card_preview: 9_000,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a sample would be counted as dearer than the full animation"
+    },
+    {
+      "id": "W31-preview-crf",
+      "cap": "W31",
+      "file": "services/worker/src/render.ts",
+      "find": "crf: 40, muted: true,",
+      "replace": "crf: 1, muted: true,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would be a big high-quality file"
+    },
+    {
+      "id": "W31-preview-length",
+      "cap": "W31",
+      "file": "apps/video/src/brand.ts",
+      "find": "fps: 30, durationInFrames: 105 } as const;",
+      "replace": "fps: 30, durationInFrames: 300 } as const;",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the sample would be 10 seconds long"
     }
   ]
 }

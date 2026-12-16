@@ -1235,6 +1235,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/users/{id}/card/pack-invoice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** ARCHA.64: a Stars invoice link for a small points pack of the card flow (the animation: 8 Stars -> 2 points; the ledger credits after the verified payment; bot, HMAC) */
+        post: operations["postInternalUsersIdCardPackInvoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/users/{id}/card/jobs": {
         parameters: {
             query?: never;
@@ -1244,7 +1261,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Start a card picture (free), the lettering collage (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC) */
+        /** Start a card picture (free), the lettering collage (free), the free watermarked sample of the animation, an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC) */
         post: operations["postInternalUsersIdCardJobs"];
         delete?: never;
         options?: never;
@@ -9296,6 +9313,107 @@ export interface operations {
             };
         };
     };
+    postInternalUsersIdCardPackInvoice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    pack: "video";
+                    /** @enum {string} */
+                    lang: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        link: string;
+                        stars: number;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNKNOWN_ITEM */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: TOO_MANY_OPEN_INVOICES */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYMENT_UNAVAILABLE */
+            502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
     postInternalUsersIdCardJobs: {
         parameters: {
             query?: never;
@@ -9328,6 +9446,24 @@ export interface operations {
                 } | {
                     /** @constant */
                     kind: "card_video";
+                    params: {
+                        name: string;
+                        /** @enum {string} */
+                        recipientKind: "friend" | "mother" | "father" | "teacher" | "colleague" | "beloved" | "family";
+                        /** @enum {string} */
+                        language: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
+                        /** @enum {string} */
+                        design: "classic" | "night" | "snowfall" | "lights" | "gifts" | "registan" | "gold" | "atlas" | "diamond" | "neon" | "aurora" | "suzani";
+                        /** @enum {string} */
+                        style: "classic" | "script" | "bold";
+                        wish: string;
+                        mark: boolean;
+                        signature?: string | null;
+                    };
+                    idempotencyKey: string;
+                } | {
+                    /** @constant */
+                    kind: "card_preview";
                     params: {
                         name: string;
                         /** @enum {string} */

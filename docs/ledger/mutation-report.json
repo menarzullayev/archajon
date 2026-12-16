@@ -1100,6 +1100,26 @@
         "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
       ],
       "seconds": 9.2
+    },
+    {
+      "id": "L36-pack-stars",
+      "cap": "L36",
+      "caught": true,
+      "failedTests": [
+        "an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2",
+        "test/card.test.ts > ARCHA.64 K3: 8 Stars buy the 2 points of one full animation > an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2"
+      ],
+      "seconds": 3.5
+    },
+    {
+      "id": "L36-pack-points",
+      "cap": "L36",
+      "caught": true,
+      "failedTests": [
+        "an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2",
+        "test/card.test.ts > ARCHA.64 K3: 8 Stars buy the 2 points of one full animation > an invoice for card_video_pack costs 8 Stars, paying credits 2 points once (a replay credits nothing more), and the animation then costs exactly those 2"
+      ],
+      "seconds": 4.5
     }
   ]
 }

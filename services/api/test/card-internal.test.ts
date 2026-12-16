@@ -72,6 +72,36 @@ describe('POST /internal/users/:id/card/unlock', () => {
   });
 });
 
+describe('ARCHA.64 K3: the sample and the small Stars pack', () => {
+  const pack = (body: unknown = { pack: 'video', lang: 'ru' }) => internalCall(env, 'POST', `/internal/users/${U}/card/pack-invoice`, body);
+  it('a card_preview job is free (no spend, even for a person with no points), 202, kept with the look; a locked design and a blocked word are refused like for a card', async () => {
+    const r = await startJob({ kind: 'card_preview', params: { ...look, signature: 'Hurmat bilan, Ali' }, idempotencyKey: 'card-prv-0001' });
+    expect([r.status, r.json.charged]).toEqual([202, 0]);
+    expect(env.ledger.spends).toEqual([]);
+    expect((await jobs()).map((j) => j.kind)).toEqual(['card_preview']);
+    expect((await startJob({ kind: 'card_preview', params: { ...look, design: 'neon' }, idempotencyKey: 'card-prv-0002' })).json.error).toBe('DESIGN_LOCKED');
+    await env.admin`insert into core.text_blocklist(pattern, kind) values ('badword', 'word')`;
+    expect((await startJob({ kind: 'card_preview', params: { ...look, name: 'Badword' }, idempotencyKey: 'card-prv-0003' })).json.error).toBe('TEXT_BLOCKED');
+    expect((await startJob({ kind: 'card_preview', params: { ...look, extra: 1 }, idempotencyKey: 'card-prv-0004' })).status).toBe(400);
+  });
+  it('samples share the small hourly budget of animations (a sample costs real render time)', async () => {
+    await env.admin`select core.hit_rate_limit(${`cx:${U}`}, 3600, 1000000) from generate_series(1, ${CARD_COSTLY_PER_HOUR})`;
+    expect((await startJob({ kind: 'card_preview', params: look, idempotencyKey: 'card-prv-0005' })).status).toBe(429);
+  });
+  it('pack-invoice asks the ledger for the card_video_pack invoice in the language of the buyer and returns link and Stars', async () => {
+    const r = await pack();
+    expect([r.status, r.json.link]).toEqual([200, 'https://t.me/$fake-card_video_pack']);
+    expect(env.ledger.invoices).toEqual([{ userId: U, itemId: 'card_video_pack', lang: 'ru' }]);
+  });
+  it('an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401', async () => {
+    for (const b of [{ pack: 'x', lang: 'ru' }, { pack: 'video' }, { pack: 'video', lang: 'ru', itemId: 'pack_100' }, {}]) expect((await pack(b)).status, JSON.stringify(b)).toBe(400);
+    env.ledger.invoiceError = { status: 404, code: 'UNKNOWN_ITEM' }; expect((await pack()).status).toBe(404);
+    env.ledger.invoiceError = { status: 429, code: 'TOO_MANY_OPEN_INVOICES' }; expect((await pack()).status).toBe(429);
+    env.ledger.invoiceError = { status: 502, code: 'TELEGRAM_INVOICE_FAILED' }; expect((await pack()).status).toBe(502);
+    expect((await call(env, 'POST', `/internal/users/${U}/card/pack-invoice`, { body: { pack: 'video', lang: 'ru' } })).status).toBe(401);
+  });
+});
+
 describe('POST /internal/users/:id/card/unlock-points', () => {
   const pts = (body: unknown = { key: 'card-pts-0001' }) => internalCall(env, 'POST', `/internal/users/${U}/card/unlock-points`, body);
   it('spends the ledger item all_card_designs once under a key of the person and the press', async () => {

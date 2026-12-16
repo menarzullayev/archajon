@@ -41,6 +41,10 @@ describe('card params', () => {
     expect(parseParams('card_video', { ...look, signature: null }).signature).toBeNull();
     for (const bad of ['', '@ali', 'ali.com', 'a/b', 'https://x', '1abc', 'a'.repeat(64), 'a\nb']) expect(() => parseParams('card_image', { ...look, signature: bad }), bad).toThrow(/invalid params/);
   });
+  it('card_preview takes the look of card_video, nothing else', () => {
+    expect(parseParams('card_preview', look)).toEqual(look);
+    for (const bad of [{ ...look, design: 'x' }, { ...look, name: 'a.com' }, { ...look, extra: 1 }, { name: 'Ali' }]) expect(() => parseParams('card_preview', bad)).toThrow(/invalid params/);
+  });
   it('card_fonts takes a name, a design and a language, nothing else', () => {
     expect(parseParams('card_fonts', { name: 'Aziza', design: 'suzani', language: 'kk' })).toEqual({ name: 'Aziza', design: 'suzani', language: 'kk' });
     for (const bad of [{ name: 'a.com', design: 'neon', language: 'uz' }, { name: 'Ali', design: 'x', language: 'uz' }, { name: 'Ali', design: 'neon', language: 'uz', wish: 'x' }, { name: 'Ali', design: 'neon', language: 'uz', style: 'bold' }])
@@ -75,6 +79,16 @@ describe('card handlers', () => {
     expect(job.result).toMatchObject({ file: `out/${id}.mp4`, frames: 180, videoFps: 30 });
     expect(Number(job.cost_micro_usd)).toBe(COST_MICRO_USD.card_video);
     expect(calls.card[0]).toMatchObject(['video', { design: 'classic' }]);
+  });
+  it('card_preview: a small MP4 named by the job id, with frames and fps, counted as cheaper than the full video', async () => {
+    const { id, job, calls } = await run('card_preview', look);
+    expect(job.state).toBe('done');
+    expect(job.result).toMatchObject({ file: `out/${id}.mp4`, frames: 105, videoFps: 30 });
+    expect(Number(job.cost_micro_usd)).toBe(COST_MICRO_USD.card_preview);
+    expect(COST_MICRO_USD.card_preview).toBeGreaterThan(0);
+    expect(COST_MICRO_USD.card_preview).toBeLessThan(COST_MICRO_USD.card_video);
+    expect(calls.card[0]).toMatchObject(['preview', { design: 'classic' }]);
+    expect(readdirSync(join(dir, 'out')).filter((f) => f.endsWith('.tmp'))).toEqual([]);
   });
   it('card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only', async () => {
     const { id, job, calls } = await run('card_fonts', { name: 'Aziza', design: 'neon', language: 'tr' });
@@ -161,13 +175,18 @@ describe('real card render (needs chrome-headless-shell)', () => {
     await port.fonts({ name: "G'ayrat", design: 'aurora', language: 'uz', outPath: col });
     const cb = readFileSync(col);
     expect([cb.readUInt32BE(16), cb.readUInt32BE(20)]).toEqual([1024, 1536]);
+    const pv = join(out, 'preview.mp4');
+    const pr = await port.preview({ ...samples[0]!, outPath: pv });
+    expect(pr).toEqual({ frames: 105, fps: 30 });
+    expect(readFileSync(pv).subarray(0, 64).toString('latin1')).toContain('ftyp');
+    expect(statSync(pv).size).toBeLessThan(400_000);   // a sample: small on purpose
     const mp4 = join(out, 'clip.mp4');
     const r = await port.video({ ...samples[0]!, outPath: mp4 });
     expect(r).toEqual({ frames: 180, fps: 30 });
     expect(statSync(mp4).size).toBeGreaterThan(100_000);
     const head = readFileSync(mp4).subarray(0, 64).toString('latin1');
     expect(head).toContain('ftyp');
-    console.log(`card render: 3 stills + 1 collage + 1 clip in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(`card render: 3 stills + 1 collage + 1 sample + 1 clip in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     rmSync(out, { recursive: true, force: true });
   });
 });

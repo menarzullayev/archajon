@@ -193,3 +193,26 @@ describe('Pro', () => {
     expect(await f.admin`select 1 from ledger.spend_log where user_id = ${u.id}`).toHaveLength(0);
   });
 });
+
+describe('ARCHA.64 K3: the sample before a paid animation', () => {
+  it('a sample is free for anyone, comes as a small MP4 file; the Stars pack gives the 2 points of the full animation', async () => {
+    const u = await signup(f, uid());
+    const first = await start(u.id, 'card_video', look, `vid-${u.id}-0001`);
+    expect(await finish(first.json.jobId)).toBe('done');   // the free one is used
+    const s = await start(u.id, 'card_preview', look, `prv-${u.id}-0001`);
+    expect(s.json).toMatchObject({ created: true, charged: 0 });
+    expect(await finish(s.json.jobId)).toBe('done');
+    expect((await internal('GET', `/internal/users/${u.id}/card/jobs/${s.json.jobId}/file`)).bytes.toString()).toBe('CARDPREVIEW');
+    const poor = await start(u.id, 'card_video', look, `vid-${u.id}-0002`);
+    expect([poor.status, poor.json.error]).toEqual([409, 'INSUFFICIENT_POINTS']);
+
+    const inv = await internal('POST', `/internal/users/${u.id}/card/pack-invoice`, { pack: 'video', lang: 'uz' });
+    expect([inv.status, inv.json.stars]).toEqual([200, 8]);
+    const [row] = await f.admin<{ payload: string }[]>`select payload from ledger.invoices where user_id = ${u.id} and item_id = 'card_video_pack'`;
+    expect((await internalLedger(f, 'POST', '/v1/stars/paid', { userId: u.id, telegramChargeId: `chg-${u.id}-vp`, invoicePayload: row!.payload, totalAmount: 8 })).json).toMatchObject({ duplicate: false, kind: 'points_pack', balance: 2 });
+    const full = await start(u.id, 'card_video', look, `vid-${u.id}-0003`);
+    expect(full.json).toMatchObject({ created: true, charged: 2 });
+    expect(await balanceOf(f, u.id)).toBe(0);
+    await expectLedgerInvariants(f, [u.id]);
+  });
+});

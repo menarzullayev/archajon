@@ -85,6 +85,18 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
         await rm(o.tmp, { force: true });
       }
     }
+    case 'card_preview': {
+      const p = parseParams('card_preview', job.params);
+      const o = outPaths(mediaDir, job.id, 'mp4');
+      const tmp = `${o.tmp}.mp4`;   // the encoder insists on a video extension
+      try {
+        const { frames, fps } = await ports.card.preview({ ...p, outPath: tmp });
+        await rename(tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, frames, videoFps: fps, renderMs: ms() } };
+      } finally {
+        await rm(tmp, { force: true });
+      }
+    }
     case 'card_fonts': {
       const p = parseParams('card_fonts', job.params);
       const o = outPaths(mediaDir, job.id, 'png');

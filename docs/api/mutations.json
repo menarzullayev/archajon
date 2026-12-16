@@ -3094,6 +3094,54 @@
         "test/card-internal.test.ts"
       ],
       "why": "looking at the styles would eat the card budget"
+    },
+    {
+      "id": "AP50-preview-free",
+      "cap": "AP50",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.kind === 'card_image' || b.kind === 'card_fonts' || b.kind === 'card_preview' ? null :",
+      "replace": "b.kind === 'card_image' || b.kind === 'card_fonts' ? null :",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the sample would be charged as an animation"
+    },
+    {
+      "id": "AP50-pack-item",
+      "cap": "AP50",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "itemId: PACK_ITEMS[b.pack], lang: b.lang",
+      "replace": "itemId: 'pack_100', lang: b.lang",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the button for 8 Stars would sell the biggest points pack"
+    },
+    {
+      "id": "AP50-pack-429",
+      "cap": "AP50",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES') throw new ApiError(429, 'TOO_MANY_OPEN_INVOICES');",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "invoice spam would be answered as an outage"
+    },
+    {
+      "id": "AP50-pack-hmac",
+      "cap": "AP50",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "app.post('/internal/users/:id/card/pack-invoice', async (c) => {\n    const raw = await guard(c);",
+      "replace": "app.post('/internal/users/:id/card/pack-invoice', async (c) => {\n    const raw = await c.req.text();",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "anybody could ask for pack invoices without the HMAC"
     }
   ]
 }

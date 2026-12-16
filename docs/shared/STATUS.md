@@ -94,3 +94,6 @@ Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD01-*`.
 ## CD02: karta ta'riflari (ARCHA.64)
 12 dizayn, `ownedPremiumDesigns`, `cardSignName`, `cardOwnWish`, `cardWishHasLink`, `CARD_TEXT64`; `CARD_DESIGN_STARS` = 12 (PRICES_VERSION 2026-12-16.5, `docs/shared/prices.json`).
 Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD02-*`.
+
+## CD03: amal paketlari narxi (ARCHA.64 K3)
+`ACTION_PACKS` (`card_video_pack`: 2 ball = ⭐8), PRICES_VERSION 2026-12-16.6. Tekshirilgan: `packages/shared/test/prices-contract.test.ts`, mutatsiyalar `CD03-*`.

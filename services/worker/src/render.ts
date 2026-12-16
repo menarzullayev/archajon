@@ -31,7 +31,7 @@ export function remotionGreeting(opts: { browserExecutable?: string | undefined;
 
 /** ARCHA.61: the chat card (a PNG still and a 6 s clip) from the Card and CardVideo compositions. */
 export function remotionCard(opts: { browserExecutable?: string | undefined; concurrency?: number } = {}): CardPort {
-  const common = async (id: 'Card' | 'CardVideo' | 'CardFonts', r: { outPath: string }) => {
+  const common = async (id: 'Card' | 'CardVideo' | 'CardFonts' | 'CardPreview', r: { outPath: string }) => {
     const { selectComposition } = await import('@remotion/renderer');
     const { outPath: _o, ...inputProps } = r;
     const serveUrl = await bundleOnce();
@@ -49,6 +49,13 @@ export function remotionCard(opts: { browserExecutable?: string | undefined; con
       const { renderStill } = await import('@remotion/renderer');
       const c = await common('CardFonts', r);
       await renderStill({ composition: c.composition, serveUrl: c.serveUrl, output: r.outPath, inputProps: c.inputProps, imageFormat: 'png', browserExecutable: c.browserExecutable, chromiumOptions: c.chromiumOptions });
+    },
+    async preview(r) {
+      const { renderMedia } = await import('@remotion/renderer');
+      const c = await common('CardPreview', r);
+      // cheap on purpose: a sample is nobody's final picture (crf 40 = strong compression, no audio track)
+      await renderMedia({ composition: c.composition, serveUrl: c.serveUrl, codec: 'h264', crf: 40, muted: true, outputLocation: r.outPath, inputProps: c.inputProps, browserExecutable: c.browserExecutable, chromiumOptions: c.chromiumOptions, ...(opts.concurrency ? { concurrency: opts.concurrency } : {}) });
+      return { frames: c.composition.durationInFrames, fps: c.composition.fps };
     },
     async video(r) {
       const { renderMedia } = await import('@remotion/renderer');

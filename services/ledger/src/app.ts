@@ -4,7 +4,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, EntriesQuery, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  PromoRedeemRequest, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestByPaymentInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
+  PromoRedeemRequest, ACTION_PACKS, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestByPaymentInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -248,7 +248,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (b.pricesVersion !== PRICES_VERSION) return c.json({ error: 'PRICES_VERSION_MISMATCH' }, 409);
     type Want = { itemId: string; kind: 'points_pack' | 'point_cost' | 'subscription'; points: number | null; stars: number | null };
     const wants: Want[] = [
-      ...POINT_PACKS.map((p) => ({ itemId: p.id, kind: 'points_pack' as const, points: p.points, stars: p.stars })),
+      ...[...POINT_PACKS, ...ACTION_PACKS].map((p) => ({ itemId: p.id, kind: 'points_pack' as const, points: p.points, stars: p.stars })),
       ...Object.entries(POINT_COSTS).map(([id, points]) => ({ itemId: id, kind: 'point_cost' as const, points, stars: null })),
       { itemId: PRO_SUBSCRIPTION.id, kind: 'subscription', points: null, stars: PRO_SUBSCRIPTION.stars },
     ];

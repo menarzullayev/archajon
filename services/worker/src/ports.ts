@@ -23,6 +23,8 @@ export interface CardPort {
   still(req: CardRequest): Promise<void>;
   /** The animated card: a 6 s h264 clip with a music-box tune. */
   video(req: CardRequest): Promise<{ frames: number; fps: number }>;
+  /** ARCHA.64 K3: the free sample of the animation: 3.5 s, small, silent, watermarked, low quality. */
+  preview(req: CardRequest): Promise<{ frames: number; fps: number }>;
   /** A PNG with the three lettering styles written with the name. */
   fonts(req: CardFontsRequest): Promise<void>;
 }
