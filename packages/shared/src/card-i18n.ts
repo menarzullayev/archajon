@@ -36,8 +36,8 @@ const uz: CardTexts = {
   cancelled: 'Bekor qilindi. Yangi karta: /karta',
   privateOnly: 'Kartani botning shaxsiy chatida yasang.',
   kinds: { friend: "👫 Do'st", mother: "👩 Ona", father: "👨 Dada", teacher: "🎓 Ustoz", colleague: "💼 Hamkasb", beloved: "❤️ Sevgilim", family: "👨‍👩‍👧 Oila" },
-  designs: { classic: 'Klassik', night: 'Tungi qishloq', snowfall: "Qor yog'moqda", lights: 'Chiroqlar', gifts: "Sovg'alar", registan: 'Registon', gold: 'Oltin', atlas: 'Atlas' },
-  styles: { classic: 'Klassik', script: "Qo'lyozma", bold: 'Qalin' },
+  designs: { classic: 'Klassik', night: 'Tungi qishloq', snowfall: "Qor yog'moqda", lights: 'Chiroqlar', gifts: "Sovg'alar", registan: 'Registon', gold: 'Oltin', atlas: 'Atlas', diamond: 'Olmos', neon: 'Neon', aurora: 'Shimoliy nur', suzani: 'Suzani' },
+  styles: { classic: 'Klassik', script: "Qo'lyozma", bold: 'Oddiy' },
 };
 
 const ru: CardTexts = {
@@ -56,8 +56,8 @@ const ru: CardTexts = {
   cancelled: 'Отменено. Новая открытка: /karta',
   privateOnly: 'Делайте открытку в личном чате с ботом.',
   kinds: { friend: '👫 Друг', mother: '👩 Мама', father: '👨 Папа', teacher: '🎓 Учитель', colleague: '💼 Коллега', beloved: '❤️ Любимый человек', family: '👨‍👩‍👧 Семья' },
-  designs: { classic: 'Классика', night: 'Ночная деревня', snowfall: 'Снегопад', lights: 'Огоньки', gifts: 'Подарки', registan: 'Регистан', gold: 'Золото', atlas: 'Атлас' },
-  styles: { classic: 'Классика', script: 'Рукопись', bold: 'Жирный' },
+  designs: { classic: 'Классика', night: 'Ночная деревня', snowfall: 'Снегопад', lights: 'Огоньки', gifts: 'Подарки', registan: 'Регистан', gold: 'Золото', atlas: 'Атлас', diamond: 'Бриллиант', neon: 'Неон', aurora: 'Северное сияние', suzani: 'Сюзане' },
+  styles: { classic: 'Классика', script: 'Рукопись', bold: 'Простой' },
 };
 
 const en: CardTexts = {
@@ -76,8 +76,8 @@ const en: CardTexts = {
   cancelled: 'Cancelled. New card: /karta',
   privateOnly: 'Make the card in the private chat with the bot.',
   kinds: { friend: '👫 Friend', mother: '👩 Mum', father: '👨 Dad', teacher: '🎓 Teacher', colleague: '💼 Colleague', beloved: '❤️ Beloved', family: '👨‍👩‍👧 Family' },
-  designs: { classic: 'Classic', night: 'Night village', snowfall: 'Snowfall', lights: 'Lights', gifts: 'Gifts', registan: 'Registan', gold: 'Gold', atlas: 'Atlas' },
-  styles: { classic: 'Classic', script: 'Handwriting', bold: 'Bold' },
+  designs: { classic: 'Classic', night: 'Night village', snowfall: 'Snowfall', lights: 'Lights', gifts: 'Gifts', registan: 'Registan', gold: 'Gold', atlas: 'Atlas', diamond: 'Diamond', neon: 'Neon', aurora: 'Aurora', suzani: 'Suzani' },
+  styles: { classic: 'Classic', script: 'Handwriting', bold: 'Plain' },
 };
 
 const kk: CardTexts = {
@@ -96,8 +96,8 @@ const kk: CardTexts = {
   cancelled: 'Бас тартылды. Жаңа хат: /karta',
   privateOnly: 'Хатты боттың жеке чатында жасаңыз.',
   kinds: { friend: '👫 Дос', mother: '👩 Ана', father: '👨 Әке', teacher: '🎓 Ұстаз', colleague: '💼 Әріптес', beloved: '❤️ Сүйіктім', family: '👨‍👩‍👧 Отбасы' },
-  designs: { classic: 'Классика', night: 'Түнгі ауыл', snowfall: 'Қар жауып тұр', lights: 'Шамдар', gifts: 'Сыйлықтар', registan: 'Регистан', gold: 'Алтын', atlas: 'Атлас' },
-  styles: { classic: 'Классика', script: 'Қолжазба', bold: 'Қалың' },
+  designs: { classic: 'Классика', night: 'Түнгі ауыл', snowfall: 'Қар жауып тұр', lights: 'Шамдар', gifts: 'Сыйлықтар', registan: 'Регистан', gold: 'Алтын', atlas: 'Атлас', diamond: 'Гауһар', neon: 'Неон', aurora: 'Солтүстік шұғыласы', suzani: 'Сюзане' },
+  styles: { classic: 'Классика', script: 'Қолжазба', bold: 'Қарапайым' },
 };
 
 const tg: CardTexts = {
@@ -116,8 +116,8 @@ const tg: CardTexts = {
   cancelled: 'Бекор шуд. Корти нав: /karta',
   privateOnly: 'Кортро дар чати шахсии бот созед.',
   kinds: { friend: '👫 Дӯст', mother: '👩 Модар', father: '👨 Падар', teacher: '🎓 Устод', colleague: '💼 Ҳамкор', beloved: '❤️ Маҳбуб', family: '👨‍👩‍👧 Оила' },
-  designs: { classic: 'Классикӣ', night: 'Деҳаи шабона', snowfall: 'Барфбориш', lights: 'Чароғҳо', gifts: 'Тӯҳфаҳо', registan: 'Регистон', gold: 'Тилло', atlas: 'Атлас' },
-  styles: { classic: 'Классикӣ', script: 'Дастхат', bold: 'Ғафс' },
+  designs: { classic: 'Классикӣ', night: 'Деҳаи шабона', snowfall: 'Барфбориш', lights: 'Чароғҳо', gifts: 'Тӯҳфаҳо', registan: 'Регистон', gold: 'Тилло', atlas: 'Атлас', diamond: 'Алмос', neon: 'Неон', aurora: 'Шафақи шимолӣ', suzani: 'Сузанӣ' },
+  styles: { classic: 'Классикӣ', script: 'Дастхат', bold: 'Оддӣ' },
 };
 
 const tr: CardTexts = {
@@ -136,8 +136,8 @@ const tr: CardTexts = {
   cancelled: 'İptal edildi. Yeni kart: /karta',
   privateOnly: 'Kartı botun özel sohbetinde yapın.',
   kinds: { friend: '👫 Arkadaş', mother: '👩 Anne', father: '👨 Baba', teacher: '🎓 Öğretmen', colleague: '💼 Meslektaş', beloved: '❤️ Sevgilim', family: '👨‍👩‍👧 Aile' },
-  designs: { classic: 'Klasik', night: 'Gece köyü', snowfall: 'Kar yağışı', lights: 'Işıklar', gifts: 'Hediyeler', registan: 'Registan', gold: 'Altın', atlas: 'Atlas' },
-  styles: { classic: 'Klasik', script: 'El yazısı', bold: 'Kalın' },
+  designs: { classic: 'Klasik', night: 'Gece köyü', snowfall: 'Kar yağışı', lights: 'Işıklar', gifts: 'Hediyeler', registan: 'Registan', gold: 'Altın', atlas: 'Atlas', diamond: 'Elmas', neon: 'Neon', aurora: 'Kuzey ışıkları', suzani: 'Suzani' },
+  styles: { classic: 'Klasik', script: 'El yazısı', bold: 'Sade' },
 };
 
 const ar: CardTexts = {
@@ -156,8 +156,8 @@ const ar: CardTexts = {
   cancelled: 'أُلغي. بطاقة جديدة: /karta',
   privateOnly: 'اصنع البطاقة في المحادثة الخاصة مع البوت.',
   kinds: { friend: '👫 صديق', mother: '👩 أمي', father: '👨 أبي', teacher: '🎓 أستاذ', colleague: '💼 زميل', beloved: '❤️ حبيبي', family: '👨‍👩‍👧 العائلة' },
-  designs: { classic: 'كلاسيكي', night: 'قرية الليل', snowfall: 'تساقط الثلج', lights: 'أضواء', gifts: 'هدايا', registan: 'ريجستان', gold: 'ذهبي', atlas: 'أطلس' },
-  styles: { classic: 'كلاسيكي', script: 'خط اليد', bold: 'عريض' },
+  designs: { classic: 'كلاسيكي', night: 'قرية الليل', snowfall: 'تساقط الثلج', lights: 'أضواء', gifts: 'هدايا', registan: 'ريجستان', gold: 'ذهبي', atlas: 'أطلس', diamond: 'ألماس', neon: 'نيون', aurora: 'الشفق القطبي', suzani: 'سوزاني' },
+  styles: { classic: 'كلاسيكي', script: 'خط اليد', bold: 'بسيط' },
 };
 
 export const CARD_TEXT: Record<Lang, CardTexts> = { uz, ru, en, kk, tg, tr, ar };

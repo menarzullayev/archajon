@@ -890,7 +890,7 @@
         "an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept",
         "test/card.test.ts > ARCHA.61 card: points items > an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept"
       ],
-      "seconds": 12.6
+      "seconds": 8.2
     },
     {
       "id": "L32-video-price",
@@ -902,7 +902,7 @@
         "test/card.test.ts > ARCHA.61 card: points items > the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag",
         "test/card.test.ts > ARCHA.61 card: points items > a failed animation gives the free one back; a paid one is refunded in points"
       ],
-      "seconds": 13.8
+      "seconds": 9.6
     },
     {
       "id": "L32-design-price",
@@ -925,7 +925,7 @@
         "the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag",
         "test/card.test.ts > ARCHA.61 card: points items > the first animated card is free, the second costs 2; its free flag is separate from the greeting video flag"
       ],
-      "seconds": 10.5
+      "seconds": 9
     },
     {
       "id": "L32-ai-wish-reason",
@@ -935,19 +935,19 @@
         "an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept",
         "test/card.test.ts > ARCHA.61 card: points items > an AI wish costs 1 point under reason spend_ai_image, replays are free, and no ownership is kept"
       ],
-      "seconds": 8.7
+      "seconds": 8.8
     },
     {
       "id": "L32-design-grant",
       "cap": "L32",
       "caught": true,
       "failedTests": [
-        "paying grants the design for good (source stars), says which one, and the same charge twice grants nothing more",
-        "a refunded design payment takes the design back, and only that design",
-        "test/card.test.ts > ARCHA.61 card: premium design for Stars > paying grants the design for good (source stars), says which one, and the same charge twice grants nothing more",
-        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a refunded design payment takes the design back, and only that design"
+        "paying grants the pack for good (source stars), says \"all\", and the same charge twice grants nothing more",
+        "an invoice for a single design that was open before ARCHA.64 is still paid at its own price (nobody loses what they started)",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > paying grants the pack for good (source stars), says \"all\", and the same charge twice grants nothing more",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > an invoice for a single design that was open before ARCHA.64 is still paid at its own price (nobody loses what they started)"
       ],
-      "seconds": 8.9
+      "seconds": 9.5
     },
     {
       "id": "L32-design-premium-only",
@@ -957,17 +957,17 @@
         "pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)",
         "test/card.test.ts > ARCHA.61 card: a design invoice row that is not a premium design is never accepted > pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)"
       ],
-      "seconds": 18.6
+      "seconds": 9.6
     },
     {
       "id": "L32-design-refund",
       "cap": "L32",
       "caught": true,
       "failedTests": [
-        "a refunded design payment takes the design back, and only that design",
-        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a refunded design payment takes the design back, and only that design"
+        "a refunded pack payment takes the pack back and nothing else",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > a refunded pack payment takes the pack back and nothing else"
       ],
-      "seconds": 17.4
+      "seconds": 10
     },
     {
       "id": "L32-design-catalogue-only",
@@ -975,9 +975,9 @@
       "caught": true,
       "failedTests": [
         "a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)",
-        "test/card.test.ts > ARCHA.61 card: premium design for Stars > a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)"
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)"
       ],
-      "seconds": 15.3
+      "seconds": 11.9
     },
     {
       "id": "L34-letter-payment-kind",
@@ -1025,6 +1025,81 @@
         "test/letters.test.ts > Stars: payment of a letter invoice > the whole box: the event carries letterId null and 39 Stars"
       ],
       "seconds": 9.5
+    },
+    {
+      "id": "L35-pack-stars",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "an invoice for the pack costs 12 Stars from the catalogue, titled in the language of the buyer",
+        "pre-checkout accepts the invoice amount only, for its owner only",
+        "paying grants the pack for good (source stars), says \"all\", and the same charge twice grants nothing more",
+        "a refunded pack payment takes the pack back and nothing else",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > an invoice for the pack costs 12 Stars from the catalogue, titled in the language of the buyer"
+      ],
+      "seconds": 9.5
+    },
+    {
+      "id": "L35-old-designs-closed",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "the single designs of ARCHA.61 are no longer sold (their catalogue rows are closed); a free or unknown design has no invoice either: 404",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > the single designs of ARCHA.61 are no longer sold (their catalogue rows are closed); a free or unknown design has no invoice either: 404"
+      ],
+      "seconds": 8.2
+    },
+    {
+      "id": "L35-pack-title",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "an invoice for the pack costs 12 Stars from the catalogue, titled in the language of the buyer",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > an invoice for the pack costs 12 Stars from the catalogue, titled in the language of the buyer"
+      ],
+      "seconds": 9.6
+    },
+    {
+      "id": "L35-pack-id-check",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)",
+        "pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)",
+        "test/card.test.ts > ARCHA.64 card: every premium design for Stars (one purchase) > a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)",
+        "test/card.test.ts > ARCHA.61 card: a design invoice row that is not a premium design is never accepted > pre-checkout and payment both refuse an invoice for a free or unknown design (a row planted in the table)"
+      ],
+      "seconds": 9.4
+    },
+    {
+      "id": "L35-points-owned",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "costs 3 points (item all_card_designs), is owned for good, and a second try says already owned without charging",
+        "test/card.test.ts > ARCHA.64 card: every premium design for points > costs 3 points (item all_card_designs), is owned for good, and a second try says already owned without charging"
+      ],
+      "seconds": 9.3
+    },
+    {
+      "id": "L35-migration-designs",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "accepts every valid shape and refuses every invalid one, exactly as zod does",
+        "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
+      ],
+      "seconds": 9.2
+    },
+    {
+      "id": "L35-migration-signature",
+      "cap": "L35",
+      "caught": true,
+      "failedTests": [
+        "accepts every valid shape and refuses every invalid one, exactly as zod does",
+        "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
+      ],
+      "seconds": 9.2
     }
   ]
 }

@@ -2510,7 +2510,7 @@
       "id": "AP46-design-lock",
       "cap": "AP46",
       "file": "services/api/src/routes/card-internal.ts",
-      "find": "if (b.kind !== 'card_wish' && isPremiumDesign(b.params.design) && !e.items.some((i) => i.id === designItem(b.params.design))) throw new ApiError(403, 'DESIGN_LOCKED');",
+      "find": "if (b.kind !== 'card_wish' && isPremiumDesign(b.params.design) && !ownedPremiumDesigns(e.items.map((i) => i.id)).includes(b.params.design)) throw new ApiError(403, 'DESIGN_LOCKED');",
       "replace": "",
       "pkg": "services/api",
       "tests": [
@@ -2546,8 +2546,8 @@
       "id": "AP46-image-free",
       "cap": "AP46",
       "file": "services/api/src/routes/card-internal.ts",
-      "find": "b.kind === 'card_image' ? null : b.kind",
-      "replace": "b.kind === 'card_image' ? 'card_video' : b.kind",
+      "find": "b.kind === 'card_image' || b.kind === 'card_fonts' ? null : b.kind",
+      "replace": "b.kind === 'card_image' || b.kind === 'card_fonts' ? 'card_video' : b.kind",
       "pkg": "services/api",
       "tests": [
         "test/card-internal.test.ts"
@@ -2618,7 +2618,7 @@
       "id": "AP46-rate-limit",
       "cap": "AP46",
       "file": "services/api/src/routes/card-internal.ts",
-      "find": "b.kind === 'card_image' ? CARD_IMAGES_PER_HOUR : CARD_COSTLY_PER_HOUR",
+      "find": "b.kind === 'card_image' ? CARD_IMAGES_PER_HOUR : b.kind === 'card_fonts' ? CARD_FONTS_PER_HOUR : CARD_COSTLY_PER_HOUR",
       "replace": "CARD_IMAGES_PER_HOUR",
       "pkg": "services/api",
       "tests": [
@@ -2630,8 +2630,8 @@
       "id": "AP46-unlock-owned",
       "cap": "AP46",
       "file": "services/api/src/routes/card-internal.ts",
-      "find": "throw new ApiError(409, 'ALREADY_OWNED');",
-      "replace": "{}",
+      "find": ".length === CARD_DESIGN_IDS.filter(isPremiumDesign).length) throw new ApiError(409, 'ALREADY_OWNED');",
+      "replace": ".length === CARD_DESIGN_IDS.filter(isPremiumDesign).length) {}",
       "pkg": "services/api",
       "tests": [
         "test/card-internal.test.ts"
@@ -2962,6 +2962,138 @@
         "test/letters.test.ts"
       ],
       "why": "a self letter (sealed for a year) would hand its words to the hint code"
+    },
+    {
+      "id": "AP49-owned-designs",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "designs: ownedPremiumDesigns(owned),",
+      "replace": "designs: [],",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "people who own the pack would see every premium design locked"
+    },
+    {
+      "id": "AP49-design-lock-pack",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "!ownedPremiumDesigns(e.items.map((i) => i.id)).includes(b.params.design)",
+      "replace": "false",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a premium design could be drawn without owning it"
+    },
+    {
+      "id": "AP49-unlock-item",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "itemId: CARD_ALL_ITEM, lang: b.lang",
+      "replace": "itemId: 'card_design_gold', lang: b.lang",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the invoice would be for one design, not for the pack"
+    },
+    {
+      "id": "AP49-unlock-points-item",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "itemId: CARD_ALL_POINTS_ITEM, idempotencyKey: `card:${uid}:all:${b.key}`",
+      "replace": "itemId: 'all_tree_designs', idempotencyKey: `card:${uid}:all:${b.key}`",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the points would buy the tree designs instead of the card designs"
+    },
+    {
+      "id": "AP49-unlock-points-key",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "idempotencyKey: `card:${uid}:all:${b.key}`",
+      "replace": "idempotencyKey: `card:${uid}:all`",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the spend key would not depend on the press"
+    },
+    {
+      "id": "AP49-unlock-points-409",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');\n      if (e instanceof LedgerError && e.code === 'ALREADY_OWNED')",
+      "replace": "if (e instanceof LedgerError && e.code === 'ALREADY_OWNED')",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "too few points would be answered as a payment outage"
+    },
+    {
+      "id": "AP49-wish-link",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": ".refine((s) => !cardWishHasLink(s));",
+      "replace": ";",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a link or an @username could be put in a wish through the API"
+    },
+    {
+      "id": "AP49-signature-rule",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "signature: z.string().regex(CARD_SIGN_LINE).nullable().optional() };",
+      "replace": "signature: z.string().nullable().optional() };",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a link could be drawn as the sign-off"
+    },
+    {
+      "id": "AP49-signature-blocklist",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "...(b.params.signature ? [b.params.signature] : [])",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "a blocked word could be drawn as the sign-off"
+    },
+    {
+      "id": "AP49-fonts-free",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "const item = b.kind === 'card_image' || b.kind === 'card_fonts' ? null :",
+      "replace": "const item = b.kind === 'card_image' ? null :",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "the lettering collage would be charged as an AI wish"
+    },
+    {
+      "id": "AP49-fonts-budget",
+      "cap": "AP49",
+      "file": "services/api/src/routes/card-internal.ts",
+      "find": "b.kind === 'card_fonts' ? 'cf' : 'cx'",
+      "replace": "b.kind === 'card_fonts' ? 'cj' : 'cx'",
+      "pkg": "services/api",
+      "tests": [
+        "test/card-internal.test.ts"
+      ],
+      "why": "looking at the styles would eat the card budget"
     }
   ]
 }

@@ -1669,8 +1669,8 @@
       "id": "W28-design-enum",
       "cap": "W28",
       "file": "services/worker/src/params.ts",
-      "find": "design: z.enum(CARD_DESIGN_IDS),",
-      "replace": "design: z.string(),",
+      "find": "const CardLook = { name: Name, recipientKind: z.enum(CARD_KINDS), language: Language, design: z.enum(CARD_DESIGN_IDS),",
+      "replace": "const CardLook = { name: Name, recipientKind: z.enum(CARD_KINDS), language: Language, design: z.string(),",
       "pkg": "services/worker",
       "tests": [
         "test/card.test.ts"
@@ -1681,8 +1681,8 @@
       "id": "W28-mark-required",
       "cap": "W28",
       "file": "services/worker/src/params.ts",
-      "find": "wish: CardWish, mark: z.boolean() };",
-      "replace": "wish: CardWish, mark: z.boolean().default(true) };",
+      "find": "wish: CardWish, mark: z.boolean(), signature:",
+      "replace": "wish: CardWish, mark: z.boolean().default(true), signature:",
       "pkg": "services/worker",
       "tests": [
         "test/card.test.ts"
@@ -1693,8 +1693,8 @@
       "id": "W28-output-name",
       "cap": "W28",
       "file": "services/worker/src/handlers.ts",
-      "find": "const o = outPaths(mediaDir, job.id, 'png');",
-      "replace": "const o = outPaths(mediaDir, job.id, 'jpg');",
+      "find": "const p = parseParams('card_image', job.params);\n      const o = outPaths(mediaDir, job.id, 'png');",
+      "replace": "const p = parseParams('card_image', job.params);\n      const o = outPaths(mediaDir, job.id, 'jpg');",
       "pkg": "services/worker",
       "tests": [
         "test/card.test.ts"
@@ -1736,6 +1736,54 @@
         "test/maintenance.test.ts"
       ],
       "why": "every paid opening would carry the same reference instead of its charge"
+    },
+    {
+      "id": "W30-signature-rule",
+      "cap": "W30",
+      "file": "services/worker/src/params.ts",
+      "find": "signature: z.string().regex(CARD_SIGN_LINE).nullable().optional() };",
+      "replace": "signature: z.string().nullable().optional() };",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a link could be drawn as the sign-off"
+    },
+    {
+      "id": "W30-fonts-params",
+      "cap": "W30",
+      "file": "services/worker/src/params.ts",
+      "find": "card_fonts: z.strictObject({ name: Name, design: z.enum(CARD_DESIGN_IDS), language: Language }),",
+      "replace": "card_fonts: z.object({ name: z.string(), design: z.string(), language: z.string() }),",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the collage would take any name, design or language"
+    },
+    {
+      "id": "W30-fonts-output",
+      "cap": "W30",
+      "file": "services/worker/src/handlers.ts",
+      "find": "case 'card_fonts': {\n      const p = parseParams('card_fonts', job.params);\n      const o = outPaths(mediaDir, job.id, 'png');",
+      "replace": "case 'card_fonts': {\n      const p = parseParams('card_fonts', job.params);\n      const o = outPaths(mediaDir, job.id, 'jpg');",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the collage would be saved under a path the API does not serve"
+    },
+    {
+      "id": "W30-fonts-cost",
+      "cap": "W30",
+      "file": "services/worker/src/costs.ts",
+      "find": "card_fonts: 3_000,",
+      "replace": "card_fonts: 0,",
+      "pkg": "services/worker",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the collage would not be counted in the cost report"
     }
   ]
 }

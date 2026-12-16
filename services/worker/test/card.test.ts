@@ -35,6 +35,17 @@ describe('card params', () => {
     ['control char in wish', { ...look, wish: 'a\u0001b' }], ['mark missing', { name: look.name, recipientKind: look.recipientKind, language: look.language, design: look.design, style: look.style, wish: look.wish }],
     ['path param', { ...look, inputPath: '/etc/passwd' }],
   ])('card_image refuses %s', (_n, p) => { expect(() => parseParams('card_image', p)).toThrow(/invalid params/); });
+  it('the sign-off line is optional (old jobs have none), may be null, and is plain text: no link, no @, no dot, at most 63 characters', () => {
+    expect(parseParams('card_image', { ...look, signature: 'Hurmat bilan, Ali' }).signature).toBe('Hurmat bilan, Ali');
+    expect(parseParams('card_image', { ...look, signature: 'مع خالص التقدير، ليلى' }).signature).toBe('مع خالص التقدير، ليلى');
+    expect(parseParams('card_video', { ...look, signature: null }).signature).toBeNull();
+    for (const bad of ['', '@ali', 'ali.com', 'a/b', 'https://x', '1abc', 'a'.repeat(64), 'a\nb']) expect(() => parseParams('card_image', { ...look, signature: bad }), bad).toThrow(/invalid params/);
+  });
+  it('card_fonts takes a name, a design and a language, nothing else', () => {
+    expect(parseParams('card_fonts', { name: 'Aziza', design: 'suzani', language: 'kk' })).toEqual({ name: 'Aziza', design: 'suzani', language: 'kk' });
+    for (const bad of [{ name: 'a.com', design: 'neon', language: 'uz' }, { name: 'Ali', design: 'x', language: 'uz' }, { name: 'Ali', design: 'neon', language: 'uz', wish: 'x' }, { name: 'Ali', design: 'neon', language: 'uz', style: 'bold' }])
+      expect(() => parseParams('card_fonts', bad)).toThrow(/invalid params/);
+  });
   it('card_wish refuses a name or a prompt (the wish is for a kind of person, never about one)', () => {
     expect(() => parseParams('card_wish', { recipientKind: 'friend', language: 'uz', name: 'Ali' })).toThrow();
     expect(() => parseParams('card_wish', { recipientKind: 'friend', language: 'uz', prompt: 'x' })).toThrow();
@@ -65,6 +76,15 @@ describe('card handlers', () => {
     expect(Number(job.cost_micro_usd)).toBe(COST_MICRO_USD.card_video);
     expect(calls.card[0]).toMatchObject(['video', { design: 'classic' }]);
   });
+  it('card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only', async () => {
+    const { id, job, calls } = await run('card_fonts', { name: 'Aziza', design: 'neon', language: 'tr' });
+    expect(job.state).toBe('done');
+    expect(job.result).toMatchObject({ file: `out/${id}.png`, bytes: 3 });
+    expect(Number(job.cost_micro_usd)).toBe(COST_MICRO_USD.card_fonts);
+    expect(COST_MICRO_USD.card_fonts).toBeGreaterThan(0);   // a still of the video bundle is not free: the cost report must count it
+    expect(calls.card).toMatchObject([['fonts', { name: 'Aziza', design: 'neon', language: 'tr' }]]);
+    expect(readdirSync(join(dir, 'out')).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+  });
   it('card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text', async () => {
     const ports = fakePorts();
     ports.ports.llm = { generate: async (r) => { ports.calls.llm.push(r); return { text: '  "Yangi yil muborak, aziz do\'stim!"\n' }; } };
@@ -86,7 +106,7 @@ describe('card handlers', () => {
     expect(readdirSync(join(dir, 'out'))).toEqual([]);
   });
   it('invalid params fail at once without calling a port', async () => {
-    const { job, calls } = await run('card_image', { ...look, design: 'neon' });
+    const { job, calls } = await run('card_image', { ...look, design: 'comic' });
     expect(job.state).toBe('failed');
     expect(calls.card).toEqual([]);
   });
@@ -126,7 +146,7 @@ describe('real card render (needs chrome-headless-shell)', () => {
     const port = remotionCard();
     const t0 = performance.now();
     const samples = [
-      { ...look, wish: CARD_WISHES.uz.mother[0]! },
+      { ...look, wish: CARD_WISHES.uz.mother[0]!, signature: 'Hurmat bilan, Sardor' },
       { ...look, name: 'Александр', language: 'ru', design: 'night', style: 'classic', wish: CARD_WISHES.ru.friend[0]! },
       { ...look, name: 'ليلى', language: 'ar', design: 'gold', style: 'bold', wish: CARD_WISHES.ar.beloved[0]!, mark: false },
     ];
@@ -137,13 +157,17 @@ describe('real card render (needs chrome-headless-shell)', () => {
       expect([b.readUInt32BE(16), b.readUInt32BE(20)]).toEqual([1024, 1536]);   // IHDR width, height
       expect(b.length).toBeGreaterThan(50_000);
     }
+    const col = join(out, 'fonts.png');
+    await port.fonts({ name: "G'ayrat", design: 'aurora', language: 'uz', outPath: col });
+    const cb = readFileSync(col);
+    expect([cb.readUInt32BE(16), cb.readUInt32BE(20)]).toEqual([1024, 1536]);
     const mp4 = join(out, 'clip.mp4');
     const r = await port.video({ ...samples[0]!, outPath: mp4 });
     expect(r).toEqual({ frames: 180, fps: 30 });
     expect(statSync(mp4).size).toBeGreaterThan(100_000);
     const head = readFileSync(mp4).subarray(0, 64).toString('latin1');
     expect(head).toContain('ftyp');
-    console.log(`card render: 3 stills + 1 clip in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
+    console.log(`card render: 3 stills + 1 collage + 1 clip in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     rmSync(out, { recursive: true, force: true });
   });
 });

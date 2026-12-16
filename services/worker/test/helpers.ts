@@ -35,6 +35,7 @@ export function fakePorts(o: { fail?: string; llmDelayMs?: number } = {}): { por
     card: {
       // a renderer that dies half way leaves a partial file behind: the handler must clean it up
       still: async (r) => { calls.card.push(['still', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
+      fonts: async (r) => { calls.card.push(['fonts', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
       video: async (r) => { calls.card.push(['video', r]); needsVideoExt(r.outPath); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 180, fps: 30 }; },
     },
   };

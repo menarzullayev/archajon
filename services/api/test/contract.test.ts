@@ -155,6 +155,7 @@ describe('response contract', () => {
     // ARCHA.61: the chat card (a job that is made, shown and its file fetched)
     await hit('get', '/internal/users/:id/card', { internal: true, path: { id: '2' } });
     await hit('post', '/internal/users/:id/card/unlock', { internal: true, path: { id: '2' }, body: { design: 'gold', lang: 'uz' } });
+    await hit('post', '/internal/users/:id/card/unlock-points', { internal: true, path: { id: '2' }, body: { key: 'card-pts-0001' } });
     const cardJob = await hit('post', '/internal/users/:id/card/jobs', { internal: true, path: { id: '2' }, body: { kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: 'Onajon, yangi yil muborak!', mark: true }, idempotencyKey: 'contract-card-0001' } });
     await hit('get', '/internal/users/:id/card/jobs/:jobId', { internal: true, path: { id: '2', jobId: cardJob.json.jobId } });
     mkdirSync(join(media, 'out'), { recursive: true });

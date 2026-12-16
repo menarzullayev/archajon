@@ -14,13 +14,17 @@ export interface GreetingPort {
   /** Renders to `outPath` (the caller owns temp-file/rename handling). */
   render(req: { name: string; recipientKind: string; language: string; outPath: string }): Promise<{ frames: number; fps: number }>;
 }
-export interface CardRequest { name: string; recipientKind: string; language: string; design: string; style: string; wish: string; mark: boolean; outPath: string }
+export interface CardRequest { name: string; recipientKind: string; language: string; design: string; style: string; wish: string; mark: boolean; signature?: string | null | undefined; outPath: string }
+/** The collage of the three lettering styles on one design, with the recipient's name (ARCHA.64 K6). */
+export interface CardFontsRequest { name: string; design: string; language: string; outPath: string }
 /** ARCHA.61: the chat card, drawn on the server. */
 export interface CardPort {
   /** A PNG of the finished card. */
   still(req: CardRequest): Promise<void>;
   /** The animated card: a 6 s h264 clip with a music-box tune. */
   video(req: CardRequest): Promise<{ frames: number; fps: number }>;
+  /** A PNG with the three lettering styles written with the name. */
+  fonts(req: CardFontsRequest): Promise<void>;
 }
 export interface Ports {
   llm: LlmPort;

@@ -17,6 +17,7 @@ export const COST_MICRO_USD = {
   greeting_video: 2_000,
   card_image: 3_000,    // ARCHA.61: a still of the Remotion composition, CPU only
   card_video: 8_000,    // ARCHA.61: 6 s of frames with audio, CPU only
+  card_fonts: 3_000,    // ARCHA.64: the lettering collage, a still like a card
   card_wish: 1_500,     // ARCHA.61: one short completion, like a poem
 } as const satisfies Record<EventPayload<'job.requested.v1'>['kind'], number>;
 

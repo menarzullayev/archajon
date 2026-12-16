@@ -44,24 +44,22 @@ describe('ARCHA.61 card: points items', () => {
   });
 });
 
-describe('ARCHA.61 card: premium design for Stars', () => {
-  it('an invoice for a premium design costs 15 Stars from the catalogue, in the language of the buyer', async () => {
+describe('ARCHA.64 card: every premium design for Stars (one purchase)', () => {
+  it('an invoice for the pack costs 12 Stars from the catalogue, titled in the language of the buyer', async () => {
     const u = uid();
-    const r = await invoice(u, 'card_design_gold', { lang: 'ru' });
+    const r = await invoice(u, 'card_design_all', { lang: 'ru' });
     expect(r.status).toBe(201);
-    expect(r.json.stars).toBe(15);
-    expect(tg.links[0]).toMatchObject({ title: 'Золото', stars: 15 });
+    expect(r.json.stars).toBe(12);
+    expect(tg.links[0]).toMatchObject({ title: 'Все премиум-дизайны', stars: 12 });
     const [row] = await sql`select item_id, meta from ledger.invoices where id = ${r.json.invoiceId}`;
-    expect(row).toMatchObject({ item_id: 'card_design_gold', meta: { designId: 'gold' } });
-    expect((await invoice(u, 'card_design_atlas')).json.stars).toBe(15);
+    expect(row).toMatchObject({ item_id: 'card_design_all', meta: { designId: 'all' } });
   });
-  it('a free or unknown design has no invoice: 404', async () => {
+  it('the single designs of ARCHA.61 are no longer sold (their catalogue rows are closed); a free or unknown design has no invoice either: 404', async () => {
     const u = uid();
-    expect((await invoice(u, 'card_design_classic')).status).toBe(404);
-    expect((await invoice(u, 'card_design_nope')).status).toBe(404);
+    for (const item of ['card_design_gold', 'card_design_atlas', 'card_design_classic', 'card_design_nope']) expect((await invoice(u, item)).status, item).toBe(404);
   });
   it('a catalogue row for a design that is not premium still makes no invoice (the catalogue cannot sell a free design)', async () => {
-    await admin`insert into ledger.price_catalog(item_id, kind, points, stars, valid_from) values ('card_design_classic', 'design_unlock', null, 15, now() - interval '1 minute')`;
+    await admin`insert into ledger.price_catalog(item_id, kind, points, stars, valid_from) values ('card_design_classic', 'design_unlock', null, 12, now() - interval '1 minute')`;
     try {
       expect((await invoice(uid(), 'card_design_classic')).status).toBe(404);
     } finally {
@@ -70,36 +68,59 @@ describe('ARCHA.61 card: premium design for Stars', () => {
   });
   it('pre-checkout accepts the invoice amount only, for its owner only', async () => {
     const u = uid();
-    const r = await invoice(u, 'card_design_gold'); const p = await payloadOf(r.json.invoiceId);
-    expect((await post('/v1/stars/pre-checkout', { userId: u, invoicePayload: p, totalAmount: 15, currency: 'XTR' })).json).toEqual({ ok: true });
+    const r = await invoice(u, 'card_design_all'); const p = await payloadOf(r.json.invoiceId);
+    expect((await post('/v1/stars/pre-checkout', { userId: u, invoicePayload: p, totalAmount: 12, currency: 'XTR' })).json).toEqual({ ok: true });
     expect((await post('/v1/stars/pre-checkout', { userId: u, invoicePayload: p, totalAmount: 1, currency: 'XTR' })).json).toMatchObject({ ok: false });
-    expect((await post('/v1/stars/pre-checkout', { userId: uid(), invoicePayload: p, totalAmount: 15, currency: 'XTR' })).json).toMatchObject({ ok: false });
+    expect((await post('/v1/stars/pre-checkout', { userId: uid(), invoicePayload: p, totalAmount: 12, currency: 'XTR' })).json).toMatchObject({ ok: false });
   });
-  it('paying grants the design for good (source stars), says which one, and the same charge twice grants nothing more', async () => {
+  it('paying grants the pack for good (source stars), says "all", and the same charge twice grants nothing more', async () => {
     const u = uid();
-    const r = await invoice(u, 'card_design_atlas'); const p = await payloadOf(r.json.invoiceId);
-    const a = await paid(u, p, 15, `tgc-${u}-1`);
-    expect(a.json).toMatchObject({ duplicate: false, kind: 'item', design: 'atlas' });
-    expect(await owns(u, 'card_design_atlas')).toBe('stars');
-    const b = await paid(u, p, 15, `tgc-${u}-1`);
-    expect(b.json).toMatchObject({ duplicate: true, kind: 'item', design: 'atlas' });
+    const r = await invoice(u, 'card_design_all'); const p = await payloadOf(r.json.invoiceId);
+    const a = await paid(u, p, 12, `tgc-${u}-1`);
+    expect(a.json).toMatchObject({ duplicate: false, kind: 'item', design: 'all' });
+    expect(await owns(u, 'card_design_all')).toBe('stars');
+    const b = await paid(u, p, 12, `tgc-${u}-1`);
+    expect(b.json).toMatchObject({ duplicate: true, kind: 'item', design: 'all' });
     expect(await count(sql`select count(*) n from ledger.stars_payments where user_id = ${u}`)).toBe(1);
-    expect(await count(sql`select count(*) n from ledger.entitlements where user_id = ${u} and item_id = 'card_design_atlas'`)).toBe(1);
+    expect(await count(sql`select count(*) n from ledger.entitlements where user_id = ${u} and item_id = 'card_design_all'`)).toBe(1);
   });
   it('a payment with the wrong amount grants nothing', async () => {
     const u = uid();
-    const r = await invoice(u, 'card_design_gold'); const p = await payloadOf(r.json.invoiceId);
-    expect((await paid(u, p, 14, `tgc-${u}-w`)).status).toBe(422);
-    expect(await owns(u, 'card_design_gold')).toBeUndefined();
+    const r = await invoice(u, 'card_design_all'); const p = await payloadOf(r.json.invoiceId);
+    expect((await paid(u, p, 11, `tgc-${u}-w`)).status).toBe(422);
+    expect(await owns(u, 'card_design_all')).toBeUndefined();
   });
-  it('a refunded design payment takes the design back, and only that design', async () => {
+  it('a refunded pack payment takes the pack back and nothing else', async () => {
     const u = uid();
-    const g = await payloadOf((await invoice(u, 'card_design_gold')).json.invoiceId);
-    const a = await payloadOf((await invoice(u, 'card_design_atlas')).json.invoiceId);
-    await paid(u, g, 15, `tgc-${u}-g`); await paid(u, a, 15, `tgc-${u}-a`);
+    await admin`insert into ledger.entitlements(user_id, item_id, source) values (${u}, 'card_design_atlas', 'stars')`;   // bought one by one before ARCHA.64
+    const p = await payloadOf((await invoice(u, 'card_design_all')).json.invoiceId);
+    await paid(u, p, 12, `tgc-${u}-g`);
     expect((await post('/v1/stars/refund', { telegramChargeId: `tgc-${u}-g` })).json).toMatchObject({ refunded: true });
-    expect(await owns(u, 'card_design_gold')).toBeUndefined();
+    expect(await owns(u, 'card_design_all')).toBeUndefined();
     expect(await owns(u, 'card_design_atlas')).toBe('stars');
+  });
+  it('an invoice for a single design that was open before ARCHA.64 is still paid at its own price (nobody loses what they started)', async () => {
+    const u = uid(); const payload = `inv:${crypto.randomUUID()}`;
+    await admin`insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta) values (${u}, 'card_design_gold', 15, ${payload}, 'created', now() + interval '1 hour', '{"designId":"gold"}'::jsonb)`;
+    expect((await paid(u, payload, 15, `tgc-${u}-old`)).json).toMatchObject({ duplicate: false, design: 'gold' });
+    expect(await owns(u, 'card_design_gold')).toBe('stars');
+  });
+});
+
+describe('ARCHA.64 card: every premium design for points', () => {
+  it('costs 3 points (item all_card_designs), is owned for good, and a second try says already owned without charging', async () => {
+    const u = uid(); await credit(u, 5);
+    expect((await spend(u, 'all_card_designs', `ad-${u}-1`)).json).toMatchObject({ charged: 3, balance: 2, duplicate: false });
+    expect(await owns(u, 'all_card_designs')).toBe('points');
+    const again = await spend(u, 'all_card_designs', `ad-${u}-2`);
+    expect([again.status, again.json]).toEqual([409, { error: 'ALREADY_OWNED' }]);
+    expect(await balanceOf(u)).toBe(2);
+  });
+  it('with too few points nothing is owned and nothing is taken', async () => {
+    const u = uid(); await credit(u, 2);
+    expect((await spend(u, 'all_card_designs', `ad-${u}-x`)).json).toEqual({ error: 'INSUFFICIENT_POINTS' });
+    expect(await owns(u, 'all_card_designs')).toBeUndefined();
+    expect(await balanceOf(u)).toBe(2);
   });
 });
 

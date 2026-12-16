@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
-import { CARD_TEXT, InvoicePayload, PRO_SUBSCRIPTION, findPack, isPremiumDesign, type CardDesign, type InvoiceRequest } from '@archajon/shared';
+import { CARD_ALL_ITEM, CARD_TEXT, CARD_TEXT64, InvoicePayload, PRO_SUBSCRIPTION, findPack, isPremiumDesign, type CardDesign, type InvoiceRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 
@@ -20,6 +20,8 @@ export const LETTER_ALL = 'letters_unlock_all_stars';
 export const MAX_OPEN_INVOICES = 10;
 const INV_PREFIX = 'inv:';
 const DESIGN_PREFIX = 'card_design_';
+/** ARCHA.64 K4: `card_design_all` is the one purchase that opens every premium design; `card_design_<id>` (gold, atlas) was sold before and stays valid for the invoices already open. */
+const isDesignId = (id: string): boolean => id === 'all' || isPremiumDesign(id);
 const BAD = { ok: false as const, error: "To'lov ma'lumoti noto'g'ri." };
 
 /** Legacy stateless payload (JSON of kind/item/user): only built-in packs and Pro, price from the shared constants. */
@@ -69,7 +71,7 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
   }
   if (inv.item_id.startsWith(DESIGN_PREFIX)) {
     const designId = inv.item_id.slice(DESIGN_PREFIX.length);
-    return isPremiumDesign(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;
+    return isDesignId(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;
   }
   if (inv.item_id === LETTER_ONE || inv.item_id === LETTER_ALL) {
     const ownerId = Number(m['ownerId']); const letterId = inv.item_id === LETTER_ONE ? Number(m['letterId']) : null;
@@ -125,8 +127,8 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
     if (row.kind === 'subscription') { subscription = true; title = n.pro; description = n.proDesc; }
     else if (row.kind === 'design_unlock') {
       const designId = row.item_id.slice(DESIGN_PREFIX.length);
-      if (!row.item_id.startsWith(DESIGN_PREFIX) || !isPremiumDesign(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
-      title = CARD_TEXT[r.lang].designs[designId as CardDesign]; description = n.designDesc; meta = { designId };
+      if (!row.item_id.startsWith(DESIGN_PREFIX) || !isDesignId(designId)) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+      title = row.item_id === CARD_ALL_ITEM ? CARD_TEXT64[r.lang].packTitle : CARD_TEXT[r.lang].designs[designId as CardDesign]; description = n.designDesc; meta = { designId };
     }
     else { title = n.pack(row.points ?? 0); description = n.packDesc; meta = { points: row.points }; }
   }

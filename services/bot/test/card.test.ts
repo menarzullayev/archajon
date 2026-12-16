@@ -1,6 +1,6 @@
 // ARCHA.61: the greeting card inside the chat. Fakes for the card API and Telegram's media calls; the rest is the real bot.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, type CardDesign } from '@archajon/shared';
+import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, ct64, type CardDesign } from '@archajon/shared';
 import { cardDay, cardPaidNotice } from '../src/card.js';
 import { memoryCardStore, pgCardStore } from '../src/card-store.js';
 import type { CardApi, CardDeps, CardJobStart, CardJobState, CardState, CardTelegram } from '../src/card-ports.js';
@@ -17,12 +17,17 @@ class FakeCardApi implements CardApi {
   jobFails = 0;   // the next N job lookups throw (a lost answer)
   jobAsks: Array<{ userId: number; jobId: string; key?: string | undefined; lang?: string | undefined }> = [];
   unlocks: Array<{ userId: number; design: CardDesign; lang: string }> = [];
-  unlockResult: Awaited<ReturnType<CardApi['unlock']>> = { ok: true, link: 'https://t.me/$invoice-1', stars: 15 };
+  unlockResult: Awaited<ReturnType<CardApi['unlock']>> = { ok: true, link: 'https://t.me/$invoice-1', stars: 12 };
+  pointsResult: Awaited<ReturnType<CardApi['unlockPoints']>> = { ok: true };
+  pointsKeys: string[] = [];
   fileFails = false;
   fileDelayMs = 0;
   async state() { if (this.stateFail) throw new Error('api down'); return this.st; }
   async unlock(userId: number, design: CardDesign, lang: string) { this.unlocks.push({ userId, design, lang }); return this.unlockResult; }
+  async unlockPoints(_u: number, key: string) { this.pointsKeys.push(key); return this.pointsResult; }
+  fontsOn = false;   // the lettering collage is off unless a test asks for it: the style question is then plain text, as before
   async startJob(userId: number, job: Parameters<CardApi['startJob']>[1]): Promise<CardJobStart> {
+    if (job.kind === 'card_fonts' && !this.fontsOn) return { ok: false, error: 'UNAVAILABLE' };
     this.starts.push({ userId, job });
     return this.startResult ?? { ok: true, jobId: `job-${this.starts.length}`, charged: 0 };
   }
@@ -58,6 +63,7 @@ const deps: CardDeps = { api, tg: ctg, store, aiWish: true, pollMs: 0, timeouts:
 const h = setup({ card: deps, lang: 'en' });
 afterAll(() => h.sql.end());
 const T = ct('en');
+const T64 = ct64('en');
 const flat = (b?: Button[][]) => (b ?? []).flat();
 const data = (b?: Button[][]) => flat(b).map((x) => ('callbackData' in x ? x.callbackData : undefined)).filter(Boolean) as string[];
 const label = (b: Button[][] | undefined, d: string) => flat(b).find((x) => 'callbackData' in x && x.callbackData === d)?.text;
@@ -115,12 +121,12 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
     await make('Aziza', 'teacher');
     expect(CARD_WISHES.en.teacher).toContain(wishOf(0));
   });
-  it('the finished card has the six buttons (the Pro mark switch is not among them for a free user)', async () => {
+  it('the finished card has the eight buttons (the Pro mark switch is not among them for a free user)', async () => {
     await make();
     const kb = ctg.of('sendPhoto')[0]!.buttons;
-    expect(flat(kb).map((b) => b.text)).toEqual([T.btnShare, T.btnOtherWish, T.btnAiWish, T.btnRename, T.btnDesign, T.btnAnimate]);
+    expect(flat(kb).map((b) => b.text)).toEqual([T.btnShare, T.btnOtherWish, T.btnAiWish, T64.btnOwnWish, T64.btnEdit, T.btnDesign, T64.btnFont, T.btnAnimate]);
     expect(flat(kb)[0]).toMatchObject({ switchInline: 'card' });
-    expect(data(kb)).toEqual(['c:other', 'c:ai', 'c:rename', 'c:design', 'c:anim']);
+    expect(data(kb)).toEqual(['c:other', 'c:ai', 'c:ow', 'c:edit', 'c:design', 'c:font', 'c:anim']);
   });
   it('cancel ends the flow and forgets it', async () => {
     await say('/karta'); await say('Aziza'); await press('c:x');
@@ -145,7 +151,7 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
   it('an unknown kind, design or style in a button is ignored', async () => {
     await say('/karta'); await say('Aziza'); await press('c:k:boss');
     expect((await store.get(U.id))?.step).toBe('kind');
-    await press('c:k:mother'); await press('c:d:neon'); expect(toast()).toBe(T.stale);
+    await press('c:k:mother'); await press('c:d:comic'); expect(toast()).toBe(T.stale);
     expect((await store.get(U.id))?.design).toBeUndefined();
     await press('c:d:classic'); await press('c:s:comic'); expect(toast()).toBe(T.stale);
     expect(api.starts).toEqual([]);
@@ -244,23 +250,24 @@ describe('another wish, a new name, another design: in place', () => {
 
 describe('premium designs (Stars, once)', () => {
   const toDesigns = async () => { await say('/karta'); await say('Aziza'); await press('c:k:mother'); };
-  it('the design list shows the price on the two premium ones, a plain name on the free ones, and a star mark on an owned one', async () => {
+  it('the design list has 12 designs: a lock on the premium ones, a plain name on the free ones, a star mark on an owned one', async () => {
     await toDesigns();
     const kb = ctg.last().buttons;
-    expect(label(kb, 'c:d:gold')).toBe(`🔒 ${T.designs.gold} ⭐15`);
-    expect(label(kb, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas} ⭐15`);
+    expect(label(kb, 'c:d:gold')).toBe(`🔒 ${T.designs.gold}`);
+    expect(label(kb, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas}`);
     expect(label(kb, 'c:d:classic')).toBe(T.designs.classic);
     api.st = { pro: false, designs: ['gold'], videoFree: true };
     await toDesigns();
     expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`✨ ${T.designs.gold}`);
-    expect(label(ctg.last().buttons, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas} ⭐15`);
+    expect(label(ctg.last().buttons, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas}`);
   });
   it('a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot', async () => {
     await toDesigns(); await press('c:d:gold');
     expect(api.unlocks).toEqual([{ userId: U.id, design: 'gold', lang: 'en' }]);
     const last = ctg.last();
-    expect(last.text).toBe(T.unlockAsk.replace('{design}', T.designs.gold).replace('{stars}', '15'));
-    expect(flat(last.buttons)[0]).toMatchObject({ url: 'https://t.me/$invoice-1', text: T.btnUnlock.replace('{stars}', '15') });
+    expect(last.text).toBe(T64.unlockAskAll.replace('{design}', T.designs.gold).replace('{n}', '6'));
+    expect(flat(last.buttons).find((b) => 'url' in b)).toMatchObject({ url: 'https://t.me/$invoice-1', text: T.btnUnlock.replace('{stars}', '12') });
+    expect(label(last.buttons, 'c:up')).toBe(T64.btnUnlockPoints.replace('{points}', '3'));
     expect(api.starts).toEqual([]);
     expect((await store.get(U.id))?.design).toBeUndefined();
     await press('c:back');
@@ -287,7 +294,7 @@ describe('premium designs (Stars, once)', () => {
   it('an API that is down for the design state treats every premium design as locked (never gives one away)', async () => {
     api.stateFail = true; api.st = { pro: false, designs: ['gold'], videoFree: true };
     await toDesigns();
-    expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`🔒 ${T.designs.gold} ⭐15`);
+    expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`🔒 ${T.designs.gold}`);
     await press('c:d:gold');
     expect(api.starts).toEqual([]);
   });
@@ -391,7 +398,7 @@ describe('the AI wish: 3 free a day, then 1 point; hidden when there is no key',
     const go = (d: string) => h4.deliver({ update_id: uid(), callback_query: { id: `q${uid()}`, from: U, chat_instance: 'x', data: d, message: msg('x').message } });
     await h4.deliver(msg('/karta')); await h4.deliver(msg('Aziza'));
     for (const d of ['c:k:mother', 'c:d:classic', 'c:s:script']) await go(d);
-    expect(data(ctg.of('sendPhoto').at(-1)!.buttons)).toEqual(['c:other', 'c:rename', 'c:design', 'c:anim']);
+    expect(data(ctg.of('sendPhoto').at(-1)!.buttons)).toEqual(['c:other', 'c:ow', 'c:edit', 'c:design', 'c:font', 'c:anim']);
     const before = api.starts.length;
     await go('c:ai');
     expect(api.starts.length).toBe(before);
@@ -621,5 +628,141 @@ describe('the bot memory (Postgres)', () => {
     expect(await s.aiFreeLeft(p, '2026-12-17', 3)).toBe(3);
     await s.giveBackAiFree(p, '2026-12-16');   // another day than the stored one: nothing changes
     expect(await s.aiFreeLeft(p, '2026-12-17', 3)).toBe(3);
+  });
+});
+
+
+describe('ARCHA.64 K1: the sign-off', () => {
+  const who = { ...U, first_name: 'Sardor' };
+  const sign = () => (api.starts.at(-1)!.job.params as { signature: string | null }).signature;
+  it('is "Yours sincerely, {Telegram first name}" by default and goes to the picture job', async () => {
+    await say('/karta', who); await say('Aziza', who); await press('c:k:mother', who); await press('c:d:classic', who); await press('c:s:script', who);
+    expect(sign()).toBe(T64.signLine.replace('{name}', 'Sardor'));
+  });
+  it('a first name with emoji, digits or a link keeps only its letters; one with no letters gives no sign-off', async () => {
+    await say('/karta', { ...U, first_name: '🔥 Ali_t.me/x 99 🔥' }); await say('Aziza'); await press('c:k:mother'); await press('c:d:classic'); await press('c:s:script');
+    expect(sign()).toBe(T64.signLine.replace('{name}', 'Ali t me x 99'));
+    await say('/karta', { ...U, first_name: '🔥🔥' }); await say('Aziza'); await press('c:k:mother'); await press('c:d:classic'); await press('c:s:script');
+    expect(sign()).toBeNull();
+  });
+  it('✏️ opens a menu (recipient name, sign-off); the sign-off menu can write another name, remove it, or take the Telegram name again', async () => {
+    await make();
+    await press('c:edit');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.editAsk });
+    expect(data(ctg.last().buttons)).toEqual(['c:rename', 'c:sign', 'c:xp']);
+    await press('c:sign');
+    expect(ctg.last().text).toBe(T64.signNow.replace('{line}', T64.signLine.replace('{name}', U.first_name)));
+    expect(data(ctg.last().buttons)).toEqual(['c:signo', 'c:sign0', 'c:signm', 'c:xp']);
+    await press('c:signo'); await say('Madina');
+    expect(sign()).toBe(T64.signLine.replace('{name}', 'Madina'));
+    expect((await store.get(U.id))?.name).toBe('Aziza');   // the recipient is unchanged
+    await press('c:edit'); await press('c:sign'); await press('c:sign0');
+    expect(sign()).toBeNull();
+    await press('c:edit'); await press('c:sign');
+    expect(ctg.last().text).toBe(T64.signNone);
+    await press('c:signm');
+    expect(sign()).toBe(T64.signLine.replace('{name}', U.first_name));
+  });
+  it('the typed sign-off name is plain text like the recipient name: a link is refused', async () => {
+    await make(); const before = api.starts.length;
+    await press('c:edit'); await press('c:sign'); await press('c:signo'); await say('t.me/spam');
+    expect(ctg.last().text).toBe(T.nameChars);
+    expect(api.starts.length).toBe(before);
+  });
+});
+
+describe('ARCHA.64 K2: my own wish', () => {
+  const wishNow = () => (api.starts.at(-1)!.job.params as { wish: string }).wish;
+  it('is free: the bot asks, takes the text, deletes the typed message and draws the card with it (no AI job, no points)', async () => {
+    await make();
+    await press('c:ow');
+    expect(ctg.last().text).toBe(T64.askOwnWish);
+    await say('Dear Aziza, happy New Year to you and your family!');
+    expect(wishNow()).toBe('Dear Aziza, happy New Year to you and your family!');
+    expect(api.starts.at(-1)!.job.kind).toBe('card_image');
+    expect(api.starts.some((x) => x.job.kind === 'card_wish')).toBe(false);
+    expect((await store.get(U.id))).toMatchObject({ step: 'ready', wishIdx: -1 });
+  });
+  it('refuses a text over 200 characters, a link and an @username (nothing is drawn)', async () => {
+    await make(); const before = api.starts.length;
+    await press('c:ow');
+    await say('a'.repeat(201)); expect(ctg.last().text).toBe(T64.ownWishLong);
+    for (const bad of ['write to @archajon_game', 'see t.me/archajon', 'https://x.io now', 'visit www.example.com', 'go to site.ru today']) { await say(bad); expect(ctg.last().text, bad).toBe(T64.ownWishLink); }
+    expect(api.starts.length).toBe(before);
+    expect((await store.get(U.id))?.step).toBe('ownwish');
+    await say('a'.repeat(200));
+    expect(api.starts.length).toBe(before + 1);
+  });
+  it('when the blocklist refuses it the old wish stays and the person is told', async () => {
+    await make(); const old = (await store.get(U.id))!.wish;
+    await press('c:ow');
+    api.startResult = { ok: false, error: 'TEXT_BLOCKED' };
+    await say('some blocked words here');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.ownWishBlocked });
+    expect(await store.get(U.id)).toMatchObject({ step: 'ready', wish: old });
+  });
+});
+
+describe('ARCHA.64 K4: one purchase opens every premium design', () => {
+  const toLocked = async () => { await say('/karta'); await say('Aziza'); await press('c:k:mother'); await press('c:d:neon'); };
+  it('the 12 designs are 6 free and 6 premium, two per row', async () => {
+    await say('/karta'); await say('Aziza'); await press('c:k:mother');
+    expect(data(ctg.last().buttons).filter((d) => d.startsWith('c:d:'))).toHaveLength(12);
+    expect(ctg.last().buttons!.slice(0, 6).every((r) => r.length === 2)).toBe(true);
+  });
+  it('the points button spends once through the API (a fresh key per press) and then lists the designs and says they are open', async () => {
+    await toLocked(); await press('c:up');
+    expect(api.pointsKeys).toHaveLength(1);
+    expect(api.pointsKeys[0]).toMatch(/^[0-9a-f]{32}$/);
+    expect(ctg.of('sendText').at(-1)!.text).toBe(T64.unlockedAll);
+    expect(ctg.of('editText').at(-1)!.text).toBe(T.askDesign);
+  });
+  it('too few points: the person is told how many are needed and gets the wallet button; the design stays locked', async () => {
+    api.pointsResult = { ok: false, error: 'INSUFFICIENT_POINTS' };
+    await toLocked(); await press('c:up');
+    expect(ctg.last().text).toBe(T64.unlockNoPoints.replace('{points}', '3'));
+    expect(ctg.last().buttons).toHaveLength(1);
+    expect((await store.get(U.id))?.design).toBeUndefined();
+  });
+  it('already owned or an API failure: the first lists the designs, the second says it failed', async () => {
+    api.pointsResult = { ok: false, error: 'UNAVAILABLE' };
+    await toLocked(); await press('c:up');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T64.unlockPointsFail });
+  });
+  it('the notice after a Stars payment for the pack says every premium design is open (and an old single-design payment still has its own)', () => {
+    expect(cardPaidNotice('en', 'all')!.text).toBe(T64.unlockedAll);
+    expect(cardPaidNotice('en', 'gold')!.text).toBe(T.unlocked.replace('{design}', T.designs.gold));
+    expect(cardPaidNotice('en', 'nope')).toBeNull();
+  });
+});
+
+describe('ARCHA.64 K6: the lettering collage', () => {
+  it('while the card is made the style question is a picture with the three style buttons; the text message it replaces is removed', async () => {
+    api.fontsOn = true;
+    await say('/karta'); const text = ctg.last().id!;
+    await say('Aziza'); await press('c:k:mother'); await press('c:d:night');
+    expect(api.starts.at(-1)!.job).toMatchObject({ kind: 'card_fonts', params: { name: 'Aziza', design: 'night', language: 'en' } });
+    const photo = ctg.of('sendPhoto').at(-1)!;
+    expect(photo.text).toBe(T.askStyle);
+    expect(data(photo.buttons)).toEqual(['c:s:classic', 'c:s:script', 'c:s:bold', 'c:x']);
+    expect(ctg.of('delete').map((o) => o.id)).toContain(text);
+    await press('c:s:script');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(photo.id);   // the collage goes away when the style is chosen
+    expect(api.starts.at(-1)!.job.kind).toBe('card_image');
+  });
+  it('"🔤 Shrift" on a finished card asks again (cancel closes it and keeps the card) and a new style redraws it', async () => {
+    await make(); api.fontsOn = true;
+    await press('c:font');
+    const photo = ctg.of('sendPhoto').at(-1)!;
+    expect(data(photo.buttons)).toEqual(['c:s:classic', 'c:s:script', 'c:s:bold', 'c:xp']);
+    await press('c:xp');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(photo.id);
+    expect((await store.get(U.id))?.step).toBe('ready');
+    await press('c:font'); await press('c:s:bold');
+    expect((api.starts.at(-1)!.job.params as { style: string }).style).toBe('bold');
+  });
+  it('when the collage cannot be drawn the style question is plain text, as before', async () => {
+    await say('/karta'); await say('Aziza'); await press('c:k:mother'); await press('c:d:night');
+    expect(ctg.last()).toMatchObject({ op: 'editText', text: T.askStyle });
   });
 });

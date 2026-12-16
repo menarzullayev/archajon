@@ -2672,6 +2672,100 @@
           "why": "yangi env yo'q; bot.user_state qatoridan foydalanadi (migratsiya 0042 faqat API/ledger uchun)"
         }
       }
+    },
+    {
+      "id": "B37",
+      "moneyCritical": true,
+      "name": "Tabrik kartasi qo'shimchalari (ARCHA.64 K1, K2, K4, K6): imzo (Telegram ismi, ✏️ menyusida boshqa ism yoki olib tashlash), ✍️ o'z tilagi (bepul, 200 belgi, havola va @ rad), 12 dizayn bitta to'lov bilan (3 ball yoki ⭐12), 🔤 shrift kollaji",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/card.ts::case 'sign':",
+            "grep:services/bot/src/card.ts::case 'ow':",
+            "grep:services/bot/src/card.ts::case 'up':",
+            "grep:services/bot/src/card.ts::case 'font':",
+            "grep:services/bot/src/card.ts::async function askStyle"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::the typed sign-off name is plain text like the recipient name",
+            "test:services/bot/test/card.test.ts::refuses a text over 200 characters, a link and an @username",
+            "test:services/bot/test/card.test.ts::a first name with emoji, digits or a link keeps only its letters"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::too few points: the person is told how many are needed",
+            "test:services/bot/test/card.test.ts::the points button spends once through the API"
+          ]
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::async unlockPoints",
+            "test:services/bot/test/card-ports.test.ts::unlockPoints: posts the key to /unlock-points"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::the sign-off line of every language",
+            "test:packages/shared/test/card.test.ts::every language has every key, non-empty, with the same {placeholders} as uz",
+            "grep:packages/shared/src/card-i18n64.ts::export const CARD_TEXT64"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::goes to the picture job",
+            "test:services/bot/test/card.test.ts::opens a menu (recipient name, sign-off)",
+            "test:services/bot/test/card.test.ts::is free: the bot asks, takes the text",
+            "test:services/bot/test/card.test.ts::when the blocklist refuses it the old wish stays",
+            "test:services/bot/test/card.test.ts::the 12 designs are 6 free and 6 premium",
+            "test:services/bot/test/card.test.ts::while the card is made the style question is a picture",
+            "test:services/bot/test/card.test.ts::when the collage cannot be drawn the style question is plain text"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/card.test.ts::a second press while the card is being drawn is told to wait"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B37-sign-default",
+            "mutation:B37-sign-sent",
+            "mutation:B37-sign-mine",
+            "mutation:B37-sign-vs-name",
+            "mutation:B37-sign-step-text",
+            "mutation:B37-ownwish-check",
+            "mutation:B37-ownwish-restore",
+            "mutation:B37-unlock-points-key",
+            "mutation:B37-unlock-no-points",
+            "mutation:B37-unlock-points-price",
+            "mutation:B37-paid-notice-all",
+            "mutation:B37-fonts-fallback",
+            "mutation:B37-fonts-cleanup",
+            "mutation:B37-fonts-text-removed"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B37"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "yangi sozlama yo'q: karta oqimi mavjud CARD_CHAT bayrog'i ostida"
+        }
+      }
     }
   ]
 }

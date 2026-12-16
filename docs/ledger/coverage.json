@@ -2013,9 +2013,9 @@
           "evidence": [
             "test:services/ledger/test/card.test.ts::an AI wish costs 1 point",
             "test:services/ledger/test/card.test.ts::the first animated card is free, the second costs 2",
-            "test:services/ledger/test/card.test.ts::an invoice for a premium design costs 15 Stars",
-            "test:services/ledger/test/card.test.ts::paying grants the design for good",
-            "test:services/ledger/test/card.test.ts::a refunded design payment takes the design back",
+            "test:services/ledger/test/card.test.ts::an invoice for the pack costs 12 Stars",
+            "test:services/ledger/test/card.test.ts::paying grants the pack for good",
+            "test:services/ledger/test/card.test.ts::a refunded pack payment takes the pack back",
             "test:services/ledger/test/card.test.ts::a payment with the wrong amount grants nothing",
             "test:services/ledger/test/card.test.ts::a design invoice row that is not a premium design is never accepted"
           ]
@@ -2032,7 +2032,6 @@
           "evidence": [
             "mutation:L32-ai-wish-price",
             "mutation:L32-video-price",
-            "mutation:L32-design-price",
             "mutation:L32-video-free-flag",
             "mutation:L32-ai-wish-reason",
             "mutation:L32-design-grant",
@@ -2120,6 +2119,81 @@
         "ops": {
           "status": "na",
           "why": "jadval yo'q; migratsiya 0042 narx qatorlarini qo'shadi"
+        }
+      }
+    },
+    {
+      "id": "L35",
+      "name": "Premium dizaynlar bitta to'lov bilan (ARCHA.64 K4): barchasi ⭐12 (hisob-faktura `card_design_all`) yoki 3 ball (`all_card_designs`), yakka gold/atlas sotuvi yopildi (egalari saqlanadi), migratsiya 0042",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0043_card_designs_all.sql::'card_design_all', 'design_unlock', null, 12",
+            "grep:packages/db/migrations/0043_card_designs_all.sql::card_fonts"
+          ]
+        },
+        "dbfn": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0043_card_designs_all.sql::create or replace function jobs.enqueue",
+            "test:services/worker/test/enqueue.test.ts::accepts every valid shape and refuses every invalid one"
+          ]
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/invoices.ts::CARD_ALL_ITEM",
+            "grep:services/ledger/src/invoices.ts::const isDesignId",
+            "grep:services/ledger/src/spend.ts::all_card_designs"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::CARD_ALL_ITEM",
+            "grep:services/api/src/routes/card-internal.ts::CARD_ALL_POINTS_ITEM"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an invoice for the pack costs 12 Stars",
+            "test:services/ledger/test/card.test.ts::paying grants the pack for good",
+            "test:services/ledger/test/card.test.ts::a refunded pack payment takes the pack back",
+            "test:services/ledger/test/card.test.ts::costs 3 points (item all_card_designs)",
+            "test:services/ledger/test/card.test.ts::an invoice for a single design that was open before ARCHA.64 is still paid",
+            "test:services/ledger/test/card.test.ts::the single designs of ARCHA.61 are no longer sold"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/spend.ts::pg_advisory_xact_lock",
+            "test:services/ledger/test/card.test.ts::paying grants the pack for good"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L35-pack-stars",
+            "mutation:L35-old-designs-closed",
+            "mutation:L35-pack-title",
+            "mutation:L35-pack-id-check",
+            "mutation:L35-points-owned",
+            "mutation:L35-migration-designs",
+            "mutation:L35-migration-signature"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L35"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
         }
       }
     }

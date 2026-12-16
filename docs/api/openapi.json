@@ -15239,7 +15239,7 @@
         "tags": [
           "internal"
         ],
-        "summary": "A Stars invoice link for one premium card design (15 Stars, owned for good once paid; bot, HMAC)",
+        "summary": "A Stars invoice link for the pack that opens EVERY premium card design (12 Stars, owned for good once paid; bot, HMAC)",
         "operationId": "postInternalUsersIdCardUnlock",
         "security": [
           {
@@ -15273,7 +15273,11 @@
                       "gifts",
                       "registan",
                       "gold",
-                      "atlas"
+                      "atlas",
+                      "diamond",
+                      "neon",
+                      "aurora",
+                      "suzani"
                     ]
                   },
                   "lang": {
@@ -15436,12 +15440,179 @@
         }
       }
     },
+    "/internal/users/{id}/card/unlock-points": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "ARCHA.64: every premium card design for points (3 points through the ledger; the key is the person's press; bot, HMAC)",
+        "operationId": "postInternalUsersIdCardUnlockPoints",
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{8,32}$"
+                  }
+                },
+                "required": [
+                  "key"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "charged": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "balance": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "duplicate": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "charged",
+                    "balance",
+                    "duplicate"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_ID, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "error codes: INSUFFICIENT_POINTS, ALREADY_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "error codes: PAYMENT_UNAVAILABLE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/users/{id}/card/jobs": {
       "post": {
         "tags": [
           "internal"
         ],
-        "summary": "Start a card picture (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)",
+        "summary": "Start a card picture (free), the lettering collage (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)",
         "operationId": "postInternalUsersIdCardJobs",
         "security": [
           {
@@ -15511,7 +15682,11 @@
                               "gifts",
                               "registan",
                               "gold",
-                              "atlas"
+                              "atlas",
+                              "diamond",
+                              "neon",
+                              "aurora",
+                              "suzani"
                             ]
                           },
                           "style": {
@@ -15529,6 +15704,17 @@
                           },
                           "mark": {
                             "type": "boolean"
+                          },
+                          "signature": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[\\p{L}][\\p{L}\\p{M}\\p{N} ,،'’ʻ‘`-]{0,62}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -15601,7 +15787,11 @@
                               "gifts",
                               "registan",
                               "gold",
-                              "atlas"
+                              "atlas",
+                              "diamond",
+                              "neon",
+                              "aurora",
+                              "suzani"
                             ]
                           },
                           "style": {
@@ -15619,6 +15809,17 @@
                           },
                           "mark": {
                             "type": "boolean"
+                          },
+                          "signature": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[\\p{L}][\\p{L}\\p{M}\\p{N} ,،'’ʻ‘`-]{0,62}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -15629,6 +15830,68 @@
                           "style",
                           "wish",
                           "mark"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "idempotencyKey": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{8,64}$"
+                      }
+                    },
+                    "required": [
+                      "kind",
+                      "params",
+                      "idempotencyKey"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "const": "card_fonts"
+                      },
+                      "params": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "design": {
+                            "type": "string",
+                            "enum": [
+                              "classic",
+                              "night",
+                              "snowfall",
+                              "lights",
+                              "gifts",
+                              "registan",
+                              "gold",
+                              "atlas",
+                              "diamond",
+                              "neon",
+                              "aurora",
+                              "suzani"
+                            ]
+                          },
+                          "language": {
+                            "type": "string",
+                            "enum": [
+                              "uz",
+                              "ru",
+                              "en",
+                              "kk",
+                              "tg",
+                              "tr",
+                              "ar"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "name",
+                          "design",
+                          "language"
                         ],
                         "additionalProperties": false
                       },

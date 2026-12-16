@@ -25,7 +25,7 @@
         "test/events.test.ts > event contract: payload samples > every invalid sample is still rejected (negative test)",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
-      "seconds": 0.9
+      "seconds": 1
     },
     {
       "id": "EV03-schema-weaken",
@@ -37,7 +37,7 @@
         "test/events.test.ts > event contract: payload samples > every invalid sample is still rejected (negative test)",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
       ],
-      "seconds": 1
+      "seconds": 0.9
     },
     {
       "id": "EV04-schema-weaken",
@@ -74,7 +74,7 @@
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "EV07-schema-weaken",
@@ -100,7 +100,7 @@
         "test/events.test.ts > event contract: payload samples > every valid sample (an old payload as it was published) still parses with the current schema",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "EV09-schema-weaken",
@@ -113,7 +113,7 @@
         "test/events.test.ts > event contract: payload samples > every invalid sample is still rejected (negative test)",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "EV10-schema-weaken",
@@ -138,7 +138,7 @@
         "test/events.test.ts > event contract: payload samples > every valid sample (an old payload as it was published) still parses with the current schema",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "EV12-schema-weaken",
@@ -151,7 +151,7 @@
         "test/events.test.ts > event contract: payload samples > every invalid sample is still rejected (negative test)",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "EV13-schema-weaken",
@@ -174,7 +174,7 @@
         "the detector sees every kind of breaking change and lets an optional field through",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > the detector sees every kind of breaking change and lets an optional field through"
       ],
-      "seconds": 1
+      "seconds": 0.9
     },
     {
       "id": "EV14-detector-required",
@@ -184,7 +184,7 @@
         "the detector sees every kind of breaking change and lets an optional field through",
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > the detector sees every kind of breaking change and lets an optional field through"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "EV14-detector-max",
@@ -204,7 +204,7 @@
         "the allow-lists are not stale: a listed topic really has no producer / no consumer, and every entry has a reason",
         "test/event-wiring.test.ts > event wiring: every topic has a producer and a consumer in services/* > the allow-lists are not stale: a listed topic really has no producer / no consumer, and every entry has a reason"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "OB01-dead-letter-threshold",
@@ -214,7 +214,7 @@
         "after maxAttempts failures the event is dead-lettered: acked so the stream moves on",
         "test/outbox.test.ts > consumeOutbox > after maxAttempts failures the event is dead-lettered: acked so the stream moves on"
       ],
-      "seconds": 0.7
+      "seconds": 0.8
     },
     {
       "id": "OB01-no-ack-on-success",
@@ -248,7 +248,7 @@
         "after maxAttempts failures the event is dead-lettered: acked so the stream moves on",
         "test/outbox.test.ts > consumeOutbox > after maxAttempts failures the event is dead-lettered: acked so the stream moves on"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "PR01-pack-price",
@@ -279,13 +279,13 @@
       "cap": "PR01",
       "caught": true,
       "failedTests": [
+        "Pro uses Telegram's only allowed subscription period (30 days)",
         "a price change must bump PRICES_VERSION: same version with different prices fails",
         "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)",
-        "Pro uses Telegram's only allowed subscription period (30 days)",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "PR01-version-format",
@@ -305,13 +305,13 @@
       "cap": "PR01",
       "caught": true,
       "failedTests": [
-        "every pack is 10-20% cheaper than the competitor and Stars/point is non-increasing with size",
-        "no pack exceeds the per-purchase point limit and ids are unique",
         "a price change must bump PRICES_VERSION: same version with different prices fails",
         "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)",
+        "every pack is 10-20% cheaper than the competitor and Stars/point is non-increasing with size",
+        "no pack exceeds the per-purchase point limit and ids are unique",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "PR02-daily-limit",
@@ -324,7 +324,7 @@
         "test/contracts.test.ts > prices and point rules > point rules: limits, earn amounts and the refund window are the agreed values",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "PR02-refund-window",
@@ -337,7 +337,7 @@
         "test/contracts.test.ts > prices and point rules > point rules: limits, earn amounts and the refund window are the agreed values",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "PR02-earn",
@@ -350,7 +350,7 @@
         "test/contracts.test.ts > prices and point rules > point rules: limits, earn amounts and the refund window are the agreed values",
         "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "LT01-delta-range",
@@ -360,7 +360,7 @@
         "rejects zero delta, unknown reason, short key, huge delta, non-integer (negatives)",
         "test/shared.test.ts > ledger contract > rejects zero delta, unknown reason, short key, huge delta, non-integer (negatives)"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "LT01-spend-strict",
@@ -389,8 +389,8 @@
       "cap": "LT01",
       "caught": true,
       "failedTests": [
-        "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)",
         "SpendResponse and ApplyEntryResponse never carry a negative balance",
+        "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)",
         "test/contracts.test.ts > ledger request/response types: valid and invalid shapes > SpendResponse and ApplyEntryResponse never carry a negative balance",
         "test/ledger-contract.test.ts > ledger contract snapshot (docs/shared/ledger.schema.json) > code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
       ],
@@ -406,7 +406,7 @@
         "test/ledger-contract.test.ts > ledger contract snapshot (docs/shared/ledger.schema.json) > code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)",
         "test/shared.test.ts > ledger contract > rejects zero delta, unknown reason, short key, huge delta, non-integer (negatives)"
       ],
-      "seconds": 0.8
+      "seconds": 0.9
     },
     {
       "id": "LT02-reason-removed",
@@ -419,7 +419,7 @@
         "test/contracts.test.ts > ledger request/response types: valid and invalid shapes > entry reasons: the POST /v1/entries subset is part of LEDGER_REASONS, the credit-only ones are part of it, reasons are unique",
         "test/ledger-contract.test.ts > ledger contract snapshot (docs/shared/ledger.schema.json) > no schema or enum changed in a breaking way (no removed field, new required field, narrower type, removed reason)"
       ],
-      "seconds": 0.9
+      "seconds": 0.8
     },
     {
       "id": "LT02-code-changed",
@@ -441,7 +441,7 @@
         "entry reasons: the POST /v1/entries subset is part of LEDGER_REASONS, the credit-only ones are part of it, reasons are unique",
         "test/contracts.test.ts > ledger request/response types: valid and invalid shapes > entry reasons: the POST /v1/entries subset is part of LEDGER_REASONS, the credit-only ones are part of it, reasons are unique"
       ],
-      "seconds": 1
+      "seconds": 0.8
     },
     {
       "id": "ER01-status-in-list",
@@ -451,7 +451,7 @@
         "the HTTP status written at every return site equals the status in ERRORS",
         "test/errors.test.ts > error codes: one list for ledger, API, database words and the bot > the HTTP status written at every return site equals the status in ERRORS"
       ],
-      "seconds": 1.2
+      "seconds": 0.8
     },
     {
       "id": "ER01-ledger-status",
@@ -485,7 +485,7 @@
         "test/errors.test.ts > error codes: one list for ledger, API, database words and the bot > every code the ledger and API routes can return is in ERRORS",
         "test/errors.test.ts > error codes: one list for ledger, API, database words and the bot > the HTTP status written at every return site equals the status in ERRORS"
       ],
-      "seconds": 1.3
+      "seconds": 0.8
     },
     {
       "id": "ER02-key-missing-ru",
@@ -508,7 +508,7 @@
         "bot codes have no HTTP status, every other code has a 4xx/5xx status",
         "test/errors.test.ts > error codes: one list for ledger, API, database words and the bot > bot codes have no HTTP status, every other code has a 4xx/5xx status"
       ],
-      "seconds": 1.5
+      "seconds": 0.8
     },
     {
       "id": "CR01-fixed-nonce",
@@ -518,7 +518,7 @@
         "uses a fresh nonce: the same text never encrypts to the same bytes",
         "test/crypto.test.ts > field encryption > uses a fresh nonce: the same text never encrypts to the same bytes"
       ],
-      "seconds": 1.4
+      "seconds": 0.8
     },
     {
       "id": "CR01-empty-plaintext",
@@ -528,7 +528,7 @@
         "rejects bad rings without leaking key material",
         "test/crypto.test.ts > field encryption > rejects bad rings without leaking key material"
       ],
-      "seconds": 1.8
+      "seconds": 0.8
     },
     {
       "id": "CR01-short-ciphertext",
@@ -538,7 +538,7 @@
         "a ciphertext shorter than nonce + tag + 1 byte is refused before any crypto",
         "test/crypto-extra.test.ts > key ring and field encryption: edge cases > a ciphertext shorter than nonce + tag + 1 byte is refused before any crypto"
       ],
-      "seconds": 1.2
+      "seconds": 0.8
     },
     {
       "id": "CR02-key-length",
@@ -590,7 +590,7 @@
         "rotation: new values use the new key, old values still decrypt, unknown ids are refused",
         "test/crypto.test.ts > field encryption > rotation: new values use the new key, old values still decrypt, unknown ids are refused"
       ],
-      "seconds": 1
+      "seconds": 0.9
     },
     {
       "id": "CR04-no-aad-encrypt",
@@ -610,9 +610,9 @@
       "cap": "CR04",
       "caught": true,
       "failedTests": [
-        "the layout is nonce | ciphertext | tag, and the AAD is bound (same text, other aad = other row)",
         "round-trips unicode text and stores key id, nonce and tag around the ciphertext",
         "rotation: new values use the new key, old values still decrypt, unknown ids are refused",
+        "the layout is nonce | ciphertext | tag, and the AAD is bound (same text, other aad = other row)",
         "test/crypto-extra.test.ts > key ring and field encryption: edge cases > the layout is nonce | ciphertext | tag, and the AAD is bound (same text, other aad = other row)",
         "test/crypto.test.ts > field encryption > round-trips unicode text and stores key id, nonce and tag around the ciphertext"
       ],
@@ -648,24 +648,24 @@
       "cap": "CF01",
       "caught": true,
       "failedTests": [
-        "BaseConfig refuses a missing value, http, a trailing slash and a non-URL",
         "rejects http, trailing slash and relative paths (negatives)",
+        "BaseConfig refuses a missing value, http, a trailing slash and a non-URL",
         "test/contracts.test.ts > config, links, regions > BaseConfig refuses a missing value, http, a trailing slash and a non-URL",
         "test/shared.test.ts > domain config (ARCHA.10: one place) > rejects http, trailing slash and relative paths (negatives)"
       ],
-      "seconds": 1.1
+      "seconds": 0.9
     },
     {
       "id": "CF01-path-slash",
       "cap": "CF01",
       "caught": true,
       "failedTests": [
-        "rejects http, trailing slash and relative paths (negatives)",
         "links derive from the base: mini app, webhook and tree deep link",
+        "rejects http, trailing slash and relative paths (negatives)",
         "test/contracts.test.ts > config, links, regions > links derive from the base: mini app, webhook and tree deep link",
         "test/shared.test.ts > domain config (ARCHA.10: one place) > rejects http, trailing slash and relative paths (negatives)"
       ],
-      "seconds": 1.2
+      "seconds": 0.9
     },
     {
       "id": "CF02-webhook-path",
@@ -677,7 +677,7 @@
         "test/contracts.test.ts > config, links, regions > links derive from the base: mini app, webhook and tree deep link",
         "test/shared.test.ts > domain config (ARCHA.10: one place) > accepts https without trailing slash and builds links from it"
       ],
-      "seconds": 1.1
+      "seconds": 0.9
     },
     {
       "id": "CF02-tree-param",
@@ -687,7 +687,7 @@
         "links derive from the base: mini app, webhook and tree deep link",
         "test/contracts.test.ts > config, links, regions > links derive from the base: mini app, webhook and tree deep link"
       ],
-      "seconds": 1.2
+      "seconds": 0.9
     },
     {
       "id": "CF03-region-dropped",
@@ -720,7 +720,7 @@
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > every key exists in every language, non-empty, and no language has an extra key",
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > every language carries the same {placeholders} and the same /commands as uz in every key"
       ],
-      "seconds": 1.7
+      "seconds": 0.9
     },
     {
       "id": "I18N01-kk-missing-key",
@@ -766,7 +766,7 @@
         "every language carries the same {placeholders} and the same /commands as uz in every key",
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > every language carries the same {placeholders} and the same /commands as uz in every key"
       ],
-      "seconds": 1.1
+      "seconds": 1
     },
     {
       "id": "I18N02-command-renamed",
@@ -811,7 +811,7 @@
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > every key exists in every language, non-empty, and no language has an extra key",
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > every language carries the same {placeholders} and the same /commands as uz in every key"
       ],
-      "seconds": 1.2
+      "seconds": 0.9
     },
     {
       "id": "I18N01-ar-missing-key",
@@ -834,7 +834,7 @@
         "ar is the only right-to-left language",
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > ar is the only right-to-left language"
       ],
-      "seconds": 1.5
+      "seconds": 1
     },
     {
       "id": "I18N03-ar-plural-two",
@@ -854,7 +854,7 @@
         "the bot has no second copy of the texts: services/bot/src/i18n.ts only re-exports shared",
         "test/i18n.test.ts > i18n: one source for the bot and the Mini App > the bot has no second copy of the texts: services/bot/src/i18n.ts only re-exports shared"
       ],
-      "seconds": 1.6
+      "seconds": 1
     },
     {
       "id": "FN01-strict-off",
@@ -968,10 +968,10 @@
       "cap": "CD01",
       "caught": true,
       "failedTests": [
-        "8 designs: 6 free and 2 premium; the premium ones are gold and atlas",
-        "test/card.test.ts > ARCHA.61 card: definitions > 8 designs: 6 free and 2 premium; the premium ones are gold and atlas"
+        "12 designs: 6 free and 6 premium (gold and atlas first: people own them from before)",
+        "test/card.test.ts > ARCHA.61 card: definitions > 12 designs: 6 free and 6 premium (gold and atlas first: people own them from before)"
       ],
-      "seconds": 1.2
+      "seconds": 0.8
     },
     {
       "id": "CD01-wish-wrap",
@@ -981,27 +981,30 @@
         "\"another wish\" steps forward and wraps around",
         "test/card.test.ts > ARCHA.61 card: wishes > \"another wish\" steps forward and wraps around"
       ],
-      "seconds": 1.1
+      "seconds": 0.9
     },
     {
       "id": "CD01-ai-free",
       "cap": "CD01",
       "caught": true,
       "failedTests": [
-        "3 free AI wishes a day, a premium design costs 15 Stars, the AI wish 1 point and the animation 2 points",
-        "test/card.test.ts > ARCHA.61 card: the numbers of the decision > 3 free AI wishes a day, a premium design costs 15 Stars, the AI wish 1 point and the animation 2 points"
+        "3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points",
+        "test/card.test.ts > ARCHA.61 card: the numbers of the decision > 3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points"
       ],
-      "seconds": 1.4
+      "seconds": 0.8
     },
     {
       "id": "CD01-design-stars",
       "cap": "CD01",
       "caught": true,
       "failedTests": [
-        "3 free AI wishes a day, a premium design costs 15 Stars, the AI wish 1 point and the animation 2 points",
-        "test/card.test.ts > ARCHA.61 card: the numbers of the decision > 3 free AI wishes a day, a premium design costs 15 Stars, the AI wish 1 point and the animation 2 points"
+        "a price change must bump PRICES_VERSION: same version with different prices fails",
+        "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)",
+        "3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points",
+        "test/card.test.ts > ARCHA.61 card: the numbers of the decision > 3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points",
+        "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
       ],
-      "seconds": 1.8
+      "seconds": 0.9
     },
     {
       "id": "EV15-schema-weaken",
@@ -1015,6 +1018,99 @@
         "test/events.test.ts > event contract: committed JSON-schema snapshot (docs/shared/events.schema.json) > no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
       ],
       "seconds": 1.5
+    },
+    {
+      "id": "CD02-own-wish-max",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "accepts plain text up to 200 characters (any script) and collapses line breaks",
+        "test/card.test.ts > ARCHA.64 K2: the person's own wish > accepts plain text up to 200 characters (any script) and collapses line breaks"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": "CD02-own-wish-link",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "refuses links and @username in any spelling that reaches the picture",
+        "test/card.test.ts > ARCHA.64 K2: the person's own wish > refuses links and @username in any spelling that reaches the picture"
+      ],
+      "seconds": 0.8
+    },
+    {
+      "id": "CD02-link-at",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "refuses links and @username in any spelling that reaches the picture",
+        "test/card.test.ts > ARCHA.64 K2: the person's own wish > refuses links and @username in any spelling that reaches the picture"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": "CD02-link-domain",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "refuses links and @username in any spelling that reaches the picture",
+        "test/card.test.ts > ARCHA.64 K2: the person's own wish > refuses links and @username in any spelling that reaches the picture"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": "CD02-sign-name-max",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "keeps letters, marks, digits, spaces, apostrophes and hyphens; at most 24 characters; starts with a letter",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off name from a Telegram first name > keeps letters, marks, digits, spaces, apostrophes and hyphens; at most 24 characters; starts with a letter"
+      ],
+      "seconds": 0.8
+    },
+    {
+      "id": "CD02-sign-name-letters",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "keeps letters, marks, digits, spaces, apostrophes and hyphens; at most 24 characters; starts with a letter",
+        "test/card.test.ts > ARCHA.64 K1: the sign-off name from a Telegram first name > keeps letters, marks, digits, spaces, apostrophes and hyphens; at most 24 characters; starts with a letter"
+      ],
+      "seconds": 0.8
+    },
+    {
+      "id": "CD02-pack-all",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "the pack (points, Stars or Pro) opens all six; before that only the single designs bought earlier; a free item opens none",
+        "test/card.test.ts > ARCHA.64 K4: which premium designs a person owns > the pack (points, Stars or Pro) opens all six; before that only the single designs bought earlier; a free item opens none"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": "CD02-designs-premium",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "12 designs: 6 free and 6 premium (gold and atlas first: people own them from before)",
+        "test/card.test.ts > ARCHA.61 card: definitions > 12 designs: 6 free and 6 premium (gold and atlas first: people own them from before)"
+      ],
+      "seconds": 0.9
+    },
+    {
+      "id": "CD02-design-stars",
+      "cap": "CD02",
+      "caught": true,
+      "failedTests": [
+        "a price change must bump PRICES_VERSION: same version with different prices fails",
+        "code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after bumping the version)",
+        "3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points",
+        "test/card.test.ts > ARCHA.61 card: the numbers of the decision > 3 free AI wishes a day, every premium design costs 12 Stars (or 3 points), the AI wish 1 point and the animation 2 points",
+        "test/prices-contract.test.ts > price contract: PRICES_VERSION and the committed snapshot (docs/shared/prices.json) > a price change must bump PRICES_VERSION: same version with different prices fails"
+      ],
+      "seconds": 0.9
     }
   ]
 }

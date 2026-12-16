@@ -85,6 +85,17 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
         await rm(o.tmp, { force: true });
       }
     }
+    case 'card_fonts': {
+      const p = parseParams('card_fonts', job.params);
+      const o = outPaths(mediaDir, job.id, 'png');
+      try {
+        await ports.card.fonts({ ...p, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };
+      } finally {
+        await rm(o.tmp, { force: true });
+      }
+    }
     case 'card_video': {
       const p = parseParams('card_video', job.params);
       const o = outPaths(mediaDir, job.id, 'mp4');
