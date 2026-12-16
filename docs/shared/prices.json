@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.1",
+  "version": "2026-12-16.2",
   "content": {
     "packs": [
       {
@@ -37,6 +37,8 @@
       "ai_image": 6,
       "premium_3d_design": 8,
       "letter_unlock": 3,
+      "card_ai_wish": 1,
+      "card_video": 2,
       "ai_video": 35
     },
     "subscription": {

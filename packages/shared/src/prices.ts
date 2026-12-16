@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-16.1';
+export const PRICES_VERSION = '2026-12-16.2';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -20,9 +20,14 @@ export const POINT_COSTS = {
   ai_image: 6,
   premium_3d_design: 8,
   letter_unlock: 3, // open one wish letter before it is due (ARCHA.19)
+  card_ai_wish: 1, // ARCHA.61: an AI wish for a chat card, after the 3 free a day
+  card_video: 2, // ARCHA.61: an animated chat card; the first one per user is free, Pro is unlimited
   ai_video: 35, // Veo costs ~$0.60-0.80 per clip: 35 points keeps a margin of about 50% (ARCHA.21)
 } as const;
 export type PointCostId = keyof typeof POINT_COSTS;
+
+/** ARCHA.61: a premium card design is bought once for Telegram Stars and is then the user's for good. */
+export const CARD_DESIGN_STARS = 15;
 
 /** Pro = real Telegram Stars subscription. Telegram only allows a 30-day period (2592000 s). */
 /** D7: a user may ask for a refund of a points pack within this many days, only while the points are unused. */

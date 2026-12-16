@@ -65,8 +65,8 @@
       "id": "EV06-schema-weaken",
       "cap": "EV06",
       "file": "packages/shared/src/events.ts",
-      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem']) }),\n  'user.deletion",
-      "replace": "'ai_image', 'ai_video', 'greeting_video']) }),\n  'user.deletion",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish']) }),\n  'user.deletion",
+      "replace": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video']) }),\n  'user.deletion",
       "pkg": "packages/shared",
       "tests": [
         "test/events.test.ts"
@@ -294,7 +294,7 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.1'",
+      "find": "PRICES_VERSION = '2026-12-16.2'",
       "replace": "PRICES_VERSION = '2026-12-16'",
       "pkg": "packages/shared",
       "tests": [
@@ -991,6 +991,79 @@
         "test/prices-contract.test.ts"
       ],
       "why": "the Pro-for-points price would change without a new PRICES_VERSION"
+    },
+    {
+      "id": "CD01-name-max",
+      "cap": "CD01",
+      "file": "packages/shared/src/card.ts",
+      "find": "if ([...name].length > CARD_NAME_MAX) return { ok: false, reason: 'long' };",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a 100-letter name would not fit the picture"
+    },
+    {
+      "id": "CD01-name-chars",
+      "cap": "CD01",
+      "file": "packages/shared/src/card.ts",
+      "find": "if (!NAME.test(name)) return { ok: false, reason: 'chars' };",
+      "replace": "",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "links, handles and symbols would be allowed in a name"
+    },
+    {
+      "id": "CD01-premium",
+      "cap": "CD01",
+      "file": "packages/shared/src/card.ts",
+      "find": "{ id: 'gold', premium: true }",
+      "replace": "{ id: 'gold', premium: false }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the gold design would be free"
+    },
+    {
+      "id": "CD01-wish-wrap",
+      "cap": "CD01",
+      "file": "packages/shared/src/card-wishes.ts",
+      "find": "const i = (((index + 1) % list.length) + list.length) % list.length;",
+      "replace": "const i = index + 1;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "\"another wish\" would run past the end of the list"
+    },
+    {
+      "id": "CD01-ai-free",
+      "cap": "CD01",
+      "file": "packages/shared/src/card.ts",
+      "find": "export const CARD_AI_FREE_PER_DAY = 3;",
+      "replace": "export const CARD_AI_FREE_PER_DAY = 5;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the free AI wishes would be 5 a day"
+    },
+    {
+      "id": "CD01-design-stars",
+      "cap": "CD01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "export const CARD_DESIGN_STARS = 15;",
+      "replace": "export const CARD_DESIGN_STARS = 20;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/card.test.ts",
+        "test/prices-contract.test.ts"
+      ],
+      "why": "a premium design would cost 20 Stars"
     }
   ]
 }

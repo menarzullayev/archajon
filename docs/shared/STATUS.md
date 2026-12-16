@@ -85,3 +85,7 @@ AES-256-GCM, har qiymatga yangi 12 bayt nonce, `nonce | shifrmatn | 16 bayt tag`
 
 ## ARCHA.30: xato kodlari va matnlar
 `errors.ts` ga admin kodlari qo'shildi (`UNKNOWN_ACTION`, `REASON_REQUIRED`, `CONFIRM_INVALID`, `LIMIT_REACHED`, `TARGET_IS_STAFF`, `NOT_REPORTED`, `LAST_OWNER`, `PRICES_VERSION_MISMATCH`, `PROMO_EXISTS`); `i18n` ga egasi buyruqlari matnlari (uz/ru/en, bir xil `{placeholder}` va `/buyruq` lar) va `supportReply`.
+
+## CD01: tabrik kartasi ta'riflari (ARCHA.61)
+`packages/shared/src/card.ts` (turlar, dizaynlar, uslublar, ism qoidasi, raqamlar), `card-wishes.ts` (7 tilda 7 turga 5 tadan qo'lda yozilgan tilak: 245 ta; egasi o'qib chiqadi), `card-i18n.ts` (oqim matnlari). Narxlar `prices.ts` da (`PRICES_VERSION` 2026-12-16.1).
+Tekshirilgan: `packages/shared/test/card.test.ts`, mutatsiyalar `CD01-*`.

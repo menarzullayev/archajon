@@ -1863,6 +1863,70 @@
           ]
         }
       }
+    },
+    {
+      "id": "CD01",
+      "name": "Tabrik kartasi ta'riflari (ARCHA.61): 7 'kimga' turi, 8 dizayn (6 bepul + 2 premium), 3 yozuv uslubi, ism qoidasi, 7 tilda 5 tadan qo'lda yozilgan tilaklar, oqim matnlari, raqamlar (3 bepul AI, ⭐15, 1 va 2 ball)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/card.ts::export const CARD_DESIGNS",
+            "grep:packages/shared/src/card-wishes.ts::export const CARD_WISHES",
+            "grep:packages/shared/src/card-i18n.ts::export const CARD_TEXT"
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::CARD_DESIGN_IDS",
+            "grep:services/worker/src/params.ts::CARD_DESIGN_IDS",
+            "grep:services/bot/src/card.ts::CARD_WISHES"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/invoices.ts::isPremiumDesign",
+            "grep:services/bot/src/card.ts::cardName"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::8 designs: 6 free and 2 premium",
+            "test:packages/shared/test/card.test.ts::accepts letters in every script",
+            "test:packages/shared/test/card.test.ts::every language has every kind with 5 to 8 distinct wishes",
+            "test:packages/shared/test/card.test.ts::\"another wish\" steps forward and wraps around",
+            "test:packages/shared/test/card.test.ts::the numbers of the decision"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/card.test.ts::refuses empty, too long",
+            "test:packages/shared/test/card.test.ts::kk and tg are Cyrillic, ar is Arabic",
+            "test:packages/shared/test/card.test.ts::Telegram button text stays under 64 characters"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:CD01-name-max",
+            "mutation:CD01-name-chars",
+            "mutation:CD01-premium",
+            "mutation:CD01-wish-wrap",
+            "mutation:CD01-ai-free",
+            "mutation:CD01-design-stars"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::CD01"
+          ]
+        }
+      }
     }
   ]
 }
