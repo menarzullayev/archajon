@@ -1,8 +1,9 @@
-import { GrammyError, type Api } from 'grammy';
+import { GrammyError, InputFile, type Api } from 'grammy';
 import type { InlineKeyboardMarkup } from 'grammy/types';
 import { z } from 'zod';
 import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
+import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
   BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
@@ -26,8 +27,8 @@ export function httpLedger(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
       return j;
     },
     async paid(i: PaidInput) {
-      const j = z.object({ duplicate: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/v1/stars/paid`, i, 15000));
-      return { duplicate: j.duplicate };
+      const j = z.object({ duplicate: z.boolean(), design: z.string().optional() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/v1/stars/paid`, i, 15000));
+      return { duplicate: j.duplicate, ...(j.design ? { design: j.design } : {}) };
     },
   };
 }
@@ -214,14 +215,21 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
       await (ok ? api.answerPreCheckoutQuery(id, true) : api.answerPreCheckoutQuery(id, false, { error_message: errorMessage ?? 'Error' }));
     },
     async answerInlineQuery(id, results: InlineResult[], cacheTime) {
-      const build = (rich: boolean) => results.map((r) => ({
+      const build = (rich: boolean) => results.map((r) => r.photo ? {
+        type: 'photo' as const,
+        id: r.id,
+        photo_file_id: r.photo.fileId,
+        title: r.title,
+        ...(r.photo.caption ? { caption: r.photo.caption } : {}),
+        ...(r.buttons ? { reply_markup: markup(r.buttons, rich, emoji) } : {}),
+      } : {
         type: 'article' as const,
         id: r.id,
         title: r.title,
         ...(r.description ? { description: r.description } : {}),
         input_message_content: { message_text: r.text, ...(rich && entitiesOf(r.text, emoji).length ? { entities: entitiesOf(r.text, emoji) } : {}) },
         ...(r.buttons ? { reply_markup: markup(r.buttons, rich, emoji) } : {}),
-      }));
+      });
       try {
         await api.answerInlineQuery(id, build(true) as never, { cache_time: cacheTime, is_personal: true });
       } catch (e) {
@@ -248,4 +256,100 @@ export async function rawCall(token: string, method: string, params: Record<stri
   const j = (await res.json().catch(() => ({}))) as { ok?: boolean; result?: unknown; description?: string };
   if (!res.ok || j.ok !== true) throw new Error(`telegram ${method} refused (HTTP ${res.status})`);
   return j.result;
+}
+
+// ---- ARCHA.61: the chat card ----
+
+const CardStateBody = z.object({ pro: z.boolean(), designs: z.array(z.string()), videoFree: z.boolean() });
+const CardJobBody = z.object({ state: z.enum(['queued', 'running', 'done', 'failed', 'rejected']), text: z.string().nullable(), hasFile: z.boolean() });
+
+/** The API's /internal/users/:id/card routes (HMAC). Errors the person can act on become values; a transport failure throws. */
+export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): CardApi {
+  const root = (uid: number) => `${baseUrl}/internal/users/${uid}/card`;
+  const post = async (url: string, body: unknown, timeoutMs: number) => {
+    const raw = JSON.stringify(body);
+    const res = await fetchImpl(url, { method: 'POST', headers: signedHeaders(hmacKey, raw), body: raw, signal: AbortSignal.timeout(timeoutMs) });
+    return { status: res.status, json: (await res.json().catch(() => ({}))) as { error?: string; jobId?: string; charged?: number; link?: string; stars?: number } };
+  };
+  return {
+    async state(uid) { return CardStateBody.parse(await signedGet(fetchImpl, hmacKey, root(uid))); },
+    async unlock(uid, design, lang) {
+      const r = await post(`${root(uid)}/unlock`, { design, lang }, 8000);
+      if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };
+      return { ok: false, error: r.status === 409 ? 'OWNED' : 'UNAVAILABLE' };
+    },
+    async startJob(uid, job): Promise<CardJobStart> {
+      const body = job.kind === 'card_wish' ? { kind: job.kind, params: job.params, idempotencyKey: job.key, free: job.free } : { kind: job.kind, params: job.params, idempotencyKey: job.key };
+      const r = await post(`${root(uid)}/jobs`, body, 15000);
+      if (r.status === 202 && r.json.jobId) return { ok: true, jobId: r.json.jobId, charged: r.json.charged ?? 0 };
+      const e = r.json.error;
+      return { ok: false, error: e === 'INSUFFICIENT_POINTS' ? e : e === 'DESIGN_LOCKED' ? e : e === 'TEXT_BLOCKED' ? e : e === 'RATE_LIMITED' ? e : 'UNAVAILABLE' };
+    },
+    async job(uid, jobId, o) {
+      const q = new URLSearchParams({ ...(o.key ? { key: o.key } : {}), ...(o.lang ? { lang: o.lang } : {}) }).toString();
+      return CardJobBody.parse(await signedGet(fetchImpl, hmacKey, `${root(uid)}/jobs/${encodeURIComponent(jobId)}${q ? `?${q}` : ''}`));
+    },
+    async file(uid, jobId) {
+      const res = await fetchImpl(`${root(uid)}/jobs/${encodeURIComponent(jobId)}/file`, { headers: signedHeaders(hmacKey, ''), signal: AbortSignal.timeout(30_000) });
+      if (!res.ok) throw new Error(`internal call failed (HTTP ${res.status})`);
+      return new Uint8Array(await res.arrayBuffer());
+    },
+  };
+}
+
+type CardApiSubset = Pick<Api, 'sendMessage' | 'editMessageText' | 'sendPhoto' | 'editMessageMedia' | 'sendVideo' | 'deleteMessage'>;
+const photoId = (m: { photo?: Array<{ file_id: string }> }): string => m.photo?.at(-1)?.file_id ?? '';
+
+/** The card flow's Telegram calls. A rejected rich keyboard (colour, custom emoji) is retried plain, like everywhere else; "message not found" and "not modified" are answers, not errors. */
+export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boolean } = {}): CardTelegram {
+  const emoji = opts.customEmoji === true;
+  const rich = async <T>(buttons: Button[][] | undefined, text: string | undefined, call: (rich: boolean) => Promise<T>): Promise<T> => {
+    try {
+      return await call(true);
+    } catch (e) {
+      if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || (text !== undefined && entitiesOf(text, emoji).length > 0))) {
+        try { return await call(false); } catch (e2) { return mapError(e2); }
+      }
+      return mapError(e);
+    }
+  };
+  const gone = (e: unknown) => e instanceof GrammyError && e.error_code === 400 && /not found|can't be edited|MESSAGE_ID_INVALID|message to edit/i.test(e.description);
+  const kb = (buttons: Button[][] | undefined, r: boolean) => (buttons ? { reply_markup: markup(buttons, r, emoji) as InlineKeyboardMarkup } : {});
+  return {
+    async sendText(chatId, text, buttons) {
+      const m = await rich(buttons, text, (r) => api.sendMessage(chatId, text, { ...(r && entitiesOf(text, emoji).length ? { entities: entitiesOf(text, emoji) } : {}), ...kb(buttons, r) }));
+      return m.message_id;
+    },
+    async editText(chatId, messageId, text, buttons) {
+      try {
+        await rich(buttons, text, (r) => api.editMessageText(chatId, messageId, text, { ...(r && entitiesOf(text, emoji).length ? { entities: entitiesOf(text, emoji) } : {}), ...(buttons ? kb(buttons, r) : { reply_markup: { inline_keyboard: [] } }) }));
+        return true;
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description)) return true;
+        if (gone(e)) return false;
+        throw e;
+      }
+    },
+    async sendPhoto(chatId, bytes, caption, buttons) {
+      const m = await rich(buttons, caption, (r) => api.sendPhoto(chatId, new InputFile(bytes, 'card.png'), { ...(caption ? { caption } : {}), ...kb(buttons, r) }));
+      return { messageId: m.message_id, fileId: photoId(m) };
+    },
+    async editPhoto(chatId, messageId, bytes, caption, buttons) {
+      try {
+        const m = await rich(buttons, caption, (r) => api.editMessageMedia(chatId, messageId, { type: 'photo', media: new InputFile(bytes, 'card.png'), ...(caption ? { caption } : {}) }, kb(buttons, r)));
+        return { fileId: typeof m === 'object' ? photoId(m) : '' };
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description)) return { fileId: '' };   // the same picture again: the old one stays
+        if (gone(e)) return null;
+        throw e;
+      }
+    },
+    async sendVideo(chatId, bytes, caption, buttons) {
+      const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
+      return m.message_id;
+    },
+    async deleteMessage(chatId, messageId) {
+      try { await api.deleteMessage(chatId, messageId); } catch (e) { if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e); }   // already gone (or older than 48 h): nothing to do
+    },
+  };
 }

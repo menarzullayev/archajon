@@ -1,0 +1,625 @@
+// ARCHA.61: the greeting card inside the chat. Fakes for the card API and Telegram's media calls; the rest is the real bot.
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, type CardDesign } from '@archajon/shared';
+import { cardDay, cardPaidNotice } from '../src/card.js';
+import { memoryCardStore, pgCardStore } from '../src/card-store.js';
+import type { CardApi, CardDeps, CardJobStart, CardJobState, CardState, CardTelegram } from '../src/card-ports.js';
+import type { Button } from '../src/ports.js';
+import { BlockedError } from '../src/ports.js';
+import { FakeLedger, U, msg, setup, uid } from './helpers.js';
+
+class FakeCardApi implements CardApi {
+  st: CardState = { pro: false, designs: [], videoFree: true };
+  stateFail = false;
+  starts: Array<{ userId: number; job: Parameters<CardApi['startJob']>[1] }> = [];
+  startResult: CardJobStart | null = null;   // null: ok
+  jobAnswer: CardJobState = { state: 'done', text: null, hasFile: true };
+  jobFails = 0;   // the next N job lookups throw (a lost answer)
+  jobAsks: Array<{ userId: number; jobId: string; key?: string | undefined; lang?: string | undefined }> = [];
+  unlocks: Array<{ userId: number; design: CardDesign; lang: string }> = [];
+  unlockResult: Awaited<ReturnType<CardApi['unlock']>> = { ok: true, link: 'https://t.me/$invoice-1', stars: 15 };
+  fileFails = false;
+  fileDelayMs = 0;
+  async state() { if (this.stateFail) throw new Error('api down'); return this.st; }
+  async unlock(userId: number, design: CardDesign, lang: string) { this.unlocks.push({ userId, design, lang }); return this.unlockResult; }
+  async startJob(userId: number, job: Parameters<CardApi['startJob']>[1]): Promise<CardJobStart> {
+    this.starts.push({ userId, job });
+    return this.startResult ?? { ok: true, jobId: `job-${this.starts.length}`, charged: 0 };
+  }
+  async job(userId: number, jobId: string, o: { key?: string; lang?: string }) {
+    this.jobAsks.push({ userId, jobId, ...o });
+    if (this.jobFails > 0) { this.jobFails--; throw new Error('timeout'); }
+    return this.jobAnswer;
+  }
+  async file() { if (this.fileDelayMs) await new Promise((r) => setTimeout(r, this.fileDelayMs)); if (this.fileFails) throw new Error('gone'); return new Uint8Array([1, 2, 3]); }
+}
+
+type Op = { op: string; chatId: number; id?: number; text?: string | undefined; buttons?: Button[][] | undefined };
+class FakeCardTelegram implements CardTelegram {
+  ops: Op[] = [];
+  private next = 100;
+  gone = new Set<number>();
+  blocked = false;
+  fileSeq = 0;
+  async sendText(chatId: number, text: string, buttons?: Button[][]) { if (this.blocked) throw new BlockedError(); const id = ++this.next; this.ops.push({ op: 'sendText', chatId, id, text, buttons }); return id; }
+  async editText(chatId: number, id: number, text: string, buttons?: Button[][]) { if (this.gone.has(id)) return false; this.ops.push({ op: 'editText', chatId, id, text, buttons }); return true; }
+  async sendPhoto(chatId: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][]) { const id = ++this.next; this.ops.push({ op: 'sendPhoto', chatId, id, text: caption, buttons }); return { messageId: id, fileId: `file-${++this.fileSeq}` }; }
+  async editPhoto(chatId: number, id: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][]) { if (this.gone.has(id)) return null; this.ops.push({ op: 'editPhoto', chatId, id, text: caption, buttons }); return { fileId: `file-${++this.fileSeq}` }; }
+  async sendVideo(chatId: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][]) { const id = ++this.next; this.ops.push({ op: 'sendVideo', chatId, id, text: caption, buttons }); return id; }
+  async deleteMessage(chatId: number, id: number) { this.ops.push({ op: 'delete', chatId, id }); }
+  of(op: string) { return this.ops.filter((o) => o.op === op); }
+  last() { return this.ops.at(-1)!; }
+}
+
+const api = new FakeCardApi();
+const ctg = new FakeCardTelegram();
+const store = memoryCardStore();
+const deps: CardDeps = { api, tg: ctg, store, aiWish: true, pollMs: 0, timeouts: { image: 50, video: 50, wish: 50 } };
+const h = setup({ card: deps, lang: 'en' });
+afterAll(() => h.sql.end());
+const T = ct('en');
+const flat = (b?: Button[][]) => (b ?? []).flat();
+const data = (b?: Button[][]) => flat(b).map((x) => ('callbackData' in x ? x.callbackData : undefined)).filter(Boolean) as string[];
+const label = (b: Button[][] | undefined, d: string) => flat(b).find((x) => 'callbackData' in x && x.callbackData === d)?.text;
+let n = 0;
+const press = (d: string, from = U) => h.deliver({ update_id: uid(), callback_query: { id: `cq${++n}`, from, chat_instance: 'x', data: d, message: msg('x', { from }).message } });
+const say = (text: string, from = U) => h.deliver(msg(text, { from }));
+const toast = () => h.tg.callbacks.at(-1)?.text;
+const today = () => cardDay(new Date('2026-06-01T12:00:00Z'));
+const wishOf = (i: number) => (api.starts.at(i)!.job.params as { wish: string }).wish;
+
+beforeEach(async () => {
+  Object.assign(api, new FakeCardApi());
+  ctg.ops = []; ctg.gone.clear(); ctg.blocked = false; ctg.fileSeq = 0;
+  h.tg.sent.length = 0; h.tg.callbacks.length = 0; h.tg.inline.length = 0;
+  await store.set(U.id, null); await store.setMarkOff(U.id, false);
+  while (await store.aiFreeLeft(U.id, today(), 3) < 3) await store.giveBackAiFree(U.id, today());
+});
+/** the whole wizard up to the finished picture */
+async function make(name = 'Aziza', kind = 'mother', design = 'classic', style = 'script') {
+  await say('/karta'); await say(name); await press(`c:k:${kind}`); await press(`c:d:${design}`); await press(`c:s:${style}`);
+}
+
+describe('the flow: name -> who -> design -> lettering -> picture', () => {
+  it('/karta asks for the name in a message with a cancel button; nothing is sent to the API yet', async () => {
+    await say('/karta');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.askName });
+    expect(data(ctg.last().buttons)).toEqual(['c:x']);
+    expect(api.starts).toEqual([]);
+    expect((await store.get(U.id))?.step).toBe('name');
+  });
+  it('a valid name is taken, the typed message is deleted, and the "who" question is edited into the same message', async () => {
+    await say('/karta'); const flow = ctg.last().id!;
+    await say("G'ayrat");
+    expect(ctg.of('delete').map((o) => o.id)).toContain(1);   // the user's own message (id 1 in the test updates)
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askKind.replace('{name}', "G'ayrat") });
+    expect(data(ctg.last().buttons)).toEqual([...CARD_KINDS.map((k) => `c:k:${k}`), 'c:x']);
+  });
+  it('every step edits the one message; the picture is a new message that replaces it (the wizard text is deleted)', async () => {
+    await say('/karta'); const flow = ctg.last().id!;
+    await say('Aziza'); await press('c:k:mother');
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askDesign });
+    await press('c:d:night');
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askStyle });
+    expect(data(ctg.last().buttons)).toEqual(['c:s:classic', 'c:s:script', 'c:s:bold', 'c:x']);
+    await press('c:s:bold');
+    expect(ctg.of('editText').at(-1)).toMatchObject({ id: flow, text: T.rendering });
+    const photo = ctg.of('sendPhoto')[0]!;
+    expect(ctg.of('delete').map((o) => o.id)).toContain(flow);
+    expect(photo.text).toBe(T.caption.replace('{link}', CARD_START_LINK));
+    expect(api.starts).toHaveLength(1);
+    expect(api.starts[0]!.job).toMatchObject({ kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'en', design: 'night', style: 'bold', mark: true } });
+    expect(await store.get(U.id)).toMatchObject({ step: 'ready', msgId: photo.id, fileId: 'file-1', name: 'Aziza' });
+  });
+  it('the wish is a hand-written one for this kind and language', async () => {
+    await make('Aziza', 'teacher');
+    expect(CARD_WISHES.en.teacher).toContain(wishOf(0));
+  });
+  it('the finished card has the six buttons (the Pro mark switch is not among them for a free user)', async () => {
+    await make();
+    const kb = ctg.of('sendPhoto')[0]!.buttons;
+    expect(flat(kb).map((b) => b.text)).toEqual([T.btnShare, T.btnOtherWish, T.btnAiWish, T.btnRename, T.btnDesign, T.btnAnimate]);
+    expect(flat(kb)[0]).toMatchObject({ switchInline: 'card' });
+    expect(data(kb)).toEqual(['c:other', 'c:ai', 'c:rename', 'c:design', 'c:anim']);
+  });
+  it('cancel ends the flow and forgets it', async () => {
+    await say('/karta'); await say('Aziza'); await press('c:x');
+    expect(ctg.last()).toMatchObject({ op: 'editText', text: T.cancelled });
+    expect(await store.get(U.id)).toBeNull();
+    await press('c:k:mother');
+    expect(toast()).toBe(T.stale);
+  });
+  it('a button of a flow that is gone is answered "stale" and does nothing', async () => {
+    await press('c:other'); expect(toast()).toBe(T.stale);
+    await press('c:zzz'); expect(toast()).toBe(T.stale);
+    expect(ctg.ops).toEqual([]);
+    expect(api.starts).toEqual([]);
+  });
+  it('buttons that do not belong to the current step are refused: a style before a design, a kind after the kind', async () => {
+    await say('/karta'); await say('Aziza');
+    await press('c:s:bold'); expect(toast()).toBe(T.stale);
+    await press('c:k:mother'); await press('c:k:father');
+    expect((await store.get(U.id))?.kind).toBe('mother');
+    expect(api.starts).toEqual([]);
+  });
+  it('an unknown kind, design or style in a button is ignored', async () => {
+    await say('/karta'); await say('Aziza'); await press('c:k:boss');
+    expect((await store.get(U.id))?.step).toBe('kind');
+    await press('c:k:mother'); await press('c:d:neon'); expect(toast()).toBe(T.stale);
+    expect((await store.get(U.id))?.design).toBeUndefined();
+    await press('c:d:classic'); await press('c:s:comic'); expect(toast()).toBe(T.stale);
+    expect(api.starts).toEqual([]);
+  });
+});
+
+describe('the name is validated (plain text, length cap, no links)', () => {
+  it.each([['a link', 't.me/archajon'], ['a handle', '@archajon'], ['digits', '12345'], ['symbols', 'Ali<3'], ['an emoji', '😀😀'], ['a url', 'https://x.io']])('%s is refused with the characters message and the flow waits', async (_n, bad) => {
+    await say('/karta'); await say(bad);
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.nameChars });
+    expect((await store.get(U.id))?.step).toBe('name');
+    expect(ctg.of('delete')).toEqual([]);   // nothing was accepted
+  });
+  it('a name over 24 letters is refused with the length message', async () => {
+    await say('/karta'); await say('a'.repeat(25));
+    expect(ctg.last()).toMatchObject({ text: T.nameLong });
+    await say('a'.repeat(24));
+    expect((await store.get(U.id))?.name).toBe('a'.repeat(24));
+  });
+  it('text outside the name step is left alone (a name is not taken when nobody asked for one)', async () => {
+    await say('Aziza');
+    expect(ctg.ops).toEqual([]);
+    expect(await store.get(U.id)).toBeNull();
+  });
+  it('a command while waiting for the name is a command, not a name; /karta again starts over', async () => {
+    await say('/karta'); await say('/help');
+    expect((await store.get(U.id))?.name).toBeUndefined();
+    expect(h.tg.sent.at(-1)!.text).toBe(ct('en') && h.tg.sent.at(-1)!.text);
+    await say('/karta');
+    expect(ctg.of('sendText').filter((o) => o.text === T.askName)).toHaveLength(2);
+  });
+  it('the card flow closes a support intake that was open, so the next text is the name', async () => {
+    const closed: number[] = [];
+    const h2 = setup({ card: deps, lang: 'en', support: { begin: async () => {}, cancel: async (id: number) => { closed.push(id); return true; }, pending: async () => true, submit: async () => 1 } as never });
+    await h2.deliver(msg('/karta'));
+    expect(closed).toEqual([U.id]);
+    await h2.sql.end();
+  });
+});
+
+describe('another wish, a new name, another design: in place', () => {
+  it('another wish steps through the list, wraps, and edits the picture in place', async () => {
+    await make('Aziza', 'friend');
+    const photo = ctg.of('sendPhoto')[0]!.id!;
+    const seen: string[] = [wishOf(0)];
+    for (let i = 0; i < CARD_WISHES.en.friend.length; i++) { await press('c:other'); seen.push(wishOf(-1)); }
+    expect(ctg.of('editPhoto').every((o) => o.id === photo)).toBe(true);
+    expect(ctg.of('editPhoto')).toHaveLength(CARD_WISHES.en.friend.length);
+    expect(new Set(seen).size).toBe(CARD_WISHES.en.friend.length);   // every wish once, and the last step wrapped to the first
+    expect(seen.at(-1)).toBe(seen[0]);
+    expect(ctg.of('sendPhoto')).toHaveLength(1);   // no spam: one picture
+  });
+  it('a new name: a side question, the name is taken, the side message and the typed name are deleted, the picture is edited in place', async () => {
+    await make();
+    const photo = ctg.of('sendPhoto')[0]!.id!;
+    await press('c:rename');
+    const prompt = ctg.last();
+    expect(prompt).toMatchObject({ op: 'sendText', text: T.askName });
+    expect(data(prompt.buttons)).toEqual(['c:xp']);
+    await say('Dilnoza');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(prompt.id);
+    expect(ctg.of('editPhoto').at(-1)).toMatchObject({ id: photo });
+    expect((api.starts.at(-1)!.job.params as { name: string }).name).toBe('Dilnoza');
+    expect(await store.get(U.id)).toMatchObject({ step: 'ready', name: 'Dilnoza', msgId: photo });
+    expect((await store.get(U.id))?.promptId).toBeUndefined();
+  });
+  it('a bad new name keeps asking; closing the question keeps the old card', async () => {
+    await make();
+    await press('c:rename'); await say('t.me/x');
+    expect(ctg.last()).toMatchObject({ text: T.nameChars });
+    await press('c:xp');
+    expect(await store.get(U.id)).toMatchObject({ step: 'ready', name: 'Aziza' });
+    await say('Dilnoza');   // not waiting for a name any more
+    expect(api.starts).toHaveLength(1);
+  });
+  it('another design: the list is a side message; a free one redraws the card in place and removes the list', async () => {
+    await make();
+    const photo = ctg.of('sendPhoto')[0]!.id!;
+    await press('c:design');
+    const list = ctg.of('editText').at(-1)!;
+    expect(list.text).toBe(T.askDesign);
+    expect(data(list.buttons)).toEqual([...CARD_DESIGNS.map((d) => `c:d:${d.id}`), 'c:xp']);
+    await press('c:d:snowfall');
+    expect(ctg.of('editPhoto').at(-1)).toMatchObject({ id: photo });
+    expect((api.starts.at(-1)!.job.params as { design: string }).design).toBe('snowfall');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(list.id);
+  });
+  it('if the picture message was deleted by the person, the card is sent again as a new picture', async () => {
+    await make();
+    ctg.gone.add(ctg.of('sendPhoto')[0]!.id!);
+    await press('c:other');
+    expect(ctg.of('sendPhoto')).toHaveLength(2);
+    expect((await store.get(U.id))?.msgId).toBe(ctg.of('sendPhoto')[1]!.id);
+  });
+});
+
+describe('premium designs (Stars, once)', () => {
+  const toDesigns = async () => { await say('/karta'); await say('Aziza'); await press('c:k:mother'); };
+  it('the design list shows the price on the two premium ones, a plain name on the free ones, and a star mark on an owned one', async () => {
+    await toDesigns();
+    const kb = ctg.last().buttons;
+    expect(label(kb, 'c:d:gold')).toBe(`🔒 ${T.designs.gold} ⭐15`);
+    expect(label(kb, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas} ⭐15`);
+    expect(label(kb, 'c:d:classic')).toBe(T.designs.classic);
+    api.st = { pro: false, designs: ['gold'], videoFree: true };
+    await toDesigns();
+    expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`✨ ${T.designs.gold}`);
+    expect(label(ctg.last().buttons, 'c:d:atlas')).toBe(`🔒 ${T.designs.atlas} ⭐15`);
+  });
+  it('a locked design opens the Stars invoice (a link button), never a picture, and nothing is charged by the bot', async () => {
+    await toDesigns(); await press('c:d:gold');
+    expect(api.unlocks).toEqual([{ userId: U.id, design: 'gold', lang: 'en' }]);
+    const last = ctg.last();
+    expect(last.text).toBe(T.unlockAsk.replace('{design}', T.designs.gold).replace('{stars}', '15'));
+    expect(flat(last.buttons)[0]).toMatchObject({ url: 'https://t.me/$invoice-1', text: T.btnUnlock.replace('{stars}', '15') });
+    expect(api.starts).toEqual([]);
+    expect((await store.get(U.id))?.design).toBeUndefined();
+    await press('c:back');
+    expect(ctg.last().text).toBe(T.askDesign);
+  });
+  it('an owned premium design goes straight on to the lettering', async () => {
+    api.st = { pro: false, designs: ['atlas'], videoFree: true };
+    await toDesigns(); await press('c:d:atlas');
+    expect(api.unlocks).toEqual([]);
+    expect(ctg.last().text).toBe(T.askStyle);
+    expect((await store.get(U.id))?.design).toBe('atlas');
+  });
+  it('if the API cannot make the invoice the person is told, and the design stays locked', async () => {
+    api.unlockResult = { ok: false, error: 'UNAVAILABLE' };
+    await toDesigns(); await press('c:d:gold');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.unlockFail });
+    expect((await store.get(U.id))?.design).toBeUndefined();
+  });
+  it('if the API says it is already owned the list is shown again', async () => {
+    api.unlockResult = { ok: false, error: 'OWNED' };
+    await toDesigns(); await press('c:d:gold');
+    expect(ctg.last().text).toBe(T.askDesign);
+  });
+  it('an API that is down for the design state treats every premium design as locked (never gives one away)', async () => {
+    api.stateFail = true; api.st = { pro: false, designs: ['gold'], videoFree: true };
+    await toDesigns();
+    expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`🔒 ${T.designs.gold} ⭐15`);
+    await press('c:d:gold');
+    expect(api.starts).toEqual([]);
+  });
+  it('after paying, the notice has a Continue button that shows the design list with the design open', async () => {
+    const n = cardPaidNotice('en', 'gold')!;
+    expect(n.text).toBe(T.unlocked.replace('{design}', T.designs.gold));
+    expect(data(n.buttons)).toEqual(['c:cont']);
+    expect(cardPaidNotice('en', 'nope')).toBeNull();
+    await toDesigns(); await press('c:d:gold');   // the unlock offer is on screen
+    api.st = { pro: false, designs: ['gold'], videoFree: true };
+    await press('c:cont');
+    expect(label(ctg.last().buttons, 'c:d:gold')).toBe(`✨ ${T.designs.gold}`);
+  });
+  it('the payment of a premium design (the ledger answers design) sends the notice instead of the plain thanks', async () => {
+    const ledger = Object.assign(new FakeLedger(), { paid: async () => ({ duplicate: false, design: 'atlas' }) });
+    const h3 = setup({ card: deps, lang: 'en', ledger });
+    await h3.deliver({ update_id: uid(), message: { message_id: 1, date: 1, chat: { id: U.id, type: 'private' }, from: U, successful_payment: { currency: 'XTR', total_amount: 15, invoice_payload: 'inv:x', telegram_payment_charge_id: `tg-${uid()}` } } });
+    expect(h3.tg.sent.at(-1)).toMatchObject({ text: T.unlocked.replace('{design}', T.designs.atlas) });
+    expect(data(h3.tg.sent.at(-1)!.buttons)).toEqual(['c:cont']);
+    await h3.sql.end();
+  });
+});
+
+describe('the AI wish: 3 free a day, then 1 point; hidden when there is no key', () => {
+  it('the first three are free (the API is told free:true), the fourth is paid (free:false); the toast says what is left or what was taken', async () => {
+    await make();
+    api.jobAnswer = { state: 'done', text: 'Yangi yil muborak, aziz do\'stim!', hasFile: false };
+    for (let i = 0; i < 3; i++) { await press('c:ai'); expect(api.starts.filter((s) => s.job.kind === 'card_wish').at(-1)!.job).toMatchObject({ free: true }); }
+    expect(h.tg.callbacks.slice(-3).map((c) => c.text)).toEqual([T.aiLeft.replace('{n}', '2'), T.aiLeft.replace('{n}', '1'), T.aiLeft.replace('{n}', '0')]);
+    await press('c:ai');
+    expect(api.starts.filter((s) => s.job.kind === 'card_wish').at(-1)!.job).toMatchObject({ free: false });
+    expect(toast()).toBe(T.aiPaid);
+  });
+  it('the AI text becomes the wish of the card (edited in place); the job asks for the kind and the language, never the name', async () => {
+    await make('Aziza', 'father');
+    api.jobAnswer = { state: 'done', text: 'Dadajon, yangi yil muborak!', hasFile: false };
+    await press('c:ai');
+    expect(api.starts.at(-2)!.job).toMatchObject({ kind: 'card_wish', params: { recipientKind: 'father', language: 'en' } });
+    expect(JSON.stringify(api.starts.at(-2)!.job)).not.toContain('Aziza');
+    expect(api.starts.at(-1)!.job).toMatchObject({ kind: 'card_image', params: { wish: 'Dadajon, yangi yil muborak!' } });
+    expect(ctg.of('editPhoto')).toHaveLength(1);
+    expect((await store.get(U.id))?.wishIdx).toBe(-1);
+    await press('c:other');   // "another wish" goes back to the ready-made list
+    expect(CARD_WISHES.en.father).toContain(wishOf(-1));
+  });
+  it('the status call carries the idempotency key and the language (the API needs them to moderate and refund)', async () => {
+    await make();
+    await press('c:ai');
+    const key = (api.starts.find((s) => s.job.kind === 'card_wish')!.job as { key: string }).key;
+    expect(api.jobAsks.find((a) => a.key === key)).toMatchObject({ lang: 'en' });
+  });
+  it('no points: the toast and a message with the wallet button; the free ones already taken stay taken', async () => {
+    await make();
+    api.jobAnswer = { state: 'done', text: 'Yangi yil muborak, aziz do\'stim!', hasFile: false };
+    await press('c:ai'); await press('c:ai'); await press('c:ai');
+    api.startResult = { ok: false, error: 'INSUFFICIENT_POINTS' };
+    await press('c:ai');
+    expect(toast()).toBe(T.aiNoPoints);
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.aiNoPoints });
+    expect(flat(ctg.last().buttons)[0]).toMatchObject({ webApp: expect.stringContaining('startapp=wallet') });
+    expect(await store.aiFreeLeft(U.id, today(), 3)).toBe(0);
+  });
+  it('a free wish that could not even start gives its free use back', async () => {
+    await make();
+    api.startResult = { ok: false, error: 'UNAVAILABLE' };
+    await press('c:ai');
+    expect(await store.aiFreeLeft(U.id, today(), 3)).toBe(3);
+    expect(toast()).toBe(T.aiFailed);
+  });
+  it('a failed job: the person is told, the free use comes back, the card is unchanged', async () => {
+    await make();
+    api.jobAnswer = { state: 'failed', text: null, hasFile: false };
+    await press('c:ai');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.aiFailed });
+    expect(await store.aiFreeLeft(U.id, today(), 3)).toBe(3);
+    expect(api.starts.filter((s) => s.job.kind === 'card_image')).toHaveLength(1);   // no new picture
+  });
+  it('a moderated (rejected) AI wish is never shown; the person is told and the free use comes back', async () => {
+    await make();
+    api.jobAnswer = { state: 'rejected', text: null, hasFile: false };
+    await press('c:ai');
+    expect(ctg.last()).toMatchObject({ text: T.aiRejected });
+    expect(await store.aiFreeLeft(U.id, today(), 3)).toBe(3);
+    expect(api.starts.filter((s) => s.job.kind === 'card_image')).toHaveLength(1);
+  });
+  it('an AI answer that never comes in time is a failure too', async () => {
+    await make();
+    api.jobAnswer = { state: 'running', text: null, hasFile: false };
+    await press('c:ai');
+    expect(ctg.last()).toMatchObject({ text: T.aiFailed });
+  });
+  it('a lost answer while waiting is asked again', async () => {
+    await make();
+    api.jobFails = 2; api.jobAnswer = { state: 'done', text: 'Salom, yangi yil!', hasFile: false };
+    await press('c:ai');
+    expect(wishOf(-1)).toBe('Salom, yangi yil!');
+  });
+  it('without a key (aiWish off) the button is not on the card and the callback does nothing', async () => {
+    const off = { ...deps, aiWish: false };
+    const h4 = setup({ card: off, lang: 'en' });
+    const go = (d: string) => h4.deliver({ update_id: uid(), callback_query: { id: `q${uid()}`, from: U, chat_instance: 'x', data: d, message: msg('x').message } });
+    await h4.deliver(msg('/karta')); await h4.deliver(msg('Aziza'));
+    for (const d of ['c:k:mother', 'c:d:classic', 'c:s:script']) await go(d);
+    expect(data(ctg.of('sendPhoto').at(-1)!.buttons)).toEqual(['c:other', 'c:rename', 'c:design', 'c:anim']);
+    const before = api.starts.length;
+    await go('c:ai');
+    expect(api.starts.length).toBe(before);
+    expect(h4.tg.callbacks.at(-1)!.text).toBe(T.stale);
+    await h4.sql.end();
+  });
+  it('the day counter is per day and per person, never above the limit', async () => {
+    const s = memoryCardStore();
+    expect(await s.takeAiFree(1, '2026-12-16', 3)).toBe(true); expect(await s.takeAiFree(1, '2026-12-16', 3)).toBe(true); expect(await s.takeAiFree(1, '2026-12-16', 3)).toBe(true);
+    expect(await s.takeAiFree(1, '2026-12-16', 3)).toBe(false);
+    expect(await s.takeAiFree(2, '2026-12-16', 3)).toBe(true);
+    expect(await s.takeAiFree(1, '2026-12-17', 3)).toBe(true);
+    await s.giveBackAiFree(1, '2026-12-17'); expect(await s.aiFreeLeft(1, '2026-12-17', 3)).toBe(3);
+    await s.giveBackAiFree(1, '2026-12-17'); expect(await s.aiFreeLeft(1, '2026-12-17', 3)).toBe(3);
+  });
+  it('the day is the Tashkent calendar day', () => {
+    expect(cardDay(new Date('2026-12-16T18:59:59Z'))).toBe('2026-12-16');
+    expect(cardDay(new Date('2026-12-16T19:00:00Z'))).toBe('2026-12-17');
+  });
+});
+
+describe('the animation: first free, then 2 points, Pro unlimited', () => {
+  it('starts a card_video job with the same look and tells what it costs: free first', async () => {
+    await make('Aziza', 'friend', 'night', 'bold');
+    await press('c:anim');
+    expect(api.starts.at(-1)!.job).toMatchObject({ kind: 'card_video', params: { name: 'Aziza', recipientKind: 'friend', design: 'night', style: 'bold', mark: true } });
+    expect(toast()).toBe(T.videoFree);
+    const v = ctg.of('sendVideo')[0]!;
+    expect(v.text).toBe(T.caption.replace('{link}', CARD_START_LINK));
+    expect(ctg.of('delete').map((o) => o.id)).toContain(ctg.of('sendText').find((o) => o.text === T.animating)!.id);
+  });
+  it('a paid one says so (the API reports the charge); Pro says unlimited', async () => {
+    await make();
+    api.startResult = { ok: true, jobId: 'jv', charged: 2 };
+    await press('c:anim'); expect(toast()).toBe(T.videoPaid);
+    api.startResult = null; api.st = { pro: true, designs: [], videoFree: false };
+    await press('c:anim'); expect(toast()).toBe(T.videoPro);
+  });
+  it('no points: the toast and the wallet button, no video', async () => {
+    await make();
+    api.startResult = { ok: false, error: 'INSUFFICIENT_POINTS' };
+    await press('c:anim');
+    expect(toast()).toBe(T.videoNoPoints);
+    expect(flat(ctg.last().buttons)[0]).toMatchObject({ webApp: expect.stringContaining('startapp=wallet') });
+    expect(ctg.of('sendVideo')).toEqual([]);
+  });
+  it('a failed or late animation: the "preparing" message becomes the failure message (the worker gives the points back)', async () => {
+    await make();
+    api.jobAnswer = { state: 'failed', text: null, hasFile: false };
+    await press('c:anim');
+    const note = ctg.of('sendText').find((o) => o.text === T.animating)!;
+    expect(ctg.of('editText').at(-1)).toMatchObject({ id: note.id, text: T.animFail });
+    expect(ctg.of('sendVideo')).toEqual([]);
+  });
+  it('an animation whose file is gone is a failure too', async () => {
+    await make();
+    api.jobAnswer = { state: 'done', text: null, hasFile: true }; api.fileFails = true;
+    await press('c:anim');
+    expect(ctg.of('editText').at(-1)).toMatchObject({ text: T.animFail });
+  });
+});
+
+describe('the viral mark: on by default, a Pro choice to switch off', () => {
+  it('on by default: the job says mark:true and the caption carries the link', async () => {
+    await make();
+    expect((api.starts[0]!.job.params as { mark: boolean }).mark).toBe(true);
+    expect(ctg.of('sendPhoto')[0]!.text).toContain('t.me/archajon_game?start=src_card');
+  });
+  it('a free user has no switch, and pressing it does nothing', async () => {
+    await make();
+    expect(data(ctg.of('sendPhoto')[0]!.buttons)).not.toContain('c:mark');
+    const before = api.starts.length;
+    await press('c:mark');
+    expect(toast()).toBe(T.stale);
+    expect(api.starts.length).toBe(before);
+    expect(await store.markOff(U.id)).toBe(false);
+  });
+  it('Pro sees the switch; pressing it redraws the card without the mark and without the link; the choice is kept for the animation and the next card', async () => {
+    api.st = { pro: true, designs: [], videoFree: false };
+    await make();
+    expect(label(ctg.of('sendPhoto')[0]!.buttons, 'c:mark')).toBe(T.markOn);
+    await press('c:mark');
+    expect(toast()).toBe(T.markChanged);
+    expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(false);
+    expect(ctg.of('editPhoto').at(-1)!.text).toBeUndefined();
+    expect(label(ctg.of('editPhoto').at(-1)!.buttons, 'c:mark')).toBe(T.markOff);
+    await press('c:anim');
+    expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(false);
+    expect(ctg.of('sendVideo')[0]!.text).toBeUndefined();
+    await make('Dilnoza');
+    expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(false);
+    await press('c:mark');
+    expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(true);
+  });
+  it('a person whose Pro ended gets the mark again even if they had switched it off (the switch is a Pro right)', async () => {
+    api.st = { pro: true, designs: [], videoFree: false };
+    await make(); await press('c:mark');
+    api.st = { pro: false, designs: [], videoFree: true };
+    await press('c:other');
+    expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(true);
+    expect(ctg.of('editPhoto').at(-1)!.text).toContain('start=src_card');
+  });
+});
+
+describe('share, failures and limits', () => {
+  it('"📤 Yuborish" opens an inline query "card" that answers with the picture the bot already sent (its file_id and caption)', async () => {
+    await make();
+    await h.deliver({ update_id: uid(), inline_query: { id: 'iq1', from: U, query: 'card', offset: '' } });
+    expect(h.tg.inline[0]!.results).toEqual([{ id: 'card', title: T.inlineTitle, description: T.inlineDesc, text: '', photo: { fileId: 'file-1', caption: T.caption.replace('{link}', CARD_START_LINK) } }]);
+  });
+  it('the shared picture follows the latest edit, and carries no caption when Pro turned the mark off', async () => {
+    api.st = { pro: true, designs: [], videoFree: false };
+    await make(); await press('c:mark');
+    await h.deliver({ update_id: uid(), inline_query: { id: 'iq2', from: U, query: ' card ', offset: '' } });
+    expect(h.tg.inline[0]!.results[0]!.photo).toEqual({ fileId: 'file-2' });
+  });
+  it('"card" with no card made falls back to the usual share answer; other queries are untouched', async () => {
+    await h.deliver({ update_id: uid(), inline_query: { id: 'iq3', from: U, query: 'card', offset: '' } });
+    expect(h.tg.inline[0]!.results[0]!.id).toBe('create');
+    await make();
+    await h.deliver({ update_id: uid(), inline_query: { id: 'iq4', from: U, query: '', offset: '' } });
+    expect(h.tg.inline[1]!.results[0]!.id).toBe('create');
+  });
+  it('a picture that cannot be started shows the failure message with a retry button, keeps the choices, and retry draws it', async () => {
+    api.startResult = { ok: false, error: 'UNAVAILABLE' };
+    await say('/karta'); await say('Aziza'); await press('c:k:mother'); await press('c:d:classic'); await press('c:s:script');
+    expect(ctg.of('editText').at(-1)).toMatchObject({ text: T.renderFail });
+    expect(data(ctg.last().buttons)).toEqual(['c:go', 'c:x']);
+    expect(ctg.of('sendPhoto')).toEqual([]);
+    api.startResult = null;
+    await press('c:go');
+    expect(ctg.of('sendPhoto')).toHaveLength(1);
+  });
+  it('a job that fails, never finishes, or whose file is gone is a failure; nothing half-sent', async () => {
+    for (const set of [() => { api.jobAnswer = { state: 'failed', text: null, hasFile: false }; }, () => { api.jobAnswer = { state: 'queued', text: null, hasFile: false }; }, () => { api.fileFails = true; }]) {
+      Object.assign(api, new FakeCardApi()); ctg.ops = []; await store.set(U.id, null);
+      set();
+      await say('/karta'); await say('Aziza'); await press('c:k:mother'); await press('c:d:classic'); await press('c:s:script');
+      expect(ctg.of('sendPhoto')).toEqual([]);
+      expect(ctg.of('editText').at(-1)).toMatchObject({ text: T.renderFail });
+    }
+  });
+  it('a failure on a finished card sends a retry message and keeps the card', async () => {
+    await make();
+    api.startResult = { ok: false, error: 'RATE_LIMITED' };
+    await press('c:other');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.renderFail });
+    expect((await store.get(U.id))?.step).toBe('ready');
+  });
+  it('a card API that is down for the state still draws the picture for a free user', async () => {
+    api.stateFail = true;
+    await make();
+    expect(ctg.of('sendPhoto')).toHaveLength(1);
+  });
+  it('a second press while the card is being drawn is told to wait and starts nothing', async () => {
+    await make();
+    api.fileDelayMs = 80;
+    const before = api.starts.length;
+    await Promise.all([press('c:other'), press('c:other')]);
+    expect(api.starts.length - before).toBe(1);
+    expect(h.tg.callbacks.some((c) => c.text === T.rendering)).toBe(true);
+  });
+  it('a person who blocked the bot ends the flow quietly (no crash, no draft kept)', async () => {
+    ctg.blocked = true;
+    await say('/karta');
+    expect(await store.get(U.id)).toBeNull();
+  });
+  it('in a group /karta sends the person to the bot chat; nothing is started', async () => {
+    await h.deliver(msg('/karta', { chat: 'group' }));
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.privateOnly });
+    expect(flat(ctg.last().buttons)[0]).toMatchObject({ url: expect.stringContaining('?start=card') });
+    expect(await store.get(U.id)).toBeNull();
+  });
+  it('/start card (the group link) starts the flow; the /start menu has the card button; a bot without the card flow has neither', async () => {
+    await say('/start card');
+    expect(ctg.last()).toMatchObject({ text: T.askName });
+    await store.set(U.id, null);
+    await say('/start');
+    const kb = (h.tg.animations.at(-1) ?? h.tg.sent.at(-1))!.buttons;
+    expect(label(kb, 'c:new')).toBe(T.menuCard);
+    await press('c:new');
+    expect(ctg.of('sendText').at(-1)!.text).toBe(T.askName);
+    const plain = setup({ lang: 'en' });
+    await plain.deliver(msg('/start'));
+    expect(JSON.stringify(plain.tg.sent.at(-1)!.buttons)).not.toContain('c:new');
+    await plain.deliver(msg('/karta'));
+    expect(JSON.stringify(plain.tg.sent.at(-1)!.buttons)).toContain('startapp=card');   // the old behaviour: the Mini App
+    await plain.sql.end();
+  });
+  it('the card is made in the language of the person: Russian texts', async () => {
+    const ru = { ...U, id: uid() };
+    const h5 = setup({ card: deps, lang: 'ru' });
+    await h5.deliver(msg('/karta', { from: ru }));
+    expect(ctg.last().text).toBe(ct('ru').askName);
+    await h5.sql.end();
+  });
+});
+
+describe('the bot memory (Postgres)', () => {
+  const s = pgCardStore(h.sql);
+  it('keeps the draft, the Pro switch and the free AI counter in bot.user_state.data without touching the language or the other keys', async () => {
+    const id = uid();
+    await h.sql`insert into bot.user_state(user_id, lang, data) values (${id}, 'ru', '{"notifyOff": true}')`;
+    await s.set(id, { step: 'ready', name: 'Aziza', wishIdx: 2, msgId: 7, fileId: 'f' });
+    expect(await s.get(id)).toEqual({ step: 'ready', name: 'Aziza', wishIdx: 2, msgId: 7, fileId: 'f' });
+    await s.setMarkOff(id, true);
+    expect(await s.markOff(id)).toBe(true);
+    expect(await s.takeAiFree(id, '2026-12-16', 3)).toBe(true);
+    const [r] = await h.sql`select lang, data from bot.user_state where user_id = ${id}`;
+    expect(r).toMatchObject({ lang: 'ru', data: { notifyOff: true, cardMarkOff: true, cardAi: { day: '2026-12-16', n: 1 } } });
+    await s.set(id, null);
+    expect(await s.get(id)).toBeNull();
+    expect((await h.sql`select data from bot.user_state where user_id = ${id}`)[0]!.data).toMatchObject({ notifyOff: true, cardMarkOff: true });
+  });
+  it('a person with no row: nothing to read, and the first write creates it', async () => {
+    const fresh = uid();
+    expect(await s.get(fresh)).toBeNull(); expect(await s.markOff(fresh)).toBe(false); expect(await s.aiFreeLeft(fresh, 'd', 3)).toBe(3);
+    expect(await s.takeAiFree(fresh, 'd', 3)).toBe(true);
+    expect(await s.aiFreeLeft(fresh, 'd', 3)).toBe(2);
+  });
+  it('the free AI wishes are exactly 3 a day even when pressed in parallel; the next day starts again; giving back never goes below zero', async () => {
+    const p = uid();
+    const got = await Promise.all(Array.from({ length: 10 }, () => s.takeAiFree(p, '2026-12-16', 3)));
+    expect(got.filter(Boolean)).toHaveLength(3);
+    expect(await s.takeAiFree(p, '2026-12-17', 3)).toBe(true);
+    await s.giveBackAiFree(p, '2026-12-17'); await s.giveBackAiFree(p, '2026-12-17');
+    expect(await s.aiFreeLeft(p, '2026-12-17', 3)).toBe(3);
+    await s.giveBackAiFree(p, '2026-12-16');   // another day than the stored one: nothing changes
+    expect(await s.aiFreeLeft(p, '2026-12-17', 3)).toBe(3);
+  });
+});

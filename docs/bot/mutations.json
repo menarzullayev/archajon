@@ -1983,6 +1983,246 @@
       "find": "throw new Error(`${method} failed: ${body.description ?? res.status}`);",
       "replace": "throw new Error(`${method} failed for ${o.token}: ${body.description ?? res.status}`);",
       "why": "the bot token must never reach a log or an error message"
+    },
+    {
+      "id": "B34-ai-free-limit",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "const free = await store.takeAiFree(uid, day, CARD_AI_FREE_PER_DAY);",
+      "replace": "const free = true;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "every AI wish would be free: the 3 a day limit would not exist"
+    },
+    {
+      "id": "B34-ai-free-giveback",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "const give = () => (free ? store.giveBackAiFree(uid, day).catch(() => {}) : Promise.resolve());",
+      "replace": "const give = () => Promise.resolve();",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a free AI wish that failed would still use up one of the 3 of the day"
+    },
+    {
+      "id": "B34-ai-free-flag",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "params: { recipientKind: d.kind!, language: l }, key, free })",
+      "replace": "params: { recipientKind: d.kind!, language: l }, key, free: true })",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the bot would tell the API every AI wish is free: the point would never be charged"
+    },
+    {
+      "id": "B34-ai-key-gate",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!deps.aiWish || d.step !== 'ready' || !d.kind) {",
+      "replace": "if (d.step !== 'ready' || !d.kind) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "with no language-model key a pressed (old) AI button would still start a job that can only fail"
+    },
+    {
+      "id": "B34-ai-button-hidden",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "deps.aiWish ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish",
+      "replace": "true ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the AI wish button would show even when there is no key"
+    },
+    {
+      "id": "B34-ai-rejected-shown",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (done?.state !== 'done' || !done.text) {",
+      "replace": "if (!done) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a moderated (rejected) AI wish would be put on the card"
+    },
+    {
+      "id": "B34-premium-lock",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "        if (design.premium) {\n          const st = await stateOf(uid);",
+      "replace": "        if (false) {\n          const st = await stateOf(uid);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a premium design could be used without paying"
+    },
+    {
+      "id": "B34-premium-state-down",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "const NO_STATE: CardState = { pro: false, designs: [], videoFree: false };",
+      "replace": "const NO_STATE: CardState = { pro: false, designs: ['gold', 'atlas'], videoFree: false };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "while the API is down every premium design would be given away"
+    },
+    {
+      "id": "B34-mark-pro-only",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "const markOff = st.pro && await store.markOff(uid).catch(() => false);\n    const caption",
+      "replace": "const markOff = await store.markOff(uid).catch(() => false);\n    const caption",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a person whose Pro ended would keep the viral mark off"
+    },
+    {
+      "id": "B34-mark-switch-pro-only",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!st.pro || d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }",
+      "replace": "if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a free user could switch the viral mark off with a hand-made button"
+    },
+    {
+      "id": "B34-name-check",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!r.ok) { await tg.sendText(chatId, r.reason === 'long' ? c.nameLong : c.nameChars); return; }",
+      "replace": "if (!r) { await tg.sendText(chatId, r.reason === 'long' ? c.nameLong : c.nameChars); return; }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a link, a handle or a 100-letter text would be taken as a name"
+    },
+    {
+      "id": "B34-busy-guard",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (busy.has(uid)) { if (!answered)",
+      "replace": "if (false) { if (!answered)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "two quick presses would start two jobs (and two charges)"
+    },
+    {
+      "id": "B34-day-zone",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "timeZone: 'Asia/Tashkent'",
+      "replace": "timeZone: 'UTC'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the free AI wishes of the day would reset at 05:00 Tashkent time instead of midnight"
+    },
+    {
+      "id": "B34-pg-lock",
+      "cap": "B34",
+      "file": "services/bot/src/card-store.ts",
+      "find": "from bot.user_state where user_id = ${userId} for update`;",
+      "replace": "from bot.user_state where user_id = ${userId}`;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "ten parallel presses could all take a free AI wish (more than 3 a day)"
+    },
+    {
+      "id": "B34-viral-link",
+      "cap": "B34",
+      "file": "packages/shared/src/card.ts",
+      "find": "https://t.me/archajon_game?start=src_card",
+      "replace": "https://t.me/archajon_game?start=x",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the shared card would not count its source (src_card)"
+    },
+    {
+      "id": "B34-wallet-param",
+      "cap": "B34",
+      "file": "services/bot/src/bot.ts",
+      "find": "webApp: app('wallet') }),\n    ...(d.support",
+      "replace": "webApp: app('top') }),\n    ...(d.support",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a person with too few points would be sent to the wrong Mini App screen"
+    },
+    {
+      "id": "B34-support-closed",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "await env.cancelSupport?.(uid).catch(() => {});",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "a name typed for the card could be filed as a support message"
+    },
+    {
+      "id": "B34-name-deleted",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the typed name is not left in the chat",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "the typed names would stay in the chat"
+    },
+    {
+      "id": "B34-edit-in-place",
+      "cap": "B34",
+      "file": "services/bot/src/card.ts",
+      "find": "if (!first && d.msgId !== undefined) placed = await quiet(tg.editPhoto(",
+      "replace": "if (false as boolean) placed = await quiet(tg.editPhoto(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card.test.ts"
+      ],
+      "why": "every change would send a new picture (chat spam)"
+    },
+    {
+      "id": "B34-unlock-link",
+      "cap": "B34",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "if (r.status === 200 && r.json.link && r.json.stars) return { ok: true, link: r.json.link, stars: r.json.stars };\n      return { ok: false, error: r.status === 409 ? 'OWNED' : 'UNAVAILABLE' };",
+      "replace": "return { ok: true, link: r.json.link!, stars: r.json.stars! };",
+      "pkg": "services/bot",
+      "tests": [
+        "test/card-ports.test.ts"
+      ],
+      "why": "an API failure would be shown as an invoice without a link"
     }
   ]
 }

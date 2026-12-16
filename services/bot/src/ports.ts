@@ -17,7 +17,7 @@ export interface PaidInput {
 export interface LedgerPort {
   preCheckout(i: PreCheckoutInput): Promise<PreCheckoutResult>;
   /** Idempotent on the ledger side (UNIQUE telegram charge id). */
-  paid(i: PaidInput): Promise<{ duplicate: boolean }>;
+  paid(i: PaidInput): Promise<{ duplicate: boolean; /** ARCHA.61: the premium card design this payment unlocked */ design?: string }>;
 }
 
 export interface TreeSummary { treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined }
@@ -52,7 +52,7 @@ export type Button =
   | { text: string; callbackData: string; style?: ButtonStyle }
   | { text: string; switchInline: string; style?: ButtonStyle };
 
-export interface InlineResult { id: string; title: string; description?: string; text: string; buttons?: Button[][] }
+export interface InlineResult { id: string; title: string; description?: string; text: string; buttons?: Button[][]; /** ARCHA.61: a picture the bot already sent (its file_id) instead of a text */ photo?: { fileId: string; caption?: string } }
 
 /** The bot has been blocked by the user (HTTP 403). */
 export class BlockedError extends Error {

@@ -1,6 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
-import { links, type FunnelEventName } from '@archajon/shared';
+import { ct, links, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
@@ -9,6 +9,8 @@ import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
 import { aliasCommands } from './commands.js';
 import type { AdminPort } from './admin-port.js';
+import { cardPaidNotice, registerCard } from './card.js';
+import type { CardDeps } from './card-ports.js';
 
 export interface BotDeps {
   token: string;
@@ -29,6 +31,8 @@ export interface BotDeps {
   startAnimation?: string;
   /** ARCHA.30 A2: the owner's admin commands and buttons. Absent: the admin tools do not exist in this bot. */
   admin?: { ownerId: number; port: AdminPort };
+  /** ARCHA.61: the greeting card made inside the chat. Absent: /karta only opens the Mini App. */
+  card?: CardDeps;
   /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
   commandsPerMinute?: number;
   /** Clock for the New Year countdown and the players cache. Only tests change it. */
@@ -160,6 +164,13 @@ export function createBot(d: BotDeps): Bot {
   // ARCHA.57 G2: the real players count, asked of the API at most every 10 minutes (a failure keeps the last known value)
   let players: { n: number | null; at: number } = { n: null, at: 0 };
   const now = () => (d.now ? d.now() : new Date());
+  // ARCHA.61: the card flow (/karta, the menu button, the `start=card` link, its buttons and the name it waits for) is registered before the generic handlers below
+  const card = d.card ? registerCard(bot, {
+    deps: d.card, langOf, botLink, now, rand: Math.random, sleep,
+    answer: (id, text) => d.tg.answerCallbackQuery(id, text),
+    walletButton: (l) => ({ text: ct(l).btnWallet, webApp: app('wallet') }),
+    ...(d.support ? { cancelSupport: (id: number) => d.support!.cancel(id) } : {}),
+  }) : null;
   async function playersCount(): Promise<number | null> {
     if (now().getTime() - players.at < PLAYERS_CACHE_MS) return players.n;
     players = { n: players.n, at: now().getTime() };   // set first: a slow API is asked once per window, not once per /start
@@ -169,6 +180,7 @@ export function createBot(d: BotDeps): Bot {
   /** ARCHA.57 G4+G5: the same menu for everybody; `main` is the state button(s) from ARCHA.56. */
   const menu = (l: Lang, main: Button[][]): Button[][] => [
     ...main,
+    ...(d.card ? [[{ text: ct(l).menuCard, callbackData: 'c:new' }]] : []),
     [{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }, { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
     [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
     [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
@@ -242,6 +254,7 @@ export function createBot(d: BotDeps): Bot {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
       return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
     }
+    if (arg === 'card' && card && isPrivate(ctx)) return card.begin(ctx);   // ARCHA.61: the link of the group message "make the card in the bot"
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;
     if (treeId) {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
@@ -449,9 +462,10 @@ export function createBot(d: BotDeps): Bot {
     }
     for (let i = 0; ; i++) {
       try {
-        await d.ledger.paid(input);
+        const paid = await d.ledger.paid(input);
         if (queued) await queue.done(`paid:${input.telegramChargeId}`).catch(() => {});   // if this fails the worker repeats a harmless idempotent call
-        return void (await reply(ctx, t(l, 'paidThanks')));
+        const notice = paid.design && card ? cardPaidNotice(l, paid.design) : null;   // ARCHA.61: a premium card design was paid for
+        return void (await (notice ? reply(ctx, notice.text, notice.buttons) : reply(ctx, t(l, 'paidThanks'))));
       } catch {
         if (i >= delays.length) break;
         await sleep(delays[i]!);
@@ -465,6 +479,11 @@ export function createBot(d: BotDeps): Bot {
   bot.on('inline_query', async (ctx) => {
     const q = ctx.inlineQuery;
     const l = langOf(ctx);
+    // ARCHA.61: "📤 Yuborish" under a finished card opens this query: the card the person made last, sent as the picture the bot already has
+    if (d.card && q.query.trim() === 'card') {
+      const draft = await d.card.store.get(q.from.id).catch(() => null);
+      if (draft?.fileId) return void (await d.tg.answerInlineQuery(q.id, [{ id: 'card', title: ct(l).inlineTitle, description: ct(l).inlineDesc, text: '', photo: { fileId: draft.fileId, ...(draft.caption ? { caption: draft.caption } : {}) } }], 5));
+    }
     let tree = null;
     try {
       tree = await withTimeout(d.api.getTreeByOwner(q.from.id), 2000);
