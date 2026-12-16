@@ -131,6 +131,7 @@ describe('response contract', () => {
     await env.admin`insert into core.admin_users(user_id, role) values (8, 'owner')`;
     await hit('post', '/internal/admin/actions', { internal: true, body: { actor: 8, name: 'users.search', input: { q: '1' } } });
     await hit('get', '/internal/users/:id/status', { internal: true, path: { id: '2' } });
+    await hit('get', '/internal/stats/players', { internal: true });
     await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
     await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
     await hit('post', '/internal/users/:id/source', { internal: true, path: { id: '2' }, body: { src: 'tg' } });

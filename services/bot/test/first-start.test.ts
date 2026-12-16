@@ -1,13 +1,13 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links, t } from '@archajon/shared';
-import { COMMANDS_PER_MINUTE, createBot } from '../src/bot.js';
+import { links, t, LANG_NAMES, type Lang } from '@archajon/shared';
+import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
 import { createNotifier, VALUE_KINDS, type NotificationsPort, type QueuedNotification } from '../src/notifier.js';
 import { BlockedError } from '../src/ports.js';
 import { memoryState, pgState } from '../src/state.js';
-import { BASE, FakeLedger, HMAC_KEY, U, USERNAME, FakeApi, FakeTelegram, connect, msg, newTreeId, setup, uid } from './helpers.js';
+import { BASE, FakeLedger, HMAC_KEY, U, USERNAME, FakeApi, FakeTelegram, SUMMER, connect, msg, newTreeId, setup, uid } from './helpers.js';
 
 // lang: null = nobody is given a language beforehand: this file tests what a brand-new person sees
 const h = setup({ lang: null, commandsPerMinute: COMMANDS_PER_MINUTE });
@@ -18,6 +18,12 @@ const person = (extra: object = {}) => ({ ...U, id: uid(), ...extra });
 const miniApp = (param?: string) => links.miniApp(BASE) + (param ? `?startapp=${param}` : '');
 const callback = (from: typeof U, data: string, o: { id?: string; fromStart?: boolean } = {}) =>
   ({ update_id: uid(), callback_query: { id: o.id ?? `cb${uid()}`, from, chat_instance: 'x', data, message: msg('/start', { from }).message } });
+/** ARCHA.57: the first line greets by name; the full menu follows the state button(s). */
+const hello = (l: Lang, body: string, name = 'Ali') => `${t(l, 'startHello').replace('{name}', name)}\n\n${body}`;
+const menu = (l: Lang, main: unknown[]) => [...main,
+  [{ text: t(l, 'btnMenuLetters'), webApp: miniApp('letters') }, { text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }],
+  [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
+  [{ text: t(l, 'btnHow'), callbackData: 'how' }, { text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]), callbackData: 'lang:menu' }]];
 const stateRow = async (id: number) => (await h.sql`select lang, step, data from bot.user_state where user_id = ${id}`)[0];
 
 describe('ARCHA.32: every person first sees Uzbek, whatever the Telegram client language is', () => {
@@ -44,12 +50,10 @@ describe('ARCHA.32: the first /start message', () => {
     const me = person({ language_code: 'en' });
     await h.deliver(msg('/start', { from: me }));
     const m = last();
-    expect(m.text).toBe(t('uz', 'startPitch'));
-    expect(m.text.split(/[.?!]\s/).length).toBeLessThanOrEqual(3);                     // at most three short sentences
-    expect(m.buttons![0]).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]);
-    expect(m.buttons![1]).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
-    // ARCHA.56: 3 rows instead of 9 buttons; the 7 languages sit behind one button that names the current one
-    expect(m.buttons!.slice(2)).toEqual([[{ text: t('uz', 'btnLangMenu').replace('{lang}', "O'zbekcha"), callbackData: 'lang:menu' }]]);
+    expect(m.text).toBe(hello('uz', t('uz', 'startPitch')));
+    expect(t('uz', 'startPitch').split(/[.?!]\s/).length).toBeLessThanOrEqual(3);      // at most three short sentences
+    // ARCHA.57: the primary button, then the same full menu for everybody; the 7 languages sit behind one button that names the current one
+    expect(m.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]));
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
   });
   it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {
@@ -82,7 +86,7 @@ describe('ARCHA.32: the animation (sendAnimation) when a file_id / URL is config
     const me = person();
     const before = anim.tg.sent.length;
     await anim.deliver(msg('/start', { from: me }));
-    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, animation: 'AgACAgIAAxkBAAIB-file-id', caption: t('uz', 'startPitch') });
+    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, animation: 'AgACAgIAAxkBAAIB-file-id', caption: hello('uz', t('uz', 'startPitch')) });
     expect(anim.tg.animations.at(-1)!.buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'primary' });
     expect(anim.tg.sent.length).toBe(before);
   });
@@ -90,7 +94,7 @@ describe('ARCHA.32: the animation (sendAnimation) when a file_id / URL is config
     anim.tg.failAnimation = new Error('400 wrong file identifier');
     const me = person();
     await anim.deliver(msg('/start', { from: me }));
-    expect(last(anim)).toMatchObject({ chatId: me.id, text: t('uz', 'startPitch') });
+    expect(last(anim)).toMatchObject({ chatId: me.id, text: hello('uz', t('uz', 'startPitch')) });
     anim.tg.failAnimation = new BlockedError();
     const gone = person();
     const sent = anim.tg.sent.length;
@@ -131,17 +135,14 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     const me = person();
     h.api.trees.set(me.id, tree(3));
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(t('uz', 'startHasFriends').replace('{n}', '3'));
-    expect(row(0)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }]);
-    expect(row(1)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '' }]);
-    expect(row(2)).toEqual([{ text: t('uz', 'btnHow'), callbackData: 'how' }]);
-    expect(row(3)![0]).toMatchObject({ callbackData: 'lang:menu' });
+    expect(last().text).toBe(hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')));
+    expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
   });
   it('a tree nobody answered yet: "invite friends" is the primary button, "open my tree" second', async () => {
     const me = person();
     h.api.trees.set(me.id, tree(0));
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(t('uz', 'startTreeReady'));
+    expect(last().text).toBe(hello('uz', t('uz', 'startTreeReady')));
     expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'primary' }]);
     expect(row(1)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp() }]);
   });
@@ -150,7 +151,7 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true });
     const calls = h.api.statusCalls;
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(t('uz', 'startContinue'));
+    expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));
     expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'primary' }]);
     expect(h.api.statusCalls - calls).toBe(1);
   });
@@ -159,9 +160,9 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     const tg = new FakeTelegram(); const api = new FakeApi();
     api.status.set(ownerId, { exists: true, banned: false, language: null, notificationsOn: true });
     const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(),
-      admin: { ownerId, port: {} as never } });
+      admin: { ownerId, port: {} as never }, now: () => SUMMER });
     await bot.handleUpdate(msg('/start', { from: person({ id: ownerId }) }) as never);
-    expect(tg.sent.at(-1)!.text).toBe(t('uz', 'startContinue'));
+    expect(tg.sent.at(-1)!.text).toBe(hello('uz', t('uz', 'startContinue')));
     expect(api.statusCalls).toBe(1);
   });
   it('the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state', async () => {
@@ -169,17 +170,17 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     h.api.trees.set(me.id, tree(5));
     h.api.fail = true;
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(t('uz', 'startPitch'));
+    expect(last().text).toBe(hello('uz', t('uz', 'startPitch')));
     h.api.fail = false; h.api.treeDelayMs = 900;
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(t('uz', 'startPitch'));
+    expect(last().text).toBe(hello('uz', t('uz', 'startPitch')));
     h.api.treeDelayMs = 0;
   });
   it('the animation carries the state-aware text as its caption', async () => {
     const me = person();
     anim.api.trees.set(me.id, tree(2));
     await anim.deliver(msg('/start', { from: me }));
-    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, caption: t('uz', 'startHasFriends').replace('{n}', '2') });
+    expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, caption: hello('uz', t('uz', 'startHasFriends').replace('{n}', '2')) });
   });
   it('the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer', async () => {
     const me = person();
@@ -211,13 +212,12 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     expect(flat.slice(1, 7).every((b) => !b.text.startsWith('✓'))).toBe(true);
     expect(flat[7]!.text).toBe(t('uz', 'btnBack'));
     await h.deliver(cbMsg(me, 'lang:back'));
-    expect(h.tg.edits.at(-1)!.buttons.at(-1)![0]).toMatchObject({ callbackData: 'lang:menu' });
-    expect(h.tg.edits.at(-1)!.buttons[0]![0]).toMatchObject({ text: t('uz', 'btnMakeTree') });
+    expect(h.tg.edits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]));   // ARCHA.57: back restores the whole bigger keyboard
   });
   it('picking a language there sends the first message in it and clears the list from the old message', async () => {
     const me = person();
     await h.deliver(cbMsg(me, 'lang:tr:s'));
-    expect(last().text).toBe(t('tr', 'startPitch'));
+    expect(last().text).toBe(hello('tr', t('tr', 'startPitch')));
     expect(h.tg.edits.at(-1)).toEqual({ chatId: me.id, messageId: 77, buttons: [] });
   });
 });
@@ -263,7 +263,7 @@ describe('ARCHA.32: the language choice is stored, not kept in memory', () => {
     h.api.languages.length = 0;
     await h.deliver(callback(me, 'lang:ru:s', { id: 'ru1' }));
     expect((await stateRow(me.id))!.lang).toBe('ru');
-    expect(last().text).toBe(t('ru', 'startPitch'));
+    expect(last().text).toBe(hello('ru', t('ru', 'startPitch')));
     expect(last().buttons![0]![0]).toMatchObject({ text: t('ru', 'btnMakeTree') });
     expect(h.tg.callbacks.at(-1)).toEqual({ id: 'ru1', text: t('ru', 'langSet') });
     expect(h.api.languages).toEqual([{ userId: me.id, lang: 'ru' }]);
@@ -378,7 +378,7 @@ describe('ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight 
     h.api.failSource = true;
     await h.deliver(msg('/start src_ig', { from: person() }));
     h.api.failSource = false;
-    expect(last().text).toBe(t('uz', 'startPitch'));
+    expect(last().text).toBe(hello('uz', t('uz', 'startPitch')));
   });
 });
 
@@ -592,5 +592,138 @@ describe('ARCHA.32: the HTTP port to the API', () => {
     await httpApi('http://api.test', HMAC_KEY, fake(() => ({ status: 500, json: {} }))).track(5, 'miniapp_opened', {});
     await httpApi('http://api.test', HMAC_KEY, (async () => { throw new Error('net'); }) as never).track(5, 'miniapp_opened', {});
     await expect(httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { nope: 1 } }))).userStatus(5)).rejects.toThrow();
+  });
+});
+
+describe('ARCHA.57 G1: /start greets by name in every state', () => {
+  it('"Salom, <first_name>!" is the first line for a new person, a person with a tree and a person with answers', async () => {
+    const a = person({ first_name: 'Dilnoza' }), b = person({ first_name: 'Sardor' }), c = person({ first_name: 'Jasur' });
+    h.api.trees.set(b.id, { treeId: newTreeId(), title: 'T', guessCount: 0 });
+    h.api.trees.set(c.id, { treeId: newTreeId(), title: 'T', guessCount: 4 });
+    for (const [p, n] of [[a, 'Dilnoza'], [b, 'Sardor'], [c, 'Jasur']] as const) {
+      await h.deliver(msg('/start', { from: p }));
+      expect(last().text.split('\n')[0]).toBe(`Salom, ${n}!`);
+      expect(last().text.split('\n')[1]).toBe('');
+    }
+  });
+  it('the name is plain text: cut at 32 characters (not in the middle of an emoji), control characters and line breaks collapsed, an empty name is skipped', () => {
+    expect(greetingName('A'.repeat(40))).toBe('A'.repeat(32));
+    expect([...greetingName('🎄'.repeat(40))!]).toHaveLength(32);
+    expect(greetingName('Ali\nVali\u0000\t <b>x</b>')).toBe('Ali Vali <b>x</b>');
+    expect(greetingName('   ')).toBeNull();
+    expect(greetingName(undefined)).toBeNull();
+  });
+  it('markup in a name is never interpreted: no parse_mode, no entities in the sent message', async () => {
+    await h.deliver(msg('/start', { from: person({ first_name: '<b>Ali</b> @admin https://x.test' }) }));
+    expect(last().text.split('\n')[0]).toBe('Salom, <b>Ali</b> @admin https://x.test!');
+    expect(JSON.stringify(last())).not.toMatch(/parse_mode|entities/);
+  });
+  it('in all 7 languages the greeting has the name placeholder', () => {
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, 'startHello'), l).toContain('{name}');
+  });
+});
+
+describe('ARCHA.57 G2: the real players count', () => {
+  it('shown only above 1 000 (1 000 itself and fewer: nothing), with a non-breaking space between thousands', async () => {
+    const api = new FakeApi(); const tg = new FakeTelegram();
+    const mk = () => createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => SUMMER });
+    for (const n of [0, 999, 1000]) {
+      api.playersN = n;
+      await mk().handleUpdate(msg('/start', { from: person() }) as never);
+      expect(tg.sent.at(-1)!.text, String(n)).not.toContain('👥');
+    }
+    api.playersN = 12345;
+    await mk().handleUpdate(msg('/start', { from: person() }) as never);
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '12\u00a0345'));
+    api.playersN = 1001;
+    await mk().handleUpdate(msg('/start', { from: person() }) as never);
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '1\u00a0001'));
+  });
+  it('asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number', async () => {
+    const api = new FakeApi(); const tg = new FakeTelegram();
+    let now = SUMMER.getTime();
+    const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => new Date(now) });
+    api.playersN = 5000;
+    await Promise.all([1, 2, 3].map(() => bot.handleUpdate(msg('/start', { from: person() }) as never)));
+    await bot.handleUpdate(msg('/start', { from: person() }) as never);
+    expect(api.playersCalls).toBe(1);
+    api.playersN = 6000;
+    now += PLAYERS_CACHE_MS - 1000;
+    await bot.handleUpdate(msg('/start', { from: person() }) as never);
+    expect(api.playersCalls).toBe(1);
+    expect(tg.sent.at(-1)!.text).toContain('5\u00a0000');
+    now += 2000;
+    await bot.handleUpdate(msg('/start', { from: person() }) as never);
+    expect(api.playersCalls).toBe(2);
+    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000');
+    api.playersFail = true; now += PLAYERS_CACHE_MS + 1;
+    await bot.handleUpdate(msg('/start', { from: person() }) as never);
+    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000');   // the last real value, never a guess
+    const fresh = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => SUMMER });
+    await fresh.handleUpdate(msg('/start', { from: person() }) as never);
+    expect(tg.sent.at(-1)!.text).not.toContain('👥');         // no value known: no line at all
+  });
+  it('the HTTP port reads GET /internal/stats/players strictly and signed', async () => {
+    const calls: string[] = [];
+    const api = httpApi('http://api.test', HMAC_KEY, (async (u: string) => { calls.push(u); return new Response(JSON.stringify({ players: 1234 })); }) as never);
+    expect(await api.playersCount()).toBe(1234);
+    expect(calls).toEqual(['http://api.test/internal/stats/players']);
+    await expect(httpApi('http://api.test', HMAC_KEY, (async () => new Response(JSON.stringify({ players: -1 }))) as never).playersCount()).rejects.toThrow();
+  });
+});
+
+describe('ARCHA.57 G3: days to New Year, by the person\'s time zone', () => {
+  it('whole days to 1 January by the local date; hidden from 31 Dec 00:00, outside the 45-day window and for a zone that cannot be read it falls back to Tashkent', () => {
+    expect(daysToNewYear(new Date('2026-12-16T05:00:00Z'), 'Asia/Tashkent')).toBe(16);
+    expect(daysToNewYear(new Date('2026-12-29T12:00:00Z'), 'Asia/Tashkent')).toBe(3);
+    expect(daysToNewYear(new Date('2026-12-30T12:00:00Z'), 'Asia/Tashkent')).toBe(2);
+    expect(daysToNewYear(new Date('2026-12-31T00:00:00+05:00'), 'Asia/Tashkent')).toBeNull();
+    expect(daysToNewYear(new Date('2027-01-01T12:00:00Z'), 'Asia/Tashkent')).toBeNull();
+    expect(daysToNewYear(new Date('2026-06-01T12:00:00Z'), 'Asia/Tashkent')).toBeNull();
+    expect(daysToNewYear(new Date('2026-11-17T12:00:00+05:00'), 'Asia/Tashkent')).toBe(45);
+    expect(daysToNewYear(new Date('2026-11-16T12:00:00+05:00'), 'Asia/Tashkent')).toBeNull();
+    expect(daysToNewYear(new Date('2026-12-16T05:00:00Z'), 'Not/AZone')).toBe(16);
+    expect(daysToNewYear(new Date('2026-12-16T05:00:00Z'), null)).toBe(16);
+  });
+  it('the zone decides the day: 30 Dec 20:00 UTC is already 31 Dec in Tashkent (hidden) but still 30 Dec in New York (2 days)', () => {
+    const t0 = new Date('2026-12-30T20:00:00Z');
+    expect(daysToNewYear(t0, 'Asia/Tashkent')).toBeNull();
+    expect(daysToNewYear(t0, 'America/New_York')).toBe(2);
+  });
+  it('/start shows the line from the stored zone of the person and hides it on 31 Dec', async () => {
+    const api = new FakeApi(); const tg = new FakeTelegram();
+    const me = person(), ny = person();
+    api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, timezone: 'Asia/Tashkent' });
+    api.status.set(ny.id, { exists: true, banned: false, language: null, notificationsOn: true, timezone: 'America/New_York' });
+    const at = (iso: string) => createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => new Date(iso) });
+    await at('2026-12-16T05:00:00Z').handleUpdate(msg('/start', { from: me }) as never);
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{n}', '16'));
+    await at('2026-12-30T20:00:00Z').handleUpdate(msg('/start', { from: me }) as never);
+    expect(tg.sent.at(-1)!.text).not.toContain('⏳');
+    await at('2026-12-30T20:00:00Z').handleUpdate(msg('/start', { from: ny }) as never);
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{n}', '2'));
+  });
+});
+
+describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
+  it('letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language', async () => {
+    const me = person();
+    await h.deliver(msg('/start', { from: me }));
+    const rows = last().buttons!;
+    expect(rows.slice(-3)).toEqual(menu('uz', []));
+    expect(NEWS_URL).toBe('https://t.me/archajon_news');
+  });
+  it('"play in a group" explains /qorbobo and offers the add-to-group link; the button is answered', async () => {
+    const me = person();
+    await h.deliver(callback(me, 'group', { id: 'grp1' }));
+    expect(last()).toMatchObject({ chatId: me.id, text: t('uz', 'qorboboPrivate') });
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnQorbobo'), url: `https://t.me/${USERNAME}?startgroup=qorbobo` }]]);
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'grp1' });
+  });
+  it('all new texts exist in the 7 languages and are not left as the Uzbek copy', () => {
+    for (const k of ['startPlayers', 'startCountdown', 'btnMenuLetters', 'btnMenuPoints', 'btnMenuGroup', 'btnMenuNews'] as const) {
+      for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, k), `${l}.${k}`).not.toBe(t('uz', k));
+    }
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) { expect(t(l, 'startPlayers')).toContain('{n}'); expect(t(l, 'startCountdown')).toContain('{n}'); }
   });
 });

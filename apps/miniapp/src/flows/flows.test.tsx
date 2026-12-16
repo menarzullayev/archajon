@@ -208,6 +208,12 @@ describe('home, profile and states', () => {
     await screen.findByText('Sening archang hali yo\'q');
     expect(router.state.location.pathname).toBe('/home');   // not again on the next visit
   });
+  it('ARCHA.57: the "My points" button of /start (startapp=wallet) opens the wallet', async () => {
+    h.handler = route({ 'GET /v1/trees/me': none });
+    h.launch.startParam = 'wallet';
+    const router = mount('/home');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/wallet'));
+  });
   it('an owner without guesses sees the empty state; with guesses sees them best first', async () => {
     const tree = { id: ID, title: 'Archam', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 0, ornaments: [] as { displayName: string; score: number; slot: number }[] };
     h.handler = route({ 'GET /v1/trees/me': () => json(tree) });

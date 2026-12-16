@@ -44,8 +44,8 @@ export function Home() {
   const [open, setOpen] = useState<{ id?: number | undefined; displayName: string; score: number; slot: number } | null>(null);
   const [removed, setRemoved] = useState<Removed[]>([]);
   useEffect(() => {
-    // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2)
-    const target = friendTree ? `/g/${friendTree}` : launch.startParam === 'letters' ? '/letters' : null;
+    // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2); `startapp=wallet` is the "My points" button of /start (ARCHA.57)
+    const target = friendTree ? `/g/${friendTree}` : launch.startParam === 'letters' ? '/letters' : launch.startParam === 'wallet' ? '/wallet' : null;
     if (boot.status === 'ready' && target && !deepLinkHandled) { deepLinkHandled = true; navigate(target, { replace: true }); }
   }, [boot.status, friendTree, launch.startParam, navigate]);
   if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') treeWasMissing = true;

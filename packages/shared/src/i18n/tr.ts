@@ -565,4 +565,12 @@ export const tr: Record<Key, string> = {
   btnLangMenu: "🌐 Dil: {lang}",
   menuButton: "Ağacım",
   btnBack: "‹ Geri",
+  // ARCHA.57: greeting, players count, New Year countdown, full /start menu
+  startHello: "Merhaba, {name}!",
+  startPlayers: "👥 Şimdiden {n} kişi oynadı",
+  startCountdown: "⏳ Yılbaşına {n} gün kaldı",
+  btnMenuLetters: "💌 Mektuplar",
+  btnMenuPoints: "🎯 Puanlarım",
+  btnMenuGroup: "🎅 Grupta oyna",
+  btnMenuNews: "📢 Haberler",
 };

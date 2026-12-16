@@ -89,8 +89,8 @@ describe('commands', () => {
     async (payload) => {
       const calls = h.api.byId.size;
       await h.deliver(msg(`/start ${payload}`));
-      expect(last().text).toBe(t('en', 'startPitch'));
-      expect(flat(last().buttons)).not.toContain('startapp');
+      expect(last().text).toContain(t('en', 'startPitch'));
+      expect(flat(last().buttons)).not.toMatch(/startapp=(tree|g)_/);
       expect(h.api.byId.size).toBe(calls);
     },
   );

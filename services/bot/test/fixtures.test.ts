@@ -25,7 +25,7 @@ interface Case {
 }
 
 const cases: Case[] = [
-  { file: 'start.json', drift: 'message.entities', understood: () => lastText() === t('en', 'startPitch') && typeof lastButton()['webApp'] === 'string' },
+  { file: 'start.json', drift: 'message.entities', understood: () => !!lastText()?.includes(t('en', 'startPitch')) && typeof lastButton()['webApp'] === 'string' },
   { file: 'start-deeplink-tree.json', drift: 'message.text', prepare: () => h.api.byId.set(TREE, { treeId: TREE, title: null, guessCount: 0, ownerId: 1 }),
     understood: () => String(lastButton()['webApp']).endsWith(`?startapp=tree_${TREE}`) },
   { file: 'start-deeplink-sir.json', drift: 'message.text', understood: () => String(lastButton()['webApp']).endsWith('?startapp=g_-1001234567890') },
