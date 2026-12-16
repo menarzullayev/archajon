@@ -9,7 +9,7 @@ import type { Button } from './ports.js';
 
 /** ARCHA.61: the greeting card made inside the bot chat: name -> who -> design -> lettering -> picture; then another wish, an AI wish, a new name, another design, an animation, sending it on. */
 
-const TIMEOUTS = { image: 60_000, video: 180_000, wish: 60_000 };
+const TIMEOUTS = { image: 90_000, video: 180_000, wish: 60_000 };
 const NO_STATE: CardState = { pro: false, designs: [], videoFree: false };
 const TASHKENT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' });
 /** The calendar day of the "3 free AI wishes a day" counter. */

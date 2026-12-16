@@ -52,6 +52,21 @@ describe('failed job: refund, notification, owner alert', () => {
     expect(b.sent[0]!.text).toContain('nothing was charged');
   });
 
+  it('ARCHA.61: a card job sends no push of its own (the bot answers in the chat): success is silent, a failure still refunds and alerts the owner', async () => {
+    const ok = fakePort({ kind: 'card_image', spend_key: null });
+    await outboxHandler('jobs', ok.port, {})({ ...failed, payload: { jobId: JOB, userId: 7, ok: true } });
+    expect(ok.notifications()).toHaveLength(0);
+    const bad = fakePort({ kind: 'card_video', spend_key: `job:${JOB}` });
+    const b = bot(); const asked: unknown[] = [];
+    await outboxHandler('jobs', bad.port, { refund: async (r) => { asked.push(r); return { credited: 2, duplicate: false }; }, alert: b.alert })(failed);
+    expect(asked).toEqual([{ userId: 7, idempotencyKey: `job:${JOB}` }]);
+    expect(bad.notifications()).toHaveLength(0);
+    expect(b.sent[0]!.text).toContain('card_video');
+    const plain = fakePort({ kind: 'card_wish', spend_key: null });
+    await outboxHandler('jobs', plain.port, { alert: bot().alert })(failed);
+    expect(plain.notifications()).toHaveLength(0);
+  });
+
   it('a successful job is not refunded and nobody is alerted', async () => {
     const { port, notifications } = fakePort({ kind: 'poem', spend_key: `job:${JOB}` });
     const b = bot(); let refunds = 0;

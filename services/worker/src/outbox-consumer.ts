@@ -32,7 +32,9 @@ async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => 
       refundNote = 'refund impossible: the ledger has no such charge';
     }
   }
-  if (refunded) await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_failed_refunded', JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}`]);
+  const quiet = String(job?.['kind'] ?? '').startsWith('card_');   // ARCHA.61: the bot tells the person about a card job itself in the chat
+  if (quiet) { /* no notification */ }
+  else if (refunded) await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_failed_refunded', JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}`]);
   else await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: false }), `job:${j.jobId}`]);
   // names only: the kind and the outcome, never the prompt or the user
   await alertOwner(d.alert ?? {}, `job_failed:${String(job?.['kind'] ?? 'unknown')}`, `an AI job (${String(job?.['kind'] ?? 'unknown')}) ended failed: ${refundNote}`, (d.now ?? Date.now)());
@@ -58,6 +60,8 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
       if (!j.ok) return jobFailed(q, j, deps);
+      const [row] = await q('jobs', 'select kind from jobs.jobs where id = $1', [j.jobId]);
+      if (String(row?.['kind'] ?? '').startsWith('card_')) return;   // ARCHA.61: a card job is answered in the chat by the bot, no extra "order ready" push
       await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
     } else if (source === 'ledger' && e.topic === 'payment.paid.v1') {
       // marketing report: a purchase of a person who has a source (core.source_purchases; other people store nothing)
