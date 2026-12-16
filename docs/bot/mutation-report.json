@@ -1363,38 +1363,6 @@
       "seconds": 28.3
     },
     {
-      "id": "B22-lang-list-missing",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
-        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons"
-      ],
-      "seconds": 7.8
-    },
-    {
-      "id": "B22-old-list-left",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
-        "picking a language there sends the first message in it and clears the list from the old message",
-        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
-        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > picking a language there sends the first message in it and clears the list from the old message"
-      ],
-      "seconds": 6.6
-    },
-    {
-      "id": "B22-menu-not-localized",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
-        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer"
-      ],
-      "seconds": 6.5
-    },
-    {
       "id": "B27-animation-caption",
       "cap": "B27",
       "caught": true,
@@ -1405,16 +1373,6 @@
         "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > the animation reaches the server as sendAnimation with a web_app button"
       ],
       "seconds": 5.2
-    },
-    {
-      "id": "B08-bot-language-ignored",
-      "cap": "B08",
-      "caught": true,
-      "failedTests": [
-        "the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language",
-        "test/notifier.test.ts > ARCHA.56: notifications speak the language the person chose in the bot > the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language"
-      ],
-      "seconds": 7.2
     },
     {
       "id": "B03-first-message-not-resent",
@@ -1450,16 +1408,6 @@
         "/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
       ],
       "seconds": 6.5
-    },
-    {
-      "id": "B22-status-asked-twice",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
-        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice"
-      ],
-      "seconds": 5.4
     },
     {
       "id": "B31-name-length",
@@ -1559,6 +1507,153 @@
         "test/first-start.test.ts > ARCHA.57 G4+G5: the same full menu for everybody > \"play in a group\" explains /qorbobo and offers the add-to-group link; the button is answered"
       ],
       "seconds": 6.5
+    },
+    {
+      "id": "B32-edit-notmodified-failed",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "\"not modified\" counts as done; a 400 that cannot be edited (too old, not found) answers false; a rich 400 is retried without colour",
+        "test/first-start.test.ts > ARCHA.58: the Telegram adapter for editing and deleting a message > \"not modified\" counts as done; a 400 that cannot be edited (too old, not found) answers false; a rich 400 is retried without colour"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "B32-edit-400-ok",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "\"not modified\" counts as done; a 400 that cannot be edited (too old, not found) answers false; a rich 400 is retried without colour",
+        "test/first-start.test.ts > ARCHA.58: the Telegram adapter for editing and deleting a message > \"not modified\" counts as done; a 400 that cannot be edited (too old, not found) answers false; a rich 400 is retried without colour"
+      ],
+      "seconds": 7.1
+    },
+    {
+      "id": "B32-caption-as-text",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption"
+      ],
+      "seconds": 7.7
+    },
+    {
+      "id": "B32-lang-close-noop",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\"",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\""
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "B32-help-button-group",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.60: /help groups the commands (Game / Settings / Support) with \"how it works\" as the first button; the button edits it in place and \"Orqaga\" brings /help back",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > ARCHA.60: /help groups the commands (Game / Settings / Support) with \"how it works\" as the first button; the button edits it in place and \"Orqaga\" brings /help back"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "B32-how-new-message",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.60: \"how it works\" rewrites the /start message in place (5 steps, no new message), with the state button and \"Orqaga\"",
+        "ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message",
+        "ARCHA.60: /help groups the commands (Game / Settings / Support) with \"how it works\" as the first button; the button edits it in place and \"Orqaga\" brings /help back",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > ARCHA.60: \"how it works\" rewrites the /start message in place (5 steps, no new message), with the state button and \"Orqaga\"",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "B32-how-share-button",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > ARCHA.60: the state button under \"how it works\" follows the state: continue / share (inline) / results; \"Orqaga\" restores the first message"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "B32-lang-arabic-row",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\"",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, \"Yopish\" deletes the menu, a pick turns it into \"Til almashtirildi\""
+      ],
+      "seconds": 7.5
+    },
+    {
+      "id": "B32-lang-pick-new-message",
+      "cap": "B32",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption",
+        "a language button on the first message stores it, shows the first message again in that language and tells the account",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption",
+        "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > a language button on the first message stores it, shows the first message again in that language and tells the account"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B22-status-asked-twice",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice"
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "B22-old-list-left",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "ARCHA.58: a message that is too old to edit: the first message is sent again in the new language and the old one loses its buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > ARCHA.58: a message that is too old to edit: the first message is sent again in the new language and the old one loses its buttons"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "B22-menu-not-localized",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer"
+      ],
+      "seconds": 6.9
+    },
+    {
+      "id": "B08-bot-language-ignored",
+      "cap": "B08",
+      "caught": true,
+      "failedTests": [
+        "the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language",
+        "test/notifier.test.ts > ARCHA.56: notifications speak the language the person chose in the bot > the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "B22-lang-list-missing",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons"
+      ],
+      "seconds": 7.5
     }
   ]
 }

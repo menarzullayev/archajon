@@ -14,7 +14,7 @@ export interface SmokeCtx {
   /** Telegram file_id or https URL for the /start animation; absent: the animation step is reported as not tested */
   animation?: string | undefined;
 }
-export interface Call { method: 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery'; text?: string; buttons?: Button[][] | undefined; animation?: string }
+export interface Call { method: 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'editMessageText'; text?: string; buttons?: Button[][] | undefined; animation?: string }
 export interface Scenario { name: string; run(ctx: SmokeCtx): Promise<string | void> }
 
 const TREE_ID = '3f2b8c1e-5a47-4d0e-9b6a-1c2d3e4f5a6b';
@@ -36,6 +36,8 @@ function harness(ctx: SmokeCtx, o: { animation?: string | undefined } = {}) {
     ...ctx.tg,
     sendMessage: wrap('sendMessage', (_c: number, text: string, buttons?: Button[][]) => ({ method: 'sendMessage', text, buttons }), (c, x, b) => ctx.tg.sendMessage(c, x, b)),
     sendAnimation: wrap('sendAnimation', (_c: number, animation: string, text: string, buttons?: Button[][]) => ({ method: 'sendAnimation', animation, text, buttons }), (c, a, x, b) => ctx.tg.sendAnimation(c, a, x, b)),
+    // ARCHA.58: an edit is recorded as 'editMessageText' (also for a caption); a refusal (too old) is an answer, not a failure
+    editMessage: async (c: number, m: number, text: string, buttons: Button[][], media: boolean) => { calls.push({ method: 'editMessageText', text, buttons }); return ctx.tg.editMessage(c, m, text, buttons, media); },
     answerCallbackQuery: wrap('answerCallbackQuery', (_id: string, text?: string) => ({ method: 'answerCallbackQuery', ...(text ? { text } : {}) }), (id, x) => ctx.tg.answerCallbackQuery(id, x)),
   };
   const api = new FakeApiForSmoke({ treeId: TREE_ID, title: 'Smoke tree', guessCount: 0, ownerName: 'Smokey', ownerId: 1 });
@@ -77,7 +79,8 @@ export const SCENARIOS: Scenario[] = [
       const h = harness(ctx);
       await h.send(callback(ctx.chatId, 'lang:ru:s'));
       const l: Lang = 'ru';
-      check(h.calls.some((x) => x.method === 'sendMessage' && !!x.text?.includes(t(l, 'startPitch'))), 'first message re-sent in Russian');
+      // the made-up message id cannot be edited by a real Telegram: then the first message is sent again
+      check(h.calls.some((x) => (x.method === 'sendMessage' || x.method === 'editMessageText') && !!x.text?.includes(t(l, 'startPitch'))), 'first message shown again in Russian');
       check(h.calls.some((x) => x.method === 'answerCallbackQuery' && x.text === t(l, 'langSet')), 'the callback is answered in Russian');
       await h.send(message(ctx.chatId, '/privacy'));
       check(h.texts().at(-1)!.startsWith(t(l, 'privacy')), '/privacy now speaks Russian');

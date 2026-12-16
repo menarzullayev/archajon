@@ -13,7 +13,7 @@ export const uz = {
   qorboboPrivate: "🎅 Qorbobo o'yini guruhda o'ynaladi. Botni guruhga qo'shing va u yerda /qorbobo yuboring.",
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
-  help: "❓ Yordam\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n/lang: til\n/paysupport: to'lov yordami\n/feedback: fikr bildirish\n/stop: bildirishnomalarni o'chirish\n/privacy: maxfiylik",
+  help: "❓ Yordam\n\n🎮 O'yin\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n\n⚙️ Sozlamalar\n/lang: til\n/stop: bildirishnomalarni o'chirish\n\n🆘 Yordam\n/paysupport: to'lov yordami\n/feedback: fikr bildirish\n/privacy: maxfiylik",
   nRefundRejected: "Qaytarish so'rovingiz ma'qullanmadi. Savol bo'lsa, /paysupport.",
   nPaymentRefunded: "↩️ To'lovingiz qaytarildi (Telegram Stars). Agar savol bo'lsa, /paysupport.",
   nModRestrict: "⚠️ Moderator qarori sizga tegishli. Rozi bo'lmasangiz, e'tiroz bildirishingiz mumkin.", nModRelief: '✅ Oldingi qaror bekor qilindi.',
@@ -43,7 +43,7 @@ export const uz = {
   startPitch: "🎄 Do'stlaring seni qanchalik yaxshi biladi? 10 ta savolga javob ber va yangi yil archangni yarat. Do'stlaring esa javoblaringni topishga harakat qilsin.",
   startTreeNamed: "🎁 Do'stingiz {name} archa yasadi! Uni qanchalik bilasiz?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
-  howText: "❓ Qanday ishlaydi\n1. Archangni yasa: 10 ta savolga o'zing javob ber.\n2. Havolani do'stlaringga yubor: ular sen nima javob berganingni taxmin qiladi.\n3. Natijani ko'r: kim seni eng yaxshi biladi?",
+  howText: "❓ Qanday ishlaydi\n\n1. 🎄 Archangni yarat: 10 ta savolga javob ber.\n2. 🔗 Do'stlaringga ulash: Telegram, Story yoki guruhda. Istalgan chatda @archajon_game deb yozing: archangiz kartasi chiqadi.\n3. 🎯 Do'stlaring seni sinaydi: javoblaringni topishga urinadi (guruhda ham).\n4. 🏆 Ball to'pla va reytingda qatnash.\n5. 💌 Maktublar 1-yanvar 00:00 da ochiladi.\n\n🔒 Javoblaringni faqat do'stlaring taxmin qiladi; batafsil: /privacy\n/help: barcha buyruqlar",
   bannedShort: "Hisobingiz hozircha cheklangan. Qaror bilan rozi bo'lmasangiz, e'tiroz bildirishingiz mumkin.", btnAppeal: "📋 E'tiroz bildirish",
   stopDone: "✅ Barcha bildirishnomalar o'chirildi. Xohlagan payt qayta yoqishingiz mumkin.", btnResume: '🔔 Qayta yoqish',
   resumeDone: "🔔 Bildirishnomalar yoqildi: kuniga ko'pi bilan 3 ta, tunda (22:00-08:00) yuborilmaydi.",
@@ -577,5 +577,9 @@ export const uz = {
   btnMenuGroup: "🎅 Guruhda o'ynash",
   btnMenuNews: "📢 Yangiliklar",
   uiRegionOther: "Boshqa",
+  // ARCHA.58/60
+  btnClose: "✕ Yopish",
+  btnHowShare: "🔗 Archamni ulashish",
+  btnHowResults: "🏆 Natijalarni ko'rish",
 };
 export type Key = keyof typeof uz;

@@ -40,6 +40,12 @@ export class FakeTelegram implements TelegramPort {
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
   edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
   async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); }
+  textEdits: { chatId: number; messageId: number; text: string; buttons: Button[][]; media: boolean }[] = [];
+  /** false = every edit is refused (a message that is too old) */
+  editable = true;
+  async editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean) { if (!this.editable) return false; this.textEdits.push({ chatId, messageId, text, buttons, media }); return true; }
+  deleted: { chatId: number; messageId: number }[] = [];
+  async deleteMessage(chatId: number, messageId: number) { this.deleted.push({ chatId, messageId }); }
   menus: { chatId: number; text: string; url: string }[] = [];
   failMenu = false;
   async setMenuButton(chatId: number, text: string, url: string) { if (this.failMenu) throw new Error('menu refused'); this.menus.push({ chatId, text, url }); }

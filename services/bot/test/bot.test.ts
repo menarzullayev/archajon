@@ -150,7 +150,7 @@ describe('commands', () => {
   it('/lang buttons: choosing a language answers the callback and switches replies', async () => {
     const me = { ...U, id: uid() };
     await h.deliver(msg('/lang', { from: me }));
-    expect(last().buttons!.length).toBe(7);
+    expect(last().buttons!.length).toBe(5);   // ARCHA.58: 4 rows of languages (2 columns, Arabic alone) and "Yopish"
     await h.deliver({ update_id: uid(), callback_query: { id: 'cb1', from: me, chat_instance: 'x', data: 'lang:ru', message: msg('/lang', { from: me }).message } });
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'cb1' });
     await h.deliver(msg('/help', { from: me }));

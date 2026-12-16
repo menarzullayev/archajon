@@ -71,13 +71,67 @@ describe('ARCHA.32: the first /start message', () => {
     expect(last(anim).text).toBe(t('uz', 'startPitch'));
     expect(last(anim).buttons).toEqual([[{ text: t('uz', 'btnMakeTree'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);
   });
-  it('"how it works" answers with the three short steps and the same primary button', async () => {
+  it('ARCHA.60: "how it works" rewrites the /start message in place (5 steps, no new message), with the state button and "Orqaga"', async () => {
     const me = person();
+    const before = h.tg.sent.length;
     await h.deliver(callback(me, 'how', { id: 'how1' }));
-    expect(last().text).toBe(t('uz', 'howText'));
-    expect(last().text.split('\n').filter((l) => /^[123]\. /.test(l))).toHaveLength(3);
-    expect(last().buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'primary' });
+    expect(h.tg.sent.length).toBe(before);
+    const e = h.tg.textEdits.at(-1)!;
+    expect(e).toMatchObject({ chatId: me.id, text: t('uz', 'howText'), media: false });
+    expect(e.text.split('\n').filter((l) => /^[1-5]\. /.test(l))).toHaveLength(5);
+    expect(e.text.length).toBeLessThanOrEqual(1024);
+    expect(e.buttons).toEqual([[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnBack'), callbackData: 'how:back' }]]);
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'how1' });
+    await h.deliver(callback(me, 'how'));                         // a repeated press: the same edit, still no new message
+    expect(h.tg.sent.length).toBe(before);
+    expect(h.tg.textEdits.at(-1)).toEqual(e);
+  });
+  it('ARCHA.60: the state button under "how it works" follows the state: continue / share (inline) / results; "Orqaga" restores the first message', async () => {
+    const fin = person(), tr = person(), ans = person();
+    h.api.status.set(fin.id, { exists: true, banned: false, language: null, notificationsOn: true });
+    h.api.trees.set(tr.id, { treeId: newTreeId(), title: 'T', guessCount: 0 });
+    h.api.trees.set(ans.id, { treeId: newTreeId(), title: 'T', guessCount: 3 });
+    await h.deliver(callback(fin, 'how'));
+    expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'primary' }]);
+    await h.deliver(callback(tr, 'how'));
+    expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnHowShare'), switchInline: '' }]);
+    await h.deliver(callback(ans, 'how'));
+    expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnHowResults'), webApp: miniApp() }]);
+    await h.deliver(callback(ans, 'how:back'));
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')), media: false });
+    expect(h.tg.textEdits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
+  });
+  it('ARCHA.60: a message that is too old to edit gets the steps as a new message instead', async () => {
+    const me = person();
+    h.tg.editable = false;
+    const before = h.tg.sent.length;
+    await h.deliver(callback(me, 'how'));
+    h.tg.editable = true;
+    expect(h.tg.sent.length).toBe(before + 1);
+    expect(last().text).toBe(t('uz', 'howText'));
+  });
+  it('ARCHA.60: /help groups the commands (Game / Settings / Support) with "how it works" as the first button; the button edits it in place and "Orqaga" brings /help back', async () => {
+    const me = person();
+    await h.deliver(msg('/help', { from: me }));
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnHow'), callbackData: 'how:help' }]]);
+    expect(last().text).toMatch(/🎮 O'yin\n\/start[\s\S]*⚙️ Sozlamalar\n\/lang[\s\S]*🆘 Yordam\n\/paysupport/);
+    const before = h.tg.sent.length;
+    await h.deliver(callback(me, 'how:help'));
+    expect(h.tg.sent.length).toBe(before);
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: t('uz', 'howText') });
+    expect(h.tg.textEdits.at(-1)!.buttons.at(-1)).toEqual([{ text: t('uz', 'btnBack'), callbackData: 'how:helpback' }]);
+    await h.deliver(callback(me, 'how:helpback'));
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: t('uz', 'help'), buttons: [[{ text: t('uz', 'btnHow'), callbackData: 'how:help' }]] });
+    await h.deliver(msg('/help', { chat: 'group', from: me }));
+    expect(last().buttons).toBeUndefined();                      // in a group there is no first message to edit
+  });
+  it('ARCHA.60: the 5 steps fit a caption (<= 1024) in all 7 languages and name the inline mode, privacy and /help', () => {
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+      const x = t(l, 'howText');
+      expect(x.length, l).toBeLessThanOrEqual(1024);
+      expect(x.split('\n').filter((r) => /^[1-5]\. /.test(r)), l).toHaveLength(5);
+      expect(x, l).toContain('@archajon_game'); expect(x, l).toContain('/privacy'); expect(x, l).toContain('/help');
+    }
   });
 });
 
@@ -204,21 +258,56 @@ describe('ARCHA.56: the language button opens the list in place', () => {
   it('"language" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons', async () => {
     const me = person();
     await h.deliver(cbMsg(me, 'lang:menu'));
-    const e = h.tg.edits.at(-1)!;
-    expect(e).toMatchObject({ chatId: me.id, messageId: 77 });
+    const e = h.tg.textEdits.at(-1)!;
+    expect(e).toMatchObject({ chatId: me.id, messageId: 77, text: t('uz', 'lang'), media: false });   // ARCHA.58: the text asks for a language
+    expect(e.buttons.map((r) => r.length)).toEqual([2, 2, 2, 1, 1]);                                   // 2 columns, Arabic alone, then "Orqaga"
     const flat = e.buttons.flat() as { text: string; callbackData: string }[];
     expect(flat.map((b) => b.callbackData)).toEqual(['lang:uz:s', 'lang:ru:s', 'lang:en:s', 'lang:kk:s', 'lang:tg:s', 'lang:tr:s', 'lang:ar:s', 'lang:back']);
     expect(flat[0]!.text).toBe("✓ O'zbekcha");
     expect(flat.slice(1, 7).every((b) => !b.text.startsWith('✓'))).toBe(true);
     expect(flat[7]!.text).toBe(t('uz', 'btnBack'));
     await h.deliver(cbMsg(me, 'lang:back'));
-    expect(h.tg.edits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]));   // ARCHA.57: back restores the whole bigger keyboard
+    // back restores the original text and the whole bigger keyboard (ARCHA.57)
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startPitch')), buttons: menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]) });
   });
-  it('picking a language there sends the first message in it and clears the list from the old message', async () => {
+  it('ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption', async () => {
     const me = person();
+    const before = h.tg.sent.length;
     await h.deliver(cbMsg(me, 'lang:tr:s'));
+    expect(h.tg.sent.length).toBe(before);
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ chatId: me.id, messageId: 77, text: hello('tr', t('tr', 'startPitch')), media: false });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('tr', 'menuButton'), url: miniApp() });
+    // an animation message has a caption, not a text
+    const u = cbMsg(me, 'lang:ru:s');
+    const message = { ...u.callback_query.message, message_id: 78 } as Record<string, unknown>;
+    delete message['text']; message['caption'] = 'x'; message['animation'] = { file_id: 'f' };
+    await h.deliver({ ...u, callback_query: { ...u.callback_query, id: `cb${uid()}`, message } });
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ messageId: 78, media: true, text: hello('ru', t('ru', 'startPitch')) });
+  });
+  it('ARCHA.58: a message that is too old to edit: the first message is sent again in the new language and the old one loses its buttons', async () => {
+    const me = person();
+    h.tg.editable = false;
+    await h.deliver(cbMsg(me, 'lang:tr:s'));
+    h.tg.editable = true;
     expect(last().text).toBe(hello('tr', t('tr', 'startPitch')));
     expect(h.tg.edits.at(-1)).toEqual({ chatId: me.id, messageId: 77, buttons: [] });
+  });
+  it('ARCHA.58: /lang is the same selector: 2 columns, the current one ticked, Arabic alone, "Yopish" deletes the menu, a pick turns it into "Til almashtirildi"', async () => {
+    const me = person();
+    await h.deliver(msg('/lang', { from: me }));
+    expect(last().text).toBe(t('uz', 'lang'));
+    expect(last().buttons!.map((r) => r.length)).toEqual([2, 2, 2, 1, 1]);
+    expect((last().buttons!.flat() as { callbackData: string }[]).map((b) => b.callbackData)).toEqual(['lang:uz', 'lang:ru', 'lang:en', 'lang:kk', 'lang:tg', 'lang:tr', 'lang:ar', 'lang:close']);
+    expect(last().buttons![0]![0]).toMatchObject({ text: "✓ O'zbekcha" });
+    expect(last().buttons![4]).toEqual([{ text: t('uz', 'btnClose'), callbackData: 'lang:close' }]);
+    await h.deliver(cbMsg(me, 'lang:close'));
+    expect(h.tg.deleted.at(-1)).toEqual({ chatId: me.id, messageId: 77 });
+    const before = h.tg.sent.length;
+    await h.deliver(cbMsg(me, 'lang:en'));
+    expect(h.tg.sent.length).toBe(before);
+    expect(h.tg.textEdits.at(-1)).toEqual({ chatId: me.id, messageId: 77, text: t('en', 'langSet'), buttons: [], media: false });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButton'), url: miniApp() });
+    expect((await stateRow(me.id))!.lang).toBe('en');
   });
 });
 
@@ -263,8 +352,8 @@ describe('ARCHA.32: the language choice is stored, not kept in memory', () => {
     h.api.languages.length = 0;
     await h.deliver(callback(me, 'lang:ru:s', { id: 'ru1' }));
     expect((await stateRow(me.id))!.lang).toBe('ru');
-    expect(last().text).toBe(hello('ru', t('ru', 'startPitch')));
-    expect(last().buttons![0]![0]).toMatchObject({ text: t('ru', 'btnMakeTree') });
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('ru', t('ru', 'startPitch')) });   // ARCHA.58: the message is rewritten, not re-sent
+    expect(h.tg.textEdits.at(-1)!.buttons[0]![0]).toMatchObject({ text: t('ru', 'btnMakeTree') });
     expect(h.tg.callbacks.at(-1)).toEqual({ id: 'ru1', text: t('ru', 'langSet') });
     expect(h.api.languages).toEqual([{ userId: me.id, lang: 'ru' }]);
     await h.deliver(msg('/help', { from: me }));
@@ -402,7 +491,7 @@ describe('ARCHA.32: abuse', () => {
     expect(last().chatId).toBe(other.id);
     const n = h.tg.sent.length;
     await h.deliver(callback(me, 'how'));   // a button is not a command
-    expect(h.tg.sent.length).toBe(n + 1);
+    expect(h.tg.textEdits.length).toBeGreaterThan(0);
     const [row] = await h.sql`select count from bot.rate_limit_counters where key = ${`cmd:${me.id}`}`;
     expect(Number(row!.count)).toBe(COMMANDS_PER_MINUTE + 5);
   });
@@ -725,5 +814,58 @@ describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
       for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, k), `${l}.${k}`).not.toBe(t('uz', k));
     }
     for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) { expect(t(l, 'startPlayers')).toContain('{n}'); expect(t(l, 'startCountdown')).toContain('{n}'); }
+  });
+});
+
+describe('ARCHA.58: the Telegram adapter for editing and deleting a message', () => {
+  const err = (code: number, description: string) => new GrammyError('x', { ok: false, error_code: code, description }, 'editMessageText', {});
+  const mk = () => {
+    const calls: { m: string; id: number; text: string; o: Record<string, unknown> }[] = [];
+    const st = { fail: null as Error | null, richFail: false };
+    const rec = (m: string) => async (_c: number, id: number, text: string | Record<string, unknown>, o?: Record<string, unknown>) => {
+      const opts = (typeof text === 'string' ? o : text) ?? {};
+      calls.push({ m, id, text: typeof text === 'string' ? text : String(opts['caption']), o: opts });
+      if (st.fail) throw st.fail;
+      if (st.richFail && JSON.stringify(opts['reply_markup']).includes('"style"')) throw err(400, 'bad style');
+      return true as never;
+    };
+    const api = { editMessageText: rec('text'), editMessageCaption: rec('caption'), deleteMessage: async (_c: number, id: number) => { calls.push({ m: 'delete', id, text: '', o: {} }); if (st.fail) throw st.fail; return true as never; } } as never;
+    return { calls, st, tgp: grammyTelegram(api) };
+  };
+  const btn = [[{ text: 'A', callbackData: 'a', style: 'primary' as const }]];
+  it('a text message is edited with editMessageText, a media message with editMessageCaption; both carry the buttons', async () => {
+    const { calls, tgp } = mk();
+    expect(await tgp.editMessage(5, 9, 'hello', btn, false)).toBe(true);
+    expect(await tgp.editMessage(5, 9, 'cap', btn, true)).toBe(true);
+    expect(calls.map((c) => [c.m, c.text])).toEqual([['text', 'hello'], ['caption', 'cap']]);
+    expect(JSON.stringify(calls[0]!.o['reply_markup'])).toContain('"callback_data":"a"');
+  });
+  it('"not modified" counts as done; a 400 that cannot be edited (too old, not found) answers false; a rich 400 is retried without colour', async () => {
+    const { calls, st, tgp } = mk();
+    st.fail = err(400, 'Bad Request: message is not modified: specified new message content and reply markup are exactly the same');
+    expect(await tgp.editMessage(5, 9, 'x', btn, false)).toBe(true);
+    st.fail = err(400, "Bad Request: message can't be edited");
+    expect(await tgp.editMessage(5, 9, 'x', btn, false)).toBe(false);
+    st.fail = err(400, 'Bad Request: message to edit not found');
+    expect(await tgp.editMessage(5, 9, 'x', [[{ text: 'A', callbackData: 'a' }]], true)).toBe(false);
+    st.fail = null; st.richFail = true; calls.length = 0;
+    expect(await tgp.editMessage(5, 9, 'x', btn, false)).toBe(true);
+    expect(calls).toHaveLength(2);
+    expect(JSON.stringify(calls[1]!.o['reply_markup'])).not.toContain('"style"');
+  });
+  it('403 is BlockedError (edit and delete); any other failure is thrown, not hidden as "cannot edit"', async () => {
+    const { st, tgp } = mk();
+    st.fail = err(403, 'Forbidden: bot was blocked by the user');
+    await expect(tgp.editMessage(5, 9, 'x', btn, false)).rejects.toBeInstanceOf(BlockedError);
+    await expect(tgp.deleteMessage(5, 9)).rejects.toBeInstanceOf(BlockedError);
+    st.fail = err(500, 'Internal Server Error');
+    await expect(tgp.editMessage(5, 9, 'x', btn, false)).rejects.toThrow();
+  });
+  it('deleteMessage ignores a message that is already gone (400)', async () => {
+    const { calls, st, tgp } = mk();
+    await tgp.deleteMessage(5, 9);
+    expect(calls.at(-1)).toMatchObject({ m: 'delete', id: 9 });
+    st.fail = err(400, 'Bad Request: message to delete not found');
+    await expect(tgp.deleteMessage(5, 9)).resolves.toBeUndefined();
   });
 });

@@ -1592,8 +1592,8 @@
       "id": "B22-lang-list-missing",
       "cap": "B22",
       "file": "services/bot/src/bot.ts",
-      "find": "langList(langOf(ctx)));",
-      "replace": "[]);",
+      "find": "t(lg, 'lang'), langList(lg, true)))",
+      "replace": "t(lg, 'lang'), []))",
       "pkg": "services/bot",
       "tests": [
         "test/first-start.test.ts"
@@ -1743,6 +1743,114 @@
       "find": "cb.data === 'group' && cb.message",
       "replace": "cb.data === 'grp' && cb.message",
       "why": "the Play in a group button would do nothing"
+    },
+    {
+      "id": "B32-edit-notmodified-failed",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/http-ports.ts",
+      "find": "if (notModified(e)) return true;   // the same content again",
+      "replace": "if (notModified(e)) return false;   // the same content again",
+      "why": "a repeated press would send a second message"
+    },
+    {
+      "id": "B32-edit-400-ok",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/http-ports.ts",
+      "find": "return false;   // 400: message too old",
+      "replace": "return true;   // 400: message too old",
+      "why": "a message too old to edit would silently change nothing"
+    },
+    {
+      "id": "B32-caption-as-text",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "!('text' in m && typeof m.text === 'string'))",
+      "replace": "false)",
+      "why": "the animation's caption would be edited with editMessageText and Telegram would refuse"
+    },
+    {
+      "id": "B32-lang-close-noop",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "await d.tg.deleteMessage(cb.message.chat.id, cb.message.message_id);",
+      "replace": "void 0;",
+      "why": "Yopish would leave the menu on the screen"
+    },
+    {
+      "id": "B32-help-button-group",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "isPrivate(ctx) ? helpButtons(langOf(ctx)) : undefined",
+      "replace": "helpButtons(langOf(ctx))",
+      "why": "a group /help would carry a button that has no first message to edit"
+    },
+    {
+      "id": "B32-how-new-message",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!(await editHere(ctx, t(lg, 'howText'), rows))) await reply(ctx, t(lg, 'howText'), rows);",
+      "replace": "await reply(ctx, t(lg, 'howText'), rows);",
+      "why": "every press of How it works would add a message"
+    },
+    {
+      "id": "B32-how-share-button",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "howMain = { text: t(l, 'btnHowShare'), switchInline: '' };",
+      "replace": "howMain = open(ctx, t(l, 'btnMakeTree'));",
+      "why": "a person whose tree is ready would be told to make a tree again"
+    },
+    {
+      "id": "B32-lang-arabic-row",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "all.slice(4, 6), all.slice(6),",
+      "replace": "all.slice(4),",
+      "why": "Arabic would not sit alone on the last row"
+    },
+    {
+      "id": "B32-lang-pick-new-message",
+      "cap": "B32",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "if (!(await editHere(ctx, v.text, v.buttons))) {",
+      "replace": "if (true as boolean) {",
+      "why": "choosing a language would send a new message instead of rewriting the first one"
     }
   ]
 }
