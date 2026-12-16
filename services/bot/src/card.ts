@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import {
-  CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
-  type CardDesign, type CardKind, type CardStyle, type Lang,
+  ACTION_PACKS, CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, PORTRAIT_STYLES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
+  type CardDesign, type CardKind, type CardStyle, type Lang, type PortraitStyle,
 } from '@archajon/shared';
 import type { CardDeps, CardDraft, CardState } from './card-ports.js';
 import type { Button } from './ports.js';
 
 /** ARCHA.61: the greeting card made inside the bot chat: name -> who -> design -> lettering -> picture; then another wish, an AI wish, a new name, another design, an animation, sending it on. */
 
-const TIMEOUTS = { image: 90_000, video: 180_000, wish: 60_000 };
+const TIMEOUTS = { image: 90_000, video: 180_000, wish: 60_000, portrait: 240_000 };
 const NO_STATE: CardState = { pro: false, designs: [], videoFree: false };
 const TASHKENT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' });
 /** The calendar day of the "3 free AI wishes a day" counter. */
@@ -97,7 +97,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const old = await store.get(uid);
     if (old?.promptId !== undefined) await quiet(tg.deleteMessage(chatId, old.promptId));
     const d: CardDraft = { step: 'name', wishIdx: 0, sign: cardSignName(ctx.from!.first_name) };   // K1: the sign-off is the sender's Telegram name until they change it
-    d.msgId = await tg.sendText(chatId, ct(l).askName, [cancelBtn(l)]);
+    d.msgId = await tg.sendText(chatId, ct(l).askName, deps.portrait ? [[{ text: ct64(l).btnPortrait, callbackData: 'c:pt' }], cancelBtn(l)] : [cancelBtn(l)]);   // K7: the portrait entry is on the first screen, only when the image model has a key
     await store.set(uid, d);
   }
 
@@ -219,6 +219,16 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (ctx.chat.type !== 'private' || text.startsWith('/')) return next();
     const uid = ctx.from.id; const chatId = ctx.chat.id; const l = env.langOf(ctx); const c = ct(l);
     const d = await store.get(uid);
+    if (d && d.step === 'ptphoto') { await tg.sendText(chatId, ct64(l).ptPhotoNeed); return; }   // the selfie is a photo: a text here is not one (nothing is said to be accepted)
+    if (d && d.step === 'ptcustom') {   // K7: "I'll write it": the person's own words for the style (200 characters, no link, no @)
+      const w = cardOwnWish(text);
+      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).ptCustomAsk); return; }
+      await quiet(tg.deleteMessage(chatId, ctx.message.message_id));
+      d.ptPrompt = w.wish; d.step = 'ptconsent';
+      await show(chatId, d, 'msgId', ct64(l).ptConsent, [[{ text: ct64(l).btnConsent, callbackData: 'c:ptok', style: 'primary' }], cancelBtn(l)]);
+      await store.set(uid, d);
+      return;
+    }
     if (!d || (d.step !== 'name' && d.step !== 'rename' && d.step !== 'sign' && d.step !== 'ownwish')) return next();
     if (d.step === 'ownwish') {   // K2: the person's own wish: free, plain text, no link and no @username
       const w = cardOwnWish(text);
@@ -263,6 +273,30 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     try { return await fn(); } finally { busy.delete(uid); }
   }
 
+  // K7: the selfie. "Accepted" is said only after the API has stored the file.
+  bot.on('message:photo', async (ctx, next) => {
+    if (ctx.chat.type !== 'private') return next();
+    const uid = ctx.from.id; const chatId = ctx.chat.id; const l = env.langOf(ctx); const t = ct64(l);
+    const d = await store.get(uid);
+    if (!deps.portrait || !d || d.step !== 'ptphoto') return next();
+    await exclusive2(uid, async () => {
+      const sizes = ctx.message.photo;
+      const pick = [...sizes].reverse().find((s) => (s.file_size ?? 0) <= 2_500_000) ?? sizes[0]!;   // the biggest one the API will take
+      const bytes = await tg.downloadPhoto(pick.file_id).catch(() => null);
+      const up = bytes ? await api.uploadSelfie(uid, bytes).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const })) : null;
+      if (!up?.ok) { await tg.sendText(chatId, t.ptPhotoFail); return; }
+      await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the selfie is not left in the chat either
+      d.ptRef = up.ref; d.step = 'ptpay';
+      const pack = await api.packInvoice(uid, 'portrait', l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
+      const pts = String(POINT_COSTS.ai_image); const stars = String(pack.ok ? pack.stars : ACTION_PACKS.find((p) => p.id === 'ai_portrait_pack')!.stars);
+      const rows: Button[][] = [[{ text: t.btnPtPoints.replace('{points}', pts), callbackData: 'c:ptgo', style: 'primary' }]];
+      if (pack.ok) rows.push([{ text: t.btnPtStars.replace('{stars}', stars), url: pack.link }]);
+      rows.push(cancelBtn(l));
+      await show(chatId, d, 'msgId', t.ptSelfieOk.replace('{points}', pts).replace('{stars}', stars), rows);
+      await store.set(uid, d);
+    });
+  });
+
   bot.callbackQuery(/^c:/, async (ctx) => {
     const cb = ctx.callbackQuery;
     const uid = ctx.from.id; const l = env.langOf(ctx); const c = ct(l);
@@ -276,6 +310,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       case 'x': {   // cancel the card being made
         await env.answer(cb.id);
         await store.set(uid, null);
+        for (const id of d.albumIds ?? []) await quiet(tg.deleteMessage(chatId, id));
         if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
         if (d.msgId !== undefined) await quiet(tg.editText(chatId, d.msgId, c.cancelled, []));
         return;
@@ -286,6 +321,61 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
         delete d.promptId; delete d.fontId; d.step = d.fileId ? 'ready' : d.step;
         await store.set(uid, d);
+        return;
+      }
+      case 'pt': {   // K7: the AI portrait: the four sample pictures, then the style buttons
+        if (!deps.portrait || d.step !== 'name') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        const t = ct64(l);
+        const labels = { cartoon: t.ptCartoon, anime: t.ptAnime, oil: t.ptOil, festive: t.ptFestive };
+        d.albumIds = await tg.sendAlbum(chatId, PORTRAIT_STYLES.map((s, i) => ({ bytes: deps.portrait!.samples[s], caption: i === 0 ? t.ptSampleCaption : labels[s] }))).catch(() => []);
+        d.step = 'ptstyle';
+        const b = PORTRAIT_STYLES.map((s): Button => ({ text: labels[s], callbackData: `c:pts:${s}` }));
+        await show(chatId, d, 'msgId', t.ptStyleAsk.replace('{points}', String(POINT_COSTS.ai_image)).replace('{stars}', String(ACTION_PACKS.find((p) => p.id === 'ai_portrait_pack')!.stars)), [b.slice(0, 2), b.slice(2, 4), [{ text: t.btnPtCustom, callbackData: 'c:pts:custom' }], cancelBtn(l)]);
+        await store.set(uid, d);
+        return;
+      }
+      case 'pts': {   // the style: a sample style goes on to the consent line, "I'll write it" asks for the words first
+        if (!deps.portrait || d.step !== 'ptstyle' || !((PORTRAIT_STYLES as readonly string[]).includes(arg ?? '') || arg === 'custom')) { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        d.ptStyle = arg as PortraitStyle | 'custom';
+        for (const id of d.albumIds ?? []) await quiet(tg.deleteMessage(chatId, id));
+        delete d.albumIds;
+        if (arg === 'custom') { d.step = 'ptcustom'; await show(chatId, d, 'msgId', ct64(l).ptCustomAsk, [cancelBtn(l)]); }
+        else { d.step = 'ptconsent'; await show(chatId, d, 'msgId', ct64(l).ptConsent, [[{ text: ct64(l).btnConsent, callbackData: 'c:ptok', style: 'primary' }], cancelBtn(l)]); }
+        await store.set(uid, d);
+        return;
+      }
+      case 'ptok': {   // the consent line is answered: only now the selfie is asked for
+        if (d.step !== 'ptconsent') { await env.answer(cb.id, c.stale); return; }
+        await env.answer(cb.id);
+        d.step = 'ptphoto';
+        await show(chatId, d, 'msgId', ct64(l).ptPhotoAsk, [cancelBtn(l)]);
+        await store.set(uid, d);
+        return;
+      }
+      case 'ptgo': {   // the portrait: 6 points through the API/ledger (Stars come as the same 6 points through the pack), the result is sent when the worker is done
+        if (!deps.portrait || d.step !== 'ptpay' || !d.ptRef || !d.ptStyle) { await env.answer(cb.id, c.stale); return; }
+        await exclusive(ctx, async () => {
+          const t = ct64(l);
+          const started = await api.startPortrait(uid, { style: d.ptStyle!, ...(d.ptPrompt ? { prompt: d.ptPrompt } : {}), ref: d.ptRef!, language: l, key: newKey() }).catch(() => null);
+          if (!started?.ok) {
+            if (started && started.error === 'INSUFFICIENT_POINTS') { await env.answer(cb.id, t.ptNoPoints.replace('{points}', String(POINT_COSTS.ai_image))); await tg.sendText(chatId, t.ptNoPoints.replace('{points}', String(POINT_COSTS.ai_image)), [[env.walletButton(l)]]); }
+            else if (started && started.error === 'TEXT_BLOCKED') await env.answer(cb.id, ct64(l).ownWishBlocked);
+            else await env.answer(cb.id, t.ptFail);
+            return;
+          }
+          await env.answer(cb.id, t.ptDrawing);
+          const note = await tg.sendText(chatId, t.ptDrawing);
+          const done = await wait(uid, started.jobId, to.portrait ?? TIMEOUTS.portrait);
+          const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
+          if (!bytes) { await quiet(tg.editText(chatId, note, t.ptFail, [])); return; }   // the worker gives the points back
+          const st = await stateOf(uid);
+          const markOff = st.pro && await store.markOff(uid).catch(() => false);
+          await tg.sendPhoto(chatId, bytes, `${t.ptDone}${markOff ? '' : `\n${c.caption.replace('{link}', CARD_START_LINK)}`}`, []);
+          await quiet(tg.deleteMessage(chatId, note));
+          await store.set(uid, null);   // the flow is over: the selfie reference is forgotten (the file is deleted by the janitor)
+        }, false);
         return;
       }
       case 'k': {   // who the card is for

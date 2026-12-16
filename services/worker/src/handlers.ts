@@ -21,7 +21,7 @@ function outPaths(mediaDir: string, jobId: string, ext: string) {
 
 /** The selfie path of a job, validated to lie inside MEDIA_DIR/inputs; undefined if the job has none or params are invalid. */
 export function selfiePath(mediaDir: string, kind: string, params: unknown): string | undefined {
-  if (kind !== 'ai_image' && kind !== 'ai_video') return undefined;
+  if (kind !== 'ai_image' && kind !== 'ai_video' && kind !== 'card_portrait') return undefined;
   try {
     const p = parseParams(kind, params).inputPath;
     return p === undefined ? undefined : resolveInside(inputsDir(mediaDir), p);
@@ -55,13 +55,14 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
       return { result: { text, renderMs: ms() } };
     }
     case 'ai_image':
-    case 'ai_video': {
+    case 'ai_video':
+    case 'card_portrait': {
       const p = parseParams(job.kind, job.params);
       const inputPath = p.inputPath === undefined ? undefined : resolveInside(inputsDir(mediaDir), p.inputPath);
       if (inputPath) await stat(inputPath).catch(() => { throw new PermanentError('input file missing'); });
       if (inputPath && scanInput) await scanInput(job.id, p.inputPath!);   // size, real type, script markers, known-bad hashes
       const req = { prompt: p.prompt, ...(inputPath ? { inputPath } : {}) };
-      const gen = job.kind === 'ai_image' ? await ports.image.generate(req) : { ...(await ports.video.generate(req)), ext: 'mp4' as const };
+      const gen = job.kind !== 'ai_video' ? await ports.image.generate(req) : { ...(await ports.video.generate(req)), ext: 'mp4' as const };
       const o = outPaths(mediaDir, job.id, gen.ext);
       await writeFile(o.tmp, gen.bytes);
       await rename(o.tmp, o.final);

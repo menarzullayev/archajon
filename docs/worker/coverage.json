@@ -2059,6 +2059,70 @@
           ]
         }
       }
+    },
+    {
+      "id": "W32",
+      "name": "AI portret joblari (ARCHA.64 K7): `card_portrait` (ai_image bilan bir xil provayder, selfi `inputs/` + skaner), ishlatilmagan selfilarni 48 soatdan keyin o'chirish",
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/handlers.ts::case 'card_portrait'",
+            "test:services/worker/test/card.test.ts::card_portrait: the image provider is asked with the prompt and the selfie path"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_portrait takes a prompt and a selfie path",
+            "test:services/worker/test/card.test.ts::card_portrait with a path that escapes inputs or a missing file fails at once"
+          ]
+        },
+        "role": {
+          "status": "na",
+          "why": "o'sha jobs roli va o'sha jarayon; yangi vakolat yo'q"
+        },
+        "idempotency": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_portrait: the image provider is asked with the prompt and the selfie path"
+          ]
+        },
+        "retry": {
+          "status": "ok",
+          "evidence": [
+            "test:services/worker/test/card.test.ts::card_portrait with a path that escapes inputs or a missing file fails at once"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "yangi umumiy holat yo'q: har job o'z job id nomli fayliga yozadi"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:W32-portrait-params",
+            "mutation:W32-portrait-handler",
+            "mutation:W32-portrait-cost",
+            "mutation:W32-selfie-path-kind",
+            "mutation:W32-sweep-window",
+            "mutation:W32-sweep-pattern",
+            "mutation:W32-sweep-called"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W32"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/worker/STATUS.md::W32"
+          ]
+        }
+      }
     }
   ]
 }

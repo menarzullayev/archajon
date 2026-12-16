@@ -2815,6 +2815,167 @@
         "test/card-internal.test.ts > ARCHA.64 K3: the sample and the small Stars pack > an unknown pack or extra field is 400, an unknown catalogue item 404, too many open invoices 429, a down ledger 502, no signature 401"
       ],
       "seconds": 13.9
+    },
+    {
+      "id": "AP51-selfie-magic",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "stores a JPEG or a PNG under a name the API makes (sf-<user>-<uuid>), byte for byte, and answers 201 with that name only",
+        "a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > stores a JPEG or a PNG under a name the API makes (sf-<user>-<uuid>), byte for byte, and answers 201 with that name only",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored"
+      ],
+      "seconds": 15.8
+    },
+    {
+      "id": "AP51-selfie-min",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored"
+      ],
+      "seconds": 16.9
+    },
+    {
+      "id": "AP51-selfie-size",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap"
+      ],
+      "seconds": 17.1
+    },
+    {
+      "id": "AP51-selfie-name",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored",
+        "the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait",
+        "a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none",
+        "a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job",
+        "portraits share the small hourly budget of the costly card jobs; the card status route shows the job and its file like any card job"
+      ],
+      "seconds": 16.7
+    },
+    {
+      "id": "AP51-selfie-rate",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a person may upload only a few selfies an hour (each is a file on the disk)",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a person may upload only a few selfies an hour (each is a file on the disk)"
+      ],
+      "seconds": 17.3
+    },
+    {
+      "id": "AP51-portrait-owner",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job"
+      ],
+      "seconds": 17.7
+    },
+    {
+      "id": "AP51-portrait-exists",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job"
+      ],
+      "seconds": 14.9
+    },
+    {
+      "id": "AP51-portrait-item",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait",
+        "a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job"
+      ],
+      "seconds": 16.1
+    },
+    {
+      "id": "AP51-portrait-prompt",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait",
+        "a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > the portrait job: ai_image is charged 6 points through the ledger under the job key; the prompt is built from the style; the selfie is the job input; kind card_portrait",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none"
+      ],
+      "seconds": 16
+    },
+    {
+      "id": "AP51-portrait-blocklist",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a blocked word in the words is 422 before anything is charged; somebody else's selfie and a missing file answer like nothing (404); too few points 409 and no job"
+      ],
+      "seconds": 16
+    },
+    {
+      "id": "AP51-portrait-refine",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a custom style carries the words after the fixed frame; the words need no link, 1..200 characters, and a sample style takes none"
+      ],
+      "seconds": 15
+    },
+    {
+      "id": "AP51-portrait-pack",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "pack-invoice for the portrait asks the ledger for ai_portrait_pack",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > pack-invoice for the portrait asks the ledger for ai_portrait_pack"
+      ],
+      "seconds": 16.9
+    },
+    {
+      "id": "AP51-portrait-budget",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "portraits share the small hourly budget of the costly card jobs; the card status route shows the job and its file like any card job",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > portraits share the small hourly budget of the costly card jobs; the card status route shows the job and its file like any card job"
+      ],
+      "seconds": 16.1
+    },
+    {
+      "id": "AP51-bodylimit-selfie",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored",
+        "over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > a body of 100 KB is fine here (the small cap of the other routes does not apply) but a text, a tiny file, an HTML file named like a picture are refused 422 and nothing is stored",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap"
+      ],
+      "seconds": 14.9
+    },
+    {
+      "id": "AP51-bodylimit-others",
+      "cap": "AP51",
+      "caught": true,
+      "failedTests": [
+        "over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap",
+        "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap"
+      ],
+      "seconds": 17.8
     }
   ]
 }

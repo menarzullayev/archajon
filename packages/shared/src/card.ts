@@ -78,3 +78,24 @@ export function cardOwnWish(raw: string): CardOwnWish {
   if (LINK.test(wish)) return { ok: false, reason: 'link' };
   return { ok: true, wish };
 }
+
+/** ARCHA.64 K7: the AI portrait made from a selfie. Four styles with sample pictures, or the person's own words. */
+export const PORTRAIT_STYLES = ['cartoon', 'anime', 'oil', 'festive'] as const;
+export type PortraitStyle = (typeof PORTRAIT_STYLES)[number];
+export const PORTRAIT_CUSTOM_MAX = 200;
+const PORTRAIT_BASE = 'Create a portrait of the person in the attached selfie. Keep the face clearly recognisable (same face, age and skin tone), friendly and respectful, head and shoulders, square composition, no text and no watermark. Style: ';
+const PORTRAIT_STYLE_TEXT: Record<PortraitStyle, string> = {
+  cartoon: '3D animated movie look, soft Pixar-like rendering, warm lighting, a cosy red scarf and a snowy New Year background with golden lights.',
+  anime: 'anime illustration, clean line art and cel shading, sparkling eyes, a winter coat, falling snowflakes and lanterns at night.',
+  oil: 'classic oil painting, rich brushstrokes, Renaissance lighting, deep teal and gold tones, a fur-trimmed winter outfit, an ornate golden frame feeling.',
+  festive: 'festive New Year flat vector illustration in rounded shapes, dark teal-green background with golden stars and sparkles, snow-white details and a glowing fir tree.',
+};
+/** The prompt the image model gets: a fixed style, or the person's own words after a fixed safe frame. Always <= 500 characters (the job limit). */
+export function portraitPrompt(style: PortraitStyle | 'custom', custom?: string): string {
+  if (style === 'custom') return `${PORTRAIT_BASE}${(custom ?? '').trim()}`.slice(0, 500);
+  return `${PORTRAIT_BASE}${PORTRAIT_STYLE_TEXT[style]}`;
+}
+/** The stored selfie of one person: `sf-<userId>-<uuid>.jpg|png` inside MEDIA_DIR/inputs. The API makes the name, never the client. */
+export const selfieRef = (userId: number, uuid: string, ext: 'jpg' | 'png'): string => `sf-${userId}-${uuid}.${ext}`;
+export const SELFIE_REF = /^sf-([1-9][0-9]{0,14})-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.(jpg|png)$/;
+export const SELFIE_MAX_BYTES = 3_000_000;

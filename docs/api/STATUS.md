@@ -162,3 +162,6 @@ Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8
 
 ## AP50: animatsiya namunasi API (ARCHA.64 K3)
 `card_preview` job (bepul, `cx:` soatlik chegara 20: animatsiya bilan umumiy), `POST /internal/users/:id/card/pack-invoice` (`{pack: 'video', lang}` -> ⭐8 hisob-faktura havolasi). Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8-card.test.ts`, mutatsiyalar `AP50-*`.
+
+## AP51: AI portret API (ARCHA.64 K7)
+`POST /internal/users/:id/card/selfie` (`{image: base64}`, JPEG/PNG haqiqiy turi, 3 MB, nomni API beradi `sf-<user>-<uuid>`, soatiga 10; shu yo'l uchun tana chegarasi 4.2 MB, qolganlarida 64 KB), `POST .../card/portrait` (uslub -> prompt `portraitPrompt`, faqat o'z selfisi, `ai_image` 6 ball ledger orqali, `cx:` soatlik chegara), `pack-invoice` `portrait` (⭐25 -> 6 ball). Yangi xato kodlari `NOT_AN_IMAGE`, `FILE_TOO_LARGE` (422). Tekshirilgan: `services/api/test/card-internal.test.ts`, `tests/flows/test/flow8-card.test.ts`, mutatsiyalar `AP51-*`.

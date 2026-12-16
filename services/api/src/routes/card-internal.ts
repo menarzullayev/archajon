@@ -1,6 +1,9 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
-import { CARD_ALL_ITEM, CARD_ALL_POINTS_ITEM, CARD_DESIGN_IDS, CARD_KINDS, CARD_SIGN_LINE, CARD_STYLES, CARD_WISH_MAX, LANGS, cardName, cardWishHasLink, isPremiumDesign, ownedPremiumDesigns, type Lang } from '@archajon/shared';
+import { randomUUID } from 'node:crypto';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { CARD_ALL_ITEM, CARD_ALL_POINTS_ITEM, CARD_DESIGN_IDS, CARD_KINDS, CARD_SIGN_LINE, CARD_STYLES, CARD_WISH_MAX, LANGS, PORTRAIT_CUSTOM_MAX, PORTRAIT_STYLES, SELFIE_MAX_BYTES, SELFIE_REF, cardName, portraitPrompt, selfieRef, cardWishHasLink, isPremiumDesign, ownedPremiumDesigns, type Lang } from '@archajon/shared';
 import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
@@ -12,6 +15,8 @@ export const CARD_IMAGES_PER_HOUR = 60;
 export const CARD_COSTLY_PER_HOUR = 20;
 /** The lettering collage is a free still too; it has its own budget so that looking at the styles never eats the card budget. */
 export const CARD_FONTS_PER_HOUR = 60;
+/** Selfies a person may upload in one hour (each is a file on disk). */
+export const SELFIES_PER_HOUR = 10;
 
 const Key = z.string().regex(/^[A-Za-z0-9_-]{8,64}$/);
 const Name = z.string().refine((s) => { const n = cardName(s); return n.ok && n.name === s; });
@@ -28,8 +33,16 @@ export const CardJobBody = z.discriminatedUnion('kind', [
 ]);
 export const UnlockBody = z.strictObject({ design: z.enum(CARD_DESIGN_IDS), lang: z.enum(LANGS) });
 /** The small Stars packs of the card flow (prices.ts ACTION_PACKS): what the person has too few points for, bought in Stars. */
-export const PACK_ITEMS = { video: 'card_video_pack' } as const;
-export const PackInvoiceBody = z.strictObject({ pack: z.enum(['video']), lang: z.enum(LANGS) });
+export const PACK_ITEMS = { video: 'card_video_pack', portrait: 'ai_portrait_pack' } as const;
+export const PackInvoiceBody = z.strictObject({ pack: z.enum(['video', 'portrait']), lang: z.enum(LANGS) });
+/** ARCHA.64 K7: the selfie as base64 (the HMAC signs the text body); the API checks its real type and size and names the file itself. */
+export const SelfieBody = z.strictObject({ image: z.string().regex(/^[A-Za-z0-9+/]+={0,2}$/).max(4_100_000) });
+/** `style` is one of the four sample styles or `custom` with the person's own words (no link, no @, 200 characters). */
+export const PortraitBody = z.strictObject({
+  style: z.enum([...PORTRAIT_STYLES, 'custom']), prompt: z.string().trim().min(1).max(PORTRAIT_CUSTOM_MAX).refine((s) => !cardWishHasLink(s) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(s)).optional(),
+  ref: z.string().regex(SELFIE_REF), idempotencyKey: Key, language: z.enum(LANGS),
+}).refine((b) => (b.style === 'custom') === (b.prompt !== undefined));
+const JPEG = Buffer.from([0xff, 0xd8, 0xff]); const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 export const UnlockPointsBody = z.strictObject({ key: z.string().regex(/^[A-Za-z0-9_-]{8,32}$/) });
 export const StatusQuery = z.object({ key: Key.optional(), lang: z.enum(LANGS).optional() });
 
@@ -88,6 +101,43 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
       if (e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES') throw new ApiError(429, 'TOO_MANY_OPEN_INVOICES');
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
+  });
+
+  // ARCHA.64 K7: the selfie of the AI portrait. Stored under MEDIA_DIR/inputs with a name the API makes (sf-<user>-<uuid>); the worker scans it when the job runs and the janitor deletes it (23 h after the job, 48 h if no job ever used it).
+  app.post('/internal/users/:id/card/selfie', async (c) => {
+    const raw = await guard(c);
+    const uid = userId(c);
+    let b: z.infer<typeof SelfieBody>;
+    try { b = SelfieBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
+    const bytes = Buffer.from(b.image, 'base64');
+    const ext = bytes.subarray(0, 3).equals(JPEG) ? 'jpg' : bytes.subarray(0, 8).equals(PNG) ? 'png' : null;
+    if (!ext || bytes.length < 1000) throw new ApiError(422, 'NOT_AN_IMAGE');
+    if (bytes.length > SELFIE_MAX_BYTES) throw new ApiError(422, 'FILE_TOO_LARGE');
+    if (!config.MEDIA_DIR) throw new ApiError(503, 'NOT_CONFIGURED');
+    const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`sf:${uid}`}, 3600, ${SELFIES_PER_HOUR}) as ok`;
+    if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
+    const ref = selfieRef(uid, randomUUID(), ext);
+    await mkdir(join(config.MEDIA_DIR, 'inputs'), { recursive: true });
+    await writeFile(join(config.MEDIA_DIR, 'inputs', ref), bytes, { flag: 'wx' });
+    return c.json({ ref }, 201);
+  });
+
+  // The portrait job: the prompt is built here from the chosen style (the person's own words go after a fixed frame), the selfie must be this person's own file, ai_image costs 6 points through the ledger.
+  app.post('/internal/users/:id/card/portrait', async (c) => {
+    const raw = await guard(c);
+    const uid = userId(c);
+    let b: z.infer<typeof PortraitBody>;
+    try { b = PortraitBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
+    if (Number(SELFIE_REF.exec(b.ref)![1]) !== uid) throw new ApiError(404, 'NOT_FOUND');   // somebody else's selfie answers like a missing one
+    if (!config.MEDIA_DIR) throw new ApiError(503, 'NOT_CONFIGURED');
+    if (!(await stat(join(config.MEDIA_DIR, 'inputs', b.ref)).catch(() => null))?.isFile()) throw new ApiError(404, 'NOT_FOUND');
+    if (b.prompt) {
+      const [bad] = await sql<{ s: string | null }[]>`select core.text_blocked(${b.prompt}, ${b.language}) as s`;
+      if (bad!.s) throw new ApiError(422, 'TEXT_BLOCKED');
+    }
+    const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`cx:${uid}`}, 3600, ${CARD_COSTLY_PER_HOUR}) as ok`;
+    if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
+    return c.json(await startJob({ sql, ledger }, uid, 'card_portrait', { prompt: portraitPrompt(b.style, b.prompt), inputPath: b.ref }, b.idempotencyKey, 'ai_image'), 202);
   });
 
   app.post('/internal/users/:id/card/unlock-points', async (c) => {

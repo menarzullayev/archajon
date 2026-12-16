@@ -171,7 +171,8 @@
           "card_video",
           "card_wish",
           "card_fonts",
-          "card_preview"
+          "card_preview",
+          "card_portrait"
         ]
       }
     },

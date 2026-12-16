@@ -2257,6 +2257,68 @@
           "why": "rejalashtirilgan ish yo'q"
         }
       }
+    },
+    {
+      "id": "L37",
+      "name": "AI portret uchun kichik Stars paketi (ARCHA.64 K7): `ai_portrait_pack` = ⭐25 -> 6 ball (`ai_image` narxi), `card_portrait` job turi eshigi (migratsiya 0045)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0045_card_ai_portrait.sql::'ai_portrait_pack', 'points_pack', 6, 25"
+          ]
+        },
+        "dbfn": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0045_card_ai_portrait.sql::create or replace function jobs.enqueue",
+            "test:services/worker/test/enqueue.test.ts::accepts every valid shape and refuses every invalid one"
+          ]
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::ACTION_PACKS"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/card-internal.ts::PACK_ITEMS"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an invoice for ai_portrait_pack costs 25 Stars",
+            "test:services/ledger/test/card.test.ts::a payment with another amount credits nothing"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/card.test.ts::an invoice for ai_portrait_pack costs 25 Stars"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L37-pack-stars",
+            "mutation:L37-pack-points",
+            "mutation:L37-door-input"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L37"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
+        }
+      }
     }
   ]
 }

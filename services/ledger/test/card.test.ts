@@ -157,3 +157,23 @@ describe('ARCHA.64 K3: 8 Stars buy the 2 points of one full animation', () => {
     expect(await balanceOf(u)).toBe(0);
   });
 });
+
+describe('ARCHA.64 K7: 25 Stars buy the 6 points of one AI portrait', () => {
+  it('an invoice for ai_portrait_pack costs 25 Stars, paying credits 6 points once, and the portrait (ai_image) then costs exactly those 6', async () => {
+    const u = uid();
+    const r = await invoice(u, 'ai_portrait_pack', { lang: 'en' });
+    expect([r.status, r.json.stars]).toEqual([201, 25]);
+    expect(tg.links[0]).toMatchObject({ title: '6 points', stars: 25 });
+    const p = await payloadOf(r.json.invoiceId);
+    expect((await paid(u, p, 25, `tgc-${u}-ap`)).json).toMatchObject({ duplicate: false, kind: 'points_pack', balance: 6 });
+    expect((await paid(u, p, 25, `tgc-${u}-ap`)).json).toMatchObject({ duplicate: true });
+    expect(await balanceOf(u)).toBe(6);
+    expect((await spend(u, 'ai_image', `ai-${u}-1`)).json).toMatchObject({ charged: 6, balance: 0 });
+  });
+  it('a payment with another amount credits nothing', async () => {
+    const u = uid();
+    const p = await payloadOf((await invoice(u, 'ai_portrait_pack')).json.invoiceId);
+    expect((await paid(u, p, 24, `tgc-${u}-bad`)).status).toBe(422);
+    expect(await balanceOf(u)).toBe(0);
+  });
+});

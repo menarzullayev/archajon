@@ -30,6 +30,8 @@ import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
+/** base64 of SELFIE_MAX_BYTES plus the JSON frame */
+export const SELFIE_BODY_BYTES = 4_200_000;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 /** FLOWS-2: routes open to a signed-in person who has not yet accepted the terms or declared an age (the gate itself, data rights, reporting, staff routes). */
 const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|reports|content-reports|admin\/.+)$/;
@@ -70,7 +72,10 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     if (!c.res.headers.has('cache-control')) c.header('cache-control', 'no-store');
   });
 
-  app.use('*', bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: 'PAYLOAD_TOO_LARGE' }, 413) }));
+  // ARCHA.64 K7: the bot's selfie upload is the one body that may be big (a base64 photo, still capped); every other route keeps the small cap
+  const small = bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => c.json({ error: 'PAYLOAD_TOO_LARGE' }, 413) });
+  const selfie = bodyLimit({ maxSize: SELFIE_BODY_BYTES, onError: (c) => c.json({ error: 'PAYLOAD_TOO_LARGE' }, 413) });
+  app.use('*', (c, next) => (c.req.method === 'POST' && /^\/internal\/users\/[0-9]+\/card\/selfie$/.test(c.req.path) ? selfie(c, next) : small(c, next)));
 
   app.onError((err, c) => {
     if (err instanceof ApiError) return c.json({ error: err.code }, err.status);

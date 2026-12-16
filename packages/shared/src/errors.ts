@@ -55,6 +55,8 @@ export const ERRORS = {
   // ARCHA.61: the chat card (the bot shows its own texts for these; the keys are the nearest general ones)
   DESIGN_LOCKED: e(403, 'errForbidden', 'api'),
   TEXT_BLOCKED: e(422, 'errInvalid', 'api'),
+  NOT_AN_IMAGE: e(422, 'errInvalid', 'api'),
+  FILE_TOO_LARGE: e(422, 'errInvalid', 'api'),
   // ARCHA.30 admin tools
   UNKNOWN_ACTION: e(404, 'errNotFound', 'api'),
   REASON_REQUIRED: e(400, 'errInvalid', 'api'),

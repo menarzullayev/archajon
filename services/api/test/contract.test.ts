@@ -155,6 +155,8 @@ describe('response contract', () => {
     // ARCHA.61: the chat card (a job that is made, shown and its file fetched)
     await hit('get', '/internal/users/:id/card', { internal: true, path: { id: '2' } });
     await hit('post', '/internal/users/:id/card/unlock', { internal: true, path: { id: '2' }, body: { design: 'gold', lang: 'uz' } });
+    const selfie = await hit('post', '/internal/users/:id/card/selfie', { internal: true, path: { id: '2' }, body: { image: Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(2000, 1)]).toString('base64') } });
+    await hit('post', '/internal/users/:id/card/portrait', { internal: true, path: { id: '2' }, body: { style: 'anime', ref: selfie.json.ref, language: 'uz', idempotencyKey: 'prt-key-0002' } });
     await hit('post', '/internal/users/:id/card/pack-invoice', { internal: true, path: { id: '2' }, body: { pack: 'video', lang: 'uz' } });
     await hit('post', '/internal/users/:id/card/unlock-points', { internal: true, path: { id: '2' }, body: { key: 'card-pts-0001' } });
     const cardJob = await hit('post', '/internal/users/:id/card/jobs', { internal: true, path: { id: '2' }, body: { kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'uz', design: 'classic', style: 'script', wish: 'Onajon, yangi yil muborak!', mark: true }, idempotencyKey: 'contract-card-0001' } });

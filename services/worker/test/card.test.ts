@@ -1,15 +1,16 @@
 // ARCHA.61: the chat card jobs: params, the three handlers, the wish cleaner, and a real render of the still and the clip.
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
 import { CARD_DESIGN_IDS, CARD_KINDS, CARD_WISHES, CARD_WISH_MAX, LANGS } from '@archajon/shared';
 import { COST_MICRO_USD } from '../src/costs.js';
-import { cardWishText } from '../src/handlers.js';
+import { cardWishText, selfiePath } from '../src/handlers.js';
 import { ParamSchemas, parseParams } from '../src/params.js';
 import { createRunner } from '../src/runner.js';
-import { config, enqueue, fakePorts, getJob, mediaDir } from './helpers.js';
+import { JPEG, config, enqueue, fakePorts, getJob, mediaDir } from './helpers.js';
+import { STALE_SELFIE_HOURS, sweepExpiredFiles, sweepStaleSelfies } from '../src/files-sweep.js';
 import { CARD_LAYOUT } from '../../../apps/video/src/brand.js';
 
 const sql = postgres(inject('jobsUrl'), { max: 10 });
@@ -44,6 +45,11 @@ describe('card params', () => {
   it('card_preview takes the look of card_video, nothing else', () => {
     expect(parseParams('card_preview', look)).toEqual(look);
     for (const bad of [{ ...look, design: 'x' }, { ...look, name: 'a.com' }, { ...look, extra: 1 }, { name: 'Ali' }]) expect(() => parseParams('card_preview', bad)).toThrow(/invalid params/);
+  });
+  it('card_portrait takes a prompt and a selfie path (both required) and nothing else, like ai_image with a selfie', () => {
+    expect(parseParams('card_portrait', { prompt: 'x', inputPath: 'sf-1-a.jpg' })).toEqual({ prompt: 'x', inputPath: 'sf-1-a.jpg' });
+    for (const bad of [{ prompt: 'x' }, { inputPath: 'sf-1-a.jpg' }, { prompt: '', inputPath: 'a' }, { prompt: 'x'.repeat(501), inputPath: 'a' }, { prompt: 'x', inputPath: 'a', extra: 1 }, { prompt: 'x', inputPath: 'a\0b' }])
+      expect(() => parseParams('card_portrait', bad)).toThrow(/invalid params/);
   });
   it('card_fonts takes a name, a design and a language, nothing else', () => {
     expect(parseParams('card_fonts', { name: 'Aziza', design: 'suzani', language: 'kk' })).toEqual({ name: 'Aziza', design: 'suzani', language: 'kk' });
@@ -89,6 +95,26 @@ describe('card handlers', () => {
     expect(COST_MICRO_USD.card_preview).toBeLessThan(COST_MICRO_USD.card_video);
     expect(calls.card[0]).toMatchObject(['preview', { design: 'classic' }]);
     expect(readdirSync(join(dir, 'out')).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+  });
+  it('card_portrait: the image provider is asked with the prompt and the selfie path inside MEDIA_DIR/inputs (checked by the scanner), the result is a file named by the job id', async () => {
+    mkdirSync(join(dir, 'inputs'), { recursive: true });
+    writeFileSync(join(dir, 'inputs', 'sf-4242-11111111-2222-4333-8444-555555555555.jpg'), JPEG);
+    const ports = fakePorts();
+    const { id, job } = await run('card_portrait', { prompt: 'an anime portrait', inputPath: 'sf-4242-11111111-2222-4333-8444-555555555555.jpg' }, ports);
+    expect(job.state).toBe('done');
+    expect(job.result).toMatchObject({ file: `out/${id}.png` });
+    expect(ports.calls.image).toMatchObject([{ prompt: 'an anime portrait', inputPath: join(dir, 'inputs', 'sf-4242-11111111-2222-4333-8444-555555555555.jpg') }]);
+    expect(Number(job.cost_micro_usd)).toBe(COST_MICRO_USD.card_portrait);
+    expect(COST_MICRO_USD.card_portrait).toBe(COST_MICRO_USD.ai_image);
+    expect(ports.calls.video).toEqual([]);
+  });
+  it('card_portrait with a path that escapes inputs or a missing file fails at once (the points go back) and never calls the provider', async () => {
+    const ports = fakePorts();
+    for (const inputPath of ['../secret.jpg', 'sf-1-missing.jpg']) {
+      const { job } = await run('card_portrait', { prompt: 'x', inputPath }, ports);
+      expect(job.state, inputPath).toBe('failed');
+    }
+    expect(ports.calls.image).toEqual([]);
   });
   it('card_fonts: a PNG named by the job id, drawn by the collage port with the name, design and language only', async () => {
     const { id, job, calls } = await run('card_fonts', { name: 'Aziza', design: 'neon', language: 'tr' });
@@ -188,5 +214,38 @@ describe('real card render (needs chrome-headless-shell)', () => {
     expect(head).toContain('ftyp');
     console.log(`card render: 3 stills + 1 collage + 1 sample + 1 clip in ${((performance.now() - t0) / 1000).toFixed(1)} s`);
     rmSync(out, { recursive: true, force: true });
+  });
+});
+
+describe('ARCHA.64 K7: selfies nobody used are swept', () => {
+  const REF = (n: number) => `sf-4242-11111111-2222-4333-8444-5555555555${String(n).padStart(2, '0')}.jpg`;
+  it('removes only card selfies older than the window; a fresh one, a file of another feature and a folder stay', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'archajon-selfie-'));
+    mkdirSync(join(root, 'inputs', 'sf-1-folder'), { recursive: true });
+    const put = (name: string, ageH: number) => { const p = join(root, 'inputs', name); writeFileSync(p, 'x'); const t = (Date.now() - ageH * 3_600_000) / 1000; utimesSync(p, t, t); };
+    put(REF(1), STALE_SELFIE_HOURS + 1); put(REF(2), STALE_SELFIE_HOURS - 1); put('other-feature.jpg', 500); put('sf-4242-nonsense.jpg', 500);
+    expect(await sweepStaleSelfies(root)).toBe(1);
+    expect(readdirSync(join(root, 'inputs')).sort()).toEqual([REF(2), 'other-feature.jpg', 'sf-1-folder', 'sf-4242-nonsense.jpg'].sort());
+    expect(STALE_SELFIE_HOURS).toBe(48);
+    expect(await sweepStaleSelfies(join(root, 'nothing'))).toBe(0);   // no inputs folder yet
+    rmSync(root, { recursive: true, force: true });
+  });
+});
+
+describe('ARCHA.64 K7: a portrait job knows its selfie (the janitor and the scanner use the path)', () => {
+  it('selfiePath resolves the input of card_portrait inside MEDIA_DIR/inputs and nothing for a path that escapes it', () => {
+    expect(selfiePath('/media', 'card_portrait', { prompt: 'x', inputPath: 'sf-1-a.jpg' })).toBe(resolve('/media', 'inputs', 'sf-1-a.jpg'));
+    expect(selfiePath('/media', 'card_portrait', { prompt: 'x', inputPath: '../secret' })).toBeUndefined();
+    expect(selfiePath('/media', 'card_image', look)).toBeUndefined();
+  });
+  it('the janitor pass (sweepExpiredFiles) also sweeps the stale selfies, and counts them', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'archajon-selfie2-'));
+    mkdirSync(join(root, 'inputs'), { recursive: true });
+    const p = join(root, 'inputs', 'sf-4242-11111111-2222-4333-8444-555555555555.jpg');
+    writeFileSync(p, 'x'); const t = (Date.now() - 100 * 3_600_000) / 1000; utimesSync(p, t, t);
+    const port = { query: async () => [] } as never;
+    expect(await sweepExpiredFiles({ port, sql: undefined as never, mediaDir: root, log: () => {} } as never)).toBe(1);
+    expect(existsSync(p)).toBe(false);
+    rmSync(root, { recursive: true, force: true });
   });
 });
