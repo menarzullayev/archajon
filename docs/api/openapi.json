@@ -675,22 +675,29 @@
                 "type": "object",
                 "properties": {
                   "region": {
-                    "type": "string",
-                    "enum": [
-                      "toshkent_sh",
-                      "toshkent_v",
-                      "samarqand",
-                      "buxoro",
-                      "xorazm",
-                      "navoiy",
-                      "qashqadaryo",
-                      "surxondaryo",
-                      "jizzax",
-                      "sirdaryo",
-                      "fargona",
-                      "andijon",
-                      "namangan",
-                      "qoraqalpogiston"
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "toshkent_sh",
+                          "toshkent_v",
+                          "samarqand",
+                          "buxoro",
+                          "xorazm",
+                          "navoiy",
+                          "qashqadaryo",
+                          "surxondaryo",
+                          "jizzax",
+                          "sirdaryo",
+                          "fargona",
+                          "andijon",
+                          "namangan",
+                          "qoraqalpogiston"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "languageCode": {

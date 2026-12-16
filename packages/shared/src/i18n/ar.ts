@@ -573,4 +573,5 @@ export const ar: Record<Key, string> = {
   btnMenuPoints: "🎯 نقاطي",
   btnMenuGroup: "🎅 العب في مجموعة",
   btnMenuNews: "📢 الأخبار",
+  uiRegionOther: "أخرى",
 };

@@ -576,4 +576,5 @@ export const ru: Record<Key, string> = {
   btnMenuPoints: "🎯 Мои баллы",
   btnMenuGroup: "🎅 Играть в группе",
   btnMenuNews: "📢 Новости",
+  uiRegionOther: "Другое",
 };

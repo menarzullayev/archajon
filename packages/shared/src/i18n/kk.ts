@@ -575,4 +575,5 @@ export const kk: Record<Key, string> = {
   btnMenuPoints: "🎯 Менің ұпайларым",
   btnMenuGroup: "🎅 Топта ойнау",
   btnMenuNews: "📢 Жаңалықтар",
+  uiRegionOther: "Басқа",
 };

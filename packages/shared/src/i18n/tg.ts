@@ -575,4 +575,5 @@ export const tg: Record<Key, string> = {
   btnMenuPoints: "🎯 Холҳои ман",
   btnMenuGroup: "🎅 Бозӣ дар гурӯҳ",
   btnMenuNews: "📢 Хабарҳо",
+  uiRegionOther: "Дигар",
 };
