@@ -15,15 +15,15 @@ const events = async (name?: string) => env.admin<{ name: string; user_hash: str
 describe('ARCHA.32: what the bot may ask about a person (GET /internal/users/:id/status)', () => {
   it('a person who never opened the Mini App has no account: the call does NOT create one', async () => {
     const r = await internalCall(env, 'GET', '/internal/users/777/status');
-    expect([r.status, r.json]).toEqual([200, { exists: false, banned: false, language: null, notificationsOn: true }]);
+    expect([r.status, r.json]).toEqual([200, { exists: false, banned: false, language: null, notificationsOn: true, timezone: null }]);
     expect((await env.admin`select count(*)::int as n from core.users where id = 777`)[0]!.n).toBe(0);
   });
   it('reports ban, language and the notification switch of an existing person', async () => {
     await mkUser(env, 31);
-    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: false, language: 'uz', notificationsOn: true });
+    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: false, language: 'uz', notificationsOn: true, timezone: 'Asia/Tashkent' });
     await env.admin`update core.users set banned_at = now(), language_code = 'ru' where id = 31`;
     await env.admin`insert into core.user_settings(user_id, notify_all) values (31, false)`;
-    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: true, language: 'ru', notificationsOn: false });
+    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: true, language: 'ru', notificationsOn: false, timezone: 'Asia/Tashkent' });
   });
   it('a deleted account counts as not existing; an invalid id is 400', async () => {
     await mkUser(env, 32);
@@ -136,5 +136,24 @@ describe('ARCHA.32: the tree greeting names the owner only when the owner shows 
     expect((await internalCall(env, 'GET', `/internal/trees/${treeId}`)).json.ownerName).toBe('Dilnoza');
     await env.admin`insert into core.user_settings(user_id, show_name_publicly) values (61, false)`;
     expect((await internalCall(env, 'GET', `/internal/trees/${treeId}`)).json.ownerName).toBeNull();
+  });
+});
+
+describe('ARCHA.57: what the bot may ask about the players and the time zone', () => {
+  it('the status carries the stored device time zone (ARCHA.45) of the person', async () => {
+    await mkUser(env, 41);
+    await env.admin`update core.users set timezone = 'Asia/Tashkent' where id = 41`;
+    expect((await internalCall(env, 'GET', '/internal/users/41/status')).json).toMatchObject({ exists: true, timezone: 'Asia/Tashkent' });
+  });
+  it('GET /internal/stats/players counts personal trees that are not deleted: not group trees, not deleted ones, not accounts without a tree', async () => {
+    expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 0 });
+    const a = await mkUser(env, 51); const b = await mkUser(env, 52); await mkUser(env, 53);
+    await mkTree(env, a); await mkTree(env, b);
+    expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 2 });
+    await env.admin`update core.trees set deleted_at = now() where owner_id = 52`;
+    expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 1 });
+  });
+  it('the players route is signed like every internal call: no signature -> 401', async () => {
+    expect((await call(env, 'GET', '/internal/stats/players')).status).toBe(401);
   });
 });

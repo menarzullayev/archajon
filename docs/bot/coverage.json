@@ -2128,6 +2128,84 @@
           "why": "sozlama yo'q"
         }
       }
+    },
+    {
+      "id": "B31",
+      "name": "/start to'liq menyu (ARCHA.57): ism bilan salom, haqiqiy o'yinchilar soni (>1000, kesh 10 daq), 'Yangi yilgacha N kun' (vaqt zonasi), Maktublar/Ballarim/Guruhda o'ynash/Yangiliklar/Qanday ishlaydi/Til",
+      "moneyCritical": false,
+      "cells": {
+        "handler": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/bot.ts::async function startView",
+            "grep:services/bot/src/bot.ts::cb.data === 'group'"
+          ]
+        },
+        "input": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::the name is plain text: cut at 32 characters",
+            "test:services/bot/test/first-start.test.ts::markup in a name is never interpreted"
+          ]
+        },
+        "auth": {
+          "status": "na",
+          "why": "yangi vakolat yo'q: mavjud HMAC kanali; faqat o'qish"
+        },
+        "port": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::playersCount",
+            "test:services/bot/test/first-start.test.ts::the HTTP port reads GET /internal/stats/players strictly and signed"
+          ]
+        },
+        "i18n": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::in all 7 languages the greeting has the name placeholder",
+            "test:services/bot/test/first-start.test.ts::all new texts exist in the 7 languages"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::shown only above 1 000",
+            "test:services/bot/test/first-start.test.ts::asked of the API at most once per 10 minutes",
+            "test:services/bot/test/first-start.test.ts::the zone decides the day",
+            "test:services/bot/test/first-start.test.ts::letters and points are Mini App buttons"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/bot/test/first-start.test.ts::asked of the API at most once per 10 minutes"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:B31-name-length",
+            "mutation:B31-players-threshold",
+            "mutation:B31-players-no-cache",
+            "mutation:B31-players-fake",
+            "mutation:B31-countdown-last-day",
+            "mutation:B31-countdown-zone",
+            "mutation:B31-news-url",
+            "mutation:B31-wallet-param",
+            "mutation:B31-group-button"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/bot/STATUS.md::B31"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "sozlama yo'q"
+        }
+      }
     }
   ]
 }

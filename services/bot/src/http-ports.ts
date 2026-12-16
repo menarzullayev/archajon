@@ -40,7 +40,7 @@ async function signedGet(fetchImpl: Fetch, key: string, url: string): Promise<un
 }
 
 const Tree = z.object({ treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional() });
-const Status = z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean() });
+const Status = z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable().optional() });
 const Updated = z.object({ updated: z.boolean() });
 
 export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): ApiPort {
@@ -68,6 +68,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     },
     async recordSource(userId, src) {
       return z.object({ recorded: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/source`, { src }, 2000)).recorded;
+    },
+    async playersCount() {
+      return z.object({ players: z.number().int().nonnegative() }).parse(await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/stats/players`)).players;
     },
     async track(userId, name, props) {
       // analytics must never hold up or break a reply

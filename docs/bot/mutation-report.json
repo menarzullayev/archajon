@@ -1460,6 +1460,105 @@
         "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice"
       ],
       "seconds": 5.4
+    },
+    {
+      "id": "B31-name-length",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "the name is plain text: cut at 32 characters (not in the middle of an emoji), control characters and line breaks collapsed, an empty name is skipped",
+        "test/first-start.test.ts > ARCHA.57 G1: /start greets by name in every state > the name is plain text: cut at 32 characters (not in the middle of an emoji), control characters and line breaks collapsed, an empty name is skipped"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "B31-players-threshold",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "shown only above 1 000 (1 000 itself and fewer: nothing), with a non-breaking space between thousands",
+        "test/first-start.test.ts > ARCHA.57 G2: the real players count > shown only above 1 000 (1 000 itself and fewer: nothing), with a non-breaking space between thousands"
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "B31-players-no-cache",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number",
+        "test/first-start.test.ts > ARCHA.57 G2: the real players count > asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B31-players-fake",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number",
+        "test/first-start.test.ts > ARCHA.57 G2: the real players count > asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B31-countdown-last-day",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "whole days to 1 January by the local date; hidden from 31 Dec 00:00, outside the 45-day window and for a zone that cannot be read it falls back to Tashkent",
+        "the zone decides the day: 30 Dec 20:00 UTC is already 31 Dec in Tashkent (hidden) but still 30 Dec in New York (2 days)",
+        "/start shows the line from the stored zone of the person and hides it on 31 Dec",
+        "test/first-start.test.ts > ARCHA.57 G3: days to New Year, by the person's time zone > whole days to 1 January by the local date; hidden from 31 Dec 00:00, outside the 45-day window and for a zone that cannot be read it falls back to Tashkent",
+        "test/first-start.test.ts > ARCHA.57 G3: days to New Year, by the person's time zone > the zone decides the day: 30 Dec 20:00 UTC is already 31 Dec in Tashkent (hidden) but still 30 Dec in New York (2 days)"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B31-countdown-zone",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "/start shows the line from the stored zone of the person and hides it on 31 Dec",
+        "test/first-start.test.ts > ARCHA.57 G3: days to New Year, by the person's time zone > /start shows the line from the stored zone of the person and hides it on 31 Dec"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "B31-news-url",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language",
+        "a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language"
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "B31-wallet-param",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language",
+        "a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "letters and points are Mini App buttons (startapp=letters / wallet), news is a url button, the other rows are group and how/language",
+        "test/first-start.test.ts > ARCHA.32: the first /start message > value proposition, a big primary web_app button, \"how it works\" and one language button naming the current language"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "B31-group-button",
+      "cap": "B31",
+      "caught": true,
+      "failedTests": [
+        "\"play in a group\" explains /qorbobo and offers the add-to-group link; the button is answered",
+        "test/first-start.test.ts > ARCHA.57 G4+G5: the same full menu for everybody > \"play in a group\" explains /qorbobo and offers the add-to-group link; the button is answered"
+      ],
+      "seconds": 6.5
     }
   ]
 }

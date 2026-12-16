@@ -30,6 +30,8 @@ export interface BotDeps {
   admin?: { ownerId: number; port: AdminPort };
   /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
   commandsPerMinute?: number;
+  /** Clock for the New Year countdown and the players cache. Only tests change it. */
+  now?: () => Date;
 }
 
 const TreeId = z.string().uuid();
@@ -41,6 +43,31 @@ const START_REF = /^ref_(\d{1,20})$/;
 /** Marketing source (shared SOURCE_CODE rule, lowercase only): /start src_<code>. ref_<id> counts as the source 'ref' (the id is never stored). */
 const START_SRC = /^src_([a-z0-9_]{1,32})$/;
 const STATUS_TIMEOUT_MS = 700;
+/** ARCHA.57 G4: the news channel (url button). */
+export const NEWS_URL = 'https://t.me/archajon_news';
+/** ARCHA.57 G2: the players count is shown only above this, and asked of the API at most this often. */
+export const PLAYERS_MIN_SHOWN = 1000;
+export const PLAYERS_CACHE_MS = 10 * 60_000;
+/** ARCHA.57 G3: the countdown shows from 45 days out up to 30 Dec (hidden from 31 Dec 00:00); the zone of a person without a stored one is Tashkent. */
+export const COUNTDOWN_MAX_DAYS = 45;
+const DEFAULT_ZONE = 'Asia/Tashkent';
+const DAY_MS = 86_400_000;
+
+/** ARCHA.57 G1: the Telegram first name as plain text: control characters and runs of spaces collapsed, at most 32 characters (not UTF-16 halves). */
+export function greetingName(first: string | undefined): string | null {
+  const n = [...(first ?? '').replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 32).join('').trim();
+  return n || null;
+}
+/** ARCHA.57 G3: whole days from the person's local today to 1 January; null outside the window or for a bad zone. `now` is injected for tests. */
+export function daysToNewYear(now: Date, zone: string | null | undefined): number | null {
+  let parts: Intl.DateTimeFormatPart[];
+  try { parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone || DEFAULT_ZONE, year: 'numeric', month: 'numeric', day: 'numeric' }).formatToParts(now); }
+  catch { return daysToNewYear(now, DEFAULT_ZONE); }
+  const [y, m, day] = (['year', 'month', 'day'] as const).map((k) => Number(parts.find((p) => p.type === k)!.value)) as [number, number, number];
+  const days = Math.round((Date.UTC(y + 1, 0, 1) - Date.UTC(y, m - 1, day)) / DAY_MS);
+  return days >= 2 && days <= COUNTDOWN_MAX_DAYS ? days : null;
+}
+
 /** The queue worker leaves a fresh payment alone this long: the handler is still trying inline (up to 3 x 15 s ledger timeout plus the backoff). */
 const PAY_GRACE_SECONDS = 60;
 /** A banned person may still read the policy and the help: nothing else. */
@@ -118,31 +145,59 @@ export function createBot(d: BotDeps): Bot {
     const all = LANGS.map((c) => ({ text: (c === l ? '✓ ' : '') + LANG_NAMES[c], callbackData: `lang:${c}:s` }));
     return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [{ text: t(l, 'btnBack'), callbackData: 'lang:back' }]].filter((r) => r.length > 0);
   };
+  // ARCHA.57 G2: the real players count, asked of the API at most every 10 minutes (a failure keeps the last known value)
+  let players: { n: number | null; at: number } = { n: null, at: 0 };
+  const now = () => (d.now ? d.now() : new Date());
+  async function playersCount(): Promise<number | null> {
+    if (now().getTime() - players.at < PLAYERS_CACHE_MS) return players.n;
+    players = { n: players.n, at: now().getTime() };   // set first: a slow API is asked once per window, not once per /start
+    try { players = { n: await withTimeout(d.api.playersCount(), STATUS_TIMEOUT_MS), at: players.at }; } catch { /* keep the old value */ }
+    return players.n;
+  }
+  /** ARCHA.57 G4+G5: the same menu for everybody; `main` is the state button(s) from ARCHA.56. */
+  const menu = (l: Lang, main: Button[][]): Button[][] => [
+    ...main,
+    [{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }, { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
+    [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
+    [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
+  ];
   /**
    * ARCHA.56: what /start says depends on where the person is: a new person gets the pitch; someone who opened the Mini App but has no tree
    * is asked to finish it; a tree nobody answered yet asks to invite friends; a tree with answers shows how many came in.
+   * ARCHA.57: the text opens with "Salom, <name>!", may end with the players count (> 1 000) and the days to New Year; the menu is the same for everybody.
    * The API is asked at most twice (700 ms each); if it is slow or down the person simply gets the pitch, never an error.
    */
   async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][] }> {
-    const how: Button[] = [{ text: t(l, 'btnHow'), callbackData: 'how' }];
-    const lang: Button[] = [langMenuButton(l)];
-    const pitch = { text: t(l, 'startPitch'), buttons: [[open(ctx, t(l, 'btnMakeTree'))], how, lang] };
     const uid = ctx.from?.id;
-    if (!uid) return pitch;
-    let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>>;
-    try {
-      tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS);
-    } catch {
-      return pitch;
+    let body = t(l, 'startPitch');
+    let main: Button[][] = [[open(ctx, t(l, 'btnMakeTree'))]];
+    let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>> = null;
+    let treeKnown = !!uid;
+    if (uid) {
+      try { tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS); } catch { treeKnown = false; }
     }
     const invite: Button = { text: t(l, 'btnInvite'), switchInline: '' };
-    if (tree && tree.guessCount > 0) {
-      return { text: t(l, 'startHasFriends').replace('{n}', String(tree.guessCount)), buttons: [[open(ctx, t(l, 'btnOpenMyTree'))], [invite], how, lang] };
+    if (treeKnown && tree && tree.guessCount > 0) {
+      body = t(l, 'startHasFriends').replace('{n}', String(tree.guessCount));
+      main = [[open(ctx, t(l, 'btnOpenMyTree'))], [invite]];
+    } else if (treeKnown && tree) {
+      body = t(l, 'startTreeReady');
+      main = [[{ ...invite, style: 'primary' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }]];
+    } else if (treeKnown && uid) {
+      const st = statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid), STATUS_TIMEOUT_MS).then((s) => s, () => null);
+      if (st?.exists) { body = t(l, 'startContinue'); main = [[open(ctx, t(l, 'btnContinue'))]]; }
     }
-    if (tree) return { text: t(l, 'startTreeReady'), buttons: [[{ ...invite, style: 'primary' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }], how, lang] };
-    const st = statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid), STATUS_TIMEOUT_MS).then((s) => s, () => null);
-    if (st?.exists) return { text: t(l, 'startContinue'), buttons: [[open(ctx, t(l, 'btnContinue'))], how, lang] };
-    return pitch;
+    const lines: string[] = [];
+    const name = greetingName(ctx.from?.first_name);
+    if (name) lines.push(t(l, 'startHello').replace('{name}', name), '');
+    lines.push(body);
+    const extra: string[] = [];
+    const n = await playersCount();
+    if (n !== null && n > PLAYERS_MIN_SHOWN) extra.push(t(l, 'startPlayers').replace('{n}', String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')));
+    const days = daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
+    if (days !== null) extra.push(t(l, 'startCountdown').replace('{n}', String(days)));
+    if (extra.length) lines.push('', ...extra);
+    return { text: lines.join('\n'), buttons: menu(l, main) };
   }
   /** The first message (private chat): the state-aware text and buttons, as the animation's caption when one is configured. */
   async function sendFirst(ctx: Context, l: Lang) {
@@ -302,6 +357,10 @@ export function createBot(d: BotDeps): Bot {
         await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(langOf(ctx)));
       } else if (cb.data === 'lang:back' && cb.message) {
         await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, (await startView(ctx, langOf(ctx))).buttons);
+      } else if (cb.data === 'group' && cb.message) {
+        // ARCHA.57 G5: the same answer as /qorbobo in a private chat
+        const lg = langOf(ctx);
+        await reply(ctx, t(lg, 'qorboboPrivate'), [[{ text: t(lg, 'btnQorbobo'), url: `${botLink}?startgroup=qorbobo` }]]);
       } else if (cb.data === 'how' && cb.message) {
         await reply(ctx, t(langOf(ctx), 'howText'), [[open(ctx, t(langOf(ctx), 'btnMakeTree'))]]);
       } else if (cb.data === 'notif:on') {

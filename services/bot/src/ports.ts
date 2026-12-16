@@ -21,7 +21,7 @@ export interface LedgerPort {
 }
 
 export interface TreeSummary { treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined }
-export interface UserStatus { exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean }
+export interface UserStatus { exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean; /** IANA zone the device reported (ARCHA.45); absent from an old API */ timezone?: string | null | undefined }
 
 /** Port to services/api. Needs internal endpoints that do not exist yet: see REQUESTED CHANGES. */
 export interface ApiPort {
@@ -39,6 +39,8 @@ export interface ApiPort {
   setNotifications(userId: number, on: boolean): Promise<boolean>;
   /** The marketing source code of a first /start (src_<code>, or 'ref' for ref_<id>); the API keeps only the first one and creates no account. */
   recordSource(userId: number, src: string): Promise<boolean>;
+  /** ARCHA.57 G2: people who made a tree (real players); the bot caches it. */
+  playersCount(): Promise<number>;
   /** One anonymised funnel event (props are checked by the API against packages/shared/src/funnel.ts). Never throws into the caller: failures are swallowed there. */
   track(userId: number, name: FunnelEventName, props: Record<string, unknown>): Promise<void>;
 }

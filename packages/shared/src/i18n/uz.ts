@@ -568,5 +568,13 @@ export const uz = {
   btnLangMenu: "🌐 Til: {lang}",
   menuButton: "Archam",
   btnBack: "‹ Orqaga",
+  // ARCHA.57: greeting, players count, New Year countdown, full /start menu
+  startHello: "Salom, {name}!",
+  startPlayers: "👥 Allaqachon {n} kishi o'ynadi",
+  startCountdown: "⏳ Yangi yilgacha {n} kun",
+  btnMenuLetters: "💌 Maktublar",
+  btnMenuPoints: "🎯 Ballarim",
+  btnMenuGroup: "🎅 Guruhda o'ynash",
+  btnMenuNews: "📢 Yangiliklar",
 };
 export type Key = keyof typeof uz;

@@ -67,11 +67,18 @@ export function registerInternal(app: Hono<AppEnv>, { sql, config, now }: Deps):
   app.get('/internal/users/:id/status', async (c) => {
     await guard(c);
     const uid = userId(c);
-    const [u] = await sql<{ banned: boolean; language_code: string; notify_all: boolean | null }[]>`
-      select u.banned_at is not null as banned, u.language_code, us.notify_all
+    const [u] = await sql<{ banned: boolean; language_code: string; notify_all: boolean | null; timezone: string }[]>`
+      select u.banned_at is not null as banned, u.language_code, us.notify_all, u.timezone
       from core.users u left join core.user_settings us on us.user_id = u.id where u.id = ${uid} and u.deleted_at is null`;
-    if (!u) return c.json({ exists: false, banned: false, language: null, notificationsOn: true });
-    return c.json({ exists: true, banned: u.banned, language: u.language_code, notificationsOn: u.notify_all ?? true });
+    if (!u) return c.json({ exists: false, banned: false, language: null, notificationsOn: true, timezone: null });
+    return c.json({ exists: true, banned: u.banned, language: u.language_code, notificationsOn: u.notify_all ?? true, timezone: u.timezone });
+  });
+
+  // ARCHA.57 G2: real players = people with a personal tree (not deleted). The bot shows it only above 1 000 and caches it for 10 minutes.
+  app.get('/internal/stats/players', async (c) => {
+    await guard(c);
+    const [r] = await sql<{ n: number }[]>`select count(*)::int as n from core.trees where kind = 'personal' and deleted_at is null`;
+    return c.json({ players: r!.n });
   });
 
   // the bot's /lang and first-message buttons: keeps the language the notifications are rendered in equal to the one the person chose

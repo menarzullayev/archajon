@@ -54,7 +54,7 @@ export const SCENARIOS: Scenario[] = [
       const h = harness(ctx);
       await h.send(message(ctx.chatId, '/start'));
       const c = h.calls.find((x) => x.method === 'sendMessage');
-      check(c?.text === t('uz', 'startPitch'), 'first message is the Uzbek pitch (nobody chose a language yet)');
+      check(!!c?.text?.includes(t('uz', 'startPitch')), 'first message is the Uzbek pitch (nobody chose a language yet)');
       check(hasButton(c, (b) => 'webApp' in b), 'the primary button is a web_app');
       check(hasButton(c, (b) => 'callbackData' in b && b.callbackData.startsWith('lang:')), 'language buttons are there');
     },
@@ -66,7 +66,7 @@ export const SCENARIOS: Scenario[] = [
       const h = harness(ctx, { animation: ctx.animation });
       await h.send(message(ctx.chatId, '/start'));
       const c = h.calls.find((x) => x.method === 'sendAnimation');
-      check(!!c && c.animation === ctx.animation && c.text === t('uz', 'startPitch'), 'animation sent with the pitch as caption');
+      check(!!c && c.animation === ctx.animation && !!c.text?.includes(t('uz', 'startPitch')), 'animation sent with the pitch as caption');
       // when Telegram refuses the animation the bot falls back to text: that is a delivered message but NOT a pass of this step
       check(!h.calls.some((x) => x.method === 'sendMessage'), 'the bot fell back to text: Telegram did not accept the animation');
     },
@@ -77,7 +77,7 @@ export const SCENARIOS: Scenario[] = [
       const h = harness(ctx);
       await h.send(callback(ctx.chatId, 'lang:ru:s'));
       const l: Lang = 'ru';
-      check(h.calls.some((x) => x.method === 'sendMessage' && x.text === t(l, 'startPitch')), 'first message re-sent in Russian');
+      check(h.calls.some((x) => x.method === 'sendMessage' && !!x.text?.includes(t(l, 'startPitch'))), 'first message re-sent in Russian');
       check(h.calls.some((x) => x.method === 'answerCallbackQuery' && x.text === t(l, 'langSet')), 'the callback is answered in Russian');
       await h.send(message(ctx.chatId, '/privacy'));
       check(h.texts().at(-1)!.startsWith(t(l, 'privacy')), '/privacy now speaks Russian');

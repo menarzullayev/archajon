@@ -1635,6 +1635,114 @@
         "test/notifier.test.ts"
       ],
       "why": "notifications would be sent in the Telegram client language instead of the one chosen in the bot"
+    },
+    {
+      "id": "B31-name-length",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "slice(0, 32).join('')",
+      "replace": "slice(0, 64).join('')",
+      "why": "a very long first name would fill the greeting line"
+    },
+    {
+      "id": "B31-players-threshold",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "if (n !== null && n > PLAYERS_MIN_SHOWN)",
+      "replace": "if (n !== null && n >= PLAYERS_MIN_SHOWN)",
+      "why": "a count of exactly 1 000 or fewer would be shown as 'already played'"
+    },
+    {
+      "id": "B31-players-no-cache",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "if (now().getTime() - players.at < PLAYERS_CACHE_MS) return players.n;",
+      "replace": "if (false as boolean) return players.n;",
+      "why": "the API would be asked at every /start"
+    },
+    {
+      "id": "B31-players-fake",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "let players: { n: number | null; at: number } = { n: null, at: 0 };",
+      "replace": "let players: { n: number | null; at: number } = { n: 1500, at: 0 };",
+      "why": "a made-up players number would be shown when the API is down"
+    },
+    {
+      "id": "B31-countdown-last-day",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "return days >= 2 && days <= COUNTDOWN_MAX_DAYS ? days : null;",
+      "replace": "return days >= 1 && days <= COUNTDOWN_MAX_DAYS ? days : null;",
+      "why": "the countdown would still show on 31 December"
+    },
+    {
+      "id": "B31-countdown-zone",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone)",
+      "replace": "daysToNewYear(now(), null)",
+      "why": "the days would ignore the person's time zone"
+    },
+    {
+      "id": "B31-news-url",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "url: NEWS_URL }",
+      "replace": "url: botLink }",
+      "why": "the news button would open the bot instead of the channel"
+    },
+    {
+      "id": "B31-wallet-param",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "webApp: app('wallet') }",
+      "replace": "webApp: app() }",
+      "why": "the My points button would open the home screen"
+    },
+    {
+      "id": "B31-group-button",
+      "cap": "B31",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "file": "services/bot/src/bot.ts",
+      "find": "cb.data === 'group' && cb.message",
+      "replace": "cb.data === 'grp' && cb.message",
+      "why": "the Play in a group button would do nothing"
     }
   ]
 }

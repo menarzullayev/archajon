@@ -99,6 +99,10 @@ export class FakeApi implements ApiPort {
   sources: { userId: number; src: string }[] = [];
   failSource = false;
   async recordSource(userId: number, src: string) { if (this.failSource) throw new Error('api down'); this.sources.push({ userId, src }); return true; }
+  playersN = 0;
+  playersCalls = 0;
+  playersFail = false;
+  async playersCount() { this.playersCalls++; if (this.playersFail) throw new Error('api down'); return this.playersN; }
   async track(userId: number, name: string, props: Record<string, unknown>) { this.events.push({ userId, name, props }); }
 }
 
@@ -107,12 +111,12 @@ export function connect() {
 }
 
 /** Since ARCHA.32 everybody sees Uzbek until they choose a language. Most older tests were written against English, so `setup()` stores English for the default user U unless `lang: null` is given. */
-export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number } = {}) {
+export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000 });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, ...(o.payQueue ? { payQueue: o.payQueue } : {}) });
   // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
   // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.
@@ -152,6 +156,8 @@ export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryD
 
 let nextId = Math.floor(Math.random() * 1e9);
 export const uid = () => ++nextId;
+/** A date far from New Year: the countdown is hidden, so older tests see the plain /start text. */
+export const SUMMER = new Date('2026-06-01T12:00:00Z');
 export const U = { id: 4242, is_bot: false, first_name: 'Ali', language_code: 'en' };
 
 export function msg(text: string, o: { chat?: 'private' | 'group'; from?: typeof U; updateId?: number } = {}) {

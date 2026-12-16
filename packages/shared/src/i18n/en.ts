@@ -568,4 +568,12 @@ export const en: Record<Key, string> = {
   btnLangMenu: "🌐 Language: {lang}",
   menuButton: "My tree",
   btnBack: "‹ Back",
+  // ARCHA.57: greeting, players count, New Year countdown, full /start menu
+  startHello: "Hi, {name}!",
+  startPlayers: "👥 {n} people have already played",
+  startCountdown: "⏳ {n} days until New Year",
+  btnMenuLetters: "💌 Letters",
+  btnMenuPoints: "🎯 My points",
+  btnMenuGroup: "🎅 Play in a group",
+  btnMenuNews: "📢 News",
 };
