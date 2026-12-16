@@ -44,10 +44,14 @@ const profileRow = (row: number | null, ready: string) => async (p: Page) => {
   await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
   await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
   await p.locator('nav a').nth(4).click();
-  if (row !== null) await p.locator('main').getByRole('button', { name: new RegExp(`^${await rowLabel(p, row)}`) }).click();
+  if (row !== null) {
+    await p.locator('main').getByRole('button', { name: new RegExp(`^${await rowLabel(p, row)}`) }).click();
+    // leave the profile before looking for the target's marker: a loose marker ('h1', 'main ul button') would match the profile itself
+    await p.waitForURL((u) => u.pathname !== '/profile');
+  }
   await p.locator(ready).first().waitFor();
 };
-const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.locator(ready).first().waitFor(); };
+const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.waitForURL((u) => u.pathname !== '/wallet'); await p.locator(ready).first().waitFor(); };
 
 /** `freshLang`: the language step must still be pending (no stored language), so only the Uzbek look exists for it. */
 export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean }
