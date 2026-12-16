@@ -40,7 +40,7 @@ export const uz = {
   inlineShareTitle: '🎄 Archamni yuborish', inlineShareText: "🎄 Mening archam: meni qanchalik bilasan? Savollarga javob ber:",
   inlineCreateTitle: '✨ Archa yaratish', inlineCreateText: "🎄 Archajon: do'stlaring seni qanchalik biladi? Archa yarat:",
   // ARCHA.32 first /start
-  startPitch: "🎄 Do'stlaring seni qanchalik yaxshi biladi? 10 ta savolga javob ber va yangi yil archangni yarat. Do'stlaring esa javoblaringni topishga harakat qilsin.",
+  startPitch: "🎄 Archajon — Yangi yil o'yini!\n\n🤔 Do'stlaring seni qanchalik yaxshi biladi?\n\n✨ 10 ta savolga javob ber — archang tayyor bo'ladi.\n🎁 Do'stlaring javoblaringni taxmin qiladi — ularning ismlari archangga shar bo'lib osiladi.\n🏆 Seni eng yaxshi bilgan do'stlar reytingda yuqoriga chiqadi.\n💌 Maktublar 1-yanvar yarim tunda ochiladi.\n\n🎄 Archangni yarat va do'stlaringni sinab ko'r!\nBoshlash uchun pastdagi tugmani bos 👇",
   startTreeNamed: "🎁 Do'stingiz {name} archa yasadi! Uni qanchalik bilasiz?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
   howText: "❓ Qanday ishlaydi\n\n1. 🎄 Archangni yarat: 10 ta savolga javob ber.\n2. 🔗 Do'stlaringga ulash: Telegram, Story yoki guruhda. Istalgan chatda @archajon_game deb yozing: archangiz kartasi chiqadi.\n3. 🎯 Do'stlaring seni sinaydi: javoblaringni topishga urinadi (guruhda ham).\n4. 🏆 Ball to'pla va reytingda qatnash.\n5. 💌 Maktublar 1-yanvar 00:00 da ochiladi.\n\n🔒 Javoblaringni faqat do'stlaring taxmin qiladi; batafsil: /privacy\n/help: barcha buyruqlar",

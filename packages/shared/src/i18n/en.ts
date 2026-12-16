@@ -41,7 +41,7 @@ export const en: Record<Key, string> = {
   inlineShareTitle: '🎄 Send my tree', inlineShareText: '🎄 My tree: how well do you know me? Answer the questions:',
   inlineCreateTitle: '✨ Create a tree', inlineCreateText: '🎄 Archajon: how well do your friends know you? Create a tree:',
   // ARCHA.32 first /start
-  startPitch: "🎄 How well do your friends know you? Answer 10 questions and create your New Year tree. Then let your friends try to guess your answers.",
+  startPitch: "🎄 Archajon — a New Year game!\n\n🤔 How well do your friends know you?\n\n✨ Answer 10 questions and your tree is ready.\n🎁 Friends guess your answers, and their names appear on your tree as baubles.\n🏆 Your top guessers climb the leaderboard.\n💌 Your letters will be revealed at midnight on January 1.\n\n🎄 Make your tree and put your friends to the test!\nTap the button below to start 👇",
   startTreeNamed: '🎁 Your friend {name} made a tree! How well do you know them?',
   btnMakeTree: '🎄 Make my tree', btnHow: '❓ How it works', btnGuess: '🎯 Make a guess',
   howText: "❓ How it works\n\n1. 🎄 Make your tree: answer 10 questions.\n2. 🔗 Share it with friends: in Telegram, in a Story or in a group. In any chat type @archajon_game: your tree card appears.\n3. 🎯 Friends test you: they try to guess your answers (in a group too).\n4. 🏆 Earn points and join the ranking.\n5. 💌 Letters open on 1 January at 00:00.\n\n🔒 Only your friends guess your answers; details: /privacy\n/help: all commands",
