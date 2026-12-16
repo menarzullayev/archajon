@@ -2487,6 +2487,18 @@
         "test/points.test.ts"
       ],
       "why": "the friend picker would stay on the screen"
+    },
+    {
+      "id": "B35-command",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "bot.command('ballar',",
+      "replace": "bot.command('ballarx',",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "/ballar would open nothing"
     }
   ]
 }

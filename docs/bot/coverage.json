@@ -2512,7 +2512,8 @@
             "test:services/bot/test/points.test.ts::every inner screen has",
             "test:services/bot/test/points.test.ts::an API that is down turns the SAME message into a short retry screen",
             "test:services/bot/test/points.test.ts::refusals are explained on the same message",
-            "test:services/bot/test/points.test.ts::paging:"
+            "test:services/bot/test/points.test.ts::paging:",
+            "test:services/bot/test/points.test.ts::opens the home screen as a new message in a private chat"
           ]
         },
         "race": {
@@ -2558,7 +2559,8 @@
             "mutation:B35-order",
             "mutation:B35-http-code",
             "mutation:B35-http-unsigned",
-            "mutation:B35-picker-onetime"
+            "mutation:B35-picker-onetime",
+            "mutation:B35-command"
           ]
         },
         "docs": {

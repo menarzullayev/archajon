@@ -2230,6 +2230,16 @@
         "test/points.test.ts > the HTTP ports > the Telegram adapter sends the friend picker as a one-time keyboard with request_users (one real person)"
       ],
       "seconds": 11
+    },
+    {
+      "id": "B35-command",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "opens the home screen as a new message in a private chat; nothing in a group; a down API gives the retry screen",
+        "test/points.test.ts > /ballar > opens the home screen as a new message in a private chat; nothing in a group; a down API gives the retry screen"
+      ],
+      "seconds": 6.9
     }
   ]
 }

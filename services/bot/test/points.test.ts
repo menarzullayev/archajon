@@ -98,6 +98,23 @@ describe('entry and shape of every screen', () => {
   });
 });
 
+describe('/ballar', () => {
+  it('opens the home screen as a new message in a private chat; nothing in a group; a down API gives the retry screen', async () => {
+    reset();
+    const p = person();
+    await h.deliver(msg('/ballar', { from: p }));
+    expect(h.tg.sent.at(-1)!.text).toContain('Balans: 12 ball');
+    expect(data(h.tg.sent.at(-1)!.buttons!)).toContain('pts:spend');
+    reset();
+    await h.deliver(msg('/ballar', { from: p, chat: 'group' }));
+    expect(h.tg.sent).toEqual([]);
+    pts.fail = true;
+    await h.deliver(msg('/ballar', { from: p }));
+    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsError'));
+    pts.fail = false;
+  });
+});
+
 describe('spend: the ledger decides, the chat shows the result', () => {
   it('Pro: confirm screen with the price and a fresh key; "Ha" asks the ledger for pro_30d with that key and shows the end date and "open my tree"', async () => {
     reset(); pts.homeAnswer = { ...pts.homeAnswer, balance: 100 };

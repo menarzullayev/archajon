@@ -186,6 +186,14 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
     }
   });
 
+  // /ballar (the canonical name; ARCHA.65 rewrites the per-language aliases to it): the same home screen as the menu button, as a message of its own
+  bot.command('ballar', async (ctx) => {
+    if (ctx.chat?.type !== 'private' || !ctx.from) return;
+    const l = c.langOf(ctx);
+    const s = await home(l, ctx.from.id).catch((): Screen => ({ text: t(l, 'ptsError'), buttons: retry(l, 'pts:home', 'pts:back') }));
+    await c.reply(ctx, s.text, s.buttons);
+  });
+
   // the friend picked with Telegram's own picker: the request id IS the amount; the ledger moves the points
   bot.on('message:users_shared', async (ctx) => {
     const l = c.langOf(ctx);
