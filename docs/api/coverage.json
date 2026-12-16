@@ -3797,6 +3797,92 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP47",
+      "name": "Ballar chatda uchun ichki marshrutlar (ARCHA.62, HMAC): GET /internal/users/:id/points, POST .../points/spend (Pro 60 ball + 2 dizayn paketi), POST .../points/invoice (5 paket, Stars), POST .../points/transfer (do'stga, kuniga 50), GET .../marathon (bugungi top, 2 tur, o'zimning o'rnim; migratsiya 0040)",
+      "moneyCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/points-internal.ts::/internal/users/:id/points/spend",
+            "grep:services/api/src/openapi.ts::/internal/users/:id/marathon"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/points-internal.test.ts::spends only the three chat items",
+            "test:services/api/test/points-internal.test.ts::rejects a bad kind or page"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/points-internal.test.ts::is refused without a valid signature and with a bad id",
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/points-internal.test.ts::maps the ledger refusals: no points, already owned",
+            "test:services/api/test/points-internal.test.ts::sends points to an existing, not banned friend"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/points-internal.test.ts::home screen numbers",
+            "test:services/api/test/points-internal.test.ts::asks the ledger for the pack",
+            "test:services/api/test/points-internal.test.ts::\"guesses\": ranks owners",
+            "test:services/api/test/points-internal.test.ts::\"invites\": a friend who came through the link counts"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/bot/src/http-ports.ts::export function httpPoints"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/points-internal.test.ts::a person who hides their name",
+            "test:services/api/test/points-internal.test.ts::the day is the person",
+            "test:services/api/test/contract.test.ts::bot -> api"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "the ledger key (`chat:<user>:<item>:<press>`, `tr:<user>:<key>`) makes a repeated call a replay; the ledger serialises per user (L02/L16)"
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP47-spend-allowlist",
+            "mutation:AP47-spend-key",
+            "mutation:AP47-self-transfer",
+            "mutation:AP47-banned-recipient",
+            "mutation:AP47-pack-guard",
+            "mutation:AP47-hidden-name",
+            "mutation:AP47-page-max",
+            "mutation:AP47-sql-my-row",
+            "mutation:AP47-sql-invites"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/openapi.test.ts::every route of the Hono app is documented"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "no scheduled work"
+        }
+      }
     }
   ]
 }

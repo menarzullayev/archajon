@@ -1,6 +1,7 @@
 // The daily marathon (ARCHA.28 #4): core.close_marathons() run by the worker's schedule `core.close_marathons`, paid by payRewards through the ledger.
 import { afterAll, describe, expect, inject, it } from 'vitest';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
+import { MARATHON_PRIZES } from '@archajon/shared';
 import { httpLedgerCredit, payRewards } from '../src/rewards.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';
 import { HMAC_KEY, mediaDir, quiet, realPort, uid } from './helpers.js';
@@ -133,6 +134,7 @@ describe('closer arguments', () => {
     const r = await coreSql<{ rank: number; pts: number }[]>`select g as rank, core.marathon_reward(g) as pts from generate_series(0, 102) g`;
     const at = (n: number) => r.find((x) => x.rank === n)!.pts;
     expect([0, 1, 2, 3, 4, 10, 11, 100, 101, 102].map(at)).toEqual([0, 50, 30, 30, 15, 15, 5, 5, 0, 0]);
+    expect([at(1), at(2), at(4), at(11)]).toEqual([MARATHON_PRIZES.first, MARATHON_PRIZES.top3, MARATHON_PRIZES.top10, MARATHON_PRIZES.top100]);   // the SQL table and the shared constant the bot shows are one
   });
 });
 

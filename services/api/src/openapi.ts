@@ -4,6 +4,7 @@ import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from './routes/internal.ts';
 import { CardJobBody, StatusQuery, UnlockBody } from './routes/card-internal.ts';
+import { MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
@@ -278,6 +279,20 @@ export const OPS: Op[] = [
   { method: 'post', path: '/internal/users/:id/card/jobs', tag: 'internal', summary: 'Start a card picture (free), an animation (first free, 2 points, Pro unlimited) or an AI wish (3 free a day, then 1 point): idempotent on idempotencyKey (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: CardJobBody, status: 202, response: Responses.jobAccepted, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'DESIGN_LOCKED'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED'), ...E(422, 'TEXT_BLOCKED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/internal/users/:id/card/jobs/:jobId', tag: 'internal', summary: 'State of one of the person\'s card jobs; a finished AI wish is checked against the text blocklist (state rejected, its point refunded when `key` is the idempotency key; bot, HMAC)', auth: 'hmac', params: { id: 'integer', jobId: 'uuid' }, query: StatusQuery, status: 200, response: Responses.cardJob, errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/internal/users/:id/card/jobs/:jobId/file', tag: 'internal', summary: 'The finished picture or clip of one of the person\'s card jobs (bot, HMAC)', auth: 'hmac', params: { id: 'integer', jobId: 'uuid' }, status: 200, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(503, 'NOT_CONFIGURED') } },
+  { method: 'get', path: '/internal/users/:id/points', tag: 'internal', summary: 'ARCHA.62: the points home screen of the bot: balance, what friends brought, Pro (HMAC; the ledger decides)', auth: 'hmac', params: { id: 'integer' }, status: 200,
+    response: z.object({ balance: z.number().int(), referral: z.object({ count: z.number().int(), points: z.number().int() }), pro: z.object({ active: z.boolean(), until: z.string().nullable() }) }), errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/points/spend', tag: 'internal', summary: 'ARCHA.62: spend points on Pro (30 days = 60 points) or one of the two all-designs packs from the bot chat; the ledger prices, books and replays by key (HMAC)', auth: 'hmac', params: { id: 'integer' }, body: PointsSpendBody, status: 200,
+    response: z.object({ charged: z.number().int(), balance: z.number().int(), duplicate: z.boolean(), proUntil: z.string().nullable() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'UNKNOWN_ITEM'), ...E(409, 'INSUFFICIENT_POINTS', 'ALREADY_OWNED', 'PRO_SUBSCRIPTION_ACTIVE', 'KEY_REUSED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/points/invoice', tag: 'internal', summary: 'ARCHA.62: a Telegram Stars invoice link for one of the five points packs; points are credited only after the verified payment (HMAC)', auth: 'hmac', params: { id: 'integer' }, body: PointsInvoiceBody, status: 200,
+    response: z.object({ link: z.string(), stars: z.number().int(), points: z.number().int() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'UNKNOWN_ITEM'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/points/transfer', tag: 'internal', summary: 'ARCHA.62: a gift of points to the friend picked with Telegram\'s user picker, 50 a day, through the ledger (HMAC)', auth: 'hmac', params: { id: 'integer' }, body: PointsTransferBody, status: 200,
+    response: z.object({ balance: z.number().int(), duplicate: z.boolean() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(422, 'TRANSFER_SELF'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/internal/users/:id/marathon', tag: 'internal', summary: 'ARCHA.62 B7: today\'s standings of one daily marathon (kind guesses | invites) in the person\'s cohort: a page of 10 (10 pages) and the person\'s own place (HMAC)', auth: 'hmac', params: { id: 'integer' }, query: MarathonQuery, status: 200,
+    response: z.object({ day: z.string(), kind: z.enum(['guesses', 'invites']), page: z.number().int(), pages: z.number().int(), total: z.number().int(), rows: z.array(z.object({ rank: z.number().int(), name: z.string(), score: z.number().int(), mine: z.boolean() })), me: z.object({ rank: z.number().int(), score: z.number().int() }).nullable() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'post', path: '/internal/funnel', tag: 'internal', summary: 'One anonymised funnel event of the first-start flow (bot, HMAC; tracked=false when ANON_PEPPER is not set)', auth: 'hmac', body: FunnelBody, status: 200, response: Responses.tracked, errors: { ...E(400, 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
 ];
 

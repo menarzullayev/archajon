@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-16.2';
+export const PRICES_VERSION = '2026-12-16.3';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -39,6 +39,9 @@ export const PRO_POINTS = { id: 'pro_30d', points: 60, periodSeconds: 2_592_000 
 
 /** Points a user earns. Referral points are credited only for genuinely new users (anti-fraud lives in the ledger service). */
 export const POINT_EARN = { referral: 1, signup_bonus: 0 } as const;
+
+/** Prizes of both daily marathons (ARCHA.28 / ARCHA.62 B6): 1st, 2nd-3rd, 4th-10th, 11th-100th. core.marathon_reward in SQL pays the same; a worker test pins the two together. */
+export const MARATHON_PRIZES = { first: 50, top3: 30, top10: 15, top100: 5 } as const;
 
 export const SEND_POINTS_DAILY_LIMIT = 50;
 export const MAX_POINTS_PER_PURCHASE = 100;

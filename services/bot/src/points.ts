@@ -1,0 +1,211 @@
+// ARCHA.62: the points screens in the chat. Every screen EDITS the message the button was pressed on (a caption when it is the first message's
+// animation), so the chat never fills up; "‹ Orqaga" goes one level up, the home screen goes back to /start. Money is the ledger's: the bot
+// only asks the API (PointsPort) and shows the answer. Texts are in shared i18n (7 languages).
+import { randomUUID } from 'node:crypto';
+import type { Bot, Context } from 'grammy';
+import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack } from '@archajon/shared';
+import { t, type Key, type Lang } from './i18n.js';
+import { PointsError, type Button, type ChatSpendItem, type MarathonKind, type PointsPort, type TelegramPort } from './ports.js';
+
+export interface PointsCtx {
+  points: PointsPort;
+  tg: TelegramPort;
+  langOf: (ctx: Context) => Lang;
+  /** rewrites the message a button was pressed on; false = Telegram refuses (too old) */
+  editHere: (ctx: Context, text: string, buttons: Button[][]) => Promise<boolean>;
+  reply: (ctx: Context, text: string, buttons?: Button[][]) => Promise<void>;
+  /** the Mini App link (optionally with a start parameter) */
+  app: (param?: string) => string;
+}
+
+const SEND_AMOUNTS = [1, 5, 10, 25, 50] as const;
+/** What the chat itself sells; short code in the button -> ledger item. */
+const CHAT_ITEMS: Record<string, { item: ChatSpendItem; name: Key; cost: number }> = {
+  pro: { item: PRO_POINTS.id, name: 'ptsItemPro', cost: PRO_POINTS.points },
+  tree: { item: 'all_tree_designs', name: 'ptsItemAllTree', cost: POINT_COSTS.all_tree_designs },
+  card: { item: 'all_card_designs', name: 'ptsItemAllCard', cost: POINT_COSTS.all_card_designs },
+};
+/** The rest needs a design / a letter / a photo to point at, so it opens in the Mini App (no points are taken here). */
+const APP_ITEMS: { name: Key; cost: number }[] = [
+  { name: 'ptsItemDesign', cost: POINT_COSTS.design }, { name: 'ptsItemRetry', cost: POINT_COSTS.retry }, { name: 'ptsItemVideo', cost: POINT_COSTS.video_greeting },
+  { name: 'ptsItemAiImage', cost: POINT_COSTS.ai_image }, { name: 'ptsItem3d', cost: POINT_COSTS.premium_3d_design }, { name: 'ptsItemLetter', cost: POINT_COSTS.letter_unlock },
+  { name: 'ptsItemAiVideo', cost: POINT_COSTS.ai_video },
+];
+
+type Screen = { text: string; buttons: Button[][] };
+const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
+
+export function registerPoints(bot: Bot, c: PointsCtx): void {
+  const pts = (l: Lang, n: number) => `${n} ${t(l, 'ptsUnit')}`;
+  const back = (l: Lang, to: string): Button => ({ text: t(l, 'btnBack'), callbackData: to });
+  const invite = (l: Lang): Button => ({ text: t(l, 'btnInvite'), switchInline: '' });
+  const foot = (l: Lang, to: string): Button[][] => [[invite(l)], [back(l, to)]];
+  const date = (iso: string) => iso.slice(0, 10);
+  const retry = (l: Lang, data: string, to: string): Screen['buttons'] => [[{ text: t(l, 'btnPtsRetry'), callbackData: data }], ...foot(l, to)];
+  const place = (l: Lang, me: { rank: number; score: number } | null) => (me ? fill(t(l, 'ptsMyPlace'), { rank: me.rank, score: me.score }) : t(l, 'ptsNoPlace'));
+
+  async function home(l: Lang, uid: number): Promise<Screen> {
+    const h = await c.points.home(uid);
+    const prices = `${t(l, 'ptsPricesLabel')}\n${POINT_PACKS.map((p) => `${p.points} — ⭐${p.stars}`).join(' · ')}`;
+    const pro = h.pro.active && h.pro.until ? fill(t(l, 'ptsProOn'), { date: date(h.pro.until) }) : t(l, 'ptsProOff');
+    const b = (key: Key, data: string): Button => ({ text: t(l, key), callbackData: data });
+    return {
+      text: fill(t(l, 'ptsHome'), { bal: pts(l, h.balance), n: h.referral.count, pts: pts(l, h.referral.points), pro, prices }),
+      buttons: [[b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')], [invite(l)], [back(l, 'pts:back')]],
+    };
+  }
+
+  async function spendList(l: Lang, uid: number): Promise<Screen> {
+    const h = await c.points.home(uid);
+    const chat = Object.entries(CHAT_ITEMS).map(([code, i]): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, callbackData: `pts:ask:${code}` }]);
+    const app = APP_ITEMS.map((i): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, webApp: c.app('wallet') }]);
+    return { text: `${fill(t(l, 'ptsSpendTitle'), { bal: pts(l, h.balance) })}\n\n${t(l, 'ptsSpendHint')}`, buttons: [...chat, ...app, ...foot(l, 'pts:home')] };
+  }
+
+  async function ask(l: Lang, uid: number, code: string): Promise<Screen> {
+    const i = CHAT_ITEMS[code];
+    if (!i) return home(l, uid);
+    const h = await c.points.home(uid);
+    if (h.balance < i.cost) return { text: fill(t(l, 'ptsNoPoints'), { need: pts(l, i.cost), bal: pts(l, h.balance) }), buttons: [[{ text: t(l, 'btnPtsBuy'), callbackData: 'pts:packs' }], ...foot(l, 'pts:spend')] };
+    // one fresh key per confirm screen: pressing "Ha" twice on the same screen is ONE purchase, a new screen is a new purchase
+    const key = randomUUID().replaceAll('-', '').slice(0, 12);
+    return { text: fill(t(l, 'ptsConfirm'), { item: t(l, i.name), cost: pts(l, i.cost), bal: pts(l, h.balance) }), buttons: [[{ text: t(l, 'btnPtsYes'), callbackData: `pts:buy:${code}:${key}` }], [back(l, 'pts:spend')]] };
+  }
+
+  async function buy(l: Lang, uid: number, code: string, key: string): Promise<Screen> {
+    const i = CHAT_ITEMS[code];
+    if (!i || !/^[0-9a-f]{12}$/.test(key)) return home(l, uid);
+    const done: Button[][] = [[{ text: t(l, 'btnOpenMyTree'), webApp: c.app() }], ...foot(l, 'pts:spend')];
+    try {
+      const r = await c.points.spend(uid, i.item, key);
+      const text = i.item === PRO_POINTS.id && r.proUntil
+        ? fill(t(l, 'ptsBoughtPro'), { date: date(r.proUntil), bal: pts(l, r.balance) })
+        : fill(t(l, 'ptsBought'), { item: t(l, i.name), bal: pts(l, r.balance) });
+      return { text, buttons: done };
+    } catch (e) {
+      if (e instanceof PointsError) {
+        if (e.code === 'ALREADY_OWNED') return { text: t(l, 'ptsOwned'), buttons: done };
+        if (e.code === 'PRO_SUBSCRIPTION_ACTIVE') return { text: t(l, 'ptsProActive'), buttons: foot(l, 'pts:spend') };
+        if (e.code === 'INSUFFICIENT_POINTS') return ask(l, uid, code);
+      }
+      throw e;
+    }
+  }
+
+  function packs(l: Lang): Screen {
+    return {
+      text: t(l, 'ptsBuyTitle'),
+      buttons: [...POINT_PACKS.map((p): Button[] => [{ text: fill(t(l, 'btnPtsPack'), { points: p.points, stars: p.stars }), callbackData: `pts:pack:${p.id}` }]), ...foot(l, 'pts:home')],
+    };
+  }
+
+  async function pack(l: Lang, uid: number, id: string): Promise<Screen> {
+    if (!findPack(id)) return packs(l);
+    const inv = await c.points.invoice(uid, id);
+    return { text: fill(t(l, 'ptsPayTitle'), { points: inv.points, stars: inv.stars }), buttons: [[{ text: fill(t(l, 'btnPtsPay'), { stars: inv.stars }), url: inv.link, style: 'primary' }], ...foot(l, 'pts:packs')] };
+  }
+
+  async function sendMenu(l: Lang, uid: number): Promise<Screen> {
+    const h = await c.points.home(uid);
+    return {
+      text: fill(t(l, 'ptsSendTitle'), { bal: pts(l, h.balance), limit: pts(l, SEND_POINTS_DAILY_LIMIT) }),
+      buttons: [SEND_AMOUNTS.map((n): Button => ({ text: String(n), callbackData: `pts:amt:${n}` })), ...foot(l, 'pts:home')],
+    };
+  }
+
+  async function marathon(l: Lang, uid: number): Promise<Screen> {
+    const [g, i] = await Promise.all([c.points.rating(uid, 'guesses', 1), c.points.rating(uid, 'invites', 1)]);
+    const p = (n: number) => pts(l, n);
+    return {
+      text: fill(t(l, 'ptsMarathon'), { g: place(l, g.me), i: place(l, i.me), p1: p(MARATHON_PRIZES.first), p2: p(MARATHON_PRIZES.top3), p3: p(MARATHON_PRIZES.top10), p4: p(MARATHON_PRIZES.top100) }),
+      buttons: [[{ text: t(l, 'btnPtsRating'), callbackData: 'pts:rate:g:1' }], ...foot(l, 'pts:home')],
+    };
+  }
+
+  async function rating(l: Lang, uid: number, kind: MarathonKind, page: number): Promise<Screen> {
+    const r = await c.points.rating(uid, kind, page);
+    const tab = (k: MarathonKind, key: Key): Button => ({ text: (k === kind ? '✓ ' : '') + t(l, key), callbackData: `pts:rate:${k === 'guesses' ? 'g' : 'i'}:1` });
+    const code = kind === 'guesses' ? 'g' : 'i';
+    const lines = r.rows.length ? r.rows.map((x) => `${x.rank}. ${x.name} — ${x.score}${x.mine ? ' 👈' : ''}`) : [t(l, 'ptsRatingEmpty')];
+    const nav: Button[] = [];
+    if (r.page > 1) nav.push({ text: '◀', callbackData: `pts:rate:${code}:${r.page - 1}` });
+    nav.push({ text: `${r.page}/${r.pages}`, callbackData: 'pts:noop' });
+    if (r.page < r.pages) nav.push({ text: '▶', callbackData: `pts:rate:${code}:${r.page + 1}` });
+    return {
+      text: [fill(t(l, 'ptsRatingTitle'), { tab: t(l, kind === 'guesses' ? 'btnPtsTabGuess' : 'btnPtsTabInvite') }), '', ...lines, '', fill(t(l, 'ptsRatingMine'), { place: place(l, r.me) })].join('\n'),
+      buttons: [[tab('guesses', 'btnPtsTabGuess'), tab('invites', 'btnPtsTabInvite')], nav, [{ text: t(l, 'btnPtsFullRating'), webApp: c.app('top') }], ...foot(l, 'pts:home')],
+    };
+  }
+
+  function rules(l: Lang): Screen {
+    const p = (n: number) => pts(l, n);
+    return {
+      text: fill(t(l, 'ptsRules'), { ref: p(POINT_EARN.referral), p1: p(MARATHON_PRIZES.first), p2: p(MARATHON_PRIZES.top3), p3: p(MARATHON_PRIZES.top10), p4: p(MARATHON_PRIZES.top100), pro: p(PRO_POINTS.points), days: PRO_POINTS.periodSeconds / 86_400, limit: p(SEND_POINTS_DAILY_LIMIT) }),
+      buttons: foot(l, 'pts:home'),
+    };
+  }
+
+  // every press: draw the screen in place; an API that is slow or down turns the same message into a short retry screen (never a new message, never a raw error)
+  bot.callbackQuery(/^pts:(?!back$)/, async (ctx) => {
+    const cb = ctx.callbackQuery;
+    const l = c.langOf(ctx);
+    const [what = '', a = '', b = ''] = cb.data.slice(4).split(':');
+    try {
+      if (what === 'noop') return;
+      const uid = cb.from.id;
+      let s: Screen;
+      try {
+        if (what === 'home') s = await home(l, uid);
+        else if (what === 'spend') s = await spendList(l, uid);
+        else if (what === 'ask') s = await ask(l, uid, a);
+        else if (what === 'buy') s = await buy(l, uid, a, b);
+        else if (what === 'packs') s = packs(l);
+        else if (what === 'pack') s = await pack(l, uid, a);
+        else if (what === 'send') s = await sendMenu(l, uid);
+        else if (what === 'amt') {
+          const n = Number(a);
+          if (!(SEND_AMOUNTS as readonly number[]).includes(n)) s = await sendMenu(l, uid);
+          else {
+            s = { text: fill(t(l, 'ptsSendPick'), { n: pts(l, n) }), buttons: foot(l, 'pts:send') };
+            // the picker needs a message of its own (a reply keyboard cannot sit on an inline message); the amount travels in its request id
+            await c.tg.sendUserPicker(cb.from.id, t(l, 'ptsSendKb'), t(l, 'btnPtsPickFriend'), n);
+          }
+        } else if (what === 'mar') s = await marathon(l, uid);
+        else if (what === 'rate') {
+          const page = Number(b);
+          s = await rating(l, uid, a === 'i' ? 'invites' : 'guesses', Number.isInteger(page) && page >= 1 && page <= 10 ? page : 1);
+        } else if (what === 'rules') s = rules(l);
+        else s = await home(l, uid);
+      } catch {
+        const to = what === 'ask' || what === 'buy' ? 'pts:spend' : what === 'pack' ? 'pts:packs' : what === 'amt' ? 'pts:send' : 'pts:home';
+        s = { text: t(l, 'ptsError'), buttons: retry(l, cb.data, to) };
+      }
+      if (cb.message && !(await c.editHere(ctx, s.text, s.buttons))) await c.reply(ctx, s.text, s.buttons);
+    } finally {
+      await c.tg.answerCallbackQuery(cb.id);
+    }
+  });
+
+  // the friend picked with Telegram's own picker: the request id IS the amount; the ledger moves the points
+  bot.on('message:users_shared', async (ctx) => {
+    const l = c.langOf(ctx);
+    const n = ctx.message.users_shared.request_id;
+    const to = ctx.message.users_shared.users[0]?.user_id;
+    if (!ctx.from || !to || !(SEND_AMOUNTS as readonly number[]).includes(n)) return;
+    const next: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }], [invite(l)]];
+    let text: string;
+    try {
+      const r = await c.points.transfer(ctx.from.id, to, n, `s${ctx.message.message_id}-${ctx.update.update_id}`);
+      text = fill(t(l, 'ptsSent'), { n: pts(l, n), bal: pts(l, r.balance) });
+    } catch (e) {
+      const code = e instanceof PointsError ? e.code : '';
+      const bal = code === 'INSUFFICIENT_POINTS' ? await c.points.home(ctx.from.id).then((h) => pts(l, h.balance), () => '—') : '';
+      text = code === 'INSUFFICIENT_POINTS' ? fill(t(l, 'ptsNoPoints'), { need: pts(l, n), bal })
+        : code === 'TRANSFER_DAILY_LIMIT' ? fill(t(l, 'ptsSendLimit'), { limit: pts(l, SEND_POINTS_DAILY_LIMIT) })
+        : code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
+        : code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
+        : t(l, 'ptsError');
+    }
+    await c.reply(ctx, text, next);
+  });
+}

@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { ct, links, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
+import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
+import { registerPoints } from './points.js';
 import { memoryState } from './state.js';
 import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
@@ -29,6 +30,8 @@ export interface BotDeps {
   state?: StatePort;
   /** ARCHA.32: Telegram file_id or https URL of the first-message animation. Absent: text only. */
   startAnimation?: string;
+  /** ARCHA.62: the points screens in the chat (home, spend, buy, send, marathon, rating, rules). Absent: "🎯 Ballarim" opens the Mini App wallet as before. */
+  points?: PointsPort;
   /** ARCHA.30 A2: the owner's admin commands and buttons. Absent: the admin tools do not exist in this bot. */
   admin?: { ownerId: number; port: AdminPort };
   /** ARCHA.61: the greeting card made inside the chat. Absent: /karta only opens the Mini App. */
@@ -181,7 +184,7 @@ export function createBot(d: BotDeps): Bot {
   const menu = (l: Lang, main: Button[][]): Button[][] => [
     ...main,
     ...(d.card ? [[{ text: ct(l).menuCard, callbackData: 'c:new' }]] : []),
-    [{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }, { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
+    [{ text: t(l, 'btnMenuLetters'), webApp: app('letters') }, d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
     [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
     [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
   ];
@@ -363,6 +366,9 @@ export function createBot(d: BotDeps): Bot {
     return reply(ctx, t(l, 'stopDone'), [[{ text: t(l, 'btnResume'), callbackData: 'notif:on' }]]);
   });
 
+  // ARCHA.62: the points screens come BEFORE the generic callback handler (it ends the chain)
+  if (d.points) registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app });
+
   bot.on('callback_query:data', async (ctx) => {
     const cb = ctx.callbackQuery;
     let text: string | undefined;
@@ -397,7 +403,7 @@ export function createBot(d: BotDeps): Bot {
         // ARCHA.58: the text asks for a language (the animation stays); "Orqaga" brings the first message back
         const lg = langOf(ctx);
         if (!(await editHere(ctx, t(lg, 'lang'), langList(lg, true)))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(lg, true));
-      } else if ((cb.data === 'lang:back' || cb.data === 'how:back') && cb.message) {
+      } else if ((cb.data === 'lang:back' || cb.data === 'how:back' || cb.data === 'pts:back') && cb.message) {
         const v = await startView(ctx, langOf(ctx));
         if (!(await editHere(ctx, v.text, v.buttons))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, v.buttons);
       } else if (cb.data === 'group' && cb.message) {

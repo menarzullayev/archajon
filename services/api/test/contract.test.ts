@@ -132,6 +132,11 @@ describe('response contract', () => {
     await hit('post', '/internal/admin/actions', { internal: true, body: { actor: 8, name: 'users.search', input: { q: '1' } } });
     await hit('get', '/internal/users/:id/status', { internal: true, path: { id: '2' } });
     await hit('get', '/internal/stats/players', { internal: true });
+    await hit('get', '/internal/users/:id/points', { internal: true, path: { id: '2' } });
+    await hit('post', '/internal/users/:id/points/spend', { internal: true, path: { id: '2' }, body: { itemId: 'pro_30d', key: 'k0123456789' } });
+    await hit('post', '/internal/users/:id/points/invoice', { internal: true, path: { id: '2' }, body: { packId: 'pack_5' } });
+    await hit('post', '/internal/users/:id/points/transfer', { internal: true, path: { id: '2' }, body: { toUserId: 1, amount: 5, key: 'k0123456789' } });
+    await hit('get', '/internal/users/:id/marathon', { internal: true, path: { id: '2' }, query: '?kind=guesses' });
     await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
     await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
     await hit('post', '/internal/users/:id/source', { internal: true, path: { id: '2' }, body: { src: 'tg' } });

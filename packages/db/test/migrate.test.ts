@@ -114,6 +114,6 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
     }
   });
   it('is bound to the price version it was written for', () => {
-    expect(PRICES_VERSION).toBe('2026-12-16.2');
+    expect(PRICES_VERSION).toBe('2026-12-16.3');
   });
 });

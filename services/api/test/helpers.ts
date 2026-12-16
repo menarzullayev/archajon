@@ -62,13 +62,14 @@ export class FakeLedger implements LedgerClient {
   spends: import('@archajon/shared').SpendRequest[] = [];
   refunds: import('@archajon/shared').SpendRefundRequest[] = [];
   spendError: { status: number; code: string } | null = null;
+  proUntil: string | null = null;
   balance = 20;
   async spend(req: import('@archajon/shared').SpendRequest) {
     this.spends.push(req);
     if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     this.balance -= 3;
-    return { charged: 3, balance: this.balance, duplicate: false };
+    return { charged: 3, balance: this.balance, duplicate: false, ...(this.proUntil ? { proUntil: this.proUntil } : {}) };
   }
   async refundSpend(req: import('@archajon/shared').SpendRefundRequest) { this.refunds.push(req); return { credited: 3, balance: this.balance += 3, duplicate: false }; }
   async createInvoice(req: import('@archajon/shared').InvoiceRequest) {

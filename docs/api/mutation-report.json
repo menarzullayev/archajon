@@ -2396,6 +2396,96 @@
         "test/card-internal.test.ts > GET /internal/users/:id/card/jobs/:jobId > is 404 for another kind of job, someone else's job and an unknown id; 400 for a malformed id or query"
       ],
       "seconds": 31.5
+    },
+    {
+      "id": "AP47-spend-allowlist",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "spends only the three chat items; the ledger key is built from the person, the item and the press",
+        "test/points-internal.test.ts > POST /internal/users/:id/points/spend > spends only the three chat items; the ledger key is built from the person, the item and the press"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "AP47-spend-key",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "spends only the three chat items; the ledger key is built from the person, the item and the press",
+        "test/points-internal.test.ts > POST /internal/users/:id/points/spend > spends only the three chat items; the ledger key is built from the person, the item and the press"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "AP47-self-transfer",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "sends points to an existing, not banned friend through the ledger; never to oneself or to a stranger",
+        "test/points-internal.test.ts > POST /internal/users/:id/points/transfer > sends points to an existing, not banned friend through the ledger; never to oneself or to a stranger"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "AP47-banned-recipient",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "sends points to an existing, not banned friend through the ledger; never to oneself or to a stranger",
+        "test/points-internal.test.ts > POST /internal/users/:id/points/transfer > sends points to an existing, not banned friend through the ledger; never to oneself or to a stranger"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "AP47-pack-guard",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "asks the ledger for the pack (the ledger prices it) in the person's language; unknown packs never reach the ledger",
+        "test/points-internal.test.ts > POST /internal/users/:id/points/invoice > asks the ledger for the pack (the ledger prices it) in the person's language; unknown packs never reach the ledger"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "AP47-hidden-name",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "a person who hides their name is shown as the anonymous label to others, and by name to themselves",
+        "test/points-internal.test.ts > GET /internal/users/:id/marathon (today, in the person's own cohort) > a person who hides their name is shown as the anonymous label to others, and by name to themselves"
+      ],
+      "seconds": 7.4
+    },
+    {
+      "id": "AP47-page-max",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "rejects a bad kind or page, an unknown person; needs the signature",
+        "test/points-internal.test.ts > GET /internal/users/:id/marathon (today, in the person's own cohort) > rejects a bad kind or page, an unknown person; needs the signature"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "AP47-sql-my-row",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "\"guesses\": ranks owners by today's guesses, with the caller's own row marked; paging and total are capped at 10 x 10",
+        "test/points-internal.test.ts > GET /internal/users/:id/marathon (today, in the person's own cohort) > \"guesses\": ranks owners by today's guesses, with the caller's own row marked; paging and total are capped at 10 x 10"
+      ],
+      "seconds": 6.7
+    },
+    {
+      "id": "AP47-sql-invites",
+      "cap": "AP47",
+      "caught": true,
+      "failedTests": [
+        "\"invites\": a friend who came through the link counts when they create a tree or guess on the inviter's tree",
+        "test/points-internal.test.ts > GET /internal/users/:id/marathon (today, in the person's own cohort) > \"invites\": a friend who came through the link counts when they create a tree or guess on the inviter's tree"
+      ],
+      "seconds": 7
     }
   ]
 }

@@ -1996,6 +1996,240 @@
         "test/card-ports.test.ts > httpCardApi > unlock: the link and price on success, OWNED on 409, UNAVAILABLE on anything else"
       ],
       "seconds": 5.6
+    },
+    {
+      "id": "B35-spend-item",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\"",
+        "test/points.test.ts > spend: the ledger decides, the chat shows the result > Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\""
+      ],
+      "seconds": 4.5
+    },
+    {
+      "id": "B35-fresh-key",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\"",
+        "test/points.test.ts > spend: the ledger decides, the chat shows the result > Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\""
+      ],
+      "seconds": 3.6
+    },
+    {
+      "id": "B35-balance-check",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "too few points: the confirm screen is replaced by \"not enough\" with a way to buy points; the ledger is never asked to spend",
+        "test/points.test.ts > spend: the ledger decides, the chat shows the result > too few points: the confirm screen is replaced by \"not enough\" with a way to buy points; the ledger is never asked to spend"
+      ],
+      "seconds": 3.4
+    },
+    {
+      "id": "B35-always-new-message",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "home: balance, what friends brought, Pro and the five pack prices, edited into the same message (no new message)",
+        "every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)",
+        "every screen is complete in all 7 languages: no placeholder left over",
+        "an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press",
+        "Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\""
+      ],
+      "seconds": 3.5
+    },
+    {
+      "id": "B35-amount-guard",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "amount buttons 1/5/10/25/50; a choice edits the screen and sends the friend picker whose request id IS the amount",
+        "test/points.test.ts > send points to a friend > amount buttons 1/5/10/25/50; a choice edits the screen and sends the friend picker whose request id IS the amount"
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "B35-shared-guard",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "a shared-users message that is not from our picker (an amount out of range, nobody picked) moves nothing",
+        "test/points.test.ts > send points to a friend > a shared-users message that is not from our picker (an amount out of range, nobody picked) moves nothing"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B35-transfer-key",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "the picked friend gets the points through the ledger with a key from the update; the answer carries \"Ballarim\" and the invite button",
+        "test/points.test.ts > send points to a friend > the picked friend gets the points through the ledger with a key from the update; the answer carries \"Ballarim\" and the invite button"
+      ],
+      "seconds": 5.5
+    },
+    {
+      "id": "B35-picker-amount",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "amount buttons 1/5/10/25/50; a choice edits the screen and sends the friend picker whose request id IS the amount",
+        "test/points.test.ts > send points to a friend > amount buttons 1/5/10/25/50; a choice edits the screen and sends the friend picker whose request id IS the amount"
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "B35-error-screen",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press",
+        "the ledger's refusals are explained on the same message: not enough, already owned, a Stars subscription is active; anything else is a retry screen",
+        "an unknown pack id shows the list again and asks nothing; a failing invoice is a retry screen",
+        "every refusal has its own words: daily limit, a friend who is not in Archajon, oneself, too few points, anything else",
+        "test/points.test.ts > entry and shape of every screen > an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press"
+      ],
+      "seconds": 5.8
+    },
+    {
+      "id": "B35-no-back",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)",
+        "an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press",
+        "an unknown pack id shows the list again and asks nothing; a failing invoice is a retry screen",
+        "test/points.test.ts > entry and shape of every screen > every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)",
+        "test/points.test.ts > entry and shape of every screen > an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "B35-no-invite",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)",
+        "test/points.test.ts > entry and shape of every screen > every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B35-mine-mark",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "rating: two tabs (the open one ticked), the list with the caller marked, \"my place\", and a link to the full ranking in the Mini App",
+        "test/points.test.ts > marathon and rating (today, both marathons) > rating: two tabs (the open one ticked), the list with the caller marked, \"my place\", and a link to the full ranking in the Mini App"
+      ],
+      "seconds": 5.9
+    },
+    {
+      "id": "B35-page-clamp",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "paging: ◀ page/pages ▶ only where they lead somewhere; a bad page falls back to 1",
+        "test/points.test.ts > marathon and rating (today, both marathons) > paging: ◀ page/pages ▶ only where they lead somewhere; a bad page falls back to 1"
+      ],
+      "seconds": 5.6
+    },
+    {
+      "id": "B35-prev-always",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "paging: ◀ page/pages ▶ only where they lead somewhere; a bad page falls back to 1",
+        "test/points.test.ts > marathon and rating (today, both marathons) > paging: ◀ page/pages ▶ only where they lead somewhere; a bad page falls back to 1"
+      ],
+      "seconds": 5.1
+    },
+    {
+      "id": "B35-pack-guard",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "an unknown pack id shows the list again and asks nothing; a failing invoice is a retry screen",
+        "test/points.test.ts > buy points with Stars > an unknown pack id shows the list again and asks nothing; a failing invoice is a retry screen"
+      ],
+      "seconds": 13.9
+    },
+    {
+      "id": "B35-pro-date",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "home: balance, what friends brought, Pro and the five pack prices, edited into the same message (no new message)",
+        "Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\"",
+        "test/points.test.ts > entry and shape of every screen > home: balance, what friends brought, Pro and the five pack prices, edited into the same message (no new message)",
+        "test/points.test.ts > spend: the ledger decides, the chat shows the result > Pro: confirm screen with the price and a fresh key; \"Ha\" asks the ledger for pro_30d with that key and shows the end date and \"open my tree\""
+      ],
+      "seconds": 8.7
+    },
+    {
+      "id": "B35-menu-entry",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "\"🎯 Ballarim\" on the /start menu is a chat button, not the Mini App",
+        "test/points.test.ts > entry and shape of every screen > \"🎯 Ballarim\" on the /start menu is a chat button, not the Mini App"
+      ],
+      "seconds": 10.3
+    },
+    {
+      "id": "B35-start-back",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "\"pts:back\" from the home screen brings the /start message back, in place",
+        "test/points.test.ts > the rules screen and the fallback > \"pts:back\" from the home screen brings the /start message back, in place"
+      ],
+      "seconds": 8.9
+    },
+    {
+      "id": "B35-order",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "home: balance, what friends brought, Pro and the five pack prices, edited into the same message (no new message)",
+        "every inner screen has \"‹ Orqaga\" (home) and the invite button; the screens are short enough for a caption (1024)",
+        "every screen is complete in all 7 languages: no placeholder left over",
+        "an API that is down turns the SAME message into a short retry screen (not a new message, no raw error); retry repeats the same press",
+        "a message too old to edit is answered with a new message instead of silence; every press is answered"
+      ],
+      "seconds": 10.4
+    },
+    {
+      "id": "B35-http-code",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "httpPoints signs every call, reads answers strictly and turns a coded refusal into PointsError",
+        "test/points.test.ts > the HTTP ports > httpPoints signs every call, reads answers strictly and turns a coded refusal into PointsError"
+      ],
+      "seconds": 11.1
+    },
+    {
+      "id": "B35-http-unsigned",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "httpPoints signs every call, reads answers strictly and turns a coded refusal into PointsError",
+        "test/points.test.ts > the HTTP ports > httpPoints signs every call, reads answers strictly and turns a coded refusal into PointsError"
+      ],
+      "seconds": 10
+    },
+    {
+      "id": "B35-picker-onetime",
+      "cap": "B35",
+      "caught": true,
+      "failedTests": [
+        "the Telegram adapter sends the friend picker as a one-time keyboard with request_users (one real person)",
+        "test/points.test.ts > the HTTP ports > the Telegram adapter sends the friend picker as a one-time keyboard with request_users (one real person)"
+      ],
+      "seconds": 11
     }
   ]
 }

@@ -2223,6 +2223,270 @@
         "test/card-ports.test.ts"
       ],
       "why": "an API failure would be shown as an invoice without a link"
+    },
+    {
+      "id": "B35-spend-item",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "item: PRO_POINTS.id, name: 'ptsItemPro'",
+      "replace": "item: 'all_tree_designs', name: 'ptsItemPro'",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the Pro button would buy another item"
+    },
+    {
+      "id": "B35-fresh-key",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "const key = randomUUID().replaceAll('-', '').slice(0, 12);",
+      "replace": "const key = '000000000000';",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "two purchases would share one key and the second would be free"
+    },
+    {
+      "id": "B35-balance-check",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "if (h.balance < i.cost) return",
+      "replace": "if (false) return",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "a person without enough points would reach the confirm screen"
+    },
+    {
+      "id": "B35-always-new-message",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "if (cb.message && !(await c.editHere(ctx, s.text, s.buttons))) await c.reply(ctx, s.text, s.buttons);",
+      "replace": "if (cb.message) await c.reply(ctx, s.text, s.buttons);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "every screen would be a new message"
+    },
+    {
+      "id": "B35-amount-guard",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "if (!(SEND_AMOUNTS as readonly number[]).includes(n)) s = await sendMenu",
+      "replace": "if (false) s = await sendMenu",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "any amount could be put into the friend picker"
+    },
+    {
+      "id": "B35-shared-guard",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "|| !(SEND_AMOUNTS as readonly number[]).includes(n)) return;",
+      "replace": "|| false) return;",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "a forged shared-users message could move any amount"
+    },
+    {
+      "id": "B35-transfer-key",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "`s${ctx.message.message_id}-${ctx.update.update_id}`",
+      "replace": "`s${ctx.message.message_id}`",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the transfer key would repeat between updates"
+    },
+    {
+      "id": "B35-picker-amount",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "t(l, 'btnPtsPickFriend'), n);",
+      "replace": "t(l, 'btnPtsPickFriend'), 1);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the picker would carry the wrong amount"
+    },
+    {
+      "id": "B35-error-screen",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "text: t(l, 'ptsError'), buttons: retry",
+      "replace": "text: t(l, 'ptsRules'), buttons: retry",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "a failing API would show the wrong text"
+    },
+    {
+      "id": "B35-no-back",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "[[invite(l)], [back(l, to)]]",
+      "replace": "[[invite(l)]]",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "an inner screen would have no way back"
+    },
+    {
+      "id": "B35-no-invite",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "[[invite(l)], [back(l, to)]]",
+      "replace": "[[back(l, to)]]",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "an inner screen would have no invite button"
+    },
+    {
+      "id": "B35-mine-mark",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "${x.mine ? ' 👈' : ''}",
+      "replace": "${''}",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the caller could not find their own row"
+    },
+    {
+      "id": "B35-page-clamp",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "Number.isInteger(page) && page >= 1 && page <= 10 ? page : 1",
+      "replace": "page",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "a forged page number would reach the API"
+    },
+    {
+      "id": "B35-prev-always",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "if (r.page > 1) nav.push",
+      "replace": "if (true) nav.push",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "page 1 would offer a previous page"
+    },
+    {
+      "id": "B35-pack-guard",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "if (!findPack(id)) return packs(l);",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "an unknown pack id would reach the invoice call"
+    },
+    {
+      "id": "B35-pro-date",
+      "cap": "B35",
+      "file": "services/bot/src/points.ts",
+      "find": "date = (iso: string) => iso.slice(0, 10)",
+      "replace": "date = (iso: string) => iso.slice(0, 7)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the Pro end date would be cut"
+    },
+    {
+      "id": "B35-menu-entry",
+      "cap": "B35",
+      "file": "services/bot/src/bot.ts",
+      "find": "{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }",
+      "replace": "{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:rules' }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "\"Ballarim\" would open the wrong screen"
+    },
+    {
+      "id": "B35-start-back",
+      "cap": "B35",
+      "file": "services/bot/src/bot.ts",
+      "find": " || cb.data === 'pts:back') && cb.message",
+      "replace": ") && cb.message",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the home screen would have no way back to /start"
+    },
+    {
+      "id": "B35-order",
+      "cap": "B35",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (d.points) registerPoints(",
+      "replace": "if (false) registerPoints(",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the points screens would not be registered"
+    },
+    {
+      "id": "B35-http-code",
+      "cap": "B35",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "new PointsError(j.error)",
+      "replace": "new Error(j.error)",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "a refusal would lose its code"
+    },
+    {
+      "id": "B35-http-unsigned",
+      "cap": "B35",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "headers: signedHeaders(hmacKey, raw), ...(method",
+      "replace": "headers: {}, ...(method",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the points calls would not be signed"
+    },
+    {
+      "id": "B35-picker-onetime",
+      "cap": "B35",
+      "file": "services/bot/src/http-ports.ts",
+      "find": "one_time_keyboard: true } }",
+      "replace": "one_time_keyboard: false } }",
+      "pkg": "services/bot",
+      "tests": [
+        "test/points.test.ts"
+      ],
+      "why": "the friend picker would stay on the screen"
     }
   ]
 }

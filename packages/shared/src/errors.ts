@@ -37,7 +37,7 @@ export const ERRORS = {
   UNKNOWN_ITEM: e(404, 'errUnknownItem', 'ledger', 'api'),
   GIFT_TARGET_REQUIRED: e(422, 'errGiftTarget', 'ledger'),
   REF_REQUIRED: e(422, 'errInvalid', 'ledger'),
-  KEY_REUSED: e(409, 'errConflict', 'ledger'),
+  KEY_REUSED: e(409, 'errConflict', 'ledger', 'api'),
   ALREADY_OWNED: e(409, 'errAlreadyDone', 'ledger', 'api'),
   PRO_SUBSCRIPTION_ACTIVE: e(409, 'errAlreadyDone', 'ledger', 'api'),
   NOT_REFUNDABLE: e(409, 'errRefundDenied', 'ledger', 'api'),

@@ -10,6 +10,7 @@ import type { SupportPort } from '../src/support.js';
 import {
   BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary, type UserStatus,
+  PointsError, type ChatSpendItem, type MarathonKind, type PointsHome, type PointsPort, type RatingPage,
 } from '../src/ports.js';
 
 export const BASE = 'https://example.test';
@@ -37,6 +38,8 @@ export class FakeTelegram implements TelegramPort {
     if (this.failAnimation) throw this.failAnimation;
     this.animations.push({ chatId, animation, caption, buttons });
   }
+  pickers: { chatId: number; text: string; buttonText: string; requestId: number }[] = [];
+  async sendUserPicker(chatId: number, text: string, buttonText: string, requestId: number) { this.pickers.push({ chatId, text, buttonText, requestId }); }
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
   edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
   async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); }
@@ -112,17 +115,41 @@ export class FakeApi implements ApiPort {
   async track(userId: number, name: string, props: Record<string, unknown>) { this.events.push({ userId, name, props }); }
 }
 
+/** ARCHA.62: the points doors of the API, faked: records every call; `fail` = the API is down, `refuse` = it answers with that error code on the next call. */
+export class FakePoints implements PointsPort {
+  homeAnswer: PointsHome = { balance: 12, referral: { count: 3, points: 3 }, pro: { active: false, until: null } };
+  calls: { method: string; args: unknown[] }[] = [];
+  fail = false;
+  refuse: string | null = null;
+  spendAnswer = { charged: 60, balance: 40, duplicate: false, proUntil: '2031-02-01T00:00:00.000Z' as string | null };
+  ratings: Record<MarathonKind, RatingPage> = {
+    guesses: { day: '2026-12-16', kind: 'guesses', page: 1, pages: 1, total: 2, rows: [{ rank: 1, name: 'Ali', score: 7, mine: false }, { rank: 2, name: 'Vali', score: 3, mine: true }], me: { rank: 2, score: 3 } },
+    invites: { day: '2026-12-16', kind: 'invites', page: 1, pages: 1, total: 0, rows: [], me: null },
+  };
+  private go<T>(method: string, args: unknown[], value: T): T {
+    this.calls.push({ method, args });
+    if (this.fail) throw new Error('api down');
+    if (this.refuse) { const code = this.refuse; this.refuse = null; throw new PointsError(code); }
+    return value;
+  }
+  async home(userId: number) { return this.go('home', [userId], this.homeAnswer); }
+  async spend(userId: number, item: ChatSpendItem, key: string) { return this.go('spend', [userId, item, key], this.spendAnswer); }
+  async invoice(userId: number, packId: string) { return this.go('invoice', [userId, packId], { link: `https://t.me/$inv-${packId}`, stars: 82, points: 25 }); }
+  async transfer(userId: number, toUserId: number, amount: number, key: string) { return this.go('transfer', [userId, toUserId, amount, key], { balance: 7, duplicate: false }); }
+  async rating(userId: number, kind: MarathonKind, page: number) { return this.go('rating', [userId, kind, page], { ...this.ratings[kind], page }); }
+}
+
 export function connect() {
   return postgres(inject('botUrl'), { max: 40, onnotice: () => {} });
 }
 
 /** Since ARCHA.32 everybody sees Uzbek until they choose a language. Most older tests were written against English, so `setup()` stores English for the default user U unless `lang: null` is given. */
-export function setup(o: { support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps } = {}) {
+export function setup(o: { points?: PointsPort; support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), state: o.memoryState ? memoryState() : pgState(sql), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, ...(o.payQueue ? { payQueue: o.payQueue } : {}) });
   // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
   // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_POINTS_PER_PURCHASE, POINT_COSTS, POINT_EARN, POINT_PACKS, PRICES_VERSION, PRO_POINTS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '../src/index.js';
+import { MARATHON_PRIZES, MAX_POINTS_PER_PURCHASE, POINT_COSTS, POINT_EARN, POINT_PACKS, PRICES_VERSION, PRO_POINTS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '../src/index.js';
 import { readSnapshot, snapshotPath, UPDATE, writeSnapshot } from './snapshot.js';
 
 interface PriceSnapshot { version: string; content: unknown }
 const SNAP = 'prices.json';
 const content = JSON.parse(JSON.stringify({
-  packs: POINT_PACKS, costs: POINT_COSTS, subscription: PRO_SUBSCRIPTION, proPoints: PRO_POINTS, earn: POINT_EARN,
+  packs: POINT_PACKS, costs: POINT_COSTS, subscription: PRO_SUBSCRIPTION, proPoints: PRO_POINTS, marathon: MARATHON_PRIZES, earn: POINT_EARN,
   limits: { sendPointsDaily: SEND_POINTS_DAILY_LIMIT, maxPerPurchase: MAX_POINTS_PER_PURCHASE, refundWindowDays: REFUND_WINDOW_DAYS },
 })) as unknown;
 const snap = readSnapshot<PriceSnapshot>(SNAP);
