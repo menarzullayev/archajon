@@ -1268,7 +1268,7 @@
       "id": "B27-animation-caption",
       "cap": "B27",
       "file": "services/bot/src/bot.ts",
-      "find": "return await d.tg.sendAnimation(chatId, d.startAnimation, t(l, 'startPitch'), buttons);",
+      "find": "return await d.tg.sendAnimation(chatId, d.startAnimation, text, buttons);",
       "replace": "return await d.tg.sendAnimation(chatId, d.startAnimation, '', buttons);",
       "pkg": "services/bot",
       "tests": [
@@ -1527,6 +1527,114 @@
         "test/admin.test.ts"
       ],
       "why": "the payment queue health would never reach the owner"
+    },
+    {
+      "id": "B22-state-ignored",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (tree && tree.guessCount > 0) {",
+      "replace": "if (false) {",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a person whose tree has answers would be told to invite friends instead of seeing how many came in"
+    },
+    {
+      "id": "B22-invite-not-primary",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "[[{ ...invite, style: 'primary' }]",
+      "replace": "[[invite]",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a tree nobody answered yet would not make \"invite friends\" the primary button"
+    },
+    {
+      "id": "B22-continue-missing",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "if (st?.exists) return",
+      "replace": "if (false) return",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "someone who opened the Mini App without making a tree would get the new-person pitch"
+    },
+    {
+      "id": "B22-api-no-timeout",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS);",
+      "replace": "tree = await d.api.getTreeByOwner(uid);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "a slow API would hold /start up and answer late with a state instead of the pitch"
+    },
+    {
+      "id": "B22-status-asked-twice",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "statusSeen.get(ctx.update) ?? ",
+      "replace": "",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "every /start would ask the API for the status a second time"
+    },
+    {
+      "id": "B22-lang-list-missing",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "langList(langOf(ctx)));",
+      "replace": "[]);",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the language button would remove the buttons instead of showing the languages"
+    },
+    {
+      "id": "B22-old-list-left",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, []).catch(() => {});",
+      "replace": "/* list kept */",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "after picking a language the old message would keep a live language list"
+    },
+    {
+      "id": "B22-menu-not-localized",
+      "cap": "B22",
+      "file": "services/bot/src/bot.ts",
+      "find": "void d.tg.setMenuButton(chatId, t(l, 'menuButton'), app())",
+      "replace": "void d.tg.setMenuButton(chatId, t('en', 'menuButton'), app())",
+      "pkg": "services/bot",
+      "tests": [
+        "test/first-start.test.ts"
+      ],
+      "why": "the menu button would not follow the person's language"
+    },
+    {
+      "id": "B08-bot-language-ignored",
+      "cap": "B08",
+      "file": "services/bot/src/notifier.ts",
+      "find": "o.langOf ? await o.langOf(n.userId).catch(() => null) : null",
+      "replace": "null",
+      "pkg": "services/bot",
+      "tests": [
+        "test/notifier.test.ts"
+      ],
+      "why": "notifications would be sent in the Telegram client language instead of the one chosen in the bot"
     }
   ]
 }

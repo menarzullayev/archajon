@@ -99,7 +99,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'setChatMenuButton'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -158,6 +158,25 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
       } catch (e) {
         // A stale/expired callback id is harmless.
         if (!(e instanceof GrammyError && e.error_code === 400)) throw e;
+      }
+    },
+    async editButtons(chatId, messageId, buttons) {
+      const edit = (rich: boolean) => api.editMessageReplyMarkup(chatId, messageId, { reply_markup: (buttons.length ? markup(buttons, rich, emoji) : { inline_keyboard: [] }) as InlineKeyboardMarkup });
+      try {
+        await edit(true);
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description)) return;   // the same buttons again: nothing to do
+        if (e instanceof GrammyError && e.error_code === 400 && hasRich(buttons, emoji)) {
+          try { await edit(false); return; } catch (e2) { mapError(e2); }
+        }
+        mapError(e);
+      }
+    },
+    async setMenuButton(chatId, text, url) {
+      try {
+        await api.setChatMenuButton({ chat_id: chatId, menu_button: { type: 'web_app', text, web_app: { url } } });
+      } catch (e) {
+        mapError(e);
       }
     },
     async answerPreCheckoutQuery(id, ok, errorMessage) {

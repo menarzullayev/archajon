@@ -69,6 +69,22 @@ describe('notification sender', () => {
   });
 });
 
+describe('ARCHA.56: notifications speak the language the person chose in the bot', () => {
+  it('the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language', async () => {
+    // stored (Telegram client) languages: 5101 ru, 5102 en, 5103 uz
+    const n = createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE,
+      langOf: async (u) => { if (u === 5102) throw new Error('state down'); return u === 5101 ? 'uz' : null; } });
+    await enqueue(5101, 'export_ready', { exportId: 'x' }, 'n56-a');   // chose uz in the bot
+    await enqueue(5102, 'export_ready', { exportId: 'y' }, 'n56-b');   // the lookup fails
+    await enqueue(5103, 'export_ready', { exportId: 'z' }, 'n56-c');   // never chose
+    expect(await n.drain()).toBe(3);
+    const by = (id: number) => tg.sent.find((s) => s.chatId === id)!.text;
+    expect(by(5101)).toContain("Ma'lumotlaringiz tayyor");
+    expect(by(5102)).toContain('Your data is ready');
+    expect(by(5103)).toContain("Ma'lumotlaringiz tayyor");
+  });
+});
+
 describe('W2 wishes-opened push (ARCHA.42)', () => {
   const quick = () => createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, batch: 3, pace: async () => {}, isOff: async (u) => u === 5102 });
   it('is sent SILENTLY with an "open the wishes" Mini App button; other kinds keep their sound', async () => {

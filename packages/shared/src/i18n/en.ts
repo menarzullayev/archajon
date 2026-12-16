@@ -41,7 +41,7 @@ export const en: Record<Key, string> = {
   inlineShareTitle: '🎄 Send my tree', inlineShareText: '🎄 My tree: how well do you know me? Answer the questions:',
   inlineCreateTitle: '✨ Create a tree', inlineCreateText: '🎄 Archajon: how well do your friends know you? Create a tree:',
   // ARCHA.32 first /start
-  startPitch: '🎄 How well do your friends know you? Make a tree from 10 questions and let your friends guess your answers.',
+  startPitch: "🎄 How well do your friends know you? Answer 10 questions and create your New Year tree. Then let your friends try to guess your answers.",
   startTreeNamed: '🎁 Your friend {name} made a tree! How well do you know them?',
   btnMakeTree: '🎄 Make my tree', btnHow: '❓ How it works', btnGuess: '🎯 Make a guess',
   howText: '❓ How it works\n1. Make your tree: answer 10 questions yourself.\n2. Send the link to friends: they guess what you answered.\n3. See the result: who knows you best?',
@@ -558,4 +558,14 @@ export const en: Record<Key, string> = {
   uiReadyView: "View my tree",
   uiOrnFound: "Got {n}/10",
   uiOrnFoundHint: "Correct answers out of 10 questions",
+  // ARCHA.56: state-aware /start
+  startTreeReady: "🎄 Your tree is ready! Invite your friends and see how well they really know you.",
+  startHasFriends: "🎄 Welcome back! Answers from friends on your tree: {n}. See the results and invite more friends.",
+  startContinue: "🎄 Your tree is not finished yet. Answer the 10 questions to complete it: your friends are waiting.",
+  btnOpenMyTree: "🎄 Open my tree",
+  btnContinue: "✍️ Continue",
+  btnInvite: "👥 Invite friends",
+  btnLangMenu: "🌐 Language: {lang}",
+  menuButton: "My tree",
+  btnBack: "‹ Back",
 };

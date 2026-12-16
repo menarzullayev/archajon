@@ -76,6 +76,7 @@ Qatlamlar: handler, kirish tekshiruvi (input), ruxsat (auth), port shartnomasi (
 |---|---|---|
 | B20 | **Endi qurilgan:** buyruqlar uchun umumiy chegara, 10 buyruq/daqiqa/foydalanuvchi (`bot.hit_rate_limit`, kalit `cmd:<id>`), ortiqchasi jim; `is_bot` rad etiladi | $ |
 | B22 | Birinchi xabar: 1-2 jumlali qiymat taklifi, katta primary "Archamni yasash" (web_app), "Qanday ishlaydi" (3 qadam), til tugmalari (uz, ru, en, kk, tg), `START_ANIMATION` bo'lsa `sendAnimation` (xato bo'lsa matn); `tree_<uuid>` salomlashuvi egasining ismi bilan va "Taxmin qilish"; takroriy /start bir xil | |
+| B22 (ARCHA.56) | /start holatga mos: yangi odam = taklif + "Archamni yasash"; Mini App'ni ochgan, archasi yo'q = "Davom ettirish"; archa tayyor, javob yo'q = "Do'st taklif qilish" (primary, inline ulashish) + "Archamni ochish"; javoblar bor = soni + "Archamni ochish" + taklif. API 700 ms dan sekin yoki ishlamasa = oddiy taklif. 7 til tugmasi o'rniga bitta "🌐 Til: <joriy>" (ro'yxat o'sha xabarda, joriyda ✓, "Orqaga"); menyu tugmasi nomi foydalanuvchi tilida (setChatMenuButton). Bildirishnomalar botda tanlangan tilda (B08). | |
 | B23 | `/stop` = hamma qiymatli bildirishnomani o'chiradi, bitta tugma bilan qayta yoqiladi; `/privacy` = siyosat + eksport/o'chirish tugmalari | $ |
 | B24 | Ban: bitta qisqa neytral xabar + apellyatsiya tugmasi, faqat /privacy va /help; to'lov (pre_checkout, successful_payment) hech qachon to'sqinlik qilinmaydi | $ |
 | B25 | Voronka hodisalari botdan: `start_pressed` (plain/deep_link/referral), `language_changed`, `notifications_opt_out` | |

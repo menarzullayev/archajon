@@ -571,56 +571,6 @@
       "seconds": 14.8
     },
     {
-      "id": "B22-animation-fallback",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
-        "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text"
-      ],
-      "seconds": 13.7
-    },
-    {
-      "id": "B22-blocked-retried",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
-        "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text"
-      ],
-      "seconds": 10.7
-    },
-    {
-      "id": "B22-name-length",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters",
-        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters"
-      ],
-      "seconds": 9.9
-    },
-    {
-      "id": "B22-source-referral",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
-        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain"
-      ],
-      "seconds": 10.8
-    },
-    {
-      "id": "B22-uz-default",
-      "cap": "B22",
-      "caught": true,
-      "failedTests": [
-        "a broken state store does not stop the bot and the person sees uz",
-        "test/first-start.test.ts > ARCHA.32: Uzbek is also the answer when the stored language cannot be read > a broken state store does not stop the bot and the person sees uz"
-      ],
-      "seconds": 10.8
-    },
-    {
       "id": "B03-lang-not-stored",
       "cap": "B03",
       "caught": true,
@@ -632,16 +582,6 @@
         "language_changed is tracked with the language only; a failing API never breaks the answer"
       ],
       "seconds": 17.9
-    },
-    {
-      "id": "B03-first-message-not-resent",
-      "cap": "B03",
-      "caught": true,
-      "failedTests": [
-        "a language button on the first message stores it, shows the first message again in that language and tells the account",
-        "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > a language button on the first message stores it, shows the first message again in that language and tells the account"
-      ],
-      "seconds": 10.1
     },
     {
       "id": "B03-step-clobbered",
@@ -740,19 +680,6 @@
         "their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason",
         "test/first-start.test.ts > ARCHA.32: a banned person > gets one short neutral message with the appeal link; only /privacy and /help work",
         "test/first-start.test.ts > ARCHA.32: a banned person > their button presses are answered but do nothing; in a group they get silence (except /help and /privacy); the message names no reason"
-      ],
-      "seconds": 8.9
-    },
-    {
-      "id": "B24-fail-closed",
-      "cap": "B24",
-      "caught": true,
-      "failedTests": [
-        "fails open when the API is down or answers slower than 700 ms (the Mini App and the API enforce the ban themselves)",
-        "a person who is not banned (or has no account) is not affected",
-        "/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
-        "the button turns them back on (stored + account) and answers with the quiet-hours promise",
-        "/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
       ],
       "seconds": 8.9
     },
@@ -1122,28 +1049,6 @@
       "seconds": 7.4
     },
     {
-      "id": "B27-animation-caption",
-      "cap": "B27",
-      "caught": true,
-      "failedTests": [
-        "/start with START_ANIMATION sends the animation with the pitch as caption",
-        "the animation reaches the server as sendAnimation with a web_app button",
-        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > /start with START_ANIMATION sends the animation with the pitch as caption",
-        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > the animation reaches the server as sendAnimation with a web_app button"
-      ],
-      "seconds": 7.3
-    },
-    {
-      "id": "B27-lang-reshow",
-      "cap": "B27",
-      "caught": true,
-      "failedTests": [
-        "language switch: the choice is answered, the first message is shown again in it, and /privacy follows it",
-        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > language switch: the choice is answered, the first message is shown again in it, and /privacy follows it"
-      ],
-      "seconds": 7.2
-    },
-    {
       "id": "B28-src-uppercase",
       "cap": "B28",
       "caught": true,
@@ -1356,6 +1261,205 @@
         "test/admin.test.ts > ARCHA.30 A2: push messages and the daily summary > W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown"
       ],
       "seconds": 6.8
+    },
+    {
+      "id": "B22-animation-fallback",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
+        "the animation carries the state-aware text as its caption",
+        "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the animation carries the state-aware text as its caption"
+      ],
+      "seconds": 4.8
+    },
+    {
+      "id": "B22-blocked-retried",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
+        "the animation carries the state-aware text as its caption",
+        "test/first-start.test.ts > ARCHA.32: the animation (sendAnimation) when a file_id / URL is configured > a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the animation carries the state-aware text as its caption"
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "B22-name-length",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > a hostile owner name cannot break the message: it is plain text, trimmed to 32 characters"
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "B22-source-referral",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > start_pressed source: plain, referral (ref_<id>), deep_link (sir_); a malformed payload is plain",
+        "test/first-start.test.ts > ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight to guessing > marketing source: src_<code> is recorded once with the code only; ref_<id> as 'ref' (the id is never kept); everything else records nothing"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B22-uz-default",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a broken state store does not stop the bot and the person sees uz",
+        "test/first-start.test.ts > ARCHA.32: Uzbek is also the answer when the stored language cannot be read > a broken state store does not stop the bot and the person sees uz"
+      ],
+      "seconds": 7.3
+    },
+    {
+      "id": "B22-state-ignored",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "the animation carries the state-aware text as its caption",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the animation carries the state-aware text as its caption"
+      ],
+      "seconds": 7
+    },
+    {
+      "id": "B22-invite-not-primary",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "a tree nobody answered yet: \"invite friends\" is the primary button, \"open my tree\" second",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > a tree nobody answered yet: \"invite friends\" is the primary button, \"open my tree\" second"
+      ],
+      "seconds": 6.8
+    },
+    {
+      "id": "B22-continue-missing",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
+        "the owner (no ban gate) is still recognised: the status is asked once by /start itself",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the owner (no ban gate) is still recognised: the status is asked once by /start itself"
+      ],
+      "seconds": 4.8
+    },
+    {
+      "id": "B22-api-no-timeout",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state"
+      ],
+      "seconds": 28.3
+    },
+    {
+      "id": "B22-lang-list-missing",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > \"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "B22-old-list-left",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
+        "picking a language there sends the first message in it and clears the list from the old message",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > picking a language there sends the first message in it and clears the list from the old message"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "B22-menu-not-localized",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B27-animation-caption",
+      "cap": "B27",
+      "caught": true,
+      "failedTests": [
+        "/start with START_ANIMATION sends the animation with the pitch as caption",
+        "the animation reaches the server as sendAnimation with a web_app button",
+        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > /start with START_ANIMATION sends the animation with the pitch as caption",
+        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > the animation reaches the server as sendAnimation with a web_app button"
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "B08-bot-language-ignored",
+      "cap": "B08",
+      "caught": true,
+      "failedTests": [
+        "the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language",
+        "test/notifier.test.ts > ARCHA.56: notifications speak the language the person chose in the bot > the bot language wins over the stored one; never chose (null) or a failing lookup keeps the stored language"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "B03-first-message-not-resent",
+      "cap": "B03",
+      "caught": true,
+      "failedTests": [
+        "picking a language there sends the first message in it and clears the list from the old message",
+        "a language button on the first message stores it, shows the first message again in that language and tells the account",
+        "test/first-start.test.ts > ARCHA.56: the language button opens the list in place > picking a language there sends the first message in it and clears the list from the old message",
+        "test/first-start.test.ts > ARCHA.32: the language choice is stored, not kept in memory > a language button on the first message stores it, shows the first message again in that language and tells the account"
+      ],
+      "seconds": 5.2
+    },
+    {
+      "id": "B27-lang-reshow",
+      "cap": "B27",
+      "caught": true,
+      "failedTests": [
+        "language switch: the choice is answered, the first message is shown again in it, and /privacy follows it",
+        "test/smoke-harness.test.ts > smoke scenarios against a fake Bot API server > language switch: the choice is answered, the first message is shown again in it, and /privacy follows it"
+      ],
+      "seconds": 5.4
+    },
+    {
+      "id": "B24-fail-closed",
+      "cap": "B24",
+      "caught": true,
+      "failedTests": [
+        "fails open when the API is down or answers slower than 700 ms (the Mini App and the API enforce the ban themselves)",
+        "a person who is not banned (or has no account) is not affected",
+        "/stop stores the switch, tells the account, tracks notifications_opt_out once, and offers the way back",
+        "the button turns them back on (stored + account) and answers with the quiet-hours promise",
+        "/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "B22-status-asked-twice",
+      "cap": "B22",
+      "caught": true,
+      "failedTests": [
+        "opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
+        "test/first-start.test.ts > ARCHA.56: /start depends on where the person is > opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice"
+      ],
+      "seconds": 5.4
     }
   ]
 }

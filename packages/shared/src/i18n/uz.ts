@@ -40,7 +40,7 @@ export const uz = {
   inlineShareTitle: '🎄 Archamni yuborish', inlineShareText: "🎄 Mening archam: meni qanchalik bilasan? Savollarga javob ber:",
   inlineCreateTitle: '✨ Archa yaratish', inlineCreateText: "🎄 Archajon: do'stlaring seni qanchalik biladi? Archa yarat:",
   // ARCHA.32 first /start
-  startPitch: "🎄 Do'stlaring seni qanchalik biladi? 10 ta savol bilan archangni yasa, do'stlaring javobingni taxmin qilsin.",
+  startPitch: "🎄 Do'stlaring seni qanchalik yaxshi biladi? 10 ta savolga javob ber va yangi yil archangni yarat. Do'stlaring esa javoblaringni topishga harakat qilsin.",
   startTreeNamed: "🎁 Do'stingiz {name} archa yasadi! Uni qanchalik bilasiz?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
   howText: "❓ Qanday ishlaydi\n1. Archangni yasa: 10 ta savolga o'zing javob ber.\n2. Havolani do'stlaringga yubor: ular sen nima javob berganingni taxmin qiladi.\n3. Natijani ko'r: kim seni eng yaxshi biladi?",
@@ -558,5 +558,15 @@ export const uz = {
   uiReadyView: "Archamni ko'rish",
   uiOrnFound: "{n}/10 topdi",
   uiOrnFoundHint: "10 ta savoldan to'g'ri javoblar",
+  // ARCHA.56: state-aware /start
+  startTreeReady: "🎄 Archang tayyor! Endi do'stlaringni taklif qil: ular seni qanchalik yaxshi bilishini sinab ko'rsin.",
+  startHasFriends: "🎄 Xush kelibsan! Archangga do'stlaringdan kelgan javoblar: {n}. Natijalarni ko'r va yana do'st taklif qil.",
+  startContinue: "🎄 Archang hali tayyor emas. 10 ta savolga javob berib, uni oxiriga yetkaz: do'stlaring kutyapti.",
+  btnOpenMyTree: "🎄 Archamni ochish",
+  btnContinue: "✍️ Davom ettirish",
+  btnInvite: "👥 Do'st taklif qilish",
+  btnLangMenu: "🌐 Til: {lang}",
+  menuButton: "Archam",
+  btnBack: "‹ Orqaga",
 };
 export type Key = keyof typeof uz;

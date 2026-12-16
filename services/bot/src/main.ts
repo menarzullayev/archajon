@@ -30,7 +30,7 @@ const bot = createBot({
   ...(env.OWNER_CHAT_ID ? { admin: { ownerId: env.OWNER_CHAT_ID, port: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID) } } : {}),
 });
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
-const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff) });
+const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
 createPayWorker({
   queue: payQueue, ledger, log: (m) => console.log(`[payments] ${m}`),

@@ -20,9 +20,9 @@ export function pgNotifications(sql: Sql): NotificationsPort {
   };
 }
 
-/** Text and buttons for one notification, in the language stored with it. Unknown kinds render nothing and are dropped. */
-export function render(n: QueuedNotification, baseUrl: string): { text: string; buttons?: Button[][] } | null {
-  const l: Lang = pickLang(String(n.payload['lang'] ?? 'uz'));
+/** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
+export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | null): { text: string; buttons?: Button[][] } | null {
+  const l: Lang = lang ?? pickLang(String(n.payload['lang'] ?? 'uz'));
   const open = (text: string, param?: string): Button[][] => [[{ text, webApp: links.miniApp(baseUrl) + (param ? `?startapp=${param}` : ''), style: 'primary' }]];
   const p = n.payload;
   switch (n.kind) {
@@ -54,7 +54,7 @@ export const SILENT_KINDS: readonly string[] = ['letters_opened'];
 const PACE_MS = 40;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean> }) {
+export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null> }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
@@ -65,7 +65,7 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
       const batch = await o.store.claim(size);
       for (const n of batch) {
         try {
-          const r = render(n, o.baseUrl);
+          const r = render(n, o.baseUrl, o.langOf ? await o.langOf(n.userId).catch(() => null) : null);
           if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
           if (o.isOff && STOP_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
           const silent = SILENT_KINDS.includes(n.kind);
