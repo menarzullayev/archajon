@@ -7,3 +7,8 @@ allowBuilds:
   "@embedded-postgres/windows-x64": true
   "@embedded-postgres/linux-x64": true
   esbuild: true
+
+# Dependabot 2026-12-18: transitive pins from @telegram-apps/* (valibot) and remotion (semver) with no patched upstream release
+overrides:
+  "semver@<7.8.6": "7.8.6"
+  "valibot@<1.4.2": "1.4.2"
