@@ -238,7 +238,7 @@ describe('tree settings', () => {
     const fetchMock = vi.fn(async () => json({ error: 'NOT_FOUND' }, 404));
     vi.stubGlobal('fetch', fetchMock);
     mount('/tree/settings');
-    fireEvent.click(await screen.findByRole('radio', { name: /Yashirin havola/ }));
+    fireEvent.click(await screen.findByRole('radio', { name: /Yashirin: havolasi borlar/ }));
     await screen.findByText('Bu sozlama serverda hali yoqilmagan.');
     expect(fetchMock).toHaveBeenCalledOnce();
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
