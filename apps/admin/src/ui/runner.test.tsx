@@ -56,7 +56,7 @@ describe('confirmation dialog', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ban' }));
     fireEvent.change(await screen.findByLabelText(/Sabab/), { target: { value: 'spam' } });
     fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Kunlik limitga yetdingiz'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Kunlik limitga yetding'));
   });
   it('the second step cannot be confirmed after the countdown reaches zero', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });

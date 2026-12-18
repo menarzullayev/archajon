@@ -52,14 +52,14 @@ test('guess flow from a friend deep link: greeting, questions, hidden name, resu
     [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 8, correctAnswers: [], level: 'plain', guessCount: 3 } },
   });
   await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
-  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' })).toBeVisible();
   await page.getByRole('button', { name: 'Boshlash' }).click();
   for (let n = 1; n <= 10; n++) {
     await expect(page.getByRole('heading', { name: `Savol ${n} / 10` })).toBeVisible();
     await page.getByRole('radio', { name: 'd' }).click();
     await page.getByRole('button', { name: 'Keyingi' }).click();
   }
-  await expect(page.getByLabel('Shar ustidagi ismingiz')).toHaveValue('Dilnoza');
+  await expect(page.getByLabel('Shar ustidagi isming')).toHaveValue('Dilnoza');
   await page.getByRole('checkbox', { name: 'Ismimni yashirish' }).click();
   await page.getByRole('button', { name: 'Sharimni osish' }).click();
   await expect(page.getByRole('heading', { name: 'Natija: 8 / 10' })).toBeVisible();
@@ -122,7 +122,7 @@ test('leaderboard, offline banner, maintenance screen and the loading skeleton',
   await expect(skeleton).toBeVisible();
   expect(await skeleton.locator('div').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // prefers-reduced-motion
   await page.getByRole('link', { name: 'Reyting' }).click();
-  await expect(page.getByText(/· Siz/)).toBeVisible();
+  await expect(page.getByText(/· Sen/)).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByRole('alert')).toHaveText("Internet yo'q");
   await context.setOffline(false);
@@ -150,7 +150,7 @@ test('wallet history: rows with points, Stars and a short payment reference; "sh
   await expect(page.locator('body')).not.toContainText('ABCDEFGHIJ');
   second = true;
   await page.getByRole('button', { name: "Yana ko'rsatish" }).click();
-  await expect(page.getByText('Xush kelibsiz bonusi')).toBeVisible();
+  await expect(page.getByText('Xush kelibsan bonusi')).toBeVisible();
   await expect(page.getByRole('button', { name: "Yana ko'rsatish" })).toHaveCount(0);
 });
 
@@ -215,7 +215,7 @@ test('gift: without a tree the screen asks for one instead of offering a claim t
   await mockApi(page, homeWithTasks({ 'GET /v1/me/daily': { json: { ...DAILY, gift: { ...DAILY.gift, claimable: false, needsTree: true } } } }));
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
-  await expect(page.getByText('Sovg\'a olish uchun avval archa yarating.')).toBeVisible();
+  await expect(page.getByText('Sovg\'a olish uchun avval archa yarat.')).toBeVisible();
   await expect(page.getByRole('button', { name: "Sovg'ani olish" })).toHaveCount(0);
 });
 
@@ -302,7 +302,7 @@ test('leaderboard negative: a user without a tree is told how to join, and a fai
   await expect(page.getByRole('button', { name: 'Qayta urinish' })).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Qayta urinish' }).click();
-  await expect(page.getByTestId('my-rank')).toHaveText('Reytingga kirish uchun archa yarating');
+  await expect(page.getByTestId('my-rank')).toHaveText('Reytingga kirish uchun archa yarat');
 });
 
 test('share sheet: QR code, channel post, and a story picture that is a real 1080x1920 PNG', async ({ page }) => {

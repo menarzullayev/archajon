@@ -88,12 +88,12 @@ describe('A3 guess flow (friend deep link)', () => {
   it('greets by owner, asks 10 questions in position order, hangs a bauble with the name hidden', async () => {
     h.handler = table();
     mount(`/g/${ID}`);
-    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' });
+    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });
     click('Boshlash');
     await screen.findByRole('heading', { name: 'Savol 1 / 10' });
     expect(screen.getByRole('heading', { name: 'Savol 1?' })).toBeTruthy(); // position 0 first although the API listed it last
     for (let n = 1; n <= 10; n++) await answerAndNext(n);
-    const name = await screen.findByLabelText('Shar ustidagi ismingiz') as HTMLInputElement;
+    const name = await screen.findByLabelText('Shar ustidagi isming') as HTMLInputElement;
     expect(name.value).toBe('Dilnoza'); // prefilled from the Telegram profile
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ismimni yashirish' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sharimni osish' }));
@@ -103,14 +103,14 @@ describe('A3 guess flow (friend deep link)', () => {
   it('result: level chip, one review row per question marking the wrong ones, wish and gift actions', async () => {
     h.handler = table({ [`POST /v1/trees/${ID}/guess`]: () => json({ score: 9, correctAnswers: [0, 0, 0, 0, 0, 0, 0, 0, 0, 3], level: 'silver', guessCount: 3 }, 201) });
     mount(`/g/${ID}`);
-    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' });
+    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });
     click('Boshlash');
     for (let n = 1; n <= 10; n++) await answerAndNext(n);
-    await screen.findByLabelText('Shar ustidagi ismingiz');
+    await screen.findByLabelText('Shar ustidagi isming');
     fireEvent.click(screen.getByRole('button', { name: 'Sharimni osish' }));
     await screen.findByRole('heading', { name: 'Natija: 9 / 10' });
     expect(screen.getByText('Archa darajasi: Kumush')).toBeTruthy();
-    expect(screen.getAllByText(/^Sizniki: A\./)).toHaveLength(10);
+    expect(screen.getAllByText(/^Seniki: A\./)).toHaveLength(10);
     expect(screen.getAllByText(/To'g'ri javob: /)).toHaveLength(1); // only question 10 was wrong (answered A, right is D)
     expect(screen.getByRole('button', { name: 'Tilak yozish' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Egasiga sovg\'a' })).toBeTruthy();
@@ -118,7 +118,7 @@ describe('A3 guess flow (friend deep link)', () => {
   it('says so when the friend already hung a bauble, and maps an API error to the shared text', async () => {
     h.handler = table({ [`GET /v1/trees/${ID}/quiz`]: () => json({ treeId: ID, title: 'x', alreadyGuessed: true, questions: [] }) });
     mount(`/g/${ID}`);
-    await screen.findByText(/allaqachon shar osgansiz/);
+    await screen.findByText(/allaqachon shar osgansan/);
     cleanup();
     h.handler = table({ [`GET /v1/trees/${ID}`]: () => json({ error: 'NOT_FOUND' }, 404) });
     mount(`/g/${ID}`);
@@ -239,7 +239,7 @@ describe('home, profile and states', () => {
     h.handler = route({ 'GET /v1/leaderboard': () => json({ category: 'points', period: 'today', computedAt: null, entries: [{ rank: 1, treeId: ID, title: 'Archam', level: 'plain', ownerName: 'Anvar', guessCount: 4, isMe: true }] }) });
     mount('/board');
     await screen.findByText('4 ta shar');
-    expect(screen.getByText(/· Siz/)).toBeTruthy();
+    expect(screen.getByText(/· Sen/)).toBeTruthy();
     expect(screen.queryByTestId('my-rank')).toBeNull(); // an answer without `me` shows no panel
     h.handler = route({ 'GET /v1/leaderboard': () => json({ category: 'friends', period: 'today', computedAt: null, entries: [] }) });
     fireEvent.click(screen.getByRole('radio', { name: "Do'stlar" }));
@@ -275,13 +275,13 @@ describe('leaderboard: period x category and "Your rank"', () => {
     mount('/board');
     const panel = await screen.findByTestId('my-rank');
     expect(panel.textContent).toBe("12-o'rin · 3 ta shar");
-    expect(screen.getByRole('region', { name: "Sizning o'rningiz" })).toBeTruthy();
-    expect(screen.queryByText(/· Siz/)).toBeNull(); // my row is not in the list
+    expect(screen.getByRole('region', { name: "Sening o'rning" })).toBeTruthy();
+    expect(screen.queryByText(/· Sen/)).toBeNull(); // my row is not in the list
   });
 
   it.each([
-    ['no tree yet', { treeId: null, title: null, listed: false, rank: null, score: 0 }, 'Reytingga kirish uchun archa yarating'],
-    ['hidden tree', { listed: false, rank: null, score: 0 }, "Archangiz reytingda ko'rinmaydi (archa sozlamalari)"],
+    ['no tree yet', { treeId: null, title: null, listed: false, rank: null, score: 0 }, 'Reytingga kirish uchun archa yarat'],
+    ['hidden tree', { listed: false, rank: null, score: 0 }, "Archang reytingda ko'rinmaydi (archa sozlamalari)"],
     ['no score in the period', { rank: null, score: 0 }, "Bu davrda hali ball yo'q: o'rin berilmagan"],
   ])('says why there is no rank: %s', async (_n, m, text) => {
     serve((q) => answer(q, { me: me(m) }));
@@ -311,7 +311,7 @@ describe('leaderboard: period x category and "Your rank"', () => {
   it('opens a friend\'s tree from its row; my own row is not a link; a server error offers a retry', async () => {
     serve((q) => answer(q, { entries: [entry(), entry({ rank: 2, treeId: '33333333-3333-4333-8333-333333333333', ownerName: 'Me', isMe: true })] }));
     const r = mount('/board');
-    expect((await screen.findByRole('button', { name: /Siz/ })).hasAttribute('disabled')).toBe(true);
+    expect((await screen.findByRole('button', { name: /Sen/ })).hasAttribute('disabled')).toBe(true);
     fireEvent.click(await screen.findByRole('button', { name: /Dilnoza/ }));
     await waitFor(() => expect(r.state.location.pathname).toBe(`/g/${ID}`));
     cleanup();
