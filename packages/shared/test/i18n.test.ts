@@ -91,6 +91,12 @@ describe('i18n: one source for the bot and the Mini App', () => {
     expect(tn('ru', 'uiSendLimit', 1)).toBe('До {n} балла в сутки');
     expect(tn('ru', 'uiSendLimit', 3)).toBe(t('ru', 'uiSendLimit'));
   });
+  it('uz: the letters box is "Maktublar" everywhere it is named, never "Tilaklar"', () => {
+    for (const k of ['maktub', 'help', 'btnLetters', 'nLettersOpened', 'btnOpenWishes', 'uiLettersHint', 'ptsItemLetter', 'uiNavLetters', 'ltHead'] as Key[]) {
+      expect(t('uz', k), k).toMatch(/maktub/i);
+      expect(t('uz', k), k).not.toMatch(/tilak/i);
+    }
+  });
   it('no text contains a template leftover such as ${...} or an unbalanced brace', () => {
     for (const l of LANGS) for (const k of keys) expect(t(l, k), `${l}.${k}`).not.toMatch(/\$\{|\{(?!\w+\})|(?<!\{\w{0,40})\}/);
   });
