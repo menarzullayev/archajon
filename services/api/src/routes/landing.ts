@@ -3,24 +3,17 @@ import { readFile, realpath, stat } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import type { Context, Hono } from 'hono';
 import type { AppEnv, Deps } from '../http.ts';
+import { daysToNewYear, playersReader, PLAYERS_MIN_SHOWN } from '../public-stats.ts';
 import { chooseLang } from './legal.ts';
 
 /** The landing page loads only its own files: its script, stylesheet, fonts and pictures. Nobody frames it. WebGL needs nothing extra. */
 export const LANDING_CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 const TYPES: Record<string, string> = { '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.txt': 'text/plain; charset=utf-8' };
 const HASHED = /^assets\/[^/]+-[A-Za-z0-9_-]{8,}\.[a-z0-9]+$/;   // Vite hashes these names with their content: one year, immutable
-export const PLAYERS_MIN_SHOWN = 1000;   // the same rule as the bot's /start (ARCHA.57 G2)
-export const PLAYERS_CACHE_MS = 5 * 60_000;
-export const COUNTDOWN_MAX_DAYS = 45;    // the same window as the bot (ARCHA.57 G3): from 45 days out up to 30 December, zone Tashkent
-const DAY_MS = 86_400_000;
+export { COUNTDOWN_MAX_DAYS, PLAYERS_CACHE_MS, PLAYERS_MIN_SHOWN } from '../public-stats.ts';
 
-/** Whole days to 1 January in Tashkent (UTC+5, no DST); null outside the 2..45 day window. */
-export function landingDays(nowMs: number): number | null {
-  const local = new Date(nowMs + 5 * 3_600_000);
-  const today = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate());
-  const days = Math.round((Date.UTC(local.getUTCFullYear() + 1, 0, 1) - today) / DAY_MS);
-  return days >= 2 && days <= COUNTDOWN_MAX_DAYS ? days : null;
-}
+/** Whole days to 1 January in Tashkent, null outside the window (the rule lives in public-stats.ts). */
+export const landingDays = daysToNewYear;
 
 /** The number with a no-break space between thousands, as the bot prints it. */
 export const groupThousands = (n: number): string => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
@@ -44,19 +37,7 @@ export function registerLanding(app: Hono<AppEnv>, { config, sql, now }: Deps): 
   const rootReal = realpath(root);
   rootReal.catch(() => {});   // a missing build is answered per request (404); until the first request the rejection must not count as unhandled
 
-  // real players = people with a personal tree (the number the bot shows); a failed read keeps the last number and the chip stays hidden until there is one
-  let players: number | null = null;
-  let readAt = -Infinity;
-  const countPlayers = async (): Promise<number | null> => {
-    const age = now() - readAt;
-    if (age >= 0 && age < PLAYERS_CACHE_MS) return players;   // a clock that went backwards counts as expired
-    readAt = now();
-    try {
-      const [r] = await sql<{ n: number }[]>`select count(*)::int as n from core.trees where kind = 'personal' and deleted_at is null`;
-      players = r?.n ?? players;
-    } catch { /* keep the last number */ }
-    return players;
-  };
+  const countPlayers = playersReader(sql, now);
 
   const find = async (rel: string): Promise<string | null> => {
     const b = await rootReal.catch(() => null);

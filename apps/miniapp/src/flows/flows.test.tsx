@@ -28,7 +28,8 @@ const calls: { method: string; path: string; body: unknown }[] = [];
 const route = (table: Record<string, () => Response | Promise<Response>>): Handler => async (req) => {
   const path = new URL(req.url).pathname;
   calls.push({ method: req.method, path, body: req.method === 'GET' ? null : await req.clone().json() });
-  const f = table[`${req.method} ${path}`];
+  // the server's word on the gate (onboarding v2): open unless a test says otherwise
+  const f = table[`${req.method} ${path}`] ?? (req.method === 'GET' && path === '/v1/me/consents' ? () => json({ required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: true, age: { band: '18plus', allowed: true } }) : undefined);
   return f ? f() : json({ error: 'NOT_FOUND' }, 404);
 };
 
@@ -318,5 +319,103 @@ describe('leaderboard: period x category and "Your rank"', () => {
     serve(() => ({ error: 'REGION_REQUIRED' }), 409);
     mount('/board');
     await screen.findByRole('button', { name: 'Qayta urinish' });
+  });
+});
+
+// onboarding v2 (2026-12-18): the terms and age are asked when the person acts, not before the first screen
+describe('onboarding v2: the gate comes later', () => {
+  const REQUIRED = { terms: '2026-12-16', privacy: '2026-12-16', marketing: 'v1' };
+  const closed: Record<string, unknown> = { required: REQUIRED, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } };
+  const opened: Record<string, unknown> = { required: REQUIRED, consents: { terms: null, privacy: null, marketing: null }, accepted: true, age: { band: '18plus', allowed: true } };
+  const me = (hasTree: boolean) => json({ id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', hasTree });
+  const paths = () => calls.map((c) => `${c.method} ${c.path}`);
+
+  it('a person with no terms accepted sees the first screen with the numbers, and the gated routes are never called', async () => {
+    h.handler = route({ 'GET /v1/me/consents': () => json(closed), 'GET /v1/me': () => me(false), 'GET /v1/stats': () => json({ players: 12480, days: 13 }) });
+    mount('/home');
+    await screen.findByText("Sening archang hali yo'q");
+    expect(await screen.findByText(/12\s480 kishi o'ynadi/)).toBeTruthy();
+    expect(screen.getByText('Yangi yilgacha 13 kun')).toBeTruthy();
+    expect(paths()).not.toContain('GET /v1/trees/me');
+    expect(paths()).not.toContain('GET /v1/me/daily');
+    expect(paths()).not.toContain('GET /v1/me/balance');
+  });
+
+  it('the numbers appear only when the API has them (players above 1 000, days inside the window)', async () => {
+    h.handler = route({ 'GET /v1/me/consents': () => json(closed), 'GET /v1/me': () => me(false), 'GET /v1/stats': () => json({ players: null, days: null }) });
+    mount('/home');
+    await screen.findByText("Sening archang hali yo'q");
+    await waitFor(() => expect(paths()).toContain('GET /v1/stats'));
+    expect(screen.queryByText(/kishi o'ynadi/)).toBeNull();
+    expect(screen.queryByText(/Yangi yilgacha/)).toBeNull();
+  });
+
+  it('"Archamni yasash" asks for the terms and the age in one sheet, records both, then opens the create flow', async () => {
+    let state = closed;
+    h.handler = route({
+      'GET /v1/me/consents': () => json(state), 'GET /v1/me': () => me(false), 'GET /v1/stats': () => json({ players: null, days: 13 }),
+      'POST /v1/me/consents': () => json({ ok: true }, 201),
+      'PUT /v1/me/age': () => { state = opened; return json({ band: '18plus', allowed: true, blocked: false }); },
+      'GET /v1/questions': () => json({ questions: bank }),
+    });
+    const router = mount('/home');
+    await screen.findByText("Sening archang hali yo'q");
+    click('Archamni yasash');
+    await screen.findByRole('dialog');
+    const go = screen.getByRole('button', { name: 'Davom etish' }) as HTMLButtonElement;
+    expect(go.disabled).toBe(true);   // nothing ticked, no age
+    fireEvent.click(screen.getByRole('checkbox', { name: /Maxfiylik siyosati/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Foydalanish shartlariga/ }));
+    expect(go.disabled).toBe(true);   // still no age
+    fireEvent.click(screen.getByRole('radio', { name: '18 yosh va undan katta' }));
+    expect(go.disabled).toBe(false);
+    fireEvent.click(go);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/create'));
+    expect(calls.filter((c) => c.method === 'POST' && c.path === '/v1/me/consents').map((c) => c.body)).toEqual([
+      { kind: 'terms', version: '2026-12-16', granted: true }, { kind: 'privacy', version: '2026-12-16', granted: true },
+    ]);
+    expect(calls.find((c) => c.method === 'PUT' && c.path === '/v1/me/age')?.body).toEqual({ band: '18plus' });
+  });
+
+  it('someone who already has a tree is sent to the full consent screen first, and comes back to /home', async () => {
+    h.handler = route({ 'GET /v1/me/consents': () => json(closed), 'GET /v1/me': () => me(true) });
+    const router = mount('/home');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/consent'));
+    expect((router.state.location.state as { next: string }).next).toBe('/home');
+  });
+
+  it('the friend flow: questions come first, the sheet opens when the first answer is sent, and the answer goes out after it', async () => {
+    let state = closed;
+    let sent = 0;
+    h.handler = route({
+      'GET /v1/me/consents': () => json(state),
+      [`GET /v1/trees/${ID}`]: () => json({ id: ID, title: 'Anvarning archasi', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: false, guessCount: 0, ornaments: [] }),
+      [`GET /v1/trees/${ID}/quiz`]: () => json({ treeId: ID, title: 'x', alreadyGuessed: false, questions: bank.map((q) => ({ position: q.id - 1, ...q })) }),
+      'GET /v1/me': () => me(false),
+      'POST /v1/me/consents': () => json({ ok: true }, 201),
+      'PUT /v1/me/age': () => { state = opened; return json({ band: '18plus', allowed: true, blocked: false }); },
+      [`POST /v1/trees/${ID}/guess`]: () => { sent += 1; return sent === 1 ? json({ error: 'CONSENT_REQUIRED' }, 403) : json({ score: 6, correctAnswers: [], level: 'plain', guessCount: 1 }, 201); },
+    });
+    mount(`/g/${ID}`);
+    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });   // seen without the terms
+    click('Boshlash');
+    for (let n = 1; n <= 10; n++) await answerAndNext(n);
+    await screen.findByLabelText('Shar ustidagi isming');
+    click('Sharimni osish');
+    await screen.findByRole('dialog');   // refused: the gate sheet, the answers are still there
+    fireEvent.click(screen.getByRole('checkbox', { name: /Maxfiylik siyosati/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Foydalanish shartlariga/ }));
+    fireEvent.click(screen.getByRole('radio', { name: '18 yosh va undan katta' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }));
+    await screen.findByRole('heading', { name: 'Natija: 6 / 10' });
+    expect(sent).toBe(2);   // the same answers went out again once the gate was passed
+    expect(paths().indexOf('GET /v1/me/daily')).toBeGreaterThan(paths().indexOf('PUT /v1/me/age'));   // no daily call before the gate opened
+  });
+
+  it('a screen the API refuses for the gate shows the gate, not an error', async () => {
+    h.handler = route({ 'GET /v1/me/consents': () => json(opened), 'GET /v1/trees/me': () => json({ error: 'CONSENT_REQUIRED' }, 403) });
+    mount('/home');
+    await screen.findByRole('heading', { name: 'Davom etishdan oldin' });
+    expect(screen.queryByText(/CONSENT_REQUIRED/)).toBeNull();
   });
 });

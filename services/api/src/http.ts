@@ -24,7 +24,8 @@ export interface Deps {
   /** ARCHA.30: the services the admin actions reach (ledger: refunds, flags, promo, prices; bot: support tickets). Absent = those actions answer 503 NOT_CONFIGURED. */
   admin?: { ledger: import('./admin/ports.ts').LedgerAdmin; bot: import('./admin/ports.ts').BotAdmin };
 }
-export type AppEnv = { Variables: { userId: number } };
+/** `gateOpen`: this caller has accepted the terms and declared an allowed age. False only on the few read-only routes the gate leaves open (GATE_OPEN_READ). */
+export type AppEnv = { Variables: { userId: number; gateOpen: boolean } };
 export type Ctx = Context<AppEnv>;
 
 /** Parses and validates a JSON body. Zod details are never echoed to the client. */

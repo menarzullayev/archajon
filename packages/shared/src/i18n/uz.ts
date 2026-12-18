@@ -102,6 +102,8 @@ export const uz = {
   uiVisClosed: 'Yopiq: yangi taxmin qabul qilinmaydi',
   // Mini App (apps/miniapp)
   uiTagline: "Do'stlaring seni qanchalik yaxshi biladi?",
+  uiStatPlayers: "{n} kishi o'ynadi",
+  uiStatDays: "Yangi yilgacha {n} kun",
   uiLoading: 'Yuklanmoqda…',
   uiContinue: 'Davom etish',
   uiBack: 'Orqaga',

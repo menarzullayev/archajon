@@ -8,6 +8,7 @@ import { trackSafe } from './funnel.ts';
 import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { assertGate, consentedSql } from './gate.ts';
+import { daysToNewYear, playersReader, shownPlayers } from './public-stats.ts';
 import { featureReader } from './features.ts';
 import { guardLedger, maintenanceReader } from './maintenance.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
@@ -38,7 +39,9 @@ export const MAX_BODY_BYTES = 64 * 1024;
 export const SELFIE_BODY_BYTES = 4_200_000;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 /** FLOWS-2: routes open to a signed-in person who has not yet accepted the terms or declared an age (the gate itself, data rights, reporting, staff routes). */
-const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|reports|content-reports|admin\/.+)$/;
+const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|stats|reports|content-reports|admin\/.+)$/;
+/** Onboarding v2 (the owner's decision 2026-12-18): a person who opens a friend's link sees the tree and its questions before accepting the terms; only submitting is refused. GET only, never the caller's own tree. */
+const GATE_OPEN_READ = /^\/v1\/trees\/(?!me(?:\/|$))[^/]+(?:\/quiz)?$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export const AuthBody = z.strictObject({ initData: z.string().min(1).max(8192), startParam: z.string().max(100).optional() });
@@ -198,10 +201,17 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     // FLOWS-2: the API itself refuses everything else until terms + privacy (at the required version) and an allowed age exist
+    let gateOpen = true;
     if (!u.banned_at && !GATE_OPEN.test(c.req.path) && !BANNED_MAY.test(c.req.path)) {
-      assertGate(u);
+      try { assertGate(u); } catch (e) {
+        // a missing acceptance or age may still READ a friend's tree and quiz; a refused age (AGE_RESTRICTED) and every other route stay closed
+        const readOnly = (c.req.method === 'GET' || c.req.method === 'HEAD') && GATE_OPEN_READ.test(c.req.path);
+        if (!(readOnly && e instanceof ApiError && (e.code === 'CONSENT_REQUIRED' || e.code === 'AGE_REQUIRED'))) throw e;
+        gateOpen = false;
+      }
     }
     c.set('userId', uid);
+    c.set('gateOpen', gateOpen);
     await hit(c, `u:${uid}`, limits.perUser);
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') await hit(c, `w:${uid}`, limits.writesPerUser);
     return next();
@@ -216,6 +226,10 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     if (!u) throw new ApiError(404, 'NOT_FOUND');
     return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree });
   });
+
+  // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window
+  const countPlayers = playersReader(sql, now);
+  app.get('/v1/stats', async (c) => c.json({ players: shownPlayers(await countPlayers()), days: daysToNewYear(now()) }));
 
   app.put('/v1/me', async (c) => {
     const uid = c.get('userId');

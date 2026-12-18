@@ -1,4 +1,5 @@
 import { openLink } from '@telegram-apps/sdk';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ApiFailure, errorView } from '../api/errors.ts';
 import type { Boot } from '../boot.tsx';
@@ -7,6 +8,7 @@ import { useI18n } from '../i18n/index.tsx';
 import { ScenePine } from './art.tsx';
 import { Button } from './Button.tsx';
 import { Icon } from './icons.tsx';
+import { GateSheet } from './GateSheet.tsx';
 import { Screen } from './Screen.tsx';
 
 /** Loading placeholder: card-shaped shimmer rows; the sweep stops under prefers-reduced-motion (global CSS rule). */
@@ -21,6 +23,25 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
 
 /** Offline, maintenance or server error, chosen from the failure; the retry button is optional. */
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  // the API refuses most routes until the terms and an age are in (onboarding v2 asks only when the person acts): that is the gate, not an error
+  if (error instanceof ApiFailure && (error.code === 'CONSENT_REQUIRED' || error.code === 'AGE_REQUIRED')) return <GateWall onRetry={onRetry} />;
+  return <FailureView error={error} onRetry={onRetry} />;
+}
+
+/** Shown where a screen needs the terms and age first: one button opens the gate sheet, then the screen loads again. */
+function GateWall({ onRetry }: { onRetry: (() => void) | undefined }) {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" onClick={() => setOpen(true)}>{t('uiContinue')}</Button>} />
+      <GateSheet open={open} onOpenChange={setOpen} onDone={() => { void qc.invalidateQueries(); onRetry?.(); }} />
+    </>
+  );
+}
+
+function FailureView({ error, onRetry }: { error: unknown; onRetry?: (() => void) | undefined }) {
   const { t } = useI18n();
   const v = errorView(error);
   const server = v.title === 'uiErrorTitle'; // not offline, not maintenance: the answer was an error, so its code and a way to write to support apply

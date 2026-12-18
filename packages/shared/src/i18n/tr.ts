@@ -99,6 +99,8 @@ export const tr: Record<Key, string> = {
   uiVisUnlisted: "Listelenmeyen: bağlantıyla tahmin edilebilir, sıralamada görünmez",
   uiVisClosed: "Kapalı: yeni tahmin yok",
   uiTagline: "Arkadaşların seni ne kadar iyi tanıyor?",
+  uiStatPlayers: "{n} kişi oynadı",
+  uiStatDays: "Yılbaşına {n} gün kaldı",
   uiLoading: "Yükleniyor…",
   uiContinue: "Devam",
   uiBack: "Geri",

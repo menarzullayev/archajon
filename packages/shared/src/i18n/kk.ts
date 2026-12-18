@@ -98,6 +98,8 @@ export const kk: Record<Key, string> = {
   errPaymentUnavailable: 'Төлем қазір қолжетімсіз. Сәл кейінірек қайталап көріңіз.',
   errInternal: 'Ішкі қате. Сәл кейінірек қайталап көріңіз.',
   uiTagline: 'Достарың сені қаншалық біледі?',
+  uiStatPlayers: "{n} адам ойнады",
+  uiStatDays: "Жаңа жылға дейін {n} күн",
   uiLoading: 'Жүктелуде…',
   uiContinue: 'Жалғастыру',
   uiBack: 'Артқа',

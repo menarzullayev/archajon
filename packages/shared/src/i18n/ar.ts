@@ -99,6 +99,8 @@ export const ar: Record<Key, string> = {
   uiVisUnlisted: "غير مدرجة: يمكن التخمين بالرابط، ولا تظهر في الترتيب",
   uiVisClosed: "مغلقة: لا تخمينات جديدة",
   uiTagline: "ما مدى معرفة أصدقائك بك؟",
+  uiStatPlayers: "لعب {n} شخصًا",
+  uiStatDays: "{n} يومًا حتى رأس السنة",
   uiLoading: "جارٍ التحميل…",
   uiContinue: "متابعة",
   uiBack: "رجوع",

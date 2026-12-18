@@ -102,6 +102,8 @@ export const ru: Record<Key, string> = {
   uiVisUnlisted: 'Скрытая ссылка: угадывать можно, в рейтингах не видна',
   uiVisClosed: 'Закрыта: новые догадки не принимаются',
   uiTagline: 'Как хорошо тебя знают друзья?',
+  uiStatPlayers: "Уже сыграли {n} человек",
+  uiStatDays: "До Нового года: {n} дн.",
   uiLoading: 'Загрузка…',
   uiContinue: 'Продолжить',
   uiBack: 'Назад',

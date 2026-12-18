@@ -2,18 +2,17 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { nextStep, useOnboarding } from '../state/onboarding.ts';
+import { nextStep } from '../state/onboarding.ts';
 import { Snow, TreeArt } from '../ui/art.tsx';
 
 export function Splash() {
   const { t, chosen } = useI18n();
   const { boot } = useBoot();
-  const onboarding = useOnboarding();
   const navigate = useNavigate();
   useEffect(() => {
     if (boot.status === 'pending') return;
-    navigate(nextStep(onboarding, chosen) ?? '/home', { replace: true });
-  }, [boot.status, chosen, onboarding, navigate]);
+    navigate(nextStep({ consent: false, age: null }, chosen) ?? '/home', { replace: true });
+  }, [boot.status, chosen, navigate]);
   return (
     <div className="hero-glow relative -mx-edge flex flex-1 flex-col items-center justify-center gap-3 px-edge text-center" role="status" aria-live="polite">
       <Snow />

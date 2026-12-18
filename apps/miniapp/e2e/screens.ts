@@ -13,7 +13,10 @@ const BOARD = { category: 'points', period: 'today', computedAt: '2026-12-15T10:
   { rank: 3, treeId: TREE_ID.replace('1111', '3333'), title: 'Sevaraning archasi', level: 'plain', ownerName: 'Sevara', guessCount: 7, isMe: false },
   { rank: 4, treeId: TREE_ID.replace('1111', '4444'), title: 'Tree four', level: 'plain', ownerName: 'Jasur', guessCount: 3, isMe: false }] };
 const QUIZ = { treeId: TREE_ID, title: 'x', alreadyGuessed: false, questions: bank.map((q) => ({ position: q.id - 1, ...q })) };
-const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD } };
+const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } } };
+/** Onboarding v2: the server has neither the terms nor an age (a new person); the first screen opens without them. */
+const GATE_CLOSED = { json: { required: { terms: '2026-12-16', privacy: '2026-12-16', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
+const NEWBIE = { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false } };
 
 const accent = (page: Page) => page.locator('button[data-variant=accent]');
 async function answerQuestions(page: Page, n: number) {
@@ -58,7 +61,10 @@ const afterWallet = (n: number, ready: string) => async (p: Page) => { await pro
 export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean }
 export const SCREENS: ShotScreen[] = [
   { name: 'language', freshLang: true, open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await p.getByRole('radio').first().waitFor(); } },
-  { name: 'consent', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await p.getByRole('checkbox').first().waitFor(); } },
+  // the full consent screen is what a person WITH a tree sees when a new version of the terms must be accepted
+  { name: 'consent', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': { json: { ...NEWBIE.json, hasTree: true } } }); await p.goto(`/${launchHash()}`); await p.getByRole('checkbox').first().waitFor(); } },
+  // a new person: the first screen, then the terms and age in a sheet at "make my tree"
+  { name: 'gate-sheet', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': NEWBIE, 'GET /v1/stats': { json: { players: 12480, days: 13 } } }); await p.goto(`/${launchHash()}`); await accent(p).click(); await p.getByRole('dialog').waitFor(); } },
   { name: 'home-empty', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
   { name: 'home-tree', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); } },
   { name: 'create-question', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank } } }); await p.goto(`/${launchHash()}`); await accent(p).click(); await p.locator('button[data-variant=ghost]').first().click(); await answerQuestions(p, 2); await p.getByRole('radio').first().waitFor(); } },

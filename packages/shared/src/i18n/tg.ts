@@ -98,6 +98,8 @@ export const tg: Record<Key, string> = {
   errPaymentUnavailable: 'Пардохт ҳозир дастрас нест. Каме баъдтар кӯшиш кунед.',
   errInternal: 'Хатои дохилӣ. Каме баъдтар кӯшиш кунед.',
   uiTagline: 'Дӯстонат туро то чӣ андоза мешиносанд?',
+  uiStatPlayers: "{n} нафар бозӣ кард",
+  uiStatDays: "То Соли нав {n} рӯз",
   uiLoading: 'Боргирӣ…',
   uiContinue: 'Идома додан',
   uiBack: 'Бозгашт',
