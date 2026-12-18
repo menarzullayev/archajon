@@ -7,14 +7,22 @@ import { internalCall } from './matrix.ts';
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
 afterAll(async () => { await env.close(); });
-beforeEach(async () => { await reset(env); });
+beforeEach(async () => { await reset(env); passed.clear(); });
 
+const passed = new Set<number>();
+/** The terms + age gate (the chat copy): a person accepts once, then writes or takes letters. */
+const ready = async (uid: number, name: string) => {
+  if (passed.has(uid)) return;
+  await op(uid, { op: 'consent', profile: profile(name) });
+  await op(uid, { op: 'age', band: '18plus', profile: profile(name) });
+  passed.add(uid);
+};
 const A = 11, B = 22, C = 33;   // none of them has a tree or an account yet
 const op = (uid: number, body: Record<string, unknown>) => internalCall(env, 'POST', `/internal/users/${uid}/letters`, body);
 const profile = (n: string) => ({ firstName: n });
 const TEXT = 'Yangi yilingiz muborak bo\'lsin, do\'stim!';
-const create = (uid = A, over: Record<string, unknown> = {}) => op(uid, { op: 'linkCreate', body: TEXT, anonymous: false, profile: profile('Aziz'), ...over });
-const claim = (uid: number, code: string) => op(uid, { op: 'linkClaim', code, profile: profile(`User${uid}`) });
+const create = async (uid = A, over: Record<string, unknown> = {}) => { await ready(uid, 'Aziz'); return op(uid, { op: 'linkCreate', body: TEXT, anonymous: false, profile: profile('Aziz'), ...over }); };
+const claim = async (uid: number, code: string) => { await ready(uid, `User${uid}`); return op(uid, { op: 'linkClaim', code, profile: profile(`User${uid}`) }); };
 const codeOf = async (over: Record<string, unknown> = {}) => String((await create(A, over)).json.code);
 
 describe('text rules (shared by the bot and the API)', () => {
@@ -251,5 +259,35 @@ describe('the door', () => {
     void token;
     expect((await create(7)).status).toBe(201);
     expect((await op(7, { op: 'linkList' })).json).toMatchObject({ sent: [{ status: 'waiting' }] });
+  });
+});
+
+describe('the terms and age gate', () => {
+  it('a new person is refused with CONSENT_REQUIRED, then AGE_REQUIRED; after both, writing works', async () => {
+    const raw = (uid: number) => op(uid, { op: 'linkCreate', body: TEXT, anonymous: false, profile: profile('Aziz') });
+    expect((await raw(A)).json).toMatchObject({ error: 'CONSENT_REQUIRED' });
+    expect((await op(A, { op: 'gate', profile: profile('Aziz') })).json).toEqual({ consented: false, band: null, ageOk: false });
+    expect((await op(A, { op: 'consent', profile: profile('Aziz') })).json).toEqual({ consented: true });
+    expect((await raw(A)).json).toMatchObject({ error: 'AGE_REQUIRED' });
+    expect((await op(A, { op: 'age', band: '13_15', profile: profile('Aziz') })).json).toEqual({ result: 'ok' });
+    expect((await op(A, { op: 'gate', profile: profile('Aziz') })).json).toEqual({ consented: true, band: '13_15', ageOk: true });
+    expect((await raw(A)).status).toBe(201);
+    expect((await env.admin`select kind, version, source from core.user_consents where user_id = ${A} order by kind`).map((r) => [r.kind, r.source])).toEqual([['privacy', 'bot'], ['terms', 'bot']]);
+  });
+  it('taking a letter needs the gate too', async () => {
+    const code = await codeOf();
+    const r = await op(B, { op: 'linkClaim', code, profile: profile('B') });
+    expect(r.status).toBe(403);
+    expect(r.json).toMatchObject({ error: 'CONSENT_REQUIRED' });
+    expect((await env.admin`select count(*)::int as n from core.link_letters where recipient_id = ${B}`)[0]!.n).toBe(0);
+  });
+  it('under 13: the data is wiped, nothing is created and every later try is AGE_RESTRICTED', async () => {
+    await op(C, { op: 'consent', profile: profile('Child') });
+    expect((await op(C, { op: 'age', band: 'under13', profile: profile('Child') })).json).toEqual({ result: 'blocked' });
+    const r = await op(C, { op: 'linkCreate', body: TEXT, anonymous: false, profile: profile('Child') });
+    expect(r.status).toBe(403);
+    expect(r.json).toMatchObject({ error: 'AGE_RESTRICTED' });
+    expect((await env.admin`select count(*)::int as n from core.link_letters where author_id = ${C}`)[0]!.n).toBe(0);
+    expect((await op(C, { op: 'consent', profile: profile('Child') })).status).not.toBe(200);
   });
 });

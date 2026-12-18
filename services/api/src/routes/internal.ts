@@ -8,6 +8,7 @@ import type { AppEnv, Ctx, Deps } from '../http.ts';
 import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
 import * as L from '../letters-core.ts';
 import * as K from '../link-letters.ts';
+import { AGE_BANDS } from './consent.ts';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
@@ -28,6 +29,9 @@ export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('linkCreate'), body: z.string().trim().min(1).max(2000), anonymous: z.boolean(), profile: Profile }),
   z.strictObject({ op: z.literal('linkClaim'), code: z.string().min(1).max(64), profile: Profile }),
   z.strictObject({ op: z.literal('linkList') }),
+  // the same terms + age gate the Mini App has, for a person who only ever used the chat: what is missing, accepting the terms, declaring an age band
+  z.strictObject({ op: z.literal('gate'), profile: Profile }), z.strictObject({ op: z.literal('consent'), profile: Profile }),
+  z.strictObject({ op: z.literal('age'), band: z.enum(AGE_BANDS), profile: Profile }),
   z.strictObject({ op: z.literal('linkUnlock'), id: Id }), z.strictObject({ op: z.literal('linkBlock'), id: Id, on: z.boolean() }),
   z.strictObject({ op: z.literal('linkReport'), id: Id }), z.strictObject({ op: z.literal('linkInvoice'), id: Id }), z.strictObject({ op: z.literal('linkDelete'), id: Id }),
 ]);
@@ -147,9 +151,32 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/letters', async (c) => {
     const uid = userId(c);
     const b = await json(c, LettersOp);
-    if (b.op === 'linkCreate' || b.op === 'linkClaim') await K.ensureUser(deps, uid, b.profile);
+    if (b.op === 'linkCreate' || b.op === 'linkClaim' || b.op === 'gate' || b.op === 'consent' || b.op === 'age') await K.ensureUser(deps, uid, b.profile);
+    // the chat gate: writing or taking a letter by link needs accepted terms + privacy (current version) and an allowed age, like the Mini App (FLOWS-2)
+    const gate = async () => {
+      const [g] = await sql<{ age_band: string | null; age_ok: boolean; consented: boolean; banned: boolean }[]>`
+        select age_band, banned_at is not null as banned, core.age_ok(id) as age_ok,
+               (select count(*) = 2 from core.user_consents_current k where k.user_id = u.id and k.granted
+                  and ((k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION}) or (k.kind = 'privacy' and k.version = ${config.CONSENT_PRIVACY_VERSION}))) as consented
+        from core.users u where id = ${uid}`;
+      return g ?? { age_band: null, age_ok: false, consented: false, banned: false };
+    };
+    const gateError = (g: Awaited<ReturnType<typeof gate>>): string | null => (g.age_band !== null && !g.age_ok ? 'AGE_RESTRICTED' : !g.consented ? 'CONSENT_REQUIRED' : g.age_band === null ? 'AGE_REQUIRED' : null);
+    if (b.op === 'linkCreate' || b.op === 'linkClaim') { const g = await gate(); const e = g.banned ? null : gateError(g); if (e) throw new ApiError(403, e); }
+    if (b.op === 'gate') { const g = await gate(); return c.json({ consented: g.consented, band: g.age_band, ageOk: g.age_band !== null && g.age_ok }); }
     const [u] = await sql`select 1 from core.users where id = ${uid} and deleted_at is null and banned_at is null`;
     if (!u) throw new ApiError(404, 'NO_ACCOUNT');
+    if (b.op === 'age') {
+      const [r] = await sql<{ result: 'ok' | 'same' | 'locked' | 'blocked' }[]>`select core.declare_age(${uid}, ${b.band}) as result`;
+      return c.json({ result: r!.result });
+    }
+    if (b.op === 'consent') {
+      { const g0 = await gate(); if (g0.age_band !== null && !g0.age_ok) throw new ApiError(403, 'AGE_RESTRICTED'); }
+      for (const [kind, version] of [['terms', config.CONSENT_TERMS_VERSION], ['privacy', config.CONSENT_PRIVACY_VERSION]] as const) {
+        await sql`select core.record_consent(${uid}, ${kind}, ${version}, true, 'bot', (select language_code from core.users where id = ${uid}))`;
+      }
+      return c.json({ consented: true });
+    }
     switch (b.op) {
       case 'status': return c.json(await L.status(deps, uid));
       case 'inbox': return c.json(await L.inbox(deps, uid));

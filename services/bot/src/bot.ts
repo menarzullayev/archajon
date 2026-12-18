@@ -180,7 +180,7 @@ export function createBot(d: BotDeps): Bot {
   // ARCHA.63: the wishes box in the chat (status message, lists, writing a letter, opening early)
   const drafts = d.drafts ?? memoryDrafts();
   const lettersUi = registerLetters(bot, {
-    api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate, botLink,
+    api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate, botLink, baseUrl: d.baseUrl,
     reply: (ctx, text, buttons) => reply(ctx, text, buttons),
     zoneOf: async (ctx) => (statusSeen.get(ctx.update) ?? (ctx.from ? await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null) : null))?.timezone ?? null,
   });

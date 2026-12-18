@@ -735,4 +735,8 @@ export const en: Record<Key, string> = {
   lkAsName: "with name",
   lkReported: "🚩 Report received. The author is blocked.",
   lkOpenOne: "Open letter №{k} now? Price: {pts} points or ⭐ {stars} Stars.",
+  gtConsent: "Before you continue, read the terms of use and the privacy policy. The «I agree» button accepts both.",
+  btnTerms: "📄 Terms of use",
+  btnConsentOk: "✅ I agree",
+  gtDone: "✅ Done! You can write letters now.",
 };
