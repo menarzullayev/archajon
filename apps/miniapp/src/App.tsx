@@ -9,7 +9,6 @@ import { Consent } from './screens/Consent.tsx';
 import { Create } from './screens/Create.tsx';
 import { Guess } from './screens/Guess.tsx';
 import { Home } from './screens/Home.tsx';
-import { Language } from './screens/Language.tsx';
 import { Splash } from './screens/Splash.tsx';
 import { Store } from './screens/Store.tsx';
 import { Under13 } from './screens/Under13.tsx';
@@ -39,7 +38,6 @@ export function App({ launch }: { launch: TelegramLaunch }) {
     element: <Shell telegramScheme={launch.scheme} />,
     children: [
       { path: '/', element: <Splash /> },
-      { path: '/language', element: <Language /> },
       { path: '/consent', element: <Consent /> },
       { path: '/age', element: <Age /> },
       { path: '/under-13', element: <Under13 /> },
@@ -76,7 +74,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
   }]), [launch.scheme]);
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
+      <I18nProvider telegramLang={launch.language}>
         <BootProvider launch={launch}><RouterProvider router={router} /></BootProvider>
       </I18nProvider>
     </QueryClientProvider>

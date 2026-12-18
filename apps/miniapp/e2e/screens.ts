@@ -60,7 +60,6 @@ const afterWallet = (n: number, ready: string) => async (p: Page) => { await pro
 /** `freshLang`: the language step must still be pending (no stored language), so only the Uzbek look exists for it. */
 export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean }
 export const SCREENS: ShotScreen[] = [
-  { name: 'language', freshLang: true, open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await p.getByRole('radio').first().waitFor(); } },
   // the full consent screen is what a person WITH a tree sees when a new version of the terms must be accepted
   { name: 'consent', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': { json: { ...NEWBIE.json, hasTree: true } } }); await p.goto(`/${launchHash()}`); await p.getByRole('checkbox').first().waitFor(); } },
   // a new person: the first screen, then the terms and age in a sheet at "make my tree"

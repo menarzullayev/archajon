@@ -126,20 +126,31 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
         if (t && t.owner_id !== user.id) referrerId = t.owner_id;
       }
       // language_code is only set on insert (always uz: ARCHA.32, never Telegram's language) so a later PUT /v1/me or bot choice is not overwritten at the next login.
-      const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; timezone: string; banned_at: Date | null }[]>`
+      const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; language_chosen: boolean; timezone: string; banned_at: Date | null }[]>`
         insert into core.users (id, username, first_name, language_code, is_premium, referrer_id)
         values (${user.id}, ${user.username}, ${user.firstName}, 'uz', ${user.isPremium}, ${referrerId})
         on conflict (id) do update
           set username = excluded.username, first_name = excluded.first_name,
               is_premium = excluded.is_premium, last_seen_at = now()
           where core.users.age_band is distinct from 'under13'
-        returning (xmax = 0) as inserted, region, language_code, timezone, banned_at`;
+        returning (xmax = 0) as inserted, region, language_code, language_chosen, timezone, banned_at`;
       // ARCHA.32: a person who declared under 13 is wiped (core.declare_age) and must not get an account back: the conflict update above is skipped for them
       if (!row) throw new ApiError(403, 'AGE_RESTRICTED');
       // #15: a blocked person still gets a session, but the /v1/* middleware lets it reach only BANNED_MAY (the decision, the appeal, the data rights)
       if (row.inserted) await emit(tx, 'user.registered.v1', { userId: user.id, referrerId });
       return { row, referrerId, restricted: row.banned_at !== null };
     });
+
+    // Onboarding v2: a person who has not chosen a language may already have chosen one in the bot (kept there, nothing in the account when they never opened the Mini App):
+    // ask the bot once per login while nothing is chosen; a bot that does not answer in 0.7 s changes nothing
+    let { language_code: languageCode, language_chosen: languageChosen } = result.row;
+    if (!languageChosen && !result.restricted && deps.botLanguage) {
+      const fromBot = await deps.botLanguage.get(user.id).catch(() => null);
+      if (fromBot && /^[a-z]{2,3}$/.test(fromBot)) {
+        const [set] = await sql<{ language_code: string }[]>`update core.users set language_code = ${fromBot}, language_chosen = true where id = ${user.id} and not language_chosen returning language_code`;
+        if (set) { languageCode = set.language_code; languageChosen = true; }
+      }
+    }
 
     // ARCHA.62 B5: the referral point is no longer paid for opening the app; it is paid when the newcomer creates a tree or guesses on the inviter's tree (routes/trees.ts)
 
@@ -148,7 +159,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     return c.json({
       token,
       expiresIn: config.SESSION_TTL_SECONDS,
-      user: { id: user.id, firstName: user.firstName, languageCode: result.row.language_code, region: result.row.region, timezone: result.row.timezone, isNew: result.row.inserted },
+      user: { id: user.id, firstName: user.firstName, languageCode, languageChosen, region: result.row.region, timezone: result.row.timezone, isNew: result.row.inserted },
       restricted: result.restricted,
     });
   });
@@ -175,14 +186,14 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
       throw e;
     }
     if (!login) { console.warn(`oidc refused: id_token ${idTokenForLog ? diagnoseIdToken(idTokenForLog, { clientId, nonce: body.nonce, nowMs: now() }) : 'not received'}`); throw new ApiError(401, 'UNAUTHORIZED'); }
-    const [u] = await sql<{ id: number; first_name: string; language_code: string; region: string | null; banned_at: Date | null }[]>`
-      select u.id, u.first_name, u.language_code, u.region, u.banned_at from core.users u join core.admin_users a on a.user_id = u.id
+    const [u] = await sql<{ id: number; first_name: string; language_code: string; language_chosen: boolean; region: string | null; banned_at: Date | null }[]>`
+      select u.id, u.first_name, u.language_code, u.language_chosen, u.region, u.banned_at from core.users u join core.admin_users a on a.user_id = u.id
       where u.id = ${login.telegramId} and u.deleted_at is null and u.age_band is distinct from 'under13'`;
     if (!u) { console.warn(`oidc refused: telegram id ${login.telegramId} has no live admin role`); throw new ApiError(401, 'UNAUTHORIZED'); }
     if (u.banned_at) throw new ApiError(403, 'BANNED');
     await sql`update core.users set last_seen_at = now() where id = ${u.id}`;
     const token = signSession(u.id, now(), config.ADMIN_SESSION_TTL_SECONDS, config.SESSION_KEY);
-    return c.json({ token, expiresIn: config.ADMIN_SESSION_TTL_SECONDS, user: { id: u.id, firstName: u.first_name, languageCode: u.language_code, region: u.region, isNew: false }, restricted: false });
+    return c.json({ token, expiresIn: config.ADMIN_SESSION_TTL_SECONDS, user: { id: u.id, firstName: u.first_name, languageCode: u.language_code, languageChosen: u.language_chosen, region: u.region, isNew: false }, restricted: false });
   });
 
   // Everything below /v1 needs a valid, unexpired session token and a non-banned user.
@@ -237,8 +248,11 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // the device time zone (W3): validated, rate limited and applied to the owner's closed wishes by one database function
     if (b.timezone !== undefined) await dbCall(() => sql`select * from core.set_user_timezone(${uid}, ${b.timezone!})`);
     const [u] = await sql<{ region: string | null; language_code: string; timezone: string }[]>`
-      update core.users set region = case when ${b.region !== undefined} then ${b.region ?? null}::text else region end, language_code = coalesce(${b.languageCode ?? null}, language_code)
+      update core.users set region = case when ${b.region !== undefined} then ${b.region ?? null}::text else region end, language_code = coalesce(${b.languageCode ?? null}, language_code),
+        language_chosen = language_chosen or ${b.languageCode !== undefined}
       where id = ${uid} returning region, language_code, timezone`;
+    // onboarding v2: a language chosen in the Mini App is the bot's language too (best effort: the bot may be down, the account already has it)
+    if (b.languageCode !== undefined && deps.botLanguage) void deps.botLanguage.set(uid, b.languageCode).catch(() => undefined);
     return c.json({ region: u?.region ?? null, languageCode: u?.language_code, timezone: u?.timezone });
   });
 

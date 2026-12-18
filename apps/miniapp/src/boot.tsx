@@ -20,7 +20,7 @@ export function BootProvider({ launch, children }: { launch: TelegramLaunch; chi
     if (!launch.initData) { setBoot({ status: 'no-telegram' }); return; }
     setBoot({ status: 'pending' });
     signIn(api, launch.initData, launch.startParam ?? undefined).then(
-      (u) => { if (!live) return; adopt(u.languageCode); if (!('restricted' in u)) void syncTimezone(api, u.timezone); setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }); },
+      (u) => { if (!live) return; adopt(u.languageChosen ? u.languageCode : null); if (!('restricted' in u)) void syncTimezone(api, u.timezone); setBoot({ status: 'ready', ...('restricted' in u ? { restricted: true } : {}) }); },
       (e: unknown) => live && setBoot({ status: 'error', code: e instanceof ApiFailure ? e.code : 'INTERNAL' }),
     );
     return () => { live = false; };

@@ -8,10 +8,10 @@ const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Anvarning arc
   ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Jasur', score: 7, slot: 1 }, { displayName: 'Malika', score: 5, slot: 2 }] };
 
 /** `open`: the server already has the person's terms and age (a returning person); otherwise the gate is closed until the age is declared. */
-async function mockApi(page: Page, open: boolean) {
+async function mockApi(page: Page, open: boolean, account: { code: string; chosen: boolean } = { code: 'uz', chosen: false }) {
   const seen: { authBody?: unknown; treeAuth?: string | undefined; treeCalls: number } = { treeCalls: 0 };
   let accepted = open;
-  await page.route('**/v1/auth', async (r) => { seen.authBody = r.request().postDataJSON(); await r.fulfill({ json: { token: 'sess.sig', expiresIn: 3600, user: { id: 7, firstName: 'Anvar', languageCode: 'uz', region: null, isNew: !open } } }); });
+  await page.route('**/v1/auth', async (r) => { seen.authBody = r.request().postDataJSON(); await r.fulfill({ json: { token: 'sess.sig', expiresIn: 3600, user: { id: 7, firstName: 'Anvar', languageCode: account.code, languageChosen: account.chosen, region: null, isNew: !open } } }); });
   // FLOWS-2: consent and age are recorded on the server; onboarding v2 asks for them when the person acts, not before the first screen
   await page.route('**/v1/me/consents', (r) => r.fulfill(r.request().method() === 'GET'
     ? { json: { required: { terms: 'v1', privacy: 'v1', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted, age: accepted ? { band: '18plus', allowed: true } : { band: null, allowed: false } } }
@@ -24,19 +24,19 @@ async function mockApi(page: Page, open: boolean) {
   return seen;
 }
 
-test('a new person: language -> the first screen with the numbers -> the terms and age only at "make my tree"', async ({ page }) => {
+test('a new person: the first screen with the numbers straight away, the terms and age only at "make my tree"', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   const seen = await mockApi(page, false);
   await page.goto(`/${HASH}`);
 
-  await expect(page.getByRole('heading', { name: 'Tilni tanla' })).toBeVisible();
+  // onboarding v2: no language screen either; the Telegram language is uz here, so the first screen is Uzbek
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light'); // Telegram reported a white background
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
   const mute = page.getByRole('switch', { name: 'Ovozni o\'chirish' });
   await expect(mute).toBeVisible();
   await mute.click();
   await expect(page.getByRole('switch', { name: 'Ovozni yoqish' })).toBeVisible();
-  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
   // no consent or age screen in between: the person sees the tree and the numbers first
   await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
@@ -74,8 +74,22 @@ test('a returning person (terms and age already on the server): the tree from th
   expect(errors).toEqual([]);
 });
 
+/** The same launch with another Telegram app language. */
+const hashFor = (code: string) => `#tgWebAppData=${encodeURIComponent(INIT_DATA.replace('%22uz%22', `%22${code}%22`))}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
+
+test('language: nobody chose -> the Telegram language; the account language (chosen in the bot) beats it', async ({ page, context }) => {
+  await mockApi(page, false, { code: 'uz', chosen: false });
+  await page.goto(`/${hashFor('ru')}`);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');   // Russian Telegram, nothing chosen: no language screen, Russian
+  await expect(page.getByRole('heading', { name: 'У тебя пока нет ёлки' })).toBeVisible();
+
+  const second = await context.newPage();
+  await mockApi(second, false, { code: 'tr', chosen: true });
+  await second.goto(`/${hashFor('ru')}`);
+  await expect(second.locator('html')).toHaveAttribute('lang', 'tr');   // the bot chose Turkish: Telegram's Russian is not used
+});
+
 test('outside Telegram (no launch params) the user sees the open-in-Telegram message, not a crash', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Davom etish', exact: true }).click(); // language; consent needs a session, so the open-in-Telegram message replaces it
   await expect(page.getByText(/Telegram ichida och/)).toBeVisible();
 });

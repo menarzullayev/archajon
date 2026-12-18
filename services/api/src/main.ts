@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { httpBotAdmin, httpLedgerAdmin } from './admin/ports.ts';
+import { httpBotAdmin, httpBotLanguage, httpLedgerAdmin } from './admin/ports.ts';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { connect } from './db.ts';
@@ -13,7 +13,8 @@ const sql = connect(config.DATABASE_URL_CORE);
 const secrets = config.FIELD_KEYS && config.ANON_PEPPER ? pgSecrets(sql, parseKeyRing(config.FIELD_KEYS), config.ANON_PEPPER) : undefined;
 const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), now: Date.now, ...(secrets ? { secrets } : {}),
   ...(config.TG_OIDC_CLIENT_ID && config.TG_OIDC_CLIENT_SECRET ? { oidc: telegramOidcPort({ clientId: config.TG_OIDC_CLIENT_ID, clientSecret: config.TG_OIDC_CLIENT_SECRET }) } : {}),
-  admin: { ledger: httpLedgerAdmin(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), bot: httpBotAdmin(config.BOT_URL, config.INTERNAL_HMAC_KEY) } });
+  admin: { ledger: httpLedgerAdmin(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), bot: httpBotAdmin(config.BOT_URL, config.INTERNAL_HMAC_KEY) },
+  botLanguage: httpBotLanguage(config.BOT_URL, config.INTERNAL_HMAC_KEY) });
 
 const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: config.PORT_API });
 console.log(`api listening on 127.0.0.1:${config.PORT_API}`);

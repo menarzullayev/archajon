@@ -5,6 +5,7 @@ import type { Sql } from 'postgres';
 import { z } from 'zod';
 import { safeEqual, verifyInternal } from './hmac.js';
 import { registerSupportAdmin } from './admin-internal.js';
+import { registerLanguageSync } from './language-internal.js';
 import { BlockedError, type Button, type PayQueuePort, type StatePort, type TelegramPort } from './ports.js';
 import type { SupportStaff } from './support.js';
 
@@ -96,6 +97,7 @@ export function createApp(d: AppDeps) {
     }
   });
 
+  if (d.state) registerLanguageSync(app, { state: d.state, hmacKey: d.hmacKey });
   if (d.supportStaff && d.state) registerSupportAdmin(app, { support: d.supportStaff, tg: d.tg, state: d.state, hmacKey: d.hmacKey });
 
   return Object.assign(app, { drain: async () => { while (pending.size) await Promise.all([...pending]); } });

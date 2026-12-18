@@ -24,7 +24,7 @@ vi.mock('../api/index.ts', () => ({
 
 function mount(initial: string) {
   const router = createMemoryRouter([
-    { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> }, { path: '/language', element: <p>language</p> },
+    { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> },
   ], { initialEntries: [initial] });
   render(<I18nProvider><RouterProvider router={router} /></I18nProvider>);
   return router;
