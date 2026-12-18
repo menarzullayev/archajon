@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
 import { links, t, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
-import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName } from '../src/bot.js';
+import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName, newYearLeft } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
 import { createNotifier, VALUE_KINDS, type NotificationsPort, type QueuedNotification } from '../src/notifier.js';
@@ -875,5 +875,14 @@ describe('ARCHA.58: the Telegram adapter for editing and deleting a message', ()
     expect(calls.at(-1)).toMatchObject({ m: 'delete', id: 9 });
     st.fail = err(400, 'Bad Request: message to delete not found');
     await expect(tgp.deleteMessage(5, 9)).resolves.toBeUndefined();
+  });
+});
+
+describe('newYearLeft: days and hours to 1 January 00:00 (UTC+5)', () => {
+  it('counts to the Tashkent midnight, never negative', () => {
+    expect(newYearLeft(new Date('2026-12-18T00:00:00+05:00'))).toEqual({ d: 14, h: 0 });
+    expect(newYearLeft(new Date('2026-12-31T20:30:00+05:00'))).toEqual({ d: 0, h: 3 });
+    expect(newYearLeft(new Date('2027-01-01T00:00:00+05:00'))).toEqual({ d: 365, h: 0 });   // the new year has come: the next one is counted
+    expect(newYearLeft(new Date('2026-12-31T23:59:59+05:00'))).toEqual({ d: 0, h: 0 });
   });
 });

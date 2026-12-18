@@ -41,6 +41,7 @@ export const ar: Record<Key, string> = {
   btnQorbobo: "🎅 ابدأ في البوت", btnTop: "🏆 الترتيب", btnCard: "🎁 بطاقة", btnVideo: "🎬 فيديو", btnLetters: "💌 الأمنيات", btnPrivacy: "🔒 الخصوصية",
   inlineShareTitle: "🎄 إرسال شجرتي", inlineShareText: "🎄 شجرتي: ما مدى معرفتك بي؟ أجب عن الأسئلة:",
   inlineCreateTitle: "✨ أنشئ شجرة", inlineCreateText: "🎄 Archajon: ما مدى معرفة أصدقائك بك؟ أنشئ شجرة:",
+  inlineCountTitle: '⏳ العد التنازلي والتفاؤل', inlineCountDesc: 'كم يوم بقي + أمنية رأس السنة', inlineCountText: '🎆 حتى رأس السنة: {d} يوم {h} ساعة\n\n✨ فال رأس السنة:\n{wish}',
   startPitch: "🎄 Archajon — لعبة رأس السنة!\n\n🤔 ما مدى معرفة أصدقائك بك؟\n\n✨ أجب عن 10 أسئلة وتصبح شجرتك جاهزة.\n🎁 يخمّن أصدقاؤك إجاباتك، فتظهر أسماؤهم على شجرتك على شكل كرات زينة.\n🏆 الأصدقاء الذين يعرفونك أكثر يتقدمون في الترتيب.\n💌 تُفتح الرسائل عند منتصف ليل 1 يناير.\n\n🎄 أنشئ شجرتك واختبر أصدقاءك!\nاضغط على الزر أدناه للبدء 👇",
   startTreeNamed: "🎁 صديقك {name} صنع شجرة! ما مدى معرفتك به؟",
   btnMakeTree: "🎄 اصنع شجرتي", btnHow: "❓ كيف تعمل", btnGuess: "🎯 خمّن",

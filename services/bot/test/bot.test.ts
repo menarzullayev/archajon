@@ -265,6 +265,15 @@ describe('inline mode', () => {
     h.api.fail = false;
     expect(h.tg.inline.at(-1)!.results[0]!.id).toBe('create');
   });
+  it('every query also carries the countdown + fortune result: days and hours filled in, a wish, no placeholder left', async () => {
+    const me = { ...U, id: uid() };
+    await h.deliver(iq(me));
+    const r = h.tg.inline.at(-1)!.results.find((x) => x.id === 'countdown')!;
+    expect(r).toBeTruthy();
+    expect(r.text).not.toMatch(/\{(d|h|wish)\}/);
+    expect(r.text).toMatch(/\d+/);
+    expect(r.buttons?.[0]?.[0]).toMatchObject({ url: expect.stringContaining('t.me/') });
+  });
 });
 
 describe('POST /internal/notify', () => {

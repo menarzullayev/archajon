@@ -41,6 +41,7 @@ export const tr: Record<Key, string> = {
   btnQorbobo: "🎅 Botta başlat", btnTop: "🏆 Sıralama", btnCard: "🎁 Kart", btnVideo: "🎬 Video tebrik", btnLetters: "💌 Dilekler", btnPrivacy: "🔒 Gizlilik",
   inlineShareTitle: "🎄 Ağacımı gönder", inlineShareText: "🎄 Benim ağacım: beni ne kadar iyi tanıyorsun? Soruları yanıtla:",
   inlineCreateTitle: "✨ Ağaç oluştur", inlineCreateText: "🎄 Archajon: arkadaşların seni ne kadar iyi tanıyor? Bir ağaç oluştur:",
+  inlineCountTitle: '⏳ Yılbaşı sayacı ve fal', inlineCountDesc: 'Kaç gün kaldı + yılbaşı dileği', inlineCountText: '🎆 Yılbaşına: {d} gün {h} saat\n\n✨ Yılbaşı falı:\n{wish}',
   startPitch: "🎄 Archajon — bir yılbaşı oyunu!\n\n🤔 Arkadaşlarınız sizi ne kadar iyi tanıyor?\n\n✨ 10 soruyu yanıtlayın, ağacınız hazır hale gelsin.\n🎁 Arkadaşlarınız cevaplarınızı tahmin eder, isimleri ağacınızda süs topları olarak yer alır.\n🏆 Sizi en iyi bilenler sıralamada yükselir.\n💌 Mektuplar 1 Ocak gece yarısı açılır.\n\n🎄 Ağacınızı oluşturun ve arkadaşlarınızı sınayın!\nBaşlamak için aşağıdaki düğmeye dokunun 👇",
   startTreeNamed: "🎁 Arkadaşınız {name} bir yılbaşı ağacı hazırladı! Onu ne kadar iyi tanıyorsunuz?",
   btnMakeTree: "🎄 Ağacımı hazırla", btnHow: "❓ Nasıl çalışır", btnGuess: "🎯 Tahmin et",
