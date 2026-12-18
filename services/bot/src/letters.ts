@@ -1,5 +1,5 @@
 import type { Bot, Context } from 'grammy';
-import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS } from '@archajon/shared';
+import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
 import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type SentLetter, type TelegramPort } from './ports.js';
 
@@ -221,7 +221,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           if (!self) name = (await d.api.targets(uid)).targets.find((x) => x.treeId === a)?.name ?? t(l, 'ltAnon');
           await d.drafts.begin(uid, self ? 'self' : a!, name);
           const left = fill(t(l, 'ltLeft'), { n: s.limits.remaining });
-          const text = self ? fill(t(l, 'ltAskSelf'), { date: dateIn(s.selfOpensAt ?? d.now(), await zone(ctx)), left }) : fill(t(l, 'ltAsk'), { name, left });
+          const text = self ? fill(t(l, 'ltAskSelf'), { date: dateIn(s.selfOpensAt ?? d.now(), await zone(ctx)), left }) : fill(t(l, 'ltAsk'), { name, nameGa: l === 'uz' ? uzDative(name) : name, left });
           await show(ctx, { text, buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] });
           break;
         }
@@ -278,7 +278,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     const text = ctx.message.text.trim();
     if ([...text].length > LETTER_MAX_CHARS) return d.reply(ctx, t(l, 'ltTooLong'));
     await d.drafts.setText(ctx.from.id, text);
-    await d.reply(ctx, fill(t(l, 'ltPreview'), { text: clip(text, LETTER_MAX_CHARS), name: dr.name }), [[{ text: t(l, 'btnLtSeal'), callbackData: 'lt:seal' }, { text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
+    await d.reply(ctx, fill(t(l, 'ltPreview'), { text: clip(text, LETTER_MAX_CHARS), name: dr.name, nameGa: l === 'uz' ? uzDative(dr.name) : dr.name }), [[{ text: t(l, 'btnLtSeal'), callbackData: 'lt:seal' }, { text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
   });
 
   return { open: home };
