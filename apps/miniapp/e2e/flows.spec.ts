@@ -370,7 +370,7 @@ test('owner deletes a guess after a confirm step, then restores it', async ({ pa
   expect(seen.posts.map((p) => p.path).filter((x) => x !== '/v1/auth')).toEqual(['/v1/guesses/41', '/v1/guesses/41/restore']); // delete then restore
 });
 
-for (const [name, code, status, text] of [['a delete', 'FORBIDDEN', 403, "Bu amalga ruxsat yo'q."], ['an expired restore', 'RESTORE_EXPIRED', 410, 'Muddati tugagan.']] as const) test(`guess ${name} shows the API error`, async ({ page }) => {
+for (const [name, code, status, text] of [['a delete', 'FORBIDDEN', 403, "Bu amalni bajarishga ruxsating yo'q."], ['an expired restore', 'RESTORE_EXPIRED', 410, 'Muddati tugagan.']] as const) test(`guess ${name} shows the API error`, async ({ page }) => {
   await mockApi(page, { ...AUTH, 'GET /v1/me/balance': { json: { balance: 0 } }, 'GET /v1/trees/me': { json: OWNER },
     'DELETE /v1/guesses/41': code === 'FORBIDDEN' ? { status, json: { error: code } } : { json: { deleted: true } },
     'POST /v1/guesses/41/restore': { status, json: { error: code } } });
