@@ -70,7 +70,7 @@ describe('first-flow screens (Uzbek copy)', () => {
   });
   it('under 13 goes to the stop screen and nothing about the age is stored', async () => {
     const r = mount('/age');
-    fireEvent.click(screen.getByRole('radio', { name: '13 dan kichik' }));
+    fireEvent.click(screen.getByRole('radio', { name: '13 yoshdan kichik' }));
     fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/under-13'));
     expect(localStorage.getItem('archajon.onboarding')).toBeNull();

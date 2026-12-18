@@ -39,7 +39,7 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
   await page.getByRole('checkbox', { name: /Foydalanish shartlari/ }).click();
   await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
-  await page.getByRole('radio', { name: '18 va undan katta' }).click();
+  await page.getByRole('radio', { name: '18 yosh va undan katta' }).click();
   await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
   await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();

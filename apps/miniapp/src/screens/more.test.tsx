@@ -431,12 +431,12 @@ describe('owner deletes and restores a guess (W5)', () => {
     await open('Dilnoza');
     fireEvent.click(screen.getByRole('button', { name: "Sharni o'chirish" }));
     fireEvent.click(screen.getByRole('button', { name: 'Tasdiqlash' }));
-    await screen.findByText("Bu amalga ruxsat yo'q.");
+    await screen.findByText("Bu amalni bajarishga ruxsating yo'q.");
     expect(screen.getByRole('dialog')).toBeTruthy();
     expect(screen.queryByText(REMOVED)).toBeNull();
   });
 
-  it.each([['RESTORE_EXPIRED', 410, 'Muddati tugagan.', false], ['RESTORE_CONFLICT', 409, "Hozir bu amalni bajarib bo'lmaydi.", true], ['RATE_LIMITED', 429, 'Juda tez-tez. Birozdan keyin urinib ko\'r.', true]] as const)(
+  it.each([['RESTORE_EXPIRED', 410, 'Muddati tugagan.', false], ['RESTORE_CONFLICT', 409, "Hozir bu amalni bajarib bo'lmaydi.", true], ['RATE_LIMITED', 429, 'So\'rovlar juda tez-tez yuborilyapti. Birozdan keyin urinib ko\'r.', true]] as const)(
     'restore error %s shows its text; an expired one drops the Restore button, the others keep it for a retry', async (code, status, text, keeps) => {
       h.handler = route({ 'GET /v1/trees/me': () => json(TREE_OWN), [`DELETE /v1/guesses/${GID}`]: () => json({ deleted: true }), [`POST /v1/guesses/${GID}/restore`]: () => json({ error: code }, status) });
       await open('Dilnoza');

@@ -207,7 +207,7 @@ test('gift: already claimed (409) and too soon after a zone change (429) show a 
   await expect(page.getByText('Bu allaqachon bajarilgan.').first()).toBeVisible();
   answer = { status: 429, json: { error: 'CLAIM_TOO_SOON' } };
   await page.getByRole('button', { name: "Sovg'ani olish" }).click();
-  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'r.').first()).toBeVisible();
+  await expect(page.getByText('So\'rovlar juda tez-tez yuborilyapti. Birozdan keyin urinib ko\'r.').first()).toBeVisible();
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(2);
 });
 
