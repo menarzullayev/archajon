@@ -177,7 +177,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   const profileOf = (ctx: Context): LinkProfile => ({ firstName: ctx.from?.first_name ?? '', username: ctx.from?.username });
   const linkErr = (l: Lang, e: unknown): string => {
     const code = e instanceof LettersError ? e.code : '';
-    return code === 'LINK_TAKEN' ? t(l, 'errLinkTaken') : code === 'OWN_LINK' ? t(l, 'errOwnLink') : code === 'LINK_EXPIRED' ? t(l, 'errExpired') : code === 'LINK_NOT_FOUND' ? t(l, 'errNotFound')
+    return code === 'MAINTENANCE' ? t(l, 'errMaintenance') : code === 'LINK_TAKEN' ? t(l, 'errLinkTaken') : code === 'OWN_LINK' ? t(l, 'errOwnLink') : code === 'LINK_EXPIRED' ? t(l, 'errExpired') : code === 'LINK_NOT_FOUND' ? t(l, 'errNotFound')
       : code === 'BLOCKED' ? t(l, 'errLetterBlocked') : code === 'LINK_PENDING_LIMIT' ? t(l, 'errLinkPending') : code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : t(l, 'tempError');
   };
   /** The chat copy of the Mini App gate (terms + privacy, then an age band), shown before a link letter is written or taken. `arg`: 'n' (new letter) or 'c:<code>' (the link being opened). */
@@ -200,7 +200,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     await show(ctx, linkListView(l, await d.api.linkList(uidOf(ctx)), await zone(ctx), page, d.botLink));
     return toast;
   };
-  const failText = (l: Lang, e: unknown): string => (e instanceof LettersError && e.code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : e instanceof LettersError && e.code === 'ALREADY_OPEN' ? t(l, 'errAlreadyOpen') : e instanceof LettersError && e.code === 'NOTHING_TO_OPEN' ? t(l, 'errNothingToOpen') : e instanceof LettersError && e.code === 'SELF_SEALED' ? t(l, 'errSelfSealed') : t(l, 'tempError'));
+  const failText = (l: Lang, e: unknown): string => (e instanceof LettersError && e.code === 'MAINTENANCE' ? t(l, 'errMaintenance') : e instanceof LettersError && e.code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : e instanceof LettersError && e.code === 'ALREADY_OPEN' ? t(l, 'errAlreadyOpen') : e instanceof LettersError && e.code === 'NOTHING_TO_OPEN' ? t(l, 'errNothingToOpen') : e instanceof LettersError && e.code === 'SELF_SEALED' ? t(l, 'errSelfSealed') : t(l, 'tempError'));
 
   const inbox = async (ctx: Context, page: number, toast?: string) => {
     const l = d.langOf(ctx);

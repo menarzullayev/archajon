@@ -8,6 +8,7 @@ export class FakeLedgerForSmoke implements LedgerPort {
 export class FakeApiForSmoke implements ApiPort {
   /** one known tree for the deep-link scenario */
   constructor(private tree?: TreeSummary & { ownerId: number }) {}
+  async maintenance() { return false; }
   async getTreeByOwner() { return null; }
   async getTree(id: string) { return this.tree && this.tree.treeId === id ? this.tree : null; }
   async confirmMember() {}

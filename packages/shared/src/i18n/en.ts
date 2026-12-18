@@ -739,4 +739,5 @@ export const en: Record<Key, string> = {
   btnTerms: "📄 Terms of use",
   btnConsentOk: "✅ I agree",
   gtDone: "✅ Done! You can write letters now.",
+  errMaintenance: "Maintenance is under way: payments and spending points are paused for a moment. Please try again shortly.",
 };

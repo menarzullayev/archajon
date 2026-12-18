@@ -113,7 +113,7 @@ export async function unlock(d: Deps, uid: number, id: number) {
   if (l.open) return { opened: true as const, charged: 0 };
   let spent;
   try { spent = await d.ledger.spend({ userId: uid, itemId: 'letter_unlock', idempotencyKey: `unlocklink:${uid}:${id}`, ref: `linkletter:${id}` }); }
-  catch (e) { throw e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS' ? new ApiError(409, 'INSUFFICIENT_POINTS') : new ApiError(502, 'PAYMENT_UNAVAILABLE'); }
+  catch (e) { if (e instanceof ApiError) throw e; throw e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS' ? new ApiError(409, 'INSUFFICIENT_POINTS') : new ApiError(502, 'PAYMENT_UNAVAILABLE'); }
   await d.sql`update core.link_letters set unlocked_at = coalesce(unlocked_at, now()) where id = ${id} and recipient_id = ${uid}`;
   return { opened: true as const, charged: spent.charged, balance: spent.balance };
 }
@@ -127,7 +127,7 @@ export async function invoice(d: Deps, uid: number, id: number) {
   try {
     const inv = await d.ledger.createInvoice({ userId: uid, itemId: 'letter_unlock_stars', lang, ownerId: uid, letterId: id, link: true });
     return { invoiceId: inv.invoiceId, link: inv.link, stars: inv.stars, expiresAt: inv.expiresAt };
-  } catch (e) {
+  } catch (e) { if (e instanceof ApiError) throw e;
     throw e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES' ? new ApiError(429, 'TOO_MANY_OPEN_INVOICES') : new ApiError(502, 'PAYMENT_UNAVAILABLE');
   }
 }

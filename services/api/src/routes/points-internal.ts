@@ -57,7 +57,7 @@ export function registerPointsInternal(app: Hono<AppEnv>, { sql, config, ledger,
     try {
       const r = await ledger.spend({ userId: uid, itemId: b.itemId, idempotencyKey: `chat:${uid}:${b.itemId}:${b.key}` });
       return c.json({ charged: r.charged, balance: r.balance, duplicate: r.duplicate, proUntil: r.proUntil ?? null });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = SPEND_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
@@ -72,7 +72,7 @@ export function registerPointsInternal(app: Hono<AppEnv>, { sql, config, ledger,
     try {
       const inv = await ledger.createInvoice({ userId: uid, itemId: pack.id, lang: await langOf(uid) });
       return c.json({ link: inv.link, stars: inv.stars, points: pack.points });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = INVOICE_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
@@ -88,7 +88,7 @@ export function registerPointsInternal(app: Hono<AppEnv>, { sql, config, ledger,
     try {
       const r = await ledger.transfer({ fromUserId: uid, toUserId: b.toUserId, amount: b.amount, idempotencyKey: `tr:${uid}:${b.key}` });
       return c.json({ balance: r.balance, duplicate: r.duplicate });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = TRANSFER_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }

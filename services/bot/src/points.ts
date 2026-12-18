@@ -176,9 +176,9 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
           s = await rating(l, uid, a === 'i' ? 'invites' : 'guesses', Number.isInteger(page) && page >= 1 && page <= 10 ? page : 1);
         } else if (what === 'rules') s = rules(l);
         else s = await home(l, uid);
-      } catch {
+      } catch (e) {
         const to = what === 'ask' || what === 'buy' ? 'pts:spend' : what === 'pack' ? 'pts:packs' : what === 'amt' ? 'pts:send' : 'pts:home';
-        s = { text: t(l, 'ptsError'), buttons: retry(l, cb.data, to) };
+        s = { text: t(l, e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError'), buttons: retry(l, cb.data, to) };
       }
       if (cb.message && !(await c.editHere(ctx, s.text, s.buttons))) await c.reply(ctx, s.text, s.buttons);
     } finally {
@@ -212,6 +212,7 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
         : code === 'TRANSFER_DAILY_LIMIT' ? fill(t(l, 'ptsSendLimit'), { limit: pts(l, SEND_POINTS_DAILY_LIMIT) })
         : code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
         : code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
+        : code === 'MAINTENANCE' ? t(l, 'errMaintenance')
         : t(l, 'ptsError');
     }
     await c.reply(ctx, text, next);

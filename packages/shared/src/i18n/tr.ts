@@ -736,4 +736,5 @@ export const tr: Record<Key, string> = {
   btnTerms: "📄 Kullanım koşulları",
   btnConsentOk: "✅ Kabul ediyorum",
   gtDone: "✅ Hazır! Artık mektup yazabilirsiniz.",
+  errMaintenance: "Şu anda teknik çalışma yapılıyor: ödeme ve puan harcama geçici olarak durduruldu. Lütfen biraz sonra tekrar deneyin.",
 };

@@ -736,4 +736,5 @@ export const ar: Record<Key, string> = {
   btnTerms: "📄 شروط الاستخدام",
   btnConsentOk: "✅ أوافق",
   gtDone: "✅ تم! يمكنك الآن كتابة الرسائل.",
+  errMaintenance: "تجري الآن أعمال صيانة: الدفع وإنفاق النقاط متوقفان مؤقتًا. حاول مرة أخرى بعد قليل.",
 };

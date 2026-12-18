@@ -83,6 +83,8 @@ export class FakeApi implements ApiPort {
   byId = new Map<string, TreeSummary & { ownerId: number }>();
   fail = false;
   treeDelayMs = 0;
+  maintenanceOn = false;
+  async maintenance() { if (this.fail) throw new Error('api down'); return this.maintenanceOn; }
   async getTreeByOwner(userId: number) {
     if (this.treeDelayMs) await new Promise((r) => setTimeout(r, this.treeDelayMs));
     if (this.fail) throw new Error('api down');

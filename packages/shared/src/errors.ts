@@ -81,6 +81,7 @@ export const ERRORS = {
   REGION_REQUIRED: e(409, 'errRegionRequired', 'api'),
   EXPORT_EXPIRED: e(410, 'errExpired', 'api'),
   NOT_CONFIGURED: e(503, 'errNotReady', 'api'),
+  MAINTENANCE: e(503, 'errMaintenance', 'api'),
   PAYMENT_UNAVAILABLE: e(502, 'errPaymentUnavailable', 'api'),
   OWN_TREE: e(403, 'errOwnTree', 'api'),
   NOT_OWNER: e(403, 'errNotOwner', 'api'),

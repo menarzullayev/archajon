@@ -135,6 +135,7 @@ describe('response contract', () => {
 
     // bot -> api, then the group secrets that depend on it
     await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });
+    await hit('get', '/internal/maintenance', { internal: true });
     await hit('get', '/internal/users/:id/tree', { internal: true, path: { id: '1' } });
     await hit('get', '/internal/trees/:id', { internal: true, path: { id: treeId } });
     await hit('get', '/v1/admin/actions', { token: staff });
