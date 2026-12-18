@@ -125,7 +125,7 @@ export const uz = {
   uiUnder13Body: "Archajon 13 yoshdan boshlab o'ynaladi. Hech qanday ma'lumoting saqlanmadi. Katta bo'lganingda kutib qolamiz!",
   uiTelegramLang: 'Telegram tili',
   uiContinueSilent: 'Ovozsiz davom etish',
-  uiConsentNote: "Archajon javoblaringni faqat o'yin uchun saqlaydi. Rozilik berish ixtiyoriy emas, lekin istalgan vaqtda ma'lumotlaringni o'chirishing mumkin.",
+  uiConsentNote: "Archajon javoblaringni faqat o'yin uchun saqlaydi. Istalgan vaqtda o'chirishing mumkin.",
   uiConsentNoSub: "Kanalga majburiy obuna yo'q",
   uiAgeLock: "Yoshing boshqalarga ko'rsatilmaydi",
   uiU13Erased: "Yoshing haqidagi javob ham o'chirildi.",

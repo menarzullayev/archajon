@@ -122,7 +122,7 @@ export const tr: Record<Key, string> = {
   uiUnder13Body: "Archajon 13 yaş ve üzeri içindir. Verilerinizden hiçbiri kaydedilmedi. Büyüdüğünüzde sizi bekliyor olacağız!",
   uiTelegramLang: 'Telegram dili',
   uiContinueSilent: 'Sessiz devam et',
-  uiConsentNote: 'Archajon yanıtlarınızı yalnızca oyun için saklar. Onay zorunludur, ama verilerinizi istediğiniz zaman silebilirsiniz.',
+  uiConsentNote: 'Archajon yanıtlarınızı yalnızca oyun için saklar. İstediğiniz zaman silebilirsiniz.',
   uiConsentNoSub: 'Zorunlu kanal aboneliği yok',
   uiAgeLock: 'Yaşınız başkalarına gösterilmez',
   uiU13Erased: 'Yaşınızla ilgili yanıt da silindi.',
