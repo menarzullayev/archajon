@@ -9,7 +9,7 @@ export function Sheet({ open, onOpenChange, title, description, children }: { op
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="sheet-overlay fixed inset-0 z-40 bg-scrim" />
-        <Dialog.Content className="sheet-content pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88%] max-w-md flex-col gap-3 overflow-y-auto rounded-t-(--radius-sheet) bg-surface-2 px-5 pt-3 pb-6 shadow-sheet">
+        <Dialog.Content className="sheet-content pb-safe fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[88%] max-w-md flex-col gap-3 overflow-y-auto [&>*]:shrink-0 rounded-t-(--radius-sheet) bg-surface-2 px-5 pt-3 pb-6 shadow-sheet">
           <div aria-hidden className="mx-auto h-1 w-10 rounded-full bg-line" />
           <Dialog.Title className="font-heading text-h4 font-bold">{title}</Dialog.Title>
           {description ? <Dialog.Description className="m-0 text-muted">{description}</Dialog.Description> : <Dialog.Description className="sr-only">{title}</Dialog.Description>}
