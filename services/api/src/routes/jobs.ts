@@ -1,3 +1,4 @@
+import { needFeature } from '../features.ts';
 import { randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
@@ -46,7 +47,8 @@ const FILE_TYPES: Record<string, string> = { png: 'image/png', jpg: 'image/jpeg'
  * The ONE way a job starts (the public POST /v1/jobs and the bot's card jobs): the ledger spend and the job row share one key, so a retry after any
  * failure converges on one job and one charge; when the job cannot be created, what THIS call charged is given back.
  */
-export async function startJob({ sql, ledger }: Pick<Deps, 'sql' | 'ledger'>, uid: number, kind: string, params: object, idempotencyKey: string, item: string | null): Promise<{ jobId: string; created: boolean; charged: number }> {
+export async function startJob({ sql, ledger, featureOn }: Pick<Deps, 'sql' | 'ledger' | 'featureOn'>, uid: number, kind: string, params: object, idempotencyKey: string, item: string | null): Promise<{ jobId: string; created: boolean; charged: number }> {
+  await needFeature({ featureOn }, 'ai_jobs');   // before anything is charged
   const key = `job:${uid}:${idempotencyKey}`;
   let charged = 0;
   let chargedNow = false;
@@ -84,14 +86,15 @@ export async function jobFile({ sql, config }: Pick<Deps, 'sql' | 'config'>, uid
   return new Response(Readable.toWeb(createReadStream(full)) as ReadableStream, { headers: { 'content-type': FILE_TYPES[m[2]!]!, 'content-length': String(info.size), 'content-disposition': `attachment; filename="archajon-${id.slice(0, 8)}.${m[2]}"`, 'cache-control': 'no-store' } });
 }
 
-export function registerJobs(app: Hono<AppEnv>, { sql, ledger, config }: Deps): void {
+export function registerJobs(app: Hono<AppEnv>, deps: Deps): void {
+  const { sql, ledger, config } = deps;
   app.post('/v1/jobs', async (c) => {
     const uid = c.get('userId');
     const b = await parseBody(c, JobBody);
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`jb:${uid}`}, 3600, ${JOBS_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
 
-    const r = await startJob({ sql, ledger }, uid, b.kind, b.params, b.idempotencyKey, JOB_ITEM[b.kind]);
+    const r = await startJob(deps, uid, b.kind, b.params, b.idempotencyKey, JOB_ITEM[b.kind]);
     return c.json(r, 202);
   });
 
