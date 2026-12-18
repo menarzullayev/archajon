@@ -14463,6 +14463,77 @@
         }
       }
     },
+    "/internal/maintenance": {
+      "get": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Is the maintenance switch (ui.maintenance) on? The bot asks before a Stars payment is let through (bot, HMAC)",
+        "operationId": "getInternalMaintenance",
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "on": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "on"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/internal/users/{id}/tree": {
       "get": {
         "tags": [

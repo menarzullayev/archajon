@@ -53,6 +53,12 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   const guard = (c: Ctx): Promise<string> => internalBody(c, config.INTERNAL_HMAC_KEY, now());
   const summary = (r: { id: string; title: string; owner_id: number; n: number; owner_name?: string | null }) => ({ treeId: r.id, title: r.title, guessCount: r.n, ownerId: r.owner_id, ownerName: r.owner_name ?? null });
 
+  // the bot asks before it lets a Stars payment through (pre_checkout): maintenance on = refuse
+  app.get('/internal/maintenance', async (c) => {
+    await guard(c);
+    return c.json({ on: (await deps.maintenanceOn?.()) === true });
+  });
+
   app.get('/internal/users/:id/tree', async (c) => {
     await guard(c);
     const uid = Number(c.req.param('id'));

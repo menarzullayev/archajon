@@ -130,6 +130,7 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       consent: async (u, profile) => { await op(u, { op: 'consent', profile }); },
       age: async (u, band, profile) => z.object({ result: z.enum(['ok', 'same', 'locked', 'blocked']) }).parse(await op(u, { op: 'age', band, profile })).result,
     },
+    async maintenance() { return z.object({ on: z.boolean() }).parse(await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/maintenance`)).on; },
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
       return j === null ? null : Tree.parse(j);

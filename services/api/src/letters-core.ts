@@ -219,7 +219,7 @@ async function closedIds(d: Deps, uid: number): Promise<number[]> {
 async function spendPoints(d: Deps, req: { userId: number; itemId: string; idempotencyKey: string; ref: string }) {
   try {
     return await d.ledger.spend(req);
-  } catch (e) {
+  } catch (e) { if (e instanceof ApiError) throw e;
     if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');
     throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
   }
@@ -238,7 +238,7 @@ export async function earlyInvoice(d: Deps, uid: number, letterId: number | null
   try {
     const inv = await d.ledger.createInvoice({ userId: uid, itemId: all ? 'letters_unlock_all_stars' : 'letter_unlock_stars', lang, ownerId: uid, ...(letterId !== null ? { letterId } : {}) });
     return { invoiceId: inv.invoiceId, link: inv.link, stars: inv.stars, expiresAt: inv.expiresAt };
-  } catch (e) {
+  } catch (e) { if (e instanceof ApiError) throw e;
     if (e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES') throw new ApiError(429, 'TOO_MANY_OPEN_INVOICES');
     throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
   }

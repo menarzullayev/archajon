@@ -464,6 +464,8 @@ export function createBot(d: BotDeps): Bot {
     const l = langOf(ctx);
     const input = { userId: q.from.id, invoicePayload: q.invoice_payload, totalAmount: q.total_amount, currency: q.currency };
     try {
+      // maintenance: no money is taken, the person is told why (an API that does not answer never blocks a payment)
+      if (await withTimeout(d.api.maintenance(), 3000).catch(() => false)) { await d.tg.answerPreCheckoutQuery(q.id, false, t(l, 'errMaintenance')); return; }
       const r = await withTimeout(d.ledger.preCheckout(input), 8000);
       if (r.ok) await d.tg.answerPreCheckoutQuery(q.id, true);
       else await d.tg.answerPreCheckoutQuery(q.id, false, r.error);

@@ -79,7 +79,7 @@ export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void 
     if (!to || to.banned_at) throw new ApiError(404, 'NOT_FOUND');
     try {
       return c.json(await ledger.transfer({ fromUserId: uid, toUserId: b.toUserId, amount: b.amount, idempotencyKey: `tr:${uid}:${b.key}` }));
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = TRANSFER_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }

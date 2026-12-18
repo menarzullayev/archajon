@@ -88,6 +88,8 @@ export interface DraftPort {
 export interface ApiPort {
   /** ARCHA.63: the chat's letters. */
   letters: LettersApi;
+  /** Is the maintenance switch on (payments paused)? Asked before a Stars payment is let through. */
+  maintenance(): Promise<boolean>;
   /** The caller's own tree, or null when the user has none. */
   getTreeByOwner(userId: number): Promise<TreeSummary | null>;
   /** Existence check for a deep-link tree id; null when unknown. Never returns answers. */

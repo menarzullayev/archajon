@@ -739,5 +739,6 @@ export const uz = {
   btnTerms: "📄 Foydalanish shartlari",
   btnConsentOk: "✅ Roziman",
   gtDone: "✅ Tayyor! Endi maktub yozishing mumkin.",
+  errMaintenance: "Hozir texnik ishlar ketmoqda: to'lov va ball sarfi vaqtincha o'chirilgan. Birozdan keyin qayta urinib ko'r.",
 };
 export type Key = keyof typeof uz;

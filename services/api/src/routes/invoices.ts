@@ -31,7 +31,7 @@ export function registerInvoices(app: Hono<AppEnv>, { sql, ledger }: Deps): void
     try {
       const inv = await ledger.createInvoice({ userId: uid, itemId: b.itemId, lang, ...(b.treeId ? { treeId: b.treeId } : {}), ...(ownerId ? { ownerId } : {}) });
       return c.json({ invoiceId: inv.invoiceId, link: inv.link, stars: inv.stars, expiresAt: inv.expiresAt }, 201);
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = MAP[e.code]; throw new ApiError(m?.[0] ?? 502, m?.[1] ?? 'PAYMENT_UNAVAILABLE'); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');   // the ledger is down or answered garbage: the cause stays in the logs of the ledger
     }

@@ -55,7 +55,7 @@ export async function startJob({ sql, ledger }: Pick<Deps, 'sql' | 'ledger'>, ui
       const s = await ledger.spend({ userId: uid, itemId: item, idempotencyKey: key });
       chargedNow = !s.duplicate;
       charged = chargedNow ? s.charged : 0;
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');
       if (e instanceof LedgerError && e.code === 'KEY_REUSED') throw new ApiError(409, 'JOB_KEY_REUSED');
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');

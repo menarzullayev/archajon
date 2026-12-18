@@ -207,6 +207,21 @@ describe('payments', () => {
     h.ledger.preCheckoutResult = { ok: true };
     expect(h.tg.preCheckout.at(-1)).toEqual({ id: expect.any(String), ok: false, error: 'Narx oʻzgargan' });
   });
+  it('maintenance on -> pre_checkout is refused with the maintenance text and the ledger is not asked', async () => {
+    h.api.maintenanceOn = true;
+    const calls = h.ledger.preCalls.length;
+    await h.deliver(pre());
+    h.api.maintenanceOn = false;
+    expect(h.tg.preCheckout.at(-1)).toMatchObject({ ok: false, error: expect.stringContaining('Maintenance') });
+    expect(h.ledger.preCalls.length).toBe(calls);
+  });
+  it('the API not answering the maintenance question never blocks a payment', async () => {
+    h.api.fail = true;
+    const u = pre('payload-y');
+    await h.deliver(u);
+    h.api.fail = false;
+    expect(h.tg.preCheckout.at(-1)).toMatchObject({ id: u.pre_checkout_query.id, ok: true });
+  });
   it('ledger HTTP failure on pre_checkout -> safe refusal, bot keeps working', async () => {
     h.ledger.failPre = true;
     await h.deliver(pre());

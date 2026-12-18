@@ -8,6 +8,7 @@ import { trackSafe } from './funnel.ts';
 import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { assertGate, consentedSql } from './gate.ts';
+import { guardLedger, maintenanceReader } from './maintenance.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
 import { registerAdmin } from './routes/admin.ts';
@@ -50,7 +51,9 @@ export const MeBody = z
   .strictObject({ /** null = "Boshqa" (ARCHA.57 G7): the person leaves the regional ranking */ region: z.enum(REGIONS).nullable().optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined);
 
-export function createApp(deps: Deps): Hono<AppEnv> {
+export function createApp(rawDeps: Deps): Hono<AppEnv> {
+  const maintenanceOn = maintenanceReader(rawDeps.sql, rawDeps.now);
+  const deps: Deps = { ...rawDeps, ledger: guardLedger(rawDeps.ledger, maintenanceOn), maintenanceOn };
   const { sql, config, ledger, now } = deps;
   const app = new Hono<AppEnv>();
   const limits = deps.limits ?? { perUser: 240, writesPerUser: 60, authPerIp: 30 };

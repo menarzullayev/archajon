@@ -81,7 +81,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     try {
       const r = await ledger.createInvoice({ userId: uid, itemId: CARD_ALL_ITEM, lang: b.lang });
       return c.json({ link: r.link, stars: r.stars });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError && e.status < 500 && e.code === 'UNKNOWN_ITEM') throw new ApiError(404, 'UNKNOWN_ITEM');
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
@@ -96,7 +96,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     try {
       const r = await ledger.createInvoice({ userId: uid, itemId: PACK_ITEMS[b.pack], lang: b.lang });
       return c.json({ link: r.link, stars: r.stars });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError && e.status < 500 && e.code === 'UNKNOWN_ITEM') throw new ApiError(404, 'UNKNOWN_ITEM');
       if (e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES') throw new ApiError(429, 'TOO_MANY_OPEN_INVOICES');
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
@@ -148,7 +148,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     try {
       const r = await ledger.spend({ userId: uid, itemId: CARD_ALL_POINTS_ITEM, idempotencyKey: `card:${uid}:all:${b.key}` });
       return c.json({ charged: r.charged, balance: r.balance, duplicate: r.duplicate });
-    } catch (e) {
+    } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS') throw new ApiError(409, 'INSUFFICIENT_POINTS');
       if (e instanceof LedgerError && e.code === 'ALREADY_OWNED') throw new ApiError(409, 'ALREADY_OWNED');
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');

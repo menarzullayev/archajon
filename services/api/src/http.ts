@@ -9,6 +9,8 @@ export interface Deps {
   sql: Sql;
   config: Config;
   ledger: LedgerClient;
+  /** set by createApp: is the maintenance switch on (cached 10 s) */
+  maintenanceOn?: () => Promise<boolean>;
   /** Injectable clock (ms). Letters use the DB clock, not this one. */
   now: () => number;
   /** requests per 60 s window: any call, writes only, and /v1/auth per client IP. Tests lower them. */
