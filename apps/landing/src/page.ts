@@ -46,7 +46,7 @@ ${alternates}
 <meta property="og:title" content="${esc(t.title)}">
 <meta property="og:description" content="${esc(t.description)}">
 <meta property="og:url" content="${TOKENS.base}/?lang=${lang}">
-<meta property="og:image" content="${TOKENS.base}/l/og.jpg">
+<meta property="og:image" content="${TOKENS.base}/l/og.jpg?v=1">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/l/favicon.png" type="image/png">
