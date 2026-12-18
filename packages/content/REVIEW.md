@@ -26,7 +26,7 @@ near-duplicates (character-bigram Dice >= 0.80 on normalised bodies, within one 
 - Ids follow `<topic>-<lang>-<NNN>`; never reuse or renumber.
 
 ### uz (Latin, Uzbekistan)
-Spoken everyday register ("siz", not bookish); ASCII apostrophe in o' g' ma'no; no Cyrillic, no 2026-alphabet letters in stored data (converted at render time); Russian loanwords only where people really say them; check -ngiz/-ingiz endings, sevgilingiz vs turmush o'rtog'ingiz tone; hospitality/Navruz/dastarkhan references are fine, religious acts are not.
+Spoken everyday register, always "sen" to the player and the people around them (owner decision 2026-12-18, same as the whole product; not "siz", not bookish); ASCII apostrophe in o' g' ma'no; no Cyrillic, no 2026-alphabet letters in stored data (converted at render time); Russian loanwords only where people really say them; check -ng/-ing possessives (archang, do'sting, sevging) and that no -ngiz/-ingiz/-siz verb forms remain, sevgilingiz vs turmush o'rtog'ingiz tone; hospitality/Navruz/dastarkhan references are fine, religious acts are not.
 
 ### ru (Russian-speaking users of Uzbekistan and region)
 «Вы» form, neutral register, no bureaucratic phrasing. Avoid gendered past tense in the player's own voice (Russian marks gender: «любил/любила»): prefer present tense or infinitive-free wording; a masculine-only past form excludes half of the players. Check ё, case agreement, «Вы...» sentence that the options complete. Local colour (плов, чайхана, самса, Навруз) welcome, kept natural.
