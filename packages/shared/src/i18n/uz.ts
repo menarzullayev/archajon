@@ -734,6 +734,6 @@ export const uz = {
   lkStOpened: "📩 ochilgan",
   lkAsName: "ism bilan",
   lkReported: "🚩 Shikoyat qabul qilindi. Muallif bloklandi.",
-  lkOpenOne: "№{k} maktubni hozir ochasanmi? Narxi: {pts} ball.",
+  lkOpenOne: "№{k} maktubni hozir ochasanmi? Narxi: {pts} ball yoki ⭐ {stars} Stars.",
 };
 export type Key = keyof typeof uz;

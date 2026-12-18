@@ -337,7 +337,11 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         case 'l': toast = await linkList(ctx, Number(a) || 0); break;
         case 'o': {
           const k = (await d.api.linkList(uid)).received.findIndex((x) => x.id === Number(a)) + 1;
-          await show(ctx, { text: fill(t(l, 'lkOpenOne'), { k: k || Number(a), pts: POINT_COSTS.letter_unlock }), buttons: [[{ text: fill(t(l, 'btnLtOpenPts'), { n: POINT_COSTS.letter_unlock }), callbackData: `lk:op:${a}:${b}` }], [{ text: t(l, 'btnBack'), callbackData: `lk:l:${b}` }]] });
+          const rows: Button[][] = [[{ text: fill(t(l, 'btnLtOpenPts'), { n: POINT_COSTS.letter_unlock }), callbackData: `lk:op:${a}:${b}` }]];
+          const inv = await d.api.linkInvoice(uid, Number(a)).catch(() => null);   // no invoice (Telegram or ledger hiccup): the points button still works
+          if (inv) rows.push([{ text: fill(t(l, 'btnLtOpenStars'), { n: inv.stars }), url: inv.link }]);
+          rows.push([{ text: t(l, 'btnBack'), callbackData: `lk:l:${b}` }]);
+          await show(ctx, { text: fill(t(l, 'lkOpenOne'), { k: k || Number(a), pts: POINT_COSTS.letter_unlock, stars: LETTER_UNLOCK_STARS.one }), buttons: rows });
           break;
         }
         case 'op': { await d.api.linkUnlock(uid, Number(a)); toast = await linkList(ctx, Number(b) || 0, t(l, 'ltOpenedOne')); break; }

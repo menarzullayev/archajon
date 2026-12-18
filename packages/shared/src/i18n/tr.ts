@@ -731,5 +731,5 @@ export const tr: Record<Key, string> = {
   lkStOpened: "📩 açıldı",
   lkAsName: "adıyla",
   lkReported: "🚩 Şikâyet alındı. Yazar engellendi.",
-  lkOpenOne: "№{k} mektubu şimdi açalım mı? Fiyat: {pts} puan.",
+  lkOpenOne: "№{k} mektubu şimdi açalım mı? Fiyat: {pts} puan veya ⭐ {stars} Stars.",
 };

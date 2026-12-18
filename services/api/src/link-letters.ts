@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { LINK_LETTER, linkLetterProblem } from '@archajon/shared';
+import { LANGS, LINK_LETTER, linkLetterProblem } from '@archajon/shared';
 import { ApiError } from './errors.ts';
 import type { Deps } from './http.ts';
 import { LedgerError } from './ledger-client.ts';
@@ -116,6 +116,20 @@ export async function unlock(d: Deps, uid: number, id: number) {
   catch (e) { throw e instanceof LedgerError && e.code === 'INSUFFICIENT_POINTS' ? new ApiError(409, 'INSUFFICIENT_POINTS') : new ApiError(502, 'PAYMENT_UNAVAILABLE'); }
   await d.sql`update core.link_letters set unlocked_at = coalesce(unlocked_at, now()) where id = ${id} and recipient_id = ${uid}`;
   return { opened: true as const, charged: spent.charged, balance: spent.balance };
+}
+
+/** A Telegram Stars invoice (the same price as a tree letter, letter_unlock_stars) to open one closed link letter; the worker opens it when the payment arrives. */
+export async function invoice(d: Deps, uid: number, id: number) {
+  const l = await mine(d, uid, id);
+  if (l.open) throw new ApiError(409, 'ALREADY_OPEN');
+  const [me] = await d.sql<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
+  const lang = (LANGS as readonly string[]).includes(me?.language_code ?? '') ? (me!.language_code as (typeof LANGS)[number]) : 'uz';
+  try {
+    const inv = await d.ledger.createInvoice({ userId: uid, itemId: 'letter_unlock_stars', lang, ownerId: uid, letterId: id, link: true });
+    return { invoiceId: inv.invoiceId, link: inv.link, stars: inv.stars, expiresAt: inv.expiresAt };
+  } catch (e) {
+    throw e instanceof LedgerError && e.code === 'TOO_MANY_OPEN_INVOICES' ? new ApiError(429, 'TOO_MANY_OPEN_INVOICES') : new ApiError(502, 'PAYMENT_UNAVAILABLE');
+  }
 }
 
 /** The recipient stops the author from writing to them again (same user_blocks the tree letters use). */

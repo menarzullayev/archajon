@@ -64,6 +64,8 @@ export interface LettersApi {
   linkUnlock(userId: number, id: number): Promise<{ opened: true; charged: number }>;
   linkBlock(userId: number, id: number, on: boolean): Promise<void>;
   linkReport(userId: number, id: number): Promise<void>;
+  /** A Telegram Stars invoice link to open one closed link letter. */
+  linkInvoice(userId: number, id: number): Promise<{ link: string; stars: number }>;
   linkDelete(userId: number, id: number): Promise<void>;
 }
 

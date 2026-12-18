@@ -141,6 +141,13 @@ describe('the lists', () => {
     h.api.linkReceived = [rcv(9)]; h.api.linkSent = [snt(5)];
     await press('lk:o:9:0');
     expect(lastEdit().text).toContain('№1');
+    expect(JSON.stringify(lastEdit().buttons)).toContain('https://t.me/$link9');   // the Stars button
+    expect(lastEdit().text).toContain('15');
+    h.api.invoiceFail = true;
+    await press('lk:o:9:0');
+    expect(JSON.stringify(lastEdit().buttons)).not.toContain('$link');   // no invoice: the points button stays
+    expect(JSON.stringify(lastEdit().buttons)).toContain('lk:op:9:0');
+    h.api.invoiceFail = false;
     await press('lk:op:9:0');
     expect(calls('linkUnlock')[0]!.args).toEqual([9]);
     expect(toast()).toBe(T('ltOpenedOne'));
