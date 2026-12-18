@@ -69,8 +69,27 @@ describe('i18n: one source for the bot and the Mini App', () => {
     expect(tn('ar', 'uiBalance', 15)).toBe('{n} نقطة');
     expect(tn('ar', 'uiBalance', 0)).toBe('لا نقاط');
     expect(tn('tr', 'uiBalance', 1)).toBe(t('tr', 'uiBalance'));
-    expect(tn('en', 'uiBalance', 1)).toBe(t('en', 'uiBalance'));
+    expect(tn('tr', 'uiBalance', 5)).toBe(t('tr', 'uiBalance'));
     expect(tn('ar', 'uiQuestionOf', 3)).toBe(t('ar', 'uiQuestionOf'));
+  });
+  it('en and ru plural forms: the right noun per count, same {placeholders} as the dictionary text', () => {
+    for (const lang of ['en', 'ru'] as const) {
+      for (const [k, f] of Object.entries(PLURALS[lang]!) as [Key, Record<string, string>][]) {
+        for (const [c, text] of Object.entries(f)) expect(tokens(text, /\{\w+\}/g), `${lang}.${k}.${c}`).toEqual(tokens(t(lang, k), /\{\w+\}/g));
+      }
+    }
+    expect(tn('en', 'uiBalance', 1)).toBe('{n} point');
+    expect(tn('en', 'uiBalance', 2)).toBe('{n} points');
+    expect(tn('en', 'ltLeft', 1)).toContain('1 more letter today'.replace('1', '{n}'));
+    expect(tn('ru', 'uiBalance', 1)).toBe('{n} балл');
+    expect(tn('ru', 'uiBalance', 2)).toBe('{n} балла');
+    expect(tn('ru', 'uiBalance', 5)).toBe('{n} баллов');
+    expect(tn('ru', 'uiBalance', 11)).toBe('{n} баллов');
+    expect(tn('ru', 'uiBalance', 21)).toBe('{n} балл');
+    expect(tn('ru', 'uiBalance', 22)).toBe('{n} балла');
+    expect(tn('ru', 'startPlayers', 1002)).toBe('👥 Уже сыграли {n} человека');
+    expect(tn('ru', 'uiSendLimit', 1)).toBe('До {n} балла в сутки');
+    expect(tn('ru', 'uiSendLimit', 3)).toBe(t('ru', 'uiSendLimit'));
   });
   it('no text contains a template leftover such as ${...} or an unbalanced brace', () => {
     for (const l of LANGS) for (const k of keys) expect(t(l, k), `${l}.${k}`).not.toMatch(/\$\{|\{(?!\w+\})|(?<!\{\w{0,40})\}/);
