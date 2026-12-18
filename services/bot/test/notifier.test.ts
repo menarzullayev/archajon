@@ -24,7 +24,7 @@ describe('notification sender', () => {
     const b = await enqueue(5102, 'moderation_action', { kind: 'ban', actionId: 7 }, 'n-mod-b');
     expect(await notifier.drain()).toBe(2);
     const ru = tg.sent.find((s) => s.chatId === 5101)!, en = tg.sent.find((s) => s.chatId === 5102)!;
-    expect(ru.text).toContain('Ваши данные готовы');
+    expect(ru.text).toContain('Твои данные готовы');
     expect(en.text).toContain('moderator decision');
     expect((en.buttons![0]![0] as { webApp: string }).webApp).toBe(`${BASE}/app/?startapp=decision_7`);
     expect((await status(a!)).status).toBe('sent');
