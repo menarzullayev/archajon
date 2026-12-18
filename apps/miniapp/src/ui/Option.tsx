@@ -15,9 +15,9 @@ export function Option({ value, index, children, mark }: { value: string; index?
 }
 
 /** A compact single-choice row with a check mark at the end (language, age). */
-export function ChoiceRow({ value, leading, children, badge }: { value: string; leading?: ReactNode; children: ReactNode; badge?: ReactNode }) {
+export function ChoiceRow({ value, leading, children, badge, compact = false }: { value: string; leading?: ReactNode; children: ReactNode; badge?: ReactNode; compact?: boolean }) {
   return (
-    <Radio.Item value={value} className="press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) border-2 border-transparent bg-surface px-4 py-2 text-start text-lg data-[state=checked]:border-accent data-[state=checked]:bg-surface-2">
+    <Radio.Item value={value} className={`press flex w-full items-center gap-3 rounded-(--radius-base) border-2 border-transparent bg-surface px-4 py-2 text-start ${compact ? 'min-h-12 text-base' : 'min-h-option text-lg'} data-[state=checked]:border-accent data-[state=checked]:bg-surface-2`}>
       {leading}
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{children}{badge}</span>
       <Radio.Indicator aria-hidden className="text-accent-text"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-4 9.200 2.800 2.800L16 9.500" /></svg></Radio.Indicator>

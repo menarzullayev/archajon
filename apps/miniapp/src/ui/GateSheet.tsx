@@ -59,7 +59,7 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
         <>
           <h3 className="m-0 mt-1 text-h4">{t('uiAgeTitle')}</h3>
           <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="grid grid-cols-2 gap-2">
-            {BANDS.map(([v, k]) => <ChoiceRow key={v} value={v}>{t(k)}</ChoiceRow>)}
+            {BANDS.map(([v, k]) => <ChoiceRow key={v} value={v} compact>{t(k)}</ChoiceRow>)}
           </Radio.Root>
           <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
         </>
