@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { loadEnv, toConfig } from './config.js';
 import { startHealth } from './health.js';
 import { sweep } from './janitor.js';
-import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
+import { anthropicLlm, geminiLlm, geminiVideo, openaiImage, openaiLlm } from './providers.js';
 import { remotionCard, remotionGreeting, warmBundle } from './render.js';
 import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
@@ -17,9 +17,17 @@ const config = toConfig(env);
 const log = (m: string) => console.log(`[worker ${new Date().toISOString()}] ${m}`);
 
 const missing = (what: string) => ({ generate: async () => { throw new Error(`${what} not configured`); } });
-const llm: LlmPort = env.LLM_PROVIDER === 'gemini'
-  ? env.GEMINI_API_KEY ? geminiLlm(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY')
-  : env.OPENAI_API_KEY ? openaiLlm(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
+const pickLlm = (): LlmPort => {
+  switch (env.LLM_PROVIDER) {
+    case 'gemini':
+      return env.GEMINI_API_KEY ? geminiLlm(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY');
+    case 'anthropic':
+      return env.ANTHROPIC_API_KEY ? anthropicLlm(env.ANTHROPIC_API_KEY) : missing('ANTHROPIC_API_KEY');
+    default:
+      return env.OPENAI_API_KEY ? openaiLlm(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
+  }
+};
+const llm: LlmPort = pickLlm();
 const image: ImagePort = env.OPENAI_API_KEY ? openaiImage(env.OPENAI_API_KEY) : missing('OPENAI_API_KEY');
 const video: VideoPort = env.GEMINI_API_KEY ? geminiVideo(env.GEMINI_API_KEY) : missing('GEMINI_API_KEY');
 const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }), card: remotionCard({ browserExecutable: env.CHROME_EXECUTABLE, concurrency: 2 }) };
