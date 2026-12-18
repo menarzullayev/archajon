@@ -22,6 +22,10 @@ const Env = z.object({
   /** built apps/admin served under /admin/ (same rules as MINIAPP_DIST_DIR); unset = off */
   ADMIN_DIST_DIR: z.string().min(1).optional(),
   /** the built legal pages (pnpm --filter @archajon/api build:legal -> services/api/legal-dist), served as /privacy and /terms; unset = off */
+  /** the public https origin (no trailing slash); the landing page writes it into its canonical and share-card links. Unset = the origin of the request. */
+  PUBLIC_BASE_URL: z.string().url().refine((u) => u.startsWith('https://') && !u.endsWith('/'), 'https URL without trailing slash').optional(),
+  /** built apps/landing: the landing page at / and its files under /l/ (same rules as the other dist directories); unset = off */
+  LANDING_DIST_DIR: z.string().min(1).optional(),
   LEGAL_DIST_DIR: z.string().min(1).optional(),
   /** where the bot's internal admin routes (support tickets) live */
   BOT_URL: z.string().url().default('http://127.0.0.1:8032'),

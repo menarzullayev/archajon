@@ -5,11 +5,12 @@ TypeScript monorepo (pnpm). Har servis alohida jarayon (supervisord). Bitta Post
 ## Servislar va egalik
 | Servis | Port | Schema (yagona yozuvchi) | Vazifa |
 |---|---|---|---|
-| `services/api` | 8030 | `core` | Mini App backend (Hono): initData tekshiruvi, daraxt, savollar, taxminlar, maktublar, reyting, Santa, jamoa archasi. Statik Mini App ham shu domen ostida |
+| `services/api` | 8030 | `core` | Mini App backend (Hono): initData tekshiruvi, daraxt, savollar, taxminlar, maktublar, reyting, Santa, jamoa archasi. Statik Mini App ham shu domen ostida; landing sahifa `/` da (`apps/landing`, qarang `docs/ops/LANDING.md`) |
 | `services/ledger` | 8031 | `ledger` | Ball va to'lovlar: ball ledger'i, Stars to'lovlari (`pre_checkout`, `successful_payment`, refund), Pro obuna, entitlement'lar. **Pul va ballga faqat shu servis yozadi** |
 | `services/bot` | 8032 | `bot` | grammY webhook: komandalar, inline, guest mode, guruh o'yinlari, bildirishnomalar. Mantiq yo'q: API va ledger'ni chaqiradi |
 | `services/worker` | 8033 | `jobs` | AI rasm/video, she'r (ChatGPT/Gemini), Remotion video (`apps/video`). Navbat = `jobs.jobs` (SKIP LOCKED) |
 | `apps/miniapp` | statik | – | Vite + three.js Mini App (hozirgi `archajon-3d` shu yerga ko'chadi) |
+| `apps/landing` | statik | – | Domen bosh sahifasi (`/`): 7 til, SVG va nurli 3D archa; API xizmati beradi (`docs/ops/LANDING.md`) |
 | `apps/video` | – | – | Remotion kompozitsiyalari, worker chaqiradi |
 
 Umumiy kod: `packages/shared` (narx katalogi, zod shartnomalar, konfiguratsiya, hodisalar), `packages/db` (migratsiyalar + testlar).
