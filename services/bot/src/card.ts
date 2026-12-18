@@ -582,7 +582,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           const rows: Button[][] = [[{ text: t.btnVideoPoints.replace('{points}', pts), callbackData: 'c:vfull', style: 'primary' }]];
           if (pack.ok) rows.push([{ text: t.btnVideoStars.replace('{stars}', String(pack.stars)), url: pack.link }]);
           rows.push(cancelBtn(l, 'c:xp'));
-          const msg = await tg.sendVideo(chatId, bytes, t.sampleCaption.replace('{points}', pts).replace('{stars}', pack.ok ? String(pack.stars) : '8'), rows);
+          const msg = await tg.sendVideo(chatId, bytes, t.sampleCaption.replaceAll('{points}', pts).replaceAll('{stars}', pack.ok ? String(pack.stars) : '8'), rows);
           await quiet(tg.deleteMessage(chatId, note));
           if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
           d.promptId = msg;   // the sample is a side message of the finished card: "cancel" (c:xp) removes it
