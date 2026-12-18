@@ -262,10 +262,10 @@ describe('M1/M4: writing a letter in the chat', () => {
   it('the whole way: choose, send the text, see the preview, seal; the API gets the tree, the text and self=false', async () => {
     h.api.lettersTargets = [{ treeId: 'tree-a', name: 'Madina' }];
     await press('lt:w:tree-a');
-    expect(lastEdit().text).toBe(T('ltAsk', { name: 'Madina', left: T('ltLeft', { n: 20 }) }));
+    expect(lastEdit().text).toBe(T('ltAsk', { name: 'Madina', nameGa: 'Madinaga', left: T('ltLeft', { n: 20 }) }));
     expect(lastEdit().text).toContain('3');   // the early words are announced to the author before writing
     await say('  Yangi yil muborak!  ');
-    expect(last().text).toBe(T('ltPreview', { text: 'Yangi yil muborak!', name: 'Madina' }));
+    expect(last().text).toBe(T('ltPreview', { text: 'Yangi yil muborak!', name: 'Madina', nameGa: 'Madinaga' }));
     expect(last().buttons).toEqual([[{ text: T('btnLtSeal'), callbackData: 'lt:seal' }, { text: T('btnLtCancel'), callbackData: 'lt:x' }]]);
     await say('Yangi yil muborak, Madina!');   // a second text replaces the first
     await press('lt:seal');
