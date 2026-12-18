@@ -145,6 +145,7 @@ export class FakeApi implements ApiPort {
     linkList: async (u) => this.lc('linkList', u, [], { received: this.linkReceived, sent: this.linkSent }),
     linkUnlock: async (u, id) => this.lc('linkUnlock', u, [id], { opened: true as const, charged: 3 }),
     linkBlock: async (u, id, on) => this.lc('linkBlock', u, [id, on], undefined),
+    linkInvoice: async (u, id) => { if (this.invoiceFail) throw new Error('no invoice'); return this.lc('linkInvoice', u, [id], { link: `https://t.me/$link${id}`, stars: 15 }); },
     linkReport: async (u, id) => this.lc('linkReport', u, [id], undefined),
     linkDelete: async (u, id) => this.lc('linkDelete', u, [id], undefined),
   };

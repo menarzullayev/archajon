@@ -13,7 +13,7 @@ export const EventSchemas = {
   'gift.paid.v1': z.object({ orderId: z.string().uuid(), treeId: z.string().uuid(), senderId: z.number().int(), ownerId: z.number().int(), giftId: z.string(), stars: z.number().int().positive() }),
   'payment.refunded.v1': z.object({ userId: z.number().int(), chargeId: z.string(), kind: z.enum(['points_pack', 'subscription', 'item']), stars: z.number().int().positive() }),
   'refund.rejected.v1': z.object({ userId: z.number().int(), chargeId: z.string() }),
-  'letter.unlock_paid.v1': z.object({ ownerId: z.number().int(), letterId: z.number().int().positive().nullable(), chargeId: z.string(), stars: z.number().int().positive() }),
+  'letter.unlock_paid.v1': z.object({ ownerId: z.number().int(), letterId: z.number().int().positive().nullable(), chargeId: z.string(), stars: z.number().int().positive(), link: z.boolean().optional() }),
   'gift.refunded.v1': z.object({ orderId: z.string().uuid() }),
   'job.finished.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), ok: z.boolean() }),
 } as const;

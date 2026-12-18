@@ -61,6 +61,8 @@ export const InvoiceRequest = z.strictObject({
   ownerId: z.number().int().positive().optional(),
   /** ARCHA.63 M9: the closed letter an early opening is bought for (itemId letter_unlock_stars); with letters_unlock_all_stars it is absent and ownerId names the box owner */
   letterId: z.number().int().positive().optional(),
+  /** letters by link (migration 0046): letterId names a core.link_letters row, not a tree letter */
+  link: z.boolean().optional(),
 });
 export type InvoiceRequest = z.infer<typeof InvoiceRequest>;
 export const InvoiceResponse = z.object({ invoiceId: z.string().uuid(), link: z.string().url(), stars: z.number().int().positive(), expiresAt: z.string() });

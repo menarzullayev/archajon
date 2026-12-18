@@ -95,6 +95,21 @@ describe('outbox reactions on real databases', () => {
     expect((await admin`select count(*)::int as n from core.letter_unlocks where owner_id = ${owner}`)[0]!.n).toBe(2);
   });
 
+  it('a paid Stars unlock of a LINK letter opens it for its recipient only, a replay changes nothing, an already open one is left alone', async () => {
+    const author = await user(); const rec = await user(); const stranger = await user();
+    const [l] = await admin<{ id: number }[]>`insert into core.link_letters(code, author_id, body, recipient_id, claimed_at, opens_at) values (${'Zz' + String(author).padStart(14, '0').slice(-14)}, ${author}, 'Yangi yil muborak, do''st', ${rec}, now(), now() + interval '30 days') returning id`;
+    const open = async () => (await admin`select core.link_letter_is_open(${l!.id}) as o`)[0]!.o as boolean;
+    const h = outboxHandler('ledger', port);
+    const ev = (ownerId: number, chargeId: string) => ({ topic: 'letter.unlock_paid.v1', payload: { ownerId, letterId: Number(l!.id), chargeId, stars: 15, link: true } });
+    await h({ id: 40, ...ev(stranger, 'ch-ls') });
+    expect(await open()).toBe(false);
+    await h({ id: 41, ...ev(rec, 'ch-l1') });
+    const at = (await admin`select unlocked_at from core.link_letters where id = ${l!.id}`)[0]!.unlocked_at as Date;
+    expect(await open()).toBe(true);
+    await h({ id: 41, ...ev(rec, 'ch-l1') });
+    expect(((await admin`select unlocked_at from core.link_letters where id = ${l!.id}`)[0]!.unlocked_at as Date).getTime()).toBe(at.getTime());
+  });
+
   it('gift paid and gift refunded work against the real core (record_gift / remove_gift) and repeat safely', async () => {
     const owner = await user(); const sender = await user();
     const [t] = await admin<{ id: string }[]>`insert into core.trees(owner_id, title, topic) values (${owner}, 'g', 'friends') returning id`;

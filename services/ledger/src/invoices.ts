@@ -11,7 +11,7 @@ export type Item =
   /** ARCHA.61: a premium chat-card design, owned for good once paid */
   | { kind: 'design'; itemId: string; stars: number; designId: string }
   /** ARCHA.63 M9: an early opening paid with Stars: one closed letter (letterId) or the whole box of ownerId (letterId null) */
-  | { kind: 'letter_unlock'; itemId: string; stars: number; letterId: number | null; ownerId: number };
+  | { kind: 'letter_unlock'; itemId: string; stars: number; letterId: number | null; ownerId: number; link: boolean };
 export type Resolved = { ok: true; item: Item; invoiceId: string | null } | { ok: false; error: string };
 
 export const INVOICE_TTL_MINUTES = 60;
@@ -76,7 +76,7 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
   if (inv.item_id === LETTER_ONE || inv.item_id === LETTER_ALL) {
     const ownerId = Number(m['ownerId']); const letterId = inv.item_id === LETTER_ONE ? Number(m['letterId']) : null;
     if (!Number.isInteger(ownerId) || (inv.item_id === LETTER_ONE && !Number.isInteger(letterId))) return BAD;
-    return { ok: true, invoiceId: inv.id, item: { kind: 'letter_unlock', itemId: inv.item_id, stars: inv.stars, letterId, ownerId } };
+    return { ok: true, invoiceId: inv.id, item: { kind: 'letter_unlock', itemId: inv.item_id, stars: inv.stars, letterId, ownerId, link: m['link'] === true } };
   }
   if (inv.item_id === PRO_SUBSCRIPTION.id) return { ok: true, invoiceId: inv.id, item: { kind: 'subscription', itemId: inv.item_id, stars: inv.stars } };
   const points = Number(m['points']);
@@ -175,13 +175,13 @@ async function createLetterInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Pro
   const reuse = await d.sql<{ id: string; link: string; stars: number; expires_at: Date }[]>`
     select id, link, stars, expires_at from ledger.invoices
     where user_id = ${r.userId} and item_id = ${r.itemId} and status = 'created' and expires_at > now() and link is not null
-      and coalesce(meta->>'letterId', '') = ${key} and meta->>'ownerId' = ${String(r.ownerId)} and stars = ${stars}
+      and coalesce(meta->>'letterId', '') = ${key} and coalesce(meta->>'link', '') = ${r.link ? 'true' : ''} and meta->>'ownerId' = ${String(r.ownerId)} and stars = ${stars}
     order by created_at desc limit 1`;
   if (reuse[0]) return { ok: true, invoiceId: reuse[0].id, link: reuse[0].link, stars: reuse[0].stars, expiresAt: reuse[0].expires_at.toISOString() };
   const [open] = await d.sql<{ n: number }[]>`select count(*)::int as n from ledger.invoices where user_id = ${r.userId} and status = 'created' and expires_at > now()`;
   if (open!.n >= MAX_OPEN_INVOICES) return { ok: false, code: 429, error: 'TOO_MANY_OPEN_INVOICES' };
   const payload = `inv:${randomUUID()}`;
-  const meta = all ? { ownerId: r.ownerId } : { ownerId: r.ownerId, letterId: r.letterId };
+  const meta = { ownerId: r.ownerId, ...(all ? {} : { letterId: r.letterId }), ...(r.link ? { link: true } : {}) };
   const [inv] = await d.sql<{ id: string; expires_at: Date }[]>`
     insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta)
     values (${r.userId}, ${r.itemId}, ${stars}, ${payload}, 'created', now() + make_interval(mins => ${INVOICE_TTL_MINUTES}), ${d.sql.json(meta as never)})

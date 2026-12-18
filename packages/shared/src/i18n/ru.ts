@@ -734,5 +734,5 @@ export const ru: Record<Key, string> = {
   lkStOpened: "📩 открыто",
   lkAsName: "с именем",
   lkReported: "🚩 Жалоба принята. Автор заблокирован.",
-  lkOpenOne: "Открыть письмо №{k} сейчас? Цена: {pts} баллов.",
+  lkOpenOne: "Открыть письмо №{k} сейчас? Цена: {pts} баллов или ⭐ {stars} Stars.",
 };

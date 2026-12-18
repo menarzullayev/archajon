@@ -733,5 +733,5 @@ export const kk: Record<Key, string> = {
   lkStOpened: "📩 ашылған",
   lkAsName: "атымен",
   lkReported: "🚩 Шағым қабылданды. Автор бұғатталды.",
-  lkOpenOne: "№{k} хатты қазір ашасыз ба? Бағасы: {pts} ұпай.",
+  lkOpenOne: "№{k} хатты қазір ашасыз ба? Бағасы: {pts} ұпай немесе ⭐ {stars} Stars.",
 };

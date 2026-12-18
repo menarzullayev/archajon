@@ -734,5 +734,5 @@ export const en: Record<Key, string> = {
   lkStOpened: "📩 opened",
   lkAsName: "with name",
   lkReported: "🚩 Report received. The author is blocked.",
-  lkOpenOne: "Open letter №{k} now? Price: {pts} points.",
+  lkOpenOne: "Open letter №{k} now? Price: {pts} points or ⭐ {stars} Stars.",
 };

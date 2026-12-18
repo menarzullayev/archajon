@@ -731,5 +731,5 @@ export const ar: Record<Key, string> = {
   lkStOpened: "📩 مفتوحة",
   lkAsName: "باسم",
   lkReported: "🚩 تم استلام البلاغ. تم حظر الكاتب.",
-  lkOpenOne: "هل تفتح الرسالة №{k} الآن؟ السعر: {pts} نقطة.",
+  lkOpenOne: "هل تفتح الرسالة №{k} الآن؟ السعر: {pts} نقطة أو ⭐ {stars} Stars.",
 };
