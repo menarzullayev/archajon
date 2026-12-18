@@ -47,22 +47,17 @@ a:focus-visible, .pill:focus-visible { outline: 3px solid var(--mint); outline-o
 .chip b { font-weight: 700; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
 .flake { font-style: normal; color: var(--mint); }
-.hero-tree { position: relative; aspect-ratio: 400 / 520; width: min(100%, 520px); max-height: 640px; margin-inline: auto; }
-.tree-art, .tree3d { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tree3d { opacity: 0; transition: opacity .8s; overflow: hidden; -webkit-mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 58%, transparent 100%); }
+.hero-tree { position: relative; aspect-ratio: 1; width: min(100%, 560px); margin-inline: auto; background: radial-gradient(closest-side, rgba(253, 187, 65, .14), transparent 75%); }
+.tree-art, .tree3d { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 62% 56% at 50% 50%, #000 58%, transparent 100%); }
+.tree-art { object-fit: contain; }
+.tree3d { opacity: 0; transition: opacity .8s; overflow: hidden; }
+/* a device that can run the 3D tree never shows the picture: it waits behind the soft glow, the picture is only for the devices that cannot */
+.wants3d .tree-art { opacity: 0; }
 .is3d .tree3d { opacity: 1; }
-.is3d .tree-art { opacity: 0; transition: opacity .8s .2s; }
 .glow-canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .glow-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .orn-label { --s: 0; padding: 2px 9px; border-radius: 999px; background: var(--gold); color: #012727; font: 700 .8rem var(--head); transform: scale(var(--s)); transition: opacity .2s; }
 .orn-label.hidden { opacity: 0; }
-@keyframes tw { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-@keyframes sway { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-@keyframes breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
-.twinkle { animation: tw 2.8s ease-in-out infinite; }
-.bauble { transform-box: fill-box; transform-origin: 50% -30%; animation: sway 4s ease-in-out infinite; }
-.star { animation: breathe 2.4s ease-in-out infinite; }
-.d0 { animation-delay: 0s; } .d1 { animation-delay: -.7s; } .d2 { animation-delay: -1.4s; } .d3 { animation-delay: -2.1s; } .d4 { animation-delay: -2.8s; } .d5 { animation-delay: -3.5s; }
 
 /* how it works */
 .how { padding-block: clamp(32px, 6vw, 72px) 24px; text-align: center; }
@@ -114,7 +109,7 @@ a:focus-visible, .pill:focus-visible { outline: 3px solid var(--mint); outline-o
 
 @media (max-width: 980px) {
   .hero { grid-template-columns: 1fr; min-height: 0; text-align: start; }
-  .hero-tree { order: -1; width: min(62%, 320px); }
+  .hero-tree { order: -1; width: min(78%, 360px); }
   .steps { grid-template-columns: 1fr; gap: 18px; }
   .step:not(:last-child)::after { inset-inline-end: auto; inset-inline-start: 50%; top: auto; bottom: -21px; transform: translateX(-50%) rotate(90deg); }
   .result { grid-template-columns: 1fr; }
@@ -132,4 +127,4 @@ a:focus-visible, .pill:focus-visible { outline: 3px solid var(--mint); outline-o
   .trust { grid-template-columns: 1fr; }
   .final .btn { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { .twinkle, .bauble, .star { animation: none; } html { scroll-behavior: auto; } * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
