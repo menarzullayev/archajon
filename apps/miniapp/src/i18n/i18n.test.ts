@@ -28,10 +28,15 @@ describe('translate', () => {
   it('only Arabic is right to left', () => {
     expect(LANGS.map((l) => [l, dirOf(l)]).filter(([, d]) => d === 'rtl')).toEqual([['ar', 'rtl']]);
   });
-  it('initialLang: this device\'s choice beats the saved account language; never Telegram or the browser; unknown falls to uz', () => {
-    expect(initialLang('ru', 'en')).toBe('ru');
+  it('initialLang: the account\'s chosen language, then this device\'s, then the Telegram language if it is one of ours, else uz', () => {
+    expect(initialLang('ru', 'en')).toBe('en');   // the account (a choice made in the bot or on another device) wins
+    expect(initialLang('ru', null)).toBe('ru');
     expect(initialLang(null, 'tg')).toBe('tg');
-    expect(initialLang(null, 'fr')).toBe('uz');
+    expect(initialLang(null, null, 'tr')).toBe('tr');
+    expect(initialLang(null, null, 'pt-BR')).toBe('uz');
+    expect(initialLang(null, null, 'ru-RU')).toBe('ru');
+    expect(initialLang(null, 'fr', 'ru')).toBe('uz');   // a saved value that is not ours is not "none": uz
+    expect(initialLang(null, null, null)).toBe('uz');
     expect(initialLang(null, null)).toBe('uz');
   });
 });

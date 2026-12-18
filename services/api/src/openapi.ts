@@ -69,7 +69,7 @@ export const Responses = {
   health: z.object({ ok: z.boolean(), db: z.enum(['up', 'down']) }),
   auth: z.object({
     token: z.string(), expiresIn: z.number().int(),
-    user: z.object({ id: z.number().int(), firstName: z.string(), languageCode: z.string(), region: z.string().nullable(), timezone: z.string().optional(), isNew: z.boolean() }),
+    user: z.object({ id: z.number().int(), firstName: z.string(), languageCode: z.string(), languageChosen: z.boolean().describe('false = still the default: the Mini App may use the Telegram language'), region: z.string().nullable(), timezone: z.string().optional(), isNew: z.boolean() }),
     /** true for a blocked person: the token works only for the decision, the appeal and the data rights (403 BANNED elsewhere) */
     restricted: z.boolean(),
   }),

@@ -144,6 +144,10 @@
                         "languageCode": {
                           "type": "string"
                         },
+                        "languageChosen": {
+                          "type": "boolean",
+                          "description": "false = still the default: the Mini App may use the Telegram language"
+                        },
                         "region": {
                           "type": [
                             "string",
@@ -161,6 +165,7 @@
                         "id",
                         "firstName",
                         "languageCode",
+                        "languageChosen",
                         "region",
                         "isNew"
                       ],
@@ -352,6 +357,10 @@
                         "languageCode": {
                           "type": "string"
                         },
+                        "languageChosen": {
+                          "type": "boolean",
+                          "description": "false = still the default: the Mini App may use the Telegram language"
+                        },
                         "region": {
                           "type": [
                             "string",
@@ -369,6 +378,7 @@
                         "id",
                         "firstName",
                         "languageCode",
+                        "languageChosen",
                         "region",
                         "isNew"
                       ],

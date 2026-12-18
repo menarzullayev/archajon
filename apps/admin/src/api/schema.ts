@@ -1560,6 +1560,8 @@ export interface operations {
                             id: number;
                             firstName: string;
                             languageCode: string;
+                            /** @description false = still the default: the Mini App may use the Telegram language */
+                            languageChosen: boolean;
                             region: string | null;
                             timezone?: string;
                             isNew: boolean;
@@ -1657,6 +1659,8 @@ export interface operations {
                             id: number;
                             firstName: string;
                             languageCode: string;
+                            /** @description false = still the default: the Mini App may use the Telegram language */
+                            languageChosen: boolean;
                             region: string | null;
                             timezone?: string;
                             isNew: boolean;

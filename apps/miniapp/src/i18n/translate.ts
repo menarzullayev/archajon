@@ -15,7 +15,10 @@ const LRI = '\u2066', FSI = '\u2068', PDI = '\u2069';
 const BRAND = /Archajon|Telegram|Stars/g;
 const isolate = (v: string | number): string => (typeof v === 'number' ? `${LRI}${v}${PDI}` : `${FSI}${v}${PDI}`);
 
-/** ARCHA.32: this device's choice first, then the language saved on the account (API /v1/auth), else uz. Never Telegram's or the browser's language. */
-export function initialLang(stored: string | null, saved: string | null): Lang {
-  return pickLang(stored ?? saved);
+/**
+ * Onboarding v2 (owner decision Q-M1, 2026-12-18; replaces ARCHA.32's "always Uzbek first"): the language the ACCOUNT says was chosen (in the bot or here, `saved`) comes first,
+ * then this device's choice, then the Telegram app language if it is one of ours, else Uzbek.
+ */
+export function initialLang(stored: string | null, saved: string | null, telegram?: string | null): Lang {
+  return pickLang(saved ?? stored ?? telegram ?? null);
 }

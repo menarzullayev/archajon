@@ -23,6 +23,8 @@ export interface Deps {
   oidc?: import('./oidc.ts').OidcPort;
   /** ARCHA.30: the services the admin actions reach (ledger: refunds, flags, promo, prices; bot: support tickets). Absent = those actions answer 503 NOT_CONFIGURED. */
   admin?: { ledger: import('./admin/ports.ts').LedgerAdmin; bot: import('./admin/ports.ts').BotAdmin };
+  /** Onboarding v2: the bot's language of a person (asked at login while none is chosen, told when the Mini App chooses). Absent = the two are not linked. */
+  botLanguage?: import('./admin/ports.ts').BotLanguage;
 }
 /** `gateOpen`: this caller has accepted the terms and declared an allowed age. False only on the few read-only routes the gate leaves open (GATE_OPEN_READ). */
 export type AppEnv = { Variables: { userId: number; gateOpen: boolean } };

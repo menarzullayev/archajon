@@ -117,7 +117,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     const uid = userId(c);
     const b = await json(c, LanguageBody);
     const r = await sql.begin(async (tx) => {
-      const u = await tx`update core.users set language_code = ${b.lang} where id = ${uid} and deleted_at is null returning 1`;
+      const u = await tx`update core.users set language_code = ${b.lang}, language_chosen = true where id = ${uid} and deleted_at is null returning 1`;
       if (u.length === 0) return false;
       // user_settings.language is a foreign key to core.languages: a language the table does not know stays only in users.language_code
       await tx`update core.user_settings set language = ${b.lang}, updated_at = now() where user_id = ${uid} and exists (select 1 from core.languages where code = ${b.lang})`;

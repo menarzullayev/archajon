@@ -203,3 +203,9 @@ Topshiriq 4 ta edi; birinchi PR (#43) da faqat hamyon tarixi qurildi, qolgan 3 t
 - **Not checked by a lawyer:** `/v1/auth` still creates the account row when the Mini App opens, before the terms are accepted (LAWYER-CHECKLIST).
 - Bundle: main chunk 287.1 kB of 290 kB gzip after this change.
 
+### Onboarding v2, part 2: one language (owner decisions Q-M1, Q-M2)
+
+- **Order** (replaces ARCHA.32's "Uzbek first, Telegram's language never used" for the Mini App): the language the account says was chosen -> this device's choice -> the Telegram app language if it is one of ours -> Uzbek (`initialLang` in `apps/miniapp/src/i18n/translate.ts`). The language screen is gone; the language is changed in Settings.
+- **One value on the account:** `core.users.language_code` + `language_chosen` (migration 0049; every account that existed counts as chosen, a new one is not). `POST /v1/auth` returns `languageChosen`; while it is false the API asks the bot (`GET /internal/users/:id/language` on the bot, HMAC, 0.7 s, best effort) and adopts a language chosen in the bot before the Mini App was ever opened. `PUT /v1/me { languageCode }` and the bot's `POST /internal/users/:id/language` mark it chosen; the Mini App choice is pushed to the bot (`POST /internal/users/:id/language` on the bot -> `bot.user_state.lang`), so the bot answers in it too.
+- **Still different:** a person who chose nowhere sees the bot in Uzbek (ARCHA.32 for the bot is unchanged) and the Mini App in their Telegram language. Notifications (rendered from the account language) are Uzbek for them too.
+

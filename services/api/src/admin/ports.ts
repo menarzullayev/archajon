@@ -102,3 +102,19 @@ export function httpBotAdmin(base: string, key: string, f: Fetch = fetch): BotAd
     async linkCharge(id, chargeId) { return ok(await post(`/internal/admin/support/tickets/${id}/charge`, { chargeId }), z.object({ linked: z.boolean() })); },
   };
 }
+
+/**
+ * The language the BOT keeps for a person (bot.user_state): the API asks it once when a person has not chosen a language yet (a choice made in the bot before the Mini App was ever opened),
+ * and tells it when the person chooses in the Mini App. Both calls are best effort: a bot that does not answer changes nothing.
+ */
+export interface BotLanguage {
+  get(userId: number): Promise<string | null>;
+  set(userId: number, lang: string): Promise<void>;
+}
+export function httpBotLanguage(base: string, key: string, f: Fetch = fetch): BotLanguage {
+  return {
+    async get(userId) { return ok(await signed(f, base, key, 'GET', `/internal/users/${userId}/language`, undefined, 700), z.object({ lang: z.string().nullable() })).lang; },
+    async set(userId, lang) { ok(await signed(f, base, key, 'POST', `/internal/users/${userId}/language`, { lang }, 2000), z.object({ updated: z.boolean() })); },
+  };
+}
+
