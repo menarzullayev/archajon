@@ -19,6 +19,7 @@
     "test": "pnpm -r test",
     "monitor:test": "vitest run --root ops/monitor",
     "check": "pnpm typecheck && pnpm test && pnpm build",
+    "ci:ui": "pnpm --filter @archajon/miniapp typecheck && pnpm --filter @archajon/miniapp test && pnpm --filter @archajon/miniapp build && pnpm --filter @archajon/shared test && pnpm shared:coverage --strict",
     "build": "pnpm -r --if-present build",
     "e2e": "pnpm --filter @archajon/miniapp e2e && pnpm --filter @archajon/admin e2e",
     "admin:coverage": "node packages/db/scripts/admin-coverage.mjs",
