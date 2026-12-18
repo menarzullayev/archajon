@@ -505,7 +505,6 @@ export const tr: Record<Key, string> = {
   uiCreateNameTitle: "Ağacına bir ad ver",
   uiDesignTitle: "Tasarım seçin",
   uiDesignClassic: "Klasik",
-  uiDesignGap: "Tasarım kataloğu henüz kullanılamıyor",
   uiOwnPageTitle: "Kendi sorunuz",
   uiOwnAnswersTitle: "4 cevap seçeneği",
   uiOwnMarkCorrect: "{n}. seçeneği doğru olarak işaretle",

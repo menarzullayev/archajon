@@ -75,7 +75,6 @@ export function Create() {
                 <span className="text-sm font-semibold">{t('uiDesignClassic')}</span>
               </button>
             </div>
-            <p className="m-0 text-sm text-muted">{t('uiDesignGap')}</p>
           </section>
         </div>
       </Screen>
@@ -86,7 +85,7 @@ export function Create() {
   const picked = d.answers[d.index];
   return (
     <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
-      footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><Button variant="text" icon="sparkles" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>}</>}>
+      footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><div className="flex gap-2"><Button variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}</div></>}>
       <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
     </Screen>
   );

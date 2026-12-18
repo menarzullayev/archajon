@@ -65,7 +65,7 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
         </>
       )}
       <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
-      <Button variant="accent" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button>
+      <div className="sticky bottom-0 -mx-5 bg-surface-2 px-5 py-2"><Button variant="accent" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button></div>
     </Sheet>
   );
 }
