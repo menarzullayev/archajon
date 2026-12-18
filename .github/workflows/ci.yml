@@ -37,21 +37,33 @@ jobs:
           fi
           echo "ui=$ui" >> "$GITHUB_OUTPUT"
 
+  # runs next to `changes` (does not wait for it), looks at the changed files itself, and does the work only on a UI-only pull request
   fast:
     name: fast (miniapp ui)
-    needs: changes
-    if: needs.changes.outputs.ui == 'true'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        run: |
+          files=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.sha }}")
+          ui=false
+          if [ -n "$files" ] && ! echo "$files" | grep -qvE '^(apps/miniapp/|packages/shared/src/i18n/|docs/)'; then ui=true; fi
+          echo "ui=$ui" >> "$GITHUB_OUTPUT"
+      - if: steps.diff.outputs.ui == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.diff.outputs.ui == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm ci:ui
+      - if: steps.diff.outputs.ui == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.diff.outputs.ui == 'true'
+        run: pnpm ci:ui
 
   check:
     name: check (${{ matrix.step }})
