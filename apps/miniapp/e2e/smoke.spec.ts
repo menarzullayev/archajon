@@ -56,5 +56,5 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
 test('outside Telegram (no launch params) the user sees the open-in-Telegram message, not a crash', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Davom etish', exact: true }).click(); // language; consent needs a session, so the open-in-Telegram message replaces it
-  await expect(page.getByText(/Telegram ichida oching/)).toBeVisible();
+  await expect(page.getByText(/Telegram ichida och/)).toBeVisible();
 });

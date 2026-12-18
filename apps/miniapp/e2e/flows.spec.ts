@@ -194,7 +194,7 @@ test('gift: one claim sends one POST even on a double tap, shows the points and 
   const btn = page.getByRole('button', { name: "Sovg'ani olish" });
   await btn.dblclick();
   await expect(page.getByText('+2 ball! Ketma-ket kunlar: 3').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana keling." })).toBeDisabled();
+  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana kel." })).toBeDisabled();
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(1);
 });
 
@@ -207,7 +207,7 @@ test('gift: already claimed (409) and too soon after a zone change (429) show a 
   await expect(page.getByText('Bu allaqachon bajarilgan.').first()).toBeVisible();
   answer = { status: 429, json: { error: 'CLAIM_TOO_SOON' } };
   await page.getByRole('button', { name: "Sovg'ani olish" }).click();
-  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'ring.').first()).toBeVisible();
+  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'r.').first()).toBeVisible();
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(2);
 });
 
@@ -239,7 +239,7 @@ test('task: a server that says the task is incomplete (409) or not today\'s (404
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
   await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).click();
-  await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'ring.').first()).toBeVisible();
+  await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'r.').first()).toBeVisible();
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
 });
 
@@ -359,7 +359,7 @@ test('owner deletes a guess after a confirm step, then restores it', async ({ pa
     'DELETE /v1/guesses/41': () => { gone = true; return { json: { deleted: true } }; },
     'POST /v1/guesses/41/restore': () => { gone = false; return { json: { restored: true } }; } });
   await openBauble(page);
-  await expect(page.getByText("Dilnoza osgan sharni o'chirasizmi?", { exact: false })).toBeVisible();
+  await expect(page.getByText("Dilnoza osgan sharni o'chirasanmi?", { exact: false })).toBeVisible();
   expect(seen.posts.filter((x) => x.path !== '/v1/auth')).toEqual([]);   // nothing sent before the confirm
   await page.getByRole('button', { name: 'Tasdiqlash' }).click();
   await expect(page.getByText("Dilnoza ning shari o'chirildi")).toBeVisible();
