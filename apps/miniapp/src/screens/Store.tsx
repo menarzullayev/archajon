@@ -14,7 +14,6 @@ import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
 import { useToast } from '../ui/Toast.tsx';
-import { Nav } from '../ui/Nav.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
@@ -72,7 +71,6 @@ export function Store() {
           </Card>
         )}
       </Screen>
-      <Nav />
       <Sheet open={pack !== null} onOpenChange={(o) => { if (!o) setPack(null); }} title={t('uiPurchaseTitle')} description={t('uiPurchaseNote')}>
         {pack && (<>
           <Card tone="outline" className="flex items-center justify-between gap-3"><span className="font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span><span className="text-accent-text">{pack.stars} ⭐</span></Card>

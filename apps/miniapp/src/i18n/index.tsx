@@ -6,11 +6,10 @@ const LANG_KEY = 'archajon.lang';
 interface I18n { lang: Lang; setLang: (l: Lang) => void; adopt: (saved: string | null) => void; t: (k: Key, vars?: Record<string, string | number>) => string }
 const Ctx = createContext<I18n | null>(null);
 
-/** `telegramLang`: the Telegram app language, used only while nobody has chosen one. */
-export function I18nProvider({ children, telegramLang = null }: { children: ReactNode; telegramLang?: string | null }) {
+export function I18nProvider({ children }: { children: ReactNode }) {
   const [stored, setStored] = useState(() => store.get(LANG_KEY));
   const [saved, setSaved] = useState<string | null>(null);
-  const lang = initialLang(stored, saved, telegramLang);
+  const lang = initialLang(stored, saved);
   useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dirOf(lang); }, [lang]);
   const value = useMemo<I18n>(() => ({
     lang,

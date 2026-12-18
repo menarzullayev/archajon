@@ -209,3 +209,10 @@ Topshiriq 4 ta edi; birinchi PR (#43) da faqat hamyon tarixi qurildi, qolgan 3 t
 - **One value on the account:** `core.users.language_code` + `language_chosen` (migration 0049; every account that existed counts as chosen, a new one is not). `POST /v1/auth` returns `languageChosen`; while it is false the API asks the bot (`GET /internal/users/:id/language` on the bot, HMAC, 0.7 s, best effort) and adopts a language chosen in the bot before the Mini App was ever opened. `PUT /v1/me { languageCode }` and the bot's `POST /internal/users/:id/language` mark it chosen; the Mini App choice is pushed to the bot (`POST /internal/users/:id/language` on the bot -> `bot.user_state.lang`), so the bot answers in it too.
 - **Still different:** a person who chose nowhere sees the bot in Uzbek (ARCHA.32 for the bot is unchanged) and the Mini App in their Telegram language. Notifications (rendered from the account language) are Uzbek for them too.
 
+### App shell (owner decisions Q-H1..Q-H3, Q-N1..Q-N5, 2026-12-18)
+- One shell: the app bar and the tab bar (68 px, 24 px icon, 12 px label) are drawn once in `ui/Shell.tsx`; the tab bar shows on `TAB_ROUTES` only (home, board, letters, store, profile). Screens no longer render `<Nav />`.
+- Back: Telegram's own BackButton only; our arrow is drawn only where the client has none (plain browser). Sound switch: on the Home tab only.
+- Tab screens keep their action in the content (`Screen footer` is not pinned on a tab); flow screens keep the pinned footer. Settings can move the primary action of a flow into Telegram's bottom button (`Screen action` / `secondary`, `telegram/bottomButton.ts`); off by default.
+- A person without the terms and age sees one clean block on Board, Letters, Store and Profile (`GateWall`), not the screen behind it.
+- Language: the account, then this device, else Uzbek. The Telegram app language is not used (Q-N5).
+

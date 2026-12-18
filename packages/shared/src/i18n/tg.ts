@@ -386,6 +386,7 @@ export const tg: Record<Key, string> = {
   uiRefundSent: "Дархост фиристода шуд",
   uiSettingsTitle: "Танзимот",
   uiSoundLabel: "Садо ва мусиқӣ",
+  uiNativeButton: 'Тугмаи поёни Telegram',
   uiThemeLabel: "Мавзӯи рӯшан",
   uiLangNote: "Забони саволҳо: uz, ru, en. Дар дигар забонҳо саволҳо бо ӯзбекӣ.",
   uiDataTitle: "Маълумоти ман",

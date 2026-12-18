@@ -386,6 +386,7 @@ export const kk: Record<Key, string> = {
   uiRefundSent: "Сұрау жіберілді",
   uiSettingsTitle: "Баптаулар",
   uiSoundLabel: "Дыбыс және музыка",
+  uiNativeButton: 'Telegram-ның төменгі батырмасы',
   uiThemeLabel: "Жарық тақырып",
   uiLangNote: "Сұрақтар тілі: uz, ru, en. Қалғанында сұрақтар өзбекше.",
   uiDataTitle: "Деректерім",

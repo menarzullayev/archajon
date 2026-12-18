@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { audio, useMuted } from '../../audio/index.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { haptic } from '../../telegram/index.ts';
 import { Icon, type IconName } from '../../ui/icons.tsx';
 
@@ -41,6 +42,20 @@ export function SoundRow() {
       <Icon name="volume" className="text-accent-text" />
       <label htmlFor="sound" className="min-w-0 flex-1 truncate">{t('uiSoundLabel')}</label>
       <Switch.Root id="sound" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+    </div>
+  );
+}
+
+/** Moves the primary action of a flow (next, create, send) into Telegram's own bottom button. Shown only where the client has that button; off by default. */
+export function NativeButtonRow() {
+  const { t } = useI18n();
+  const [on, setOn] = useState(nativeButtonChosen);
+  if (!nativeButtonAvailable()) return null;
+  return (
+    <div className={ROW}>
+      <Icon name="share" className="text-accent-text" />
+      <label htmlFor="native-button" className="min-w-0 flex-1 truncate">{t('uiNativeButton')}</label>
+      <Switch.Root id="native-button" checked={on} onCheckedChange={(v) => { setNativeButtonChosen(v); setOn(v); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
     </div>
   );
 }

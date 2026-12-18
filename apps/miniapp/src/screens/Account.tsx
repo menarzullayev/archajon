@@ -19,13 +19,12 @@ import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
-import { Nav } from '../ui/Nav.tsx';
 import { ChoiceRow } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
-import { ConfirmDialog, DangerButton, Group, NavRow, ROW, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, Group, NativeButtonRow, NavRow, ROW, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -70,7 +69,6 @@ export function Profile() {
           <NavRow icon="alert" danger label={t('uiDeleteAccount')} onClick={() => navigate('/data')} />
         </Group>
       </Screen>
-      <Nav />
     </Authed>
   );
 }
@@ -92,10 +90,10 @@ export function Settings() {
         <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
         <Group>
           <SoundRow />
+          <NativeButtonRow />
           <ThemeRow />
         </Group>
       </Screen>
-      <Nav />
     </Authed>
   );
 }

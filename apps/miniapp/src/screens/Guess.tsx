@@ -100,7 +100,7 @@ export function Guess() {
   if (step < questions.length) {
     const q = questions[step]!, picked = answers[step];
     return (
-      <Screen step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} footer={<><Button variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
+      <Screen step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
         {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
         <Question n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
@@ -110,7 +110,7 @@ export function Guess() {
   const body = guessBody(answers, shown, hide, t('uiAnonymous'));
   return (
     <>
-      <Screen title={t('uiYourName')} footer={<><Button variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
+      <Screen title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
         <Field id="guess-name" label={t('uiYourName')} value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} />
         <CheckRow id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>
       </Screen>

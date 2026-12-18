@@ -11,7 +11,6 @@ import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
-import { Nav } from '../ui/Nav.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { EmptyState, ErrorState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
@@ -97,7 +96,6 @@ export function Letters() {
           }}</Q>
         )}
       </Screen>
-      <Nav />
     </Authed>
   );
 }

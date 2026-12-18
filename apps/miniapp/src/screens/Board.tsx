@@ -8,7 +8,6 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
-import { Nav } from '../ui/Nav.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { BootError, EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
@@ -104,7 +103,6 @@ export function Board() {
         )}
         {board.data?.me && <MyRank me={board.data.me} category={category} />}
       </Screen>
-      <Nav />
       <Sheet open={how} onOpenChange={setHow} title={t('uiBoardHow')}>
         {(['uiBoardHowPoints', 'uiBoardHowGifts', 'uiBoardHowTies', 'uiBoardHowPeriods'] as const).map((k) => <p key={k} className="m-0">{t(k)}</p>)}
       </Sheet>

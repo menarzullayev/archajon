@@ -387,6 +387,7 @@ export const ru: Record<Key, string> = {
   uiRefundSent: "Запрос отправлен",
   uiSettingsTitle: "Настройки",
   uiSoundLabel: "Звук и музыка",
+  uiNativeButton: 'Нижняя кнопка Telegram',
   uiThemeLabel: "Светлая тема",
   uiLangNote: "Язык вопросов: uz, ru, en. В остальных языках вопросы на узбекском.",
   uiDataTitle: "Мои данные",

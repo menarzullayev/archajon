@@ -63,7 +63,7 @@ export function Create() {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
-      <Screen title={t('uiCreateNameTitle')} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
+      <Screen title={t('uiCreateNameTitle')} action={{ label: t('uiCreateSubmit'), disabled: !body || create.isPending, busy: create.isPending, onClick: () => { if (body) create.mutate(body); } }} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
         <div className="flex w-full flex-col gap-6 text-start">
           <Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
           <section className="flex flex-col gap-3">
@@ -84,7 +84,7 @@ export function Create() {
   const q = d.questions[d.index]!;
   const picked = d.answers[d.index];
   return (
-    <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
+    <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => update(next) }} secondary={{ label: t('uiOwnQuestion'), onClick: () => setOwn(true) }} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
       footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><div className="flex gap-2"><Button variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}</div></>}>
       <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
     </Screen>
