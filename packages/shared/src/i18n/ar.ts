@@ -384,6 +384,7 @@ export const ar: Record<Key, string> = {
   uiRefundSent: "تم إرسال الطلب",
   uiSettingsTitle: "الإعدادات",
   uiSoundLabel: "الصوت والموسيقى",
+  uiNativeButton: 'زر Telegram السفلي',
   uiThemeLabel: "المظهر الفاتح",
   uiLangNote: "لغات الأسئلة: uz, ru, en. اللغات الأخرى تعرض الأسئلة بالأوزبكية.",
   uiDataTitle: "بياناتي",

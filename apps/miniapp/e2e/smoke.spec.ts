@@ -74,14 +74,26 @@ test('a returning person (terms and age already on the server): the tree from th
   expect(errors).toEqual([]);
 });
 
+test('a person without the terms opens the Rating tab: one clean block (no second title, no filters), the tab bar stays, one button opens the gate', async ({ page }) => {
+  await mockApi(page, false);
+  await page.goto(`/${HASH}`);
+  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
+  await page.getByRole('link', { name: 'Reyting' }).click();
+  await expect(page.getByRole('heading', { name: 'Davom etishdan oldin' })).toHaveCount(1);
+  await expect(page.getByRole('tab', { name: 'Bugun' })).toHaveCount(0);   // the filters of the Rating screen are not drawn behind the wall
+  await expect(page.getByRole('navigation', { name: "Asosiy bo'limlar" })).toBeVisible();
+  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();   // the gate sheet
+});
+
 /** The same launch with another Telegram app language. */
 const hashFor = (code: string) => `#tgWebAppData=${encodeURIComponent(INIT_DATA.replace('%22uz%22', `%22${code}%22`))}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
 
-test('language: nobody chose -> the Telegram language; the account language (chosen in the bot) beats it', async ({ page, context }) => {
+test('language: nobody chose -> Uzbek (not the Telegram language); the account language (chosen in the bot) wins', async ({ page, context }) => {
   await mockApi(page, false, { code: 'uz', chosen: false });
   await page.goto(`/${hashFor('ru')}`);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');   // Russian Telegram, nothing chosen: no language screen, Russian
-  await expect(page.getByRole('heading', { name: 'У тебя пока нет ёлки' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'uz');   // Russian Telegram, nothing chosen: Uzbek (owner decision Q-N5), no language screen
+  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
 
   const second = await context.newPage();
   await mockApi(second, false, { code: 'tr', chosen: true });

@@ -63,6 +63,11 @@ export async function mountViewport(): Promise<void> {
   } catch { /* older client or plain browser: env(safe-area-inset-*) still applies */ }
 }
 
+/** True when this client draws Telegram's own back button (the app then draws none of its own). */
+export function nativeBackAvailable(): boolean {
+  try { return backButton.show.isAvailable(); } catch { return false; }
+}
+
 /** Shows Telegram's native back button while `onBack` is set; returns the cleanup. */
 export function bindBackButton(onBack: (() => void) | null): () => void {
   try {

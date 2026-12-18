@@ -28,14 +28,19 @@ export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () =>
   return <FailureView error={error} onRetry={onRetry} />;
 }
 
-/** Shown where a screen needs the terms and age first: one button opens the gate sheet, then the screen loads again. */
-function GateWall({ onRetry }: { onRetry: (() => void) | undefined }) {
+/** Shown where a screen needs the terms and age first: one clean block (no second title, no filters behind it), one button that opens the gate sheet, then the screen loads again. */
+export function GateWall({ onRetry }: { onRetry?: (() => void) | undefined }) {
   const { t } = useI18n();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" onClick={() => setOpen(true)}>{t('uiContinue')}</Button>} />
+      <div className="flex w-full flex-1 flex-col items-center gap-3 pt-4 text-center">
+        <ScenePine className="w-56" />
+        <h2 className="m-0 text-h1 leading-tight">{t('uiConsentTitle')}</h2>
+        <p className="m-0 text-muted">{t('uiConsentNote')}</p>
+        <Button variant="accent" className="mt-2" onClick={() => setOpen(true)}>{t('uiContinue')}</Button>
+      </div>
       <GateSheet open={open} onOpenChange={setOpen} onDone={() => { void qc.invalidateQueries(); onRetry?.(); }} />
     </>
   );

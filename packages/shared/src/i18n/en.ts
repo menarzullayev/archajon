@@ -387,6 +387,7 @@ export const en: Record<Key, string> = {
   uiRefundSent: "Request sent",
   uiSettingsTitle: "Settings",
   uiSoundLabel: "Sound and music",
+  uiNativeButton: "Telegram's bottom button",
   uiThemeLabel: "Light theme",
   uiLangNote: "Question languages: uz, ru, en. Other languages show Uzbek questions.",
   uiDataTitle: "My data",

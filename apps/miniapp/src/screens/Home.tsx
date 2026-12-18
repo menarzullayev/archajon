@@ -14,7 +14,6 @@ import { Chip } from '../ui/Chip.tsx';
 import { GateSheet } from '../ui/GateSheet.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
-import { Nav } from '../ui/Nav.tsx';
 import { Ring } from '../ui/Progress.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -52,7 +51,6 @@ function NoTreeHome({ stats, onCreate }: { stats: { players: number | null; days
           ))}
         </ol>
       </Screen>
-      <Nav />
     </>
   );
 }
@@ -145,7 +143,6 @@ export function Home() {
           <RemovedGuesses items={removed} onRestored={(id) => setRemoved((x) => x.filter((r) => r.id !== id))} />
         </div>
       </Screen>
-      <Nav />
       <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (

@@ -1,12 +1,24 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { bindBottomButtons, nativeButtonAvailable, nativeButtonChosen, type BottomAction } from '../telegram/bottomButton.ts';
 import { useBar } from './Shell.tsx';
 
 /** Title, optional hint, content, and the primary action pinned to the bottom (390x844 Mini App layout).
  *  `art` is hero illustration above the title (centred layout); `align="center"` is for hero/result screens; `step` shrinks the title to a counter ("3 / 10") under the progress dots. */
-export function Screen({ title, hint, children, footer, art, align = 'start', step = false }: { title: string; hint?: string; children?: ReactNode; footer?: ReactNode; art?: ReactNode; align?: 'start' | 'center'; step?: boolean }) {
+export function Screen({ title, hint, children, footer, art, align = 'start', step = false, action, secondary }: { title: string; hint?: string; children?: ReactNode; footer?: ReactNode; art?: ReactNode; align?: 'start' | 'center'; step?: boolean; action?: BottomAction; secondary?: BottomAction }) {
   const h1 = useRef<HTMLHeadingElement>(null);
-  const { slot } = useBar();
+  const { slot, tab } = useBar();
+  // Settings can move the primary action into Telegram's own bottom button: then the pinned footer is not drawn (it is the fallback)
+  const native = !!action && !tab && nativeButtonChosen() && nativeButtonAvailable();
+  const act = useRef({ action, secondary });
+  act.current = { action, secondary };
+  const key = `${action?.label}|${action?.disabled}|${action?.busy}|${secondary?.label}|${secondary?.disabled}`;
+  useEffect(() => {
+    if (!native) return undefined;
+    const a = act.current.action!;
+    const s = act.current.secondary;
+    return bindBottomButtons({ ...a, onClick: () => act.current.action?.onClick() }, s ? { ...s, onClick: () => act.current.secondary?.onClick() } : undefined);
+  }, [native, key]);
   useEffect(() => { h1.current?.focus(); }, [title, slot]); // a screen change moves focus to its title for screen readers
   const center = align === 'center';
   const heading = <h1 ref={h1} tabIndex={-1} className={step ? 'line-clamp-2 flex-1 text-center text-sm font-semibold tracking-wide text-muted outline-none' : 'line-clamp-2 text-h1 leading-tight outline-none'}>{title}</h1>;
@@ -19,7 +31,7 @@ export function Screen({ title, hint, children, footer, art, align = 'start', st
         {children}
       </div>
       {slot && createPortal(heading, slot)}
-      {footer && <div className="pb-safe sticky bottom-0 flex flex-col gap-2 bg-bg pt-4 pb-1">{footer}</div>}
+      {footer && !native && <div className={tab ? 'flex flex-col gap-2 pt-4' : 'pb-safe sticky bottom-0 flex flex-col gap-2 bg-bg pt-4 pb-1'}>{footer}</div>}
     </>
   );
 }

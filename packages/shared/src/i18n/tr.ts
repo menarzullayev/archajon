@@ -384,6 +384,7 @@ export const tr: Record<Key, string> = {
   uiRefundSent: "Talep gönderildi",
   uiSettingsTitle: "Ayarlar",
   uiSoundLabel: "Ses ve müzik",
+  uiNativeButton: "Telegram'ın alt düğmesi",
   uiThemeLabel: "Açık tema",
   uiLangNote: "Soru dilleri: uz, ru, en. Diğer dillerde sorular Özbekçe gösterilir.",
   uiDataTitle: "Verilerim",

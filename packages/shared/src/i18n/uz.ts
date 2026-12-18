@@ -387,6 +387,7 @@ export const uz = {
   uiRefundSent: "So'rov yuborildi",
   uiSettingsTitle: "Sozlamalar",
   uiSoundLabel: "Ovoz va musiqa",
+  uiNativeButton: 'Telegramning pastki tugmasi',
   uiThemeLabel: "Yorug' mavzu",
   uiLangNote: "Savollar tili: uz, ru, en. Qolgan tillarda savollar o'zbekcha.",
   uiDataTitle: "Ma'lumotlarim",
