@@ -93,7 +93,7 @@ describe('W2 wishes-opened push (ARCHA.42)', () => {
     await quick().drain();
     const w = tg.sent.find((s) => s.chatId === 5101)!, loud = tg.sent.find((s) => s.chatId === 5103)!;
     expect(w.silent).toBe(true); expect(loud.silent).toBeUndefined();
-    expect(w.text).toContain('Пожеланий: 4');
+    expect(w.text).toContain('Писем: 4');
     expect((w.buttons![0]![0] as { webApp: string; text: string }).webApp).toBe(`${BASE}/app/?startapp=letters`);
   });
   it('skips a person who pressed /stop after it was queued, marks a blocked chat once and never retries it', async () => {
@@ -130,7 +130,7 @@ describe('render', () => {
       expect(r.text, lang).toContain('12'); expect(r.text, lang).not.toContain('{n}');
       expect((r.buttons![0]![0] as { webApp: string }).webApp, lang).toBe(`${BASE}/app/?startapp=letters`);
     }
-    expect(render({ id: 1, userId: 1, kind: 'letters_opened', payload: { lang: 'en', count: 'x' } }, BASE)!.text).toContain('Wishes: 0');
+    expect(render({ id: 1, userId: 1, kind: 'letters_opened', payload: { lang: 'en', count: 'x' } }, BASE)!.text).toContain('Letters: 0');
   });
   const n = (kind: string, payload: Record<string, unknown>): QueuedNotification => ({ id: 1, userId: 1, kind, payload });
   it('relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so', () => {

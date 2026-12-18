@@ -91,10 +91,17 @@ describe('i18n: one source for the bot and the Mini App', () => {
     expect(tn('ru', 'uiSendLimit', 1)).toBe('До {n} балла в сутки');
     expect(tn('ru', 'uiSendLimit', 3)).toBe(t('ru', 'uiSendLimit'));
   });
-  it('uz: the letters box is "Maktublar" everywhere it is named, never "Tilaklar"', () => {
-    for (const k of ['maktub', 'help', 'btnLetters', 'nLettersOpened', 'btnOpenWishes', 'uiLettersHint', 'ptsItemLetter', 'uiNavLetters', 'ltHead'] as Key[]) {
-      expect(t('uz', k), k).toMatch(/maktub/i);
-      expect(t('uz', k), k).not.toMatch(/tilak/i);
+  it('the letters box carries the same product term in every language (Maktublar, Письма, Letters, Хаттар, Мактубҳо, Mektuplar, الرسائل), never the old "wishes" word', () => {
+    const term: Record<string, [RegExp, RegExp]> = {
+      uz: [/maktub/i, /tilak/i], ru: [/письм|писем/i, /пожелан/i], en: [/letter/i, /wish/i], kk: [/хат/i, /тілек/i],
+      tg: [/мактуб/i, /орзу/i], tr: [/mektu[pb]/i, /dilek/i], ar: [/رسائل|رسالة/, /أمني/],
+    };
+    for (const lang of LANGS) {
+      const [good, bad] = term[lang]!;
+      for (const k of ['maktub', 'help', 'btnLetters', 'nLettersOpened', 'btnOpenWishes', 'uiLettersHint', 'ptsItemLetter', 'uiNavLetters', 'ltHead'] as Key[]) {
+        expect(t(lang, k), `${lang}.${k}`).toMatch(good);
+        expect(t(lang, k), `${lang}.${k}`).not.toMatch(bad);
+      }
     }
   });
   it('no text contains a template leftover such as ${...} or an unbalanced brace', () => {
