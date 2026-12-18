@@ -7,9 +7,20 @@ export const myTreeQuery = (a: Api) => ({
   queryKey: ['trees', 'me'] as const,
   queryFn: () => unwrap(a.GET('/v1/trees/me')),
   // a missing tree is an answer (the user has none yet), not a failure to retry
-  retry: (n: number, e: unknown) => !(e instanceof ApiFailure && (e.code === 'NOT_FOUND' || e.status === 401 || e.status === 503)) && n < 2,
+  retry: (n: number, e: unknown) => !(e instanceof ApiFailure && (e.code === 'NOT_FOUND' || e.status === 401 || e.status === 403 || e.status === 503)) && n < 2,
 });
 export const meQuery = (a: Api) => ({ queryKey: ['me'] as const, queryFn: () => unwrap(a.GET('/v1/me')) });
+
+/** The numbers of the first screen (open before the terms are accepted). */
+export const statsQuery = (a: Api) => ({ queryKey: ['stats'] as const, queryFn: () => unwrap(a.GET('/v1/stats')), staleTime: 5 * 60_000, retry: false });
+export const useStats = (enabled: boolean) => useQuery({ ...statsQuery(api), enabled });
+/** The server's word on the gate: terms + privacy at the required version and an allowed age (the local copy is only a cache). */
+export const gateQuery = (a: Api) => ({ queryKey: ['gate'] as const, queryFn: () => unwrap(a.GET('/v1/me/consents')), retry: noRetryOn4xx });
+export const useGate = (enabled: boolean) => {
+  const q = useQuery({ ...gateQuery(api), enabled });
+  const d = q.data;
+  return { ...q, open: d ? d.accepted && d.age.allowed && d.age.band !== null : undefined };
+};
 
 export const useMyTree = (enabled: boolean) => useQuery({ ...myTreeQuery(api), enabled });
 export const useMe = (enabled: boolean) => useQuery({ ...meQuery(api), enabled });

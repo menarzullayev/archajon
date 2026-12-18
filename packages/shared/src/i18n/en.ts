@@ -102,6 +102,8 @@ export const en: Record<Key, string> = {
   uiVisUnlisted: 'Unlisted: guessable by link, never in the rankings',
   uiVisClosed: 'Closed: no new guesses',
   uiTagline: 'How well do your friends know you?',
+  uiStatPlayers: "{n} people have played",
+  uiStatDays: "{n} days until New Year",
   uiLoading: 'Loading…',
   uiContinue: 'Continue',
   uiBack: 'Back',

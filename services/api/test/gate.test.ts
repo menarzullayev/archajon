@@ -10,7 +10,7 @@ beforeEach(async () => { await reset(env); await seedQuestions(env, 30); });
 
 /** Written out on purpose (not read from the source): what a person without consent or age may still call. Everything else is refused. */
 const OPEN = new Set([
-  'post /v1/auth', 'get /v1/me', 'put /v1/me', 'get /v1/me/consents', 'post /v1/me/consents', 'put /v1/me/age',
+  'post /v1/auth', 'get /v1/me', 'put /v1/me', 'get /v1/me/consents', 'post /v1/me/consents', 'put /v1/me/age', 'get /v1/stats', 'get /v1/trees/:id', 'get /v1/trees/:id/quiz',
   'post /v1/reports', 'post /v1/content-reports',
   'post /v1/me/deletion', 'get /v1/me/deletion', 'delete /v1/me/deletion', 'post /v1/me/export', 'get /v1/me/export', 'get /v1/me/export/:id/download',
   'get /v1/me/moderation', 'post /v1/moderation/:id/appeal',

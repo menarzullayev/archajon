@@ -152,7 +152,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id where t.id = ${treeIdParam(c)} and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // ARCHA.51c: the first time a person opens someone else's tree is counted for the owner's referral numbers; never blocks the read
-    await sql`select core.record_tree_open(${t.id}, ${c.get('userId')})`.catch(() => undefined);
+    // (not for a person who has not accepted the terms yet: nothing about them is recorded until they do)
+    if (c.get('gateOpen')) await sql`select core.record_tree_open(${t.id}, ${c.get('userId')})`.catch(() => undefined);
     return c.json(await treeView(sql, t, c.get('userId')));
   });
 

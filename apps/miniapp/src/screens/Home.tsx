@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { Navigate, useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
-import { useBalance, useDaily, useMyTree } from '../api/hooks.ts';
+import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -11,6 +11,7 @@ import { Button, IconButton } from '../ui/Button.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
+import { GateSheet } from '../ui/GateSheet.tsx';
 import { Icon, type IconName } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Nav } from '../ui/Nav.tsx';
@@ -31,14 +32,46 @@ export const resetDeepLink = () => { deepLinkHandled = false; treeWasMissing = f
 
 const STEPS: [IconName, 'uiHow1' | 'uiHow2' | 'uiHow3'][] = [['sparkles', 'uiHow1'], ['share', 'uiHow2'], ['star', 'uiHow3']];
 
+/** The first screen of a person without a tree: the empty tree, the numbers (players above 1 000, days to New Year), how it works, and the one button. */
+function NoTreeHome({ stats, onCreate }: { stats: { players: number | null; days: number | null } | undefined; onCreate: () => void }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <Screen align="center" title={t('uiHomeNoTree')} art={<Tree ornaments={[]} placeholders />}>
+        {(stats?.players != null || stats?.days != null) && (
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {stats.players != null && <Chip icon="user">{t('uiStatPlayers', { n: stats.players.toLocaleString('en-US').replace(/,/g, '\u00a0') })}</Chip>}
+            {stats.days != null && <Chip icon="star">{t('uiStatDays', { n: stats.days })}</Chip>}
+          </div>
+        )}
+        <Button variant="accent" trailing="arrowRight" onClick={onCreate}>{t('uiHomeCreate')}</Button>
+        <h2 className="mt-4 self-start text-h4">{t('uiHowTitle')}</h2>
+        <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-start">
+          {STEPS.map(([icon, k], i) => (
+            <li key={k}><Card className="flex items-center gap-3 p-3"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={icon} size={20} /></span><span className="min-w-0">{i + 1}. {t(k)}</span></Card></li>
+          ))}
+        </ol>
+      </Screen>
+      <Nav />
+    </>
+  );
+}
+
 export function Home() {
   const { t } = useI18n();
   const { boot, retry, launch } = useBoot();
   const navigate = useNavigate();
-  const tree = useMyTree(boot.status === 'ready');
+  const ready = boot.status === 'ready';
+  // onboarding v2: the server's gate decides. Before the terms and age are in, the person sees the first screen (no tree, the numbers) and is asked only when they press "make my tree".
+  const gate = useGate(ready);
+  const gateOpen = gate.open === true;
+  const me = useMe(ready && gate.open === false);
+  const tree = useMyTree(ready && gateOpen);
   const friendTree = parseTreeParam(launch.startParam);
-  const daily = useDaily(boot.status === 'ready' && !tree.error);
-  const balance = useBalance(boot.status === 'ready' && !tree.error);
+  const daily = useDaily(ready && gateOpen && !tree.error);
+  const balance = useBalance(ready && gateOpen && !tree.error);
+  const stats = useStats(ready && (gate.open === false || (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND')));
+  const [askGate, setAskGate] = useState(false);
   const [celebrated, setCelebrated] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState<{ id?: number | undefined; displayName: string; score: number; slot: number } | null>(null);
@@ -49,24 +82,24 @@ export function Home() {
     if (boot.status === 'ready' && target && !deepLinkHandled) { deepLinkHandled = true; navigate(target, { replace: true }); }
   }, [boot.status, friendTree, launch.startParam, navigate]);
   if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') treeWasMissing = true;
-  if (boot.status === 'pending' || (boot.status === 'ready' && tree.isPending)) return <Skeleton />;
+  if (boot.status === 'pending') return <Skeleton />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') {
+  if (gate.isPending) return <Skeleton />;
+  if (gate.error) return <ErrorState error={gate.error} onRetry={() => void gate.refetch()} />;
+  if (gate.open === false) {
+    if (me.isPending) return <Skeleton />;
+    // someone who already has a tree must accept the (new) terms before it opens: the full screens, then back here
+    if (me.data?.hasTree) return <Navigate to="/consent" state={{ next: '/home' }} replace />;
+    treeWasMissing = true;
     return (
       <>
-        <Screen align="center" title={t('uiHomeNoTree')} art={<Tree ornaments={[]} placeholders />}>
-          <Button variant="accent" trailing="arrowRight" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>
-          <h2 className="mt-4 self-start text-h4">{t('uiHowTitle')}</h2>
-          <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-start">
-            {STEPS.map(([icon, k], i) => (
-              <li key={k}><Card className="flex items-center gap-3 p-3"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={icon} size={20} /></span><span className="min-w-0">{i + 1}. {t(k)}</span></Card></li>
-            ))}
-          </ol>
-        </Screen>
-        <Nav />
+        <NoTreeHome stats={stats.data} onCreate={() => setAskGate(true)} />
+        <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => navigate('/create')} />
       </>
     );
   }
+  if (tree.isPending) return <Skeleton />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NoTreeHome stats={stats.data} onCreate={() => navigate('/create')} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);

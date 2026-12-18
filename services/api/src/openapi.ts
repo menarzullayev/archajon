@@ -73,6 +73,7 @@ export const Responses = {
     /** true for a blocked person: the token works only for the decision, the appeal and the data rights (403 BANNED elsewhere) */
     restricted: z.boolean(),
   }),
+  stats: z.object({ players: z.number().int().nullable().describe('People with a personal tree, only above 1 000, else null'), days: z.number().int().nullable().describe('Days to 1 January (Tashkent), only from 45 days out up to 30 December, else null') }),
   me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), timezone: z.string(), hasTree: z.boolean() }),
   mePut: z.object({ region: z.string().nullable(), languageCode: z.string(), timezone: z.string() }),
   questions: z.object({ questions: z.array(z.object({ id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
@@ -190,6 +191,7 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/auth/oidc', tag: 'auth', summary: 'Web login for staff: exchange a Log In With Telegram (OIDC, PKCE) authorization code for a session token; 503 until the Client ID/Secret are configured', auth: 'none', body: OidcBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'OIDC_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
+  { method: 'get', path: '/v1/stats', tag: 'profile', summary: 'The numbers of the first screen: players (above 1 000) and days to New Year. Open before the terms are accepted; cached 5 minutes', auth: 'session', status: 200, response: Responses.stats },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region, language and/or the device time zone (IANA; moves the still closed wishes once)', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_TIMEZONE'), ...E(429, 'TIMEZONE_LIMIT') } },
   { method: 'get', path: '/v1/me/consents', tag: 'consent', summary: 'Required legal text versions, the latest decision per kind, whether terms and privacy are accepted at the required version, and the age band', auth: 'session', status: 200, response: Responses.consents },
   { method: 'post', path: '/v1/me/consents', tag: 'consent', summary: 'Record accepting or revoking terms, privacy or marketing at the required version (append-only; created=false when the latest decision is the same)', auth: 'session', body: ConsentBody, status: 201, response: Responses.consentRecorded,

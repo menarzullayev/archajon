@@ -1,0 +1,71 @@
+import * as Radio from '@radix-ui/react-radio-group';
+import { useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { gateQuery, useGate } from '../api/hooks.ts';
+import { api } from '../api/index.ts';
+import { useI18n } from '../i18n/index.tsx';
+import type { Key } from '../i18n/translate.ts';
+import { recordAge, recordConsent } from '../state/compliance.ts';
+import type { AgeBand } from '../state/onboarding.ts';
+import { Button } from './Button.tsx';
+import { Icon } from './icons.tsx';
+import { LegalCheck } from './LegalCheck.tsx';
+import { ChoiceRow } from './Option.tsx';
+import { Sheet } from './Sheet.tsx';
+import { useToast } from './Toast.tsx';
+
+const BANDS: [AgeBand, Key][] = [['u13', 'uiAgeU13'], ['13', 'uiAge13'], ['16', 'uiAge16'], ['18', 'uiAge18']];
+
+/**
+ * The terms-and-age gate as a sheet over whatever the person was doing (onboarding v2): asked only when they act ("make my tree", the first answer sent),
+ * and only for what the server still lacks. Calls the same routes as the Consent and Age screens; `onDone` runs once both are in place.
+ */
+export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const gate = useGate(open);
+  const [privacy, setPrivacy] = useState(false);
+  const [terms, setTerms] = useState(false);
+  const [band, setBand] = useState<AgeBand | null>(null);
+  const [busy, setBusy] = useState(false);
+  const d = gate.data;
+  const needConsent = d ? !d.accepted : true;
+  const needAge = d ? d.age.band === null : true;
+  const ready = d !== undefined && (!needConsent || (privacy && terms)) && (!needAge || band !== null);
+
+  const go = async () => {
+    setBusy(true);
+    try {
+      if (needConsent) await recordConsent();
+      if (needAge && band !== null && !(await recordAge(band))) { navigate('/under-13', { replace: true }); return; }
+      await qc.fetchQuery({ ...gateQuery(api), staleTime: 0 });   // the server's word, so the screens behind the sheet open at once
+      onOpenChange(false);
+      onDone();
+    } catch { toast(t('uiErrorTitle'), 'error'); } finally { setBusy(false); }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiConsentTitle')} description={t('uiConsentNote')}>
+      {needConsent && (
+        <>
+          <LegalCheck id="gate-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
+          <LegalCheck id="gate-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
+        </>
+      )}
+      {needAge && (
+        <>
+          <h3 className="m-0 mt-1 text-h4">{t('uiAgeTitle')}</h3>
+          <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="flex flex-col gap-2">
+            {BANDS.map(([v, k]) => <ChoiceRow key={v} value={v}>{t(k)}</ChoiceRow>)}
+          </Radio.Root>
+          <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
+        </>
+      )}
+      <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
+      <Button variant="accent" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button>
+    </Sheet>
+  );
+}

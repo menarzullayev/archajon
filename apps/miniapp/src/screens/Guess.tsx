@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
-import { useDaily, useMe, useQuiz, useTree } from '../api/hooks.ts';
+import { useDaily, useGate, useMe, useQuiz, useTree } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { useBoot } from '../boot.tsx';
 import { guessBody, parseTreeParam } from '../flows/guess.ts';
@@ -12,6 +12,7 @@ import { haptic } from '../telegram/index.ts';
 import { Tree } from '../tree/Tree.tsx';
 import { Confetti, ScenePine, TrophyArt } from '../ui/art.tsx';
 import { Chip } from '../ui/Chip.tsx';
+import { GateSheet } from '../ui/GateSheet.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { GiftSheet, ReportSheet, ReviewList } from './GuessExtras.tsx';
 import { GuessIntroPanel, GuessOfferCard } from './GuessIntro.tsx';
@@ -39,12 +40,16 @@ export function Guess() {
   const [hide, setHide] = useState(false);
   const [gift, setGift] = useState(false);
   const [report, setReport] = useState(false);
+  const [askGate, setAskGate] = useState(false);   // onboarding v2: the terms and age are asked when the first answer is sent, not before the questions
+  const gate = useGate(ready);
   const submit = useMutation({
     mutationFn: (body: NonNullable<ReturnType<typeof guessBody>>) => unwrap(api.POST('/v1/trees/{id}/guess', { params: { path: { id: id! } }, body })),
     onSuccess: async () => { haptic.notify('success'); await Promise.all([qc.invalidateQueries({ queryKey: ['trees', id] }), qc.invalidateQueries({ queryKey: ['daily'] })]); },
+    onError: (e) => { if (e instanceof ApiFailure && (e.code === 'CONSENT_REQUIRED' || e.code === 'AGE_REQUIRED')) setAskGate(true); },
   });
+  const gateRefused = submit.error instanceof ApiFailure && (submit.error.code === 'CONSENT_REQUIRED' || submit.error.code === 'AGE_REQUIRED');
 
-  const daily = useDaily(ready);   // real streak (gift.streak) and tasks; API-GAPS #12, #14
+  const daily = useDaily(ready && gate.open === true);   // real streak (gift.streak) and tasks; API-GAPS #12, #14
 
   if (boot.status === 'pending' || (ready && (tree.isPending || quiz.isPending))) return <Skeleton rows={4} />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
@@ -54,7 +59,7 @@ export function Guess() {
   const closed = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'TREE_CLOSED');
   if (closed) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiGuessClosed')} hint={t('uiGuessClosedBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
   if (submit.isPending) return <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiCalculating')} hint={t('uiCalcHint')}><Skeleton rows={1} /></Screen>;
-  const err = tree.error ?? quiz.error ?? submit.error;
+  const err = tree.error ?? quiz.error ?? (gateRefused ? null : submit.error);
   if (err) return <ErrorState error={err} onRetry={tree.error || quiz.error ? () => { void tree.refetch(); void quiz.refetch(); } : () => submit.reset()} />;
   const data = tree.data!, qz = quiz.data!;
   const owner = data.ownerName;
@@ -104,9 +109,12 @@ export function Guess() {
   const shown = name ?? me.data?.firstName ?? '';
   const body = guessBody(answers, shown, hide, t('uiAnonymous'));
   return (
-    <Screen title={t('uiYourName')} footer={<><Button variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
-      <Field id="guess-name" label={t('uiYourName')} value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} />
-      <CheckRow id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>
-    </Screen>
+    <>
+      <Screen title={t('uiYourName')} footer={<><Button variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
+        <Field id="guess-name" label={t('uiYourName')} value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} />
+        <CheckRow id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>
+      </Screen>
+      <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => { submit.reset(); if (body) submit.mutate(body); }} />
+    </>
   );
 }

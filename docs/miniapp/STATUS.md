@@ -194,3 +194,12 @@ Topshiriq 4 ta edi; birinchi PR (#43) da faqat hamyon tarixi qurildi, qolgan 3 t
 - Bundle budget (Stitch P1-P10 merge): main `index-*.js` limit 235 -> 250 kB gzip and CSS 12 -> 13 kB. Cause: about 120 new texts in 7 languages, all bundled in the main chunk (the dictionary ships every language), plus new screens. Follow-up that removes the cost for good: load only the active language's dictionary.
 
 - Bundle budget (ARCHA.63): Mini App main `index-*.js` 255 -> 275 kB gzip and admin 224 -> 240 kB: about 64 letters-in-chat texts x 7 languages in the shared dictionary (measured 268.3 kB and 235.3 kB locally; Cyrillic and Arabic gzip poorly). The long-term fix is still loading only the active language.
+
+## Onboarding v2 (2026-12-18, owner's decisions Q-M1..Q-M5)
+
+- **Gate later.** Splash -> (language screen only until Phase 2 removes it) -> Home. The terms and the age are no longer asked before the first screen: Home asks the server (`GET /v1/me/consents`, the server's word, the local copy is only a cache). Gate closed and no tree: the first screen shows the empty tree, "N people played" (above 1 000) and "N days until New Year" (45-day window) from `GET /v1/stats` (open before the gate), and "Archamni yasash" opens `GateSheet` (terms + privacy + age in one sheet). Gate closed and a tree exists (a person who must accept a new version): the full `/consent` and `/age` screens, then back to `/home`.
+- **Friend link.** `GET /v1/trees/:id` and `/quiz` are readable before the gate (GATE_OPEN_READ in `services/api/src/app.ts`, GET only, never `/v1/trees/me`, never for a refused age); the tree-open count is not recorded until the terms are accepted. The first answer sent is refused with `CONSENT_REQUIRED`, the sheet opens over the name step and the same answers go out once it is done.
+- **Any other screen** that the API refuses for the gate shows the gate (`ErrorState` -> `GateWall`), not an error.
+- **Not checked by a lawyer:** `/v1/auth` still creates the account row when the Mini App opens, before the terms are accepted (LAWYER-CHECKLIST).
+- Bundle: main chunk 287.1 kB of 290 kB gzip after this change.
+

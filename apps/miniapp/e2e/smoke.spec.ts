@@ -7,22 +7,27 @@ const HASH = `#tgWebAppData=${encodeURIComponent(INIT_DATA)}&tgWebAppVersion=8.0
 const TREE = { id: '11111111-1111-4111-8111-111111111111', title: 'Anvarning archasi', topic: 'friends', level: 'plain', ownerName: 'Anvar', isOwner: true, guessCount: 3,
   ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Jasur', score: 7, slot: 1 }, { displayName: 'Malika', score: 5, slot: 2 }] };
 
-async function mockApi(page: Page) {
-  const seen: { authBody?: unknown; treeAuth?: string | undefined } = {};
-  await page.route('**/v1/auth', async (r) => { seen.authBody = r.request().postDataJSON(); await r.fulfill({ json: { token: 'sess.sig', expiresIn: 3600, user: { id: 7, firstName: 'Anvar', languageCode: 'uz', region: null, isNew: true } } }); });
-  // FLOWS-2: consent and age are recorded on the server now
+/** `open`: the server already has the person's terms and age (a returning person); otherwise the gate is closed until the age is declared. */
+async function mockApi(page: Page, open: boolean) {
+  const seen: { authBody?: unknown; treeAuth?: string | undefined; treeCalls: number } = { treeCalls: 0 };
+  let accepted = open;
+  await page.route('**/v1/auth', async (r) => { seen.authBody = r.request().postDataJSON(); await r.fulfill({ json: { token: 'sess.sig', expiresIn: 3600, user: { id: 7, firstName: 'Anvar', languageCode: 'uz', region: null, isNew: !open } } }); });
+  // FLOWS-2: consent and age are recorded on the server; onboarding v2 asks for them when the person acts, not before the first screen
   await page.route('**/v1/me/consents', (r) => r.fulfill(r.request().method() === 'GET'
-    ? { json: { required: { terms: 'v1', privacy: 'v1', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } }
+    ? { json: { required: { terms: 'v1', privacy: 'v1', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted, age: accepted ? { band: '18plus', allowed: true } : { band: null, allowed: false } } }
     : { status: 201, json: { id: 1, created: true } }));
-  await page.route('**/v1/me/age', (r) => r.fulfill({ json: { band: '18plus', allowed: true, blocked: false } }));
-  await page.route('**/v1/trees/me', async (r) => { seen.treeAuth = r.request().headers()['authorization']; await r.fulfill({ json: TREE }); });
+  await page.route('**/v1/me/age', async (r) => { accepted = true; await r.fulfill({ json: { band: '18plus', allowed: true, blocked: false } }); });
+  await page.route('**/v1/me', (r) => r.fulfill({ json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', hasTree: open } }));
+  await page.route('**/v1/stats', (r) => r.fulfill({ json: { players: 12480, days: 13 } }));
+  await page.route('**/v1/questions**', (r) => r.fulfill({ json: { questions: Array.from({ length: 12 }, (_, i) => ({ id: i + 1, body: `Savol ${i + 1}?`, options: ['a', 'b', 'c', 'd'] })) } }));
+  await page.route('**/v1/trees/me', async (r) => { seen.treeCalls += 1; seen.treeAuth = r.request().headers()['authorization']; await r.fulfill(open ? { json: TREE } : { status: 404, json: { error: 'NOT_FOUND' } }); });
   return seen;
 }
 
-test('boots in mocked Telegram, walks language -> consent -> age and shows the tree from the API', async ({ page }) => {
+test('a new person: language -> the first screen with the numbers -> the terms and age only at "make my tree"', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  const seen = await mockApi(page);
+  const seen = await mockApi(page, false);
   await page.goto(`/${HASH}`);
 
   await expect(page.getByRole('heading', { name: 'Tilni tanla' })).toBeVisible();
@@ -31,16 +36,33 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
   await expect(mute).toBeVisible();
   await mute.click();
   await expect(page.getByRole('switch', { name: 'Ovozni yoqish' })).toBeVisible();
-
-  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Davom etishdan oldin' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Davom etish', exact: true })).toBeDisabled();
-  await page.getByRole('checkbox', { name: /Maxfiylik siyosati/ }).click();
-  await page.getByRole('checkbox', { name: /Foydalanish shartlari/ }).click();
   await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
 
-  await page.getByRole('radio', { name: '18 yosh va undan katta' }).click();
-  await page.getByRole('button', { name: 'Davom etish', exact: true }).click();
+  // no consent or age screen in between: the person sees the tree and the numbers first
+  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
+  await expect(page.getByText(/12\s480 kishi o'ynadi/)).toBeVisible();
+  await expect(page.getByText('Yangi yilgacha 13 kun')).toBeVisible();
+  expect(seen.treeCalls).toBe(0);   // the gated route was never called
+
+  await page.getByRole('button', { name: 'Archamni yasash' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('button', { name: 'Davom etish', exact: true })).toBeDisabled();
+  await sheet.getByRole('checkbox', { name: /Maxfiylik siyosati/ }).click();
+  await sheet.getByRole('checkbox', { name: /Foydalanish shartlari/ }).click();
+  await sheet.getByRole('radio', { name: '18 yosh va undan katta' }).click();
+  await sheet.getByRole('button', { name: 'Davom etish', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Archa kimlar uchun?' })).toBeVisible();   // the create flow starts
+
+  expect(seen.authBody).toEqual({ initData: INIT_DATA });
+  expect(errors).toEqual([]);
+});
+
+test('a returning person (terms and age already on the server): the tree from the API, no gate', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const seen = await mockApi(page, true);
+  await page.addInitScript(() => localStorage.setItem('archajon.lang', 'uz'));
+  await page.goto(`/${HASH}`);
 
   await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();
   await expect(page.getByTestId('tree')).toBeVisible();
@@ -48,7 +70,6 @@ test('boots in mocked Telegram, walks language -> consent -> age and shows the t
   await expect(page.getByText('3 ta shar')).toBeVisible();
   await expect(page.getByText('Dilnoza · 9')).toBeVisible();
 
-  expect(seen.authBody).toEqual({ initData: INIT_DATA });
   expect(seen.treeAuth).toBe('Bearer sess.sig');
   expect(errors).toEqual([]);
 });

@@ -27,7 +27,8 @@ const calls: { method: string; path: string; body: unknown }[] = [];
 const route = (table: Record<string, () => Response>) => async (req: Request) => {
   const path = new URL(req.url).pathname;
   calls.push({ method: req.method, path, body: req.method === 'GET' || req.method === 'DELETE' ? null : await req.clone().json().catch(() => null) });
-  const f = table[`${req.method} ${path}`];
+  // the server's word on the gate (onboarding v2): open unless a test says otherwise
+  const f = table[`${req.method} ${path}`] ?? (req.method === 'GET' && path === '/v1/me/consents' ? () => json({ required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: true, age: { band: '18plus', allowed: true } }) : undefined);
   return f ? f() : json({ error: 'NOT_FOUND' }, 404);
 };
 function mount(initial: string) {

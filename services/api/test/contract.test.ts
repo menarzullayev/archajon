@@ -54,6 +54,7 @@ describe('response contract', () => {
     oidc.token = signJwt(oidc.key, goodClaims(env.clock.ms, 9));
     await hit('post', '/v1/auth/oidc', { body: { code: 'code-1', codeVerifier: VERIFIER, redirectUri: REDIRECT, nonce: NONCE } });
     await hit('get', '/v1/me', { token: newbie });
+    await hit('get', '/v1/stats', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
     await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
     await hit('get', '/v1/me/consents', { token: guest });

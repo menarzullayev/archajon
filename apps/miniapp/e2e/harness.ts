@@ -40,7 +40,9 @@ export async function mockApi(page: Page, table: Record<string, Reply | (() => R
     const req = r.request();
     const path = new URL(req.url()).pathname;
     if (req.method() !== 'GET') seen.posts.push({ path, body: req.postDataJSON() });
-    const hit = table[`${req.method()} ${path}`];
+    // onboarding v2: the Home screen asks the server for the gate first; open unless a spec says otherwise
+    const gateOpen: Reply = { json: { required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: true, age: { band: '18plus', allowed: true } } };
+    const hit = table[`${req.method()} ${path}`] ?? (req.method() === 'GET' && path === '/v1/me/consents' ? gateOpen : undefined);
     const reply = typeof hit === 'function' ? hit() : hit ?? { status: 404, json: { error: 'NOT_FOUND' } };
     if (reply.delayMs) await new Promise((res) => setTimeout(res, reply.delayMs));
     await r.fulfill({ status: reply.status ?? 200, json: reply.json });
