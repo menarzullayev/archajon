@@ -67,7 +67,7 @@ describe('the rendered page', () => {
       expect(h).toContain(`<html lang="${l}" dir="${l === 'ar' ? 'rtl' : 'ltr'}">`);
       expect(h).toContain(`<title>${TEXTS[l].title}</title>`);   // no title carries & < > or a double quote
       for (const o of LANDING_LANGS) expect(h).toContain(`hreflang="${o}" href="${TOKENS.base}/?lang=${o}"`);
-      expect(h).toContain(`property="og:image" content="${TOKENS.base}/l/og.jpg"`);
+      expect(h).toContain(`property="og:image" content="${TOKENS.base}/l/og.jpg?v=1"`);
     }
     expect(dirOf('ar')).toBe('rtl');
     expect(dirOf('uz')).toBe('ltr');

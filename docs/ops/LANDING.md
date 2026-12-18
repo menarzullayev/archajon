@@ -29,6 +29,8 @@ Files are served under `/l/*` (hashed files: one year, immutable). The page temp
    (the trailing `?` makes the bare `/` match). Keep a copy of the old file first, then `sudo systemctl restart cloudflared-archajon`.
 5. Check: `curl -sI https://<domain>/` -> 200 `text/html`, `content-security-policy: default-src 'none'; script-src 'self'; ...`; `curl -s https://<domain>/?lang=ru | grep '<html lang'` -> `ru`; `curl -sI https://<domain>/l/og.jpg` -> 200 `image/jpeg`; `/app/` and `/health` still answer as before.
 
+Careful: do not probe `/l/...` file URLs through the public domain BEFORE the tunnel rule is applied. Cloudflare caches the 404 of static-looking paths (`.jpg`, `.js`, ...) for 4 hours (this happened to `/l/og.jpg`; the page now links `/l/og.jpg?v=1`, bump `v` if it happens again). Test through `http://127.0.0.1:8030` first.
+
 Rollback: restore the old tunnel file and restart `cloudflared-archajon` (the domain root answers 404 again), or unset `LANDING_DIST_DIR`.
 
 ## Limits and open items
