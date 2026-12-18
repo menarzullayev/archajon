@@ -48,7 +48,7 @@ const ru: CardTexts = {
   btnShare: '📤 Отправить', btnOtherWish: '🔄 Другое пожелание', btnAiWish: '✨ ИИ-пожелание', btnRename: '✏️ Изменить имя', btnDesign: '🎨 Дизайн', btnAnimate: '🎬 Анимация', btnCancel: '✖️ Отмена', btnContinue: 'Продолжить', btnWallet: '💰 Кошелёк',
   markOn: '🏷 Метка: включена', markOff: '🏷 Метка: выключена', markChanged: 'Настройка сохранена',
   unlockAsk: '🔒 Премиум-дизайн «{design}». Заплатите один раз ⭐{stars} и пользуйтесь без ограничений.', btnUnlock: '⭐ Открыть за {stars}', unlocked: '✅ Дизайн «{design}» открыт. Теперь без ограничений.', unlockFail: 'Не удалось открыть ссылку на оплату. Попробуйте чуть позже.', owned: 'Этот дизайн у вас уже есть.',
-  aiLeft: '✨ ИИ-пожелание пишется. Бесплатных сегодня осталось: {n}', aiPaid: '✨ ИИ-пожелание пишется. Списан 1 балл', aiNoPoints: 'Для ИИ-пожелания нужен 1 балл, на балансе не хватает.', aiFailed: 'ИИ-пожелание не получилось, поставлено готовое. Баллы не списаны.', aiRejected: 'Пожелание от ИИ не подошло, поставлено готовое. Балл возвращён.',
+  aiLeft: '✨ ИИ-пожелание создаётся. Бесплатных попыток сегодня осталось: {n}', aiPaid: '✨ ИИ-пожелание пишется. Списан 1 балл', aiNoPoints: 'Для ИИ-пожелания нужен 1 балл, а на балансе его не хватает.', aiFailed: 'ИИ-пожелание не получилось, поставлено готовое. Баллы не списаны.', aiRejected: 'Пожелание от ИИ не подошло, поставлено готовое. Балл возвращён.',
   videoFree: '🎬 Первая анимация бесплатно', videoPaid: '🎬 Анимация запущена. Списано 2 балла', videoPro: '🎬 Анимация запущена (Pro: без ограничений)', videoNoPoints: 'Для анимации нужно 2 балла, на балансе не хватает.',
   inlineTitle: 'Отправить мою открытку', inlineDesc: 'Отправьте готовую открытку в чат',
   menuCard: '🎁 Открытка',
@@ -61,15 +61,15 @@ const ru: CardTexts = {
 };
 
 const en: CardTexts = {
-  askName: '🎁 Greeting card\n\nWho is the card for? Write the name (for example: Aziza).', nameLong: 'The name is too long: up to 24 letters.', nameChars: 'The name must be letters only (no digits, links or symbols). Write it again.', nameBlocked: 'This name cannot be used. Write another one.',
+  askName: '🎁 Greeting card\n\nWho is the card for? Write the name (for example: Aziza).', nameLong: 'The name is too long: up to 24 characters.', nameChars: 'The name must be letters only (no digits, links or symbols). Write it again.', nameBlocked: 'This name cannot be used. Write another one.',
   askKind: 'Who is {name} to you?', askDesign: 'Choose a design:', askStyle: 'Choose the lettering style:',
   rendering: '⏳ Drawing your card...', renderFail: 'The card could not be drawn. Try again in a moment.', animating: '🎬 Preparing the animation (10-40 seconds)...', animFail: 'The animation failed. No points were taken, try again.', tooMany: 'Too many attempts. Try again in a moment.', stale: 'This button is out of date. /karta', noCard: 'Card not found. /karta',
   caption: 'Make your own card too: {link}',
   btnShare: '📤 Send', btnOtherWish: '🔄 Another wish', btnAiWish: '✨ AI wish', btnRename: '✏️ Change name', btnDesign: '🎨 Design', btnAnimate: '🎬 Animation', btnCancel: '✖️ Cancel', btnContinue: 'Continue', btnWallet: '💰 Wallet',
   markOn: '🏷 Mark: on', markOff: '🏷 Mark: off', markChanged: 'Setting saved',
   unlockAsk: '🔒 "{design}" is a premium design. Pay ⭐{stars} once and use it without limits.', btnUnlock: '⭐ Unlock for {stars}', unlocked: '✅ The "{design}" design is unlocked. Now unlimited.', unlockFail: 'The payment link could not be opened. Try again in a moment.', owned: 'You already have this design.',
-  aiLeft: '✨ Writing an AI wish. Free today: {n} left', aiPaid: '✨ Writing an AI wish. 1 point was taken', aiNoPoints: 'An AI wish costs 1 point and your balance is too low.', aiFailed: 'The AI wish failed, a ready-made one was used. No points were taken.', aiRejected: 'The AI wish did not fit, a ready-made one was used. The point was returned.',
-  videoFree: '🎬 Your first animation is free', videoPaid: '🎬 Animation started. 2 points were taken', videoPro: '🎬 Animation started (Pro: unlimited)', videoNoPoints: 'An animation costs 2 points and your balance is too low.',
+  aiLeft: '✨ Writing an AI wish. Free today: {n} left', aiPaid: '✨ Writing an AI wish. 1 point was taken', aiNoPoints: 'An AI wish costs 1 point and your balance is too low.', aiFailed: 'The AI wish failed, so a ready-made one was used. No points were charged.', aiRejected: 'The AI wish didn\'t fit, so a ready-made one was used. Your point was refunded.',
+  videoFree: '🎬 Your first animation is free', videoPaid: '🎬 Animation started. 2 points were taken', videoPro: '🎬 Animation started (Pro: unlimited)', videoNoPoints: 'An animation costs 2 points, but your balance is too low.',
   inlineTitle: 'Send my greeting card', inlineDesc: 'Send the finished card to a chat',
   menuCard: '🎁 Greeting card',
   btnRetry: '🔄 Try again',
