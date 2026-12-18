@@ -36,6 +36,12 @@ export type InboxLetter =
   | { id: number; opened: false; hintLetter: string | null; hintWords: string[]; createdAt: string; opensAt: string; self: boolean; blocked: boolean };
 export interface SentLetter { id: number; treeId: string; recipientName: string | null; self: boolean; body: string; createdAt: string; opensAt: string; status: 'sealed' | 'opened'; openedByOwner: boolean; canDelete: boolean }
 export interface LetterTarget { treeId: string; name: string | null }
+/** Letters by link (migration 0046): no tree needed. The profile lets the API create the account row of someone who only used the bot. */
+export interface LinkProfile { firstName: string; username?: string | undefined }
+export type LinkReceived =
+  | { id: number; opened: true; body: string; authorName: string | null; claimedAt: string; blocked: boolean }
+  | { id: number; opened: false; hintLetter: string | null; hintWords: string[]; claimedAt: string; opensAt: string; blocked: boolean };
+export interface LinkSent { id: number; code: string; body: string; anonymous: boolean; createdAt: string; opensAt: string | null; expiresAt: string; status: 'waiting' | 'expired' | 'sealed' | 'opened'; canDelete: boolean }
 /** A refusal from the API: `code` is the error word (LETTER_LIMIT_DAY, BLOCKED, INSUFFICIENT_POINTS ...). */
 export class LettersError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); this.name = 'LettersError'; }
@@ -52,6 +58,13 @@ export interface LettersApi {
   invoice(userId: number, letterId: number | null): Promise<{ link: string; stars: number }>;
   block(userId: number, letterId: number, on: boolean): Promise<void>;
   remove(userId: number, letterId: number): Promise<void>;
+  linkCreate(userId: number, body: string, anonymous: boolean, profile: LinkProfile): Promise<{ id: number; code: string; expiresAt: string; remaining: number }>;
+  linkClaim(userId: number, code: string, profile: LinkProfile): Promise<{ status: 'claimed' | 'again'; id: number; anonymous: boolean; opensAt: string }>;
+  linkList(userId: number): Promise<{ received: LinkReceived[]; sent: LinkSent[] }>;
+  linkUnlock(userId: number, id: number): Promise<{ opened: true; charged: number }>;
+  linkBlock(userId: number, id: number, on: boolean): Promise<void>;
+  linkReport(userId: number, id: number): Promise<void>;
+  linkDelete(userId: number, id: number): Promise<void>;
 }
 
 /** The letter being written in the chat: who it goes to ('self' or a tree id) and, once sent, its text. Lives 30 minutes (bot.user_state). */

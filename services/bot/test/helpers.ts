@@ -9,7 +9,7 @@ import { pgDrafts } from '../src/drafts.js';
 import { signedHeaders } from '../src/hmac.js';
 import type { SupportPort } from '../src/support.js';
 import {
-  BlockedError, LettersError, type ApiPort, type Button, type InboxLetter, type InlineResult, type LetterTarget, type LettersApi, type LettersStatus, type SentLetter, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
+  BlockedError, LettersError, type ApiPort, type Button, type InboxLetter, type InlineResult, type LetterTarget, type LettersApi, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary, type UserStatus,
   PointsError, type ChatSpendItem, type MarathonKind, type PointsHome, type PointsPort, type RatingPage,
 } from '../src/ports.js';
@@ -140,7 +140,16 @@ export class FakeApi implements ApiPort {
     invoice: async (u, id) => { if (this.invoiceFail) throw new Error('no invoice'); return this.lc('invoice', u, [id], { link: id === null ? 'https://t.me/$all' : `https://t.me/$one${id}`, stars: id === null ? 39 : 15 }); },
     block: async (u, id, on) => this.lc('block', u, [id, on], undefined),
     remove: async (u, id) => this.lc('remove', u, [id], undefined),
+    linkCreate: async (u, body, anonymous, profile) => this.lc('linkCreate', u, [body, anonymous, profile], { id: 5, code: 'AbCdEfGhIjKlMnOp', expiresAt: '2027-01-17T00:00:00+05:00', remaining: 19 }),
+    linkClaim: async (u, code, profile) => this.lc('linkClaim', u, [code, profile], { status: 'claimed' as const, id: 9, anonymous: false, opensAt: '2027-01-01T00:00:00+05:00' }),
+    linkList: async (u) => this.lc('linkList', u, [], { received: this.linkReceived, sent: this.linkSent }),
+    linkUnlock: async (u, id) => this.lc('linkUnlock', u, [id], { opened: true as const, charged: 3 }),
+    linkBlock: async (u, id, on) => this.lc('linkBlock', u, [id, on], undefined),
+    linkReport: async (u, id) => this.lc('linkReport', u, [id], undefined),
+    linkDelete: async (u, id) => this.lc('linkDelete', u, [id], undefined),
   };
+  linkReceived: LinkReceived[] = [];
+  linkSent: LinkSent[] = [];
 }
 
 /** ARCHA.62: the points doors of the API, faked: records every call; `fail` = the API is down, `refuse` = it answers with that error code on the next call. */

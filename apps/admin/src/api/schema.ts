@@ -491,7 +491,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** The chat's letters: one op per call (status, inbox, sent, targets, write, unlock, unlockAll, invoice, block, delete); same rules as /v1 (bot, HMAC) */
+        /** The chat's letters: one op per call (status, inbox, sent, targets, write, unlock, unlockAll, invoice, block, delete, link* = letters by link without a tree); same rules as /v1 (bot, HMAC) */
         post: operations["postInternalUsersIdLetters"];
         delete?: never;
         options?: never;
@@ -4800,6 +4800,43 @@ export interface operations {
                     /** @constant */
                     op: "delete";
                     letterId: number;
+                } | {
+                    /** @constant */
+                    op: "linkCreate";
+                    body: string;
+                    anonymous: boolean;
+                    profile: {
+                        firstName: string;
+                        username?: string;
+                    };
+                } | {
+                    /** @constant */
+                    op: "linkClaim";
+                    code: string;
+                    profile: {
+                        firstName: string;
+                        username?: string;
+                    };
+                } | {
+                    /** @constant */
+                    op: "linkList";
+                } | {
+                    /** @constant */
+                    op: "linkUnlock";
+                    id: number;
+                } | {
+                    /** @constant */
+                    op: "linkBlock";
+                    id: number;
+                    on: boolean;
+                } | {
+                    /** @constant */
+                    op: "linkReport";
+                    id: number;
+                } | {
+                    /** @constant */
+                    op: "linkDelete";
+                    id: number;
                 };
             };
         };
@@ -4848,7 +4885,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: NOT_FOUND, NO_ACCOUNT */
+            /** @description error codes: NOT_FOUND, NO_ACCOUNT, LINK_NOT_FOUND */
             404: {
                 headers: {
                     [name: string]: unknown;
@@ -4859,8 +4896,19 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: INSUFFICIENT_POINTS, SELF_SEALED, ALREADY_OPEN, NOTHING_TO_OPEN, OWN_LETTER */
+            /** @description error codes: INSUFFICIENT_POINTS, SELF_SEALED, ALREADY_OPEN, NOTHING_TO_OPEN, OWN_LETTER, LINK_TAKEN, OWN_LINK */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: LINK_EXPIRED */
+            410: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4881,7 +4929,18 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: LETTER_LIMIT_DAY, LETTER_LIMIT_TREE, TOO_MANY_OPEN_INVOICES */
+            /** @description error codes: LETTER_TEXT_INVALID, TEXT_BLOCKED */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: LETTER_LIMIT_DAY, LETTER_LIMIT_TREE, LINK_PENDING_LIMIT, TOO_MANY_OPEN_INVOICES */
             429: {
                 headers: {
                     [name: string]: unknown;

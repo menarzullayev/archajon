@@ -44,17 +44,19 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
       return { text: hint ? t(l, 'nLetterReceived').replace('{hint}', hint) : t(l, 'nLetterReceivedHidden'), buttons: [[{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0', style: 'primary' }]] };
     }
     case 'letters_opened': return { text: t(l, 'nLettersOpened').replace('{n}', String(Math.max(0, Math.trunc(Number(p['count']) || 0)))), buttons: open(t(l, 'btnOpenWishes'), 'letters') };
+    case 'link_letter_claimed': return { text: t(l, 'nLkClaimed'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0', style: 'primary' }]] };
+    case 'link_letter_opened': return { text: t(l, p['role'] === 'author' ? 'nLkOpenedAuthor' : 'nLkOpened'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0', style: 'primary' }]] };
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;
   }
 }
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
-export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast', 'letter_received'];
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
-export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened'];
+export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */
-export const SILENT_KINDS: readonly string[] = ['letters_opened'];
+export const SILENT_KINDS: readonly string[] = ['letters_opened', 'link_letter_opened'];
 const PACE_MS = 40;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 

@@ -42,6 +42,7 @@ describe('M2: /maktub is the status message', () => {
     expect(last().buttons).toEqual([
       [{ text: T('btnLtInbox'), callbackData: 'lt:in:0' }, { text: T('btnLtWrite'), callbackData: 'lt:w' }],
       [{ text: T('btnLtSent'), callbackData: 'lt:s:0' }, { text: T('btnLtShare'), switchInline: '' }],
+      [{ text: T('btnLkNew'), callbackData: 'lk:new' }, { text: T('btnLkMine'), callbackData: 'lk:l:0' }],
       [{ text: T('btnBack'), callbackData: 'how:back' }],
     ]);
   });
@@ -69,14 +70,14 @@ describe('M2: /maktub is the status message', () => {
     await say('/maktub');
     expect(last().text).toContain(T('ltStateOpened', { n: 4, o: 3 }));
   });
-  it('no tree (or no account): says to make a tree first, with the Mini App button', async () => {
+  it('no tree (or no account): the home of letters by link, no "make a tree first" gate', async () => {
     h.api.lettersStatus = status({ hasTree: false, state: 'none', treeId: null });
     await say('/maktub');
-    expect(last().text).toBe(T('ltNoTree'));
-    expect(JSON.stringify(last().buttons)).toContain('webApp');
+    expect(last().text).toBe(T('lkHome', { left: T('ltLeft', { n: 20 }) }));
+    expect(last().buttons).toEqual([[{ text: T('btnLkNew'), callbackData: 'lk:new' }, { text: T('btnLkMine'), callbackData: 'lk:l:0' }], [{ text: T('btnBack'), callbackData: 'how:back' }]]);
     h.api.lettersError = { code: 'NO_ACCOUNT', status: 404 };
     await say('/maktub');
-    expect(last().text).toBe(T('ltNoTree'));
+    expect(last().text).toBe(T('lkHome', { left: T('ltLeft', { n: 20 }) }));
   });
   it('an API outage is a short temporary-error message, never a stack or a code', async () => {
     h.api.fail = true;

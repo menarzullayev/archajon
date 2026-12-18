@@ -641,7 +641,7 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
     expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
     expect(tg.sent).toHaveLength(4);
-    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done', 'letter_received']);
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);
   });
   it('without /stop (or without the check wired) everything is sent', async () => {
     for (const isOff of [async () => false, undefined]) {

@@ -5,7 +5,7 @@ import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
-  BlockedError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
+  BlockedError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
 } from './ports.js';
 
@@ -95,6 +95,13 @@ const InboxSchema: z.ZodType<{ letters: InboxLetter[] }> = z.object({ letters: z
 const SentSchema: z.ZodType<{ letters: SentLetter[] }> = z.object({ letters: z.array(z.object({
   id: z.number().int(), treeId: z.string(), recipientName: z.string().nullable(), self: z.boolean(), body: z.string(), createdAt: IsoDate, opensAt: IsoDate,
   status: z.enum(['sealed', 'opened']), openedByOwner: z.boolean(), canDelete: z.boolean() })) });
+const LinkListSchema: z.ZodType<{ received: LinkReceived[]; sent: LinkSent[] }> = z.object({
+  received: z.array(z.union([
+    z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string().nullable(), claimedAt: IsoDate, blocked: z.boolean() }),
+    z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), hintWords: z.array(z.string()), claimedAt: IsoDate, opensAt: IsoDate, blocked: z.boolean() }),
+  ])),
+  sent: z.array(z.object({ id: z.number().int(), code: z.string(), body: z.string(), anonymous: z.boolean(), createdAt: IsoDate, opensAt: IsoDate.nullable(), expiresAt: IsoDate, status: z.enum(['waiting', 'expired', 'sealed', 'opened']), canDelete: z.boolean() })),
+});
 const TargetsSchema: z.ZodType<{ targets: LetterTarget[]; ownTreeId: string | null }> = z.object({ targets: z.array(z.object({ treeId: z.string(), name: z.string().nullable() })), ownTreeId: z.string().nullable() });
 
 export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): ApiPort {
@@ -111,6 +118,13 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       invoice: async (u, letterId) => z.object({ link: z.string().url(), stars: z.number().int() }).parse(await op(u, { op: 'invoice', ...(letterId !== null ? { letterId } : {}) })),
       block: async (u, letterId, on) => { await op(u, { op: 'block', letterId, on }); },
       remove: async (u, letterId) => { await op(u, { op: 'delete', letterId }); },
+      linkCreate: async (u, body, anonymous, profile) => z.object({ id: z.number().int(), code: z.string(), expiresAt: IsoDate, remaining: z.number().int() }).parse(await op(u, { op: 'linkCreate', body, anonymous, profile })),
+      linkClaim: async (u, code, profile) => z.object({ status: z.enum(['claimed', 'again']), id: z.number().int(), anonymous: z.boolean(), opensAt: IsoDate }).parse(await op(u, { op: 'linkClaim', code, profile })),
+      linkList: async (u) => LinkListSchema.parse(await op(u, { op: 'linkList' })),
+      linkUnlock: async (u, id) => z.object({ opened: z.literal(true), charged: z.number().int() }).parse(await op(u, { op: 'linkUnlock', id })),
+      linkBlock: async (u, id, on) => { await op(u, { op: 'linkBlock', id, on }); },
+      linkReport: async (u, id) => { await op(u, { op: 'linkReport', id }); },
+      linkDelete: async (u, id) => { await op(u, { op: 'linkDelete', id }); },
     },
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
