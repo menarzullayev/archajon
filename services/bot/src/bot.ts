@@ -334,7 +334,7 @@ export function createBot(d: BotDeps): Bot {
 
   bot.command('qorbobo', (ctx) => {
     const l = langOf(ctx);
-    if (isPrivate(ctx)) return reply(ctx, t(l, 'qorboboPrivate'), [[{ text: t(l, 'btnQorbobo'), url: `${botLink}?startgroup=qorbobo` }]]);
+    if (isPrivate(ctx)) return reply(ctx, t(l, 'qorboboPrivate'), [[{ text: t(l, 'btnPickGroup'), url: `${botLink}?startgroup=qorbobo` }]]);
     // The game itself lives in the api service; the bot only hands over to the bot chat.
     return reply(ctx, t(l, 'qorbobo'), [[{ text: t(l, 'btnQorbobo'), url: `${botLink}?start=qorbobo`, style: 'success' }]]);
   });
@@ -422,7 +422,7 @@ export function createBot(d: BotDeps): Bot {
       } else if (cb.data === 'group' && cb.message) {
         // ARCHA.57 G5: the same answer as /qorbobo in a private chat
         const lg = langOf(ctx);
-        await reply(ctx, t(lg, 'qorboboPrivate'), [[{ text: t(lg, 'btnQorbobo'), url: `${botLink}?startgroup=qorbobo` }]]);
+        await reply(ctx, t(lg, 'qorboboPrivate'), [[{ text: t(lg, 'btnPickGroup'), url: `${botLink}?startgroup=qorbobo` }]]);
       } else if ((cb.data === 'how' || cb.data === 'how:help') && cb.message) {
         // ARCHA.60: the 5 steps replace the message in place (a repeated press changes nothing); the state button and "Orqaga" under it
         const lg = langOf(ctx);

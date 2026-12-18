@@ -12,6 +12,7 @@ export const en: Record<Key, string> = {
   maktub: '💌 Wishes box (opens at midnight on January 1)',
   qorbobo: '🎅 Santa game: continue in the bot.',
   qorboboPrivate: '🎅 The Santa game is played in a group. Add the bot to a group and send /qorbobo there.',
+  btnPickGroup: '👥 Choose a group',
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',
   help: "❓ Help\n\n🎮 Game\n/start: open the tree\n/archa: my tree\n/top: ranking\n/karta: greeting card\n/video: video greeting\n/maktub: wishes\n/qorbobo: group game\n\n⚙️ Settings\n/lang: language\n/stop: turn notifications off\n\n🆘 Support\n/paysupport: payment help\n/feedback: feedback\n/privacy: privacy",

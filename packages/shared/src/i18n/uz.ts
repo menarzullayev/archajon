@@ -11,6 +11,7 @@ export const uz = {
   maktub: '💌 Tilaklar qutisi (1-yanvar yarim tunda ochiladi)',
   qorbobo: "🎅 Qorbobo o'yini: botda davom eting.",
   qorboboPrivate: "🎅 Qorbobo o'yini guruhda o'ynaladi. Botni guruhga qo'shing va u yerda /qorbobo yuboring.",
+  btnPickGroup: '👥 Guruhni tanlash',
   lang: '🌐 Tilni tanlang:',
   langSet: 'Til almashtirildi.',
   help: "❓ Yordam\n\n🎮 O'yin\n/start: archani ochish\n/archa: mening archam\n/top: reyting\n/karta: tabrik kartasi\n/video: video tabrik\n/maktub: tilaklar\n/qorbobo: guruhda o'yin\n\n⚙️ Sozlamalar\n/lang: til\n/stop: bildirishnomalarni o'chirish\n\n🆘 Yordam\n/paysupport: to'lov yordami\n/feedback: fikr bildirish\n/privacy: maxfiylik",

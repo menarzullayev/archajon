@@ -12,6 +12,7 @@ export const ar: Record<Key, string> = {
   maktub: "💌 صندوق الأمنيات (يُفتح عند منتصف ليل 1 يناير)",
   qorbobo: "🎅 لعبة بابا نويل: تابع في البوت.",
   qorboboPrivate: "🎅 لعبة بابا نويل تُلعب في مجموعة. أضف البوت إلى مجموعة وأرسل /qorbobo هناك.",
+  btnPickGroup: '👥 اختر مجموعة',
   lang: "🌐 اختر اللغة:",
   langSet: "تم تغيير اللغة.",
   help: "❓ مساعدة\n\n🎮 اللعبة\n/start: فتح الشجرة\n/archa: شجرتي\n/top: الترتيب\n/karta: بطاقة تهنئة\n/video: فيديو تهنئة\n/maktub: الأمنيات\n/qorbobo: لعبة جماعية\n\n⚙️ الإعدادات\n/lang: اللغة\n/stop: إيقاف الإشعارات\n\n🆘 المساعدة\n/paysupport: مساعدة الدفع\n/feedback: ملاحظات\n/privacy: الخصوصية",

@@ -12,6 +12,7 @@ export const tr: Record<Key, string> = {
   maktub: "💌 Dilek kutusu (1 Ocak gece yarısı açılır)",
   qorbobo: "🎅 Noel Baba oyunu: botta devam edin.",
   qorboboPrivate: "🎅 Noel Baba oyunu grupta oynanır. Botu bir gruba ekleyin ve orada /qorbobo gönderin.",
+  btnPickGroup: '👥 Grup seç',
   lang: "🌐 Dil seçin:",
   langSet: "Dil değiştirildi.",
   help: "❓ Yardım\n\n🎮 Oyun\n/start: ağacı aç\n/archa: ağacım\n/top: sıralama\n/karta: tebrik kartı\n/video: video tebrik\n/maktub: dilekler\n/qorbobo: grup oyunu\n\n⚙️ Ayarlar\n/lang: dil\n/stop: bildirimleri kapat\n\n🆘 Destek\n/paysupport: ödeme yardımı\n/feedback: geri bildirim\n/privacy: gizlilik",
