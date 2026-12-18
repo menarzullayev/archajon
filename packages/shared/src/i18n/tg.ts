@@ -733,5 +733,5 @@ export const tg: Record<Key, string> = {
   lkStOpened: "📩 кушодашуда",
   lkAsName: "бо ном",
   lkReported: "🚩 Шикоят қабул шуд. Муаллиф масдуд шуд.",
-  lkOpenOne: "Мактуби №{k}-ро ҳозир мекушоед? Нарх: {pts} хол.",
+  lkOpenOne: "Мактуби №{k}-ро ҳозир мекушоед? Нарх: {pts} хол ё ⭐ {stars} Stars.",
 };

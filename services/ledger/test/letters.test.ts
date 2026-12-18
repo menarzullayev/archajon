@@ -49,6 +49,21 @@ describe('points: the whole box', () => {
 });
 
 describe('Stars: POST /v1/invoices for a letter', () => {
+  it('a link letter (link: true): its own invoice (not the tree letter of the same id), the meta and the paid event carry the flag', async () => {
+    const u = uid();
+    const tree = await invoice(u, 'letter_unlock_stars', { ownerId: u, letterId: 31 });
+    const link = await invoice(u, 'letter_unlock_stars', { ownerId: u, letterId: 31, link: true });
+    expect(link.json.invoiceId).not.toBe(tree.json.invoiceId);
+    expect((await invoice(u, 'letter_unlock_stars', { ownerId: u, letterId: 31, link: true })).json.invoiceId).toBe(link.json.invoiceId);
+    const [row] = await sql`select meta from ledger.invoices where id = ${link.json.invoiceId}`;
+    expect(row!.meta).toEqual({ ownerId: u, letterId: 31, link: true });
+    const p = await payloadOf(link.json.invoiceId);
+    expect((await paid(u, p, 15, `ch-${u}-k`)).json).toMatchObject({ duplicate: false, kind: 'item', letterId: 31 });
+    const [ev] = await sql`select payload from ledger.outbox where topic = 'letter.unlock_paid.v1' and payload->>'chargeId' = ${`ch-${u}-k`}`;
+    expect(ev!.payload).toEqual({ ownerId: u, letterId: 31, chargeId: `ch-${u}-k`, stars: 15, link: true });
+    const [tev] = await sql`select 1 from ledger.outbox where payload->>'chargeId' = ${`ch-${u}-k`} and topic = 'letter.unlock_paid.v1'`;
+    expect(tev).toBeDefined();
+  });
   it('one letter: the price is the catalogue\'s 15, the payload names the owner and the letter, the title follows the language', async () => {
     const u = uid();
     const r = await invoice(u, 'letter_unlock_stars', { ownerId: u, letterId: 77, lang: 'ru' });

@@ -29,7 +29,7 @@ export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('linkClaim'), code: z.string().min(1).max(64), profile: Profile }),
   z.strictObject({ op: z.literal('linkList') }),
   z.strictObject({ op: z.literal('linkUnlock'), id: Id }), z.strictObject({ op: z.literal('linkBlock'), id: Id, on: z.boolean() }),
-  z.strictObject({ op: z.literal('linkReport'), id: Id }), z.strictObject({ op: z.literal('linkDelete'), id: Id }),
+  z.strictObject({ op: z.literal('linkReport'), id: Id }), z.strictObject({ op: z.literal('linkInvoice'), id: Id }), z.strictObject({ op: z.literal('linkDelete'), id: Id }),
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -166,6 +166,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       case 'linkList': return c.json(await K.list(deps, uid));
       case 'linkUnlock': return c.json(await K.unlock(deps, uid, b.id));
       case 'linkBlock': return c.json(await K.block(deps, uid, b.id, b.on));
+      case 'linkInvoice': return c.json(await K.invoice(deps, uid, b.id), 201);
       case 'linkReport': return c.json(await K.report(deps, uid, b.id));
       case 'linkDelete': return c.json(await K.remove(deps, uid, b.id));
     }

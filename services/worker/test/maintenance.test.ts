@@ -46,6 +46,9 @@ describe('outbox reactions', () => {
     expect(calls.map((c) => [c.schema, c.sql.match(/\w+\.\w+/)![0], c.params])).toEqual([['core', 'core.unlock_letters_paid', [7, 55, 'stars:ch-9']], ['core', 'core.unlock_letters_paid', [7, null, 'stars:ch-10']]]);
     await expect(outboxHandler('ledger', port)({ id: 22, topic: 'letter.unlock_paid.v1', payload: { ownerId: 7, chargeId: 'ch-11' } })).rejects.toThrow();
     expect(calls).toHaveLength(2);
+    await outboxHandler('ledger', port)({ id: 23, topic: 'letter.unlock_paid.v1', payload: { ownerId: 7, letterId: 56, chargeId: 'ch-12', stars: 15, link: true } });
+    expect(calls.at(-1)).toMatchObject({ schema: 'core', params: [7, 56] });
+    expect(calls.at(-1)!.sql).toContain('core.unlock_link_letters_paid');
   });
   it('a refunded payment is announced to the user once (the key is the charge)', async () => {
     const { port, calls } = fakePort();

@@ -159,6 +159,20 @@ describe('the lists, opening, early opening, blocking, reporting, taking back', 
     await op(B, { op: 'linkUnlock', id });
     expect(env.ledger.spends).toHaveLength(1);   // already open: no second charge
   });
+  it('Stars invoice: asked as a link letter of the recipient (letter_unlock_stars, link: true); somebody else 404; an open letter 409', async () => {
+    await claim(B, await codeOf());
+    const id = (await env.admin`select id from core.link_letters`)[0]!.id as number;
+    expect((await op(C, { op: 'linkInvoice', id })).status).toBe(404);
+    expect((await op(A, { op: 'linkInvoice', id })).status).toBe(404);
+    const r = await op(B, { op: 'linkInvoice', id });
+    expect(r.status).toBe(201);
+    expect(r.json).toMatchObject({ link: expect.stringContaining('http'), stars: expect.any(Number) });
+    expect(env.ledger.invoices.at(-1)).toMatchObject({ userId: B, itemId: 'letter_unlock_stars', ownerId: B, letterId: id, link: true });
+    env.ledger.invoiceError = { status: 429, code: 'TOO_MANY_OPEN_INVOICES' };
+    expect((await op(B, { op: 'linkInvoice', id })).json).toEqual({ error: 'TOO_MANY_OPEN_INVOICES' });
+    await env.admin`update core.link_letters set opens_at = now() - interval '1 minute'`;
+    expect((await op(B, { op: 'linkInvoice', id })).json).toEqual({ error: 'ALREADY_OPEN' });
+  });
   it('not enough points -> 409 INSUFFICIENT_POINTS and the letter stays closed', async () => {
     await claim(B, await codeOf());
     const id = (await env.admin`select id from core.link_letters`)[0]!.id as number;

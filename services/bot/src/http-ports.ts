@@ -123,6 +123,7 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       linkList: async (u) => LinkListSchema.parse(await op(u, { op: 'linkList' })),
       linkUnlock: async (u, id) => z.object({ opened: z.literal(true), charged: z.number().int() }).parse(await op(u, { op: 'linkUnlock', id })),
       linkBlock: async (u, id, on) => { await op(u, { op: 'linkBlock', id, on }); },
+      linkInvoice: async (u, id) => z.object({ link: z.string().url(), stars: z.number().int() }).parse(await op(u, { op: 'linkInvoice', id })),
       linkReport: async (u, id) => { await op(u, { op: 'linkReport', id }); },
       linkDelete: async (u, id) => { await op(u, { op: 'linkDelete', id }); },
     },

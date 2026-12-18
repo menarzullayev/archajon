@@ -4835,6 +4835,10 @@ export interface operations {
                     id: number;
                 } | {
                     /** @constant */
+                    op: "linkInvoice";
+                    id: number;
+                } | {
+                    /** @constant */
                     op: "linkDelete";
                     id: number;
                 };

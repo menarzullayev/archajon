@@ -357,7 +357,7 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
         out = { duplicate: false, kind: 'item', design: item.designId };
       } else if (item.kind === 'letter_unlock') {
         // ARCHA.63 M9: an early opening: the worker opens the letter(s) in core from this event; the ledger only records the payment
-        await emit(tx, 'letter.unlock_paid.v1', { ownerId: item.ownerId, letterId: item.letterId, chargeId, stars: b.totalAmount });
+        await emit(tx, 'letter.unlock_paid.v1', { ownerId: item.ownerId, letterId: item.letterId, chargeId, stars: b.totalAmount, ...(item.link ? { link: true } : {}) });
         out = { duplicate: false, kind: 'item', letterId: item.letterId };
       } else {
         // a virtual gift: the order row (and its gift.paid event) is written by the database function
