@@ -508,7 +508,6 @@ export const ru: Record<Key, string> = {
   uiCreateNameTitle: "Дай имя своей ёлке",
   uiDesignTitle: "Выбери дизайн",
   uiDesignClassic: "Классика",
-  uiDesignGap: "Каталог дизайнов пока недоступен",
   uiOwnPageTitle: "Твой вопрос",
   uiOwnAnswersTitle: "4 варианта ответа",
   uiOwnMarkCorrect: "Отметить вариант {n} как правильный",

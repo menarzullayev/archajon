@@ -507,7 +507,6 @@ export const kk: Record<Key, string> = {
   uiCreateNameTitle: "Шыршаңызға атау беріңіз",
   uiDesignTitle: "Дизайнды таңдаңыз",
   uiDesignClassic: "Классикалық",
-  uiDesignGap: "Дизайндар каталогы әзірге қолжетімсіз",
   uiOwnPageTitle: "Өз сұрағыңыз",
   uiOwnAnswersTitle: "4 жауап нұсқасы",
   uiOwnMarkCorrect: "{n}-нұсқаны дұрыс деп белгілеу",

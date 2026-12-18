@@ -508,7 +508,6 @@ export const uz = {
   uiCreateNameTitle: "Archangga nom ber",
   uiDesignTitle: "Dizayn tanla",
   uiDesignClassic: "Klassik",
-  uiDesignGap: "Dizaynlar katalogi hozircha mavjud emas",
   uiOwnPageTitle: "O'z savoling",
   uiOwnAnswersTitle: "4 ta javob varianti",
   uiOwnMarkCorrect: "{n}-variantni to'g'ri deb belgilash",

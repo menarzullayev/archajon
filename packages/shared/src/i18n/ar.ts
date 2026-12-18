@@ -505,7 +505,6 @@ export const ar: Record<Key, string> = {
   uiCreateNameTitle: "أعطِ شجرتك اسمًا",
   uiDesignTitle: "اختر التصميم",
   uiDesignClassic: "كلاسيكي",
-  uiDesignGap: "كتالوج التصاميم غير متاح بعد",
   uiOwnPageTitle: "سؤالك الخاص",
   uiOwnAnswersTitle: "4 خيارات إجابة",
   uiOwnMarkCorrect: "تحديد الخيار {n} كإجابة صحيحة",

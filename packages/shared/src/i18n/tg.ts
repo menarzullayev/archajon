@@ -507,7 +507,6 @@ export const tg: Record<Key, string> = {
   uiCreateNameTitle: "Ба арчаат ном гузоред",
   uiDesignTitle: "Тарҳро интихоб кунед",
   uiDesignClassic: "Классикӣ",
-  uiDesignGap: "Каталоги тарҳҳо ҳоло дастрас нест",
   uiOwnPageTitle: "Саволи худатон",
   uiOwnAnswersTitle: "4 варианти ҷавоб",
   uiOwnMarkCorrect: "Варианти {n}-ро ҳамчун дуруст қайд кардан",

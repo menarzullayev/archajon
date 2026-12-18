@@ -508,7 +508,6 @@ export const en: Record<Key, string> = {
   uiCreateNameTitle: "Name your tree",
   uiDesignTitle: "Choose a design",
   uiDesignClassic: "Classic",
-  uiDesignGap: "The design catalogue is not available yet",
   uiOwnPageTitle: "Your own question",
   uiOwnAnswersTitle: "4 answer options",
   uiOwnMarkCorrect: "Mark option {n} as correct",
