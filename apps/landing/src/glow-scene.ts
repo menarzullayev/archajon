@@ -105,6 +105,9 @@ function pointsGeometry(items: Dot[]): THREE.BufferGeometry {
   return g;
 }
 
+/** The tip of the tree holds the same number of particles in a tiny space: shrink them there, or the additive glow burns into a white spike. */
+const tip = (f: number): number => (f > 0.8 ? Math.max(0.4, 1 - (f - 0.8) * 3) : 1);
+
 function treeDots(count: number): Dot[] {
   const items: Dot[] = [];
   const teal = col(C.teal); const glowT = col(C.tealGlow); const snow = col(C.snow); const gold = col(C.gold); const mint = col(C.mint);
@@ -112,7 +115,7 @@ function treeDots(count: number): Dot[] {
   for (let i = 0; i < spiral; i++) {   // three garlands, gold and snow
     const k = i % 3; const f = Math.pow(Math.random(), 0.9) * 0.97;
     const a = f * Math.PI * 17 + (k * Math.PI * 2) / 3 + rnd(-0.05, 0.05); const r = radiusAt(f) * rnd(0.97, 1.08);
-    items.push({ pos: [Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r], color: Math.random() < 0.55 ? gold.clone() : snow.clone(), scale: rnd(0.9, 1.7) });
+    items.push({ pos: [Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r], color: Math.random() < 0.55 ? gold.clone() : snow.clone(), scale: rnd(0.9, 1.7) * tip(f) });
   }
   const body = Math.floor(count * 0.55);
   for (let i = 0; i < body; i++) {   // the teal body, snow on top of every tier
@@ -120,7 +123,7 @@ function treeDots(count: number): Dot[] {
     const a = Math.random() * Math.PI * 2; const r = radiusAt(f) * (0.3 + 0.7 * Math.pow(Math.random(), 0.45));
     const cap = u > 0.66 && Math.random() < 0.55;
     const c = cap ? snow.clone().lerp(mint, Math.random() * 0.35).multiplyScalar(0.8) : teal.clone().lerp(glowT, Math.random() * 0.6).multiplyScalar(1.7);
-    items.push({ pos: [Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r], color: c, scale: cap ? rnd(0.7, 1.3) : rnd(0.55, 1.15) });
+    items.push({ pos: [Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r], color: c, scale: (cap ? rnd(0.7, 1.3) : rnd(0.55, 1.15)) * tip(f) });
   }
   const mound = count - spiral - body;
   for (let i = 0; i < mound; i++) {   // the snow drift
@@ -250,7 +253,9 @@ export function createGlowScene(container: HTMLElement, names: string[] = []): G
     const dist = Math.max(6.2 / (2 * tanHalf), 6.0 / (2 * tanHalf * camera.aspect));
     camera.position.set(0, 2.9, dist); camera.lookAt(0, 2.45, 0); camera.updateProjectionMatrix();
     moon.position.x = Math.min(2.2, 1.0 + camera.aspect * 1.7); moon.position.y = 4.7;
-    mats.forEach((m) => { (m.uniforms.uPixel as { value: number }).value = renderer.getPixelRatio(); });
+    // point sprites are sized in pixels: on a small canvas (a phone) they must shrink with the tree, or the additive glow piles up into a white blob
+    const fit = Math.min(Math.max(h / 560, 0.4), 1.3);
+    mats.forEach((m) => { (m.uniforms.uPixel as { value: number }).value = renderer.getPixelRatio() * fit; });
   };
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
 
