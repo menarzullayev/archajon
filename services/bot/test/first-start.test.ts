@@ -814,7 +814,7 @@ describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
     const me = person();
     await h.deliver(callback(me, 'group', { id: 'grp1' }));
     expect(last()).toMatchObject({ chatId: me.id, text: t('uz', 'qorboboPrivate') });
-    expect(last().buttons).toEqual([[{ text: t('uz', 'btnQorbobo'), url: `https://t.me/${USERNAME}?startgroup=qorbobo` }]]);
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnPickGroup'), url: `https://t.me/${USERNAME}?startgroup=qorbobo` }]]);
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'grp1' });
   });
   it('all new texts exist in the 7 languages and are not left as the Uzbek copy', () => {

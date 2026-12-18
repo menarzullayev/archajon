@@ -12,6 +12,7 @@ export const ru: Record<Key, string> = {
   maktub: '💌 Ящик пожеланий (откроется 1 января в полночь)',
   qorbobo: '🎅 Игра Дед Мороз: продолжайте в боте.',
   qorboboPrivate: '🎅 Игра идёт в группе. Добавьте бота в группу и отправьте там /qorbobo.',
+  btnPickGroup: '👥 Выбрать группу',
   lang: '🌐 Выберите язык:',
   langSet: 'Язык изменён.',
   help: "❓ Помощь\n\n🎮 Игра\n/start: открыть ёлку\n/archa: моя ёлка\n/top: рейтинг\n/karta: открытка\n/video: видео\n/maktub: пожелания\n/qorbobo: игра в группе\n\n⚙️ Настройки\n/lang: язык\n/stop: выключить уведомления\n\n🆘 Поддержка\n/paysupport: помощь по оплате\n/feedback: отзыв\n/privacy: приватность",
