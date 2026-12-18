@@ -1,7 +1,6 @@
 @import 'tailwindcss';
 @import './tokens.css';
-@import '@fontsource-variable/rubik';
-@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/nunito';
 
 @theme inline {
   --color-bg: var(--c-bg);
@@ -40,8 +39,8 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; }
   .rt td::before { content: attr(data-label); color: var(--c-text-muted); font-size: 14px; }
 }
 
-/* Arabic (RTL): no new font asset; Rubik (already bundled, has an Arabic subset) leads; Manrope has no Arabic glyphs, so system Arabic faces follow explicitly. Letter-spacing breaks cursive joining. */
-html[dir='rtl'] body, html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: 'Rubik Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', 'Droid Arabic Naskh', system-ui, sans-serif; }
+/* Arabic (RTL): Nunito has no Arabic glyphs, so the system Arabic faces draw Arabic text; Nunito still draws Latin words and digits. Letter-spacing breaks cursive joining. */
+html[dir='rtl'] body, html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: 'Nunito Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', 'Droid Arabic Naskh', system-ui, sans-serif; }
 html[dir='rtl'] * { letter-spacing: 0 !important; }
 /* numbers, counters and brand names keep their left-to-right order inside right-to-left text */
 .ltr-iso { direction: ltr; unicode-bidi: isolate; display: inline-block; }

@@ -1,11 +1,10 @@
-import { backButton, hapticFeedback, init, miniApp, retrieveLaunchParams, retrieveRawInitData, viewport } from '@telegram-apps/sdk';
+import { backButton, hapticFeedback, init, miniApp, retrieveRawInitData, viewport } from '@telegram-apps/sdk';
+import { store } from '../state/storage.ts';
 
 export interface TelegramLaunch {
   /** The signed initData string, or null outside Telegram. Never log it. */
   initData: string | null;
   startParam: string | null;
-  /** Telegram's own colour scheme, from the launch theme params. */
-  scheme: 'dark' | 'light' | null;
   /** The user's Telegram app language (user.language_code). A hint only: the app never switches language by itself. */
   language: string | null;
 }
@@ -15,24 +14,18 @@ export function telegramLanguage(initData: string | null): string | null {
   try { return (JSON.parse(new URLSearchParams(initData ?? '').get('user') ?? 'null') as { language_code?: string } | null)?.language_code ?? null; } catch { return null; }
 }
 
-/** Relative luminance of a #rrggbb colour: below 0.5 counts as dark. */
-export function schemeFromBg(hex: string | undefined): 'dark' | 'light' | null {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex ?? '');
-  if (!m) return null;
-  const n = parseInt(m[1]!, 16);
-  const lum = (0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255)) / 255;
-  return lum < 0.5 ? 'dark' : 'light';
+/** The person's Telegram first name from the signed initData `user` field; null when absent or unreadable. */
+export function telegramFirstName(initData: string | null): string | null {
+  try { return (JSON.parse(new URLSearchParams(initData ?? '').get('user') ?? 'null') as { first_name?: string } | null)?.first_name?.trim() || null; } catch { return null; }
 }
 
 /** Reads the launch parameters; every SDK call is guarded because the app also opens in a plain browser. */
 export function initTelegram(): TelegramLaunch {
   let initData: string | null = null;
-  let scheme: TelegramLaunch['scheme'] = null;
   try { init(); } catch { /* not inside Telegram */ }
   try { initData = retrieveRawInitData() ?? null; } catch { /* no launch params */ }
-  try { scheme = schemeFromBg(retrieveLaunchParams().tgWebAppThemeParams?.bg_color); } catch { /* no theme */ }
   const params = initData ? new URLSearchParams(initData) : null;
-  return { initData, startParam: params?.get('start_param') ?? null, scheme, language: telegramLanguage(initData) };
+  return { initData, startParam: params?.get('start_param') ?? null, language: telegramLanguage(initData) };
 }
 
 /** ARCHA.65: Telegram's header, background and bottom bar take the app background (tokens.css --c-bg), as the BotFather splash screen does. */
@@ -61,6 +54,26 @@ export async function mountViewport(): Promise<void> {
     if (viewport.bindCssVars.isAvailable()) viewport.bindCssVars();
     if (viewport.expand.isAvailable()) viewport.expand();
   } catch { /* older client or plain browser: env(safe-area-inset-*) still applies */ }
+}
+
+/** Full screen (Bot API 8.0): 'tree' = only on the Archa tab (default, 2026-12-19 first-screen work), 'all' = everywhere, 'off' = Telegram's usual sheet. Stored on this device. */
+export type ScreenMode = 'tree' | 'all' | 'off';
+const SCREEN_KEY = 'archajon.screen';
+export const screenMode = (): ScreenMode => { const v = store.get(SCREEN_KEY); return v === 'all' || v === 'off' ? v : 'tree'; };
+export const setScreenMode = (m: ScreenMode): void => store.set(SCREEN_KEY, m);
+export const wantsFullscreen = (mode: ScreenMode, pathname: string): boolean => mode === 'all' || (mode === 'tree' && pathname === '/home');
+export function fullscreenAvailable(): boolean {
+  try { return viewport.requestFullscreen.isAvailable(); } catch { return false; }
+}
+/** Enters or leaves full screen when the client can; waits for a change already under way, then applies the latest wish. */
+export function applyFullscreen(on: boolean): void {
+  try {
+    const busy = viewport.changeFullscreenPromise();
+    if (busy) { void busy.finally(() => applyFullscreen(on)); return; }
+    if (viewport.isFullscreen() === on) return;
+    if (on) { if (viewport.requestFullscreen.isAvailable()) void viewport.requestFullscreen().catch(() => {}); }
+    else if (viewport.exitFullscreen.isAvailable()) void viewport.exitFullscreen().catch(() => {});
+  } catch { /* older client or plain browser */ }
 }
 
 /** True when this client draws Telegram's own back button (the app then draws none of its own). */

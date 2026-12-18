@@ -193,7 +193,7 @@ describe('home, profile and states', () => {
     h.handler = route({ 'GET /v1/trees/me': none });
     h.launch.startParam = 'ref_x';
     mount('/home');
-    await screen.findByText('Sening archang hali yo\'q');
+    await screen.findByText('Do\'stlaring seni qanchalik biladi?');
     cleanup();
     h.launch.startParam = `tree_${ID}`;
     h.handler = route({ 'GET /v1/trees/me': none, [`GET /v1/trees/${ID}`]: () => json({ error: 'NOT_FOUND' }, 404) });
@@ -206,7 +206,7 @@ describe('home, profile and states', () => {
     const router = mount('/home');
     await waitFor(() => expect(router.state.location.pathname).toBe('/letters'));
     router.navigate('/home');
-    await screen.findByText('Sening archang hali yo\'q');
+    await screen.findByText('Do\'stlaring seni qanchalik biladi?');
     expect(router.state.location.pathname).toBe('/home');   // not again on the next visit
   });
   it('ARCHA.57: the "My points" button of /start (startapp=wallet) opens the wallet', async () => {
@@ -333,9 +333,9 @@ describe('onboarding v2: the gate comes later', () => {
   it('a person with no terms accepted sees the first screen with the numbers, and the gated routes are never called', async () => {
     h.handler = route({ 'GET /v1/me/consents': () => json(closed), 'GET /v1/me': () => me(false), 'GET /v1/stats': () => json({ players: 12480, days: 13 }) });
     mount('/home');
-    await screen.findByText("Sening archang hali yo'q");
+    await screen.findByText("Do'stlaring seni qanchalik biladi?");
     expect(await screen.findByText(/12\s480 kishi o'ynadi/)).toBeTruthy();
-    expect(screen.getByText('Yangi yilgacha 13 kun')).toBeTruthy();
+    expect(screen.getByRole('timer').getAttribute('aria-label')).toMatch(/^Yangi yilgacha: \d+ kun \d+ soat \d+ daqiqa \d+ soniya$/);
     expect(paths()).not.toContain('GET /v1/trees/me');
     expect(paths()).not.toContain('GET /v1/me/daily');
     expect(paths()).not.toContain('GET /v1/me/balance');
@@ -344,10 +344,10 @@ describe('onboarding v2: the gate comes later', () => {
   it('the numbers appear only when the API has them (players above 1 000, days inside the window)', async () => {
     h.handler = route({ 'GET /v1/me/consents': () => json(closed), 'GET /v1/me': () => me(false), 'GET /v1/stats': () => json({ players: null, days: null }) });
     mount('/home');
-    await screen.findByText("Sening archang hali yo'q");
+    await screen.findByText("Do'stlaring seni qanchalik biladi?");
     await waitFor(() => expect(paths()).toContain('GET /v1/stats'));
     expect(screen.queryByText(/kishi o'ynadi/)).toBeNull();
-    expect(screen.queryByText(/Yangi yilgacha/)).toBeNull();
+    expect(screen.queryByRole('timer')).toBeNull();
   });
 
   it('"Archamni yasash" asks for the terms and the age in one sheet, records both, then opens the create flow', async () => {
@@ -359,7 +359,7 @@ describe('onboarding v2: the gate comes later', () => {
       'GET /v1/questions': () => json({ questions: bank }),
     });
     const router = mount('/home');
-    await screen.findByText("Sening archang hali yo'q");
+    await screen.findByText("Do'stlaring seni qanchalik biladi?");
     click('Archamni yasash');
     await screen.findByRole('dialog');
     const go = screen.getByRole('button', { name: 'Davom etish' }) as HTMLButtonElement;

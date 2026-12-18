@@ -5,13 +5,18 @@ const result = SCREENS.find((s) => s.name === 'guess-result')!;
 
 test.describe('motion on', () => {
   test.use({ reducedMotion: 'no-preference' });
-  test('result screen: confetti flies, the tree grows in and the page slides in', async ({ page }) => {
+  test('result screen: confetti flies, the page slides in and the tree builds up (glowing scene, or the flat tree growing in)', async ({ page }) => {
     await chooseLook(page, 'dark', 'uz');
     await result.open(page);
     expect(await page.locator('.confetti-piece').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('confetti-burst');
-    expect(await page.locator('.grow-in').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('grow-in');
     expect(await page.locator('.page-in').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('page-in');
-    expect(await page.locator('.bauble-hang').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bauble-hang');
+    // with WebGL2 the tree is the glowing particle scene (2026-12-19), else the flat tree grows in and its baubles hang
+    if ((await page.getByTestId('tree').first().getAttribute('data-glow')) === '1') {
+      await expect(page.locator('.glow-host canvas').first()).toBeVisible();
+    } else {
+      expect(await page.locator('.grow-in').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('grow-in');
+      expect(await page.locator('.bauble-hang').first().evaluate((e) => getComputedStyle(e).animationName)).toBe('bauble-hang');
+    }
   });
 });
 

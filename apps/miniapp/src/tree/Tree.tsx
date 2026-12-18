@@ -1,24 +1,54 @@
-import { lazy, Suspense } from 'react';
-import { useI18n } from '../i18n/index.tsx';
-import { store } from '../state/storage.ts';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 import { TreeArt } from '../ui/art.tsx';
+import type { GlowScene } from './glowScene.ts';
 import type { Ornament } from './layout.ts';
 
-const TreeScene = lazy(() => import('./TreeScene.tsx'));
-export function webglAvailable(): boolean {
-  try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+/** The glowing particle tree (the landing's tree, owner decision 2026-12-19) runs wherever it can and nobody asked for less:
+ *  WebGL2, no reduced motion, no data saver or very slow connection. Everyone else keeps the flat vector tree. */
+export function canRunGlow(): boolean {
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+    if (c?.saveData || c?.effectiveType === 'slow-2g' || c?.effectiveType === '2g') return false;
+    return !!document.createElement('canvas').getContext('webgl2');
+  } catch { return false; }
 }
-/** The Stitch design is a flat vector tree, so that is the default. The r3f scene stays in the codebase behind
- *  localStorage `archajon.tree3d = 1` (and WebGL) until the owner decides whether 3D has a place in the final look. */
-export const use3d = (): boolean => store.get('archajon.tree3d') === '1' && webglAvailable();
 
-export function Tree({ ornaments, newest, placeholders = false }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean }) {
-  const { t } = useI18n();
+/** The 3D scene in `host`; it is created once, new labels hang as new baubles. Falls back through `onFail`. */
+function Glow({ labels, intro, skip, frame, onFail }: { labels: readonly string[]; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; onFail: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  const scene = useRef<GlowScene | null>(null);
+  const hung = useRef(0);
+  const first = useRef({ labels, intro, frame, onFail });
+  useEffect(() => {
+    let dead = false;
+    let s: GlowScene | null = null;
+    const { labels: l, intro: i, frame: f, onFail: fail } = first.current;
+    import('./glowScene.ts').then((m) => {
+      if (dead || !host.current) return;
+      try { s = m.createGlowScene(host.current, [...l], { bg: '#000000', intro: i, frame: f?.current ?? null }); scene.current = s; hung.current = l.length; } catch { fail(); }
+    }, fail);
+    return () => { dead = true; s?.dispose(); scene.current = null; };
+  }, []);
+  const key = labels.join('\u0000');
+  useEffect(() => {
+    while (scene.current && hung.current < labels.length) scene.current.addOrnament(labels[hung.current++]!);
+  }, [key]); // `labels` is a new array on every render: its contents are the key
+  useEffect(() => { if (skip) scene.current?.skipIntro(); }, [skip]);
+  return <div ref={host} aria-hidden className="glow-host absolute inset-0" />;
+}
+
+/** The tree. `fill`: the tree is the whole background of its (positioned) parent, as on the first screen; otherwise a 288 px block.
+ *  `labels` overrides the bauble names (default: the friends' names); `intro` is the build-up animation in seconds, `skip` ends it at once;
+ *  `frame`: the band the tree must fit when the scene is larger than it (the first screen draws the scene behind its texts). */
+export function Tree({ ornaments, newest, placeholders = false, fill = false, labels, intro = 0, skip = false, frame }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; labels?: readonly string[]; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined }) {
+  const [glow, setGlow] = useState(canRunGlow);
+  const names = labels ?? ornaments.map((o) => o.displayName);
   return (
-    <div data-testid="tree" className="relative mx-auto h-72 w-full max-w-xs">
-      {use3d()
-        ? <Suspense fallback={<p className="pt-24 text-center text-muted">{t('uiTreeLoading')}</p>}><TreeScene ornaments={ornaments} /></Suspense>
-        : <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className="mx-auto h-full" />}
+    <div data-testid="tree" data-glow={glow ? '1' : '0'} className={fill ? 'absolute inset-0' : 'relative mx-auto h-72 w-full max-w-xs'}>
+      {glow
+        ? <Glow labels={names} intro={intro} skip={skip} frame={frame} onFail={() => setGlow(false)} />
+        : <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-24' : 'mx-auto h-full'} />}
     </div>
   );
 }

@@ -24,7 +24,7 @@ import { Screen } from '../ui/Screen.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
-import { ConfirmDialog, DangerButton, Group, NativeButtonRow, NavRow, ROW, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, Group, NativeButtonRow, NavRow, ROW, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -91,6 +91,7 @@ export function Settings() {
         <Group>
           <SoundRow />
           <NativeButtonRow />
+          <ScreenModeRow />
           <ThemeRow />
         </Group>
       </Screen>

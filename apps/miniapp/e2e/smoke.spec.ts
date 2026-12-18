@@ -31,7 +31,7 @@ test('a new person: the first screen with the numbers straight away, the terms a
   await page.goto(`/${HASH}`);
 
   // onboarding v2: no language screen either; the Telegram language is uz here, so the first screen is Uzbek
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light'); // Telegram reported a white background
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); // Telegram reported a white background, but the night scene is the default for everyone (2026-12-19)
   await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
   const mute = page.getByRole('switch', { name: 'Ovozni o\'chirish' });
   await expect(mute).toBeVisible();
@@ -39,9 +39,9 @@ test('a new person: the first screen with the numbers straight away, the terms a
   await expect(page.getByRole('switch', { name: 'Ovozni yoqish' })).toBeVisible();
 
   // no consent or age screen in between: the person sees the tree and the numbers first
-  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Do'stlaring seni qanchalik biladi?" })).toBeVisible();
   await expect(page.getByText(/12\s480 kishi o'ynadi/)).toBeVisible();
-  await expect(page.getByText('Yangi yilgacha 13 kun')).toBeVisible();
+  await expect(page.getByRole('timer')).toHaveAttribute('aria-label', /^Yangi yilgacha: \d+ kun \d+ soat \d+ daqiqa \d+ soniya$/);
   expect(seen.treeCalls).toBe(0);   // the gated route was never called
 
   await page.getByRole('button', { name: 'Archamni yasash' }).click();
@@ -77,7 +77,7 @@ test('a returning person (terms and age already on the server): the tree from th
 test('a person without the terms opens the Rating tab: one clean block (no second title, no filters), the tab bar stays, one button opens the gate', async ({ page }) => {
   await mockApi(page, false);
   await page.goto(`/${HASH}`);
-  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Do'stlaring seni qanchalik biladi?" })).toBeVisible();
   await page.getByRole('link', { name: 'Reyting' }).click();
   await expect(page.getByRole('heading', { name: 'Davom etishdan oldin' })).toHaveCount(1);
   await expect(page.getByRole('tab', { name: 'Bugun' })).toHaveCount(0);   // the filters of the Rating screen are not drawn behind the wall
@@ -104,7 +104,7 @@ test('language: nobody chose -> Uzbek (not the Telegram language); the account l
   await mockApi(page, false, { code: 'uz', chosen: false });
   await page.goto(`/${hashFor('ru')}`);
   await expect(page.locator('html')).toHaveAttribute('lang', 'uz');   // Russian Telegram, nothing chosen: Uzbek (owner decision Q-N5), no language screen
-  await expect(page.getByRole('heading', { name: "Sening archang hali yo'q" })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Do'stlaring seni qanchalik biladi?" })).toBeVisible();
 
   const second = await context.newPage();
   await mockApi(second, false, { code: 'tr', chosen: true });

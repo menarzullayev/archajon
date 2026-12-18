@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
-@import '@fontsource-variable/rubik';
-@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/nunito';
+@import '@fontsource-variable/cairo';
 
 @theme inline {
   --color-bg: var(--c-bg);
@@ -96,13 +96,37 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 .toast-root[data-state='closed'] { animation: fade-out var(--motion-duration-fast) ease-in forwards; }
 .progress-fill { transition: width var(--motion-duration-base) var(--motion-ease-out); }
 
+/* Night scene of the Archa tab (2026-12-19): a fixed sky under everything, slow aurora light in it (Tungi sehr). */
+.night-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(90% 55% at 50% 42%, #0f4a4a 0%, #042424 55%, #011414 100%); }
+.night-sky::before, .night-sky::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.42; animation: aurora 11s ease-in-out infinite; }
+.night-sky::before { width: 80%; height: 34%; left: -15%; top: 4%; background: #1de9b6; }
+.night-sky::after { width: 65%; height: 30%; right: -15%; top: 12%; background: #fdbb41; opacity: 0.22; animation-duration: 14s; animation-direction: reverse; }
+@keyframes aurora { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(36px, -24px) scale(1.2); } }
+/* the glowing tree: its black background adds nothing in screen blend, so the sky shows through (no mask: a mask isolates the canvas and the blend is lost) */
+.glow-host canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; mix-blend-mode: screen; }
+[data-theme='light'] .glow-host { background: #012727; border-radius: var(--radius-dialog); }
+.glow-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.orn-label { --s: 0; padding: 2px 9px; border-radius: 999px; background: var(--c-accent); color: var(--c-accent-contrast); font: 800 0.8rem var(--font-heading); transform: scale(var(--s)); transition: opacity 0.2s; }
+.orn-label.hidden { opacity: 0; }
+/* after the intro (--intro, seconds) the greeting appears, stays a while and fades; the question and panel rise in with the star */
+@keyframes greet { 0% { opacity: 0; transform: translateY(10px) scale(0.9); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
+.greet { opacity: 0; animation: greet 3.2s var(--motion-ease-out) forwards; animation-delay: var(--intro, 0s); }
+.scene-in { animation: page-in var(--motion-duration-slow) var(--motion-ease-out) backwards; animation-delay: calc(var(--intro, 0s) * 0.6); }
+@keyframes tick { from { opacity: 0; transform: translateY(-35%); } }
+.tick { display: inline-block; animation: tick 0.4s var(--motion-ease-spring); }
+.cta-shine { position: relative; overflow: hidden; }
+.cta-shine::after { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent); transform: skewX(-20deg); animation: shine 3.4s ease-in-out infinite; }
+@keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .greet { opacity: 1; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .confetti-piece, .snow-flake { display: none; } /* purely decorative, and they start invisible */
 }
 
-/* Arabic (RTL): no new font asset; Rubik (already bundled, has an Arabic subset) leads; Manrope has no Arabic glyphs, so system Arabic faces follow explicitly. Letter-spacing breaks cursive joining. */
-html[dir='rtl'] body, html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: 'Rubik Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', 'Droid Arabic Naskh', system-ui, sans-serif; }
+/* Arabic (RTL): Nunito has no Arabic glyphs, so Cairo (bundled, owner decision 2026-12-19) leads; Nunito still draws Latin words and digits inside Arabic text. Letter-spacing breaks cursive joining. */
+html[dir='rtl'] body, html[dir='rtl'] h1, html[dir='rtl'] h2, html[dir='rtl'] h3 { font-family: 'Cairo Variable', 'Nunito Variable', 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Noto Naskh Arabic', 'Geeza Pro', 'Droid Arabic Naskh', system-ui, sans-serif; }
 html[dir='rtl'] * { letter-spacing: 0 !important; }
 /* numbers, counters and brand names keep their left-to-right order inside right-to-left text */
 .ltr-iso { direction: ltr; unicode-bidi: isolate; display: inline-block; }

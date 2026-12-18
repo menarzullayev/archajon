@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { audio, useMuted } from '../../audio/index.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
-import { haptic } from '../../telegram/index.ts';
+import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
 import { Icon, type IconName } from '../../ui/icons.tsx';
 
 /** One row of a grouped card (Stitch 53/54/55/56): min 56 px, divider above all but the first. */
@@ -74,6 +74,25 @@ export function ThemeRow() {
       <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
         {(['dark', 'light'] as const).map((m) => (
           <Radio.Item key={m} value={m} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
+        ))}
+      </Radio.Root>
+    </div>
+  );
+}
+
+/** Full screen on the Archa tab only (default), everywhere, or never. Shown only where the client can go full screen (Bot API 8.0); applied at once. */
+export function ScreenModeRow() {
+  const { t } = useI18n();
+  const [mode, setMode] = useState<ScreenMode>(screenMode);
+  if (!fullscreenAvailable()) return null;
+  const pick = (m: ScreenMode) => { setMode(m); setScreenMode(m); haptic.select(); applyFullscreen(wantsFullscreen(m, '/settings')); }; // this row lives in Settings, never on the Archa tab
+  const LABEL = { tree: 'uiScreenModeTree', all: 'uiScreenModeAll', off: 'uiScreenModeOff' } as const;
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <span id="screen-mode" className="font-semibold">{t('uiScreenMode')}</span>
+      <Radio.Root value={mode} onValueChange={(v) => pick(v as ScreenMode)} aria-labelledby="screen-mode" className="grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+        {(['tree', 'all', 'off'] as const).map((m) => (
+          <Radio.Item key={m} value={m} className="press min-h-12 rounded-full px-1 text-sm font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(LABEL[m])}</Radio.Item>
         ))}
       </Radio.Root>
     </div>

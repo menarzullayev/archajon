@@ -26,7 +26,7 @@ for (const [theme, lang] of LOOKS) {
         await chooseLook(page, theme, lang, !screen.freshLang);
         await screen.open(page);
         await settle(page);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', screen.night ? 'dark' : theme);
         if (!screen.freshLang) { await expect(page.locator('html')).toHaveAttribute('lang', lang); await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr'); }
         expect(await overflowing(page)).toEqual([]);
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
