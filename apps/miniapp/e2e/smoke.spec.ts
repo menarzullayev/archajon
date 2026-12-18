@@ -86,6 +86,17 @@ test('a person without the terms opens the Rating tab: one clean block (no secon
   await expect(page.getByRole('dialog')).toBeVisible();   // the gate sheet
 });
 
+test('the terms and age sheet fits a phone screen without scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 720 });
+  await mockApi(page, false);
+  await page.goto(`/${HASH}`);
+  await page.getByRole('button', { name: 'Archamni yasash' }).click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet.getByRole('radio', { name: '18 yosh va undan katta' })).toBeVisible();
+  const scrolls = await sheet.evaluate((el) => [...el.querySelectorAll('*')].some((n) => n instanceof HTMLElement && getComputedStyle(n).overflowY === 'auto' && n.scrollHeight > n.clientHeight + 1));
+  expect(scrolls).toBe(false);
+});
+
 /** The same launch with another Telegram app language. */
 const hashFor = (code: string) => `#tgWebAppData=${encodeURIComponent(INIT_DATA.replace('%22uz%22', `%22${code}%22`))}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
 
