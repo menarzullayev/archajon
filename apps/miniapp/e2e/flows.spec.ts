@@ -323,7 +323,7 @@ test('share sheet: QR code, channel post, and a story picture that is a real 108
   expect(head.sig).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
   expect([head.w, head.h]).toEqual([1080, 1920]);
   expect(head.size).toBeGreaterThan(5000);
-  await expect(page.getByText('Telegram u yerga o\'zi joylay olmaydi.', { exact: false })).toBeVisible();   // the honest limit is on screen
+  await expect(page.getByText('Telegram uni u yerga o\'zi joylay olmaydi.', { exact: false })).toBeVisible();   // the honest limit is on screen
 });
 
 test('share picture negative: no canvas -> an error message, no broken image', async ({ page }) => {
