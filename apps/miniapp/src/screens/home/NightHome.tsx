@@ -36,11 +36,10 @@ function Countdown({ now }: { now: number }) {
   const units = ['uiUnitDays', 'uiUnitHours', 'uiUnitMinutes', 'uiUnitSeconds'] as const;
   return (
     <div role="timer" aria-label={`${t('uiToNewYear')}: ${parts.map((n, i) => `${n} ${t(units[i]!)}`).join(' ')}`} className="flex w-full flex-col items-center gap-1.5">
-      <p className="m-0 text-xs font-extrabold tracking-wider text-muted uppercase">{t('uiToNewYear')}</p>
       <div aria-hidden dir="ltr" className="flex gap-2">
         {parts.map((n, i) => (
           <div key={units[i]} className="flex min-w-15 flex-col items-center rounded-2xl border border-white/15 bg-white/8 px-2 py-1.5">
-            <span key={n} className="tick font-heading text-2xl leading-none font-black tabular-nums">{String(n).padStart(2, '0')}</span>
+            <span key={n} className="tick font-heading text-xl leading-none font-black tabular-nums">{String(n).padStart(2, '0')}</span>
             <span className="text-[11px] font-bold text-muted">{t(units[i]!)}</span>
           </div>
         ))}
@@ -55,7 +54,8 @@ type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
 
 /** The night scene of the Archa tab (2026-12-19): the glowing tree drawn from the top of the screen, `top` (texts) over it,
  *  the tree fitted into a band below them (`band` = what floats in it), and `children` (frosted panels) under it.
- *  `fill`: the page is one screen (the band takes the free height, the scene reaches the tab bar); otherwise the band
+ *  `fill`: the page is one screen (the band takes the free height and runs 120 px under the panel, so the tree's base sits behind
+ *  the frosted glass and the tree gets the most room, variant v3); otherwise the band
  *  has a set height, the page scrolls and the scene ends under the first panel. The sky itself is the Shell's. */
 export function NightScene({ top, band, tree, fill = false, testId, onPointerDown, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; testId?: string; onPointerDown?: () => void; style?: CSSProperties; children: ReactNode }) {
   const [glow] = useState(canRunGlow);
@@ -72,7 +72,7 @@ export function NightScene({ top, band, tree, fill = false, testId, onPointerDow
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
         {top}
-        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1' : 'h-[clamp(16rem,44vh,26rem)]'}`}>
+        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1 -mb-30' : 'h-[clamp(16rem,44vh,26rem)]'}`}>
           {!glow && el}
           {band}
         </div>
@@ -102,10 +102,10 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
           <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-sm font-extrabold backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
           <MuteToggle />
         </div>
-        <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-3 px-edge text-center font-heading text-[28px] leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
+        <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading text-2xl leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
       </>}
-      band={name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}>
-      <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 shadow-sheet backdrop-blur-xl">
+      band={name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[8.5rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}>
+      <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
         <Button variant="accent" trailing="arrowRight" onClick={onCreate} className="cta-shine">{t('uiHomeCreate')}</Button>
         <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">

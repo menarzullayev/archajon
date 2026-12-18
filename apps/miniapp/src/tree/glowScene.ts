@@ -279,15 +279,17 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
     const box = container.getBoundingClientRect(); const fr = opts.frame?.getBoundingClientRect();
     const top = fr ? Math.max(0, fr.top - box.top) : 0; const bottom = fr ? Math.min(h, fr.bottom - box.top) : h;
     const hr = Math.max(bottom - top, 1); const shift = (top + bottom) / 2 - h / 2;
-    const dist = Math.max((6.2 * h) / (2 * tanHalf * hr), 6.0 / (2 * tanHalf * (w / h)));
+    // a tight frame (owner decision 2026-12-19, variant v3): star to snow drift fill the band; the drift's and sparkles' far ends may leave the canvas
+    const K = { h: 5.3, w: 4.3, y: 2.6 };
+    const dist = Math.max((K.h * h) / (2 * tanHalf * hr), K.w / (2 * tanHalf * (w / h)));
     if (Math.abs(shift) < 0.5) { camera.clearViewOffset(); camera.fov = fov0; camera.aspect = w / h; }
     else {   // a taller virtual image whose centre is the band's centre; the canvas shows its window, same scale per pixel
       const full = h + 2 * Math.abs(shift);
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((tanHalf * full) / h)); camera.aspect = w / full;
       camera.setViewOffset(w, full, 0, Math.abs(shift) - shift, w, h);
     }
-    camera.position.set(0, 2.9, dist); camera.lookAt(0, 2.45, 0); camera.updateProjectionMatrix();
-    moon.position.x = Math.min(2.2, 1.0 + (w / h) * 1.7); moon.position.y = 4.7;
+    camera.position.set(0, K.y + 0.45, dist); camera.lookAt(0, K.y, 0); camera.updateProjectionMatrix();
+    moon.position.x = Math.min(1.45, 0.8 + (w / h) * 1.4); moon.position.y = 4.7;   // close to the tree, so the tight frame never cuts it
     // point sprites are sized in pixels: on a small canvas (a phone) they must shrink with the tree, or the additive glow piles up into a white blob
     const fit = Math.min(Math.max(hr / 560, 0.4), 1.3);
     mats.forEach((m) => { (m.uniforms.uPixel as { value: number }).value = renderer.getPixelRatio() * fit; });
