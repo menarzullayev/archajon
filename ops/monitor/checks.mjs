@@ -87,6 +87,15 @@ export const supervisor = (d, cfg) => guarded('supervisor', async () => {
   return bad.length ? fail('supervisor', bad.join(', ')) : pass('supervisor', `${cfg.programs.length} RUNNING`);
 });
 
+export const systemdUnits = (d, cfg) => guarded('systemd', async () => {
+  const units = cfg.systemd?.units ?? [];
+  // `systemctl is-active u1 u2 ...` prints one state per unit and exits non-zero if any is not active.
+  const out = await d.run('systemctl', ['is-active', ...units]).then((r) => r.stdout, (e) => e.stdout ?? Promise.reject(e));
+  const states = out.trim().split('\n').map((s) => s.trim());
+  const bad = units.map((u, i) => [u, states[i] ?? 'unknown']).filter(([, s]) => s !== 'active').map(([u, s]) => `${u}=${s}`);
+  return bad.length ? fail('systemd', bad.join(', ')) : pass('systemd', `${units.length} active`);
+});
+
 export const disk = (d, cfg) => guarded('disk', async () => {
   const { stdout } = await d.run('df', ['-Pk', cfg.diskPath]);
   const freeKb = Number(stdout.trim().split('\n').pop().trim().split(/\s+/)[3]);
@@ -125,8 +134,10 @@ export async function dbAndSchedules(d, cfg, env) {
 }
 
 export async function runAll(d, cfg, env, { demoFail = false } = {}) {
+  // The service-manager check differs per host: supervisor on hsm, systemd on Oracle.
+  const service = cfg.serviceManager === 'systemd' ? systemdUnits(d, cfg) : supervisor(d, cfg);
   const jobs = [
-    publicHealth(d, cfg), publicApp(d, cfg), webhook(d, cfg, env), supervisor(d, cfg), disk(d, cfg), backup(d, cfg),
+    publicHealth(d, cfg), publicApp(d, cfg), webhook(d, cfg, env), service, disk(d, cfg), backup(d, cfg),
     ...cfg.ports.map((p) => localPort(d, cfg, p)),
     dbAndSchedules(d, cfg, env),
   ];

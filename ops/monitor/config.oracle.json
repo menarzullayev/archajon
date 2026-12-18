@@ -1,0 +1,8 @@
+{
+  "serviceManager": "systemd",
+  "systemd": { "units": ["archajon-api", "archajon-ledger", "archajon-bot", "archajon-worker", "cloudflared-archajon"] },
+  "psql": "/usr/bin/psql",
+  "diskPath": "~/apps/archajon",
+  "minFreeGb": 5,
+  "disabled": ["backup"]
+}
