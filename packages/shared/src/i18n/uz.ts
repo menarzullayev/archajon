@@ -735,5 +735,9 @@ export const uz = {
   lkAsName: "ism bilan",
   lkReported: "🚩 Shikoyat qabul qilindi. Muallif bloklandi.",
   lkOpenOne: "№{k} maktubni hozir ochasanmi? Narxi: {pts} ball yoki ⭐ {stars} Stars.",
+  gtConsent: "Davom etishdan oldin foydalanish shartlari va maxfiylik siyosati bilan tanishib chiq. «Roziman» tugmasi ikkalasiga ham rozilik beradi.",
+  btnTerms: "📄 Foydalanish shartlari",
+  btnConsentOk: "✅ Roziman",
+  gtDone: "✅ Tayyor! Endi maktub yozishing mumkin.",
 };
 export type Key = keyof typeof uz;

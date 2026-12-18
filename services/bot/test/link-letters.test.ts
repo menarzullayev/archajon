@@ -23,7 +23,7 @@ const TEXT = "Yangi yilingiz muborak bo'lsin!";
 
 beforeEach(async () => {
   h.tg.sent.length = 0; h.tg.textEdits.length = 0; h.tg.callbacks.length = 0;
-  Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersCalls: [], lettersError: null, linkReceived: [], linkSent: [], fail: false });
+  Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersCalls: [], lettersError: null, linkReceived: [], linkSent: [], fail: false, gateState: { consented: true, band: '18plus', ageOk: true } });
   await h.sql`delete from bot.user_state where user_id = ${me.id}`;
 });
 
@@ -173,5 +173,47 @@ describe('notifications', () => {
     expect(c.buttons).toEqual([[{ text: T('btnLkMine'), callbackData: 'lk:l:0', style: 'primary' }]]);
     expect(render({ id: 2, userId: 1, kind: 'link_letter_opened', payload: { role: 'recipient', lang } }, BASE)!.text).toBe(T('nLkOpened'));
     expect(render({ id: 3, userId: 1, kind: 'link_letter_opened', payload: { role: 'author', lang } }, BASE)!.text).toBe(T('nLkOpenedAuthor'));
+  });
+});
+
+describe('the terms and age gate (the chat copy of the Mini App one)', () => {
+  const ageBtn = (band: string, arg = 'n') => `gt:a:${band}:${arg}`;
+  it('a new person gets the terms first, then the age; only then the letter is asked', async () => {
+    h.api.gateState = { consented: false, band: null, ageOk: false };
+    await press('lk:new');
+    expect(lastEdit().text).toBe(T('gtConsent'));
+    expect(JSON.stringify(lastEdit().buttons)).toContain('/terms/uz');
+    expect(JSON.stringify(lastEdit().buttons)).toContain('gt:ok:n');
+    await press('gt:ok:n');
+    expect(calls('consent')).toHaveLength(1);
+    expect(lastEdit().text).toBe(`${T('uiAgeTitle')}\n${T('uiAgeHint')}`);
+    await press(ageBtn('16_17'));
+    expect(calls('age')[0]!.args[0]).toBe('16_17');
+    expect(lastEdit().text).toBe(T('gtDone'));
+    expect(JSON.stringify(lastEdit().buttons)).toContain('lk:new');
+    await press('lk:new');   // nothing is missing now: the letter is asked
+    expect(lastEdit().text).toBe(T('lkAsk', { left: T('ltLeft', { n: 20 }) }));
+  });
+  it('under 13: the account data is not kept and no letter is possible', async () => {
+    h.api.gateState = { consented: true, band: null, ageOk: false };
+    await press('lk:new');
+    await press(ageBtn('under13'));
+    expect(lastEdit().text).toBe(`${T('uiUnder13Title')}\n\n${T('uiUnder13Body')}`);
+    expect(calls('linkCreate')).toHaveLength(0);
+  });
+  it('an opened link without the gate shows the gate, and the letter is taken right after the age', async () => {
+    h.api.gateState = { consented: false, band: null, ageOk: false };
+    h.api.lettersError = { code: 'CONSENT_REQUIRED', status: 403 };
+    await h.deliver(msg(`/start mk_${CODE}`, { from: me }));
+    expect(last().text).toBe(T('gtConsent'));
+    await press(`gt:ok:c:${CODE}`);
+    await press(ageBtn('18plus', `c:${CODE}`));
+    expect(calls('linkClaim').at(-1)!.args[0]).toBe(CODE);
+    expect(last().text).toContain(T('lkClaimed', { date: '', tz: '' }).slice(0, 12));
+  });
+  it('a person who already is under 13 only sees the refusal', async () => {
+    h.api.gateState = { consented: true, band: 'under13', ageOk: false };
+    await press('lk:new');
+    expect(lastEdit().text).toBe(`${T('uiUnder13Title')}\n\n${T('uiUnder13Body')}`);
   });
 });

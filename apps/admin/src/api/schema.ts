@@ -4822,6 +4822,29 @@ export interface operations {
                     op: "linkList";
                 } | {
                     /** @constant */
+                    op: "gate";
+                    profile: {
+                        firstName: string;
+                        username?: string;
+                    };
+                } | {
+                    /** @constant */
+                    op: "consent";
+                    profile: {
+                        firstName: string;
+                        username?: string;
+                    };
+                } | {
+                    /** @constant */
+                    op: "age";
+                    /** @enum {string} */
+                    band: "under13" | "13_15" | "16_17" | "18plus";
+                    profile: {
+                        firstName: string;
+                        username?: string;
+                    };
+                } | {
+                    /** @constant */
                     op: "linkUnlock";
                     id: number;
                 } | {

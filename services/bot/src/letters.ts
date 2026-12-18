@@ -30,6 +30,8 @@ export interface LettersDeps {
   isPrivate: (ctx: Context) => boolean;
   /** `https://t.me/<bot>`: the base of the share link (`?start=mk_<code>`) */
   botLink: string;
+  /** the API origin: the terms and privacy pages (`/terms/<lang>`, `/privacy/<lang>`) */
+  baseUrl: string;
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
@@ -196,6 +198,21 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     return code === 'LINK_TAKEN' ? t(l, 'errLinkTaken') : code === 'OWN_LINK' ? t(l, 'errOwnLink') : code === 'LINK_EXPIRED' ? t(l, 'errExpired') : code === 'LINK_NOT_FOUND' ? t(l, 'errNotFound')
       : code === 'BLOCKED' ? t(l, 'errLetterBlocked') : code === 'LINK_PENDING_LIMIT' ? t(l, 'errLinkPending') : code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : t(l, 'tempError');
   };
+  /** The chat copy of the Mini App gate (terms + privacy, then an age band), shown before a link letter is written or taken. `arg`: 'n' (new letter) or 'c:<code>' (the link being opened). */
+  const gateView = (l: Lang, g: { consented: boolean; band: string | null; ageOk: boolean }, arg: string): View | null => {
+    if (g.band !== null && !g.ageOk) return { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [] };
+    if (!g.consented) {
+      return { text: t(l, 'gtConsent'), buttons: [[{ text: t(l, 'btnTerms'), url: `${d.baseUrl}/terms/${l}` }, { text: t(l, 'btnPrivacy'), url: `${d.baseUrl}/privacy/${l}` }], [{ text: t(l, 'btnConsentOk'), callbackData: `gt:ok:${arg}` }]] };
+    }
+    if (g.band === null) {
+      const b = (k: 'uiAgeU13' | 'uiAge13' | 'uiAge16' | 'uiAge18', band: string): Button => ({ text: t(l, k), callbackData: `gt:a:${band}:${arg}` });
+      return { text: `${t(l, 'uiAgeTitle')}\n${t(l, 'uiAgeHint')}`, buttons: [[b('uiAgeU13', 'under13')], [b('uiAge13', '13_15'), b('uiAge16', '16_17')], [b('uiAge18', '18plus')]] };
+    }
+    return null;
+  };
+  const GATE_CODES = ['CONSENT_REQUIRED', 'AGE_REQUIRED', 'AGE_RESTRICTED'];
+  /** The first step of the gate for this person, or null when nothing is missing. */
+  const gateFor = async (ctx: Context, arg: string): Promise<View | null> => gateView(d.langOf(ctx), await d.api.gate(uidOf(ctx), profileOf(ctx)), arg);
   const linkList = async (ctx: Context, page: number, toast?: string) => {
     const l = d.langOf(ctx);
     await show(ctx, linkListView(l, await d.api.linkList(uidOf(ctx)), await zone(ctx), page, d.botLink));
@@ -304,6 +321,8 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       if (!ctx.callbackQuery.message || !d.isPrivate(ctx)) return;
       switch (op) {
         case 'new': {
+          const gv = await gateFor(ctx, 'n');
+          if (gv) { await show(ctx, gv); break; }
           const s = await d.api.status(uid).catch(() => null);   // no account yet = nothing written yet
           const left = s?.limits.remaining ?? LETTER_LIMITS.daily;
           if (left <= 0 && s) { await show(ctx, { text: fill(t(l, 'ltLimitDay'), { n: s.limits.dailyLimit, when: whenIn(s.limits.resetsAt, await zone(ctx)) }), buttons: [backHome(l)] }); break; }
@@ -374,9 +393,41 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       await d.reply(ctx, fill(t(l, r.status === 'claimed' ? 'lkClaimed' : 'lkClaimedAgain'), { date: dateIn(r.opensAt, z), tz: z ?? DEFAULT_ZONE }),
         [[{ text: t(l, 'btnLkReply'), callbackData: 'lk:new' }], [d.open(ctx, t(l, 'btnCreate'))], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }, { text: fill(t(l, 'btnLkReport'), { k: k < 0 ? r.id : k + 1 }), callbackData: `lk:r:${r.id}:0` }]]);
     } catch (e) {
+      if (e instanceof LettersError && GATE_CODES.includes(e.code)) {
+        const gv = await gateFor(ctx, `c:${code}`).catch(() => null);
+        if (gv) { await d.reply(ctx, gv.text, gv.buttons); return; }
+      }
       await d.reply(ctx, linkErr(l, e));
     }
   };
+
+  /** The gate buttons: `gt:ok:<arg>` accepts terms + privacy, `gt:a:<band>:<arg>` declares the age; then the thing the person came for goes on. */
+  bot.callbackQuery(/^gt:/, async (ctx) => {
+    const l = d.langOf(ctx);
+    const uid = uidOf(ctx);
+    const [, op, ...rest] = ctx.callbackQuery.data.split(':');
+    let toast: string | undefined;
+    try {
+      if (!ctx.callbackQuery.message || !d.isPrivate(ctx)) return;
+      const band = op === 'a' ? rest.shift() : undefined;
+      const arg = rest.join(':');
+      if (op === 'ok') await d.api.consent(uid, profileOf(ctx));
+      else if (op === 'a' && (band === 'under13' || band === '13_15' || band === '16_17' || band === '18plus')) {
+        if ((await d.api.age(uid, band, profileOf(ctx))) === 'blocked') {
+          await show(ctx, { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [] });
+          return;
+        }
+      } else return;
+      const next = await gateFor(ctx, arg);
+      if (next) { await show(ctx, next); return; }
+      if (arg.startsWith('c:')) { await show(ctx, { text: t(l, 'gtDone'), buttons: [] }); await claim(ctx, arg.slice(2)); }
+      else await show(ctx, { text: t(l, 'gtDone'), buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }]] });
+    } catch {
+      toast = t(l, 'tempError');
+    } finally {
+      await d.tg.answerCallbackQuery(ctx.callbackQuery.id, toast);
+    }
+  });
 
   const seal = async (ctx: Context, l: Lang, uid: number, dr: { target: string; name: string; text: string }) => {
     const z = await zone(ctx);

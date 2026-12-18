@@ -67,6 +67,12 @@ export interface LettersApi {
   /** A Telegram Stars invoice link to open one closed link letter. */
   linkInvoice(userId: number, id: number): Promise<{ link: string; stars: number }>;
   linkDelete(userId: number, id: number): Promise<void>;
+  /** The chat copy of the Mini App gate: what a person still has to do (terms + privacy, age) before writing or taking a link letter. */
+  gate(userId: number, profile: LinkProfile): Promise<{ consented: boolean; band: string | null; ageOk: boolean }>;
+  /** Accepts the terms and the privacy policy at the version the API requires. */
+  consent(userId: number, profile: LinkProfile): Promise<void>;
+  /** Declares the age band once; 'blocked' = under 13 (the account data is wiped). */
+  age(userId: number, band: 'under13' | '13_15' | '16_17' | '18plus', profile: LinkProfile): Promise<'ok' | 'same' | 'locked' | 'blocked'>;
 }
 
 /** The letter being written in the chat: who it goes to ('self' or a tree id) and, once sent, its text. Lives 30 minutes (bot.user_state). */

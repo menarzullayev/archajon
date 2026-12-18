@@ -126,6 +126,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       linkInvoice: async (u, id) => z.object({ link: z.string().url(), stars: z.number().int() }).parse(await op(u, { op: 'linkInvoice', id })),
       linkReport: async (u, id) => { await op(u, { op: 'linkReport', id }); },
       linkDelete: async (u, id) => { await op(u, { op: 'linkDelete', id }); },
+      gate: async (u, profile) => z.object({ consented: z.boolean(), band: z.string().nullable(), ageOk: z.boolean() }).parse(await op(u, { op: 'gate', profile })),
+      consent: async (u, profile) => { await op(u, { op: 'consent', profile }); },
+      age: async (u, band, profile) => z.object({ result: z.enum(['ok', 'same', 'locked', 'blocked']) }).parse(await op(u, { op: 'age', band, profile })).result,
     },
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);

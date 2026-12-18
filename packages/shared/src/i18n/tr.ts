@@ -732,4 +732,8 @@ export const tr: Record<Key, string> = {
   lkAsName: "adıyla",
   lkReported: "🚩 Şikâyet alındı. Yazar engellendi.",
   lkOpenOne: "№{k} mektubu şimdi açalım mı? Fiyat: {pts} puan veya ⭐ {stars} Stars.",
+  gtConsent: "Devam etmeden önce kullanım koşullarını ve gizlilik politikasını okuyun. «Kabul ediyorum» düğmesine basarak ikisini de kabul etmiş olursunuz.",
+  btnTerms: "📄 Kullanım koşulları",
+  btnConsentOk: "✅ Kabul ediyorum",
+  gtDone: "✅ Hazır! Artık mektup yazabilirsiniz.",
 };
