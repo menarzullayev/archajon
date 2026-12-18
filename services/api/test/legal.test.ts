@@ -64,7 +64,7 @@ describe('markdown renderer', () => {
     expect(body).toContain('<th scope="col">H1</th><th scope="col">H2</th>');
     expect(body).toContain('<td>a</td><td><strong>b</strong></td>');
     expect(body).toContain('<h2>2. Next</h2>');
-    expect(body).toContain('<a href="mailto:me@example.org">me@example.org</a>');
+    expect(body).toContain('<!--email_off--><a href="mailto:me@example.org">me@example.org</a><!--/email_off-->');
     expect(inline('<script>alert(1)</script> "x"')).toBe('&lt;script&gt;alert(1)&lt;/script&gt; &quot;x&quot;');
   });
 

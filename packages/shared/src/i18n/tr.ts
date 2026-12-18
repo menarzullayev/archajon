@@ -109,7 +109,7 @@ export const tr: Record<Key, string> = {
   uiLangTitle: "Dilinizi seçin",
   uiLangHint: "Dili daha sonra ayarlardan değiştirebilirsiniz.",
   uiConsentTitle: "Devam etmeden önce",
-  uiConsentPrivacy: "Gizlilik politikasını okudum ve kabul ediyorum",
+  uiConsentPrivacy: 'Gizlilik politikasını kabul ediyorum',
   uiConsentTerms: "Kullanım koşullarını kabul ediyorum",
   uiConsentHint: "Devam etmek için iki kutuyu da işaretleyin.",
   uiAgeTitle: "Kaç yaşındasınız?",

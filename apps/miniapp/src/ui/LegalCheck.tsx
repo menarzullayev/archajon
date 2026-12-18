@@ -7,8 +7,10 @@ import { CheckRow } from './Option.tsx';
 export function LegalCheck({ id, label, kind, checked, onChange }: { id: string; label: string; kind: LegalKind; checked: boolean; onChange: (v: boolean) => void }) {
   const { lang } = useI18n();
   return (
-    <CheckRow card id={id} checked={checked} onChange={onChange}>
-      {label} <a href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className="inline-flex min-h-6 min-w-6 items-center align-middle text-accent-text" aria-label={`${label} (link)`}><Icon name="arrowRight" size={18} className="-rotate-45" /></a>
+    <CheckRow card id={id} checked={checked} onChange={onChange} trailing={
+      <a href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className="press -my-1 -me-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-accent-text" aria-label={`${label} (link)`}><Icon name="arrowRight" size={20} className="-rotate-45" /></a>
+    }>
+      <span className="text-base">{label}</span>
     </CheckRow>
   );
 }

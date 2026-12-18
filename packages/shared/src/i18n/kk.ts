@@ -108,7 +108,7 @@ export const kk: Record<Key, string> = {
   uiLangTitle: 'Тілді таңдаңыз',
   uiLangHint: 'Тілді кейін баптаулардан өзгертуге болады.',
   uiConsentTitle: 'Жалғастырмас бұрын',
-  uiConsentPrivacy: 'Құпиялылық саясатымен таныстым және келісемін',
+  uiConsentPrivacy: 'Құпиялылық саясатымен келісемін',
   uiConsentTerms: 'Пайдалану шарттарымен келісемін',
   uiConsentHint: 'Жалғастыру үшін екі тармақты да белгілеңіз.',
   uiAgeTitle: 'Жасыңыз нешеде?',
