@@ -801,7 +801,8 @@ describe('ARCHA.64 K3: the sample before a paid animation', () => {
   it('the sample video says what the full one is and costs; two buttons: 2 points and the Stars link (8 Stars); cancel closes it', async () => {
     noFree(); await make(); await press('c:anim');
     const v = ctg.of('sendVideo').at(-1)!;
-    expect(v.text).toBe(T64.sampleCaption.replace('{points}', '2').replace('{stars}', '8'));
+    expect(v.text).toBe(T64.sampleCaption.replaceAll('{points}', '2').replaceAll('{stars}', '8'));
+    expect(v.text).not.toMatch(/\{(points|stars)\}/);
     expect(label(v.buttons, 'c:vfull')).toBe(T64.btnVideoPoints.replace('{points}', '2'));
     expect(flat(v.buttons).find((b) => 'url' in b)).toMatchObject({ url: 'https://t.me/$pack-1', text: T64.btnVideoStars.replace('{stars}', '8') });
     expect(data(v.buttons)).toEqual(['c:vfull', 'c:xp']);
