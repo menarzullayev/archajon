@@ -78,17 +78,17 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
         <MuteToggle />
       </div>
       <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-3 px-edge text-center font-heading text-[28px] leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
-      <div ref={area} className="pointer-events-none relative z-10 min-h-72 flex-1">
+      <div ref={area} className="pointer-events-none relative z-10 min-h-40 flex-1">
         {!glow && tree}
         {name && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}
       </div>
       <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
         <Button variant="accent" trailing="arrowRight" onClick={onCreate} className="cta-shine">{t('uiHomeCreate')}</Button>
-        <ul className="m-0 flex flex-wrap justify-center gap-2 p-0">
+        <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
           {([['time', 'uiPromiseTime'], ['free', 'uiPromiseFree'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
-            <li key={k} className="inline-flex min-h-9 list-none items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-sm font-extrabold">
-              <img src={emoji(img)} alt="" width={20} height={20} />{t(k)}
+            <li key={k} className="inline-flex list-none items-center gap-1 whitespace-nowrap">
+              <img src={emoji(img)} alt="" width={18} height={18} />{t(k)}
             </li>
           ))}
         </ul>

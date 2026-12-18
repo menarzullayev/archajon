@@ -53,6 +53,7 @@ export async function mountViewport(): Promise<void> {
     if (viewport.mount.isAvailable()) await viewport.mount();
     if (viewport.bindCssVars.isAvailable()) viewport.bindCssVars();
     if (viewport.expand.isAvailable()) viewport.expand();
+    if (wish !== null) applyFullscreen(wish);   // a wish made before the viewport was mounted (the Shell asks as soon as boot is ready)
   } catch { /* older client or plain browser: env(safe-area-inset-*) still applies */ }
 }
 
@@ -66,10 +67,13 @@ export function fullscreenAvailable(): boolean {
   try { return viewport.requestFullscreen.isAvailable(); } catch { return false; }
 }
 /** Enters or leaves full screen when the client can; waits for a change already under way, then applies the latest wish. */
+let wish: boolean | null = null;
 export function applyFullscreen(on: boolean): void {
+  wish = on;
   try {
+    if (!viewport.isMounted()) return;   // mountViewport applies the latest wish once it is mounted
     const busy = viewport.changeFullscreenPromise();
-    if (busy) { void busy.finally(() => applyFullscreen(on)); return; }
+    if (busy) { void busy.finally(() => { if (wish !== null) applyFullscreen(wish); }); return; }
     if (viewport.isFullscreen() === on) return;
     if (on) { if (viewport.requestFullscreen.isAvailable()) void viewport.requestFullscreen().catch(() => {}); }
     else if (viewport.exitFullscreen.isAvailable()) void viewport.exitFullscreen().catch(() => {});
