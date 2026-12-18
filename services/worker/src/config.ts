@@ -27,9 +27,10 @@ const Env = z.object({
   WORKER_LOCK_SECONDS: z.coerce.number().int().min(30).default(600),
   WORKER_POLL_MS: z.coerce.number().int().min(50).default(1000),
   WORKER_BACKOFF_BASE_SECONDS: z.coerce.number().int().min(1).default(30),
-  LLM_PROVIDER: z.enum(['openai', 'gemini']).default('openai'),
+  LLM_PROVIDER: z.enum(['openai', 'gemini', 'anthropic']).default('openai'),
   OPENAI_API_KEY: z.string().min(1).optional(),
   GEMINI_API_KEY: z.string().min(1).optional(),
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
   CHROME_EXECUTABLE: z.string().min(1).optional(),
 });
 

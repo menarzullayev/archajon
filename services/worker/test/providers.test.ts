@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { geminiLlm, geminiVideo, openaiImage, openaiLlm } from '../src/providers.js';
+import { anthropicLlm, geminiLlm, geminiVideo, openaiImage, openaiLlm } from '../src/providers.js';
 
 const KEY = 'sk-SECRET-KEY-123';
 type Seen = { url: string; init: RequestInit };
@@ -39,10 +39,34 @@ describe('language models', () => {
     expect(hdr(seen[0]!, 'x-goog-api-key')).toBe(KEY);
     expect(seen[0]!.url).not.toContain(KEY);
   });
+  it('Anthropic: key in x-api-key only, version header set, wish prompt, text from the content blocks', async () => {
+    const seen = fake([json({ content: [{ type: 'text', text: 'Yangi ' }, { type: 'text', text: 'yilingiz muborak!' }] })]);
+    expect(await anthropicLlm(KEY).generate({ prompt: 'mother', language: 'uz', task: 'wish' })).toEqual({ text: 'Yangi yilingiz muborak!' });
+    expect(seen[0]!.url).toBe('https://api.anthropic.com/v1/messages');
+    expect(hdr(seen[0]!, 'x-api-key')).toBe(KEY);
+    expect(hdr(seen[0]!, 'anthropic-version')).toBe('2023-06-01');
+    const body = JSON.parse(String(seen[0]!.init.body));
+    expect(body.messages[0].content).toContain('Uzbek (Latin script)');
+    expect(body.messages[0].content).toContain('their mother');
+    expect(String(seen[0]!.init.body)).not.toContain(KEY);
+    expect(seen[0]!.url).not.toContain(KEY);
+    expect(Object.values(seen[0]!.init.headers as Record<string, string>).filter((v) => v.includes(KEY))).toHaveLength(1);   // exactly one header carries the key
+  });
+  it('Anthropic: non-text content blocks are ignored', async () => {
+    fake([json({ content: [{ type: 'thinking', text: 'hmm' }, { type: 'text', text: 'done' }] })]);
+    expect(await anthropicLlm(KEY).generate({ prompt: 'x', language: 'en' })).toEqual({ text: 'done' });
+  });
   it('an empty answer gives empty text (the runner then fails the job as "empty completion")', async () => {
-    fake([json({}), json({})]);
+    fake([json({}), json({}), json({})]);
     expect(await openaiLlm(KEY).generate({ prompt: 'x', language: 'ru' })).toEqual({ text: '' });
     expect(await geminiLlm(KEY).generate({ prompt: 'x', language: 'ru' })).toEqual({ text: '' });
+    expect(await anthropicLlm(KEY).generate({ prompt: 'x', language: 'ru' })).toEqual({ text: '' });
+  });
+  it('Anthropic: an HTTP error becomes "provider HTTP <status>" without the key', async () => {
+    fake([new Response('x'.repeat(500), { status: 401 })]);
+    const e = await anthropicLlm(KEY).generate({ prompt: 'x', language: 'uz' }).catch((x: Error) => x);
+    expect((e as Error).message).toMatch(/^provider HTTP 401: x{200}$/);
+    expect((e as Error).message).not.toContain(KEY);
   });
   it('an HTTP error becomes "provider HTTP <status>: <start of body>" and the key is not in it', async () => {
     fake([new Response('x'.repeat(500), { status: 401 })]);

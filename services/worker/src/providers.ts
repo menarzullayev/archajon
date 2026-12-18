@@ -6,6 +6,7 @@ import type { ImagePort, LlmPort, VideoPort } from './ports.js';
 
 const OPENAI = 'https://api.openai.com/v1';
 const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+const ANTHROPIC = 'https://api.anthropic.com/v1';
 
 async function call(url: string, init: RequestInit, timeoutMs: number): Promise<Response> {
   const res = await fetch(url, { ...init, signal: AbortSignal.timeout(timeoutMs) });
@@ -30,6 +31,20 @@ export function openaiLlm(apiKey: string, model = 'gpt-4o-mini'): LlmPort {
       }, 60_000);
       const j = (await res.json()) as { choices?: Array<{ message?: { content?: string } }> };
       return { text: j.choices?.[0]?.message?.content ?? '' };
+    },
+  };
+}
+
+export function anthropicLlm(apiKey: string, model = 'claude-haiku-5-5'): LlmPort {
+  return {
+    async generate(req) {
+      const res = await call(`${ANTHROPIC}/messages`, {
+        method: 'POST',
+        headers: { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model, max_tokens: 400, messages: [{ role: 'user', content: poemPrompt(req) }] }),
+      }, 60_000);
+      const j = (await res.json()) as { content?: Array<{ type?: string; text?: string }> };
+      return { text: j.content?.filter((b) => b.type === 'text').map((b) => b.text ?? '').join('') ?? '' };
     },
   };
 }
