@@ -1,5 +1,4 @@
 import { LANDING_LANGS, TEXTS, type LandingLang } from './texts.ts';
-import { treeSvg } from './tree-svg.ts';
 
 /** Placeholders the API fills in for each request (services/api routes/landing.ts). */
 export const TOKENS = { base: '@@BASE@@', players: '@@PLAYERS@@', playersHidden: '@@PH@@', days: '@@DAYS@@', daysHidden: '@@DH@@' } as const;
@@ -71,7 +70,7 @@ ${assets.css.map((h) => `<link rel="stylesheet" href="${h}">`).join('\n')}
 <li class="chip" ${TOKENS.daysHidden}><i class="flake" aria-hidden="true">❄</i>${esc(t.days).replace('{n}', `<b>${TOKENS.days}</b>`)}</li>
 </ul>
 </div>
-<div class="hero-tree" id="tree" data-label="${esc(t.treeAlt)}">${treeSvg(esc(t.treeAlt))}<div class="tree3d" id="tree3d" aria-hidden="true"></div></div>
+<div class="hero-tree" id="tree" data-label="${esc(t.treeAlt)}"><img class="tree-art" src="/l/tree-fallback.jpg" width="768" height="768" alt="${esc(t.treeAlt)}" fetchpriority="high"><div class="tree3d" id="tree3d" aria-hidden="true"></div></div>
 </section>
 <section class="how wrap" aria-labelledby="how-h">
 <h2 id="how-h">${esc(t.howTitle)}</h2>

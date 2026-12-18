@@ -8,9 +8,9 @@ The page a person sees when they open the domain in a browser outside Telegram (
 |---|---|
 | Texts, 7 languages (uz ru en kk tg tr ar; the headline is the product tagline from `packages/shared` i18n) | `apps/landing/src/texts.ts` |
 | One static HTML per language, built at build time (QR code of the bot link inside) | `apps/landing/src/page.ts`, `scripts/build-pages.ts` -> `dist/pages/<lang>.html` |
-| Flat SVG tree (first paint, and the permanent picture when 3D cannot run) | `src/tree-svg.ts` |
-| Glowing particle 3D tree (three.js, lazy chunk) | `src/glow-scene.ts`, started by `src/main.ts` only when WebGL2 works, no reduced motion, no data saver |
-| Pictures: share card 1200x630, "how it works" illustration, favicon | `apps/landing/public/` |
+| Fallback tree picture (Stitch image, `public/tree-fallback.jpg`): shown only on devices that cannot run 3D; a 3D-capable device hides it at once (class `wants3d`) so the page never flashes a second look of the tree | `src/page.ts`, `src/main.ts` |
+| Glowing particle 3D tree (three.js, lazy chunk, starts right away) | `src/glow-scene.ts`, started by `src/main.ts` only when WebGL2 works, no reduced motion, no data saver; if WebGL refuses at the last moment the picture comes back |
+| Pictures: share card 1200x630, "how it works" illustration, favicon, fallback tree | `apps/landing/public/` |
 
 `GET /` picks the language from `?lang=xx`, else `Accept-Language`, else Uzbek, fills four placeholders per request and sends it under a strict CSP (no inline style or script). Placeholders: `@@BASE@@` (`PUBLIC_BASE_URL`, else the request origin), `@@PLAYERS@@` (people with a personal tree, cached 5 minutes, chip shown only above 1 000, like the bot), `@@DAYS@@` (days to 1 January in Tashkent, shown from 45 days out up to 30 December, like the bot).
 

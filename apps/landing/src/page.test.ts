@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { LANGS, t } from '@archajon/shared';
 import { describe, expect, it } from 'vitest';
 import { BOT_URL, dirOf, renderPage, TOKENS } from './page.ts';
@@ -86,6 +87,16 @@ describe('the rendered page', () => {
     expect(h).toContain('href="/privacy?lang=ru"');
     expect(h).toContain('href="/terms?lang=ru"');
     expect(h).toContain('id="tree3d"');
-    expect(h).toContain(`aria-label="${TEXTS.ru.treeAlt}"`);
+    expect(h).toContain(`<img class="tree-art" src="/l/tree-fallback.jpg" width="768" height="768" alt="${TEXTS.ru.treeAlt}"`);
+    expect(h).not.toContain('<svg class="tree-art"');   // the flat SVG tree is gone: the picture is the fallback, the 3D tree the real thing
+  });
+});
+
+describe('the files the page links', () => {
+  it('every /l/ picture it names exists in apps/landing/public (the share card, the how-it-works art, the favicon, the fallback tree)', () => {
+    const names = new Set<string>();
+    for (const l of LANDING_LANGS) for (const m of page(l).matchAll(/(?:src|content)="(?:@@BASE@@)?\/l\/([^"?]+\.(?:jpg|png))/g)) names.add(m[1]!);
+    expect([...names].sort()).toEqual(['favicon.png', 'how-it-works.jpg', 'og.jpg', 'tree-fallback.jpg']);
+    for (const n of names) expect(existsSync(new URL(`../public/${n}`, import.meta.url)), n).toBe(true);
   });
 });
