@@ -1,6 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
-import { ct, links, type FunnelEventName } from '@archajon/shared';
+import { ct, links, nextWish, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
@@ -78,6 +78,14 @@ export function daysToNewYear(now: Date, zone: string | null | undefined): numbe
   const [y, m, day] = (['year', 'month', 'day'] as const).map((k) => Number(parts.find((p) => p.type === k)!.value)) as [number, number, number];
   const days = Math.round((Date.UTC(y + 1, 0, 1) - Date.UTC(y, m - 1, day)) / DAY_MS);
   return days >= 2 && days <= COUNTDOWN_MAX_DAYS ? days : null;
+}
+
+/** Days and hours left until 1 January 00:00 in the default zone (UTC+5, no DST); both 0 once the new year has come. `now` is injected for tests. */
+export function newYearLeft(now: Date): { d: number; h: number } {
+  const local = new Date(now.getTime() + 5 * 3_600_000);
+  const target = Date.UTC(local.getUTCFullYear() + 1, 0, 1) - 5 * 3_600_000;
+  const ms = Math.max(0, target - now.getTime());
+  return { d: Math.floor(ms / DAY_MS), h: Math.floor((ms % DAY_MS) / 3_600_000) };
 }
 
 /** The queue worker leaves a fresh payment alone this long: the handler is still trying inline (up to 3 x 15 s ledger timeout plus the backoff). */
@@ -517,6 +525,12 @@ export function createBot(d: BotDeps): Bot {
         })()
       : [{ id: 'create', title: t(l, 'inlineCreateTitle'), text: `${t(l, 'inlineCreateText')}\n${botLink}`,
           buttons: [[{ text: t(l, 'btnCreate'), url: botLink, style: 'primary' as const }]] }];
+    // a second result for everyone: the days left to the new year and a wish as the "fortune" (a different one on every query)
+    const left = newYearLeft(d.now ? d.now() : new Date());
+    const wish = nextWish(l, 'friend', Math.floor(Math.random() * 1000)).text;
+    results.push({ id: 'countdown', title: t(l, 'inlineCountTitle'), description: t(l, 'inlineCountDesc'),
+      text: t(l, 'inlineCountText').replace('{d}', String(left.d)).replace('{h}', String(left.h)).replace('{wish}', wish),
+      buttons: [[{ text: t(l, 'btnCreate'), url: botLink, style: 'primary' as const }]] });
     await d.tg.answerInlineQuery(q.id, results, 5);
   });
 

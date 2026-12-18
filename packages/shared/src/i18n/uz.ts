@@ -40,6 +40,7 @@ export const uz = {
   btnQorbobo: "🎅 Botda boshlash", btnTop: '🏆 Reyting', btnCard: '🎁 Karta', btnVideo: '🎬 Video', btnLetters: '💌 Tilaklar', btnPrivacy: '🔒 Maxfiylik',
   inlineShareTitle: '🎄 Archamni yuborish', inlineShareText: "🎄 Mening archam: meni qanchalik bilasan? Savollarga javob ber:",
   inlineCreateTitle: '✨ Archa yaratish', inlineCreateText: "🎄 Archajon: do'stlaring seni qanchalik biladi? Archa yarat:",
+  inlineCountTitle: '⏳ Yangi yilgacha sanoq va fol', inlineCountDesc: 'Necha kun qoldi + yangi yil tilagi', inlineCountText: '🎆 Yangi yilgacha: {d} kun {h} soat\n\n✨ Yangi yil foli:\n{wish}',
   // ARCHA.32 first /start
   startPitch: "🎄 Archajon — Yangi yil o'yini!\n\n🤔 Do'stlaring seni qanchalik yaxshi biladi?\n\n✨ 10 ta savolga javob ber — archang tayyor bo'ladi.\n🎁 Do'stlaring javoblaringni taxmin qiladi — ularning ismlari archangga shar bo'lib osiladi.\n🏆 Seni eng yaxshi bilgan do'stlar reytingda yuqoriga chiqadi.\n💌 Maktublar 1-yanvar yarim tunda ochiladi.\n\n🎄 Archangni yarat va do'stlaringni sinab ko'r!\nBoshlash uchun pastdagi tugmani bos 👇",
   startTreeNamed: "🎁 Do'stingiz {name} archa yasadi! Uni qanchalik bilasiz?",

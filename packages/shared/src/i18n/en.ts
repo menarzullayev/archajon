@@ -41,6 +41,7 @@ export const en: Record<Key, string> = {
   btnQorbobo: '🎅 Start in the bot', btnTop: '🏆 Ranking', btnCard: '🎁 Card', btnVideo: '🎬 Video', btnLetters: '💌 Wishes', btnPrivacy: '🔒 Privacy',
   inlineShareTitle: '🎄 Send my tree', inlineShareText: '🎄 My tree: how well do you know me? Answer the questions:',
   inlineCreateTitle: '✨ Create a tree', inlineCreateText: '🎄 Archajon: how well do your friends know you? Create a tree:',
+  inlineCountTitle: '⏳ Countdown and fortune', inlineCountDesc: 'Days left + a New Year wish', inlineCountText: '🎆 Until New Year: {d} days {h} h\n\n✨ New Year fortune:\n{wish}',
   // ARCHA.32 first /start
   startPitch: "🎄 Archajon — a New Year game!\n\n🤔 How well do your friends know you?\n\n✨ Answer 10 questions and your tree is ready.\n🎁 Friends guess your answers, and their names appear on your tree as baubles.\n🏆 Your top guessers climb the leaderboard.\n💌 Your letters will be revealed at midnight on January 1.\n\n🎄 Make your tree and put your friends to the test!\nTap the button below to start 👇",
   startTreeNamed: '🎁 Your friend {name} made a tree! How well do you know them?',
