@@ -45,6 +45,7 @@
 
 @layer base {
 html, body, #root { height: 100%; }
+html { overflow-x: clip; } /* scenes and bars reach past the column to the window's edges; nothing may scroll sideways */
 body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.45; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; letter-spacing: -0.01em; }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
@@ -96,7 +97,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 .toast-root[data-state='closed'] { animation: fade-out var(--motion-duration-fast) ease-in forwards; }
 .progress-fill { transition: width var(--motion-duration-base) var(--motion-ease-out); }
 
-/* Night scene of the Archa tab (2026-12-19): a fixed sky under everything, slow aurora light in it (Tungi sehr). */
+/* The sky under every page (2026-12-19): fixed, full window, slow aurora light (Tungi sehr); on a wide screen it fills the sides of the column. */
 .night-sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background: radial-gradient(90% 55% at 50% 42%, #0f4a4a 0%, #042424 55%, #011414 100%); }
 .night-sky::before, .night-sky::after { content: ''; position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.42; animation: aurora 11s ease-in-out infinite; }
@@ -105,7 +106,16 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 @keyframes aurora { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(36px, -24px) scale(1.2); } }
 /* the glowing tree: its black background adds nothing in screen blend, so the sky shows through (no mask: a mask isolates the canvas and the blend is lost) */
 .glow-host canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; mix-blend-mode: screen; }
-[data-theme='light'] .glow-host { background: #012727; border-radius: var(--radius-dialog); }
+[data-theme='light'] .night-sky { background: radial-gradient(90% 55% at 50% 30%, #ffffff 0%, #e6f6f6 55%, #d3ecec 100%); }
+[data-theme='light'] .night-sky::before { opacity: 0.18; }
+[data-theme='light'] .night-sky::after { opacity: 0.12; }
+/* a tree in a card draws its scene past the card, so the glow fades out in the open instead of stopping at a straight edge */
+.glow-wide { inset: -6rem -5rem; }
+/* a bar (tab bar, pinned footer) whose frosted background spans the whole window while its content stays in the column */
+.bleed-bar::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw); z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--c-bg) 88%, transparent); border-top: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent); backdrop-filter: blur(12px); }
+/* on a light page the screen blend would wash the glow out: the tree gets its own night window there */
+[data-theme='light'] .glow-host { inset: 0; background: #012727; border-radius: var(--radius-dialog); }
 .glow-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .orn-label { --s: 0; padding: 2px 9px; border-radius: 999px; background: var(--c-accent); color: var(--c-accent-contrast); font: 800 0.8rem var(--font-heading); transform: scale(var(--s)); transition: opacity 0.2s; }
 .orn-label.hidden { opacity: 0; }

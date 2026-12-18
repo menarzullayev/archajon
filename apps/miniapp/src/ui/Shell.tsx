@@ -36,6 +36,7 @@ export function Shell() {
   return (
     <ToastProvider>
       {/* the first tap anywhere starts the music (browser autoplay rule) */}
+      <div aria-hidden className="night-sky" />
       <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-md flex-col" onPointerDownCapture={() => audio.unlock()}>
         <OfflineBanner />
         {showBar && (

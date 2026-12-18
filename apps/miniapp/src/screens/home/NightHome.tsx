@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useBoot } from '../../boot.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { store } from '../../state/storage.ts';
@@ -51,8 +51,39 @@ function Countdown({ now }: { now: number }) {
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
 
-/** The first screen of a person without a tree (2026-12-19 decisions): a full-screen night scene with the glowing tree,
- *  the question on top, and one frosted panel with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
+type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
+
+/** The night scene of the Archa tab (2026-12-19): the glowing tree drawn from the top of the screen, `top` (texts) over it,
+ *  the tree fitted into a band below them (`band` = what floats in it), and `children` (frosted panels) under it.
+ *  `fill`: the page is one screen (the band takes the free height, the scene reaches the tab bar); otherwise the band
+ *  has a set height, the page scrolls and the scene ends under the first panel. The sky itself is the Shell's. */
+export function NightScene({ top, band, tree, fill = false, testId, onPointerDown, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; testId?: string; onPointerDown?: () => void; style?: CSSProperties; children: ReactNode }) {
+  const [glow] = useState(canRunGlow);
+  const wrap = useRef<HTMLDivElement>(null);
+  const area = useRef<HTMLDivElement>(null);
+  const [lift, setLift] = useState(0);
+  // the canvas starts at the top of the screen, so the edges of the glow are never seen; the tree itself fits `area`
+  useLayoutEffect(() => { const r = wrap.current?.getBoundingClientRect(); if (r) setLift(Math.max(0, r.top + window.scrollY)); }, []);
+  const el = <Tree {...tree} fill frame={glow ? area : undefined} />;
+  const canvas = glow && <div className="absolute" style={{ top: -lift, bottom: fill ? -16 : -48, left: 'calc(50% - 50vw)', right: 'calc(50% - 50vw)' }}>{el}</div>;
+  return (
+    <div ref={wrap} data-testid={testId} onPointerDown={onPointerDown} style={style} className={`relative -mx-edge flex flex-col text-ink ${fill ? 'flex-1' : ''}`}>
+      {fill && canvas}
+      <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
+        {!fill && canvas}
+        {top}
+        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1' : 'h-[clamp(16rem,44vh,26rem)]'}`}>
+          {!glow && el}
+          {band}
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** The first screen of a person without a tree (2026-12-19 decisions): the night scene, the question on top, and one frosted panel
+ *  with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
  *  The tree builds itself up (long on the first visit), then greets the person by name and hangs their own bauble. */
 export function NightHome({ players, days, onCreate }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void }) {
   const { t } = useI18n();
@@ -61,28 +92,19 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
   const name = telegramFirstName(launch.initData);
   const [intro] = useState(() => (store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
   const [skip, setSkip] = useState(false);
-  const [glow] = useState(canRunGlow);
   const [shown, setShown] = useState(false); // the greeting waits for the tree (the 3D chunk can take a moment on a phone)
-  const wrap = useRef<HTMLDivElement>(null);
-  const area = useRef<HTMLDivElement>(null);
-  const [lift, setLift] = useState(0);
   useEffect(() => { store.set(INTRO_KEY, '1'); }, []);
-  // the glowing scene is drawn from the top of the screen down to the tab bar, so the edges of its glow are never seen; the tree fits `area`
-  useLayoutEffect(() => { const r = wrap.current?.getBoundingClientRect(); if (r) setLift(Math.max(0, r.top + window.scrollY)); }, []);
-  const tree = <Tree ornaments={[]} placeholders fill intro={intro} skip={skip} labels={name ? [name] : []} frame={glow ? area : undefined} onReady={() => setShown(true)} />;
   return (
-    <div ref={wrap} data-testid="night-home" onPointerDown={() => setSkip(true)} className="relative -mx-edge flex flex-1 flex-col text-ink" style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}>
-      <div aria-hidden className="night-sky" />
-      {glow && <div className="absolute inset-x-0" style={{ top: -lift, bottom: -16 }}>{tree}</div>}
-      <div className="relative z-10 flex items-center justify-between gap-2 px-edge pt-2">
-        <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-sm font-extrabold backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
-        <MuteToggle />
-      </div>
-      <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-3 px-edge text-center font-heading text-[28px] leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
-      <div ref={area} className="pointer-events-none relative z-10 min-h-40 flex-1">
-        {!glow && tree}
-        {name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}
-      </div>
+    <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
+      tree={{ ornaments: [], placeholders: true, intro, skip, labels: name ? [name] : [], onReady: () => setShown(true) }}
+      top={<>
+        <div className="relative z-10 flex items-center justify-between gap-2 px-edge pt-2">
+          <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-sm font-extrabold backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
+          <MuteToggle />
+        </div>
+        <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-3 px-edge text-center font-heading text-[28px] leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
+      </>}
+      band={name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}>
       <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
         <Button variant="accent" trailing="arrowRight" onClick={onCreate} className="cta-shine">{t('uiHomeCreate')}</Button>
@@ -95,6 +117,6 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
         </ul>
         {players != null && <p className="m-0 text-sm font-bold text-muted">{t('uiStatPlayers', { n: players.toLocaleString('en-US').replace(/,/g, '\u00a0') })}</p>}
       </section>
-    </div>
+    </NightScene>
   );
 }
