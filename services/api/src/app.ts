@@ -8,6 +8,7 @@ import { trackSafe } from './funnel.ts';
 import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { assertGate, consentedSql } from './gate.ts';
+import { featureReader } from './features.ts';
 import { guardLedger, maintenanceReader } from './maintenance.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
@@ -53,7 +54,7 @@ export const MeBody = z
 
 export function createApp(rawDeps: Deps): Hono<AppEnv> {
   const maintenanceOn = maintenanceReader(rawDeps.sql, rawDeps.now);
-  const deps: Deps = { ...rawDeps, ledger: guardLedger(rawDeps.ledger, maintenanceOn), maintenanceOn };
+  const deps: Deps = { ...rawDeps, ledger: guardLedger(rawDeps.ledger, maintenanceOn), maintenanceOn, featureOn: featureReader(rawDeps.sql, rawDeps.now) };
   const { sql, config, ledger, now } = deps;
   const app = new Hono<AppEnv>();
   const limits = deps.limits ?? { perUser: 240, writesPerUser: 60, authPerIp: 30 };

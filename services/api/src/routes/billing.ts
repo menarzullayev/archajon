@@ -1,3 +1,4 @@
+import { needFeature } from '../features.ts';
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { ApiError } from '../errors.ts';
@@ -18,7 +19,8 @@ const REFUND_ERRORS: Record<string, [ApiError['status'], string]> = {
 };
 
 /** What the user has bought and the Pro subscription controls. All money logic stays in the ledger. */
-export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void {
+export function registerBilling(app: Hono<AppEnv>, deps: Deps): void {
+  const { ledger, sql } = deps;
   // API-GAPS #13: the caller's own points history. The ledger is asked for the SESSION user only; chargeId (purchases) is what a refund request needs.
   app.get('/v1/me/transactions', async (c) => {
     const q = parseQuery(c, EntriesQuery);
@@ -74,6 +76,7 @@ export function registerBilling(app: Hono<AppEnv>, { ledger, sql }: Deps): void 
   app.post('/v1/me/transfers', async (c) => {
     const b = await parseBody(c, TransferBody);
     const uid = c.get('userId');
+    await needFeature(deps, 'send_points');
     if (b.toUserId === uid) throw new ApiError(422, 'TRANSFER_SELF');
     const [to] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${b.toUserId} and deleted_at is null`;
     if (!to || to.banned_at) throw new ApiError(404, 'NOT_FOUND');

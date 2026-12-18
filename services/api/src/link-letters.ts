@@ -1,3 +1,4 @@
+import { needFeature } from './features.ts';
 import { randomBytes } from 'node:crypto';
 import { LANGS, LINK_LETTER, linkLetterProblem } from '@archajon/shared';
 import { ApiError } from './errors.ts';
@@ -22,6 +23,7 @@ export async function ensureUser(d: Pick<Deps, 'sql'>, uid: number, p: Profile):
 
 /** ArchaYasaBot-style: the author's text, sealed behind a link. Counts toward the daily letter limit (usage() counts both tables). */
 export async function create(d: Deps, uid: number, body: string, anonymous: boolean) {
+  await needFeature(d, 'link_letters');
   const text = body.trim();
   if (linkLetterProblem(text)) throw new ApiError(422, 'LETTER_TEXT_INVALID');
   const [me] = await d.sql<{ language_code: string; blocked: string | null }[]>`select language_code, core.text_blocked(${text}, language_code) as blocked from core.users where id = ${uid}`;
@@ -49,6 +51,7 @@ export async function create(d: Deps, uid: number, body: string, anonymous: bool
 
 /** The first other person to open the link takes the letter; the same person opening it again gets the same answer (status 'again'). */
 export async function claim(d: Deps, uid: number, code: string) {
+  await needFeature(d, 'link_letters');
   if (!CODE.test(code)) throw new ApiError(404, 'LINK_NOT_FOUND');
   const took = await d.sql.begin(async (tx) => {
     const [r] = await tx<{ id: number; author_id: number; anonymous: boolean; opens_at: Date }[]>`

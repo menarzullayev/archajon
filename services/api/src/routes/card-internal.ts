@@ -1,3 +1,4 @@
+import { needFeature } from '../features.ts';
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
@@ -74,6 +75,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/card/unlock', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof UnlockBody>;
     try { b = UnlockBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     if (!isPremiumDesign(b.design)) throw new ApiError(404, 'UNKNOWN_ITEM');   // a free design has nothing to buy
@@ -91,6 +93,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/card/pack-invoice', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof PackInvoiceBody>;
     try { b = PackInvoiceBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     try {
@@ -107,6 +110,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/card/selfie', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof SelfieBody>;
     try { b = SelfieBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     const bytes = Buffer.from(b.image, 'base64');
@@ -126,6 +130,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/card/portrait', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof PortraitBody>;
     try { b = PortraitBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     if (Number(SELFIE_REF.exec(b.ref)![1]) !== uid) throw new ApiError(404, 'NOT_FOUND');   // somebody else's selfie answers like a missing one
@@ -137,12 +142,13 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     }
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`cx:${uid}`}, 3600, ${CARD_COSTLY_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
-    return c.json(await startJob({ sql, ledger }, uid, 'card_portrait', { prompt: portraitPrompt(b.style, b.prompt), inputPath: b.ref }, b.idempotencyKey, 'ai_image'), 202);
+    return c.json(await startJob(deps, uid, 'card_portrait', { prompt: portraitPrompt(b.style, b.prompt), inputPath: b.ref }, b.idempotencyKey, 'ai_image'), 202);
   });
 
   app.post('/internal/users/:id/card/unlock-points', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof UnlockPointsBody>;
     try { b = UnlockPointsBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
     try {
@@ -158,6 +164,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/card/jobs', async (c) => {
     const raw = await guard(c);
     const uid = userId(c);
+    await needFeature(deps, 'card_chat');
     let b: z.infer<typeof CardJobBody>;
     try { b = CardJobBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
 
@@ -177,7 +184,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
 
     // what it costs: a picture nothing; an animation 2 points (the first free, Pro unlimited: both decided by the ledger / here); an AI wish 1 point unless it is one of the free ones
     const item = b.kind === 'card_image' || b.kind === 'card_fonts' || b.kind === 'card_preview' ? null : b.kind === 'card_video' ? (e.pro.active ? null : 'card_video') : b.free ? null : 'card_ai_wish';
-    return c.json(await startJob({ sql, ledger }, uid, b.kind, b.params, b.idempotencyKey, item), 202);
+    return c.json(await startJob(deps, uid, b.kind, b.params, b.idempotencyKey, item), 202);
   });
 
   // The state of one of the person's own card jobs. A finished AI wish is checked against the text blocklist here: a blocked one is never shown, and what it cost is given back.

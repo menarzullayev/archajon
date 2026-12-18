@@ -178,7 +178,7 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
         else s = await home(l, uid);
       } catch (e) {
         const to = what === 'ask' || what === 'buy' ? 'pts:spend' : what === 'pack' ? 'pts:packs' : what === 'amt' ? 'pts:send' : 'pts:home';
-        s = { text: t(l, e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError'), buttons: retry(l, cb.data, to) };
+        s = { text: t(l, e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : e instanceof PointsError && e.code === 'FEATURE_PAUSED' ? 'errFeatureOff' : 'ptsError'), buttons: retry(l, cb.data, to) };
       }
       if (cb.message && !(await c.editHere(ctx, s.text, s.buttons))) await c.reply(ctx, s.text, s.buttons);
     } finally {
@@ -213,6 +213,7 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
         : code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
         : code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
         : code === 'MAINTENANCE' ? t(l, 'errMaintenance')
+        : code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
         : t(l, 'ptsError');
     }
     await c.reply(ctx, text, next);

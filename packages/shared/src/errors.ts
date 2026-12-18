@@ -86,6 +86,7 @@ export const ERRORS = {
   OWN_TREE: e(403, 'errOwnTree', 'api'),
   NOT_OWNER: e(403, 'errNotOwner', 'api'),
   FEATURE_OFF: e(404, 'errFeatureOff', 'api', 'db'),
+  FEATURE_PAUSED: e(503, 'errFeatureOff', 'api'),
   NOT_MEMBER: e(403, 'errNotMember', 'api'),
   // ARCHA.32 consent + age gate, ARCHA.28 jobs
   AGE_RESTRICTED: e(403, 'errForbidden', 'api'),

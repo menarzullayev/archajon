@@ -1,4 +1,5 @@
 // ARCHA.62: what the bot's points screens need (HMAC, no session). Money rules stay in the ledger; this file only maps and checks the person.
+import { needFeature } from '../features.ts';
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { LANGS, PRO_POINTS, findPack } from '@archajon/shared';
@@ -24,7 +25,8 @@ const SPEND_ERRORS: Record<string, [ApiError['status'], string]> = {
 };
 const INVOICE_ERRORS: Record<string, [ApiError['status'], string]> = { UNKNOWN_ITEM: [404, 'UNKNOWN_ITEM'], TOO_MANY_OPEN_INVOICES: [429, 'TOO_MANY_OPEN_INVOICES'], TELEGRAM_INVOICE_FAILED: [502, 'PAYMENT_UNAVAILABLE'] };
 
-export function registerPointsInternal(app: Hono<AppEnv>, { sql, config, ledger, now }: Deps): void {
+export function registerPointsInternal(app: Hono<AppEnv>, deps: Deps): void {
+  const { sql, config, ledger, now } = deps;
   const guard = (c: Ctx): Promise<string> => internalBody(c, config.INTERNAL_HMAC_KEY, now());
   const userId = (c: Ctx): number => {
     const uid = Number(c.req.param('id'));
@@ -82,6 +84,7 @@ export function registerPointsInternal(app: Hono<AppEnv>, { sql, config, ledger,
   app.post('/internal/users/:id/points/transfer', async (c) => {
     const uid = userId(c);
     const b = await body(c, PointsTransferBody);
+    await needFeature(deps, 'send_points');
     if (b.toUserId === uid) throw new ApiError(422, 'TRANSFER_SELF');
     const [to] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${b.toUserId} and deleted_at is null`;
     if (!to || to.banned_at) throw new ApiError(404, 'NOT_FOUND');

@@ -5,13 +5,14 @@ import { MAINTENANCE_TTL_MS } from '../src/maintenance.ts';
 
 // ui.maintenance (core.app_config, set from the admin panel): while it is on, new Stars invoices, spending points and sending points are refused (503 MAINTENANCE).
 let env: Env;
+let leap = 0;
 beforeAll(async () => { env = await makeEnv(); });
 afterAll(async () => { await env.close(); });
 beforeEach(async () => {
   await reset(env);
   await env.admin`delete from core.app_config where key = 'ui.maintenance'`;
   await env.admin`insert into core.users(id, first_name, language_code) values (5001, 'A', 'uz'), (5002, 'B', 'uz')`;
-  env.clock.ms += 2 * MAINTENANCE_TTL_MS;   // a fresh read: the previous test's cached value is stale
+  env.clock.ms = Date.now() + (++leap) * 3_600_000;   // far later than any earlier test's cached read: every test starts with a fresh read
 });
 const setFlag = async (on: boolean) => {
   await env.admin`delete from core.app_config where key = 'ui.maintenance'`;

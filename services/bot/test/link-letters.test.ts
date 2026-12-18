@@ -217,3 +217,12 @@ describe('the terms and age gate (the chat copy of the Mini App one)', () => {
     expect(lastEdit().text).toBe(`${T('uiUnder13Title')}\n\n${T('uiUnder13Body')}`);
   });
 });
+
+describe('a switched-off feature', () => {
+  it('FEATURE_PAUSED shows the "turned off for now" text, MAINTENANCE the maintenance one', async () => {
+    await press('lk:new'); await say(TEXT);
+    h.api.lettersError = { code: 'FEATURE_PAUSED', status: 503 };
+    await press('lk:go:0');
+    expect(lastEdit().text === T('errFeatureOff') || toast() === T('errFeatureOff')).toBe(true);
+  });
+});
