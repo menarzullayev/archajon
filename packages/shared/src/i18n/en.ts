@@ -112,7 +112,7 @@ export const en: Record<Key, string> = {
   uiLangTitle: 'Choose your language',
   uiLangHint: 'You can change the language later in settings.',
   uiConsentTitle: 'Before you continue',
-  uiConsentPrivacy: 'I have read the privacy policy and agree',
+  uiConsentPrivacy: 'I agree to the privacy policy',
   uiConsentTerms: 'I agree to the terms of use',
   uiConsentHint: 'Tick both boxes to continue.',
   uiAgeTitle: 'How old are you?',

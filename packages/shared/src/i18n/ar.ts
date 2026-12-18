@@ -109,7 +109,7 @@ export const ar: Record<Key, string> = {
   uiLangTitle: "اختر لغتك",
   uiLangHint: "يمكنك تغيير اللغة لاحقًا من الإعدادات.",
   uiConsentTitle: "قبل المتابعة",
-  uiConsentPrivacy: "قرأت سياسة الخصوصية وأوافق عليها",
+  uiConsentPrivacy: 'أوافق على سياسة الخصوصية',
   uiConsentTerms: "أوافق على شروط الاستخدام",
   uiConsentHint: "حدد المربعين للمتابعة.",
   uiAgeTitle: "كم عمرك؟",

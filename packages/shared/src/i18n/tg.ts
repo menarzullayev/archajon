@@ -108,7 +108,7 @@ export const tg: Record<Key, string> = {
   uiLangTitle: 'Забонро интихоб кунед',
   uiLangHint: 'Забонро баъдтар дар танзимот иваз кардан мумкин аст.',
   uiConsentTitle: 'Пеш аз идома додан',
-  uiConsentPrivacy: 'Бо сиёсати махфият шинос шудам ва розӣ ҳастам',
+  uiConsentPrivacy: 'Бо сиёсати махфият розӣ ҳастам',
   uiConsentTerms: 'Бо шартҳои истифода розӣ ҳастам',
   uiConsentHint: 'Барои идома додан ҳарду бандро қайд кунед.',
   uiAgeTitle: 'Шумо чандсола ҳастед?',

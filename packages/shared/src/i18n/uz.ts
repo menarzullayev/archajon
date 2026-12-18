@@ -112,7 +112,7 @@ export const uz = {
   uiLangTitle: 'Tilni tanla',
   uiLangHint: "Tilni keyinroq sozlamalarda o'zgartirishing mumkin.",
   uiConsentTitle: 'Davom etishdan oldin',
-  uiConsentPrivacy: 'Maxfiylik siyosati bilan tanishdim va roziman',
+  uiConsentPrivacy: 'Maxfiylik siyosatiga roziman',
   uiConsentTerms: 'Foydalanish shartlariga roziman',
   uiConsentHint: 'Ikkala katakni belgila, shunda davom eta olasan.',
   uiAgeTitle: 'Yoshing qancha?',

@@ -4,11 +4,11 @@ import { LANG_NAMES, LANGS, LEGAL_KINDS, LEGAL_VERSION, dirOf, type Lang, type L
 
 const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-/** Inline markup: `code` first (its content is literal), then **bold**, then a bare e-mail address becomes a mailto link. */
+/** Inline markup: `code` first (its content is literal), then **bold**, then a bare e-mail address becomes a mailto link (wrapped in Cloudflare's email_off marks: its address obfuscation would turn it into "[email protected]" and the page carries no script to undo that). */
 export function inline(s: string): string {
   return s.split(/(`[^`]*`)/).map((part, i) => {
     if (i % 2 === 1) return `<code>${esc(part.slice(1, -1))}</code>`;
-    return esc(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`);
+    return esc(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<!--email_off--><a href="mailto:${m}">${m}</a><!--/email_off-->`);
   }).join('');
 }
 

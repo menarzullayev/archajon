@@ -37,13 +37,14 @@ export function Field({ id, label, hint, counter, ...p }: { id: string; label: s
 }
 
 /** Gold check box (Radix Checkbox): 28 px box inside a 48 px row, `children` is the label text. */
-export function CheckRow({ id, checked, onChange, children, card = false }: { id: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; card?: boolean }) {
+export function CheckRow({ id, checked, onChange, children, card = false, trailing }: { id: string; checked: boolean; onChange: (v: boolean) => void; children: ReactNode; card?: boolean; trailing?: ReactNode }) {
   return (
     <div onClick={card ? (e) => { if (!(e.target as HTMLElement).closest('a,button,label')) onChange(!checked); } : undefined} className={`flex min-h-12 items-start gap-3 ${card ? 'press cursor-pointer rounded-(--radius-base) bg-surface p-3' : ''}`}>
       <Checkbox.Root id={id} checked={checked} onCheckedChange={(v) => onChange(v === true)} className="press mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-accent data-[state=checked]:bg-accent">
         <Checkbox.Indicator className="pop-in flex text-accent-ink"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.500 4.500 4.500L19 7.500" /></svg></Checkbox.Indicator>
       </Checkbox.Root>
       <label htmlFor={id} className="min-w-0 flex-1 pt-0.5">{children}</label>
+      {trailing}
     </div>
   );
 }

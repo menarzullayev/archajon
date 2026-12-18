@@ -112,7 +112,7 @@ export const ru: Record<Key, string> = {
   uiLangTitle: 'Выбери язык',
   uiLangHint: 'Язык можно сменить позже в настройках.',
   uiConsentTitle: 'Прежде чем продолжить',
-  uiConsentPrivacy: 'Я ознакомился с политикой конфиденциальности и согласен',
+  uiConsentPrivacy: 'Согласен с политикой конфиденциальности',
   uiConsentTerms: 'Я согласен с условиями использования',
   uiConsentHint: 'Отметь оба пункта, чтобы продолжить.',
   uiAgeTitle: 'Сколько тебе лет?',
