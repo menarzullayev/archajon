@@ -1,5 +1,5 @@
 import type { Bot, Context } from 'grammy';
-import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
+import { DEFAULT_ZONE, countdown, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
 import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type LinkProfile, type LinkReceived, type LinkSent, type SentLetter, type TelegramPort } from './ports.js';
 
@@ -8,10 +8,9 @@ export const LETTER_MAX_CHARS = 500;
 /** Letters shown on one page of a list (a page stays far below Telegram's 4096 characters). */
 export const PAGE_SIZE = 5;
 const PREVIEW_CHARS = 60;
-const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
-const DEFAULT_ZONE = 'Asia/Tashkent';
 
+/** The date helpers live in @archajon/shared (one source); re-exported for the bot's tests and views. */
+export { countdown, dateIn, whenIn };
 export interface View { text: string; buttons: Button[][] }
 export interface LettersDeps {
   api: LettersApi;
@@ -35,23 +34,6 @@ export interface LettersDeps {
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
-const safeZone = (z: string | null | undefined): string => { try { new Intl.DateTimeFormat('en', { timeZone: z || DEFAULT_ZONE }); return z || DEFAULT_ZONE; } catch { return DEFAULT_ZONE; } };
-
-/** 2027-12-31 in the person's zone. */
-export function dateIn(iso: string | Date, zone: string | null | undefined): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: safeZone(zone), year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(iso));
-}
-/** 17.12 00:00 in the person's zone: when a daily limit resets. */
-export function whenIn(iso: string | Date, zone: string | null | undefined): string {
-  const p = new Intl.DateTimeFormat('en-GB', { timeZone: safeZone(zone), day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(iso));
-  const g = (k: string) => p.find((x) => x.type === k)!.value;
-  return `${g('day')}.${g('month')} ${g('hour')}:${g('minute')}`;
-}
-/** Whole days and hours left until `iso` (never negative). */
-export function countdown(iso: string, now: Date): { d: number; h: number } {
-  const ms = Math.max(0, new Date(iso).getTime() - now.getTime());
-  return { d: Math.floor(ms / DAY_MS), h: Math.floor((ms % DAY_MS) / HOUR_MS) };
-}
 const clip = (s: string, n: number) => { const c = [...s.replace(/\s+/g, ' ').trim()]; return c.length > n ? c.slice(0, n).join('') + '…' : c.join(''); };
 const hintOf = (letter: string | null, words: string[]): string | null => (letter || words.length ? [letter ? `${letter}…` : null, ...words].filter(Boolean).join(' · ') : null);
 

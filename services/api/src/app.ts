@@ -7,6 +7,7 @@ import { LANGS, emit } from './domain.ts';
 import { trackSafe } from './funnel.ts';
 import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
+import { assertGate, consentedSql } from './gate.ts';
 import { parseBody, type AppEnv, type Deps } from './http.ts';
 import { registerAccount } from './routes/account.ts';
 import { registerAdmin } from './routes/admin.ts';
@@ -185,8 +186,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     const uid = session.uid;
     const [u] = await sql<{ banned_at: Date | null; revoked: boolean; age_band: string | null; age_ok: boolean; consented: boolean }[]>`
       select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok,
-             (select count(*) = 2 from core.user_consents_current k where k.user_id = u.id and k.granted
-                and ((k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION}) or (k.kind = 'privacy' and k.version = ${config.CONSENT_PRIVACY_VERSION}))) as consented
+             ${consentedSql(sql, config)} as consented
       from core.users u where id = ${uid}`;
     // ARCHA.30 "revoke sessions": a token issued at or before the moment staff revoked them is dead (a fresh login after it works)
     if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');
@@ -194,9 +194,7 @@ export function createApp(deps: Deps): Hono<AppEnv> {
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     // FLOWS-2: the API itself refuses everything else until terms + privacy (at the required version) and an allowed age exist
     if (!u.banned_at && !GATE_OPEN.test(c.req.path) && !BANNED_MAY.test(c.req.path)) {
-      if (u.age_band !== null && !u.age_ok) throw new ApiError(403, 'AGE_RESTRICTED');
-      if (!u.consented) throw new ApiError(403, 'CONSENT_REQUIRED');
-      if (u.age_band === null) throw new ApiError(403, 'AGE_REQUIRED');
+      assertGate(u);
     }
     c.set('userId', uid);
     await hit(c, `u:${uid}`, limits.perUser);

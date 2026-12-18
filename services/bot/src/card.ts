@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import {
-  ACTION_PACKS, CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, PORTRAIT_STYLES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
+  ACTION_PACKS, DEFAULT_ZONE, CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, PORTRAIT_STYLES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
   type CardDesign, type CardKind, type CardStyle, type Lang, type PortraitStyle,
 } from '@archajon/shared';
 import type { CardDeps, CardDraft, CardState } from './card-ports.js';
@@ -11,7 +11,7 @@ import type { Button } from './ports.js';
 
 const TIMEOUTS = { image: 90_000, video: 180_000, wish: 60_000, portrait: 240_000 };
 const NO_STATE: CardState = { pro: false, designs: [], videoFree: false };
-const TASHKENT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent', year: 'numeric', month: '2-digit', day: '2-digit' });
+const TASHKENT = new Intl.DateTimeFormat('en-CA', { timeZone: DEFAULT_ZONE, year: 'numeric', month: '2-digit', day: '2-digit' });
 /** The calendar day of the "3 free AI wishes a day" counter. */
 export const cardDay = (now: Date): string => TASHKENT.format(now);
 /** A fresh idempotency key for one job (the API and the ledger charge once per key). */

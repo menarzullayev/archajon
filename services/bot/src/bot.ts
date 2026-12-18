@@ -1,6 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
-import { ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
+import { DEFAULT_ZONE, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
@@ -63,7 +63,6 @@ export const PLAYERS_MIN_SHOWN = 1000;
 export const PLAYERS_CACHE_MS = 10 * 60_000;
 /** ARCHA.57 G3: the countdown shows from 45 days out up to 30 Dec (hidden from 31 Dec 00:00); the zone of a person without a stored one is Tashkent. */
 export const COUNTDOWN_MAX_DAYS = 45;
-const DEFAULT_ZONE = 'Asia/Tashkent';
 const DAY_MS = 86_400_000;
 
 /** ARCHA.57 G1: the Telegram first name as plain text: control characters and runs of spaces collapsed, at most 32 characters (not UTF-16 halves). */
