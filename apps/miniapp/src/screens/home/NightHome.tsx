@@ -48,6 +48,22 @@ function Countdown({ now }: { now: number }) {
   );
 }
 
+/** An <h1> that always stays on one line: the font shrinks from 26 px (never below 15 px) until the text fits the width. */
+function OneLine({ className, children }: { className: string; children: string }) {
+  const el = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const h = el.current;
+    if (!h) return undefined;
+    const fit = () => { let px = 26; h.style.fontSize = `${px}px`; while (px > 15 && h.scrollWidth > h.clientWidth) h.style.fontSize = `${--px}px`; };
+    fit();
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null; // absent only in test DOMs
+    ro?.observe(h);
+    void document.fonts?.ready.then(fit);   // Nunito may arrive after the first measure
+    return () => ro?.disconnect();
+  }, [children]);
+  return <h1 ref={el} className={`${className} overflow-hidden whitespace-nowrap`}>{children}</h1>;
+}
+
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
 
 type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
@@ -98,14 +114,17 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
     <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
       tree={{ ornaments: [], placeholders: true, intro, skip, labels: name ? [name] : [], onReady: () => setShown(true) }}
       top={<>
-        <div className="relative z-10 flex items-center justify-between gap-2 px-edge pt-2">
-          <span className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-sm font-extrabold backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
-          <MuteToggle />
+        {/* in full screen the badge sits in Telegram's own top bar, between Close and the menu (owner 2026-12-19); elsewhere it is the first row */}
+        <div className="relative z-10 flex items-center justify-center px-24" style={{ marginTop: 'calc(-1 * var(--tg-viewport-content-safe-area-inset-top, 0px))', minHeight: 'max(var(--tg-viewport-content-safe-area-inset-top, 0px), 2.75rem)' }}>
+          <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
         </div>
-        <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading text-2xl leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
+        <OneLine className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black">{t('uiHomeHook')}</OneLine>
       </>}
-      band={name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[8.5rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}>
-      <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
+      band={<>
+        <div className="pointer-events-auto absolute top-1 right-edge"><MuteToggle /></div>
+        {name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[8.5rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
+      </>}>
+      <section className="scene-in relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
         <Button variant="accent" trailing="arrowRight" onClick={onCreate} className="cta-shine">{t('uiHomeCreate')}</Button>
         <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
