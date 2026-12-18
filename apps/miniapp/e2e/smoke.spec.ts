@@ -99,13 +99,15 @@ test('the terms and age sheet fits a phone screen without scrolling', async ({ p
 });
 
 for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
-  test(`the first screen fits a short phone (360x650, Telegram header shown) without scrolling: ${lang}`, async ({ page }) => {
+  test(`the first screen fits a short phone (360x650, Telegram header shown) without scrolling, the question on one line: ${lang}`, async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 650 });
     await chooseLook(page, 'dark', lang);
     await SCREENS.find((s) => s.name === 'home-empty')!.open(page);
     await expect(page.getByTestId('night-home')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
     expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+    // the question always stays on one line (owner 2026-12-19): its font shrinks instead of wrapping
+    expect(await page.locator('h1').evaluate((h) => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)))).toBe(1);
   });
 }
 
