@@ -48,7 +48,7 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiConsentTitle')} description={t('uiConsentNote')}>
+    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiConsentTitle')} description={t('uiConsentNote')} footer={<Button variant="accent" className="disabled:!bg-surface disabled:border disabled:border-line" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button>}>
       {needConsent && (
         <>
           <LegalCheck id="gate-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
@@ -65,7 +65,6 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
         </>
       )}
       <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
-      <div className="sticky bottom-0 -mx-5 bg-surface-2 px-5 py-2"><Button variant="accent" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button></div>
     </Sheet>
   );
 }

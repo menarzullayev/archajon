@@ -125,7 +125,7 @@ export const en: Record<Key, string> = {
   uiUnder13Body: 'Archajon is for ages 13 and up. None of your data was saved. We will be here when you are older!',
   uiTelegramLang: 'Telegram language',
   uiContinueSilent: 'Continue without sound',
-  uiConsentNote: 'Archajon keeps your answers only for the game. Consent is required, but you can delete your data at any time.',
+  uiConsentNote: 'Archajon keeps your answers only for the game. Delete them any time.',
   uiConsentNoSub: 'No mandatory channel subscription',
   uiAgeLock: 'Your age is not shown to others',
   uiU13Erased: 'Your answer about your age was deleted too.',

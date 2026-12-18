@@ -122,7 +122,7 @@ export const ar: Record<Key, string> = {
   uiUnder13Body: "Archajon لمن هم في سن 13 وما فوق. لم يتم حفظ أي من بياناتك. سنكون بانتظارك عندما تكبر!",
   uiTelegramLang: 'لغة Telegram',
   uiContinueSilent: 'المتابعة بدون صوت',
-  uiConsentNote: 'يحفظ Archajon إجاباتك للعبة فقط. الموافقة مطلوبة، لكن يمكنك حذف بياناتك في أي وقت.',
+  uiConsentNote: 'يحفظ Archajon إجاباتك للعبة فقط، ويمكنك حذفها في أي وقت.',
   uiConsentNoSub: 'لا يوجد اشتراك إجباري في القناة',
   uiAgeLock: 'عمرك لا يظهر للآخرين',
   uiU13Erased: 'وحُذفت إجابتك عن عمرك أيضًا.',
