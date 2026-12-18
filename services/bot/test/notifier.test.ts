@@ -79,9 +79,9 @@ describe('ARCHA.56: notifications speak the language the person chose in the bot
     await enqueue(5103, 'export_ready', { exportId: 'z' }, 'n56-c');   // never chose
     expect(await n.drain()).toBe(3);
     const by = (id: number) => tg.sent.find((s) => s.chatId === id)!.text;
-    expect(by(5101)).toContain("Ma'lumotlaringiz tayyor");
+    expect(by(5101)).toContain("Ma'lumotlaring tayyor");
     expect(by(5102)).toContain('Your data is ready');
-    expect(by(5103)).toContain("Ma'lumotlaringiz tayyor");
+    expect(by(5103)).toContain("Ma'lumotlaring tayyor");
   });
 });
 

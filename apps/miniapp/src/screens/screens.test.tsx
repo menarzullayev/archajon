@@ -75,8 +75,8 @@ describe('first-flow screens (Uzbek copy)', () => {
     await waitFor(() => expect(r.state.location.pathname).toBe('/under-13'));
     expect(localStorage.getItem('archajon.onboarding')).toBeNull();
     expect(seen.at(-1)).toEqual({ method: 'PUT', path: '/v1/me/age', body: { band: 'under13' } });   // the server wipes the account on the spot
-    expect(screen.getByText(/Hech qanday ma'lumotingiz saqlanmadi/)).toBeTruthy();
-    expect(screen.getByText(/Yoshingiz haqidagi javob ham o'chirildi/)).toBeTruthy();
+    expect(screen.getByText(/Hech qanday ma'lumoting saqlanmadi/)).toBeTruthy();
+    expect(screen.getByText(/Yoshing haqidagi javob ham o'chirildi/)).toBeTruthy();
   });
   it('under 13: "Yoshni qayta tanlash" goes back to the age step', async () => {
     const r = mount('/under-13');

@@ -120,12 +120,12 @@ describe('money forms', () => {
     mount('/promo');
     const apply = await screen.findByRole('button', { name: "Qo'llash" });
     expect(apply.hasAttribute('disabled')).toBe(true);
-    fireEvent.change(screen.getByLabelText('Kodni kiriting'), { target: { value: 'YANGIYIL' } });
+    fireEvent.change(screen.getByLabelText('Kodni kirit'), { target: { value: 'YANGIYIL' } });
     fireEvent.click(apply);
     await screen.findByText("Ball qo'shildi. Balans: 12");
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ code: 'YANGIYIL' });
     dup = true;
-    fireEvent.change(screen.getByLabelText('Kodni kiriting'), { target: { value: 'YANGIYIL' } });
+    fireEvent.change(screen.getByLabelText('Kodni kirit'), { target: { value: 'YANGIYIL' } });
     fireEvent.click(screen.getByRole('button', { name: "Qo'llash" }));
     await screen.findByText('Bu kod allaqachon ishlatilgan. Balans: 12');
   });
@@ -366,7 +366,7 @@ describe('transaction history', () => {
     const retry = await screen.findByRole('button', { name: 'Qayta urinish' });
     fail = false;
     fireEvent.click(retry);
-    await screen.findByText('Xush kelibsiz bonusi');
+    await screen.findByText('Xush kelibsan bonusi');
   });
   it('a failing next page keeps the rows and offers a retry', async () => {
     let fail = true;
@@ -377,7 +377,7 @@ describe('transaction history', () => {
     expect(screen.getByText('Promokod')).toBeTruthy();
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: 'Qayta urinish' }));
-    await screen.findByText('Xush kelibsiz bonusi');
+    await screen.findByText('Xush kelibsan bonusi');
   });
   it('an unknown reason falls back to "Boshqa"; short ref and Stars helpers', async () => {
     h.handler = () => json({ transactions: [tx(1, 2, 'something_new')], nextCursor: null });
@@ -436,7 +436,7 @@ describe('owner deletes and restores a guess (W5)', () => {
     expect(screen.queryByText(REMOVED)).toBeNull();
   });
 
-  it.each([['RESTORE_EXPIRED', 410, 'Muddati tugagan.', false], ['RESTORE_CONFLICT', 409, "Hozir bu amalni bajarib bo'lmaydi.", true], ['RATE_LIMITED', 429, 'Juda tez-tez. Birozdan keyin urinib ko\'ring.', true]] as const)(
+  it.each([['RESTORE_EXPIRED', 410, 'Muddati tugagan.', false], ['RESTORE_CONFLICT', 409, "Hozir bu amalni bajarib bo'lmaydi.", true], ['RATE_LIMITED', 429, 'Juda tez-tez. Birozdan keyin urinib ko\'r.', true]] as const)(
     'restore error %s shows its text; an expired one drops the Restore button, the others keep it for a retry', async (code, status, text, keeps) => {
       h.handler = route({ 'GET /v1/trees/me': () => json(TREE_OWN), [`DELETE /v1/guesses/${GID}`]: () => json({ deleted: true }), [`POST /v1/guesses/${GID}/restore`]: () => json({ error: code }, status) });
       await open('Dilnoza');

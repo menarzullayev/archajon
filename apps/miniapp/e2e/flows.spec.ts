@@ -52,14 +52,14 @@ test('guess flow from a friend deep link: greeting, questions, hidden name, resu
     [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 8, correctAnswers: [], level: 'plain', guessCount: 3 } },
   });
   await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
-  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsiz!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' })).toBeVisible();
   await page.getByRole('button', { name: 'Boshlash' }).click();
   for (let n = 1; n <= 10; n++) {
     await expect(page.getByRole('heading', { name: `Savol ${n} / 10` })).toBeVisible();
     await page.getByRole('radio', { name: 'd' }).click();
     await page.getByRole('button', { name: 'Keyingi' }).click();
   }
-  await expect(page.getByLabel('Shar ustidagi ismingiz')).toHaveValue('Dilnoza');
+  await expect(page.getByLabel('Shar ustidagi isming')).toHaveValue('Dilnoza');
   await page.getByRole('checkbox', { name: 'Ismimni yashirish' }).click();
   await page.getByRole('button', { name: 'Sharimni osish' }).click();
   await expect(page.getByRole('heading', { name: 'Natija: 8 / 10' })).toBeVisible();
@@ -122,7 +122,7 @@ test('leaderboard, offline banner, maintenance screen and the loading skeleton',
   await expect(skeleton).toBeVisible();
   expect(await skeleton.locator('div').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // prefers-reduced-motion
   await page.getByRole('link', { name: 'Reyting' }).click();
-  await expect(page.getByText(/· Siz/)).toBeVisible();
+  await expect(page.getByText(/· Sen/)).toBeVisible();
   await context.setOffline(true);
   await expect(page.getByRole('alert')).toHaveText("Internet yo'q");
   await context.setOffline(false);
@@ -150,7 +150,7 @@ test('wallet history: rows with points, Stars and a short payment reference; "sh
   await expect(page.locator('body')).not.toContainText('ABCDEFGHIJ');
   second = true;
   await page.getByRole('button', { name: "Yana ko'rsatish" }).click();
-  await expect(page.getByText('Xush kelibsiz bonusi')).toBeVisible();
+  await expect(page.getByText('Xush kelibsan bonusi')).toBeVisible();
   await expect(page.getByRole('button', { name: "Yana ko'rsatish" })).toHaveCount(0);
 });
 
@@ -194,7 +194,7 @@ test('gift: one claim sends one POST even on a double tap, shows the points and 
   const btn = page.getByRole('button', { name: "Sovg'ani olish" });
   await btn.dblclick();
   await expect(page.getByText('+2 ball! Ketma-ket kunlar: 3').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana keling." })).toBeDisabled();
+  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana kel." })).toBeDisabled();
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(1);
 });
 
@@ -207,7 +207,7 @@ test('gift: already claimed (409) and too soon after a zone change (429) show a 
   await expect(page.getByText('Bu allaqachon bajarilgan.').first()).toBeVisible();
   answer = { status: 429, json: { error: 'CLAIM_TOO_SOON' } };
   await page.getByRole('button', { name: "Sovg'ani olish" }).click();
-  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'ring.').first()).toBeVisible();
+  await expect(page.getByText('Juda tez-tez. Birozdan keyin urinib ko\'r.').first()).toBeVisible();
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(2);
 });
 
@@ -215,7 +215,7 @@ test('gift: without a tree the screen asks for one instead of offering a claim t
   await mockApi(page, homeWithTasks({ 'GET /v1/me/daily': { json: { ...DAILY, gift: { ...DAILY.gift, claimable: false, needsTree: true } } } }));
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
-  await expect(page.getByText('Sovg\'a olish uchun avval archa yarating.')).toBeVisible();
+  await expect(page.getByText('Sovg\'a olish uchun avval archa yarat.')).toBeVisible();
   await expect(page.getByRole('button', { name: "Sovg'ani olish" })).toHaveCount(0);
 });
 
@@ -239,7 +239,7 @@ test('task: a server that says the task is incomplete (409) or not today\'s (404
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
   await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).click();
-  await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'ring.').first()).toBeVisible();
+  await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'r.').first()).toBeVisible();
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
 });
 
@@ -302,7 +302,7 @@ test('leaderboard negative: a user without a tree is told how to join, and a fai
   await expect(page.getByRole('button', { name: 'Qayta urinish' })).toBeVisible();
   fail = false;
   await page.getByRole('button', { name: 'Qayta urinish' }).click();
-  await expect(page.getByTestId('my-rank')).toHaveText('Reytingga kirish uchun archa yarating');
+  await expect(page.getByTestId('my-rank')).toHaveText('Reytingga kirish uchun archa yarat');
 });
 
 test('share sheet: QR code, channel post, and a story picture that is a real 1080x1920 PNG', async ({ page }) => {
@@ -359,7 +359,7 @@ test('owner deletes a guess after a confirm step, then restores it', async ({ pa
     'DELETE /v1/guesses/41': () => { gone = true; return { json: { deleted: true } }; },
     'POST /v1/guesses/41/restore': () => { gone = false; return { json: { restored: true } }; } });
   await openBauble(page);
-  await expect(page.getByText("Dilnoza osgan sharni o'chirasizmi?", { exact: false })).toBeVisible();
+  await expect(page.getByText("Dilnoza osgan sharni o'chirasanmi?", { exact: false })).toBeVisible();
   expect(seen.posts.filter((x) => x.path !== '/v1/auth')).toEqual([]);   // nothing sent before the confirm
   await page.getByRole('button', { name: 'Tasdiqlash' }).click();
   await expect(page.getByText("Dilnoza ning shari o'chirildi")).toBeVisible();

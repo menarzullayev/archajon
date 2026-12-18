@@ -414,7 +414,7 @@ describe('ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight 
     h.api.events.length = 0;
     await h.deliver(msg(`/start tree_${id}`, { from: me }));
     expect(last().text).toBe(t('uz', 'startTreeNamed').replace('{name}', 'Dilnoza'));
-    expect(last().text).toContain("Do'stingiz");
+    expect(last().text).toContain("Do'sting");
     expect(last().buttons).toEqual([[{ text: t('uz', 'btnGuess'), webApp: miniApp(`tree_${id}`), style: 'primary' }]]);
     expect(h.api.events).toEqual([{ userId: me.id, name: 'start_pressed', props: { source: 'deep_link' } }]);
   });
