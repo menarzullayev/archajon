@@ -11,11 +11,11 @@ import type { AgeBand } from '../state/onboarding.ts';
 import { Button } from './Button.tsx';
 import { Icon } from './icons.tsx';
 import { LegalCheck } from './LegalCheck.tsx';
-import { ChoiceRow } from './Option.tsx';
 import { Sheet } from './Sheet.tsx';
 import { useToast } from './Toast.tsx';
 
-const BANDS: [AgeBand, Key][] = [['u13', 'uiAgeU13'], ['13', 'uiAge13'], ['16', 'uiAge16'], ['18', 'uiAge18']];
+// the four bands as one row of short chips (the full wording is the accessible name): the sheet then fits a phone screen without scrolling
+const BANDS: [AgeBand, Key, string][] = [['u13', 'uiAgeU13', '<13'], ['13', 'uiAge13', '13–15'], ['16', 'uiAge16', '16–17'], ['18', 'uiAge18', '18+']];
 
 /**
  * The terms-and-age gate as a sheet over whatever the person was doing (onboarding v2): asked only when they act ("make my tree", the first answer sent),
@@ -58,8 +58,8 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
       {needAge && (
         <>
           <h3 className="m-0 mt-1 text-h4">{t('uiAgeTitle')}</h3>
-          <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="grid grid-cols-2 gap-2">
-            {BANDS.map(([v, k]) => <ChoiceRow key={v} value={v} compact>{t(k)}</ChoiceRow>)}
+          <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="grid grid-cols-4 gap-2">
+            {BANDS.map(([v, k, short]) => <Radio.Item key={v} value={v} aria-label={t(k)} className="press flex min-h-12 items-center justify-center rounded-(--radius-base) border-2 border-transparent bg-surface px-1 text-base font-semibold data-[state=checked]:border-accent data-[state=checked]:bg-surface-2">{short}</Radio.Item>)}
           </Radio.Root>
           <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
         </>
