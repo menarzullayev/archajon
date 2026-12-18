@@ -24,6 +24,7 @@ import { registerDaily } from './routes/daily.ts';
 import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
 import { registerJobs } from './routes/jobs.ts';
+import { registerLanding } from './routes/landing.ts';
 import { registerLegal } from './routes/legal.ts';
 import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
@@ -246,5 +247,6 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerPointsInternal(app, deps);
   registerStatic(app, deps);
   registerLegal(app, deps);
+  registerLanding(app, deps);
   return app;
 }
