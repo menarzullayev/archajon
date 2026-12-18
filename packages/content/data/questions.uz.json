@@ -2,7 +2,7 @@
  {
   "id": "friends-uz-001",
   "topic": "friends",
-  "body": "Do'stlar bilan choyxonada o'tirsangiz, siz nima buyurasiz?",
+  "body": "Do'stlar bilan choyxonada o'tirsang, sen nima buyurasan?",
   "options": [
    "Osh",
    "Shashlik",
@@ -13,7 +13,7 @@
  {
   "id": "friends-uz-002",
   "topic": "friends",
-  "body": "Do'stingiz kech qolsa, siz nima qilasiz?",
+  "body": "Do'sting kech qolsa, sen nima qilasan?",
   "options": [
    "Hech narsa demayman",
    "Hazil qilib ayblayman",
@@ -24,7 +24,7 @@
  {
   "id": "friends-uz-003",
   "topic": "friends",
-  "body": "Do'stlar bilan eng ko'p nima qilasiz?",
+  "body": "Do'stlar bilan eng ko'p nima qilasan?",
   "options": [
    "Gaplashib o'tiramiz",
    "Futbol o'ynaymiz",
@@ -35,7 +35,7 @@
  {
   "id": "friends-uz-004",
   "topic": "friends",
-  "body": "Kafeda hisob kelganda siz nima qilasiz?",
+  "body": "Kafeda hisob kelganda sen nima qilasan?",
   "options": [
    "Birinchi bo'lib to'layman",
    "Teng bo'lib to'laymiz",
@@ -46,7 +46,7 @@
  {
   "id": "friends-uz-005",
   "topic": "friends",
-  "body": "Do'stingiz sizdan pul qarz so'rasa...",
+  "body": "Do'sting sendan pul qarz so'rasa...",
   "options": [
    "Darrov beraman",
    "Sababini so'rayman",
@@ -57,7 +57,7 @@
  {
   "id": "friends-uz-006",
   "topic": "friends",
-  "body": "Do'stlar guruhida siz kimsiz?",
+  "body": "Do'stlar guruhida sen kimsan?",
   "options": [
    "Hammani kuldiradigan",
    "Rejani tuzadigan",
@@ -68,7 +68,7 @@
  {
   "id": "friends-uz-007",
   "topic": "friends",
-  "body": "Yarim tunda do'stingiz \"chiqchi\" desa...",
+  "body": "Yarim tunda do'sting \"chiqchi\" desa...",
   "options": [
    "Darrov chiqaman",
    "Ertaga desam",
@@ -79,7 +79,7 @@
  {
   "id": "friends-uz-008",
   "topic": "friends",
-  "body": "Do'stlar bilan sayohatda siz kimsiz?",
+  "body": "Do'stlar bilan sayohatda sen kimsan?",
   "options": [
    "Yo'lboshchi",
    "Suratchi",
@@ -90,7 +90,7 @@
  {
   "id": "friends-uz-009",
   "topic": "friends",
-  "body": "Do'stingizning sirini aytib yuborganmisiz?",
+  "body": "Do'stingning sirini aytib yuborganmisan?",
   "options": [
    "Hech qachon",
    "Tasodifan aytganman",
@@ -101,7 +101,7 @@
  {
   "id": "friends-uz-010",
   "topic": "friends",
-  "body": "Telefoningizdagi do'stlar chati qanday?",
+  "body": "Telefoningdagi do'stlar chati qanday?",
   "options": [
    "Doim jonli",
    "Faqat stikerlar",
@@ -112,7 +112,7 @@
  {
   "id": "friends-uz-011",
   "topic": "friends",
-  "body": "Do'stingiz yangi soch qo'ydirsa, siz...",
+  "body": "Do'sting yangi soch qo'ydirsa, sen...",
   "options": [
    "Rostini aytaman",
    "Maqtayman",
@@ -134,7 +134,7 @@
  {
   "id": "friends-uz-013",
   "topic": "friends",
-  "body": "Do'stingizning tug'ilgan kuniga siz nima sovg'a qilasiz?",
+  "body": "Do'stingning tug'ilgan kuniga sen nima sovg'a qilasan?",
   "options": [
    "Pul beraman",
    "Chiroyli sovg'a olaman",
@@ -145,7 +145,7 @@
  {
   "id": "friends-uz-014",
   "topic": "friends",
-  "body": "Do'stlar bilan tushgan suratlar bo'yicha siz...",
+  "body": "Do'stlar bilan tushgan suratlar bo'yicha sen...",
   "options": [
    "Hammasini joylayman",
    "Faqat eng yaxshisini",
@@ -156,7 +156,7 @@
  {
   "id": "friends-uz-015",
   "topic": "friends",
-  "body": "Do'stlaringiz siz haqingizda nima deydi?",
+  "body": "Do'stlaring sen haqingda nima deydi?",
   "options": [
    "Doim kech qoladi",
    "Eng saxiy",
@@ -167,7 +167,7 @@
  {
   "id": "friends-uz-016",
   "topic": "friends",
-  "body": "Do'stingiz bilan janjallashsangiz...",
+  "body": "Do'sting bilan janjallashsang...",
   "options": [
    "Birinchi bo'lib kechirim so'rayman",
    "Kutaman",
@@ -178,7 +178,7 @@
  {
   "id": "friends-uz-017",
   "topic": "friends",
-  "body": "Do'stlar bilan qaysi taomni tanlaysiz?",
+  "body": "Do'stlar bilan qaysi taomni tanlaysan?",
   "options": [
    "Lag'mon",
    "Pizza",
@@ -189,7 +189,7 @@
  {
   "id": "friends-uz-018",
   "topic": "friends",
-  "body": "Do'stingiz yig'lasa, siz nima qilasiz?",
+  "body": "Do'sting yig'lasa, sen nima qilasan?",
   "options": [
    "Qattiq quchoqlayman",
    "Hazil qilaman",
@@ -200,7 +200,7 @@
  {
   "id": "friends-uz-019",
   "topic": "friends",
-  "body": "Do'stlar bilan guruhda siz nima yozasiz?",
+  "body": "Do'stlar bilan guruhda sen nima yozasan?",
   "options": [
    "Memlar tashlayman",
    "Ovozli xabar yuboraman",
@@ -211,7 +211,7 @@
  {
   "id": "friends-uz-020",
   "topic": "friends",
-  "body": "Do'stingizdan eng ko'p nimaga hasad qilasiz?",
+  "body": "Do'stingdan eng ko'p nimaga hasad qilasan?",
   "options": [
    "Hech nimaga",
    "Erkin vaqtiga",
@@ -222,7 +222,7 @@
  {
   "id": "friends-uz-021",
   "topic": "friends",
-  "body": "Hafta oxiri do'stlar bilan nima qilasiz?",
+  "body": "Hafta oxiri do'stlar bilan nima qilasan?",
   "options": [
    "Tog'ga chiqamiz",
    "Kinoga boramiz",
@@ -233,7 +233,7 @@
  {
   "id": "friends-uz-022",
   "topic": "friends",
-  "body": "Do'stingiz ish topgan bo'lsa, siz...",
+  "body": "Do'sting ish topgan bo'lsa, sen...",
   "options": [
    "Dasturxon yozdiraman",
    "Tabriklayman",
@@ -244,7 +244,7 @@
  {
   "id": "friends-uz-023",
   "topic": "friends",
-  "body": "Eski do'stingiz qo'ng'iroq qilsa...",
+  "body": "Eski do'sting qo'ng'iroq qilsa...",
   "options": [
    "Soatlab gaplashaman",
    "Qisqa gaplashaman",
@@ -255,7 +255,7 @@
  {
   "id": "friends-uz-024",
   "topic": "friends",
-  "body": "Do'stlar bilan fotosuratga tushganda siz...",
+  "body": "Do'stlar bilan fotosuratga tushganda sen...",
   "options": [
    "Eng oldinda turaman",
    "Chetda turaman",
@@ -266,7 +266,7 @@
  {
   "id": "friends-uz-025",
   "topic": "friends",
-  "body": "Do'stingiz bilan bir xil kiyim kiyib kelsangiz...",
+  "body": "Do'sting bilan bir xil kiyim kiyib kelsang...",
   "options": [
    "Kulib yuboraman",
    "Uyalaman",
@@ -277,7 +277,7 @@
  {
   "id": "friends-uz-026",
   "topic": "friends",
-  "body": "Do'stlarga qanday ism qo'yasiz?",
+  "body": "Do'stlarga qanday ism qo'yasan?",
   "options": [
    "Laqab qo'yaman",
    "To'liq ismini aytaman",
@@ -288,7 +288,7 @@
  {
   "id": "friends-uz-027",
   "topic": "friends",
-  "body": "Do'stingizning uyiga mehmonga borsangiz...",
+  "body": "Do'stingning uyiga mehmonga borsang...",
   "options": [
    "Sovg'a olib boraman",
    "Qo'l bo'sh boraman",
@@ -299,7 +299,7 @@
  {
   "id": "friends-uz-028",
   "topic": "friends",
-  "body": "Do'stingiz maslahat so'rasa, siz...",
+  "body": "Do'sting maslahat so'rasa, sen...",
   "options": [
    "Rostini aytaman",
    "Ko'ngli uchun aytaman",
@@ -310,7 +310,7 @@
  {
   "id": "friends-uz-029",
   "topic": "friends",
-  "body": "Do'stlar bilan eng uzoq qancha gaplashgansiz?",
+  "body": "Do'stlar bilan eng uzoq qancha gaplashgansan?",
   "options": [
    "Bir soat",
    "Uch soat",
@@ -321,7 +321,7 @@
  {
   "id": "friends-uz-030",
   "topic": "friends",
-  "body": "Do'stingiz ovqat pishirsa, siz...",
+  "body": "Do'sting ovqat pishirsa, sen...",
   "options": [
    "Hammasini yeyman",
    "Faqat maqtayman",
@@ -343,7 +343,7 @@
  {
   "id": "friends-uz-032",
   "topic": "friends",
-  "body": "Do'stingiz yangi telefon olsa...",
+  "body": "Do'sting yangi telefon olsa...",
   "options": [
    "Qiziqib ko'raman",
    "Narxini so'rayman",
@@ -354,7 +354,7 @@
  {
   "id": "friends-uz-033",
   "topic": "friends",
-  "body": "Do'stlaringiz orasida siz qaysi vaqtda ko'proq faol?",
+  "body": "Do'stlaring orasida sen qaysi vaqtda ko'proq faol?",
   "options": [
    "Ertalab",
    "Tushlikda",
@@ -365,7 +365,7 @@
  {
   "id": "friends-uz-034",
   "topic": "friends",
-  "body": "Do'stingiz bilan bir yil ko'rishmasangiz...",
+  "body": "Do'sting bilan bir yil ko'rishmasang...",
   "options": [
    "Hech narsa o'zgarmaydi",
    "Biroz uyalaman",
@@ -376,7 +376,7 @@
  {
   "id": "friends-uz-035",
   "topic": "friends",
-  "body": "Do'stingiz sizga rasm yuborib \"qalay?\" desa...",
+  "body": "Do'sting senga rasm yuborib \"qalay?\" desa...",
   "options": [
    "Rostini aytaman",
    "\"Zo'r!\" deyman",
@@ -387,7 +387,7 @@
  {
   "id": "friends-uz-036",
   "topic": "friends",
-  "body": "Do'stlar bilan qaysi mavsumda yaxshi dam olasiz?",
+  "body": "Do'stlar bilan qaysi mavsumda yaxshi dam olasan?",
   "options": [
    "Bahorda",
    "Yozda",
@@ -398,7 +398,7 @@
  {
   "id": "friends-uz-037",
   "topic": "friends",
-  "body": "Do'stingiz uchun nima qilishga tayyorsiz?",
+  "body": "Do'sting uchun nima qilishga tayyorsan?",
   "options": [
    "Tunda yordamga kelaman",
    "Pul beraman",
@@ -409,7 +409,7 @@
  {
   "id": "friends-uz-038",
   "topic": "friends",
-  "body": "Do'stlar bilan sayr qilganda siz...",
+  "body": "Do'stlar bilan sayr qilganda sen...",
   "options": [
    "Oldinda ketaman",
    "Orqada qolaman",
@@ -420,7 +420,7 @@
  {
   "id": "friends-uz-039",
   "topic": "friends",
-  "body": "Do'stingiz sizning kiyimingizni so'rasa...",
+  "body": "Do'sting sening kiyimingni so'rasa...",
   "options": [
    "Beraman",
    "Beraman, lekin qaytarsin deyman",
@@ -431,7 +431,7 @@
  {
   "id": "friends-uz-040",
   "topic": "friends",
-  "body": "Do'stlaringiz bilan musiqa tanlayotganda...",
+  "body": "Do'stlaring bilan musiqa tanlayotganda...",
   "options": [
    "Men pul qo'yaman",
    "Navbat bilan qo'yamiz",
@@ -453,7 +453,7 @@
  {
   "id": "friends-uz-042",
   "topic": "friends",
-  "body": "Do'stingizning qaysi odati sizni kuldiradi?",
+  "body": "Do'stingning qaysi odati seni kuldiradi?",
   "options": [
    "Doim kechikadi",
    "Doim ovqat so'raydi",
@@ -464,7 +464,7 @@
  {
   "id": "friends-uz-043",
   "topic": "friends",
-  "body": "Do'stingiz uzoq shaharga ko'chib ketsa...",
+  "body": "Do'sting uzoq shaharga ko'chib ketsa...",
   "options": [
    "Yig'layman",
    "Borib turaman",
@@ -486,7 +486,7 @@
  {
   "id": "friends-uz-045",
   "topic": "friends",
-  "body": "Do'stingiz kuylasa, siz...",
+  "body": "Do'sting kuylasa, sen...",
   "options": [
    "Birga kuylayman",
    "Videoga olaman",
@@ -497,7 +497,7 @@
  {
   "id": "friends-uz-046",
   "topic": "friends",
-  "body": "Do'stlar bilan sho'x kechada siz kimsiz?",
+  "body": "Do'stlar bilan sho'x kechada sen kimsan?",
   "options": [
    "Raqs tushuvchi",
    "Karaoke ustasi",
@@ -508,7 +508,7 @@
  {
   "id": "friends-uz-047",
   "topic": "friends",
-  "body": "Do'stingizning xabariga odatda qancha vaqtda javob berasiz?",
+  "body": "Do'stingning xabariga odatda qancha vaqtda javob berasan?",
   "options": [
    "Darrov",
    "Bir soatda",
@@ -519,7 +519,7 @@
  {
   "id": "friends-uz-048",
   "topic": "friends",
-  "body": "Do'stlar bilan nonushta qilsangiz...",
+  "body": "Do'stlar bilan nonushta qilsang...",
   "options": [
    "Choy va non",
    "Tuxum va kolbasa",
@@ -530,7 +530,7 @@
  {
   "id": "friends-uz-049",
   "topic": "friends",
-  "body": "Do'stingizga maslahat berish yoqadimi?",
+  "body": "Do'stingga maslahat berish yoqadimi?",
   "options": [
    "Juda yoqadi",
    "Faqat so'rasa",
@@ -541,7 +541,7 @@
  {
   "id": "friends-uz-050",
   "topic": "friends",
-  "body": "Do'stlar bilan avtobusda yo'l yursangiz...",
+  "body": "Do'stlar bilan avtobusda yo'l yursang...",
   "options": [
    "Oynadan qarayman",
    "Uxlayman",
@@ -552,7 +552,7 @@
  {
   "id": "friends-uz-051",
   "topic": "friends",
-  "body": "Do'stingizning pulini sarflab qo'ysangiz...",
+  "body": "Do'stingning pulini sarflab qo'ysang...",
   "options": [
    "Darrov qaytaraman",
    "Esdan chiqarib qo'yaman",
@@ -563,7 +563,7 @@
  {
   "id": "friends-uz-052",
   "topic": "friends",
-  "body": "Do'stlaringiz bilan hafta davomida nechta marta ko'rishasiz?",
+  "body": "Do'stlaring bilan hafta davomida nechta marta ko'rishasan?",
   "options": [
    "Har kuni",
    "Ikki-uch marta",
@@ -574,7 +574,7 @@
  {
   "id": "friends-uz-053",
   "topic": "friends",
-  "body": "Do'stlar orasida siz qaysi rolni o'ynaysiz?",
+  "body": "Do'stlar orasida sen qaysi rolni o'ynaysan?",
   "options": [
    "Bosh maslahatchi",
    "Hazilkash",
@@ -585,7 +585,7 @@
  {
   "id": "friends-uz-054",
   "topic": "friends",
-  "body": "Do'stingiz bilan bir kasbda ishlasangiz...",
+  "body": "Do'sting bilan bir kasbda ishlasang...",
   "options": [
    "Juda yaxshi bo'ladi",
    "Raqobat boshlanadi",
@@ -596,7 +596,7 @@
  {
   "id": "friends-uz-055",
   "topic": "friends",
-  "body": "Do'stlar bilan qor yog'ganda siz...",
+  "body": "Do'stlar bilan qor yog'ganda sen...",
   "options": [
    "Qor to'pi o'ynayman",
    "Choy ichib o'tiraman",
@@ -607,7 +607,7 @@
  {
   "id": "friends-uz-056",
   "topic": "friends",
-  "body": "Do'stingiz kech tunda yordam so'rasa...",
+  "body": "Do'sting kech tunda yordam so'rasa...",
   "options": [
    "Darrov chiqaman",
    "Taksi yuboraman",
@@ -629,7 +629,7 @@
  {
   "id": "friends-uz-058",
   "topic": "friends",
-  "body": "Do'stingiz bilan bir xil odatingiz bormi?",
+  "body": "Do'sting bilan bir xil odating bormi?",
   "options": [
    "Ha, ko'p",
    "Biroz",
@@ -640,7 +640,7 @@
  {
   "id": "friends-uz-059",
   "topic": "friends",
-  "body": "Do'stlar bilan \"kim ko'proq\" o'yinida siz...",
+  "body": "Do'stlar bilan \"kim ko'proq\" o'yinida sen...",
   "options": [
    "Doim g'olibman",
    "Hazil qilaman",
@@ -651,7 +651,7 @@
  {
   "id": "friends-uz-060",
   "topic": "friends",
-  "body": "Do'stlar bilan kechasi yo'lda tursangiz...",
+  "body": "Do'stlar bilan kechasi yo'lda tursang...",
   "options": [
    "Taksi chaqiraman",
    "Piyoda ketaman",
@@ -662,7 +662,7 @@
  {
   "id": "sweetheart-uz-001",
   "topic": "sweetheart",
-  "body": "Birinchi uchrashuvga qayerga borasiz?",
+  "body": "Birinchi uchrashuvga qayerga borasan?",
   "options": [
    "Kafega",
    "Parkka",
@@ -673,7 +673,7 @@
  {
   "id": "sweetheart-uz-002",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga eng ko'p nima deysiz?",
+  "body": "Sevgan odamingga eng ko'p nima deysan?",
   "options": [
    "\"Sevaman\"",
    "\"Ehtiyot bo'l\"",
@@ -684,7 +684,7 @@
  {
   "id": "sweetheart-uz-003",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan qaysi vaqtda yaxshi dam olasiz?",
+  "body": "Sevgiling bilan qaysi vaqtda yaxshi dam olasan?",
   "options": [
    "Ertalab sayr",
    "Tushlik kafe",
@@ -695,7 +695,7 @@
  {
   "id": "sweetheart-uz-004",
   "topic": "sweetheart",
-  "body": "Sevgilingizga sovg'a tanlasangiz?",
+  "body": "Sevgilingga sovg'a tanlasang?",
   "options": [
    "Gul",
    "Shirinlik",
@@ -706,7 +706,7 @@
  {
   "id": "sweetheart-uz-005",
   "topic": "sweetheart",
-  "body": "Sevgilingiz xabaringizga javob bermasa...",
+  "body": "Sevgiling xabaringga javob bermasa...",
   "options": [
    "Kutaman",
    "Yana yozaman",
@@ -728,7 +728,7 @@
  {
   "id": "sweetheart-uz-007",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan eng yoqimli narsa?",
+  "body": "Sevgiling bilan eng yoqimli narsa?",
   "options": [
    "Birga ovqat pishirish",
    "Uzoq piyoda yurish",
@@ -739,7 +739,7 @@
  {
   "id": "sweetheart-uz-008",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga xat yozasizmi?",
+  "body": "Sevgan odamingga xat yozasanmi?",
   "options": [
    "Ha, chiroyli qilib",
    "Faqat qisqa xabar",
@@ -750,7 +750,7 @@
  {
   "id": "sweetheart-uz-009",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan hafta oxiri rejangiz?",
+  "body": "Sevgiling bilan hafta oxiri rejang?",
   "options": [
    "Tog'ga",
    "Bozorga",
@@ -761,7 +761,7 @@
  {
   "id": "sweetheart-uz-010",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan janjallashsangiz...",
+  "body": "Sevgiling bilan janjallashsang...",
   "options": [
    "Birinchi kechirim so'rayman",
    "Vaqt beraman",
@@ -772,7 +772,7 @@
  {
   "id": "sweetheart-uz-011",
   "topic": "sweetheart",
-  "body": "Ideal sevgilingizdan nimani qadrlaysiz?",
+  "body": "Ideal sevgilingdan nimani qadrlaysan?",
   "options": [
    "Kulgili bo'lishini",
    "Ishonchli bo'lishini",
@@ -783,7 +783,7 @@
  {
   "id": "sweetheart-uz-012",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga \"sevaman\" deysizmi?",
+  "body": "Sevgan odamingga \"sevaman\" deysanmi?",
   "options": [
    "Har kuni",
    "Ba'zan",
@@ -794,7 +794,7 @@
  {
   "id": "sweetheart-uz-013",
   "topic": "sweetheart",
-  "body": "Birinchi sevgingiz qayerda boshlangan?",
+  "body": "Birinchi sevging qayerda boshlangan?",
   "options": [
    "Maktabda",
    "Institutda",
@@ -805,7 +805,7 @@
  {
   "id": "sweetheart-uz-014",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan sayr qilganda...",
+  "body": "Sevgiling bilan sayr qilganda...",
   "options": [
    "Qo'limni ushlayman",
    "Gaplashib boraman",
@@ -816,7 +816,7 @@
  {
   "id": "sweetheart-uz-015",
   "topic": "sweetheart",
-  "body": "Sevganingiz tug'ilgan kuniga nima qilasiz?",
+  "body": "Sevganing tug'ilgan kuniga nima qilasan?",
   "options": [
    "Syurpriz qilaman",
    "Restoranga olib boraman",
@@ -827,7 +827,7 @@
  {
   "id": "sweetheart-uz-016",
   "topic": "sweetheart",
-  "body": "Sevgilingiz sizga qo'shiq bag'ishlasa...",
+  "body": "Sevgiling senga qo'shiq bag'ishlasa...",
   "options": [
    "Yig'layman",
    "Kulib yuboraman",
@@ -838,7 +838,7 @@
  {
   "id": "sweetheart-uz-017",
   "topic": "sweetheart",
-  "body": "Birga kechki ovqat tayyorlasangiz...",
+  "body": "Birga kechki ovqat tayyorlasang...",
   "options": [
    "Men pishiraman",
    "U pishiradi",
@@ -849,7 +849,7 @@
  {
   "id": "sweetheart-uz-018",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan rejalaringiz...",
+  "body": "Sevgiling bilan rejalaring...",
   "options": [
    "Yaqin kelajakda to'y",
    "Birga sayohat",
@@ -860,7 +860,7 @@
  {
   "id": "sweetheart-uz-019",
   "topic": "sweetheart",
-  "body": "Sevgan odamingiz kech qolsa...",
+  "body": "Sevgan odaming kech qolsa...",
   "options": [
    "Sabr bilan kutaman",
    "Qo'ng'iroq qilaman",
@@ -871,7 +871,7 @@
  {
   "id": "sweetheart-uz-020",
   "topic": "sweetheart",
-  "body": "Sevgilingizga suratingizni ko'rsatganda...",
+  "body": "Sevgilingga suratingni ko'rsatganda...",
   "options": [
    "Hammasini ko'rsataman",
    "Faqat chiroylilarini",
@@ -882,7 +882,7 @@
  {
   "id": "sweetheart-uz-021",
   "topic": "sweetheart",
-  "body": "Sevgingiz bilan birinchi marta nimada gaplashgansiz?",
+  "body": "Sevging bilan birinchi marta nimada gaplashgansan?",
   "options": [
    "Bir kafeda",
    "Telefonda",
@@ -893,18 +893,18 @@
  {
   "id": "sweetheart-uz-022",
   "topic": "sweetheart",
-  "body": "Romantik kechaga nima tanlaysiz?",
+  "body": "Romantik kechaga nima tanlaysan?",
   "options": [
    "Shamlar va musiqa",
    "Chiroqli shahar sayri",
    "Kino va popkorn",
-   "Tomoshabinsiz piknik"
+   "Tomoshabinsan piknik"
   ]
  },
  {
   "id": "sweetheart-uz-023",
   "topic": "sweetheart",
-  "body": "Sevgilingiz uchun nima qila olasiz?",
+  "body": "Sevgiling uchun nima qila olasan?",
   "options": [
    "Uzoq yo'l bosaman",
    "Sevimli taomini pishiraman",
@@ -915,7 +915,7 @@
  {
   "id": "sweetheart-uz-024",
   "topic": "sweetheart",
-  "body": "Sevgilingiz sizdan qanday kamchilik topadi?",
+  "body": "Sevgiling sendan qanday kamchilik topadi?",
   "options": [
    "Unutuvchanlik",
    "Uyquchanlik",
@@ -926,7 +926,7 @@
  {
   "id": "sweetheart-uz-025",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga qanday ism qo'yasiz?",
+  "body": "Sevgan odamingga qanday ism qo'yasan?",
   "options": [
    "Mehribon so'zlar",
    "Hazil laqab",
@@ -937,7 +937,7 @@
  {
   "id": "sweetheart-uz-026",
   "topic": "sweetheart",
-  "body": "Sevgilingizdan ajralsangiz...",
+  "body": "Sevgilingdan ajralsang...",
   "options": [
    "Do'stlar bilan gaplashaman",
    "Yolg'iz qolaman",
@@ -948,7 +948,7 @@
  {
   "id": "sweetheart-uz-027",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizning oilasi bilan tanishishga...",
+  "body": "Sevgan odamingning oilasi bilan tanishishga...",
   "options": [
    "Orziqib tayyorlanaman",
    "Qo'rqaman",
@@ -959,7 +959,7 @@
  {
   "id": "sweetheart-uz-028",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan Yangi yilni qanday kutib olasiz?",
+  "body": "Sevgiling bilan Yangi yilni qanday kutib olasan?",
   "options": [
    "Archa yonida",
    "Do'stlar davrasida",
@@ -970,7 +970,7 @@
  {
   "id": "sweetheart-uz-029",
   "topic": "sweetheart",
-  "body": "Sevgilingizga eng ko'p nima qilib berasiz?",
+  "body": "Sevgilingga eng ko'p nima qilib berasan?",
   "options": [
    "Choy damlab",
    "Xabar yozib",
@@ -981,7 +981,7 @@
  {
   "id": "sweetheart-uz-030",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan birinchi suratingiz...",
+  "body": "Sevgiling bilan birinchi surating...",
   "options": [
    "Hamon saqlayman",
    "Chiqarib tashlaganman",
@@ -992,7 +992,7 @@
  {
   "id": "sweetheart-uz-031",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan eng yoqimsiz narsa?",
+  "body": "Sevgiling bilan eng yoqimsiz narsa?",
   "options": [
    "Jonli savollar",
    "Kech qolish",
@@ -1003,7 +1003,7 @@
  {
   "id": "sweetheart-uz-032",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga eng go'zal so'z?",
+  "body": "Sevgan odamingga eng go'zal so'z?",
   "options": [
    "Jonim",
    "Quyoshim",
@@ -1025,7 +1025,7 @@
  {
   "id": "sweetheart-uz-034",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan sayohatga qayerga borasiz?",
+  "body": "Sevgiling bilan sayohatga qayerga borasan?",
   "options": [
    "Samarqand",
    "Buxoro",
@@ -1036,7 +1036,7 @@
  {
   "id": "sweetheart-uz-035",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan bir uyda yashasangiz kim tozalaydi?",
+  "body": "Sevgiling bilan bir uyda yashasang kim tozalaydi?",
   "options": [
    "Men",
    "U",
@@ -1047,7 +1047,7 @@
  {
   "id": "sweetheart-uz-036",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga xabar yozishda...",
+  "body": "Sevgan odamingga xabar yozishda...",
   "options": [
    "Doim birinchi yozaman",
    "Kutaman",
@@ -1058,7 +1058,7 @@
  {
   "id": "sweetheart-uz-037",
   "topic": "sweetheart",
-  "body": "Sevgilingiz sizdan nimani yashiradi?",
+  "body": "Sevgiling sendan nimani yashiradi?",
   "options": [
    "Hech nimani",
    "Sovg'a tayyorlayotganini",
@@ -1069,7 +1069,7 @@
  {
   "id": "sweetheart-uz-038",
   "topic": "sweetheart",
-  "body": "Sevgan kishingiz uchun qo'shiq tanlasangiz?",
+  "body": "Sevgan kishing uchun qo'shiq tanlasang?",
   "options": [
    "Sokin ohang",
    "Raqs qo'shig'i",
@@ -1080,7 +1080,7 @@
  {
   "id": "sweetheart-uz-039",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan kechqurun nima qilasiz?",
+  "body": "Sevgiling bilan kechqurun nima qilasan?",
   "options": [
    "Seriallar ko'ramiz",
    "Sayr qilamiz",
@@ -1091,7 +1091,7 @@
  {
   "id": "sweetheart-uz-040",
   "topic": "sweetheart",
-  "body": "Sevgilingiz yoningizda uxlab qolsa...",
+  "body": "Sevgiling yoningda uxlab qolsa...",
   "options": [
    "Ehtiyotlab yopib qo'yaman",
    "Surat olaman",
@@ -1102,7 +1102,7 @@
  {
   "id": "sweetheart-uz-041",
   "topic": "sweetheart",
-  "body": "Kechqurun sevgilingizning rejasi bor desa...",
+  "body": "Kechqurun sevgilingning rejasi bor desa...",
   "options": [
    "Tushunaman",
    "Ranjib qolaman",
@@ -1113,7 +1113,7 @@
  {
   "id": "sweetheart-uz-042",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan romantika qayerda yaxshi?",
+  "body": "Sevgiling bilan romantika qayerda yaxshi?",
   "options": [
    "Tog'da",
    "Dengiz bo'yida",
@@ -1124,7 +1124,7 @@
  {
   "id": "sweetheart-uz-043",
   "topic": "sweetheart",
-  "body": "Sevgilingizdan eng yaxshi sovg'a?",
+  "body": "Sevgilingdan eng yaxshi sovg'a?",
   "options": [
    "Qo'lda qilingan narsa",
    "Qimmat buyum",
@@ -1135,7 +1135,7 @@
  {
   "id": "sweetheart-uz-044",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan kulgili hodisa bo'lganmi?",
+  "body": "Sevgiling bilan kulgili hodisa bo'lganmi?",
   "options": [
    "Ha, ko'p",
    "Bir-ikkita",
@@ -1146,7 +1146,7 @@
  {
   "id": "sweetheart-uz-045",
   "topic": "sweetheart",
-  "body": "Sevgilingizga gul olib borsangiz...",
+  "body": "Sevgilingga gul olib borsang...",
   "options": [
    "Atirgul",
    "Lola",
@@ -1157,7 +1157,7 @@
  {
   "id": "sweetheart-uz-046",
   "topic": "sweetheart",
-  "body": "Sevgilingiz so'rasa \"nima yeymiz?\" desa...",
+  "body": "Sevgiling so'rasa \"nima yeymiz?\" desa...",
   "options": [
    "Aniq javob beraman",
    "\"Bilmayman, o'zing tanla\"",
@@ -1168,7 +1168,7 @@
  {
   "id": "sweetheart-uz-047",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan eng yaxshi suhbat vaqti?",
+  "body": "Sevgiling bilan eng yaxshi suhbat vaqti?",
   "options": [
    "Ertalab",
    "Tushda",
@@ -1179,7 +1179,7 @@
  {
   "id": "sweetheart-uz-048",
   "topic": "sweetheart",
-  "body": "Sevgilingizning ota-onasiga nima olib borasiz?",
+  "body": "Sevgilingning ota-onasiga nima olib borasan?",
   "options": [
    "Shirinlik",
    "Meva",
@@ -1190,7 +1190,7 @@
  {
   "id": "sweetheart-uz-049",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan musobaqa o'ynasangiz...",
+  "body": "Sevgiling bilan musobaqa o'ynasang...",
   "options": [
    "Doim g'alaba qilaman",
    "Yutqazib beraman",
@@ -1201,7 +1201,7 @@
  {
   "id": "sweetheart-uz-050",
   "topic": "sweetheart",
-  "body": "Sevgilingiz uchun o'zingizni o'zgartira olasizmi?",
+  "body": "Sevgiling uchun o'zingni o'zgartira olasanmi?",
   "options": [
    "Ha, biroz",
    "Kerak bo'lsa",
@@ -1212,7 +1212,7 @@
  {
   "id": "sweetheart-uz-051",
   "topic": "sweetheart",
-  "body": "Sevgan odamingizga qaysi odatingiz yoqmaydi deb o'ylaysiz?",
+  "body": "Sevgan odamingga qaysi odating yoqmaydi deb o'ylaysan?",
   "options": [
    "Kech qolish",
    "Telefonga yopishish",
@@ -1223,7 +1223,7 @@
  {
   "id": "sweetheart-uz-052",
   "topic": "sweetheart",
-  "body": "Sevgilingizdan kechirim so'rashning yo'li?",
+  "body": "Sevgilingdan kechirim so'rashning yo'li?",
   "options": [
    "Samimiy so'z",
    "Gul",
@@ -1234,7 +1234,7 @@
  {
   "id": "sweetheart-uz-053",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan do'stlaringiz tanishsa...",
+  "body": "Sevgiling bilan do'stlaring tanishsa...",
   "options": [
    "Zavq bilan",
    "Hayajon bilan",
@@ -1245,7 +1245,7 @@
  {
   "id": "sweetheart-uz-054",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan sayr qilgan kechani qanday tugatasiz?",
+  "body": "Sevgiling bilan sayr qilgan kechani qanday tugatasan?",
   "options": [
    "Uyga kuzatib qo'yaman",
    "Choy ichamiz",
@@ -1256,7 +1256,7 @@
  {
   "id": "sweetheart-uz-055",
   "topic": "sweetheart",
-  "body": "Sevgilingiz ovqat pishirsa, siz...",
+  "body": "Sevgiling ovqat pishirsa, sen...",
   "options": [
    "Hammasini yeyman",
    "Kamchiligini aytmayman",
@@ -1267,7 +1267,7 @@
  {
   "id": "sweetheart-uz-056",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan dastlabki so'zlaringiz?",
+  "body": "Sevgiling bilan dastlabki so'zlaring?",
   "options": [
    "Salom",
    "Qalaysan",
@@ -1278,7 +1278,7 @@
  {
   "id": "sweetheart-uz-057",
   "topic": "sweetheart",
-  "body": "Sevgan odamingiz yig'lasa...",
+  "body": "Sevgan odaming yig'lasa...",
   "options": [
    "Quchoqlayman",
    "Jim qolaman",
@@ -1300,7 +1300,7 @@
  {
   "id": "family-uz-002",
   "topic": "family",
-  "body": "Oilada dasturxon yonida siz kimsiz?",
+  "body": "Oilada dasturxon yonida sen kimsan?",
   "options": [
    "Ovqat tashuvchi",
    "Eng ko'p yeydigan",
@@ -1311,7 +1311,7 @@
  {
   "id": "family-uz-003",
   "topic": "family",
-  "body": "Onangiz \"ovqat tayyor\" desa, siz...",
+  "body": "Onang \"ovqat tayyor\" desa, sen...",
   "options": [
    "Darrov kelaman",
    "Besh daqiqa deyman",
@@ -1322,7 +1322,7 @@
  {
   "id": "family-uz-004",
   "topic": "family",
-  "body": "Dadangiz bilan qaysi mavzuda gaplashasiz?",
+  "body": "Dadang bilan qaysi mavzuda gaplashasan?",
   "options": [
    "Futbol",
    "Ish haqida",
@@ -1333,7 +1333,7 @@
  {
   "id": "family-uz-005",
   "topic": "family",
-  "body": "Opa-singilingiz bilan eng ko'p nima bilan bahslashasiz?",
+  "body": "Opa-singiling bilan eng ko'p nima bilan bahslashasan?",
   "options": [
    "Kiyim",
    "Telefon",
@@ -1344,7 +1344,7 @@
  {
   "id": "family-uz-006",
   "topic": "family",
-  "body": "Oilaviy to'yda siz qayerda o'tirasiz?",
+  "body": "Oilaviy to'yda sen qayerda o'tirasan?",
   "options": [
    "Eng oldinda",
    "Do'stlar yonida",
@@ -1355,7 +1355,7 @@
  {
   "id": "family-uz-007",
   "topic": "family",
-  "body": "Buvingiz sizga nima beradi?",
+  "body": "Buving senga nima beradi?",
   "options": [
    "Pul",
    "Shirinlik",
@@ -1388,7 +1388,7 @@
  {
   "id": "family-uz-010",
   "topic": "family",
-  "body": "Oilangizdagi eng qadimiy urf?",
+  "body": "Oilangdagi eng qadimiy urf?",
   "options": [
    "Yangi yil dasturxoni",
    "Mehmon kutish",
@@ -1421,7 +1421,7 @@
  {
   "id": "family-uz-013",
   "topic": "family",
-  "body": "Aka-ukangiz bilan janjal chiqsa...",
+  "body": "Aka-ukang bilan janjal chiqsa...",
   "options": [
    "Onamga aytaman",
    "Jang qilaman",
@@ -1432,7 +1432,7 @@
  {
   "id": "family-uz-014",
   "topic": "family",
-  "body": "Onangiz xafa bo'lsa, siz...",
+  "body": "Onang xafa bo'lsa, sen...",
   "options": [
    "Gap bilan yarashtiraman",
    "Sovg'a olib beraman",
@@ -1454,7 +1454,7 @@
  {
   "id": "family-uz-016",
   "topic": "family",
-  "body": "Qarindoshlar uyingizga kelsa...",
+  "body": "Qarindoshlar uyingga kelsa...",
   "options": [
    "Quvonaman",
    "Choy tayyorlayman",
@@ -1465,7 +1465,7 @@
  {
   "id": "family-uz-017",
   "topic": "family",
-  "body": "Oilada siz kim?",
+  "body": "Oilada sen kim?",
   "options": [
    "Eng kichik",
    "Eng katta",
@@ -1476,7 +1476,7 @@
  {
   "id": "family-uz-018",
   "topic": "family",
-  "body": "Ota-onangiz sizga eng ko'p nima deydi?",
+  "body": "Ota-onang senga eng ko'p nima deydi?",
   "options": [
    "\"Ovqat yedingmi?\"",
    "\"O'qi!\"",
@@ -1487,7 +1487,7 @@
  {
   "id": "family-uz-019",
   "topic": "family",
-  "body": "Oilaviy suratlarda siz...",
+  "body": "Oilaviy suratlarda sen...",
   "options": [
    "Doim kulib turaman",
    "Ko'zimni yumib qolaman",
@@ -1509,7 +1509,7 @@
  {
   "id": "family-uz-021",
   "topic": "family",
-  "body": "Opa-singilingizga sir aytganmisiz?",
+  "body": "Opa-singilingga sir aytganmisan?",
   "options": [
    "Ha, doim",
    "Kamdan-kam",
@@ -1520,7 +1520,7 @@
  {
   "id": "family-uz-022",
   "topic": "family",
-  "body": "Oilangizdagi bayramlar ichida eng yaxshisi?",
+  "body": "Oilangdagi bayramlar ichida eng yaxshisi?",
   "options": [
    "Navro'z",
    "Yangi yil",
@@ -1531,7 +1531,7 @@
  {
   "id": "family-uz-023",
   "topic": "family",
-  "body": "Ota-onangiz bilan yo'lda siz...",
+  "body": "Ota-onang bilan yo'lda sen...",
   "options": [
    "Oldinda o'tiraman",
    "Orqada uxlayman",
@@ -1553,7 +1553,7 @@
  {
   "id": "family-uz-025",
   "topic": "family",
-  "body": "Buvingiz hikoyalari...",
+  "body": "Buving hikoyalari...",
   "options": [
    "Doim tinglayman",
    "Ba'zan",
@@ -1564,7 +1564,7 @@
  {
   "id": "family-uz-026",
   "topic": "family",
-  "body": "Uy ishlaridan qaysi biri sizniki?",
+  "body": "Uy ishlaridan qaysi biri seniki?",
   "options": [
    "Idish yuvish",
    "Do'kon",
@@ -1575,7 +1575,7 @@
  {
   "id": "family-uz-027",
   "topic": "family",
-  "body": "Oilangiz bilan nonushta?",
+  "body": "Oilang bilan nonushta?",
   "options": [
    "Choy va non",
    "Tuxum",
@@ -1619,7 +1619,7 @@
  {
   "id": "family-uz-031",
   "topic": "family",
-  "body": "Aka-ukangizga nima uchun rahmat aytasiz?",
+  "body": "Aka-ukangga nima uchun rahmat aytasan?",
   "options": [
    "Yordam uchun",
    "Hazil uchun",
@@ -1630,7 +1630,7 @@
  {
   "id": "family-uz-032",
   "topic": "family",
-  "body": "Oilaviy suhbatlarda siz...",
+  "body": "Oilaviy suhbatlarda sen...",
   "options": [
    "Tinglayman",
    "Gapiraman",
@@ -1641,7 +1641,7 @@
  {
   "id": "family-uz-033",
   "topic": "family",
-  "body": "Ota-onangizdan nima o'rgangansiz?",
+  "body": "Ota-onangdan nima o'rgangansan?",
   "options": [
    "Mehnatsevarlik",
    "Mehmondo'stlik",
@@ -1652,7 +1652,7 @@
  {
   "id": "family-uz-034",
   "topic": "family",
-  "body": "Opangiz siz haqingizda nima deydi?",
+  "body": "Opang sen haqingda nima deydi?",
   "options": [
    "Qaysar",
    "Mehribon",
@@ -1663,7 +1663,7 @@
  {
   "id": "family-uz-035",
   "topic": "family",
-  "body": "Oila bilan kinoga borsangiz...",
+  "body": "Oila bilan kinoga borsang...",
   "options": [
    "Komediya",
    "Multfilm",
@@ -1690,13 +1690,13 @@
    "Doim qiziq",
    "Doim ovqat bor",
    "Yordam beradigan odam bor",
-   "Yolg'iz qolmaysiz"
+   "Yolg'iz qolmaysan"
   ]
  },
  {
   "id": "family-uz-038",
   "topic": "family",
-  "body": "Onangiz sizga uyda qanday qo'ng'iroq qiladi?",
+  "body": "Onang senga uyda qanday qo'ng'iroq qiladi?",
   "options": [
    "Ismim bilan",
    "Laqab bilan",
@@ -1718,7 +1718,7 @@
  {
   "id": "family-uz-040",
   "topic": "family",
-  "body": "Dadangiz sizga nima o'rgatgan?",
+  "body": "Dadang senga nima o'rgatgan?",
   "options": [
    "Haydash",
    "Mehnat",
@@ -1751,7 +1751,7 @@
  {
   "id": "family-uz-043",
   "topic": "family",
-  "body": "Kichik aka-ukangizga yordam beringizmi?",
+  "body": "Kichik aka-ukangga yordam berasanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -1762,7 +1762,7 @@
  {
   "id": "family-uz-044",
   "topic": "family",
-  "body": "Oilaviy to'ylarda siz...",
+  "body": "Oilaviy to'ylarda sen...",
   "options": [
    "Raqsga tushaman",
    "Ovqat yeyman",
@@ -1773,7 +1773,7 @@
  {
   "id": "family-uz-045",
   "topic": "family",
-  "body": "Onangiz bilan eng ko'p nimadan kulasiz?",
+  "body": "Onang bilan eng ko'p nimadan kulasan?",
   "options": [
    "Eski suratlar",
    "Hazillar",
@@ -1795,12 +1795,12 @@
  {
   "id": "family-uz-047",
   "topic": "family",
-  "body": "Qarindoshlaringiz sizdan nima so'raydi?",
+  "body": "Qarindoshlaring sendan nima so'raydi?",
   "options": [
-   "Qachon turmush qurasiz",
-   "Qayerda ishlaysiz",
-   "Qachon kelasiz",
-   "Yaxshi yuribsizmi"
+   "Qachon turmush qurasan",
+   "Qayerda ishlaysan",
+   "Qachon kelasan",
+   "Yaxshi yuribsanmi"
   ]
  },
  {
@@ -1817,7 +1817,7 @@
  {
   "id": "family-uz-049",
   "topic": "family",
-  "body": "Oilangizda qanday hazil bor?",
+  "body": "Oilangda qanday hazil bor?",
   "options": [
    "Ichki hazillar",
    "Ota hazillari",
@@ -1828,7 +1828,7 @@
  {
   "id": "family-uz-050",
   "topic": "family",
-  "body": "Oilaviy janjalda siz...",
+  "body": "Oilaviy janjalda sen...",
   "options": [
    "Yarashtiraman",
    "Tomosha qilaman",
@@ -1839,7 +1839,7 @@
  {
   "id": "family-uz-051",
   "topic": "family",
-  "body": "Oila a'zosi sizga qaysi xislatingizni aytadi?",
+  "body": "Oila a'zosi senga qaysi xislatingni aytadi?",
   "options": [
    "Mehribonlik",
    "Qaysarlik",
@@ -1850,7 +1850,7 @@
  {
   "id": "family-uz-052",
   "topic": "family",
-  "body": "Oila bilan dam olish uchun qayerga borasiz?",
+  "body": "Oila bilan dam olish uchun qayerga borasan?",
   "options": [
    "Tog'ga",
    "Dacha",
@@ -1861,7 +1861,7 @@
  {
   "id": "family-uz-053",
   "topic": "family",
-  "body": "Oilangizda kim siz kabi?",
+  "body": "Oilangda kim sen kabi?",
   "options": [
    "Onam",
    "Dadam",
@@ -1883,7 +1883,7 @@
  {
   "id": "family-uz-055",
   "topic": "family",
-  "body": "Ota-onangiz sizga ishonadimi?",
+  "body": "Ota-onang senga ishonadimi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -1894,7 +1894,7 @@
  {
   "id": "family-uz-056",
   "topic": "family",
-  "body": "Oilangizda qaysi urf-odat siz uchun muhim?",
+  "body": "Oilangda qaysi urf-odat sen uchun muhim?",
   "options": [
    "Katta kishiga hurmat",
    "Mehmondo'stlik",
@@ -1905,7 +1905,7 @@
  {
   "id": "family-uz-057",
   "topic": "family",
-  "body": "Ota-onangizning uyida sizning xonangiz?",
+  "body": "Ota-onangning uyida sening xonang?",
   "options": [
    "Tartibli",
    "Betartib",
@@ -1916,7 +1916,7 @@
  {
   "id": "colleagues-uz-001",
   "topic": "colleagues",
-  "body": "Ish kuni ertalab birinchi nima qilasiz?",
+  "body": "Ish kuni ertalab birinchi nima qilasan?",
   "options": [
    "Choy ichaman",
    "Pochtani ochaman",
@@ -1927,7 +1927,7 @@
  {
   "id": "colleagues-uz-002",
   "topic": "colleagues",
-  "body": "Dushanba kuni kayfiyatingiz?",
+  "body": "Dushanba kuni kayfiyating?",
   "options": [
    "Yaxshi",
    "Uyqusirab",
@@ -1938,7 +1938,7 @@
  {
   "id": "colleagues-uz-003",
   "topic": "colleagues",
-  "body": "Hamkasbingiz kech qolsa, siz...",
+  "body": "Hamkasbing kech qolsa, sen...",
   "options": [
    "Hech narsa demayman",
    "Kulib qo'yaman",
@@ -1949,7 +1949,7 @@
  {
   "id": "colleagues-uz-004",
   "topic": "colleagues",
-  "body": "Tushlikda odatda siz...",
+  "body": "Tushlikda odatda sen...",
   "options": [
    "Ofisda yeyman",
    "Kafeda yeyman",
@@ -1960,7 +1960,7 @@
  {
   "id": "colleagues-uz-005",
   "topic": "colleagues",
-  "body": "Ishda siz kimsiz?",
+  "body": "Ishda sen kimsan?",
   "options": [
    "Eng tartibli",
    "Eng quvnoq",
@@ -1971,7 +1971,7 @@
  {
   "id": "colleagues-uz-006",
   "topic": "colleagues",
-  "body": "Ish tugasa siz...",
+  "body": "Ish tugasa sen...",
   "options": [
    "Darrov ketaman",
    "Biroz o'tiraman",
@@ -1982,7 +1982,7 @@
  {
   "id": "colleagues-uz-007",
   "topic": "colleagues",
-  "body": "Boshliq sizni chaqirsa...",
+  "body": "Boshliq seni chaqirsa...",
   "options": [
    "Xotirjam boraman",
    "Yuragim tez uradi",
@@ -2004,7 +2004,7 @@
  {
   "id": "colleagues-uz-009",
   "topic": "colleagues",
-  "body": "Ishda xato qilsangiz...",
+  "body": "Ishda xato qilsang...",
   "options": [
    "Darrov tan olaman",
    "Yashiraman",
@@ -2026,7 +2026,7 @@
  {
   "id": "colleagues-uz-011",
   "topic": "colleagues",
-  "body": "Ofis stolingiz?",
+  "body": "Ofis stoling?",
   "options": [
    "Tartibli",
    "Betartib",
@@ -2037,7 +2037,7 @@
  {
   "id": "colleagues-uz-012",
   "topic": "colleagues",
-  "body": "Hamkasbingiz sizga ishni topshirsa...",
+  "body": "Hamkasbing senga ishni topshirsa...",
   "options": [
    "Mamnuniyat bilan",
    "Rad etaman",
@@ -2059,7 +2059,7 @@
  {
   "id": "colleagues-uz-014",
   "topic": "colleagues",
-  "body": "Ish kunida eng ko'p nima ichasiz?",
+  "body": "Ish kunida eng ko'p nima ichasan?",
   "options": [
    "Choy",
    "Qahva",
@@ -2070,7 +2070,7 @@
  {
   "id": "colleagues-uz-015",
   "topic": "colleagues",
-  "body": "Majlisda siz...",
+  "body": "Majlisda sen...",
   "options": [
    "Faol gapiraman",
    "Jim o'tiraman",
@@ -2081,7 +2081,7 @@
  {
   "id": "colleagues-uz-016",
   "topic": "colleagues",
-  "body": "Hamkasblar bilan tushlik qilsangiz...",
+  "body": "Hamkasblar bilan tushlik qilsang...",
   "options": [
    "Birga o'tiramiz",
    "Navbat bilan buyuramiz",
@@ -2092,7 +2092,7 @@
  {
   "id": "colleagues-uz-017",
   "topic": "colleagues",
-  "body": "Ish tugagach nima qilasiz?",
+  "body": "Ish tugagach nima qilasan?",
   "options": [
    "Uyga shoshaman",
    "Do'stlar bilan uchrashaman",
@@ -2125,7 +2125,7 @@
  {
   "id": "colleagues-uz-020",
   "topic": "colleagues",
-  "body": "Ishdagi stress paytida siz...",
+  "body": "Ishdagi stress paytida sen...",
   "options": [
    "Choy ichaman",
    "Yurib kelaman",
@@ -2136,7 +2136,7 @@
  {
   "id": "colleagues-uz-021",
   "topic": "colleagues",
-  "body": "Hamkasbingiz sizning ishingizni maqtasa...",
+  "body": "Hamkasbing sening ishingni maqtasa...",
   "options": [
    "Quvonaman",
    "Uyalaman",
@@ -2147,7 +2147,7 @@
  {
   "id": "colleagues-uz-022",
   "topic": "colleagues",
-  "body": "Ish tushligi uchun nima olasiz?",
+  "body": "Ish tushligi uchun nima olasan?",
   "options": [
    "Lavash",
    "Osh",
@@ -2158,7 +2158,7 @@
  {
   "id": "colleagues-uz-023",
   "topic": "colleagues",
-  "body": "Yangi hamkasb kelsa, siz...",
+  "body": "Yangi hamkasb kelsa, sen...",
   "options": [
    "Birinchi bo'lib tanishaman",
    "Kuzataman",
@@ -2180,7 +2180,7 @@
  {
   "id": "colleagues-uz-025",
   "topic": "colleagues",
-  "body": "Ishga kech qolganda sababingiz?",
+  "body": "Ishga kech qolganda sababing?",
   "options": [
    "Tirbandlik",
    "Uxlab qolish",
@@ -2191,7 +2191,7 @@
  {
   "id": "colleagues-uz-026",
   "topic": "colleagues",
-  "body": "Ish kunida musiqa tinglaysizmi?",
+  "body": "Ish kunida musiqa tinglaysanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -2202,7 +2202,7 @@
  {
   "id": "colleagues-uz-027",
   "topic": "colleagues",
-  "body": "Hamkasblar guruhida siz...",
+  "body": "Hamkasblar guruhida sen...",
   "options": [
    "Faol yozaman",
    "Faqat o'qiyman",
@@ -2213,7 +2213,7 @@
  {
   "id": "colleagues-uz-028",
   "topic": "colleagues",
-  "body": "Ish haqida eng ko'p nima gapirasiz?",
+  "body": "Ish haqida eng ko'p nima gapirasan?",
   "options": [
    "Maosh",
    "Boshliq",
@@ -2224,7 +2224,7 @@
  {
   "id": "colleagues-uz-029",
   "topic": "colleagues",
-  "body": "Ish stolingizda nima bor?",
+  "body": "Ish stolingda nima bor?",
   "options": [
    "Gul",
    "Oilam surati",
@@ -2235,7 +2235,7 @@
  {
   "id": "colleagues-uz-030",
   "topic": "colleagues",
-  "body": "Ishda kimdir sizning ovqatingizni yeb qo'ysa...",
+  "body": "Ishda kimdir sening ovqatingni yeb qo'ysa...",
   "options": [
    "Kulib yuboraman",
    "Xafa bo'laman",
@@ -2246,7 +2246,7 @@
  {
   "id": "colleagues-uz-031",
   "topic": "colleagues",
-  "body": "Mehnat ta'tilida nima qilasiz?",
+  "body": "Mehnat ta'tilida nima qilasan?",
   "options": [
    "Sayohat",
    "Uyda dam",
@@ -2268,7 +2268,7 @@
  {
   "id": "colleagues-uz-033",
   "topic": "colleagues",
-  "body": "Hamkasbingiz yordam so'rasa...",
+  "body": "Hamkasbing yordam so'rasa...",
   "options": [
    "Darrov yordam beraman",
    "Vaqt bo'lsa",
@@ -2290,7 +2290,7 @@
  {
   "id": "colleagues-uz-035",
   "topic": "colleagues",
-  "body": "Ishdagi qaysi odatingiz yomon?",
+  "body": "Ishdagi qaysi odating yomon?",
   "options": [
    "Kech qolish",
    "Choy ichish",
@@ -2301,7 +2301,7 @@
  {
   "id": "colleagues-uz-036",
   "topic": "colleagues",
-  "body": "Ish bo'yicha eng katta orzuingiz?",
+  "body": "Ish bo'yicha eng katta orzuing?",
   "options": [
    "Yuqori lavozim",
    "O'z ishim",
@@ -2312,7 +2312,7 @@
  {
   "id": "colleagues-uz-037",
   "topic": "colleagues",
-  "body": "Ish tashrifiga qayerga borasiz?",
+  "body": "Ish tashrifiga qayerga borasan?",
   "options": [
    "Samarqand",
    "Toshkent",
@@ -2334,7 +2334,7 @@
  {
   "id": "colleagues-uz-039",
   "topic": "colleagues",
-  "body": "Korporativ sovg'a olsangiz...",
+  "body": "Korporativ sovg'a olsang...",
   "options": [
    "Quvonaman",
    "Qiziqish bilan ochaman",
@@ -2345,7 +2345,7 @@
  {
   "id": "colleagues-uz-040",
   "topic": "colleagues",
-  "body": "Hamkasbingiz bilan tushlikda siz...",
+  "body": "Hamkasbing bilan tushlikda sen...",
   "options": [
    "Ish haqida gaplashaman",
    "Ish haqida gaplashmayman",
@@ -2356,7 +2356,7 @@
  {
   "id": "colleagues-uz-041",
   "topic": "colleagues",
-  "body": "Ishda do'stlik haqida fikringiz?",
+  "body": "Ishda do'stlik haqida fikring?",
   "options": [
    "Foydali",
    "Qiyin",
@@ -2367,7 +2367,7 @@
  {
   "id": "colleagues-uz-042",
   "topic": "colleagues",
-  "body": "Ish stolida tushlik qilasizmi?",
+  "body": "Ish stolida tushlik qilasanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -2378,7 +2378,7 @@
  {
   "id": "colleagues-uz-043",
   "topic": "colleagues",
-  "body": "Ish haqida kechqurun o'ylaysizmi?",
+  "body": "Ish haqida kechqurun o'ylaysanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -2389,7 +2389,7 @@
  {
   "id": "colleagues-uz-044",
   "topic": "colleagues",
-  "body": "Hamkasbingiz tug'ilgan kunida siz...",
+  "body": "Hamkasbing tug'ilgan kunida sen...",
   "options": [
    "Sovg'a olaman",
    "Tabriklayman",
@@ -2400,7 +2400,7 @@
  {
   "id": "colleagues-uz-045",
   "topic": "colleagues",
-  "body": "Ish qog'ozlari bilan siz...",
+  "body": "Ish qog'ozlari bilan sen...",
   "options": [
    "Tartibli",
    "Betartib",
@@ -2422,7 +2422,7 @@
  {
   "id": "colleagues-uz-047",
   "topic": "colleagues",
-  "body": "Boshliq sizdan nima kutadi?",
+  "body": "Boshliq sendan nima kutadi?",
   "options": [
    "Aniqlik",
    "Tezlik",
@@ -2444,7 +2444,7 @@
  {
   "id": "colleagues-uz-049",
   "topic": "colleagues",
-  "body": "Ish kunida siz...",
+  "body": "Ish kunida sen...",
   "options": [
    "Tez ishlayman",
    "Sekin, ammo aniq",
@@ -2455,7 +2455,7 @@
  {
   "id": "colleagues-uz-050",
   "topic": "colleagues",
-  "body": "Ishda qaysi kunni yoqtirasiz?",
+  "body": "Ishda qaysi kunni yoqtirasan?",
   "options": [
    "Dushanba",
    "Chorshanba",
@@ -2466,7 +2466,7 @@
  {
   "id": "colleagues-uz-051",
   "topic": "colleagues",
-  "body": "Ish tugagach hamkasblar bilan nima qilasiz?",
+  "body": "Ish tugagach hamkasblar bilan nima qilasan?",
   "options": [
    "Choyxonaga",
    "Kafe",
@@ -2477,7 +2477,7 @@
  {
   "id": "colleagues-uz-052",
   "topic": "colleagues",
-  "body": "Ish uchun yangi kiyim olasizmi?",
+  "body": "Ish uchun yangi kiyim olasanmi?",
   "options": [
    "Ha, ko'p",
    "Biroz",
@@ -2488,7 +2488,7 @@
  {
   "id": "colleagues-uz-053",
   "topic": "colleagues",
-  "body": "Ofisda choy yoki qahva, siz kimsiz?",
+  "body": "Ofisda choy yoki qahva, sen kimsan?",
   "options": [
    "Choy",
    "Qahva",
@@ -2499,7 +2499,7 @@
  {
   "id": "colleagues-uz-054",
   "topic": "colleagues",
-  "body": "Ish kunining oxirgi soatida siz...",
+  "body": "Ish kunining oxirgi soatida sen...",
   "options": [
    "Eng tez ishlayman",
    "Soatga qarayman",
@@ -2510,7 +2510,7 @@
  {
   "id": "colleagues-uz-055",
   "topic": "colleagues",
-  "body": "Ofisda isitgich yoki konditsioner, siz nimani xohlaysiz?",
+  "body": "Ofisda isitgich yoki konditsioner, sen nimani xohlaysan?",
   "options": [
    "Issiq xona",
    "Salqin xona",
@@ -2532,7 +2532,7 @@
  {
   "id": "colleagues-uz-057",
   "topic": "colleagues",
-  "body": "Ish yarmida do'stingiz xabar yozsa...",
+  "body": "Ish yarmida do'sting xabar yozsa...",
   "options": [
    "Darrov javob beraman",
    "Tanaffusda javob beraman",
@@ -2543,7 +2543,7 @@
  {
   "id": "colleagues-uz-058",
   "topic": "colleagues",
-  "body": "Hamkasblar bilan bahsda siz...",
+  "body": "Hamkasblar bilan bahsda sen...",
   "options": [
    "Oxirigacha turaman",
    "Kulib o'tkazaman",
@@ -2554,7 +2554,7 @@
  {
   "id": "colleagues-uz-059",
   "topic": "colleagues",
-  "body": "Yangi loyiha boshlansa, siz birinchi nima qilasiz?",
+  "body": "Yangi loyiha boshlansa, sen birinchi nima qilasan?",
   "options": [
    "Reja tuzaman",
    "Savollar beraman",
@@ -2576,7 +2576,7 @@
  {
   "id": "family-uz-058",
   "topic": "family",
-  "body": "Oilaviy rasm albomini ko'rsangiz siz...",
+  "body": "Oilaviy rasm albomini ko'rsang sen...",
   "options": [
    "Kulib yuboraman",
    "Yig'lab yuboraman",
@@ -2598,7 +2598,7 @@
  {
   "id": "sweetheart-uz-058",
   "topic": "sweetheart",
-  "body": "Sevgilingiz bilan kechki sayrda siz...",
+  "body": "Sevgiling bilan kechki sayrda sen...",
   "options": [
    "Muzqaymoq olaman",
    "Qo'lini ushlayman",
@@ -2609,7 +2609,7 @@
  {
   "id": "sweetheart-uz-059",
   "topic": "sweetheart",
-  "body": "Sevgilingizga birinchi qo'ng'iroqni kim qiladi?",
+  "body": "Sevgilingga birinchi qo'ng'iroqni kim qiladi?",
   "options": [
    "Men",
    "U",
@@ -2631,7 +2631,7 @@
  {
   "id": "family-uz-060",
   "topic": "family",
-  "body": "Onangizning oshini boshqa joyda yeb ko'rsangiz...",
+  "body": "Onangning oshini boshqa joyda yeb ko'rsang...",
   "options": [
    "Onamniki baribir yaxshi",
    "Retseptini so'rayman",
@@ -2642,7 +2642,7 @@
  {
   "id": "sweetheart-uz-060",
   "topic": "sweetheart",
-  "body": "Sevgilingizdan \"bugun qanday o'tdi?\" deb so'rasangiz, u...",
+  "body": "Sevgilingdan \"bugun qanday o'tdi?\" deb so'rasang, u...",
   "options": [
    "Hammasini aytib beradi",
    "Qisqa javob beradi",
@@ -2653,7 +2653,7 @@
  {
   "id": "classmates-uz-001",
   "topic": "classmates",
-  "body": "Imtihondan oldin kechasi siz...",
+  "body": "Imtihondan oldin kechasi sen...",
   "options": [
    "Tonggacha o'qiyman",
    "Erta yotaman",
@@ -2664,7 +2664,7 @@
  {
   "id": "classmates-uz-002",
   "topic": "classmates",
-  "body": "Imtihonda javobni bilmasangiz...",
+  "body": "Imtihonda javobni bilmasang...",
   "options": [
    "Taxmin qilaman",
    "Bo'sh qoldiraman",
@@ -2675,7 +2675,7 @@
  {
   "id": "classmates-uz-003",
   "topic": "classmates",
-  "body": "Darsda siz qayerda o'tirasiz?",
+  "body": "Darsda sen qayerda o'tirasan?",
   "options": [
    "Birinchi partada",
    "O'rtada",
@@ -2686,7 +2686,7 @@
  {
   "id": "classmates-uz-004",
   "topic": "classmates",
-  "body": "Maktab oshxonasida siz nima olasiz?",
+  "body": "Maktab oshxonasida sen nima olasan?",
   "options": [
    "Non va choy",
    "Somsa",
@@ -2697,7 +2697,7 @@
  {
   "id": "classmates-uz-005",
   "topic": "classmates",
-  "body": "O'qituvchi sizni doskaga chaqirsa...",
+  "body": "O'qituvchi seni doskaga chaqirsa...",
   "options": [
    "Xotirjam chiqaman",
    "Qo'rqaman",
@@ -2719,7 +2719,7 @@
  {
   "id": "classmates-uz-007",
   "topic": "classmates",
-  "body": "Uy vazifasini qachon bajarasiz?",
+  "body": "Uy vazifasini qachon bajarasan?",
   "options": [
    "Darrov",
    "Kechqurun",
@@ -2730,7 +2730,7 @@
  {
   "id": "classmates-uz-008",
   "topic": "classmates",
-  "body": "Sinfdoshingiz ko'chirishni so'rasa...",
+  "body": "Sinfdoshing ko'chirishni so'rasa...",
   "options": [
    "Beraman",
    "Yashirincha beraman",
@@ -2741,7 +2741,7 @@
  {
   "id": "classmates-uz-009",
   "topic": "classmates",
-  "body": "Dars paytida siz...",
+  "body": "Dars paytida sen...",
   "options": [
    "Diqqat bilan tinglayman",
    "Rasm chizaman",
@@ -2752,7 +2752,7 @@
  {
   "id": "classmates-uz-010",
   "topic": "classmates",
-  "body": "Sinfda siz kimsiz?",
+  "body": "Sinfda sen kimsan?",
   "options": [
    "A'lochi",
    "Hazilkash",
@@ -2774,7 +2774,7 @@
  {
   "id": "classmates-uz-012",
   "topic": "classmates",
-  "body": "O'qituvchiga sovg'a olsangiz?",
+  "body": "O'qituvchiga sovg'a olsang?",
   "options": [
    "Gul",
    "Shirinlik",
@@ -2785,7 +2785,7 @@
  {
   "id": "classmates-uz-013",
   "topic": "classmates",
-  "body": "Sinf yig'ilishida siz...",
+  "body": "Sinf yig'ilishida sen...",
   "options": [
    "Faol qatnashaman",
    "Jim o'tiraman",
@@ -2796,7 +2796,7 @@
  {
   "id": "classmates-uz-014",
   "topic": "classmates",
-  "body": "Tanaffusda siz...",
+  "body": "Tanaffusda sen...",
   "options": [
    "Hovlida yuraman",
    "Sinfda qolaman",
@@ -2807,7 +2807,7 @@
  {
   "id": "classmates-uz-015",
   "topic": "classmates",
-  "body": "Sinfdoshlaringiz siz haqingizda nima deydi?",
+  "body": "Sinfdoshlaring sen haqingda nima deydi?",
   "options": [
    "Hazilkash",
    "Aqlli",
@@ -2818,7 +2818,7 @@
  {
   "id": "classmates-uz-016",
   "topic": "classmates",
-  "body": "Maktab formasi haqida fikringiz?",
+  "body": "Maktab formasi haqida fikring?",
   "options": [
    "Yoqardi",
    "Yoqmasdi",
@@ -2829,7 +2829,7 @@
  {
   "id": "classmates-uz-017",
   "topic": "classmates",
-  "body": "Yozgi ta'tilda siz...",
+  "body": "Yozgi ta'tilda sen...",
   "options": [
    "Qishloqqa boraman",
    "Sayohat",
@@ -2840,7 +2840,7 @@
  {
   "id": "classmates-uz-018",
   "topic": "classmates",
-  "body": "Imtihondan keyin siz...",
+  "body": "Imtihondan keyin sen...",
   "options": [
    "Dam olaman",
    "Do'stlar bilan nishonlayman",
@@ -2862,7 +2862,7 @@
  {
   "id": "classmates-uz-020",
   "topic": "classmates",
-  "body": "Sinfda hazillashsangiz...",
+  "body": "Sinfda hazillashsang...",
   "options": [
    "Doim",
    "Ba'zan",
@@ -2884,7 +2884,7 @@
  {
   "id": "classmates-uz-022",
   "topic": "classmates",
-  "body": "Sinfdoshlaringiz bilan sayohatda...",
+  "body": "Sinfdoshlaring bilan sayohatda...",
   "options": [
    "Hamma bilan quvnoq",
    "Surat olaman",
@@ -2906,7 +2906,7 @@
  {
   "id": "classmates-uz-024",
   "topic": "classmates",
-  "body": "Sinfdagi qaysi o'rindiq sizniki?",
+  "body": "Sinfdagi qaysi o'rindiq seniki?",
   "options": [
    "Derazadan",
    "Eshik yonida",
@@ -2917,7 +2917,7 @@
  {
   "id": "classmates-uz-025",
   "topic": "classmates",
-  "body": "Konspekt yozasizmi?",
+  "body": "Konspekt yozasanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -2928,7 +2928,7 @@
  {
   "id": "classmates-uz-026",
   "topic": "classmates",
-  "body": "Sinfdoshlaringiz bilan guruhda siz...",
+  "body": "Sinfdoshlaring bilan guruhda sen...",
   "options": [
    "Ma'lumot ulashaman",
    "Memlar yuboraman",
@@ -2939,7 +2939,7 @@
  {
   "id": "classmates-uz-027",
   "topic": "classmates",
-  "body": "O'qishni qayerda yoqtirasiz?",
+  "body": "O'qishni qayerda yoqtirasan?",
   "options": [
    "Kutubxonada",
    "Uyda",
@@ -2950,7 +2950,7 @@
  {
   "id": "classmates-uz-028",
   "topic": "classmates",
-  "body": "Maktabda eng ko'p nimani unutgansiz?",
+  "body": "Maktabda eng ko'p nimani unutgansan?",
   "options": [
    "Daftar",
    "Qalam",
@@ -2961,7 +2961,7 @@
  {
   "id": "classmates-uz-029",
   "topic": "classmates",
-  "body": "Maktab bayramlarida siz...",
+  "body": "Maktab bayramlarida sen...",
   "options": [
    "Sahnada chiqaman",
    "Tomosha qilaman",
@@ -2972,7 +2972,7 @@
  {
   "id": "classmates-uz-030",
   "topic": "classmates",
-  "body": "Tugatish kechasi nima qilgansiz?",
+  "body": "Tugatish kechasi nima qilgansan?",
   "options": [
    "Raqsga tushganman",
    "Rasmlar olganman",
@@ -2983,7 +2983,7 @@
  {
   "id": "classmates-uz-031",
   "topic": "classmates",
-  "body": "O'qituvchining qaysi so'zi esingizda?",
+  "body": "O'qituvchining qaysi so'zi esingda?",
   "options": [
    "\"Diqqat!\"",
    "\"Kim biladi?\"",
@@ -2994,7 +2994,7 @@
  {
   "id": "classmates-uz-032",
   "topic": "classmates",
-  "body": "Imtihonga shpargalka olasizmi?",
+  "body": "Imtihonga shpargalka olasanmi?",
   "options": [
    "Hech qachon",
    "Bir marta",
@@ -3016,7 +3016,7 @@
  {
   "id": "classmates-uz-034",
   "topic": "classmates",
-  "body": "Sinfdoshingiz bilan do'stlashish uchun nima kerak?",
+  "body": "Sinfdoshing bilan do'stlashish uchun nima kerak?",
   "options": [
    "Umumiy qiziqish",
    "Kulgi",
@@ -3060,7 +3060,7 @@
  {
   "id": "classmates-uz-038",
   "topic": "classmates",
-  "body": "Maktabga sumkangiz?",
+  "body": "Maktabga sumkang?",
   "options": [
    "Og'ir",
    "Yengil",
@@ -3071,7 +3071,7 @@
  {
   "id": "classmates-uz-039",
   "topic": "classmates",
-  "body": "Sinfdoshlaringiz orasida eng yaxshi do'st?",
+  "body": "Sinfdoshlaring orasida eng yaxshi do'st?",
   "options": [
    "Bitta yaqin",
    "Bir nechta",
@@ -3082,7 +3082,7 @@
  {
   "id": "classmates-uz-040",
   "topic": "classmates",
-  "body": "Sinfda dars paytida siz kimsiz?",
+  "body": "Sinfda dars paytida sen kimsan?",
   "options": [
    "Savol beruvchi",
    "Javob beruvchi",
@@ -3093,7 +3093,7 @@
  {
   "id": "classmates-uz-041",
   "topic": "classmates",
-  "body": "Maktab ta'tilidan keyin siz...",
+  "body": "Maktab ta'tilidan keyin sen...",
   "options": [
    "Zerikaman",
    "Quvonaman",
@@ -3115,7 +3115,7 @@
  {
   "id": "classmates-uz-043",
   "topic": "classmates",
-  "body": "Maktab kutubxonasidan kitob olarmidingiz?",
+  "body": "Maktab kutubxonasidan kitob olarmiding?",
   "options": [
    "Ha, ko'p",
    "Ba'zan",
@@ -3126,7 +3126,7 @@
  {
   "id": "classmates-uz-044",
   "topic": "classmates",
-  "body": "Uyga vazifa ko'p bo'lsa siz...",
+  "body": "Uyga vazifa ko'p bo'lsa sen...",
   "options": [
    "Ertalab bajaraman",
    "Darrov bajaraman",
@@ -3137,7 +3137,7 @@
  {
   "id": "classmates-uz-045",
   "topic": "classmates",
-  "body": "Sinfda eng ko'p nimadan qo'rqardingiz?",
+  "body": "Sinfda eng ko'p nimadan qo'rqarding?",
   "options": [
    "Doskadan",
    "Nazoratdan",
@@ -3170,7 +3170,7 @@
  {
   "id": "classmates-uz-048",
   "topic": "classmates",
-  "body": "Sinfdoshlaringizga laqab qo'yardingizmi?",
+  "body": "Sinfdoshlaringga laqab qo'yardingmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -3181,7 +3181,7 @@
  {
   "id": "classmates-uz-049",
   "topic": "classmates",
-  "body": "Maktabda siz eng ko'p nima bilan mashhursiz?",
+  "body": "Maktabda sen eng ko'p nima bilan mashhursan?",
   "options": [
    "Aqlim",
    "Hazilim",
@@ -3203,7 +3203,7 @@
  {
   "id": "classmates-uz-051",
   "topic": "classmates",
-  "body": "O'qish uchun tonggacha o'tirasizmi?",
+  "body": "O'qish uchun tonggacha o'tirasanmi?",
   "options": [
    "Ha, doim",
    "Ba'zan",
@@ -3214,7 +3214,7 @@
  {
   "id": "classmates-uz-052",
   "topic": "classmates",
-  "body": "Maktabda eng ko'p nima o'ynardingiz?",
+  "body": "Maktabda eng ko'p nima o'ynarding?",
   "options": [
    "Futbol",
    "Shaxmat",
@@ -3225,7 +3225,7 @@
  {
   "id": "classmates-uz-053",
   "topic": "classmates",
-  "body": "Sinfdoshingiz kechikib kelsa...",
+  "body": "Sinfdoshing kechikib kelsa...",
   "options": [
    "Qiziqib ko'raman",
    "Jim o'tiraman",
@@ -3236,7 +3236,7 @@
  {
   "id": "classmates-uz-054",
   "topic": "classmates",
-  "body": "Sinfda siz qanday talaba edingiz?",
+  "body": "Sinfda sen qanday talaba eding?",
   "options": [
    "Tartibli",
    "Betartib",
@@ -3247,7 +3247,7 @@
  {
   "id": "classmates-uz-055",
   "topic": "classmates",
-  "body": "Maktabda yaxshi o'qigan esingizdami?",
+  "body": "Maktabda yaxshi o'qigan esingdami?",
   "options": [
    "Ha",
    "Biroz",
@@ -3269,7 +3269,7 @@
  {
   "id": "classmates-uz-057",
   "topic": "classmates",
-  "body": "Maktabda siz qaysi fanga ko'p vaqt ajratardingiz?",
+  "body": "Maktabda sen qaysi fanga ko'p vaqt ajratarding?",
   "options": [
    "Matematika",
    "Tillar",
@@ -3280,7 +3280,7 @@
  {
   "id": "classmates-uz-058",
   "topic": "classmates",
-  "body": "Sinfdoshingiz sizga sir aytsa...",
+  "body": "Sinfdoshing senga sir aytsa...",
   "options": [
    "Hech kimga aytmayman",
    "Do'stimga aytaman",
@@ -3291,7 +3291,7 @@
  {
   "id": "classmates-uz-059",
   "topic": "classmates",
-  "body": "Maktabda sizga eng ko'p yordam bergan?",
+  "body": "Maktabda senga eng ko'p yordam bergan?",
   "options": [
    "O'qituvchi",
    "Sinfdosh",
@@ -3302,7 +3302,7 @@
  {
   "id": "classmates-uz-060",
   "topic": "classmates",
-  "body": "Imtihon natijasini qayerda ko'rasiz?",
+  "body": "Imtihon natijasini qayerda ko'rasan?",
   "options": [
    "Telefonda",
    "Maktabda",
@@ -3324,7 +3324,7 @@
  {
   "id": "classmates-uz-062",
   "topic": "classmates",
-  "body": "Sinfda doskaga yozishni yoqtirasizmi?",
+  "body": "Sinfda doskaga yozishni yoqtirasanmi?",
   "options": [
    "Ha",
    "Yo'q",
@@ -3346,7 +3346,7 @@
  {
   "id": "classmates-uz-064",
   "topic": "classmates",
-  "body": "Sinfdoshlaringiz orasida eng kulgili?",
+  "body": "Sinfdoshlaring orasida eng kulgili?",
   "options": [
    "O'zim",
    "Do'stim",
@@ -3357,7 +3357,7 @@
  {
   "id": "classmates-uz-065",
   "topic": "classmates",
-  "body": "Maktab yillaringiz haqida...",
+  "body": "Maktab yillaring haqida...",
   "options": [
    "Sog'inaman",
    "Esimda yo'q",
@@ -3368,7 +3368,7 @@
  {
   "id": "sport-uz-002",
   "topic": "sport",
-  "body": "Ertalab yugurishni yoqtirasizmi?",
+  "body": "Ertalab yugurishni yoqtirasanmi?",
   "options": [
    "Ha, har kuni",
    "Ba'zan",
@@ -3390,7 +3390,7 @@
  {
   "id": "sport-uz-004",
   "topic": "sport",
-  "body": "Sport zalida siz...",
+  "body": "Sport zalida sen...",
   "options": [
    "Og'ir ko'taraman",
    "Yugurish yo'lakchasi",
@@ -3401,7 +3401,7 @@
  {
   "id": "sport-uz-005",
   "topic": "sport",
-  "body": "Futbol o'ynashda siz kimsiz?",
+  "body": "Futbol o'ynashda sen kimsan?",
   "options": [
    "Hujumchi",
    "Himoyachi",
@@ -3412,7 +3412,7 @@
  {
   "id": "sport-uz-006",
   "topic": "sport",
-  "body": "Sport kiyimi siz uchun?",
+  "body": "Sport kiyimi sen uchun?",
   "options": [
    "Kundalik kiyim",
    "Faqat zalga",
@@ -3423,7 +3423,7 @@
  {
   "id": "sport-uz-007",
   "topic": "sport",
-  "body": "Mashg'ulotdan keyin siz...",
+  "body": "Mashg'ulotdan keyin sen...",
   "options": [
    "Choy ichaman",
    "Mazali ovqat yeyman",
@@ -3434,7 +3434,7 @@
  {
   "id": "sport-uz-008",
   "topic": "sport",
-  "body": "Sport tomosha kechasida siz...",
+  "body": "Sport tomosha kechasida sen...",
   "options": [
    "Kinoga boraman",
    "Futbol tomosha",
@@ -3445,7 +3445,7 @@
  {
   "id": "sport-uz-009",
   "topic": "sport",
-  "body": "Sport tomosha qilishni yoqtirasizmi?",
+  "body": "Sport tomosha qilishni yoqtirasanmi?",
   "options": [
    "Stadionda",
    "Televizorda",
@@ -3456,7 +3456,7 @@
  {
   "id": "sport-uz-010",
   "topic": "sport",
-  "body": "Sportda siz...",
+  "body": "Sportda sen...",
   "options": [
    "Kuchli",
    "Tez",
@@ -3467,7 +3467,7 @@
  {
   "id": "sport-uz-011",
   "topic": "sport",
-  "body": "Sport musobaqasida siz...",
+  "body": "Sport musobaqasida sen...",
   "options": [
    "G'alaba uchun o'ynayman",
    "Zavq uchun o'ynayman",
@@ -3500,7 +3500,7 @@
  {
   "id": "sport-uz-014",
   "topic": "sport",
-  "body": "Ertalabki mashqni siz...",
+  "body": "Ertalabki mashqni sen...",
   "options": [
    "Har kuni qilaman",
    "Haftada bir",
@@ -3511,7 +3511,7 @@
  {
   "id": "sport-uz-015",
   "topic": "sport",
-  "body": "Futbolda sizning sevimli jamoangiz?",
+  "body": "Futbolda sening sevimli jamoang?",
   "options": [
    "Mahalliy",
    "Chet el",
@@ -3555,7 +3555,7 @@
  {
   "id": "sport-uz-019",
   "topic": "sport",
-  "body": "Sport musobaqada yutqazsangiz...",
+  "body": "Sport musobaqada yutqazsang...",
   "options": [
    "Hazil qilaman",
    "Xafa bo'laman",
@@ -3577,7 +3577,7 @@
  {
   "id": "sport-uz-021",
   "topic": "sport",
-  "body": "Sport tarixingiz?",
+  "body": "Sport tarixing?",
   "options": [
    "Bolalikdan",
    "Maktabdan",
@@ -3599,7 +3599,7 @@
  {
   "id": "sport-uz-023",
   "topic": "sport",
-  "body": "Sport zalida siz kimsiz?",
+  "body": "Sport zalida sen kimsan?",
   "options": [
    "Doimiy",
    "Yangi",
@@ -3610,7 +3610,7 @@
  {
   "id": "sport-uz-024",
   "topic": "sport",
-  "body": "Sport o'yinida siz...",
+  "body": "Sport o'yinida sen...",
   "options": [
    "Qoidalarga amal qilaman",
    "Hazil qilaman",
@@ -3621,7 +3621,7 @@
  {
   "id": "sport-uz-025",
   "topic": "sport",
-  "body": "Sport yutuqlarini kim bilan baham ko'rasiz?",
+  "body": "Sport yutuqlarini kim bilan baham ko'rasan?",
   "options": [
    "Do'stlarim",
    "Oilam",
@@ -3643,7 +3643,7 @@
  {
   "id": "sport-uz-027",
   "topic": "sport",
-  "body": "Sport turiga qanday yondashasiz?",
+  "body": "Sport turiga qanday yondashasan?",
   "options": [
    "Jiddiy",
    "Hazil",
@@ -3665,7 +3665,7 @@
  {
   "id": "sport-uz-029",
   "topic": "sport",
-  "body": "Sport kunlik rejangizda?",
+  "body": "Sport kunlik rejangda?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -3676,7 +3676,7 @@
  {
   "id": "sport-uz-030",
   "topic": "sport",
-  "body": "Yugurishda siz...",
+  "body": "Yugurishda sen...",
   "options": [
    "Uzoq yuguraman",
    "Tez yuguraman",
@@ -3687,7 +3687,7 @@
  {
   "id": "sport-uz-031",
   "topic": "sport",
-  "body": "Sport mashg'ulotidan keyin eng ko'p nima istaysiz?",
+  "body": "Sport mashg'ulotidan keyin eng ko'p nima istaysan?",
   "options": [
    "Choy",
    "Dush",
@@ -3698,7 +3698,7 @@
  {
   "id": "sport-uz-032",
   "topic": "sport",
-  "body": "Siz qaysi sport turida kuchlisiz?",
+  "body": "Sen qaysi sport turida kuchlisan?",
   "options": [
    "Yugurish",
    "Suzish",
@@ -3709,7 +3709,7 @@
  {
   "id": "sport-uz-033",
   "topic": "sport",
-  "body": "Suzishni yoqtirasizmi?",
+  "body": "Suzishni yoqtirasanmi?",
   "options": [
    "Ha, juda",
    "Ba'zan",
@@ -3720,7 +3720,7 @@
  {
   "id": "sport-uz-034",
   "topic": "sport",
-  "body": "Velosipedda yurasizmi?",
+  "body": "Velosipedda yurasanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -3731,7 +3731,7 @@
  {
   "id": "sport-uz-035",
   "topic": "sport",
-  "body": "Sport tomosha qilishda siz...",
+  "body": "Sport tomosha qilishda sen...",
   "options": [
    "Baqirib qo'llab-quvvatlayman",
    "Jim kuzataman",
@@ -3764,7 +3764,7 @@
  {
   "id": "sport-uz-038",
   "topic": "sport",
-  "body": "Zalda mashq paytida siz...",
+  "body": "Zalda mashq paytida sen...",
   "options": [
    "Jim mashq qilaman",
    "Do'stlar bilan gaplashaman",
@@ -3775,7 +3775,7 @@
  {
   "id": "sport-uz-039",
   "topic": "sport",
-  "body": "Yangi mashqni sizga kim o'rgatadi?",
+  "body": "Yangi mashqni senga kim o'rgatadi?",
   "options": [
    "Do'st",
    "Treyner",
@@ -3786,7 +3786,7 @@
  {
   "id": "sport-uz-040",
   "topic": "sport",
-  "body": "Sport yordamida nima qilishni istaysiz?",
+  "body": "Sport yordamida nima qilishni istaysan?",
   "options": [
    "Kuch oshirish",
    "Vaznni boshqarish",
@@ -3797,7 +3797,7 @@
  {
   "id": "sport-uz-041",
   "topic": "sport",
-  "body": "Sport o'yinida shikastlansangiz...",
+  "body": "Sport o'yinida shikastlansang...",
   "options": [
    "Davom etaman",
    "To'xtayman",
@@ -3819,7 +3819,7 @@
  {
   "id": "sport-uz-043",
   "topic": "sport",
-  "body": "Mashg'ulot rejangiz?",
+  "body": "Mashg'ulot rejang?",
   "options": [
    "Qat'iy",
    "Erkin",
@@ -3830,7 +3830,7 @@
  {
   "id": "sport-uz-044",
   "topic": "sport",
-  "body": "Sport bilan yangi yilni kutib olasiz?",
+  "body": "Sport bilan yangi yilni kutib olasan?",
   "options": [
    "Ha, yangi maqsadlar",
    "Ba'zan",
@@ -3841,7 +3841,7 @@
  {
   "id": "sport-uz-045",
   "topic": "sport",
-  "body": "Sport yutuqlarini kuzatasizmi?",
+  "body": "Sport yutuqlarini kuzatasanmi?",
   "options": [
    "Doim",
    "Ba'zan",
@@ -3863,7 +3863,7 @@
  {
   "id": "sport-uz-047",
   "topic": "sport",
-  "body": "Sport chempionlaridan kim sizga yoqadi?",
+  "body": "Sport chempionlaridan kim senga yoqadi?",
   "options": [
    "Futbolchi",
    "Kurashchi",
@@ -3874,7 +3874,7 @@
  {
   "id": "sport-uz-048",
   "topic": "sport",
-  "body": "Sport oldidan siz...",
+  "body": "Sport oldidan sen...",
   "options": [
    "Isinish qilaman",
    "Choy ichaman",
@@ -3896,7 +3896,7 @@
  {
   "id": "sport-uz-050",
   "topic": "sport",
-  "body": "Sport turini o'zgartirasizmi?",
+  "body": "Sport turini o'zgartirasanmi?",
   "options": [
    "Tez-tez",
    "Kamdan-kam",
@@ -3918,7 +3918,7 @@
  {
   "id": "sport-uz-052",
   "topic": "sport",
-  "body": "Sport davomida eng ko'p nimadan zavqlanasiz?",
+  "body": "Sport davomida eng ko'p nimadan zavqlanasan?",
   "options": [
    "Natijadan",
    "Jarayondan",
@@ -3929,7 +3929,7 @@
  {
   "id": "sport-uz-053",
   "topic": "sport",
-  "body": "Sportga bolalikda qanday qaragansiz?",
+  "body": "Sportga bolalikda qanday qaragansan?",
   "options": [
    "Qiziqish",
    "Majburiyat",
@@ -3951,7 +3951,7 @@
  {
   "id": "sport-uz-055",
   "topic": "sport",
-  "body": "Sport yutuqlaringiz haqida gaplashasizmi?",
+  "body": "Sport yutuqlaring haqida gaplashasanmi?",
   "options": [
    "Faxrlanib",
    "Kamtarlik bilan",
@@ -3962,7 +3962,7 @@
  {
   "id": "sport-uz-056",
   "topic": "sport",
-  "body": "Qaysi sport turini sinab ko'rmoqchisiz?",
+  "body": "Qaysi sport turini sinab ko'rmoqchisan?",
   "options": [
    "Tennis",
    "Surf",
@@ -3995,7 +3995,7 @@
  {
   "id": "sport-uz-059",
   "topic": "sport",
-  "body": "Mashg'ulot orasida siz...",
+  "body": "Mashg'ulot orasida sen...",
   "options": [
    "Suv ichaman",
    "Telefon ko'raman",
@@ -4006,7 +4006,7 @@
  {
   "id": "sport-uz-060",
   "topic": "sport",
-  "body": "Sport bilan hayotingizda nima o'zgargan?",
+  "body": "Sport bilan hayotingda nima o'zgargan?",
   "options": [
    "Kuch",
    "Kayfiyat",
