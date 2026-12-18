@@ -11,7 +11,7 @@ const show = (count: number) => render(<I18nProvider><LevelProgress count={count
 describe('LevelProgress', () => {
   it.each([[0, 3, 'Silver'], [2, 1, 'Silver'], [3, 7, 'Gold'], [9, 1, 'Gold'], [10, 15, 'Diamond'], [24, 1, 'Diamond']])('with %i friends: %i more for %s, bar at the next goal', (count, need, level) => {
     show(count);
-    expect(screen.getByText(`${need} more baubles to reach ${level}`)).toBeTruthy();
+    expect(screen.getByText(`${need} more ${need === 1 ? "bauble" : "baubles"} to reach ${level}`)).toBeTruthy();
     expect(screen.getByText(`Next reward: the ${level} look of your tree`)).toBeTruthy();
     const bar = screen.getByRole('progressbar', { name: 'Tree level progress' });
     expect(bar.getAttribute('aria-valuenow')).toBe(String(count));

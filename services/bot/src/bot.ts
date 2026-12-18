@@ -1,6 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
-import { ct, links, nextWish, type FunnelEventName } from '@archajon/shared';
+import { ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
@@ -243,9 +243,9 @@ export function createBot(d: BotDeps): Bot {
     lines.push(body);
     const extra: string[] = [];
     const n = await playersCount();
-    if (n !== null && n > PLAYERS_MIN_SHOWN) extra.push(t(l, 'startPlayers').replace('{n}', String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')));
+    if (n !== null && n > PLAYERS_MIN_SHOWN) extra.push(tn(l, 'startPlayers', n).replace('{n}', String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')));
     const days = daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
-    if (days !== null) extra.push(t(l, 'startCountdown').replace('{n}', String(days)));
+    if (days !== null) extra.push(tn(l, 'startCountdown', days).replace('{n}', String(days)));
     if (extra.length) lines.push('', ...extra);
     return { text: lines.join('\n'), buttons: menu(l, main), howMain };
   }

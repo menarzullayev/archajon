@@ -1,5 +1,5 @@
 import type { Bot, Context } from 'grammy';
-import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, uzDative } from '@archajon/shared';
+import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
 import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type SentLetter, type TelegramPort } from './ports.js';
 
@@ -61,14 +61,14 @@ const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 
 export function homeView(l: Lang, s: LettersStatus, now: Date, zone: string | null): View {
   if (!s.hasTree) return { text: t(l, 'ltNoTree'), buttons: [] };   // bot.ts adds the Mini App button (it knows the link)
   const lines = [t(l, 'ltHead'), ''];
-  lines.push(s.state === 'none' ? t(l, 'ltStateNone') : s.state === 'waiting' ? fill(t(l, 'ltStateWaiting'), { n: s.total }) : s.state === 'openingDay' ? fill(t(l, 'ltStateOpening'), { n: s.total }) : fill(t(l, 'ltStateOpened'), { n: s.total, o: s.opened }));
+  lines.push(s.state === 'none' ? t(l, 'ltStateNone') : s.state === 'waiting' ? fill(tn(l, 'ltStateWaiting', s.total), { n: s.total }) : s.state === 'openingDay' ? fill(tn(l, 'ltStateOpening', s.total), { n: s.total }) : fill(tn(l, 'ltStateOpened', s.total), { n: s.total, o: s.opened }));
   if ((s.state === 'none' || s.state === 'waiting') && s.opensAt) {
     const c = countdown(s.opensAt, now);
     lines.push(fill(t(l, 'ltCountdown'), { d: c.d, h: c.h, date: dateIn(s.opensAt, zone) }));
   }
   const hint = s.latestHint ? hintOf(s.latestHint.letter, s.latestHint.words) : null;
   if (hint) lines.push(fill(t(l, 'ltHintLine'), { hint }));
-  lines.push('', t(l, 'ltHowTo'), '', fill(t(l, 'ltLeft'), { n: s.limits.remaining }));
+  lines.push('', t(l, 'ltHowTo'), '', fill(tn(l, 'ltLeft', s.limits.remaining), { n: s.limits.remaining }));
   return { text: lines.join('\n'), buttons: homeButtons(l) };
 }
 
@@ -84,11 +84,11 @@ const pager = (l: Lang, key: 'in' | 's', page: number, pages: number): Button[] 
 
 export function inboxView(l: Lang, all: InboxLetter[], zone: string | null, pageNo: number): View {
   const n = all.length;
-  if (n === 0) return { text: `${fill(t(l, 'ltInboxHead'), { n: 0 })}\n\n${t(l, 'ltInboxEmpty')}`, buttons: [backHome(l)] };
+  if (n === 0) return { text: `${fill(tn(l, 'ltInboxHead', 0), { n: 0 })}\n\n${t(l, 'ltInboxEmpty')}`, buttons: [backHome(l)] };
   // numbered in the order they were written (№1 = the oldest), newest first on screen
   const numbered = all.map((x, i) => ({ x, k: i + 1 })).reverse();
   const { items, page, pages } = pageOf(numbered, pageNo);
-  const lines = [fill(t(l, 'ltInboxHead'), { n }) + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
+  const lines = [fill(tn(l, 'ltInboxHead', n), { n }) + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
   const rows: Button[][] = [];
   for (const { x, k } of items) {
     const mark = x.blocked ? ' 🚫' : '';
@@ -193,10 +193,10 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           const inv = await d.api.invoice(uid, null).catch(() => null);
           if (inv) rows.push([{ text: fill(t(l, 'btnLtOpenStars'), { n: inv.stars }), url: inv.link }]);
           rows.push([{ text: t(l, 'btnBack'), callbackData: `lt:in:${page}` }]);
-          await show(ctx, { text: fill(t(l, 'ltOpenAll'), { n: closed, pts: POINT_COSTS.letters_unlock_all, stars: LETTER_UNLOCK_STARS.all }), buttons: rows });
+          await show(ctx, { text: fill(tn(l, 'ltOpenAll', closed), { n: closed, pts: POINT_COSTS.letters_unlock_all, stars: LETTER_UNLOCK_STARS.all }), buttons: rows });
           break;
         }
-        case 'oap': { const r = await d.api.unlockAll(uid); toast = await inbox(ctx, Number(a) || 0, fill(t(l, 'ltOpenedAll'), { n: r.opened })); break; }
+        case 'oap': { const r = await d.api.unlockAll(uid); toast = await inbox(ctx, Number(a) || 0, fill(tn(l, 'ltOpenedAll', r.opened), { n: r.opened })); break; }
         case 'b': { await d.api.block(uid, Number(a), b === '1'); toast = await inbox(ctx, Number(c) || 0, t(l, b === '1' ? 'ltBlockedDone' : 'ltUnblockedDone')); break; }
         case 'd': {
           const all = await d.api.sent(uid);
@@ -220,7 +220,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           let name = t(l, 'ltSelfName');
           if (!self) name = (await d.api.targets(uid)).targets.find((x) => x.treeId === a)?.name ?? t(l, 'ltAnon');
           await d.drafts.begin(uid, self ? 'self' : a!, name);
-          const left = fill(t(l, 'ltLeft'), { n: s.limits.remaining });
+          const left = fill(tn(l, 'ltLeft', s.limits.remaining), { n: s.limits.remaining });
           const text = self ? fill(t(l, 'ltAskSelf'), { date: dateIn(s.selfOpensAt ?? d.now(), await zone(ctx)), left }) : fill(t(l, 'ltAsk'), { name, nameGa: l === 'uz' ? uzDative(name) : name, left });
           await show(ctx, { text, buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] });
           break;
@@ -252,7 +252,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       }
       const r = await d.api.write(uid, treeId, dr.text, dr.target === 'self');
       await d.drafts.clear(uid);
-      await show(ctx, { text: `${fill(t(l, 'ltSealed'), { date: dateIn(r.opensAt, z) })}\n\n${fill(t(l, 'ltLeft'), { n: r.remaining })}`, buttons: [[{ text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }], backHome(l)] });
+      await show(ctx, { text: `${fill(t(l, 'ltSealed'), { date: dateIn(r.opensAt, z) })}\n\n${fill(tn(l, 'ltLeft', r.remaining), { n: r.remaining })}`, buttons: [[{ text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }], backHome(l)] });
     } catch (e) {
       const code = e instanceof LettersError ? e.code : '';
       if (code === 'LETTER_LIMIT_DAY' || code === 'LETTER_LIMIT_TREE' || code === 'BLOCKED') {
@@ -261,7 +261,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         const when = s ? whenIn(s.limits.resetsAt, z) : '';
         const text = code === 'BLOCKED' ? t(l, 'errLetterBlocked')
           : code === 'LETTER_LIMIT_DAY' ? fill(t(l, 'ltLimitDay'), { n: s?.limits.dailyLimit ?? LETTER_LIMITS.daily, when })
-          : fill(t(l, 'ltLimitTree'), { n: LETTER_LIMITS.perTree, when });
+          : fill(tn(l, 'ltLimitTree', LETTER_LIMITS.perTree), { n: LETTER_LIMITS.perTree, when });
         await show(ctx, { text, buttons: [backHome(l)] });
         return;
       }
