@@ -9,51 +9,26 @@ import { Tree } from '../tree/Tree.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button, IconButton } from '../ui/Button.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
-import { Card } from '../ui/Card.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { GateSheet } from '../ui/GateSheet.tsx';
-import { Icon, type IconName } from '../ui/icons.tsx';
+import { Icon } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Ring } from '../ui/Progress.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { ShareSheet } from '../ui/ShareSheet.tsx';
+import { MuteToggle } from '../ui/Toggles.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
+import { NightHome } from './home/NightHome.tsx';
 import { TreeReady } from './home/TreeReady.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
 let treeWasMissing = false; // Home showed "no tree yet" in this run: the next tree with no guesses is a fresh one, so celebrate it once
 /** For tests: start a fresh app run. */
 export const resetDeepLink = () => { deepLinkHandled = false; treeWasMissing = false; };
-
-const STEPS: [IconName, 'uiHow1' | 'uiHow2' | 'uiHow3'][] = [['sparkles', 'uiHow1'], ['share', 'uiHow2'], ['star', 'uiHow3']];
-
-/** The first screen of a person without a tree: the empty tree, the numbers (players above 1 000, days to New Year), how it works, and the one button. */
-function NoTreeHome({ stats, onCreate }: { stats: { players: number | null; days: number | null } | undefined; onCreate: () => void }) {
-  const { t } = useI18n();
-  return (
-    <>
-      <Screen align="center" title={t('uiHomeNoTree')} art={<Tree ornaments={[]} placeholders />}>
-        {(stats?.players != null || stats?.days != null) && (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            {stats.players != null && <Chip icon="user">{t('uiStatPlayers', { n: stats.players.toLocaleString('en-US').replace(/,/g, '\u00a0') })}</Chip>}
-            {stats.days != null && <Chip icon="star">{t('uiStatDays', { n: stats.days })}</Chip>}
-          </div>
-        )}
-        <Button variant="accent" trailing="arrowRight" onClick={onCreate}>{t('uiHomeCreate')}</Button>
-        <h2 className="mt-4 self-start text-h4">{t('uiHowTitle')}</h2>
-        <ol className="m-0 flex w-full list-none flex-col gap-2 p-0 text-start">
-          {STEPS.map(([icon, k], i) => (
-            <li key={k}><Card className="flex items-center gap-3 p-3"><span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={icon} size={20} /></span><span className="min-w-0">{i + 1}. {t(k)}</span></Card></li>
-          ))}
-        </ol>
-      </Screen>
-    </>
-  );
-}
 
 export function Home() {
   const { t } = useI18n();
@@ -91,13 +66,13 @@ export function Home() {
     treeWasMissing = true;
     return (
       <>
-        <NoTreeHome stats={stats.data} onCreate={() => setAskGate(true)} />
+        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} />
         <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => navigate('/create')} />
       </>
     );
   }
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NoTreeHome stats={stats.data} onCreate={() => navigate('/create')} />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
@@ -112,6 +87,7 @@ export function Home() {
             <BaubleAvatar name={data.ownerName} size={40} />
             <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>
             {balance.data && <Chip icon="bolt" tone="gold" className="shrink-0">{t('uiBalance', { n: balance.data.balance })}</Chip>}
+            <MuteToggle />
           </header>
           <Tree ornaments={data.ornaments} placeholders={data.ornaments.length === 0} />
         </div>

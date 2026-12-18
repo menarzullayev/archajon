@@ -35,7 +35,7 @@ const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) =>
 export function App({ launch }: { launch: TelegramLaunch }) {
   const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } }), []);
   const router = useMemo(() => createMemoryRouter([{
-    element: <Shell telegramScheme={launch.scheme} />,
+    element: <Shell />,
     children: [
       { path: '/', element: <Splash /> },
       { path: '/consent', element: <Consent /> },
@@ -71,7 +71,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/ai/history', element: <AiHistory /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
-  }]), [launch.scheme]);
+  }]), []);
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>

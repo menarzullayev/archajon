@@ -1,15 +1,15 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useGate } from '../api/hooks.ts';
 import { audio } from '../audio/index.tsx';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { nativeBackAvailable } from '../telegram/index.ts';
+import { applyFullscreen, nativeBackAvailable, screenMode, wantsFullscreen } from '../telegram/index.ts';
 import { IconButton } from './Button.tsx';
 import { Nav, TAB_ROUTES } from './Nav.tsx';
 import { GateWall, OfflineBanner } from './States.tsx';
 import { ToastProvider } from './Toast.tsx';
-import { MuteToggle, useApplyScheme, type Scheme } from './Toggles.tsx';
+import { useApplyScheme } from './Toggles.tsx';
 
 /** The per-screen app bar (Stitch): the screen's title (+ a back arrow only where Telegram draws none). `Screen` portals its <h1> into `slot`; `Back` sets `setBack`.
  *  `tab`: the screen is one of the five tabs (the tab bar is shown, so a screen's action sits in its content, not pinned). */
@@ -18,20 +18,21 @@ const BarContext = createContext<Bar>({ slot: null, setBack: () => {}, tab: fals
 export const useBar = () => useContext(BarContext);
 
 /** One shell for the whole app: the app bar and the tab bar are here once, screens only swap the middle. */
-export function Shell({ telegramScheme }: { telegramScheme: Scheme | null }) {
+export function Shell() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { boot } = useBoot();
-  const showBar = pathname !== '/'; // the splash is full-bleed, no bar
+  const showBar = pathname !== '/' && pathname !== '/home'; // the splash and the Archa tab are full-bleed scenes with their own top row
   const tab = TAB_ROUTES.includes(pathname);
+  useEffect(() => { if (boot.status === 'ready') applyFullscreen(wantsFullscreen(screenMode(), pathname)); }, [pathname, boot.status]);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [back, setBack] = useState<string | null>(null);
   // a person who has not given the terms and an age yet sees one clean screen on the tabs that need them (Home has its own first screen)
   const gated = tab && pathname !== '/home' && boot.status === 'ready';
   const gate = useGate(gated);
   const walled = gated && gate.open === false;   // a disabled query still returns what other screens cached: only look when this route needs the gate
-  useApplyScheme(telegramScheme);
+  useApplyScheme(pathname === '/home');
   return (
     <ToastProvider>
       {/* the first tap anywhere starts the music (browser autoplay rule) */}
@@ -41,7 +42,6 @@ export function Shell({ telegramScheme }: { telegramScheme: Scheme | null }) {
           <header className="flex min-h-14 items-center gap-2 px-edge py-2">
             {back && !nativeBackAvailable() && <IconButton icon="back" label={t('uiBack')} onClick={() => navigate(back, { replace: true })} className="shrink-0" />}
             <div ref={setSlot} className="flex min-w-0 flex-1 items-center" />
-            {pathname === '/home' && <MuteToggle />}
           </header>
         )}
         <BarContext.Provider value={{ slot: showBar ? slot : null, setBack, tab }}>

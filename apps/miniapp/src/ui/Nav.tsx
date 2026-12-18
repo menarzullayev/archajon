@@ -1,20 +1,20 @@
+import { EnvelopeSimpleOpen, Star, TreeEvergreen, Trophy, UserCircle, type Icon } from '@phosphor-icons/react';
 import { NavLink } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
-import { Icon, type IconName } from './icons.tsx';
 
 /** The five tab routes: the tab bar is shown on exactly these. */
 export const TAB_ROUTES: readonly string[] = ['/home', '/board', '/letters', '/store', '/profile'];
 
-const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavLetters' | 'uiNavStore' | 'uiNavProfile', IconName][] = [['/home', 'uiNavTree', 'tree'], ['/board', 'uiNavBoard', 'podium'], ['/letters', 'uiNavLetters', 'mail'], ['/store', 'uiNavStore', 'store'], ['/profile', 'uiNavProfile', 'user']];
+const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavLetters' | 'uiNavStore' | 'uiNavProfile', Icon][] = [['/home', 'uiNavTree', TreeEvergreen], ['/board', 'uiNavBoard', Trophy], ['/letters', 'uiNavLetters', EnvelopeSimpleOpen], ['/store', 'uiNavStore', Star], ['/profile', 'uiNavProfile', UserCircle]];
 
-/** Bottom tab bar (one instance, in Shell): 68 px, 24 px icon over a 12 px label, the active tab sits in a raised pill with gold text. */
+/** Bottom tab bar (one instance, in Shell): 68 px, frosted glass over the scene, Phosphor Duotone icons (2026-12-19 decision), the active tab in a gold pill. */
 export function Nav() {
   const { t } = useI18n();
   return (
-    <nav aria-label={t('uiNavLabel')} className="sticky bottom-0 z-10 flex h-tabbar shrink-0 items-stretch border-t border-line bg-bg py-1">
-      {ITEMS.map(([to, k, icon]) => (
-        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-0 text-xs font-semibold leading-tight ${isActive ? 'bg-surface-2 text-accent-text' : 'text-muted'}`}>
-          <Icon name={icon} size={24} /><span data-nav-label className="max-w-full text-center">{t(k)}</span>
+    <nav aria-label={t('uiNavLabel')} className="sticky bottom-0 z-10 flex h-tabbar shrink-0 items-stretch border-t border-white/10 bg-bg/75 py-1 backdrop-blur-md">
+      {ITEMS.map(([to, k, Glyph]) => (
+        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0 text-xs font-bold leading-tight ${isActive ? 'bg-accent/15 text-accent-text' : 'text-muted'}`}>
+          <Glyph size={26} weight="duotone" aria-hidden /><span data-nav-label className="max-w-full text-center">{t(k)}</span>
         </NavLink>
       ))}
     </nav>

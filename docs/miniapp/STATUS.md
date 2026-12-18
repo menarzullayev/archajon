@@ -216,3 +216,10 @@ Topshiriq 4 ta edi; birinchi PR (#43) da faqat hamyon tarixi qurildi, qolgan 3 t
 - A person without the terms and age sees one clean block on Board, Letters, Store and Profile (`GateWall`), not the screen behind it.
 - Language: the account, then this device, else Uzbek. The Telegram app language is not used (Q-N5).
 
+
+### First screen: night scene (owner decisions 1-10, 2026-12-19; notes in archa-tahlil/raqobat/birinchi-ekran/MUHOKAMA-2026-12-19.md)
+- **Look:** "Tungi sehr" is the default for everyone (dark; Telegram's own light scheme no longer switches the app, a stored choice still does). Nunito everywhere (Mini App and admin), Arabic in Cairo. Tab bar: frosted glass, Phosphor Duotone icons; promise chips: Fluent 3D emoji (`public/emoji/*.webp`). Licences: owner checks.
+- **Tree:** the landing hero's glowing particle tree (`tree/glowScene.ts`, copied from `apps/landing/src/glow-scene.ts` + background option + intro + `skipIntro`) replaces the r3f `TreeScene` (removed with `@react-three/fiber`). Baubles carry the friends' names. Runs with WebGL2, no reduced motion, no data saver; else the flat tree.
+- **No tree yet (`home/NightHome.tsx`):** full-screen scene: a fixed aurora sky, the question on top, the tree in the middle, one frosted panel with the live countdown to Tashkent midnight (only while `/v1/stats` gives `days`), the gold button and three promises. First visit: 2.2 s build-up, then "Salom, {name}!" and the person's own bauble; later visits 0.6 s; a tap skips it. The "how it works" list is gone from this screen.
+- **Full screen (Bot API 8.0):** Settings > "To'liq ekran": on the Archa tab only (default), everywhere, or off; the app header is not drawn on the Archa tab. To be checked on Android and Telegram Web before the default is final.
+- **Bundle:** main chunk limit 290 -> 300 kB (main was 290.0; Phosphor ~5 kB, texts and screen ~2.6 kB). Lazy tree chunk 242.6 -> 150.8 kB (limit 260 -> 170). CSS 12.2 -> 10.1 kB.
