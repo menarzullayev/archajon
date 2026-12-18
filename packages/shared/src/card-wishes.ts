@@ -183,7 +183,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'Құрметті ұстаз, берген біліміңіз үшін рахмет. Жаңа жылда денсаулық пен шәкірттеріңіздің жетістігін тілеймін!',
       'Қымбатты ұстаз, еңбегіңіз болашақтың негізі. Жаңа жыл сізге бақыт пен сабыр берсін!',
       'Ұстазым, сізден алған әр сабақ өмірімді нұрландырды. Жаңа жыл құтты болсын!',
-      'Құрметті ұстаз, ісіңізге береке, отбасыңызға бақыт, өзіңізге ұзақ ғұмыр тілеймін. Жаңа жылмен!',
+      'Құрметті ұстаз, еңбегіңізге береке, отбасыңызға бақыт, өзіңізге ұзақ ғұмыр тілеймін. Жаңа жылыңыз құтты болсын!',
       'Ұстаз, сізбен оқыған жылдарым ең жақсы жылдарым болды. Жаңа жылда арманыңыз орындалсын!',
     ],
     colleague: [
@@ -202,7 +202,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
     ],
     family: [
       'Қымбатты отбасым, жаңа жылда үйіміз тыныш, дастарханымыз мол, жүрегіміз шат болсын!',
-      'Отбасым менің ең үлкен байлығым. Жаңа жыл барлығымызға денсаулық пен бақыт әкелсін!',
+      'Отбасым — менің ең үлкен байлығым. Жаңа жыл барлығымызға денсаулық пен бақыт әкелсін!',
       'Жақындарым, жаңа жылда әрдайым бірге, тату болайық. Жаңа жыл құтты болсын!',
       'Отбасымызға жаңа жылда береке, мейірім және қуанышты күндер тілеймін!',
       'Бәріміз аман болып, тағы бір дастарханның басына жиналайық. Жаңа жылмен, отбасым!',
@@ -234,7 +234,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'Устоди муҳтарам, барои донишҳои додаатон ташаккур. Дар соли нав саломатӣ ва муваффақияти шогирдонатонро орзу дорам!',
       'Устоди азиз, заҳмататон бунёди оянда аст. Соли нав ба шумо хушбахтӣ ва сабр бахшад!',
       'Устодам, ҳар дарсе, ки аз шумо гирифтам, дар зиндагиам нур шуд. Соли нав муборак!',
-      'Устоди муҳтарам, ба кортон баракат, оилаатон хушбахтӣ ва худатон умри дароз орзу мекунам. Бо соли нав!',
+      'Устоди муҳтарам, ба коратон баракат, ба оилаатон хушбахтӣ ва ба худатон умри дароз орзу мекунам. Соли нав муборак!',
       'Устод, солҳои хондан назди шумо беҳтарин солҳои ман буданд. Дар соли нав орзуҳоятон амалӣ шавад!',
     ],
     colleague: [
@@ -256,7 +256,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'Оилаам сарвати бузургтарини ман аст. Соли нав ба ҳамаамон саломатӣ ва хушбахтӣ орад!',
       'Наздиконам, дар соли нав ҳамеша якҷоя ва иттифоқ бошем. Соли нав муборак!',
       'Ба оилаамон дар соли нав баракат, меҳру оқибат ва рӯзҳои шодмон орзу мекунам!',
-      'Ҳамаамон сиҳату саломат шуда, боз дар атрофи як дастурхон ҷамъ оем. Бо соли нав, оилаам!',
+      'Ҳамаамон сиҳату саломат бошем ва боз дар атрофи як дастурхон ҷамъ оем. Соли нав муборак, оилаам!',
     ],
   },
   tr: {
@@ -270,7 +270,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
     mother: [
       'Annem, sevgin benim en büyük hazinem. Yeni yılda sağlıkla kal!',
       'Sevgili annem, her günün sevinçle, her gecen huzurla dolsun. Yeni yılın kutlu olsun!',
-      'Annem, sana uzun ömür, sağlam sağlık ve çocuklarının mutluluğunu görmeyi diliyorum!',
+      'Annem, sana uzun ömür, sağlık ve çocuklarının mutluluğunu görmeyi diliyorum!',
       'Dünyanın en iyi annesi sensin! Yeni yılda sofran bereketli, gönlün aydınlık olsun!',
       'Annem, sensiz hiçbir bayram bayram değil. Yeni yıl sana bahar gibi yeni güç versin!',
     ],
@@ -282,10 +282,10 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'Babacığım, ilgin ve sevgin için teşekkürler. Yeni yılın kutlu olsun!',
     ],
     teacher: [
-      'Sevgili öğretmenim, verdiğin bilgiler için teşekkürler. Yeni yılda sağlık ve öğrencilerinin başarısını diliyorum!',
+      'Sevgili öğretmenim, bana öğrettikleriniz için teşekkür ederim. Yeni yılda size sağlık, öğrencilerinize başarı diliyorum!',
       'Değerli öğretmenim, emeğin geleceğin temelidir. Yeni yıl sana mutluluk ve sabır versin!',
       'Öğretmenim, senden aldığım her ders hayatıma ışık oldu. Yeni yılın kutlu olsun!',
-      'Sevgili öğretmenim, işine bereket, ailene mutluluk, kendine uzun ömür diliyorum. Yeni yılın kutlu olsun!',
+      'Sevgili öğretmenim, işinizde bereket, ailenize mutluluk, size uzun ömür diliyorum. Yeni yılınız kutlu olsun!',
       'Öğretmenim, senin öğrencin olduğum yıllar en güzel yıllarımdı. Yeni yılda hayallerin gerçekleşsin!',
     ],
     colleague: [
@@ -303,7 +303,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'Sen varsan kışın bile bahar. Yeni yılda birlikte mutlu olalım, sevgilim!',
     ],
     family: [
-      'Sevgili ailem, yeni yılda evimiz huzurlu, sofram bereketli, yüreğimiz neşeli olsun!',
+      'Sevgili ailem, yeni yılda evimiz huzurla, soframız bereketle, yüreğimiz neşeyle dolsun!',
       'Ailem benim en büyük hazinem. Yeni yıl hepimize sağlık ve mutluluk getirsin!',
       'Sevdiklerim, yeni yılda hep birlikte, hep uyum içinde olalım. Yeni yılımız kutlu olsun!',
       'Ailemize yeni yılda bereket, sevgi ve sevinçli günler diliyorum!',
@@ -336,7 +336,7 @@ export const CARD_WISHES: Record<Lang, Record<CardKind, readonly string[]>> = {
       'أستاذي الفاضل، شكرًا على علمك. أتمنى لك الصحة ونجاح طلابك في العام الجديد!',
       'أستاذي العزيز، جهدك أساس المستقبل. ليمنحك العام الجديد السعادة والصبر!',
       'أستاذي، كل درس تعلمته منك صار نورًا في حياتي. كل عام وأنت بخير!',
-      'أستاذي الفاضل، أتمنى لك البركة في عملك والسعادة لأسرتك وطول العمر. بمناسبة العام الجديد!',
+      'بمناسبة العام الجديد، أتمنى لك البركة في عملك والسعادة لأسرتك وطول العمر.',
       'أستاذي، سنوات دراستي معك كانت أجمل سنواتي. لتتحقق أحلامك في العام الجديد!',
     ],
     colleague: [

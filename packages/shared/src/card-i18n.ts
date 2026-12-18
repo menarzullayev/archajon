@@ -81,14 +81,14 @@ const en: CardTexts = {
 };
 
 const kk: CardTexts = {
-  askName: '🎁 Құттықтау хаты\n\nХат кімге? Атын жазыңыз (мысалы: Азиза).', nameLong: 'Аты ұзын: 24 әріптен аспасын.', nameChars: 'Аты тек әріптен тұрсын (сансыз, сілтемесіз, белгісіз). Қайта жазыңыз.', nameBlocked: 'Бұл атты қолдануға болмайды. Басқасын жазыңыз.',
+  askName: '🎁 Құттықтау хаты\n\nХат кімге? Атын жазыңыз (мысалы: Азиза).', nameLong: 'Аты ұзын: 24 әріптен аспасын.', nameChars: 'Аты тек әріптерден тұруы керек (сандар, сілтемелер және арнайы таңбалар болмауы тиіс). Қайта жазыңыз.', nameBlocked: 'Бұл атты қолдануға болмайды. Басқасын жазыңыз.',
   askKind: '{name} сізге кім болады?', askDesign: 'Дизайнды таңдаңыз:', askStyle: 'Жазу стилін таңдаңыз:',
-  rendering: '⏳ Хат сызылуда...', renderFail: 'Хатты сызу мүмкін болмады. Сәлден кейін қайталап көріңіз.', animating: '🎬 Анимация дайындалуда (10-40 секунд)...', animFail: 'Анимация шықпады. Ұпай алынбады, қайта көріңіз.', tooMany: 'Тым көп әрекет. Сәлден кейін қайталаңыз.', stale: 'Бұл түйме ескірген. /karta', noCard: 'Хат табылмады. /karta',
-  caption: 'Өзіңіз де хат жасаңыз: {link}',
+  rendering: '⏳ Ашықхат жасалуда...', renderFail: 'Ашықхатты жасау мүмкін болмады. Сәлден кейін қайталап көріңіз.', animating: '🎬 Анимация дайындалуда (10-40 секунд)...', animFail: 'Анимация шықпады. Ұпай алынбады, қайта көріңіз.', tooMany: 'Тым көп әрекет. Сәлден кейін қайталаңыз.', stale: 'Бұл түйме ескірген. /karta', noCard: 'Ашықхат табылмады. /karta',
+  caption: 'Өзіңіз де ашықхат жасаңыз: {link}',
   btnShare: '📤 Жіберу', btnOtherWish: '🔄 Басқа тілек', btnAiWish: '✨ AI тілек', btnRename: '✏️ Атын өзгерту', btnDesign: '🎨 Дизайн', btnAnimate: '🎬 Анимация', btnCancel: '✖️ Бас тарту', btnContinue: 'Жалғастыру', btnWallet: '💰 Әмиян',
   markOn: '🏷 Белгі: қосулы', markOff: '🏷 Белгі: өшірулі', markChanged: 'Баптау сақталды',
   unlockAsk: '🔒 «{design}» премиум дизайн. Бір рет ⭐{stars} төлеп, шектеусіз пайдаланыңыз.', btnUnlock: '⭐ {stars} арқылы ашу', unlocked: '✅ «{design}» дизайны ашылды. Енді шектеусіз.', unlockFail: 'Төлем сілтемесін ашу мүмкін болмады. Сәлден кейін қайталаңыз.', owned: 'Бұл дизайн сізде бар.',
-  aiLeft: '✨ AI тілек жазылуда. Бүгін тегін: {n} қалды', aiPaid: '✨ AI тілек жазылуда. 1 ұпай алынды', aiNoPoints: 'AI тілекке 1 ұпай керек, балансыңыз жетпейді.', aiFailed: 'AI тілек шықпады, дайын тілек қойылды. Ұпай алынбады.', aiRejected: 'AI жазған тілек сәйкес келмеді, дайын тілек қойылды. Ұпай қайтарылды.',
+  aiLeft: '✨ AI тілек жасалуда. Бүгін тегін қалды: {n}', aiPaid: '✨ AI тілек жазылуда. 1 ұпай алынды', aiNoPoints: 'AI тілек жасау үшін 1 ұпай қажет, балансыңыздағы ұпай жеткіліксіз.', aiFailed: 'AI тілек шықпады, дайын тілек қойылды. Ұпай алынбады.', aiRejected: 'AI жазған тілек сәйкес келмеді, дайын тілек қойылды. Ұпай қайтарылды.',
   videoFree: '🎬 Бірінші анимация тегін', videoPaid: '🎬 Анимация басталды. 2 ұпай алынды', videoPro: '🎬 Анимация басталды (Pro: шектеусіз)', videoNoPoints: 'Анимацияға 2 ұпай керек, балансыңыз жетпейді.',
   inlineTitle: 'Құттықтау хатымды жіберу', inlineDesc: 'Дайын хатты чатқа жіберіңіз',
   menuCard: '🎁 Құттықтау хаты',
@@ -101,7 +101,7 @@ const kk: CardTexts = {
 };
 
 const tg: CardTexts = {
-  askName: '🎁 Корти табрикӣ\n\nКорт барои кист? Номашро нависед (масалан: Азиза).', nameLong: 'Ном дароз аст: то 24 ҳарф нависед.', nameChars: 'Ном танҳо аз ҳарф иборат бошад (бе рақам, истинод ва аломат). Бори дигар нависед.', nameBlocked: 'Ин номро истифода бурдан мумкин нест. Дигареро нависед.',
+  askName: '🎁 Корти табрикӣ\n\nКорт барои кист? Номашро нависед (масалан: Азиза).', nameLong: 'Ном дароз аст: то 24 ҳарф нависед.', nameChars: 'Ном бояд танҳо аз ҳарфҳо иборат бошад (бе рақам, истинод ва аломатҳои махсус). Бори дигар нависед.', nameBlocked: 'Ин номро истифода бурдан мумкин нест. Дигареро нависед.',
   askKind: '{name} барои шумо кист?', askDesign: 'Тарроҳиро интихоб кунед:', askStyle: 'Услуби хатро интихоб кунед:',
   rendering: '⏳ Корт кашида истодааст...', renderFail: 'Кортро кашидан муяссар нашуд. Баъдтар бори дигар кӯшиш кунед.', animating: '🎬 Аниматсия омода мешавад (10-40 сония)...', animFail: 'Аниматсия набаромад. Хол гирифта нашуд, бори дигар кӯшиш кунед.', tooMany: 'Кӯшишҳо бисёранд. Баъдтар бори дигар кӯшиш кунед.', stale: 'Ин тугма кӯҳна шудааст. /karta', noCard: 'Корт ёфт нашуд. /karta',
   caption: 'Шумо ҳам корт созед: {link}',
@@ -127,9 +127,9 @@ const tr: CardTexts = {
   caption: 'Siz de kart yapın: {link}',
   btnShare: '📤 Gönder', btnOtherWish: '🔄 Başka dilek', btnAiWish: '✨ YZ dileği', btnRename: '✏️ Adı değiştir', btnDesign: '🎨 Tasarım', btnAnimate: '🎬 Animasyon', btnCancel: '✖️ İptal', btnContinue: 'Devam et', btnWallet: '💰 Cüzdan',
   markOn: '🏷 İşaret: açık', markOff: '🏷 İşaret: kapalı', markChanged: 'Ayar kaydedildi',
-  unlockAsk: '🔒 «{design}» premium bir tasarım. Bir kez ⭐{stars} ödeyin ve sınırsız kullanın.', btnUnlock: '⭐ {stars} ile aç', unlocked: '✅ «{design}» tasarımı açıldı. Artık sınırsız.', unlockFail: 'Ödeme bağlantısı açılamadı. Biraz sonra tekrar deneyin.', owned: 'Bu tasarım sizde var.',
-  aiLeft: '✨ YZ dileği yazılıyor. Bugün ücretsiz: {n} kaldı', aiPaid: '✨ YZ dileği yazılıyor. 1 puan alındı', aiNoPoints: 'YZ dileği için 1 puan gerekli, bakiyeniz yetmiyor.', aiFailed: 'YZ dileği olmadı, hazır bir dilek kondu. Puan alınmadı.', aiRejected: 'YZ dileği uygun olmadı, hazır bir dilek kondu. Puan iade edildi.',
-  videoFree: '🎬 İlk animasyon ücretsiz', videoPaid: '🎬 Animasyon başladı. 2 puan alındı', videoPro: '🎬 Animasyon başladı (Pro: sınırsız)', videoNoPoints: 'Animasyon için 2 puan gerekli, bakiyeniz yetmiyor.',
+  unlockAsk: '🔒 «{design}» premium bir tasarımdır. Bir kez ⭐{stars} ödeyerek tasarımı sınırsız kullanabilirsiniz.', btnUnlock: '⭐ {stars} ile aç', unlocked: '✅ «{design}» tasarımı açıldı. Artık sınırsız.', unlockFail: 'Ödeme bağlantısı açılamadı. Biraz sonra tekrar deneyin.', owned: 'Bu tasarım sizde var.',
+  aiLeft: '✨ YZ dileği oluşturuluyor. Bugün kalan ücretsiz hakkınız: {n}', aiPaid: '✨ YZ dileği yazılıyor. 1 puan alındı', aiNoPoints: 'YZ dileği için 1 puan gerekiyor; bakiyeniz yetersiz.', aiFailed: 'YZ dileği oluşturulamadı; hazır bir dilek kullanıldı. Puan tahsil edilmedi.', aiRejected: 'YZ dileği uygun olmadı, hazır bir dilek kondu. Puan iade edildi.',
+  videoFree: '🎬 İlk animasyon ücretsiz', videoPaid: '🎬 Animasyon başladı. 2 puan alındı', videoPro: '🎬 Animasyon başladı (Pro: sınırsız)', videoNoPoints: 'Animasyon için 2 puan gerekiyor; bakiyeniz yetersiz.',
   inlineTitle: 'Tebrik kartımı gönder', inlineDesc: 'Hazır kartı bir sohbete gönderin',
   menuCard: '🎁 Tebrik kartı',
   btnRetry: '🔄 Tekrar dene',
@@ -148,7 +148,7 @@ const ar: CardTexts = {
   btnShare: '📤 إرسال', btnOtherWish: '🔄 أمنية أخرى', btnAiWish: '✨ أمنية بالذكاء الاصطناعي', btnRename: '✏️ تغيير الاسم', btnDesign: '🎨 التصميم', btnAnimate: '🎬 حركة', btnCancel: '✖️ إلغاء', btnContinue: 'متابعة', btnWallet: '💰 المحفظة',
   markOn: '🏷 العلامة: مفعّلة', markOff: '🏷 العلامة: متوقفة', markChanged: 'تم حفظ الإعداد',
   unlockAsk: '🔒 «{design}» تصميم مميز. ادفع ⭐{stars} مرة واحدة واستخدمه دون حدود.', btnUnlock: '⭐ فتح مقابل {stars}', unlocked: '✅ تم فتح تصميم «{design}». الآن دون حدود.', unlockFail: 'تعذّر فتح رابط الدفع. حاول مرة أخرى بعد قليل.', owned: 'هذا التصميم لديك بالفعل.',
-  aiLeft: '✨ تتم كتابة الأمنية. المتبقي مجانًا اليوم: {n}', aiPaid: '✨ تتم كتابة الأمنية. خُصمت نقطة واحدة', aiNoPoints: 'الأمنية بالذكاء الاصطناعي تكلّف نقطة واحدة ورصيدك لا يكفي.', aiFailed: 'فشلت الأمنية، وُضعت أمنية جاهزة. لم تُخصم نقاط.', aiRejected: 'لم تناسب الأمنية، وُضعت أمنية جاهزة. أُعيدت النقطة.',
+  aiLeft: '✨ تتم كتابة الأمنية. المتبقي مجانًا اليوم: {n}', aiPaid: '✨ تتم كتابة الأمنية. خُصمت نقطة واحدة', aiNoPoints: 'الأمنية بالذكاء الاصطناعي تكلّف نقطة واحدة ورصيدك لا يكفي.', aiFailed: 'تعذّر إنشاء الأمنية، لذا تم اختيار أمنية جاهزة. لم تُخصم أي نقاط.', aiRejected: 'لم تكن الأمنية مناسبة، لذا تم اختيار أمنية جاهزة. أُعيدت النقطة.',
   videoFree: '🎬 أول حركة مجانًا', videoPaid: '🎬 بدأت الحركة. خُصمت نقطتان', videoPro: '🎬 بدأت الحركة (Pro: دون حدود)', videoNoPoints: 'الحركة تكلّف نقطتين ورصيدك لا يكفي.',
   inlineTitle: 'إرسال بطاقتي', inlineDesc: 'أرسل البطاقة الجاهزة إلى محادثة',
   menuCard: '🎁 بطاقة تهنئة',
