@@ -5,7 +5,6 @@ import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../ap
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { Tree } from '../tree/Tree.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button, IconButton } from '../ui/Button.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
@@ -14,7 +13,6 @@ import { GateSheet } from '../ui/GateSheet.tsx';
 import { Icon } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Ring } from '../ui/Progress.tsx';
-import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { ShareSheet } from '../ui/ShareSheet.tsx';
 import { MuteToggle } from '../ui/Toggles.tsx';
@@ -22,7 +20,7 @@ import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
-import { NightHome } from './home/NightHome.tsx';
+import { NightHome, NightScene } from './home/NightHome.tsx';
 import { TreeReady } from './home/TreeReady.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
@@ -81,17 +79,16 @@ export function Home() {
   }
   return (
     <>
-      <Screen align="center" title={data.title || t('uiHomeTree')} art={
-        <div className="flex w-full flex-col gap-3">
-          <header className="flex items-center gap-3 text-start">
-            <BaubleAvatar name={data.ownerName} size={40} />
-            <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>
-            {balance.data && <Chip icon="bolt" tone="gold" className="shrink-0">{t('uiBalance', { n: balance.data.balance })}</Chip>}
-            <MuteToggle />
-          </header>
-          <Tree ornaments={data.ornaments} placeholders={data.ornaments.length === 0} />
-        </div>
-      }>
+      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0 }} top={<>
+        <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
+          <BaubleAvatar name={data.ownerName} size={40} />
+          <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>
+          {balance.data && <Chip icon="bolt" tone="gold" className="shrink-0">{t('uiBalance', { n: balance.data.balance })}</Chip>}
+          <MuteToggle />
+        </header>
+        <h1 className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black">{data.title || t('uiHomeTree')}</h1>
+      </>}>
+      <section className="page-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 text-center shadow-sheet backdrop-blur-xl">
         <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="user">{t('uiHomeFriendsN', { n: data.ornaments.length })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
         <LevelProgress count={data.guessCount} />
         <div className="flex w-full gap-2">
@@ -118,7 +115,8 @@ export function Home() {
           )}
           <RemovedGuesses items={removed} onRestored={(id) => setRemoved((x) => x.filter((r) => r.id !== id))} />
         </div>
-      </Screen>
+      </section>
+      </NightScene>
       <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (

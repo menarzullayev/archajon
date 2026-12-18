@@ -31,7 +31,7 @@ export function Screen({ title, hint, children, footer, art, align = 'start', st
         {children}
       </div>
       {slot && createPortal(heading, slot)}
-      {footer && !native && <div className={tab ? 'flex flex-col gap-2 pt-4' : 'pb-safe sticky bottom-0 flex flex-col gap-2 bg-bg pt-4 pb-1'}>{footer}</div>}
+      {footer && !native && <div className={tab ? 'flex flex-col gap-2 pt-4' : 'bleed-bar pb-safe sticky bottom-0 z-10 flex flex-col gap-2 pt-4 pb-1'}>{footer}</div>}
     </>
   );
 }

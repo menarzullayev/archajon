@@ -109,6 +109,17 @@ for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
   });
 }
 
+test('a wide window (Telegram Web full screen): the sky and the tab bar reach both edges, nothing scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await chooseLook(page, 'dark', 'uz');
+  await SCREENS.find((s) => s.name === 'home-tree')!.open(page);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  const sky = await page.locator('.night-sky').boundingBox();
+  expect(sky).toMatchObject({ x: 0, width: 1280 });
+  const bar = await page.locator('nav').evaluate((n) => { const r = getComputedStyle(n, '::before'); return [r.left, r.right]; });
+  expect(bar.every((v) => parseFloat(v) < -400)).toBe(true);   // the frosted bar's background spans past the 448 px column
+});
+
 /** The same launch with another Telegram app language. */
 const hashFor = (code: string) => `#tgWebAppData=${encodeURIComponent(INIT_DATA.replace('%22uz%22', `%22${code}%22`))}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
 
