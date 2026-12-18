@@ -1596,8 +1596,8 @@
     {
       "id": "AP35-consent-check-removed",
       "cap": "AP35",
-      "file": "services/api/src/app.ts",
-      "find": "if (!u.consented) throw new ApiError(403, 'CONSENT_REQUIRED');",
+      "file": "services/api/src/gate.ts",
+      "find": "if (!g.consented) throw new ApiError(403, 'CONSENT_REQUIRED');",
       "replace": "if (false) throw new ApiError(403, 'CONSENT_REQUIRED');",
       "pkg": "services/api",
       "tests": [
@@ -1608,8 +1608,8 @@
     {
       "id": "AP35-age-required-removed",
       "cap": "AP35",
-      "file": "services/api/src/app.ts",
-      "find": "if (u.age_band === null) throw new ApiError(403, 'AGE_REQUIRED');",
+      "file": "services/api/src/gate.ts",
+      "find": "if (g.age_band === null) throw new ApiError(403, 'AGE_REQUIRED');",
       "replace": "if (false) throw new ApiError(403, 'AGE_REQUIRED');",
       "pkg": "services/api",
       "tests": [
@@ -1620,8 +1620,8 @@
     {
       "id": "AP35-age-restricted-removed",
       "cap": "AP35",
-      "file": "services/api/src/app.ts",
-      "find": "if (u.age_band !== null && !u.age_ok) throw new ApiError(403, 'AGE_RESTRICTED');",
+      "file": "services/api/src/gate.ts",
+      "find": "if (g.age_band !== null && !g.age_ok) throw new ApiError(403, 'AGE_RESTRICTED');",
       "replace": "if (false) throw new ApiError(403, 'AGE_RESTRICTED');",
       "pkg": "services/api",
       "tests": [
@@ -1632,7 +1632,7 @@
     {
       "id": "AP35-stale-version-counts",
       "cap": "AP35",
-      "file": "services/api/src/app.ts",
+      "file": "services/api/src/gate.ts",
       "find": "(k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION})",
       "replace": "(k.kind = 'terms')",
       "pkg": "services/api",
@@ -1644,7 +1644,7 @@
     {
       "id": "AP35-revoked-counts",
       "cap": "AP35",
-      "file": "services/api/src/app.ts",
+      "file": "services/api/src/gate.ts",
       "find": "where k.user_id = u.id and k.granted",
       "replace": "where k.user_id = u.id",
       "pkg": "services/api",

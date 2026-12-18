@@ -2109,7 +2109,7 @@
           "status": "ok",
           "evidence": [
             "grep:services/api/src/routes/consent.ts::app.put('/v1/me/age'",
-            "grep:services/api/src/app.ts::AGE_RESTRICTED"
+            "grep:services/api/src/gate.ts::AGE_RESTRICTED"
           ]
         },
         "validation": {
@@ -2804,7 +2804,7 @@
           "status": "ok",
           "evidence": [
             "grep:services/api/src/app.ts::const GATE_OPEN",
-            "grep:services/api/src/app.ts::throw new ApiError(403, 'CONSENT_REQUIRED')"
+            "grep:services/api/src/gate.ts::throw new ApiError(403, 'CONSENT_REQUIRED')"
           ]
         },
         "validation": {
