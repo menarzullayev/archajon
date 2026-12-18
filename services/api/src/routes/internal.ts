@@ -8,6 +8,7 @@ import type { AppEnv, Ctx, Deps } from '../http.ts';
 import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
 import * as L from '../letters-core.ts';
 import * as K from '../link-letters.ts';
+import { assertGate, consentedSql } from '../gate.ts';
 import { AGE_BANDS } from './consent.ts';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
@@ -156,13 +157,11 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     const gate = async () => {
       const [g] = await sql<{ age_band: string | null; age_ok: boolean; consented: boolean; banned: boolean }[]>`
         select age_band, banned_at is not null as banned, core.age_ok(id) as age_ok,
-               (select count(*) = 2 from core.user_consents_current k where k.user_id = u.id and k.granted
-                  and ((k.kind = 'terms' and k.version = ${config.CONSENT_TERMS_VERSION}) or (k.kind = 'privacy' and k.version = ${config.CONSENT_PRIVACY_VERSION}))) as consented
+               ${consentedSql(sql, config)} as consented
         from core.users u where id = ${uid}`;
       return g ?? { age_band: null, age_ok: false, consented: false, banned: false };
     };
-    const gateError = (g: Awaited<ReturnType<typeof gate>>): string | null => (g.age_band !== null && !g.age_ok ? 'AGE_RESTRICTED' : !g.consented ? 'CONSENT_REQUIRED' : g.age_band === null ? 'AGE_REQUIRED' : null);
-    if (b.op === 'linkCreate' || b.op === 'linkClaim') { const g = await gate(); const e = g.banned ? null : gateError(g); if (e) throw new ApiError(403, e); }
+    if (b.op === 'linkCreate' || b.op === 'linkClaim') { const g = await gate(); if (!g.banned) assertGate(g); }
     if (b.op === 'gate') { const g = await gate(); return c.json({ consented: g.consented, band: g.age_band, ageOk: g.age_band !== null && g.age_ok }); }
     const [u] = await sql`select 1 from core.users where id = ${uid} and deleted_at is null and banned_at is null`;
     if (!u) throw new ApiError(404, 'NO_ACCOUNT');
