@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { SCREENS, chooseLook } from './screens.ts';
 
 // A mocked Telegram launch: the SDK reads the signed initData from the URL hash. The API is mocked too, so this only
 // proves the boot -> onboarding -> home path of the Mini App, not the real signature check (services/api tests cover that).
@@ -96,6 +97,17 @@ test('the terms and age sheet fits a phone screen without scrolling', async ({ p
   const scrolls = await sheet.evaluate((el) => [...el.querySelectorAll('*')].some((n) => n instanceof HTMLElement && getComputedStyle(n).overflowY === 'auto' && n.scrollHeight > n.clientHeight + 1));
   expect(scrolls).toBe(false);
 });
+
+for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+  test(`the first screen fits a short phone (360x650, Telegram header shown) without scrolling: ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 650 });
+    await chooseLook(page, 'dark', lang);
+    await SCREENS.find((s) => s.name === 'home-empty')!.open(page);
+    await expect(page.getByTestId('night-home')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight)).toBeLessThanOrEqual(0);
+  });
+}
 
 /** The same launch with another Telegram app language. */
 const hashFor = (code: string) => `#tgWebAppData=${encodeURIComponent(INIT_DATA.replace('%22uz%22', `%22${code}%22`))}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
