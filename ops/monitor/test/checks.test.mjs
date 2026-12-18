@@ -2,7 +2,7 @@ import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { backup, dbAndSchedules, disk, localPort, parseEnv, publicApp, publicHealth, runAll, scrub, supervisor, webhook } from '../checks.mjs';
+import { backup, dbAndSchedules, disk, localPort, parseEnv, publicApp, publicHealth, runAll, scrub, supervisor, systemdUnits, webhook } from '../checks.mjs';
 import { loadConfig, round } from '../monitor.mjs';
 
 const NOW = 1_800_000_000_000;
@@ -69,6 +69,25 @@ describe('probes', () => {
     const r = await supervisor(fakeDeps({}, { run: async () => { throw Object.assign(new Error('exit 3'), { stdout: broken }); } }), cfg);
     expect(r.detail).toContain('archajon-bot=FATAL');
     expect(r.detail).toContain('archajon-redis=MISSING');
+  });
+
+  it('systemd: all active ok; a non-active unit fails; stdout is read even on non-zero exit', async () => {
+    const scfg = { ...cfg, systemd: { units: ['archajon-api', 'archajon-bot', 'archajon-worker'] } };
+    const ok = await systemdUnits(fakeDeps({}, { run: async () => ({ stdout: 'active\nactive\nactive\n' }) }), scfg);
+    expect(ok.ok).toBe(true);
+    expect(ok.info).toBe('3 active');
+    const r = await systemdUnits(fakeDeps({}, { run: async () => { throw Object.assign(new Error('exit 3'), { stdout: 'active\nfailed\nactivating\n' }); } }), scfg);
+    expect(r.ok).toBe(false);
+    expect(r.detail).toContain('archajon-bot=failed');
+    expect(r.detail).toContain('archajon-worker=activating');
+  });
+
+  it('runAll uses the systemd check (not supervisor) when serviceManager is systemd', async () => {
+    const scfg = { ...cfg, serviceManager: 'systemd', systemd: { units: ['archajon-api'] } };
+    const deps = fakeDeps({}, { run: async (file) => ({ stdout: file === 'df' ? 'h\nx 1 1 999999999 1% /' : file === 'systemctl' ? 'active\n' : file.endsWith('psql') ? '{"schedules":[]}' : '' }) });
+    const ids = (await runAll(deps, scfg, env)).map((r) => r.id);
+    expect(ids).toContain('systemd');
+    expect(ids).not.toContain('supervisor');
   });
 
   it('disk: absolute free GB threshold', async () => {
