@@ -756,7 +756,7 @@
       "id": "I18N01-ru-key-missing",
       "cap": "I18N01",
       "file": "packages/shared/src/i18n/ru.ts",
-      "find": "  tempError: 'Временная ошибка. Попробуйте чуть позже.',\n",
+      "find": "  tempError: 'Временная ошибка. Попробуй чуть позже.',\n",
       "replace": "",
       "pkg": "packages/shared",
       "tests": [
