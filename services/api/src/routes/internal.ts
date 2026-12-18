@@ -7,6 +7,7 @@ import { track } from '../funnel.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
 import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
 import * as L from '../letters-core.ts';
+import * as K from '../link-letters.ts';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
@@ -15,6 +16,7 @@ export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE) })
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
 const Id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 /** ARCHA.63: what the bot may ask about a person's letters (one door, one op per call; the person is named in the path, the HMAC says the bot is asking). */
+const Profile = z.strictObject({ firstName: z.string().max(200), username: z.string().max(64).optional() });
 export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('status') }), z.strictObject({ op: z.literal('inbox') }), z.strictObject({ op: z.literal('sent') }), z.strictObject({ op: z.literal('targets') }),
   z.strictObject({ op: z.literal('write'), treeId: z.string().uuid(), body: z.string().trim().min(1).max(500), self: z.boolean().optional() }),
@@ -22,6 +24,12 @@ export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('invoice'), letterId: Id.optional() }),
   z.strictObject({ op: z.literal('block'), letterId: Id, on: z.boolean() }),
   z.strictObject({ op: z.literal('delete'), letterId: Id }),
+  // letters by link (migration 0046): the person needs no tree; `profile` creates the account row of someone who never opened the Mini App
+  z.strictObject({ op: z.literal('linkCreate'), body: z.string().trim().min(1).max(2000), anonymous: z.boolean(), profile: Profile }),
+  z.strictObject({ op: z.literal('linkClaim'), code: z.string().min(1).max(64), profile: Profile }),
+  z.strictObject({ op: z.literal('linkList') }),
+  z.strictObject({ op: z.literal('linkUnlock'), id: Id }), z.strictObject({ op: z.literal('linkBlock'), id: Id, on: z.boolean() }),
+  z.strictObject({ op: z.literal('linkReport'), id: Id }), z.strictObject({ op: z.literal('linkDelete'), id: Id }),
 ]);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -139,6 +147,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/letters', async (c) => {
     const uid = userId(c);
     const b = await json(c, LettersOp);
+    if (b.op === 'linkCreate' || b.op === 'linkClaim') await K.ensureUser(deps, uid, b.profile);
     const [u] = await sql`select 1 from core.users where id = ${uid} and deleted_at is null and banned_at is null`;
     if (!u) throw new ApiError(404, 'NO_ACCOUNT');
     switch (b.op) {
@@ -152,6 +161,13 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       case 'invoice': return c.json(await L.earlyInvoice(deps, uid, b.letterId ?? null), 201);
       case 'block': return c.json(await L.block(deps, uid, b.letterId, b.on));
       case 'delete': return c.json(await L.remove(deps, uid, b.letterId));
+      case 'linkCreate': return c.json(await K.create(deps, uid, b.body, b.anonymous), 201);
+      case 'linkClaim': return c.json(await K.claim(deps, uid, b.code));
+      case 'linkList': return c.json(await K.list(deps, uid));
+      case 'linkUnlock': return c.json(await K.unlock(deps, uid, b.id));
+      case 'linkBlock': return c.json(await K.block(deps, uid, b.id, b.on));
+      case 'linkReport': return c.json(await K.report(deps, uid, b.id));
+      case 'linkDelete': return c.json(await K.remove(deps, uid, b.id));
     }
   });
 }

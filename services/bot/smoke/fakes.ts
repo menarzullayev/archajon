@@ -21,5 +21,7 @@ export class FakeApiForSmoke implements ApiPort {
     status: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, inbox: async () => [], sent: async () => [], targets: async () => ({ targets: [], ownTreeId: null }),
     write: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, unlock: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, unlockAll: async () => { throw new LettersError(404, 'NO_ACCOUNT'); },
     invoice: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, block: async () => {}, remove: async () => {},
+    linkCreate: async () => { throw new LettersError(404, 'NO_ACCOUNT'); }, linkClaim: async () => { throw new LettersError(404, 'LINK_NOT_FOUND'); }, linkList: async () => ({ received: [], sent: [] }),
+    linkUnlock: async () => { throw new LettersError(404, 'NOT_FOUND'); }, linkBlock: async () => {}, linkReport: async () => {}, linkDelete: async () => {},
   };
 }

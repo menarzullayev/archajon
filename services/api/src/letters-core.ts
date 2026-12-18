@@ -43,7 +43,8 @@ export async function usage(d: Pick<Deps, 'sql' | 'ledger'>, uid: number, treeId
     with z as (select coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent') as tz),
          b as (select (date_trunc('day', now() at time zone tz) at time zone tz) as s,
                       ((date_trunc('day', now() at time zone tz) + interval '1 day') at time zone tz) as e from z)
-    select (select count(*)::int from core.letters l where l.author_id = ${uid} and l.created_at >= b.s) as total,
+    select (select count(*)::int from core.letters l where l.author_id = ${uid} and l.created_at >= b.s)
+           + (select count(*)::int from core.link_letters k where k.author_id = ${uid} and k.created_at >= b.s) as total,
            (select count(*)::int from core.letters l where l.author_id = ${uid} and l.created_at >= b.s and l.tree_id = ${treeId}::uuid) as tree,
            b.e as resets_at from b`;
   return { total: r!.total, tree: treeId ? r!.tree : 0, limit: pro ? LETTER_LIMITS.proDaily : LETTER_LIMITS.daily, perTree: LETTER_LIMITS.perTree, resetsAt: r!.resets_at.toISOString(), pro };
@@ -69,7 +70,7 @@ export async function writeLetter(d: Deps, uid: number, treeId: string, body: st
     const [c] = await tx<{ total: number; tree: number }[]>`
       with z as (select coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent') as tz),
            b as (select (date_trunc('day', now() at time zone tz) at time zone tz) as s from z)
-      select count(*)::int as total, count(*) filter (where l.tree_id = ${treeId}::uuid)::int as tree from core.letters l, b where l.author_id = ${uid} and l.created_at >= b.s`;
+      select count(*)::int + (select count(*)::int from core.link_letters k, b where k.author_id = ${uid} and k.created_at >= b.s) as total, count(*) filter (where l.tree_id = ${treeId}::uuid)::int as tree from core.letters l, b where l.author_id = ${uid} and l.created_at >= b.s`;
     if (c!.total >= u0.limit) throw new ApiError(429, 'LETTER_LIMIT_DAY');
     if (c!.tree >= LETTER_LIMITS.perTree) throw new ApiError(429, 'LETTER_LIMIT_TREE');
     const [row] = self

@@ -15,3 +15,4 @@ export * from './card-wishes.js';
 export * from './card-i18n.js';
 export * from './card-i18n64.js';
 export * from './uz-grammar.js';
+export * from './link-letter.js';

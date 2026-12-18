@@ -48,6 +48,7 @@ export interface BotDeps {
 
 const TreeId = z.string().uuid();
 const START_SIR = /^sir_(-?\d{1,20})$/;
+const START_LINK_LETTER = /^mk_([A-Za-z0-9_-]{16})$/;
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 /** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
 export const COMMANDS_PER_MINUTE = 10;
@@ -179,7 +180,7 @@ export function createBot(d: BotDeps): Bot {
   // ARCHA.63: the wishes box in the chat (status message, lists, writing a letter, opening early)
   const drafts = d.drafts ?? memoryDrafts();
   const lettersUi = registerLetters(bot, {
-    api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate,
+    api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate, botLink,
     reply: (ctx, text, buttons) => reply(ctx, text, buttons),
     zoneOf: async (ctx) => (statusSeen.get(ctx.update) ?? (ctx.from ? await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null) : null))?.timezone ?? null,
   });
@@ -275,6 +276,11 @@ export function createBot(d: BotDeps): Bot {
     if (sir && isPrivate(ctx)) {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
       return reply(ctx, t(l, 'sirOpen'), [[open(ctx, t(l, 'btnSir'), `g_${sir[1]}`)]]);
+    }
+    const mk = START_LINK_LETTER.exec(arg);
+    if (mk && isPrivate(ctx)) {   // letters by link: the first person who opens the link takes the letter
+      if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
+      return lettersUi.claim(ctx, mk[1]!);
     }
     if (arg === 'card' && card && isPrivate(ctx)) return card.begin(ctx);   // ARCHA.61: the link of the group message "make the card in the bot"
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;

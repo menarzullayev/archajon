@@ -6829,7 +6829,7 @@
         "tags": [
           "internal"
         ],
-        "summary": "The chat's letters: one op per call (status, inbox, sent, targets, write, unlock, unlockAll, invoice, block, delete); same rules as /v1 (bot, HMAC)",
+        "summary": "The chat's letters: one op per call (status, inbox, sent, targets, write, unlock, unlockAll, invoice, block, delete, link* = letters by link without a tree); same rules as /v1 (bot, HMAC)",
         "operationId": "postInternalUsersIdLetters",
         "security": [
           {
@@ -7023,6 +7023,177 @@
                       "letterId"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkCreate"
+                      },
+                      "body": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      "anonymous": {
+                        "type": "boolean"
+                      },
+                      "profile": {
+                        "type": "object",
+                        "properties": {
+                          "firstName": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "username": {
+                            "type": "string",
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "firstName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "body",
+                      "anonymous",
+                      "profile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkClaim"
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "profile": {
+                        "type": "object",
+                        "properties": {
+                          "firstName": {
+                            "type": "string",
+                            "maxLength": 200
+                          },
+                          "username": {
+                            "type": "string",
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "firstName"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "code",
+                      "profile"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkList"
+                      }
+                    },
+                    "required": [
+                      "op"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkUnlock"
+                      },
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkBlock"
+                      },
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "on": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id",
+                      "on"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkReport"
+                      },
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "linkDelete"
+                      },
+                      "id": {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    },
+                    "required": [
+                      "op",
+                      "id"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -7099,7 +7270,7 @@
             }
           },
           "404": {
-            "description": "error codes: NOT_FOUND, NO_ACCOUNT",
+            "description": "error codes: NOT_FOUND, NO_ACCOUNT, LINK_NOT_FOUND",
             "content": {
               "application/json": {
                 "schema": {
@@ -7117,7 +7288,25 @@
             }
           },
           "409": {
-            "description": "error codes: INSUFFICIENT_POINTS, SELF_SEALED, ALREADY_OPEN, NOTHING_TO_OPEN, OWN_LETTER",
+            "description": "error codes: INSUFFICIENT_POINTS, SELF_SEALED, ALREADY_OPEN, NOTHING_TO_OPEN, OWN_LETTER, LINK_TAKEN, OWN_LINK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "error codes: LINK_EXPIRED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7152,8 +7341,26 @@
               }
             }
           },
+          "422": {
+            "description": "error codes: LETTER_TEXT_INVALID, TEXT_BLOCKED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "429": {
-            "description": "error codes: LETTER_LIMIT_DAY, LETTER_LIMIT_TREE, TOO_MANY_OPEN_INVOICES",
+            "description": "error codes: LETTER_LIMIT_DAY, LETTER_LIMIT_TREE, LINK_PENDING_LIMIT, TOO_MANY_OPEN_INVOICES",
             "content": {
               "application/json": {
                 "schema": {

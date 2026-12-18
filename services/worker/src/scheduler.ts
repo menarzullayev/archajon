@@ -68,6 +68,13 @@ export const HANDLERS: Record<string, Handler> = {
       return queued;
     },
   },
+  'core.notify_opened_link_letters': {
+    run: async (c) => {
+      const rows = await c.port.query('core', 'select o_letter_id, o_queued from core.notify_opened_link_letters()');
+      if (rows.length > 0) c.log(`link letters opened: ${rows.length}`);   // counts only, never ids
+      return rows.length;
+    },
+  },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
   'ledger.run_reconciliation': {
     run: async (c) => {

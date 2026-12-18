@@ -1,7 +1,7 @@
 import type { Bot, Context } from 'grammy';
-import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, tn, uzDative } from '@archajon/shared';
+import { LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
-import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type SentLetter, type TelegramPort } from './ports.js';
+import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type LinkProfile, type LinkReceived, type LinkSent, type SentLetter, type TelegramPort } from './ports.js';
 
 /** ARCHA.63: the wishes box in the chat. All the views live here; bot.ts only wires `registerLetters` and the entry points. */
 export const LETTER_MAX_CHARS = 500;
@@ -28,6 +28,8 @@ export interface LettersDeps {
   /** the Mini App link (for "make a tree first") */
   open: (ctx: Context, text: string, param?: string) => Button;
   isPrivate: (ctx: Context) => boolean;
+  /** `https://t.me/<bot>`: the base of the share link (`?start=mk_<code>`) */
+  botLink: string;
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
@@ -54,6 +56,7 @@ const hintOf = (letter: string | null, words: string[]): string | null => (lette
 const homeButtons = (l: Lang, back = true): Button[][] => [
   [{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0' }, { text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }],
   [{ text: t(l, 'btnLtSent'), callbackData: 'lt:s:0' }, { text: t(l, 'btnLtShare'), switchInline: '' }],
+  [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }],
   ...(back ? [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] : []),
 ];
 const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }];
@@ -121,11 +124,50 @@ export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo
   return { text: lines.join('\n').trimEnd(), buttons: [...(dels.length ? [dels] : []), ...(pg.length ? [pg] : []), backHome(l)] };
 }
 
+/** Letters by link (migration 0046): the home of a person WITHOUT a tree (the tree owners reach the same views from the box). */
+export function linkHomeView(l: Lang, remaining: number): View {
+  return { text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }), buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
+}
+
+/** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_SIZE of each. */
+export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: LinkSent[] }, zone: string | null, pageNo: number, botLink: string): View {
+  const { received, sent } = data;
+  if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
+  const rcv = pageOf(received.map((x, i) => ({ x, k: i + 1 })).reverse(), pageNo);
+  const snt = pageOf(sent.map((x, i) => ({ x, k: sent.length - i })), pageNo);
+  const pages = Math.max(rcv.pages, snt.pages);
+  const page = Math.min(Math.max(0, pageNo), pages - 1);
+  const lines = [t(l, 'lkListHead') + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
+  const rows: Button[][] = [];
+  if (rcv.items.length) lines.push(fill(t(l, 'lkRecvHead'), { n: received.length }), '');
+  for (const { x, k } of rcv.items) {
+    const mark = x.blocked ? ' 🚫' : '';
+    if (x.opened) lines.push(`📩 №${k} · ${x.authorName ?? t(l, 'ltAnon')}${mark}:\n${x.body}`);
+    else lines.push(`🔒 №${k} · ${hintOf(x.hintLetter, x.hintWords) ?? t(l, 'ltAnon')} · ${dateIn(x.opensAt, zone)}${mark}`);
+    lines.push('');
+    const row: Button[] = [];
+    if (!x.opened) row.push({ text: fill(t(l, 'btnLtOpenOne'), { k }), callbackData: `lk:o:${x.id}:${page}` });
+    row.push({ text: fill(t(l, x.blocked ? 'btnLtUnblock' : 'btnLtBlock'), { k }), callbackData: `lk:b:${x.id}:${x.blocked ? 0 : 1}:${page}` }, { text: fill(t(l, 'btnLkReport'), { k }), callbackData: `lk:r:${x.id}:${page}` });
+    rows.push(row);
+  }
+  if (snt.items.length) lines.push(fill(t(l, 'lkSentHead'), { n: sent.length }), '');
+  const dels: Button[] = [];
+  for (const { x, k } of snt.items) {
+    const st = x.status === 'opened' ? t(l, 'lkStOpened') : x.status === 'sealed' ? fill(t(l, 'lkStSealed'), { date: dateIn(x.opensAt ?? x.createdAt, zone) }) : x.status === 'expired' ? t(l, 'lkStExpired') : fill(t(l, 'lkStWaiting'), { date: dateIn(x.expiresAt, zone) });
+    lines.push(`№${k} · ${x.anonymous ? t(l, 'ltAnon') : t(l, 'lkAsName')} · ${dateIn(x.createdAt, zone)}`, st, `«${clip(x.body, PREVIEW_CHARS)}»`);
+    if (x.status === 'waiting') lines.push(`🔗 ${botLink}?start=mk_${x.code}`);
+    lines.push('');
+    if (x.canDelete) dels.push({ text: fill(t(l, 'btnLtDelete'), { k }), callbackData: `lk:d:${x.id}:${page}` });
+  }
+  const nav: Button[] = [...(page > 0 ? [{ text: t(l, 'btnLtPrev'), callbackData: `lk:l:${page - 1}` }] : []), ...(page < pages - 1 ? [{ text: t(l, 'btnLtNext'), callbackData: `lk:l:${page + 1}` }] : [])];
+  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...(dels.length ? [dels] : []), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], backHome(l)] };
+}
+
 /** The numbers of letters in the inbox, as the lists show them (№1 = the oldest). */
 const numberOf = (all: { id: number }[], id: number): number => all.findIndex((x) => x.id === id) + 1;
 
 /** Wires the box into the bot; returns the entry point for /maktub and the menu button (`edit`: rewrite the pressed message instead of sending a new one). */
-export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context, edit: boolean) => Promise<void> } {
+export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context, edit: boolean) => Promise<void>; claim: (ctx: Context, code: string) => Promise<void> } {
   const uidOf = (ctx: Context): number => ctx.from!.id;
   const zone = (ctx: Context) => d.zoneOf(ctx).catch(() => null);
 
@@ -142,11 +184,22 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     let v: View;
     try {
       const s = await d.api.status(uidOf(ctx));
-      v = s.hasTree ? homeView(l, s, d.now(), await zone(ctx)) : noTree(ctx, l);
+      v = s.hasTree ? homeView(l, s, d.now(), await zone(ctx)) : linkHomeView(l, s.limits.remaining);
     } catch (e) {
-      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? noTree(ctx, l) : { text: t(l, 'tempError'), buttons: [] };
+      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? linkHomeView(l, LETTER_LIMITS.daily) : { text: t(l, 'tempError'), buttons: [] };
     }
     await show(ctx, v, edit);
+  };
+  const profileOf = (ctx: Context): LinkProfile => ({ firstName: ctx.from?.first_name ?? '', username: ctx.from?.username });
+  const linkErr = (l: Lang, e: unknown): string => {
+    const code = e instanceof LettersError ? e.code : '';
+    return code === 'LINK_TAKEN' ? t(l, 'errLinkTaken') : code === 'OWN_LINK' ? t(l, 'errOwnLink') : code === 'LINK_EXPIRED' ? t(l, 'errExpired') : code === 'LINK_NOT_FOUND' ? t(l, 'errNotFound')
+      : code === 'BLOCKED' ? t(l, 'errLetterBlocked') : code === 'LINK_PENDING_LIMIT' ? t(l, 'errLinkPending') : code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : t(l, 'tempError');
+  };
+  const linkList = async (ctx: Context, page: number, toast?: string) => {
+    const l = d.langOf(ctx);
+    await show(ctx, linkListView(l, await d.api.linkList(uidOf(ctx)), await zone(ctx), page, d.botLink));
+    return toast;
   };
   const failText = (l: Lang, e: unknown): string => (e instanceof LettersError && e.code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : e instanceof LettersError && e.code === 'ALREADY_OPEN' ? t(l, 'errAlreadyOpen') : e instanceof LettersError && e.code === 'NOTHING_TO_OPEN' ? t(l, 'errNothingToOpen') : e instanceof LettersError && e.code === 'SELF_SEALED' ? t(l, 'errSelfSealed') : t(l, 'tempError'));
 
@@ -241,6 +294,86 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     }
   });
 
+  /** The buttons of letters by link: write (draft target 'link'), choose the name, send, the lists, opening early, blocking, reporting, taking back. */
+  bot.callbackQuery(/^lk:/, async (ctx) => {
+    const l = d.langOf(ctx);
+    const uid = uidOf(ctx);
+    const [, op, a, b, c] = ctx.callbackQuery.data.split(':');   // lk:<op>:<a>:<b>:<c>
+    let toast: string | undefined;
+    try {
+      if (!ctx.callbackQuery.message || !d.isPrivate(ctx)) return;
+      switch (op) {
+        case 'new': {
+          const s = await d.api.status(uid).catch(() => null);   // no account yet = nothing written yet
+          const left = s?.limits.remaining ?? LETTER_LIMITS.daily;
+          if (left <= 0 && s) { await show(ctx, { text: fill(t(l, 'ltLimitDay'), { n: s.limits.dailyLimit, when: whenIn(s.limits.resetsAt, await zone(ctx)) }), buttons: [backHome(l)] }); break; }
+          await d.drafts.begin(uid, 'link', '');
+          await show(ctx, { text: fill(t(l, 'lkAsk'), { left: fill(t(l, 'ltLeft'), { n: left }) }), buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] });
+          break;
+        }
+        case 'go': {   // a = 1: with my name, 0: anonymous
+          const dr = await d.drafts.get(uid);
+          if (dr?.target !== 'link' || !dr.text) { await show(ctx, { text: t(l, 'ltExpired'), buttons: [backHome(l)] }); break; }
+          try {
+            const r = await d.api.linkCreate(uid, dr.text, a !== '1', profileOf(ctx));
+            await d.drafts.clear(uid);
+            const link = `${d.botLink}?start=mk_${r.code}`;
+            await show(ctx, {
+              text: fill(t(l, 'lkReady'), { link, left: fill(t(l, 'ltLeft'), { n: r.remaining }) }),
+              buttons: [[{ text: t(l, 'btnLkShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t(l, 'lkShareText'))}` }], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], backHome(l)],
+            });
+          } catch (e) {
+            const code = e instanceof LettersError ? e.code : '';
+            if (code === 'LETTER_LIMIT_DAY') {
+              await d.drafts.clear(uid);
+              const s = await d.api.status(uid).catch(() => null);
+              await show(ctx, { text: fill(t(l, 'ltLimitDay'), { n: s?.limits.dailyLimit ?? LETTER_LIMITS.daily, when: s ? whenIn(s.limits.resetsAt, await zone(ctx)) : '' }), buttons: [backHome(l)] });
+            } else if (code === 'LETTER_TEXT_INVALID' || code === 'TEXT_BLOCKED') { await d.drafts.clear(uid); await show(ctx, { text: t(l, 'errInvalid'), buttons: [backHome(l)] }); }
+            else if (code === 'LINK_PENDING_LIMIT') { await d.drafts.clear(uid); await show(ctx, { text: t(l, 'errLinkPending'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], backHome(l)] }); }
+            else throw e;   // a hiccup keeps the draft: the person presses the button again
+          }
+          break;
+        }
+        case 'l': toast = await linkList(ctx, Number(a) || 0); break;
+        case 'o': {
+          const k = (await d.api.linkList(uid)).received.findIndex((x) => x.id === Number(a)) + 1;
+          await show(ctx, { text: fill(t(l, 'lkOpenOne'), { k: k || Number(a), pts: POINT_COSTS.letter_unlock }), buttons: [[{ text: fill(t(l, 'btnLtOpenPts'), { n: POINT_COSTS.letter_unlock }), callbackData: `lk:op:${a}:${b}` }], [{ text: t(l, 'btnBack'), callbackData: `lk:l:${b}` }]] });
+          break;
+        }
+        case 'op': { await d.api.linkUnlock(uid, Number(a)); toast = await linkList(ctx, Number(b) || 0, t(l, 'ltOpenedOne')); break; }
+        case 'b': { await d.api.linkBlock(uid, Number(a), b === '1'); toast = await linkList(ctx, Number(c) || 0, t(l, b === '1' ? 'ltBlockedDone' : 'ltUnblockedDone')); break; }
+        case 'r': { await d.api.linkReport(uid, Number(a)); toast = await linkList(ctx, Number(b) || 0, t(l, 'lkReported')); break; }
+        case 'd': {
+          const sent = (await d.api.linkList(uid)).sent;
+          const i = sent.findIndex((x) => x.id === Number(a));
+          await show(ctx, { text: fill(t(l, 'ltDeleteAsk'), { k: i < 0 ? Number(a) : sent.length - i }), buttons: [[{ text: t(l, 'btnLtDeleteYes'), callbackData: `lk:dy:${a}:${b}` }, { text: t(l, 'btnLtCancel'), callbackData: `lk:l:${b}` }]] });
+          break;
+        }
+        case 'dy': { await d.api.linkDelete(uid, Number(a)); toast = await linkList(ctx, Number(b) || 0, t(l, 'ltDeleted')); break; }
+        default: break;
+      }
+    } catch (e) {
+      toast = linkErr(l, e);
+    } finally {
+      await d.tg.answerCallbackQuery(ctx.callbackQuery.id, toast);
+    }
+  });
+
+  /** `/start mk_<code>`: the first person to open the link takes the letter; the answer says when the envelope opens. */
+  const claim = async (ctx: Context, code: string) => {
+    const l = d.langOf(ctx);
+    const uid = uidOf(ctx);
+    try {
+      const r = await d.api.linkClaim(uid, code, profileOf(ctx));
+      const k = (await d.api.linkList(uid).catch(() => null))?.received.findIndex((x) => x.id === r.id) ?? -1;
+      const z = await zone(ctx);
+      await d.reply(ctx, fill(t(l, r.status === 'claimed' ? 'lkClaimed' : 'lkClaimedAgain'), { date: dateIn(r.opensAt, z), tz: z ?? DEFAULT_ZONE }),
+        [[{ text: t(l, 'btnLkReply'), callbackData: 'lk:new' }], [d.open(ctx, t(l, 'btnCreate'))], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }, { text: fill(t(l, 'btnLkReport'), { k: k < 0 ? r.id : k + 1 }), callbackData: `lk:r:${r.id}:0` }]]);
+    } catch (e) {
+      await d.reply(ctx, linkErr(l, e));
+    }
+  };
+
   const seal = async (ctx: Context, l: Lang, uid: number, dr: { target: string; name: string; text: string }) => {
     const z = await zone(ctx);
     try {
@@ -276,10 +409,16 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     if (!dr) return next();
     const l = d.langOf(ctx);
     const text = ctx.message.text.trim();
+    if (dr.target === 'link') {   // letter by link: the text is checked here for a friendly answer; the API checks again
+      const problem = linkLetterProblem(text);
+      if (problem) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'));
+      await d.drafts.setText(ctx.from.id, text);
+      return d.reply(ctx, fill(t(l, 'lkPickName'), { text: clip(text, LETTER_MAX_CHARS) }), [[{ text: t(l, 'btnLkName'), callbackData: 'lk:go:1' }, { text: t(l, 'btnLkAnon'), callbackData: 'lk:go:0' }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
+    }
     if ([...text].length > LETTER_MAX_CHARS) return d.reply(ctx, t(l, 'ltTooLong'));
     await d.drafts.setText(ctx.from.id, text);
     await d.reply(ctx, fill(t(l, 'ltPreview'), { text: clip(text, LETTER_MAX_CHARS), name: dr.name, nameGa: l === 'uz' ? uzDative(dr.name) : dr.name }), [[{ text: t(l, 'btnLtSeal'), callbackData: 'lt:seal' }, { text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
   });
 
-  return { open: home };
+  return { open: home, claim };
 }

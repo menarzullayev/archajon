@@ -103,6 +103,13 @@ export const ERRORS = {
   ALREADY_OPEN: e(409, 'errAlreadyOpen', 'api'),
   OWN_LETTER: e(409, 'errForbidden', 'api'),
   NO_ACCOUNT: e(404, 'errNotFound', 'api'),
+  // letters by link (migration 0046)
+  LINK_NOT_FOUND: e(404, 'errNotFound', 'api'),
+  LINK_EXPIRED: e(410, 'errExpired', 'api'),
+  LINK_TAKEN: e(409, 'errLinkTaken', 'api'),
+  OWN_LINK: e(409, 'errOwnLink', 'api'),
+  LINK_PENDING_LIMIT: e(429, 'errLinkPending', 'api'),
+  LETTER_TEXT_INVALID: e(422, 'errInvalid', 'api'),
   LETTER_TARGET_REQUIRED: e(422, 'errInvalid', 'ledger'),
   // ARCHA.35 tree privacy and web login
   TREE_CLOSED: e(403, 'errTreeClosed', 'api'),
