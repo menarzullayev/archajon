@@ -62,13 +62,14 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
   const [intro] = useState(() => (store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
   const [skip, setSkip] = useState(false);
   const [glow] = useState(canRunGlow);
+  const [shown, setShown] = useState(false); // the greeting waits for the tree (the 3D chunk can take a moment on a phone)
   const wrap = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const [lift, setLift] = useState(0);
   useEffect(() => { store.set(INTRO_KEY, '1'); }, []);
   // the glowing scene is drawn from the top of the screen down to the tab bar, so the edges of its glow are never seen; the tree fits `area`
   useLayoutEffect(() => { const r = wrap.current?.getBoundingClientRect(); if (r) setLift(Math.max(0, r.top + window.scrollY)); }, []);
-  const tree = <Tree ornaments={[]} placeholders fill intro={intro} skip={skip} labels={name ? [name] : []} frame={glow ? area : undefined} />;
+  const tree = <Tree ornaments={[]} placeholders fill intro={intro} skip={skip} labels={name ? [name] : []} frame={glow ? area : undefined} onReady={() => setShown(true)} />;
   return (
     <div ref={wrap} data-testid="night-home" onPointerDown={() => setSkip(true)} className="relative -mx-edge flex flex-1 flex-col text-ink" style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}>
       <div aria-hidden className="night-sky" />
@@ -80,7 +81,7 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
       <h1 className="scene-in pointer-events-none relative z-10 m-0 mt-3 px-edge text-center font-heading text-[28px] leading-tight font-black text-balance">{t('uiHomeHook')}</h1>
       <div ref={area} className="pointer-events-none relative z-10 min-h-40 flex-1">
         {!glow && tree}
-        {name && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}
+        {name && shown && <p aria-live="polite" className="greet absolute inset-x-0 bottom-3 m-0 text-center font-heading text-2xl font-black text-accent-text">{t('uiHomeHello', { name })}</p>}
       </div>
       <section className="scene-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
