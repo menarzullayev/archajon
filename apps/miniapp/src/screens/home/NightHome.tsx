@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useFeed } from '../../api/hooks.ts';
 import { useBoot } from '../../boot.tsx';
 import { useI18n } from '../../i18n/index.tsx';
-import { regionKey } from '../../regions.ts';
 import { store } from '../../state/storage.ts';
 import { telegramFirstName, telegramPhotoUrl } from '../../telegram/index.ts';
 import { HomeHud } from '../../ui/HudLazy.tsx';
@@ -30,6 +29,7 @@ const INTRO_KEY = 'archajon.introSeen';
 /** First visit: the full build-up; later visits: a short one (2026-12-19 decision 9). */
 const FULL_INTRO = 2.2;
 const SHORT_INTRO = 0.6;
+const reducedMotion = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
@@ -48,12 +48,23 @@ function useNow(): number {
 
 interface FeedEvent { kind: 'tree_created' | 'friends_milestone'; name: string | null; region: string | null; count?: number; at: string }
 
+type RegionKeyFn = (typeof import('../../regions.ts'))['regionKey'];
+
 /** The live feed ("Jonli lenta") of the first screen: one line, rotating every ~4 s with a soft fade; hidden when empty or failed. */
 function FeedTicker() {
   const { t } = useI18n();
   const feed = useFeed(true);
   const events: FeedEvent[] = feed.data?.events ?? [];
   const [index, setIndex] = useState(0);
+  // the region names live in their own chunk (the Region screen's): the ticker shows the event without the region until they arrive
+  const [regionKey, setRegionKey] = useState<RegionKeyFn | null>(null);
+  const hasEvents = events.length > 0;
+  useEffect(() => {
+    if (!hasEvents || regionKey) return undefined;
+    let alive = true;
+    import('../../regions.ts').then((m) => { if (alive) setRegionKey(() => m.regionKey); }, () => {});
+    return () => { alive = false; };
+  }, [hasEvents, regionKey]);
   useEffect(() => {
     if (events.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % events.length), 4000);
@@ -63,7 +74,7 @@ function FeedTicker() {
   const i = index % events.length;
   const e = events[i]!;
   const who = e.name ?? t('uiFeedSomeone');
-  const rk = e.region ? regionKey(e.region) : null;
+  const rk = e.region && regionKey ? regionKey(e.region) : null;
   const region = rk ? t(rk) : null;
   const text = e.kind === 'friends_milestone'
     ? (region ? t('uiFeedMilestoneFrom', { who, n: e.count ?? 0, region }) : t('uiFeedMilestone', { who, n: e.count ?? 0 }))
@@ -188,10 +199,16 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
   const { launch } = useBoot();
   const now = useNow();
   const name = telegramFirstName(launch.initData);
-  const [intro] = useState(() => (store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
+  const [intro] = useState(() => (reducedMotion() ? 0 : store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
   const [skip, setSkip] = useState(false);
   const [shown, setShown] = useState(false); // the greeting waits for the tree (the 3D chunk can take a moment on a phone)
   const [introDone, setIntroDone] = useState(intro <= 0);
+  // if the 3D chunk is slow or never settles, the first screen still finishes its intro (the chip and greeting must not hang)
+  useEffect(() => {
+    if (shown) return undefined;
+    const id = window.setTimeout(() => setShown(true), 1500);
+    return () => window.clearTimeout(id);
+  }, [shown]);
   const [sample, setSample] = useState(false);
   const [hint, setHint] = useState(0); // a tap on an empty place: the explanation shows and the button flashes (its key restarts both)
   const [hintOn, setHintOn] = useState(false);

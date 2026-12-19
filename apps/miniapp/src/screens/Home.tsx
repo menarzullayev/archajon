@@ -14,7 +14,7 @@ import { Icon } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Ring } from '../ui/Progress.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
-import { ShareSheet } from '../ui/ShareSheet.tsx';
+import { ShareSheet } from '../ui/ShareSheetLazy.tsx';
 import { MuteToggle } from '../ui/Toggles.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
