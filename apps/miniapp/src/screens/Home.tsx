@@ -20,7 +20,7 @@ import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
-import { NightHome, NightScene } from './home/NightHome.tsx';
+import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
 import { TreeReady } from './home/TreeReady.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
@@ -79,7 +79,7 @@ export function Home() {
   }
   return (
     <>
-      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0 }} top={<>
+      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} band={<PlacesCount n={data.ornaments.length} at="bottom-2" />} top={<>
         <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar name={data.ownerName} size={40} />
           <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>

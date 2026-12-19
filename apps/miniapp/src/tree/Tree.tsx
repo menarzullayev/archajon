@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { TreeArt } from '../ui/art.tsx';
+import { useI18n } from '../i18n/index.tsx';
 import type { GlowScene } from './glowScene.ts';
+import type { Friend } from './tiers.ts';
 import type { Ornament } from './layout.ts';
 
 /** The glowing particle tree (the landing's tree, owner decision 2026-12-19) runs wherever it can and nobody asked for less:
@@ -14,45 +16,53 @@ export function canRunGlow(): boolean {
   } catch { return false; }
 }
 
-/** The 3D scene in `host`; it is created once, new labels hang as new baubles. Falls back through `onFail`. */
+/** The 3D scene in `host`; it is created once, then follows `friends` (newcomers fly in). Falls back through `onFail`. */
 /** `wide`: the scene spills past its box (the glow fades out in the open, it is not cut at a card edge) and the tree fits the box (`frame`). */
-function Glow({ labels, intro, skip, frame, wide, onReady, onFail }: { labels: readonly string[]; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; onReady?: (() => void) | undefined; onFail: () => void }) {
+function Glow({ friends, ribbon, places, onPlace, intro, skip, frame, wide, onReady, onFail }: { friends: readonly Friend[]; ribbon?: string | undefined; places: boolean; onPlace?: (() => void) | undefined; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; onReady?: (() => void) | undefined; onFail: () => void }) {
+  const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<GlowScene | null>(null);
-  const hung = useRef(0);
-  const first = useRef({ labels, intro, frame, onReady, onFail });
+  const tap = useRef(onPlace); tap.current = onPlace;
+  const first = useRef({ friends, ribbon, places, intro, frame, onReady, onFail, placeLabel: t('uiPlaceEmpty') });
   useEffect(() => {
     let dead = false;
     let s: GlowScene | null = null;
-    const { labels: l, intro: i, frame: f, onReady: ready, onFail: fail } = first.current;
+    const { friends: f, ribbon: r, places: p, intro: i, frame: fr, onReady: ready, onFail: fail, placeLabel } = first.current;
     import('./glowScene.ts').then((m) => {
       if (dead || !host.current) return;
-      try { s = m.createGlowScene(host.current, [...l], { bg: '#000000', intro: i, frame: f?.current ?? null }); scene.current = s; hung.current = l.length; ready?.(); } catch { fail(); }
+      try {
+        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(r ? { ribbon: r } : {}), places: p, placeLabel, onPlace: () => tap.current?.() });
+        scene.current = s; ready?.();
+      } catch { fail(); }
     }, fail);
     return () => { dead = true; s?.dispose(); scene.current = null; };
   }, []);
-  const key = labels.join('\u0000');
-  useEffect(() => {
-    while (scene.current && hung.current < labels.length) scene.current.addOrnament(labels[hung.current++]!);
-  }, [key]); // `labels` is a new array on every render: its contents are the key
+  const key = friends.map((f) => `${f.key}:${f.label}:${f.score}`).join('\u0000');
+  useEffect(() => { scene.current?.setFriends(friends); }, [key]); // `friends` is a new array on every render: its contents are the key
   useEffect(() => { if (skip) scene.current?.skipIntro(); }, [skip]);
-  return <div ref={host} aria-hidden className={`glow-host absolute ${wide ? 'glow-wide' : 'inset-0'}`} />;
+  return <div ref={host} aria-hidden={!onPlace} className={`glow-host absolute ${wide ? 'glow-wide' : 'inset-0'}`} />;
 }
 
 /** The tree. `fill`: the tree is the whole background of its (positioned) parent, as on the first screen; otherwise a 288 px block.
- *  `labels` overrides the bauble names (default: the friends' names); `intro` is the build-up animation in seconds, `skip` ends it at once;
+ *  `owner`: the name on the gold ribbon under the star ("You (name)", decision 11); `places`: the empty glass "?" places (decisions 12-14),
+ *  a tap on one calls `onPlace`; `intro` is the build-up animation in seconds, `skip` ends it at once;
  *  `frame`: the band the tree must fit when the scene is larger than it (the first screen draws the scene behind its texts);
  *  `onReady`: the tree is on screen (the 3D scene started, or the flat tree is shown), so timed texts can start with it. */
-export function Tree({ ornaments, newest, placeholders = false, fill = false, labels, intro = 0, skip = false, frame, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; labels?: readonly string[]; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; onReady?: () => void }) {
+export function Tree({ ornaments, newest, placeholders = false, fill = false, owner, places = true, onPlace, intro = 0, skip = false, frame, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; owner?: string | null | undefined; places?: boolean; onPlace?: (() => void) | undefined; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; onReady?: () => void }) {
+  const { t } = useI18n();
   const [glow, setGlow] = useState(canRunGlow);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!glow) onReady?.(); }, [glow]); // the flat tree is there at once
-  const names = labels ?? ornaments.map((o) => o.displayName);
+  const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score }));
+  const ribbon = owner ? t('uiTreeYou', { name: owner }) : undefined;
   return (
     <div ref={box} data-testid="tree" data-glow={glow ? '1' : '0'} className={fill ? 'absolute inset-0' : 'glow-card relative mx-auto h-72 w-full max-w-xs'}>
       {glow
-        ? <Glow labels={names} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} onReady={onReady} onFail={() => setGlow(false)} />
-        : <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-24' : 'mx-auto h-full'} />}
+        ? <Glow friends={friends} ribbon={ribbon} places={places} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} onReady={onReady} onFail={() => setGlow(false)} />
+        : <>
+          <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-24' : 'mx-auto h-full'} />
+          {ribbon && <div data-testid="tree-ribbon" className={`orn-ribbon absolute left-1/2 -translate-x-1/2 ${fill ? 'top-40' : 'top-11'}`}><span>{ribbon}</span></div>}
+        </>}
     </div>
   );
 }
