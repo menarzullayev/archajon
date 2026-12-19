@@ -195,9 +195,10 @@ describe('input and failures', () => {
     expect((await env.admin`select trace_id from core.audit_log where action = 'admin.users.ban'`)[0]!.trace_id).toBe('trace-abcdef-123');
   });
   it('an admin who calls too often is throttled (120 a minute) and a stranger is not counted', async () => {
-    let last = 0;
-    for (let i = 0; i < 125; i++) last = (await post('viewer', { name: 'system.flags_list', input: {} })).status;
-    expect(last).toBe(429);
+    // the limit counts per wall-clock minute (core.hit_rate_limit): a slow runner can cross a minute boundary mid-loop, so allow two windows' worth of calls
+    let throttled = false;
+    for (let i = 0; i < 2 * 120 + 1 && !throttled; i++) throttled = (await post('viewer', { name: 'system.flags_list', input: {} })).status === 429;
+    expect(throttled).toBe(true);
     expect((await post('owner', { name: 'system.flags_list', input: {} })).status).toBe(200);   // per person
   });
 });
