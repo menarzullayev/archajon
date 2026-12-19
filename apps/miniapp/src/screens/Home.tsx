@@ -21,6 +21,8 @@ import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
 import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
+import { HomeHud } from '../ui/HudLazy.tsx';
+import { telegramPhotoUrl } from '../telegram/index.ts';
 import { TreeReady } from './home/TreeReady.tsx';
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
@@ -70,7 +72,7 @@ export function Home() {
     );
   }
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
@@ -79,12 +81,10 @@ export function Home() {
   }
   return (
     <>
-      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} band={<PlacesCount n={data.ornaments.length} at="bottom-2" />} top={<>
+      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
         <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar name={data.ownerName} size={40} />
           <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>
-          {balance.data && <Chip icon="bolt" tone="gold" className="shrink-0">{t('uiBalance', { n: balance.data.balance })}</Chip>}
-          <MuteToggle />
         </header>
         <h1 className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black">{data.title || t('uiHomeTree')}</h1>
       </>}>

@@ -157,8 +157,8 @@ export function ornamentSlots(n: number): THREE.Vector3[] {
   // even steps down the tree; each next place turns by the golden angle, so neighbours sit on different sides
   // and place 0 (the best guesser) starts in front of the camera
   return Array.from({ length: n }, (_, k) => {
-    // 30-80% of the height: the tree's foot sits under the panel on the first screen (v3)
-    const f = 0.8 - ((k + 0.5) / n) * 0.5; const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
+    // 30-74% of the height: the tree's foot sits under the panel on the first screen (v3), and the top tag stays clear of the ribbon
+    const f = 0.74 - ((k + 0.5) / n) * 0.44; const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
     return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
   });
 }
@@ -186,6 +186,8 @@ export interface GlowOptions {
   /** Accessible name of an empty place; a tap on one calls `onPlace`. */
   placeLabel?: string;
   onPlace?: () => void;
+  /** A friend who arrived while the tree was open has landed in their place (the sound effect, owner decision 19). */
+  onLand?: () => void;
   /** Clear colour. Black with CSS `mix-blend-mode: screen` lets a CSS sky show through (the glow is additive). */
   bg?: string;
   /** Intro length in seconds (0 = the tree is there at once). The first baubles hang after it. */
@@ -400,7 +402,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
         const k = age / 0.9; const e = 1 - Math.pow(1 - k, 3);
         h.o.position.lerpVectors(h.from, h.target, e); h.o.position.y += Math.sin(k * Math.PI) * 0.9;
       } else {
-        if (!h.landed) { h.landed = true; h.o.position.copy(h.target); h.el.classList.add('land'); if (h.from || age < 1.2) spawnSparks(h.target); }
+        if (!h.landed) { h.landed = true; h.o.position.copy(h.target); h.el.classList.add('land'); if (h.from || age < 1.2) spawnSparks(h.target); if (h.from) opts.onLand?.(); }
         h.o.position.lerp(h.target, ease * 0.5);   // a better score elsewhere moves the bauble smoothly to its new place
       }
       const grow = Math.min(age / 0.5, 1); const pop = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.5 : 1;

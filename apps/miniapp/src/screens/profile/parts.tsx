@@ -3,7 +3,7 @@ import * as Radio from '@radix-ui/react-radio-group';
 import * as Switch from '@radix-ui/react-switch';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
-import { audio, useMuted } from '../../audio/index.tsx';
+import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
@@ -34,15 +34,26 @@ export function NavRow({ icon, label, value, onClick, danger = false }: { icon: 
 }
 
 /** Sound and music on/off, a real switch with its label (sound lives on this device). */
+const SWITCH = 'press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent';
+const THUMB = 'block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink';
+/** The music and the sound effects, two switches (owner decision 19). */
 export function SoundRow() {
   const { t } = useI18n();
   const muted = useMuted();
+  const fxMuted = useSfxMuted();
   return (
-    <div className={ROW}>
-      <Icon name="volume" className="text-accent-text" />
-      <label htmlFor="sound" className="min-w-0 flex-1 truncate">{t('uiSoundLabel')}</label>
-      <Switch.Root id="sound" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
-    </div>
+    <>
+      <div className={ROW}>
+        <Icon name="volume" className="text-accent-text" />
+        <label htmlFor="music" className="min-w-0 flex-1 truncate">{t('uiMusicLabel')}</label>
+        <Switch.Root id="music" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+      </div>
+      <div className={ROW}>
+        <Icon name="volume" className="text-accent-text" />
+        <label htmlFor="sound" className="min-w-0 flex-1 truncate">{t('uiSfxLabel')}</label>
+        <Switch.Root id="sound" checked={!fxMuted} onCheckedChange={() => { sfx.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+      </div>
+    </>
   );
 }
 

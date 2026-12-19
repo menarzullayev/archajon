@@ -1,0 +1,99 @@
+import { expect, test, type Page } from '@playwright/test';
+import { AUTH, DAILY, TREE, launchHash, mockApi, onboarded } from './harness.ts';
+import { chooseLook } from './screens.ts';
+
+// Owner decisions 18-23 (2026-12-19): the home buttons in two columns, a tune picker, a quick language sheet, the notifications centre,
+// the profile + points pill, and the same buttons for a new person (their sheets lead to "make my tree").
+const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/me/daily': { json: DAILY } };
+const INBOX = { json: { unread: 3, items: [
+  { id: 'tasks', kind: 'task_ready', at: new Date().toISOString(), read: false, value: 1 },
+  { id: 'e2', kind: 'friend_guessed', at: new Date(Date.now() - 120_000).toISOString(), read: false, name: 'Dilnoza', score: 9, treeId: TREE.id },
+  { id: 'e1', kind: 'new_letter', at: new Date(Date.now() - 3_600_000).toISOString(), read: false, treeId: TREE.id },
+  { id: 'n1', kind: 'news', at: new Date(Date.now() - 86_400_000).toISOString(), read: true, title: 'Yangi mavzular', link: '/store' },
+] } };
+const CLOSED = { json: { required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
+const columns = async (page: Page) => {
+  await expect(page.getByTestId('hud-left').locator('button')).toHaveCount(3);
+  await expect(page.getByTestId('hud-right').locator('button')).toHaveCount(5);   // photo, points, notifications, tasks, settings
+};
+
+test('own tree: two columns, points pill, notifications with a badge that opens the list and marks it read', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);
+  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': INBOX, 'POST /v1/me/notifications/read': { json: { ok: true } } });
+  await page.goto(`/${launchHash()}`);
+  await columns(page);
+  await expect(page.getByTestId('hud-wallet')).toContainText('15');
+  await expect(page.getByTestId('hud-inbox')).toHaveAccessibleName(/\(3\)/);
+  await page.getByTestId('hud-inbox').click();
+  const list = page.getByTestId('inbox-list');
+  await expect(list).toContainText('Dilnoza archangni yechdi: 9/10');
+  await expect(list).toContainText('Archangga yangi maktub keldi');
+  await expect(list).toContainText('Yangi mavzular');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => seen.posts.map((p) => p.path)).toContain('/v1/me/notifications/read');
+  await page.screenshot({ path: test.info().outputPath('own-tree-hud.png') });
+});
+
+test('language button: a quick sheet, one tap switches the app and saves it to the account', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);
+  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'PUT /v1/me': { json: { ok: true } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-lang').click();
+  await page.getByRole('radio', { name: 'Русский' }).click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+  await expect(page.getByTestId('hud-lang')).toHaveText('RU');
+  await expect.poll(() => seen.posts.find((p) => p.path === '/v1/me')?.body).toEqual({ languageCode: 'ru' });
+});
+
+test('music button: a tune picker; picking a tune turns the music on; sound effects switch on their own', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);   // starts with the music muted
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-music').click();
+  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'false');
+  await page.getByRole('radio', { name: "Qo'ng'iroqlar" }).click();
+  await expect(page.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  expect(await page.evaluate(() => [localStorage.getItem('archajon.track'), localStorage.getItem('archajon.muted')])).toEqual(['bells', '0']);
+  await page.keyboard.press('Escape');
+  await page.getByTestId('hud-sfx').click();
+  expect(await page.evaluate(() => [localStorage.getItem('archajon.sfxMuted'), localStorage.getItem('archajon.muted')])).toEqual(['1', '0']);
+});
+
+test('a new person (no terms yet) sees the same buttons; empty sheets lead to "make my tree"', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);
+  await mockApi(page, { ...OWNED, 'GET /v1/me/consents': CLOSED, 'GET /v1/me': { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', hasTree: false } } });
+  await page.goto(`/${launchHash()}`);
+  await expect(page.getByTestId('night-home')).toBeVisible();
+  await columns(page);
+  await expect(page.getByTestId('hud-wallet')).toContainText('0');
+  await page.getByTestId('hud-inbox').click();
+  const sheet = page.getByRole('dialog');
+  await expect(sheet).toContainText('Hali hech narsa yo\'q');
+  await expect(sheet.getByRole('button', { name: /Archamni yasash/ })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath('new-person-inbox.png') });
+  await page.keyboard.press('Escape');
+  await page.getByTestId('hud-tasks').click();
+  await expect(page.getByRole('dialog')).toContainText('Birinchi vazifa: archangni yasa');
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: test.info().outputPath('new-person.png') });
+});
+
+test('the columns fit a short phone in every language without covering the question or the panel', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 650 });
+  for (const lang of ['uz', 'ar'] as const) {
+    await chooseLook(page, 'dark', lang);
+    await onboarded(page);
+    await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { status: 404, json: { error: 'NOT_FOUND' } } });
+    await page.goto(`/${launchHash()}`);
+    const right = await page.getByTestId('hud-right').boundingBox();
+    const panel = await page.locator('section').first().boundingBox();
+    const h1 = await page.locator('h1').boundingBox();
+    expect(right!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height - 1);
+    expect(right!.y + right!.height).toBeLessThanOrEqual(panel!.y + 1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+});

@@ -55,3 +55,6 @@ export const jobQuery = (a: Api, id: string) => ({
 export const dailyQuery = (a: Api) => ({ queryKey: ['daily'] as const, queryFn: () => unwrap(a.GET('/v1/me/daily')), retry: noRetryOn4xx });
 export const referralsQuery = (a: Api) => ({ queryKey: ['me', 'referrals'] as const, queryFn: () => unwrap(a.GET('/v1/me/referrals')), retry: noRetryOn4xx });
 export const useDaily = (enabled: boolean) => useQuery({ ...dailyQuery(api), enabled });
+// owner decision 20: the notifications centre, refreshed every minute while the home screen is open
+export const inboxQuery = (a: Api) => ({ queryKey: ['inbox'] as const, queryFn: () => unwrap(a.GET('/v1/me/notifications')), refetchInterval: 60_000, retry: noRetryOn4xx });
+export const useInbox = (enabled: boolean) => useQuery({ ...inboxQuery(api), enabled });

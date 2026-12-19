@@ -2976,6 +2976,113 @@
         "test/card-internal.test.ts > ARCHA.64 K7: the AI portrait (selfie upload and the job) > over 3 MB is 422 FILE_TOO_LARGE, bad base64 or an extra field is 400, no signature 401, the other routes keep the small body cap"
       ],
       "seconds": 17.8
+    },
+    {
+      "id": "AP52-hidden-name-leaks",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a hidden name stays hidden: the anonymous label, never the real one",
+        "test/inbox.test.ts > notifications centre > a hidden name stays hidden: the anonymous label, never the real one"
+      ],
+      "seconds": 10.1
+    },
+    {
+      "id": "AP52-removed-guess-stays",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a guess the owner removed drops out of the list and the count",
+        "test/inbox.test.ts > notifications centre > a guess the owner removed drops out of the list and the count"
+      ],
+      "seconds": 9.7
+    },
+    {
+      "id": "AP52-tier-twice",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "race: two friends committing the 15th at the same moment, even without the tree lock, tell the new places once and both guesses stay",
+        "test/inbox.test.ts > notifications centre > race: two friends committing the 15th at the same moment, even without the tree lock, tell the new places once and both guesses stay"
+      ],
+      "seconds": 9.1
+    },
+    {
+      "id": "AP52-tier-wrong-threshold",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a letter to the tree is announced without the author; the 15th and 25th friend open the next places once",
+        "race: two friends committing the 15th at the same moment, even without the tree lock, tell the new places once and both guesses stay",
+        "test/inbox.test.ts > notifications centre > a letter to the tree is announced without the author; the 15th and 25th friend open the next places once",
+        "test/inbox.test.ts > notifications centre > race: two friends committing the 15th at the same moment, even without the tree lock, tell the new places once and both guesses stay"
+      ],
+      "seconds": 9.3
+    },
+    {
+      "id": "AP52-rank-every-time",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a better rank is told once; the first rank is only remembered",
+        "race: 20 parallel reads after a better rank tell it once",
+        "test/inbox.test.ts > notifications centre > a better rank is told once; the first rank is only remembered",
+        "test/inbox.test.ts > notifications centre > race: 20 parallel reads after a better rank tell it once"
+      ],
+      "seconds": 8.9
+    },
+    {
+      "id": "AP52-read-ignored",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "\"read\" marks everything up to now; new events after it are unread again",
+        "test/inbox.test.ts > notifications centre > \"read\" marks everything up to now; new events after it are unread again"
+      ],
+      "seconds": 8.5
+    },
+    {
+      "id": "AP52-news-wrong-lang",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "app news comes in the caller's language (Uzbek when missing) with its in-app link",
+        "test/inbox.test.ts > notifications centre > app news comes in the caller's language (Uzbek when missing) with its in-app link"
+      ],
+      "seconds": 8.1
+    },
+    {
+      "id": "AP52-waiting-not-unread",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a guess the owner removed drops out of the list and the count",
+        "\"read\" marks everything up to now; new events after it are unread again",
+        "a daily gift waiting to be claimed is on top and counts as unread even after \"read\"",
+        "test/inbox.test.ts > notifications centre > a guess the owner removed drops out of the list and the count",
+        "test/inbox.test.ts > notifications centre > \"read\" marks everything up to now; new events after it are unread again"
+      ],
+      "seconds": 7.6
+    },
+    {
+      "id": "AP52-erase-trigger-dropped",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "deleting the account erases the person's notifications",
+        "test/inbox.test.ts > notifications centre > deleting the account erases the person's notifications"
+      ],
+      "seconds": 8.2
+    },
+    {
+      "id": "AP52-letter-not-told",
+      "cap": "AP52",
+      "caught": true,
+      "failedTests": [
+        "a letter to the tree is announced without the author; the 15th and 25th friend open the next places once",
+        "test/inbox.test.ts > notifications centre > a letter to the tree is announced without the author; the 15th and 25th friend open the next places once"
+      ],
+      "seconds": 9
     }
   ]
 }
