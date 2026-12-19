@@ -118,12 +118,22 @@ export interface GlowOptions {
   sky?: SkyOptions;
 }
 
+/** Software rasterisers (SwiftShader/llvmpipe and friends) are far slower than a GPU: use the cheap scene from the start. */
+function isSoftwareRenderer(gl: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  try {
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+    return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  } catch { return false; }
+}
+
 /** Draws the tree into `container` (it must have a size) with `friends` already hanging. Throws when WebGL cannot start: the caller keeps the flat tree. */
 export function createGlowScene(container: HTMLElement, friends: readonly Friend[] = [], opts: GlowOptions = {}): GlowScene {
   const Q = detectQuality();
   const bg = opts.bg ?? C.bg;
   let intro = Q.reduced ? 0 : Math.max(0, opts.intro ?? 0);
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false });
+  if (!Q.low && isSoftwareRenderer(renderer.getContext())) { Q.low = true; Q.pixelRatio = 1; }
   renderer.setPixelRatio(Q.pixelRatio); renderer.setClearColor(bg, 1);
   renderer.domElement.className = 'glow-canvas';
   container.appendChild(renderer.domElement);

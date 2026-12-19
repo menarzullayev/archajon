@@ -20,7 +20,7 @@ import { Button } from '../ui/Button.tsx';
 import { CheckRow, Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
 import { Screen } from '../ui/Screen.tsx';
-import { ShareSheet } from '../ui/ShareSheet.tsx';
+import { ShareSheet } from '../ui/ShareSheetLazy.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 
 /** A friend's deep link: greeting -> 10 questions -> name (or hidden) -> bauble hung, score shown. */

@@ -86,6 +86,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/feed/recent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Live feed of the first screen: new trees and friend-count milestones (5, 10, 15, 25, 40) from the last 48 h, newest first, at most 20. The first name only when the person is shown by name publicly, otherwise null; never ids, usernames or tree ids; cached 30 s; open before the terms are accepted */
+        get: operations["getV1FeedRecent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me/consents": {
         parameters: {
             query?: never;
@@ -1805,6 +1822,11 @@ export interface operations {
                         languageCode: string;
                         timezone: string;
                         hasTree: boolean;
+                        /** @description Who invited the caller through a tree link; name only when that person is public by name; treeId of the inviter's personal tree, or null */
+                        invitedBy: {
+                            name: string | null;
+                            treeId: string | null;
+                        } | null;
                     };
                 };
             };
@@ -1962,6 +1984,80 @@ export interface operations {
                         players: number | null;
                         /** @description Days to 1 January (Tashkent), only from 45 days out up to 30 December, else null */
                         days: number | null;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1FeedRecent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        events: {
+                            /** @enum {string} */
+                            kind: "tree_created" | "friends_milestone";
+                            name: string | null;
+                            region: string | null;
+                            /** @description friends_milestone: the milestone reached (5, 10, 15, 25, 40) */
+                            count?: number;
+                            at: string;
+                        }[];
                     };
                 };
             };

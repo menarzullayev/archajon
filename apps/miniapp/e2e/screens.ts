@@ -13,7 +13,12 @@ const BOARD = { category: 'points', period: 'today', computedAt: '2026-12-15T10:
   { rank: 3, treeId: TREE_ID.replace('1111', '3333'), title: 'Sevaraning archasi', level: 'plain', ownerName: 'Sevara', guessCount: 7, isMe: false },
   { rank: 4, treeId: TREE_ID.replace('1111', '4444'), title: 'Tree four', level: 'plain', ownerName: 'Jasur', guessCount: 3, isMe: false }] };
 const QUIZ = { treeId: TREE_ID, title: 'x', alreadyGuessed: false, questions: bank.map((q) => ({ position: q.id - 1, ...q })) };
-const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } } };
+export const FEED = { json: { events: [
+  { kind: 'tree_created', name: 'Dilnoza', region: 'samarqand', at: '2026-12-20T09:00:00Z' },
+  { kind: 'tree_created', name: null, region: null, at: '2026-12-20T08:00:00Z' },
+  { kind: 'friends_milestone', name: 'Jasur', region: 'toshkent_sh', count: 5, at: '2026-12-20T07:00:00Z' },
+] } };
+const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
 /** Onboarding v2: the server has neither the terms nor an age (a new person); the first screen opens without them. */
 const GATE_CLOSED = { json: { required: { terms: '2026-12-16', privacy: '2026-12-16', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
 const NEWBIE = { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false } };
@@ -65,7 +70,8 @@ export const SCREENS: ShotScreen[] = [
   { name: 'consent', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': { json: { ...NEWBIE.json, hasTree: true } } }); await p.goto(`/${launchHash()}`); await p.getByRole('checkbox').first().waitFor(); } },
   // a new person: the first screen, then the terms and age in a sheet at "make my tree"
   { name: 'gate-sheet', night: true, open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': NEWBIE, 'GET /v1/stats': { json: { players: 12480, days: 13 } } }); await p.goto(`/${launchHash()}`); await accent(p).click(); await p.getByRole('dialog').waitFor(); } },
-  { name: 'home-empty', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
+  // the sample chip is disabled while the intro plays, so wait for the screen's own readiness (panel + tree-ready texts) instead
+  { name: 'home-empty', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); await p.getByTestId('sample-tree').waitFor(); await p.getByRole('timer').waitFor(); await p.getByTestId('places-count').waitFor(); } },
   { name: 'home-tree', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); } },
   { name: 'create-question', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank } } }); await p.goto(`/${launchHash()}`); await accent(p).click(); await p.getByTestId('topic-list').locator('button').first().click(); await answerQuestions(p, 2); await p.getByRole('radio').first().waitFor(); } },
   { name: 'create-preview', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank } } }); await p.goto(`/${launchHash()}`); await accent(p).click(); await p.getByTestId('topic-list').locator('button').first().click(); await answerQuestions(p, 10); await p.locator('input').waitFor(); } },

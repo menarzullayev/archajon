@@ -33,6 +33,8 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiLetterUnlock: { zero: 'افتح مجانًا', one: 'افتح بنقطة واحدة', two: 'افتح بنقطتين', few: 'افتح بـ {n} نقاط', many: 'افتح بـ {n} نقطة', other: 'افتح بـ {n} نقطة' },
     uiSendLimit: { zero: 'لا نقاط في اليوم', one: 'حتى نقطة واحدة في اليوم', two: 'حتى نقطتين في اليوم', few: 'حتى {n} نقاط في اليوم', many: 'حتى {n} نقطة في اليوم', other: 'حتى {n} نقطة في اليوم' },
     uiAchProgress: { zero: 'وصلت إلى {level}', one: 'بقيت كرة زينة واحدة للوصول إلى {level}', two: 'بقيت كرتا زينة للوصول إلى {level}', few: 'بقيت {n} كرات زينة للوصول إلى {level}', many: 'بقيت {n} كرة زينة للوصول إلى {level}', other: 'بقيت {n} كرة زينة للوصول إلى {level}' },
+    uiFeedMilestone: { zero: '✨ {who}: لا أصدقاء', one: '✨ {who}: صديق واحد', two: '✨ {who}: صديقان', few: '✨ {who}: {n} أصدقاء', many: '✨ {who}: {n} صديقًا', other: '✨ {who}: {n} صديقًا' },
+    uiFeedMilestoneFrom: { zero: '✨ {who}: لا أصدقاء · {region}', one: '✨ {who}: صديق واحد · {region}', two: '✨ {who}: صديقان · {region}', few: '✨ {who}: {n} أصدقاء · {region}', many: '✨ {who}: {n} صديقًا · {region}', other: '✨ {who}: {n} صديقًا · {region}' },
   },
   en: {
     uiBaubles: { one: '{n} bauble' },
@@ -60,6 +62,8 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     ltLimitTree: { one: "You've already written {n} letter to this tree today. That's the limit. It resets at {when}." },
     ltOpenAll: { one: '🔓 Open the {n} sealed letter in the box early? Price: {pts} pts or ⭐{stars}.' },
     ltOpenedAll: { one: '🔓 {n} letter opened!' },
+    uiFeedMilestone: { one: '✨ {who}: {n} friend' },
+    uiFeedMilestoneFrom: { one: '✨ {who}: {n} friend · {region}' },
   },
   ru: {
     uiGuessCount: { one: '{n} догадка', few: '{n} догадки' },
@@ -69,5 +73,7 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiSendLimit: { one: 'До {n} балла в сутки' },
     uiDeleteTreeWarn: { one: 'Внимание: {n} шар и все пожелания будут потеряны, ссылка у друзей перестанет работать.', few: 'Внимание: {n} шара и все пожелания будут потеряны, ссылка у друзей перестанет работать.' },
     startPlayers: { one: '👥 Уже сыграл {n} человек', few: '👥 Уже сыграли {n} человека' },
+    uiFeedMilestone: { one: '✨ {who}: {n} друг', few: '✨ {who}: {n} друга' },
+    uiFeedMilestoneFrom: { one: '✨ {who}: {n} друг · {region}', few: '✨ {who}: {n} друга · {region}' },
   },
 };

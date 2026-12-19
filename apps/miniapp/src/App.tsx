@@ -6,7 +6,6 @@ import { I18nProvider } from './i18n/index.tsx';
 import { Age } from './screens/Age.tsx';
 import { Board } from './screens/Board.tsx';
 import { Consent } from './screens/Consent.tsx';
-import { Guess } from './screens/Guess.tsx';
 import { Home } from './screens/Home.tsx';
 import { Splash } from './screens/Splash.tsx';
 import { Store } from './screens/Store.tsx';
@@ -17,6 +16,7 @@ import { Shell } from './ui/Shell.tsx';
 
 // Screens outside the first-run and tree flow load on demand, so the main bundle stays under its budget (scripts/check-bundle.mjs).
 const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(load); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
+const Guess = page(() => import('./screens/Guess.tsx').then((m) => ({ default: m.Guess })));
 const Account = (n: 'Profile' | 'Settings' | 'DataScreen' | 'Help' | 'About' | 'Blocked') => page(() => import('./screens/Account.tsx').then((m) => ({ default: m[n] })));
 const Profile = Account('Profile'), Settings = Account('Settings'), DataScreen = Account('DataScreen'), Help = Account('Help'), About = Account('About'), Blocked = Account('Blocked');
 const Money = (n: 'Wallet' | 'Promo' | 'SendPoints' | 'Refund' | 'Pro' | 'Transactions') => page(() => import('./screens/Money.tsx').then((m) => ({ default: m[n] })));

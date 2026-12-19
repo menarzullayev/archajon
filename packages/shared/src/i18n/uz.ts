@@ -807,5 +807,17 @@ export const uz = {
   btnConsentOk: "✅ Roziman",
   gtDone: "✅ Tayyor! Endi maktub yozishing mumkin.",
   errMaintenance: "Hozir texnik ishlar ketmoqda: to'lov va ball sarfi vaqtincha o'chirilgan. Birozdan keyin qayta urinib ko'r.",
+  uiNyCongrats: "Yangi yil muborak! 🎆",
+  uiFeedSomeone: "Kimdir",
+  uiFeedTree: "🎄 {who} archasini yasadi",
+  uiFeedTreeFrom: "🎄 {region}dan {who} archasini yasadi",
+  uiFeedMilestone: "✨ {who} {n} do'st yig'di",
+  uiFeedMilestoneFrom: "✨ {region}dan {who} {n} do'st yig'di",
+  uiSampleCta: "Qanday ko'rinadi?",
+  uiSampleFriends: "Dilnoza, Aziz, Madina, Jasur, Nodira, Sardor, Gulnora, Bekzod, Zulfiya, Otabek, Malika, Rustam, Shahnoza, Farhod, Kamola",
+  uiInvitedBy: "{name} seni o'z archasiga chaqirdi",
+  uiInvitedByAnon: "Do'sting seni archasiga chaqirdi",
+  uiInvitedOpen: "Avval {name}ni top",
+  uiInvitedOpenAnon: "Avval do'stingni top",
 };
 export type Key = keyof typeof uz;

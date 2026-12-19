@@ -6,7 +6,7 @@ import { Button } from '../../ui/Button.tsx';
 import { Icon } from '../../ui/icons.tsx';
 import { Screen } from '../../ui/Screen.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
-import { ShareSheet } from '../../ui/ShareSheet.tsx';
+import { ShareSheet } from '../../ui/ShareSheetLazy.tsx';
 import { useToast } from '../../ui/Toast.tsx';
 import { Tile } from './Tile.tsx';
 

@@ -33,6 +33,7 @@ import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
 import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
+import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -40,7 +41,7 @@ export const MAX_BODY_BYTES = 64 * 1024;
 export const SELFIE_BODY_BYTES = 4_200_000;
 const BANNED_MAY = /^\/v1\/(me\/moderation|moderation\/\d+\/appeal|me\/deletion|me\/export(\/[0-9a-f-]{36}\/download)?)$/;
 /** FLOWS-2: routes open to a signed-in person who has not yet accepted the terms or declared an age (the gate itself, data rights, reporting, staff routes). */
-const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|stats|reports|content-reports|admin\/.+)$/;
+const GATE_OPEN = /^\/v1\/(me|me\/consents|me\/age|stats|feed\/recent|reports|content-reports|admin\/.+)$/;
 /** Onboarding v2 (the owner's decision 2026-12-18): a person who opens a friend's link sees the tree and its questions before accepting the terms; only submitting is refused. GET only, never the caller's own tree. */
 const GATE_OPEN_READ = /^\/v1\/trees\/(?!me(?:\/|$))[^/]+(?:\/quiz)?$/;
 const TREE_START_PARAM = /^tree_([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -231,12 +232,21 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   app.get('/v1/me', async (c) => {
     const uid = c.get('userId');
-    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean }[]>`
-      select id, first_name, username, region, language_code, timezone,
-             exists(select 1 from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null) as has_tree
-      from core.users where id = ${uid}`;
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; invited_by: { name: string | null; treeId: string | null } | null }[]>`
+      select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone,
+             exists(select 1 from core.trees where owner_id = u.id and kind = 'personal' and deleted_at is null) as has_tree,
+             case when r.id is null then null else jsonb_build_object(
+               'name', case when coalesce(us.show_name_publicly, true) and exists(
+                 select 1 from core.trees it where it.owner_id = r.id and it.kind = 'personal' and it.deleted_at is null and it.visibility = 'link'
+               ) then r.first_name end,
+               'treeId', (select it.id from core.trees it where it.owner_id = r.id and it.kind = 'personal' and it.deleted_at is null)
+             ) end as invited_by
+      from core.users u
+      left join core.users r on r.id = u.referrer_id and r.deleted_at is null
+      left join core.user_settings us on us.user_id = r.id
+      where u.id = ${uid}`;
     if (!u) throw new ApiError(404, 'NOT_FOUND');
-    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree });
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null });
   });
 
   // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window
@@ -257,6 +267,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     return c.json({ region: u?.region ?? null, languageCode: u?.language_code, timezone: u?.timezone });
   });
 
+  registerFeed(app, deps);
   registerTrees(app, deps);
   registerLetters(app, deps);
   registerLeaderboard(app, deps);
