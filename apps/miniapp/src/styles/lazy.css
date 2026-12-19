@@ -38,3 +38,8 @@
 @source '../ui/SheetImpl.tsx';
 @source '../ui/ToastView.tsx';
 @source '../ui/Toggles.tsx';
+
+/* The guess options (night redesign 2026-12-20): frosted rows in the look's chip colour, 2 px border so a pick does not move the text.
+   A picked row turns gold. Plain rules (no layer), so the look's border and background shorthands in index.css cannot win over the pick. */
+.guess-option { background: var(--look-chip-bg); border: var(--look-chip-border); border-width: 2px; -webkit-backdrop-filter: blur(var(--look-chip-blur)); backdrop-filter: blur(var(--look-chip-blur)); }
+.guess-option[data-state='checked'] { border-color: var(--c-accent); box-shadow: 0 0 22px var(--c-glow); }

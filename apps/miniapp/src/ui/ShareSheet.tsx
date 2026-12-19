@@ -8,8 +8,9 @@ import { useToast } from './Toast.tsx';
 
 const QrCode = lazy(() => import('./QrCode.tsx')); // the QR library is its own chunk: it loads when a share sheet opens
 
-/** Stitch 19: preview card, six share tiles (Telegram, Story, link, QR, channel, picture), link field with copy, QR block, gold primary CTA. */
-export function ShareSheet({ treeId, ownerName, title }: { treeId: string; ownerName: string; title?: string }) {
+/** Stitch 19: preview card, six share tiles (Telegram, Story, link, QR, channel, picture), link field with copy, QR block, gold primary CTA.
+ *  `quiet`: the send button is a glass secondary instead (the guess result has its own gold primary button). */
+export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId: string; ownerName: string; title?: string; quiet?: boolean }) {
   const { t } = useI18n();
   const toast = useToast();
   const link = treeLink(treeId);
@@ -71,7 +72,9 @@ export function ShareSheet({ treeId, ownerName, title }: { treeId: string; owner
       )}
       <p className="m-0 text-sm text-muted">{t('uiShareImageHint')}</p>
 
-      <Button variant="accent" icon="share" onClick={sendChat}>{t('uiShareSend')}</Button>
+      {quiet
+        ? <Button variant="ghost" icon="share" className="glass-chip" onClick={sendChat}>{t('uiShareSend')}</Button>
+        : <Button variant="accent" icon="share" onClick={sendChat}>{t('uiShareSend')}</Button>}
     </section>
   );
 }
