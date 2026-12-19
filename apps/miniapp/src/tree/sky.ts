@@ -7,8 +7,9 @@ import {
   C, H, col, glowMaterial, pointsGeometry, starShape, crescentShape, disposeTree,
   type Dot, type Quality,
 } from './sceneKit.ts';
+export { crescentShape } from './sceneKit.ts';
 
-export type StarStyle = 'particles' | 'classic' | 'crystal' | 'beacon' | 'neon' | 'snowflake';
+export type StarStyle = 'particles' | 'classic' | 'crystal' | 'beacon' | 'neon' | 'snowflake' | 'crescent';
 export type SkyStyle = 'aurora' | 'moon' | 'realistic' | 'thin' | 'backlight' | 'none';
 export interface SkyOptions { star?: StarStyle; sky?: SkyStyle }
 export interface ResolvedSky { star: StarStyle; sky: SkyStyle }
@@ -296,6 +297,40 @@ export function buildStar(style: StarStyle, ctx: SkyCtx): StarCtl {
         halo.scale.setScalar(2.6 + rays * 1.4); halo.material.opacity = (0.6 + rays * 0.25) * lit;
       },
       dispose() { scene.remove(star, halo); disposeTree(star); disposeTree(halo); },
+    };
+  }
+
+  if (style === 'crescent') {
+    // Golden crescent topper (outer disc minus an offset inner disc, horns at the upper right) with a small star in the bite.
+    const g = new THREE.Group(); g.position.copy(pos); scene.add(g);
+    const ring = crescentShape(0.4, 0.33, 0.17, 0.07);
+    const extrude = { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 2 };
+    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf0b43c, metalness: 0.55, roughness: 0.32, flatShading: true, emissive: 0x8a5200, emissiveIntensity: 0.35 });
+    const crescentGeo = new THREE.ExtrudeGeometry(ring, extrude);
+    crescentGeo.translate(0, 0, -0.06);
+    g.add(new THREE.Mesh(crescentGeo, goldMat));
+    const starR = 0.12;
+    const starGeo = new THREE.ExtrudeGeometry(starShape(starR), { ...extrude, depth: 0.09 });
+    starGeo.translate(0, 0, -0.045);
+    const starMat = new THREE.MeshStandardMaterial({ color: 0xffc94a, metalness: 0.5, roughness: 0.28, flatShading: true, emissive: 0x9a5a00, emissiveIntensity: 0.4 });
+    const inner = new THREE.Mesh(starGeo, starMat);
+    inner.position.set(0.2, 0.1, 0.02);
+    g.add(inner);
+    const light = new THREE.PointLight(0xffe6b0, 12, 0, 2); light.position.set(2.4, pos.y + 1.6, 3.4); scene.add(light);
+    const halo = skySprite(haloTex, C.gold, 0.6);
+    halo.scale.setScalar(2.6); scene.add(halo);
+    return {
+      anchor: pos,
+      update(t, _dt, lit, rays) {
+        g.scale.setScalar(Math.max(lit * (1 + (1 - lit) * 0.6), 0.0001));
+        g.rotation.y = Math.sin(t * 0.9) * 0.5 + (1 - lit) * 6;
+        g.position.y = pos.y + Math.sin(t * 1.6) * 0.03;
+        burst.position.copy(g.position);
+        halo.position.copy(g.position);
+        halo.scale.setScalar(2.6 + rays * 1.4); halo.material.opacity = (0.6 + rays * 0.25) * lit;
+        light.intensity = (12 + rays * 4) * lit;
+      },
+      dispose() { scene.remove(g, light, halo); disposeTree(g); disposeTree(halo); },
     };
   }
 
