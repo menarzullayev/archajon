@@ -76,6 +76,7 @@ export function Profile() {
 /** Language (all seven, saved on this device and to the API via PUT /v1/me), sound and theme. */
 export function Settings() {
   const { t, lang, setLang } = useI18n();
+  const navigate = useNavigate();
   const qc = useQueryClient();
   const sync = useMutation({ mutationFn: (languageCode: Lang) => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
   const pick = (l: Lang) => { setLang(l); haptic.select(); sync.mutate(l); };
@@ -89,6 +90,7 @@ export function Settings() {
         </Radio.Root>
         <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
         <Group>
+          <NavRow icon="palette" label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} />
           <SoundRow />
           <NativeButtonRow />
           <ScreenModeRow />

@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
 import { DICTS, type Key, type Lang } from '@archajon/shared/i18n';
+import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookItemId, ownsLook } from '@archajon/shared/looks';
+import { LOOK_PRICES } from '@archajon/shared/prices';
 import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, launchHash, mockApi, onboarded } from './harness.ts';
 
 // The screen catalogue used by the visual-regression and accessibility specs: how to reach each key screen with the mocked Telegram + API.
@@ -18,7 +20,13 @@ export const FEED = { json: { events: [
   { kind: 'tree_created', name: null, region: null, at: '2026-12-20T08:00:00Z' },
   { kind: 'friends_milestone', name: 'Jasur', region: 'toshkent_sh', count: 5, at: '2026-12-20T07:00:00Z' },
 ] } };
-const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
+const lookCatalog = (owned: string[], pro = false) => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
+  const price = i.tier === 'free' ? { stars: 0, points: 0 } : LOOK_PRICES[i.tier];
+  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook(owned, pro, category, i.id) };
+}));
+/** Tree workshop (owner decisions 30, 31): the catalogue with one bought look so the snapshot shows both badges. */
+const LOOKS_API = { 'GET /v1/looks': { json: { items: lookCatalog(['look_star_beacon']), look: LOOK_DEFAULTS, pro: false } } };
+const OWNED = { ...AUTH, ...LOOKS_API, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
 /** Onboarding v2: the server has neither the terms nor an age (a new person); the first screen opens without them. */
 const GATE_CLOSED = { json: { required: { terms: '2026-12-16', privacy: '2026-12-16', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
 const NEWBIE = { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false } };
@@ -95,6 +103,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'achievements', open: profileRow(2, 'main ul li') },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
+  { name: 'workshop', night: true, open: async (p) => { await profileRow(4, '[role=radio]')(p); const lang = (await p.locator('html').getAttribute('lang')) as Lang; await p.locator('main').getByRole('button', { name: new RegExp(`^${DICTS[lang].uiWorkshopTitle}`) }).click(); await p.getByTestId('workshop-preview').waitFor(); } },
   { name: 'data', open: profileRow(5, '@title') },
   { name: 'help', open: profileRow(6, 'h1') },
   { name: 'about', open: profileRow(7, 'main a') },

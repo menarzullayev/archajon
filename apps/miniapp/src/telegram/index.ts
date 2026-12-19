@@ -67,8 +67,8 @@ export type ScreenMode = 'tree' | 'all' | 'off';
 const SCREEN_KEY = 'archajon.screen';
 export const screenMode = (): ScreenMode => { const v = store.get(SCREEN_KEY); return v === 'all' || v === 'off' ? v : 'tree'; };
 export const setScreenMode = (m: ScreenMode): void => store.set(SCREEN_KEY, m);
-/** 'tree': the Archa tab and the making of the tree (owner decision 28: no jump out of full screen on "make my tree"). */
-export const isTreeScene = (pathname: string): boolean => pathname === '/home' || pathname === '/create';
+/** 'tree': the Archa tab, the making of the tree and the workshop (owner decisions 28, 30: no jump out of full screen on "make my tree" or the workshop). */
+export const isTreeScene = (pathname: string): boolean => pathname === '/home' || pathname === '/create' || pathname === '/workshop';
 export const wantsFullscreen = (mode: ScreenMode, pathname: string): boolean => mode === 'all' || (mode === 'tree' && isTreeScene(pathname));
 export function fullscreenAvailable(): boolean {
   try { return viewport.requestFullscreen.isAvailable(); } catch { return false; }

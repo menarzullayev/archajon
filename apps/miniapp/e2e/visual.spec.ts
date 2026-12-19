@@ -13,10 +13,18 @@ async function settle(page: Page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForLoadState('networkidle');
 }
-/** Elements that stick out of the viewport horizontally (long ru/en text must wrap or truncate, never scroll sideways). */
+/** Elements that stick out of the viewport horizontally (long ru/en text must wrap or truncate, never scroll sideways).
+ *  Cards inside a deliberate horizontal scroller (workshop) are clipped by it, so they are not a sideways scroll of the page. */
 const overflowing = (page: Page) => page.evaluate(() => {
   const w = document.documentElement.clientWidth;
-  return [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 1 || r.left < -1) && !e.closest('svg') && !e.closest('.truncate') && !e.closest('[aria-hidden=true]'); }).map((e) => `${e.tagName}.${(e as HTMLElement).className}`.slice(0, 80));
+  const inScroller = (e: Element) => {
+    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (/(auto|scroll)/.test(s.overflowX) && p.scrollWidth > p.clientWidth + 1) return true;
+    }
+    return false;
+  };
+  return [...document.querySelectorAll('body *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > w + 1 || r.left < -1) && !e.closest('svg') && !e.closest('.truncate') && !e.closest('[aria-hidden=true]') && !inScroller(e); }).map((e) => `${e.tagName}.${(e as HTMLElement).className}`.slice(0, 80));
 });
 
 for (const [theme, lang] of LOOKS) {
@@ -41,7 +49,7 @@ for (const [theme, lang] of LOOKS) {
 for (const lang of ['ru', 'tr', 'ar'] as const) test.describe(`320 px wide phone, ${lang}`, () => {
   test.use({ viewport: { width: 320, height: 640 } });
   // the densest screens: long Russian text must wrap or truncate, never scroll sideways
-  for (const name of ['home-tree', 'board', 'store', 'create-question', 'guess-name', 'consent', 'gate-sheet', 'profile', 'letters', 'ai-hub', 'wallet', 'transactions', 'tree-settings', 'share-sheet', 'tasks']) {
+  for (const name of ['home-tree', 'board', 'store', 'create-question', 'guess-name', 'consent', 'gate-sheet', 'profile', 'letters', 'ai-hub', 'wallet', 'transactions', 'tree-settings', 'share-sheet', 'tasks', 'workshop']) {
     test(name, async ({ page }) => {
       await chooseLook(page, 'dark', lang);
       await SCREENS.find((s) => s.name === name)!.open(page);

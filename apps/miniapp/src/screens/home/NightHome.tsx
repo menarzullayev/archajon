@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useFeed } from '../../api/hooks.ts';
 import { useBoot } from '../../boot.tsx';
 import { useI18n } from '../../i18n/index.tsx';
@@ -165,17 +165,35 @@ type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
  *  `fill`: the page is one screen (the band takes the free height and runs 120 px under the panel, so the tree's base sits behind
  *  the frosted glass and the tree gets the most room, variant v3); otherwise the band
  *  has a set height, the page scrolls and the scene ends under the first panel. The sky itself is the Shell's. */
-export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clamp(16rem,44vh,26rem)]', testId, onPointerDown, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; bandClass?: string; testId?: string; onPointerDown?: () => void; style?: CSSProperties; children: ReactNode }) {
+export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clamp(16rem,44vh,26rem)]', testId, onPointerDown, onLongPress, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; bandClass?: string; testId?: string; onPointerDown?: () => void; onLongPress?: (() => void) | undefined; style?: CSSProperties; children: ReactNode }) {
   const [glow] = useState(canRunGlow);
   const wrap = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
   const [lift, setLift] = useState(0);
   // the canvas starts at the top of the screen, so the edges of the glow are never seen; the tree itself fits `area`
   useLayoutEffect(() => { const r = wrap.current?.getBoundingClientRect(); if (r) setLift(Math.max(0, r.top + window.scrollY)); }, []);
+  // a long press (600 ms) on the tree opens the workshop; taps on balls/places and drags of the tree are untouched
+  const press = useRef<{ x: number; y: number; t: number } | null>(null);
+  const cancelPress = () => { if (press.current) { window.clearTimeout(press.current.t); press.current = null; } };
+  useEffect(() => () => { if (press.current) window.clearTimeout(press.current.t); }, []);
+  const down = (e: ReactPointerEvent<HTMLDivElement>) => {
+    onPointerDown?.();
+    if (!onLongPress || e.button !== 0) return;
+    const target = e.target as Element | null;
+    if (target?.closest('button, a, input, textarea, select, [role="button"], .orn-place, .orn-label')) return;
+    cancelPress();
+    const x = e.clientX; const y = e.clientY;
+    const t = window.setTimeout(() => { press.current = null; onLongPress(); }, 600);
+    press.current = { x, y, t };
+  };
+  const move = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const p = press.current;
+    if (p && (Math.abs(e.clientX - p.x) > 12 || Math.abs(e.clientY - p.y) > 12)) cancelPress();
+  };
   const el = <Tree {...tree} fill frame={glow ? area : undefined} />;
   const canvas = glow && <div className="absolute" style={{ top: -lift, bottom: fill ? -16 : -48, left: 'calc(50% - 50vw)', right: 'calc(50% - 50vw)' }}>{el}</div>;
   return (
-    <div ref={wrap} data-testid={testId} onPointerDown={onPointerDown} style={style} className={`relative -mx-edge flex flex-col text-ink ${fill ? 'flex-1' : ''}`}>
+    <div ref={wrap} data-testid={testId} onPointerDown={down} onPointerMove={move} onPointerUp={cancelPress} onPointerCancel={cancelPress} onPointerLeave={cancelPress} style={style} className={`relative -mx-edge flex flex-col text-ink ${fill ? 'flex-1' : ''}`}>
       {fill && canvas}
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
@@ -194,7 +212,7 @@ export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clam
  *  with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
  *  The tree builds itself up (long on the first visit), then greets the person by name; their name is on the gold ribbon under the star
  *  and 15 glass "?" places wait for friends (decisions 11-17): a tap on one explains it and flashes the main button once. */
-export function NightHome({ players, days, onCreate, ready = false, invitedBy = null, onOpenInviter }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean; invitedBy?: { name: string | null; treeId: string | null } | null | undefined; onOpenInviter?: ((treeId: string) => void) | undefined }) {
+export function NightHome({ players, days, onCreate, ready = false, invitedBy = null, onOpenInviter, onLongPress }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean; invitedBy?: { name: string | null; treeId: string | null } | null | undefined; onOpenInviter?: ((treeId: string) => void) | undefined; onLongPress?: () => void }) {
   const { t } = useI18n();
   const { launch } = useBoot();
   const now = useNow();
@@ -229,14 +247,14 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
   const sampleOrnaments = sample ? sampleFriends(t) : [];
   const startSample = () => { if (!introDone || sample) return; setSample(true); };
   return (
-    <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
+    <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} onLongPress={onLongPress} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
       tree={{ ornaments: sampleOrnaments, placeholders: !sample, intro, skip, owner: name, onPlace: () => setHint((n) => n + 1), onReady: () => setShown(true) }}
       top={<>
         {/* in full screen the badge sits in Telegram's own top bar, between Close and the menu (owner 2026-12-19); elsewhere it is the first row */}
         <div className="relative z-10 flex items-center justify-center px-24" style={{ marginTop: 'calc(-1 * var(--tg-viewport-content-safe-area-inset-top, 0px))', minHeight: 'max(var(--tg-viewport-content-safe-area-inset-top, 0px), 2.75rem)' }}>
-          <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
+          <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap text-snow backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
         </div>
-        <OneLine className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black">{t('uiHomeHook')}</OneLine>
+        <OneLine className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
       </>}
       band={<>
         <HomeHud ready={ready} name={name ?? ''} photo={telegramPhotoUrl(launch.initData)} onCreate={onCreate} />
@@ -245,7 +263,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
         {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
       </>}>
       <InvitedBanner invited={invitedBy} onOpen={onOpenInviter} />
-      <section className="scene-in relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
+      <section className="scene-in glass-panel relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 p-3">
         <FeedTicker />
         {days != null && <Countdown now={now} />}
         <button type="button" data-testid="sample-tree" disabled={!introDone || sample} onPointerDown={(e) => e.stopPropagation()} onClick={startSample}

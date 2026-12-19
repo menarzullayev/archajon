@@ -68,13 +68,13 @@ export function Home() {
     treeWasMissing = true;
     return (
       <>
-        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} />
+        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />
         <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => navigate('/create')} />
       </>
     );
   }
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
@@ -83,14 +83,14 @@ export function Home() {
   }
   return (
     <>
-      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
+      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
         <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar name={data.ownerName} size={40} />
-          <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold">{t('uiHomeHello', { name: data.ownerName })}</p>
+          <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>
         </header>
-        <h1 className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black">{data.title || t('uiHomeTree')}</h1>
+        <h1 className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black text-snow">{data.title || t('uiHomeTree')}</h1>
       </>}>
-      <section className="page-in relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 rounded-[28px] border border-white/15 bg-bg/60 p-4 text-center shadow-sheet backdrop-blur-xl">
+      <section className="page-in glass-panel relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 p-4 text-center">
         <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="user">{t('uiHomeFriendsN', { n: data.ornaments.length })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
         <LevelProgress count={data.guessCount} />
         <div className="flex w-full gap-2">
