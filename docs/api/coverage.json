@@ -4264,6 +4264,102 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP52",
+      "name": "Bildirishnomalar markazi (egasi qarori 20, 2026-12-19): GET /v1/me/notifications (do'st yechdi, yangi maktub, 25/40 joy ochildi, reytingda ko'tarilish, ilova yangiliklari; kutayotgan kunlik sovg'a va vazifalar; yashirin ism yashirin qoladi; o'chirilgan taxmin ro'yxatdan chiqadi), POST /v1/me/notifications/read; migratsiya 0050",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/inbox.ts::app.get('/v1/me/notifications'",
+            "grep:services/api/src/routes/inbox.ts::app.post('/v1/me/notifications/read'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session",
+            "test:services/api/test/inbox.test.ts::the guesser gets nothing about it"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/inbox.test.ts::a person without a tree and an empty ranking cache gets an empty list"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/inbox.test.ts::a friend who guesses shows with name and score",
+            "test:services/api/test/inbox.test.ts::a letter to the tree is announced without the author",
+            "test:services/api/test/inbox.test.ts::\"read\" marks everything up to now",
+            "test:services/api/test/inbox.test.ts::a better rank is told once",
+            "test:services/api/test/inbox.test.ts::app news comes in the caller"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/api/hooks.ts::/v1/me/notifications",
+            "test:apps/miniapp/e2e/hud.spec.ts::notifications with a badge that opens the list and marks it read"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/inbox.test.ts::a hidden name stays hidden",
+            "test:services/api/test/inbox.test.ts::a guess the owner removed drops out",
+            "test:services/api/test/inbox.test.ts::a daily gift waiting to be claimed is on top",
+            "test:services/api/test/inbox.test.ts::deleting the account erases"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/inbox.test.ts::race: friends finishing at the same moment around the 15th",
+            "test:services/api/test/inbox.test.ts::even without the tree lock, tell the new places once",
+            "test:services/api/test/inbox.test.ts::race: 20 parallel reads after a better rank",
+            "grep:packages/db/migrations/0050_inbox.sql::for update"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP52-hidden-name-leaks",
+            "mutation:AP52-removed-guess-stays",
+            "mutation:AP52-tier-twice",
+            "mutation:AP52-tier-wrong-threshold",
+            "mutation:AP52-rank-every-time",
+            "mutation:AP52-read-ignored",
+            "mutation:AP52-news-wrong-lang",
+            "mutation:AP52-waiting-not-unread",
+            "mutation:AP52-erase-trigger-dropped",
+            "mutation:AP52-letter-not-told"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/me/notifications/read",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP52"
+          ]
+        }
+      }
     }
   ]
 }

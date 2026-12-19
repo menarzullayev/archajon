@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { TreeArt } from '../ui/art.tsx';
+import { sfx } from '../audio/sfx.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { GlowScene } from './glowScene.ts';
 import type { Friend } from './tiers.ts';
@@ -31,7 +32,7 @@ function Glow({ friends, ribbon, places, onPlace, intro, skip, frame, wide, onRe
     import('./glowScene.ts').then((m) => {
       if (dead || !host.current) return;
       try {
-        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(r ? { ribbon: r } : {}), places: p, placeLabel, onPlace: () => tap.current?.() });
+        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(r ? { ribbon: r } : {}), places: p, placeLabel, onPlace: () => { sfx.tap(); tap.current?.(); }, onLand: () => { sfx.chime(); sfx.sparkle(); } });
         scene.current = s; ready?.();
       } catch { fail(); }
     }, fail);

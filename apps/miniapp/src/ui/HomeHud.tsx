@@ -1,0 +1,179 @@
+import * as Radio from '@radix-ui/react-radio-group';
+import * as Switch from '@radix-ui/react-switch';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useNavigate } from 'react-router';
+import { Bell, EnvelopeSimple, GearSix, Gift, GlobeHemisphereWest, Lightning, ListChecks, Megaphone, MusicNotes, MusicNotesMinus, SpeakerHigh, SpeakerSlash, Star, TreeEvergreen, Trophy, type Icon as Glyph } from '@phosphor-icons/react';
+import { LANG_NAMES, LANGS, type Key, type Lang } from '@archajon/shared/i18n';
+import { api } from '../api/index.ts';
+import { unwrap } from '../api/client.ts';
+import { inboxQuery, useBalance, useDaily, useInbox } from '../api/hooks.ts';
+import { audio, sfx, useMuted, useSfxMuted, useTrack } from '../audio/index.tsx';
+import { TRACKS, type Track } from '../audio/audio.ts';
+import { useI18n } from '../i18n/index.tsx';
+import { haptic } from '../telegram/index.ts';
+import { BaubleAvatar } from './art.tsx';
+import { Button } from './Button.tsx';
+import { LangFlag } from './LangFlag.tsx';
+import { ChoiceRow } from './Option.tsx';
+import { Sheet } from './Sheet.tsx';
+
+// The buttons of the home screen (owner decisions 18-23, 2026-12-19): two columns over the top of the tree.
+// Left: sound effects, music (a tune picker), language (a quick sheet). Right: profile photo + points (profile / wallet), notifications,
+// tasks, settings. They are always there; before the person has a tree (no terms yet) the sheets lead to "make my tree".
+
+type Inbox = Awaited<ReturnType<ReturnType<typeof inboxQuery>['queryFn']>>;
+type Item = Inbox['items'][number];
+
+const TRACK_KEYS: Record<Track, Key> = { 'winter-night': 'uiTrackWinterNight', bells: 'uiTrackBells', 'music-box': 'uiTrackMusicBox', festive: 'uiTrackFestive' };
+
+function Round({ label, onClick, badge, children, testId }: { label: string; onClick: () => void; badge?: number | undefined; children: ReactNode; testId?: string }) {
+  return (
+    <button type="button" aria-label={badge ? `${label} (${badge})` : label} title={label} data-testid={testId} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
+      className="press relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-bg/45 text-ink shadow-sheet backdrop-blur-md">
+      {children}
+      {badge ? <span aria-hidden className="absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
+    </button>
+  );
+}
+const G = ({ icon: I }: { icon: Glyph }) => <I size={24} weight="duotone" aria-hidden />;
+
+/** Counts from the last shown value to the new one (the points change after a reward). */
+function useCountUp(value: number): [number, boolean] {
+  const [shown, setShown] = useState(value);
+  const from = useRef(value);
+  const [flash, setFlash] = useState(false);
+  useEffect(() => {
+    const a = from.current; from.current = value;
+    if (a === value) return undefined;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setShown(value); return undefined; }
+    setFlash(true);
+    const t0 = performance.now(); let raf = 0;
+    const step = (now: number) => { const k = Math.min((now - t0) / 700, 1); setShown(Math.round(a + (value - a) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); else setFlash(false); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return [shown, flash];
+}
+
+function ago(iso: string, lang: Lang): string {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  const f = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
+  if (s < 60) return f.format(0, 'second');
+  if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
+  if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
+  return f.format(-Math.round(s / 86400), 'day');
+}
+
+const KIND: Record<Item['kind'], { icon: Glyph; to: string }> = {
+  gift_ready: { icon: Gift, to: '/tasks' }, task_ready: { icon: ListChecks, to: '/tasks' }, friend_guessed: { icon: Star, to: '/home' },
+  new_letter: { icon: EnvelopeSimple, to: '/letters' }, tier_up: { icon: TreeEvergreen, to: '/home' }, rank_up: { icon: Trophy, to: '/board' }, news: { icon: Megaphone, to: '/home' },
+};
+function itemText(i: Item, t: (k: Key, v?: Record<string, string | number>) => string): string {
+  switch (i.kind) {
+    case 'friend_guessed': return t('uiInboxFriend', { name: i.name ?? '', score: i.score ?? 0 });
+    case 'new_letter': return t('uiInboxLetter');
+    case 'tier_up': return t('uiInboxTier', { n: i.value ?? 0 });
+    case 'rank_up': return t('uiInboxRank', { n: i.value ?? 0 });
+    case 'gift_ready': return t('uiInboxGift', { n: i.value ?? 0 });
+    case 'task_ready': return t('uiInboxTasks', { n: i.value ?? 0 });
+    default: return i.title ?? '';
+  }
+}
+
+type Open = null | 'inbox' | 'music' | 'lang' | 'needTree' | 'firstTask';
+
+/** `ready`: the person passed the gate (their data can be read). `onCreate`: start making the tree (the new person's way forward). */
+export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name: string; photo: string | null; onCreate: () => void }) {
+  const { t, lang, setLang } = useI18n();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const sfxMuted = useSfxMuted();
+  const musicMuted = useMuted();
+  const track = useTrack();
+  const balance = useBalance(ready);
+  const daily = useDaily(ready);
+  const inbox = useInbox(ready);
+  const [open, setOpen] = useState<Open>(null);
+  const [points, flash] = useCountUp(balance.data?.balance ?? 0);
+  const [photoOk, setPhotoOk] = useState(!!photo);
+  const read = useMutation({ mutationFn: () => unwrap(api.POST('/v1/me/notifications/read')), onSuccess: () => qc.invalidateQueries({ queryKey: ['inbox'] }) });
+  const syncLang = useMutation({ mutationFn: (languageCode: Lang) => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
+  const tasksReady = ready ? (daily.data?.tasks.filter((x) => x.state === 'claimable').length ?? 0) + (daily.data?.gift.claimable ? 1 : 0) : 1;
+  const unread = ready ? inbox.data?.unread ?? 0 : 0;
+  const go = (to: string) => { setOpen(null); navigate(to); };
+  const close = (o: boolean) => { if (!o) { if (open === 'inbox' && ready && unread > 0) read.mutate(); setOpen(null); } };
+  const items = inbox.data?.items ?? [];
+
+  return (
+    <>
+      <div data-testid="hud-left" className="pointer-events-auto absolute top-2 left-edge z-20 flex flex-col gap-2">
+        <Round label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => sfx.toggle()}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
+        <Round label={t('uiMusicLabel')} testId="hud-music" onClick={() => { audio.unlock(); setOpen('music'); }}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
+        <Round label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
+      </div>
+      <div data-testid="hud-right" className="pointer-events-auto absolute top-2 right-edge z-20 flex flex-col items-end gap-2">
+        <div className="flex h-11 items-center rounded-full border border-white/15 bg-bg/45 p-1 shadow-sheet backdrop-blur-md">
+          <button type="button" aria-label={t('uiProfileHubTitle')} data-testid="hud-profile" onClick={() => { sfx.tap(); ready ? go('/profile') : setOpen('needTree'); }} className="press rounded-full">
+            {photo && photoOk ? <img src={photo} alt="" width={34} height={34} onError={() => setPhotoOk(false)} className="h-[34px] w-[34px] rounded-full object-cover" /> : <BaubleAvatar name={name} size={34} />}
+          </button>
+          <button type="button" aria-label={`${t('uiWalletTitle')}: ${points}`} data-testid="hud-wallet" onClick={() => { sfx.tap(); ready ? go('/wallet') : setOpen('needTree'); }}
+            className={`press flex h-9 items-center gap-1 rounded-full px-2 font-heading text-[15px] font-black tabular-nums ${flash ? 'text-accent-text' : ''}`}>
+            <Lightning size={18} weight="duotone" aria-hidden className="text-accent-text" />{points}
+          </button>
+        </div>
+        <Round label={t('uiInboxTitle')} testId="hud-inbox" badge={unread} onClick={() => setOpen('inbox')}><G icon={Bell} /></Round>
+        <Round label={t('uiTasksTitle')} testId="hud-tasks" badge={tasksReady} onClick={() => (ready ? navigate('/tasks') : setOpen('firstTask'))}><G icon={ListChecks} /></Round>
+        <Round label={t('uiSettingsTitle')} testId="hud-settings" onClick={() => navigate('/settings')}><G icon={GearSix} /></Round>
+      </div>
+
+      <Sheet open={open === 'inbox'} onOpenChange={close} title={t('uiInboxTitle')}>
+        {items.length === 0 ? (
+          <div className="flex flex-col items-center gap-3 py-4 text-center">
+            <Bell size={44} weight="duotone" aria-hidden className="text-accent-text" />
+            <p className="m-0 text-muted">{t(ready ? 'uiInboxEmpty' : 'uiInboxEmptyNew')}</p>
+            {!ready && <Button variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>}
+          </div>
+        ) : (
+          <ul data-testid="inbox-list" className="m-0 flex flex-col gap-2 p-0">
+            {items.map((i) => { const k = KIND[i.kind]; return (
+              <li key={i.id} className="list-none">
+                <button type="button" onClick={() => go(i.kind === 'news' && i.link ? i.link : k.to)} className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface px-3 py-2 text-start">
+                  <k.icon size={26} weight="duotone" aria-hidden className="shrink-0 text-accent-text" />
+                  <span className="min-w-0 flex-1 font-semibold">{itemText(i, t)}</span>
+                  <span className="shrink-0 text-xs text-muted">{ago(i.at, lang)}</span>
+                  {!i.read && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />}
+                </button>
+              </li>
+            ); })}
+          </ul>
+        )}
+      </Sheet>
+
+      <Sheet open={open === 'music'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiMusicLabel')}>
+        <div className="flex min-h-14 items-center gap-3 rounded-(--radius-base) bg-surface px-4">
+          <MusicNotes size={24} weight="duotone" aria-hidden className="text-accent-text" />
+          <label htmlFor="hud-music-on" className="min-w-0 flex-1 font-semibold">{t('uiMusicLabel')}</label>
+          <Switch.Root id="hud-music-on" checked={!musicMuted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+        </div>
+        <Radio.Root value={musicMuted ? '' : track} onValueChange={(v) => { audio.unlock(); audio.setTrack(v as Track); haptic.select(); }} aria-label={t('uiMusicLabel')} className="flex flex-col gap-2">
+          {TRACKS.map((k) => <ChoiceRow key={k} value={k} compact leading={<MusicNotes size={22} weight="duotone" aria-hidden className="text-accent-text" />}>{t(TRACK_KEYS[k])}</ChoiceRow>)}
+        </Radio.Root>
+      </Sheet>
+
+      <Sheet open={open === 'lang'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiLanguage')}>
+        <Radio.Root value={lang} onValueChange={(v) => { setLang(v as Lang); haptic.select(); if (ready) syncLang.mutate(v as Lang); setOpen(null); }} aria-label={t('uiLanguage')} className="grid grid-cols-2 gap-2">
+          {LANGS.map((l) => <ChoiceRow key={l} value={l} compact leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</ChoiceRow>)}
+        </Radio.Root>
+      </Sheet>
+
+      <Sheet open={open === 'needTree' || open === 'firstTask'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t(open === 'firstTask' ? 'uiTasksTitle' : 'uiProfileHubTitle')}>
+        <div className="flex flex-col items-center gap-3 py-2 text-center">
+          <TreeEvergreen size={44} weight="duotone" aria-hidden className="text-accent-text" />
+          <p className="m-0 font-semibold">{t(open === 'firstTask' ? 'uiFirstTaskTitle' : 'uiNeedTreeFirst')}</p>
+          <Button variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>
+        </div>
+      </Sheet>
+    </>
+  );
+}

@@ -19,6 +19,11 @@ export function telegramFirstName(initData: string | null): string | null {
   try { return (JSON.parse(new URLSearchParams(initData ?? '').get('user') ?? 'null') as { first_name?: string } | null)?.first_name?.trim() || null; } catch { return null; }
 }
 
+/** The person's Telegram photo (initData `user.photo_url`, a t.me address) for the profile button; null when absent or not https://t.me. */
+export function telegramPhotoUrl(initData: string | null): string | null {
+  try { const u = (JSON.parse(new URLSearchParams(initData ?? '').get('user') ?? 'null') as { photo_url?: string } | null)?.photo_url; return u && u.startsWith('https://t.me/') ? u : null; } catch { return null; }
+}
+
 /** Reads the launch parameters; every SDK call is guarded because the app also opens in a plain browser. */
 export function initTelegram(): TelegramLaunch {
   let initData: string | null = null;

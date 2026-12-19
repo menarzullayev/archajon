@@ -3322,6 +3322,126 @@
         "test/card-internal.test.ts"
       ],
       "why": "the big body cap would apply to every card route"
+    },
+    {
+      "id": "AP52-hidden-name-leaks",
+      "cap": "AP52",
+      "file": "services/api/src/routes/inbox.ts",
+      "find": "name: i.hidden ? anon : i.name",
+      "replace": "name: i.name",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "a guesser who hid the name would be shown by name to the owner"
+    },
+    {
+      "id": "AP52-removed-guess-stays",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "      and (n.guess_id is null or g.deleted_at is null)\n",
+      "replace": "",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "a guess the owner removed would stay in the list and the count"
+    },
+    {
+      "id": "AP52-tier-twice",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "    on conflict (user_id, value) where kind = 'tier_up' do nothing;",
+      "replace": "    ;",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "two friends finishing together would break the guess (or tell the new places twice)"
+    },
+    {
+      "id": "AP52-tier-wrong-threshold",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "  if n in (15, 25) then",
+      "replace": "  if n in (16, 25) then",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "the new set of places would be told at the wrong friend"
+    },
+    {
+      "id": "AP52-rank-every-time",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "  if v_last is not null and p_rank < v_last then",
+      "replace": "  if p_rank <= coalesce(v_last, p_rank) then",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "the rank would be announced on every visit, also the first one"
+    },
+    {
+      "id": "AP52-read-ignored",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "'read', p.at <= (select upto from st)",
+      "replace": "'read', false",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "marking as read would have no effect"
+    },
+    {
+      "id": "AP52-news-wrong-lang",
+      "cap": "AP52",
+      "file": "services/api/src/routes/inbox.ts",
+      "find": "title: n.title[lang] ?? n.title.uz!",
+      "replace": "title: n.title.uz!",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "news would always come in Uzbek"
+    },
+    {
+      "id": "AP52-waiting-not-unread",
+      "cap": "AP52",
+      "file": "services/api/src/routes/inbox.ts",
+      "find": "unread: feed.unread + waiting.length",
+      "replace": "unread: feed.unread",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "a waiting gift would not show on the badge after reading"
+    },
+    {
+      "id": "AP52-erase-trigger-dropped",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "create trigger users_erase_inbox after update of deleted_at on core.users",
+      "replace": "create trigger users_erase_inbox after update of last_seen_at on core.users",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "deleting an account would leave its notifications behind"
+    },
+    {
+      "id": "AP52-letter-not-told",
+      "cap": "AP52",
+      "file": "packages/db/migrations/0050_inbox.sql",
+      "find": "    insert into core.inbox_events(user_id, kind, letter_id) values (v_owner, 'new_letter', new.id);",
+      "replace": "    null;",
+      "pkg": "services/api",
+      "tests": [
+        "test/inbox.test.ts"
+      ],
+      "why": "a new letter would not be announced"
     }
   ]
 }

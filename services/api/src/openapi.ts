@@ -178,6 +178,20 @@ export const Responses = {
     /** from the ledger; null while the ledger cannot be reached */
     rewards: z.object({ credited: z.number().int(), points: z.number().int() }).nullable(),
   }),
+  /** the notifications centre (owner decision 20): waiting rewards first, then events and app news, newest first; `unread` counts what is newer than the last "read" */
+  notifications: z.object({
+    items: z.array(z.object({
+      id: z.string(), kind: z.enum(['gift_ready', 'task_ready', 'friend_guessed', 'new_letter', 'tier_up', 'rank_up', 'news']), at: date, read: z.boolean(),
+      /** friend_guessed: the guesser's name (their anonymous label when hidden) and score */
+      name: z.string().optional(), score: z.number().int().optional(),
+      treeId: z.string().uuid().optional(),
+      /** gift_ready: points; task_ready: tasks ready; tier_up: the new number of places; rank_up: the new rank */
+      value: z.number().int().optional(),
+      /** news: the title in the caller's language and an in-app path */
+      title: z.string().optional(), link: z.string().nullable().optional(),
+    })),
+    unread: z.number().int(),
+  }),
   ok,
 };
 
@@ -275,6 +289,8 @@ export const OPS: Op[] = [
     errors: { ...E(404, 'NOT_FOUND', 'FEATURE_OFF'), ...E(409, 'ALREADY_CLAIMED', 'TREE_REQUIRED'), ...E(429, 'CLAIM_TOO_SOON', 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/me/daily/tasks/claim', tag: 'retention', summary: 'Claim one of today\'s tasks once it is complete (progress is re-read on the server)', auth: 'session', body: TaskClaimBody, status: 201, response: Responses.taskClaimed,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'FEATURE_OFF', 'TASK_NOT_TODAY'), ...E(409, 'ALREADY_CLAIMED', 'TASK_INCOMPLETE'), ...E(429, 'CLAIM_TOO_SOON', 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/me/notifications', tag: 'retention', summary: 'Notifications centre: daily gift and finished tasks waiting, a friend guessed, a new letter, a new tier of places (25, 40), a better rank, app news. Newest first, at most 50 stored items', auth: 'session', status: 200, response: Responses.notifications },
+  { method: 'post', path: '/v1/me/notifications/read', tag: 'retention', summary: 'Mark everything up to now as read (the waiting rewards stay until claimed)', auth: 'session', status: 200, response: Responses.ok },
   { method: 'get', path: '/v1/me/referrals', tag: 'retention', summary: 'Referral numbers for the caller: opened, joined, guessed, tree levels of those who joined, ledger rewards. Counts only', auth: 'session', status: 200, response: Responses.referrals },
   { method: 'get', path: '/v1/me/balance', tag: 'billing', summary: 'Points balance', auth: 'session', status: 200, response: Responses.balance, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'get', path: '/v1/me/entitlements', tag: 'billing', summary: 'Pro status and owned items', auth: 'session', status: 200, response: Responses.entitlements, errors: E(502, 'PAYMENT_UNAVAILABLE') },

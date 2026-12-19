@@ -167,3 +167,5 @@ Pushlar (har daqiqada API'dan so'raladi, kursor `bot.user_state.data.adminCursor
 - Bundle budget (Stitch P1-P10 merge): main `index-*.js` limit 205 -> 220 kB gzip. Cause: about 120 new texts in 7 languages, all bundled in the main chunk (the dictionary ships every language), plus new screens. Follow-up that removes the cost for good: load only the active language's dictionary.
 
 - Bundle budget (ARCHA.63): admin `index-*.js` 224 -> 240 kB gzip, shared dictionary growth (see docs/miniapp/STATUS.md).
+
+- 2026-12-19: entry bundle budget 256 -> 260 kB. The shared dictionary that every app bundles got 24 texts x 7 languages for the Mini App's tree ribbon, glass places, home buttons and notifications centre (owner decisions 11-23); measured 257.9 kB.

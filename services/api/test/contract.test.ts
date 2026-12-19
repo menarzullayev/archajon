@@ -188,6 +188,10 @@ describe('response contract', () => {
     const dailyNow = await call(env, 'GET', '/v1/me/daily', { token: owner });
     await hit('post', '/v1/me/daily/tasks/claim', { token: owner, body: { code: dailyNow.json.tasks[0].code } });
     await hit('get', '/v1/me/referrals', { token: owner });
+    // notifications centre (owner decision 20): friends have guessed and written by now, so the feed has events, a waiting task and news
+    await env.admin`insert into core.app_news(title, link) values (${env.admin.json({ uz: 'Yangilik' })}, '/store')`;
+    await hit('get', '/v1/me/notifications', { token: owner });
+    await hit('post', '/v1/me/notifications/read', { token: owner });
 
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });

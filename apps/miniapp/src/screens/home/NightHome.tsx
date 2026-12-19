@@ -2,11 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { useBoot } from '../../boot.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { store } from '../../state/storage.ts';
-import { telegramFirstName } from '../../telegram/index.ts';
+import { telegramFirstName, telegramPhotoUrl } from '../../telegram/index.ts';
+import { HomeHud } from '../../ui/HudLazy.tsx';
 import { canRunGlow, Tree } from '../../tree/Tree.tsx';
 import { MAX_PLACES, placesFor } from '../../tree/tiers.ts';
 import { Button } from '../../ui/Button.tsx';
-import { MuteToggle } from '../../ui/Toggles.tsx';
 
 const TZ_OFFSET = 5 * 3600e3; // the New Year is counted in Tashkent time (UTC+5, no daylight saving)
 /** The next New Year midnight in Tashkent, as epoch ms, and that year. */
@@ -110,7 +110,7 @@ export function NightScene({ top, band, tree, fill = false, testId, onPointerDow
  *  with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
  *  The tree builds itself up (long on the first visit), then greets the person by name; their name is on the gold ribbon under the star
  *  and 15 glass "?" places wait for friends (decisions 11-17): a tap on one explains it and flashes the main button once. */
-export function NightHome({ players, days, onCreate }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void }) {
+export function NightHome({ players, days, onCreate, ready = false }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean }) {
   const { t } = useI18n();
   const { launch } = useBoot();
   const now = useNow();
@@ -133,7 +133,7 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
         <OneLine className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black">{t('uiHomeHook')}</OneLine>
       </>}
       band={<>
-        <div className="pointer-events-auto absolute top-1 right-edge"><MuteToggle /></div>
+        <HomeHud ready={ready} name={name ?? ''} photo={telegramPhotoUrl(launch.initData)} onCreate={onCreate} />
         {name && shown && hint === 0 && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
         {shown && !hintOn && <PlacesCount n={0} className={hint === 0 ? 'places-in' : ''} />}
         {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}

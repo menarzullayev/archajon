@@ -34,10 +34,11 @@ test('a new person: the first screen with the numbers straight away, the terms a
   // onboarding v2: no language screen either; the Telegram language is uz here, so the first screen is Uzbek
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark'); // Telegram reported a white background, but the night scene is the default for everyone (2026-12-19)
   await expect(page.locator('html')).toHaveAttribute('lang', 'uz');
-  const mute = page.getByRole('switch', { name: 'Ovozni o\'chirish' });
-  await expect(mute).toBeVisible();
-  await mute.click();
-  await expect(page.getByRole('switch', { name: 'Ovozni yoqish' })).toBeVisible();
+  // the sound effects button (owner decision 19): one tap mutes them and the choice is kept
+  const fx = page.getByRole('button', { name: 'Ovoz effektlari' });
+  await expect(fx).toBeVisible();
+  await fx.click();
+  expect(await page.evaluate(() => localStorage.getItem('archajon.sfxMuted'))).toBe('1');
 
   // no consent or age screen in between: the person sees the tree and the numbers first
   await expect(page.getByRole('heading', { name: "Do'stlaring seni qanchalik biladi?" })).toBeVisible();

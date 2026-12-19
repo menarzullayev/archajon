@@ -7,8 +7,9 @@ import type { AppEnv, Deps } from '../http.ts';
 /** Where Telegram may frame the Mini App: the web clients. The native clients use a WebView and are not subject to frame-ancestors. */
 export const FRAME_ANCESTORS = "frame-ancestors https://web.telegram.org https://*.web.telegram.org https://telegram.org";
 // Telegram's own script is allowed; everything else must come from this origin. Inline styles: the UI libraries set style attributes.
+// Images also from https://t.me: the person's own Telegram photo (initData photo_url) on the profile button (owner decision 22, 2026-12-19).
 export const APP_CSP = [
-  "default-src 'self'", "script-src 'self' https://telegram.org", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:",
+  "default-src 'self'", "script-src 'self' https://telegram.org", "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob: https://t.me",
   "font-src 'self' data:", "media-src 'self' blob:", "worker-src 'self' blob:", "connect-src 'self'",
   "object-src 'none'", "base-uri 'none'", "form-action 'none'", FRAME_ANCESTORS,
 ].join('; ');
