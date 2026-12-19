@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
-import { REGIONS } from '@archajon/shared';
+import { REGIONS, resolveLook } from '@archajon/shared';
 import { signSession, validateInitData, verifySessionToken } from './auth.ts';
 import { LANGS, emit } from './domain.ts';
 import { trackSafe } from './funnel.ts';
@@ -18,6 +18,7 @@ import { registerInternal } from './routes/internal.ts';
 import { registerCardInternal } from './routes/card-internal.ts';
 import { registerPointsInternal } from './routes/points-internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
+import { registerLooks } from './routes/looks.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
@@ -232,8 +233,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   app.get('/v1/me', async (c) => {
     const uid = c.get('userId');
-    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; invited_by: { name: string | null; treeId: string | null } | null }[]>`
-      select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone,
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; look: unknown; invited_by: { name: string | null; treeId: string | null } | null }[]>`
+      select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone, u.look,
              exists(select 1 from core.trees where owner_id = u.id and kind = 'personal' and deleted_at is null) as has_tree,
              case when r.id is null then null else jsonb_build_object(
                'name', case when coalesce(us.show_name_publicly, true) and exists(
@@ -246,7 +247,10 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
       left join core.user_settings us on us.user_id = r.id
       where u.id = ${uid}`;
     if (!u) throw new ApiError(404, 'NOT_FOUND');
-    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null });
+    // tree workshop: the saved look resolved against what the ledger says the person owns; if the ledger is down the free looks still answer
+    let owned: string[] = []; let pro = false;
+    try { const e = await ledger.entitlements(uid); owned = e.items.map((i) => i.id); pro = e.pro.active; } catch { /* the profile stays available */ }
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null, look: resolveLook(u.look, owned, pro) });
   });
 
   // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window
@@ -277,6 +281,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerModeration(app, deps);
   registerSecrets(app, deps);
   registerInvoices(app, deps);
+  registerLooks(app, deps);
   registerBilling(app, deps);
   registerDaily(app, deps);
   registerInbox(app, deps);

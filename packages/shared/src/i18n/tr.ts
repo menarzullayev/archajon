@@ -816,4 +816,10 @@ export const tr: Record<Key, string> = {
   uiInvitedByAnon: "Bir arkadaşın seni ağacına davet etti",
   uiInvitedOpen: "Önce {name} tahmin et",
   uiInvitedOpenAnon: "Önce arkadaşını tahmin et",
+  lookInvoiceTitle: 'Archajon: yeni görünüm',
+  lookInvoiceDesc: 'Yeni görünüm bir kez ödenir ve sonsuza dek sende kalır.',
+  lookRareTitle: 'Archajon: nadir görünüm',
+  lookRareDesc: 'Nadir görünüm bir kez ödenir ve sonsuza dek sende kalır.',
+  lookAllTitle: 'Archajon: tüm görünümler',
+  lookAllDesc: 'Tüm görünümler bir kez ödenir ve sonsuza dek sende kalır.',
 };

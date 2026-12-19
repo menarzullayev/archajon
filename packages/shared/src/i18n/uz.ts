@@ -819,5 +819,11 @@ export const uz = {
   uiInvitedByAnon: "Do'sting seni archasiga chaqirdi",
   uiInvitedOpen: "Avval {name}ni top",
   uiInvitedOpenAnon: "Avval do'stingni top",
+  lookInvoiceTitle: "Archajon: yangi ko'rinish",
+  lookInvoiceDesc: "Yangi ko'rinish bir marta to'lanadi va abadiy senga qoladi.",
+  lookRareTitle: "Archajon: nodir ko'rinish",
+  lookRareDesc: "Nodir ko'rinish bir marta to'lanadi va abadiy senga qoladi.",
+  lookAllTitle: "Archajon: barcha ko'rinishlar",
+  lookAllDesc: "Barcha ko'rinishlar bir marta to'lanadi va abadiy senga qoladi.",
 };
 export type Key = keyof typeof uz;

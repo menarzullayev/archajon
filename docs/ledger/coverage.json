@@ -2319,6 +2319,93 @@
           "why": "rejalashtirilgan ish yo'q"
         }
       }
+    },
+    {
+      "id": "L38",
+      "name": "Tree workshop ko'rinishlari (egasi qarorlari 30, 31, migratsiya 0052): price_catalog kind 'look' (regular 6/25, rare 12/50, look_all 36/149), spend_look sababi, Stars hisob-faktura va to'lov (stars egalik, qaytarish olib qo'yadi), ball xaridi, egasi/look_all tekshiruvi",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0052_tree_workshop_looks.sql::alter table core.users add column look jsonb",
+            "grep:packages/db/migrations/0052_tree_workshop_looks.sql::'spend_look'",
+            "grep:packages/db/migrations/0052_tree_workshop_looks.sql::'look_all','look',36,149,now()"
+          ]
+        },
+        "dbfn": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0052_tree_workshop_looks.sql::price_catalog_shape_check",
+            "grep:packages/db/migrations/0052_tree_workshop_looks.sql::entries_reason_check"
+          ]
+        },
+        "service": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/invoices.ts::createLookInvoice",
+            "grep:services/ledger/src/spend.ts::lookPolicy",
+            "grep:services/ledger/src/app.ts::item.kind === 'look'"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/looks.ts::/v1/looks/invoice",
+            "grep:services/api/src/routes/looks.ts::/v1/looks/buy-with-points"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/looks.test.ts::a regular look costs 25 Stars and its title and description follow the buyer",
+            "test:services/ledger/test/looks.test.ts::a rare look costs 50 Stars and look_all costs 149 Stars, each with its own title and description",
+            "test:services/ledger/test/looks.test.ts::free looks and unknown look ids are refused with 400 and open no invoice",
+            "test:services/ledger/test/looks.test.ts::an owned look or one covered by look_all is refused with 409 ALREADY_OWNED; buying the bundle after one look is still allowed",
+            "test:services/ledger/test/looks.test.ts::paying grants the look for good (source stars), the same charge twice grants nothing more, and a wrong amount grants nothing",
+            "test:services/ledger/test/looks.test.ts::a refunded look payment takes that entitlement back and nothing else; a refunded look_all payment removes the bundle",
+            "test:services/ledger/test/looks.test.ts::a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+            "test:services/ledger/test/looks.test.ts::a rare look costs 12 points; look_all costs 36 and opens every look",
+            "test:services/ledger/test/looks.test.ts::free looks and unknown look ids are refused with 400 without a charge or a spend log row",
+            "test:services/ledger/test/looks.test.ts::refunding a points spend takes the look back"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/ledger/test/looks.test.ts::30 parallel identical spends are charged once and 20 parallel invoices for the same look reuse one invoice"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:L38-rare-stars",
+            "mutation:L38-bundle-stars",
+            "mutation:L38-regular-points",
+            "mutation:L38-free-refused",
+            "mutation:L38-owned-refused",
+            "mutation:L38-cover-look-all",
+            "mutation:L38-rare-title",
+            "mutation:L38-stars-grant",
+            "mutation:L38-stars-refund",
+            "mutation:L38-points-free-refused",
+            "mutation:L38-points-own",
+            "mutation:L38-points-covers",
+            "mutation:L38-points-reason",
+            "mutation:L38-points-price-kind"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/ledger/STATUS.md::L38"
+          ]
+        },
+        "ops": {
+          "status": "na",
+          "why": "rejalashtirilgan ish yo'q"
+        }
+      }
     }
   ]
 }

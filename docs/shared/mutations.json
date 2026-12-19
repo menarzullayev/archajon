@@ -294,8 +294,8 @@
       "id": "PR01-version-format",
       "cap": "PR01",
       "file": "packages/shared/src/prices.ts",
-      "find": "PRICES_VERSION = '2026-12-16.7'",
-      "replace": "PRICES_VERSION = '2026-12-16'",
+      "find": "PRICES_VERSION = '2026-12-20.1'",
+      "replace": "PRICES_VERSION = '2026-12-20'",
       "pkg": "packages/shared",
       "tests": [
         "test/prices-contract.test.ts"
@@ -1281,6 +1281,90 @@
         "test/prices-contract.test.ts"
       ],
       "why": "the portrait pack would cost 250 Stars without a new PRICES_VERSION"
+    },
+    {
+      "id": "LW01-rare-stars",
+      "cap": "LW01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "rare: { stars: 50, points: 12 },",
+      "replace": "rare: { stars: 25, points: 12 },",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a rare look would cost 25 Stars instead of 50"
+    },
+    {
+      "id": "LW01-bundle-points",
+      "cap": "LW01",
+      "file": "packages/shared/src/prices.ts",
+      "find": "all: { stars: 149, points: 36 },",
+      "replace": "all: { stars: 149, points: 30 },",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the look_all bundle would cost 30 points instead of 36"
+    },
+    {
+      "id": "LW01-pro-unlocks-all",
+      "cap": "LW01",
+      "file": "packages/shared/src/looks.ts",
+      "find": "if (pro) return true;",
+      "replace": "if (pro) return false;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "Pro would not unlock the paid looks while active"
+    },
+    {
+      "id": "LW01-look-all-covers",
+      "cap": "LW01",
+      "file": "packages/shared/src/looks.ts",
+      "find": "return have.has(LOOK_ALL_ITEM) || have.has(lookItemId(category, id));",
+      "replace": "return have.has(lookItemId(category, id));",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the look_all bundle would not open every look"
+    },
+    {
+      "id": "LW01-pro-end-fallback",
+      "cap": "LW01",
+      "file": "packages/shared/src/looks.ts",
+      "find": "out[category] = typeof wanted === 'string' && ownsLook(entitlements, pro, category, wanted) ? wanted : fallback;",
+      "replace": "out[category] = typeof wanted === 'string' ? wanted : fallback;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a look saved while Pro was active would stay after Pro ends (or an unowned id would be kept)"
+    },
+    {
+      "id": "LW01-free-sold",
+      "cap": "LW01",
+      "file": "packages/shared/src/looks.ts",
+      "find": "if (!parsed || parsed.tier === 'free') return null;",
+      "replace": "if (!parsed) return null;",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a free look would get a price and be offered for sale"
+    },
+    {
+      "id": "LW01-rare-tier",
+      "cap": "LW01",
+      "file": "packages/shared/src/looks.ts",
+      "find": "{ id: 'neon', tier: 'rare', default: false }",
+      "replace": "{ id: 'neon', tier: 'regular', default: false }",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "star neon would be regular instead of rare"
     }
   ]
 }

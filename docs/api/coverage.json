@@ -4441,6 +4441,102 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP54",
+      "name": "Tree workshop ko'rinishlari API (egasi qarorlari 30, 31): GET /v1/looks (katalog, narx, egalik, tanlov), PUT /v1/me/look (faqat egalikdagi ko'rinish, 403 NOT_OWNED, 400 noma'lum id), POST /v1/looks/invoice va /v1/looks/buy-with-points (ledger orqali), GET /v1/me javobida look (ledger yiqilsa ham profil ishlaydi, Pro tugasa default)",
+      "securityCritical": true,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/looks.ts::app.get('/v1/looks'",
+            "grep:services/api/src/routes/looks.ts::app.put('/v1/me/look'",
+            "grep:services/api/src/routes/looks.ts::app.post('/v1/looks/invoice'",
+            "grep:services/api/src/routes/looks.ts::app.post('/v1/looks/buy-with-points'"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session",
+            "test:services/api/test/security.test.ts::a banned user is refused everywhere"
+          ]
+        },
+        "errors": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/looks.test.ts::Stars invoice for a look: the ledger gets the session user, the item and the person",
+            "test:services/api/test/looks.test.ts::buying a look with points: the ledger gets the session user, item and a stable key; errors map",
+            "test:services/api/test/looks.test.ts::saving a selection: only owned looks; free looks always; partial patches merge; /v1/me returns the resolved look"
+          ]
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/looks.test.ts::catalog lists every look with its tier, price and ownership; free looks are owned and paid ones are not",
+            "test:services/api/test/looks.test.ts::a bought look, look_all and Pro each make a paid look owned; free looks stay owned",
+            "test:services/api/test/looks.test.ts::a look saved while Pro is active falls back to defaults after Pro ends (free choices stay)",
+            "test:services/api/test/looks.test.ts::the profile answers while the ledger is down: paid looks fall back, free ones stay; the catalog needs the ledger"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/api/schema.ts::/v1/looks",
+            "grep:apps/miniapp/src/api/schema.ts::/v1/me/look"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/looks.test.ts::catalog lists every look with its tier, price and ownership; free looks are owned and paid ones are not",
+            "test:services/api/test/looks.test.ts::another user cannot set or see somebody else",
+            "test:services/api/test/looks.test.ts::parallel saves of different categories merge instead of overwriting each other"
+          ]
+        },
+        "race": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/looks.test.ts::parallel saves of different categories merge instead of overwriting each other"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:AP54-save-unowned",
+            "mutation:AP54-save-overwrite",
+            "mutation:AP54-catalog-pro-owned",
+            "mutation:AP54-me-ignores-pro",
+            "mutation:AP54-me-ledger-down",
+            "mutation:AP54-invoice-other-user",
+            "mutation:AP54-invoice-no-lang",
+            "mutation:AP54-spend-other-user",
+            "mutation:AP54-spend-random-key"
+          ]
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/looks/invoice",
+            "grep:docs/api/openapi.json::/v1/looks/buy-with-points",
+            "grep:docs/api/openapi.json::/v1/me/look",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP54"
+          ]
+        }
+      }
     }
   ]
 }

@@ -1,5 +1,5 @@
 // Single source of truth for prices (ARCHA.12.1). Change here, nowhere else. Stars only for digital goods.
-export const PRICES_VERSION = '2026-12-16.7';
+export const PRICES_VERSION = '2026-12-20.1';
 
 /** Points packs sold for Telegram Stars. ~15% cheaper than the main competitor (their 5 pts = 22 Stars). */
 export const POINT_PACKS = [
@@ -35,6 +35,13 @@ export const CARD_DESIGN_STARS = 12;
  * credited after the verified payment); they are not in the wallet list. `card_video_pack`: the full animation (2 points) for 8 Stars; `ai_portrait_pack`: one AI portrait (ai_image, 6 points) for 25 Stars.
  */
 export const ACTION_PACKS = [{ id: 'card_video_pack', points: 2, stars: 8 }, { id: 'ai_portrait_pack', points: 6, stars: 25 }] as const;
+
+/** Tree workshop looks (owner decisions 30, 31): one price for a regular look, one for a rare look, and one bundle that opens every look forever. */
+export const LOOK_PRICES = {
+  regular: { stars: 25, points: 6 },
+  rare: { stars: 50, points: 12 },
+  all: { stars: 149, points: 36 },
+} as const;
 
 /** Pro = real Telegram Stars subscription. Telegram only allows a 30-day period (2592000 s). */
 /** D7: a user may ask for a refund of a points pack within this many days, only while the points are unused. */

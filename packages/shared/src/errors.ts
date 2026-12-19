@@ -39,6 +39,7 @@ export const ERRORS = {
   REF_REQUIRED: e(422, 'errInvalid', 'ledger'),
   KEY_REUSED: e(409, 'errConflict', 'ledger', 'api'),
   ALREADY_OWNED: e(409, 'errAlreadyDone', 'ledger', 'api'),
+  LOOK_NOT_FOR_SALE: e(400, 'errInvalid', 'ledger', 'api'),
   PRO_SUBSCRIPTION_ACTIVE: e(409, 'errAlreadyDone', 'ledger', 'api'),
   NOT_REFUNDABLE: e(409, 'errRefundDenied', 'ledger', 'api'),
   REFUND_WINDOW_CLOSED: e(409, 'errRefundDenied', 'ledger', 'api'),
@@ -51,6 +52,7 @@ export const ERRORS = {
   TELEGRAM_INVOICE_FAILED: e(502, 'errPaymentUnavailable', 'ledger'),
   // api
   BANNED: e(403, 'errBanned', 'api'),
+  NOT_OWNED: e(403, 'errForbidden', 'api'),
   RATE_LIMITED: e(429, 'errRateLimited', 'api'),
   // ARCHA.61: the chat card (the bot shows its own texts for these; the keys are the nearest general ones)
   DESIGN_LOCKED: e(403, 'errForbidden', 'api'),

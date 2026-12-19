@@ -818,4 +818,10 @@ export const kk: Record<Key, string> = {
   uiInvitedByAnon: "Досың сені шыршасына шақырды",
   uiInvitedOpen: "Алдымен {name}ді тап",
   uiInvitedOpenAnon: "Алдымен досыңды тап",
+  lookInvoiceTitle: 'Archajon: жаңа көрініс',
+  lookInvoiceDesc: 'Жаңа көрініс бір рет төленеді және мәңгі сенде қалады.',
+  lookRareTitle: 'Archajon: сирек көрініс',
+  lookRareDesc: 'Сирек көрініс бір рет төленеді және мәңгі сенде қалады.',
+  lookAllTitle: 'Archajon: барлық көріністер',
+  lookAllDesc: 'Барлық көріністер бір рет төленеді және мәңгі сенде қалады.',
 };

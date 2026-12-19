@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import postgres from 'postgres';
 import { afterAll, beforeAll, describe, expect, inject, it } from 'vitest';
-import { ACTION_PACKS, CARD_ALL_ITEM, CARD_DESIGNS, CARD_DESIGN_STARS, PRICES_VERSION, POINT_PACKS, POINT_COSTS, PRO_POINTS, PRO_SUBSCRIPTION, designItem, LETTER_UNLOCK_STARS } from '@archajon/shared';
+import { ACTION_PACKS, CARD_ALL_ITEM, CARD_DESIGNS, CARD_DESIGN_STARS, PRICES_VERSION, POINT_PACKS, POINT_COSTS, PRO_POINTS, PRO_SUBSCRIPTION, designItem, LETTER_UNLOCK_STARS, LOOK_PAID_ITEM_IDS, LOOK_PRICES, lookProductPrice } from '@archajon/shared';
 import { ChecksumMismatch, migrate } from '../src/migrate.js';
 
 declare module 'vitest' {
@@ -86,8 +86,8 @@ describe('migrator', () => {
 });
 
 describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)', () => {
-  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040|0041|0042|0043|0044|0045)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
-  const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)',\s*'(points_pack|point_cost|subscription|design_unlock|letter_unlock)',\s*(null|\d+),\s*(null|\d+),/g)]
+  const sqlText = readdirSync(REAL).filter((f) => /^(0008|0011|0016|0039|0040|0041|0042|0043|0044|0045|0052)_/.test(f)).map((f) => readFileSync(join(REAL, f), 'utf8')).join('\n');
+  const seedRows = [...sqlText.matchAll(/\('([a-z0-9_]+)',\s*'(points_pack|point_cost|subscription|design_unlock|letter_unlock|look)',\s*(null|\d+),\s*(null|\d+),/g)]
     .map((m) => ({ id: m[1]!, kind: m[2]!, points: m[3] === 'null' ? null : Number(m[3]), stars: m[4] === 'null' ? null : Number(m[4]) }));
 
   it('every pack matches', () => {
@@ -105,7 +105,7 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
     // ARCHA.62 B3: Pro for points is a catalogue row of its own (30 days for 60 points)
     expect(seedRows.find((r) => r.id === PRO_POINTS.id)).toMatchObject({ kind: 'point_cost', points: PRO_POINTS.points, stars: null });
     // + the two single designs of 0040 (closed by 0043) + the one pack that replaced them (ARCHA.64)
-    expect(seedRows.length).toBe(POINT_PACKS.length + Object.keys(POINT_COSTS).length + 2 + 2 + 1 + ACTION_PACKS.length + Object.keys(LETTER_UNLOCK_STARS).length);
+    expect(seedRows.length).toBe(POINT_PACKS.length + Object.keys(POINT_COSTS).length + 2 + 2 + 1 + ACTION_PACKS.length + Object.keys(LETTER_UNLOCK_STARS).length + LOOK_PAID_ITEM_IDS.length);
   });
   it('every premium card design is opened by ONE pack that costs CARD_DESIGN_STARS; the single designs of 0040 are closed by 0043; the free ones are not for sale (ARCHA.64)', () => {
     expect(seedRows.find((r) => r.id === CARD_ALL_ITEM)).toMatchObject({ kind: 'design_unlock', points: null, stars: CARD_DESIGN_STARS });
@@ -122,7 +122,16 @@ describe('price catalogue seed stays in sync with packages/shared (ARCHA.12.1)',
     expect(ACTION_PACKS.find((p) => p.id === 'card_video_pack')!.points).toBe(POINT_COSTS.card_video);   // the Stars buy exactly one full animation
     expect(ACTION_PACKS.find((p) => p.id === 'ai_portrait_pack')!.points).toBe(POINT_COSTS.ai_image);   // and exactly one AI portrait
   });
+  it('every paid look and the look_all bundle match the shared look prices; free looks are not for sale (0052)', () => {
+    expect(LOOK_PRICES).toEqual({ regular: { stars: 25, points: 6 }, rare: { stars: 50, points: 12 }, all: { stars: 149, points: 36 } });
+    for (const id of LOOK_PAID_ITEM_IDS) {
+      const p = lookProductPrice(id)!;
+      expect(seedRows.find((r) => r.id === id), id).toMatchObject({ kind: 'look', points: p.points, stars: p.stars });
+    }
+    expect(seedRows.find((r) => r.id === 'look_theme_night')).toBeUndefined();
+    expect(seedRows.find((r) => r.id === 'look_all')).toMatchObject({ kind: 'look', points: LOOK_PRICES.all.points, stars: LOOK_PRICES.all.stars });
+  });
   it('is bound to the price version it was written for', () => {
-    expect(PRICES_VERSION).toBe('2026-12-16.7');
+    expect(PRICES_VERSION).toBe('2026-12-20.1');
   });
 });

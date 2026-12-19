@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
-import { CARD_ALL_ITEM, CARD_TEXT, CARD_TEXT64, InvoicePayload, PRO_SUBSCRIPTION, findPack, isPremiumDesign, type CardDesign, type InvoiceRequest } from '@archajon/shared';
+import { CARD_ALL_ITEM, CARD_TEXT, CARD_TEXT64, DICTS, InvoicePayload, LOOK_ALL_ITEM, PRO_SUBSCRIPTION, findPack, isPremiumDesign, parseLookItemId, type CardDesign, type InvoiceRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 
@@ -10,6 +10,8 @@ export type Item =
   | { kind: 'gift'; itemId: string; stars: number; giftId: string; treeId: string; ownerId: number }
   /** ARCHA.61: a premium chat-card design, owned for good once paid */
   | { kind: 'design'; itemId: string; stars: number; designId: string }
+  /** owner decisions 30, 31: a tree workshop look (`look_<category>_<id>`) or the look_all bundle, owned for good once paid */
+  | { kind: 'look'; itemId: string; stars: number }
   /** ARCHA.63 M9: an early opening paid with Stars: one closed letter (letterId) or the whole box of ownerId (letterId null) */
   | { kind: 'letter_unlock'; itemId: string; stars: number; letterId: number | null; ownerId: number; link: boolean };
 export type Resolved = { ok: true; item: Item; invoiceId: string | null } | { ok: false; error: string };
@@ -73,6 +75,11 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
     const designId = inv.item_id.slice(DESIGN_PREFIX.length);
     return isDesignId(designId) ? { ok: true, invoiceId: inv.id, item: { kind: 'design', itemId: inv.item_id, stars: inv.stars, designId } } : BAD;
   }
+  if (inv.item_id.startsWith('look_')) {
+    const parsed = parseLookItemId(inv.item_id);
+    const valid = inv.item_id === LOOK_ALL_ITEM || (parsed !== null && parsed.tier !== 'free');
+    return valid ? { ok: true, invoiceId: inv.id, item: { kind: 'look', itemId: inv.item_id, stars: inv.stars } } : BAD;
+  }
   if (inv.item_id === LETTER_ONE || inv.item_id === LETTER_ALL) {
     const ownerId = Number(m['ownerId']); const letterId = inv.item_id === LETTER_ONE ? Number(m['letterId']) : null;
     if (!Number.isInteger(ownerId) || (inv.item_id === LETTER_ONE && !Number.isInteger(letterId))) return BAD;
@@ -94,7 +101,7 @@ const NAMES = {
   ar: { pack: (n: number) => `${n} نقطة`, packDesc: 'Archajon: حزمة نقاط', pro: 'Archajon Pro (30 يومًا)', proDesc: 'اشتراك Pro يتجدد كل 30 يومًا', giftDesc: 'Archajon: هدية افتراضية للشجرة', designDesc: 'Archajon: تصميم بطاقة، يُدفع مرة واحدة ويبقى لك', letter: 'فتح الرسالة مبكرًا', letters: 'فتح كل الرسائل في الصندوق', letterDesc: 'Archajon: فتح الرسائل قبل رأس السنة' },
 } as const;
 
-export type InvoiceFailure = { code: 404 | 409 | 422 | 429 | 502; error: string };
+export type InvoiceFailure = { code: 400 | 404 | 409 | 422 | 429 | 502; error: string };
 export interface CreateInvoiceDeps { sql: Sql; createLink: (i: { title: string; description: string; payload: string; stars: number; subscriptionPeriodSeconds?: number }) => Promise<string> }
 
 /** Creates (or reuses) an open invoice and its Telegram link. The price is read from the database catalogue here, never from the caller. */
@@ -110,6 +117,7 @@ export async function createInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Pr
 async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
   const n = NAMES[r.lang];
   let stars: number; let title: string; let description: string; let meta: Record<string, unknown> = {}; let subscription = false;
+  if (r.itemId.startsWith('look_')) return createLookInvoice(d, r);
   if (r.itemId === LETTER_ONE || r.itemId === LETTER_ALL) return createLetterInvoice(d, r);
   const [gift] = await d.sql<{ stars: number; name_uz: string; name_ru: string | null; name_en: string | null }[]>`
     select stars, name_uz, name_ru, name_en from ledger.gift_catalog where id = ${r.itemId} and active`;
@@ -158,6 +166,46 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
     return { ok: true, invoiceId: row!.id, link, stars, expiresAt: row!.expires_at.toISOString() };
   } catch {
     await d.sql`update ledger.invoices set status = 'cancelled' where id = ${row!.id}`;
+    return { ok: false, code: 502, error: 'TELEGRAM_INVOICE_FAILED' };
+  }
+}
+
+/** Tree workshop looks (migration 0052): one paid look or the look_all bundle; price from the catalogue (kind look), owned for good once paid. */
+async function createLookInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
+  const all = r.itemId === LOOK_ALL_ITEM;
+  const parsed = all ? null : parseLookItemId(r.itemId);
+  if (!all && (!parsed || parsed.tier === 'free')) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };
+  const ownedItems = all ? [LOOK_ALL_ITEM] : [r.itemId, LOOK_ALL_ITEM];
+  const owned = await d.sql`select 1 from ledger.entitlements where user_id = ${r.userId} and item_id in ${d.sql(ownedItems)}`;
+  if (owned.length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };
+  const [row] = await d.sql<{ stars: number }[]>`
+    select stars from ledger.price_catalog where item_id = ${r.itemId} and kind = 'look' and valid_from <= now() and (valid_to is null or valid_to > now())`;
+  if (!row) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+  const stars = row.stars;
+  const text = DICTS[r.lang];
+  const title = all ? text.lookAllTitle : parsed!.tier === 'rare' ? text.lookRareTitle : text.lookInvoiceTitle;
+  const description = all ? text.lookAllDesc : parsed!.tier === 'rare' ? text.lookRareDesc : text.lookInvoiceDesc;
+  const meta = { look: r.itemId };
+  const reuse = await d.sql<{ id: string; link: string; stars: number; expires_at: Date }[]>`
+    select id, link, stars, expires_at from ledger.invoices
+    where user_id = ${r.userId} and item_id = ${r.itemId} and status = 'created' and expires_at > now() and link is not null and stars = ${stars}
+    order by created_at desc limit 1`;
+  if (reuse[0]) return { ok: true, invoiceId: reuse[0].id, link: reuse[0].link, stars: reuse[0].stars, expiresAt: reuse[0].expires_at.toISOString() };
+  const [open] = await d.sql<{ n: number }[]>`select count(*)::int as n from ledger.invoices where user_id = ${r.userId} and status = 'created' and expires_at > now()`;
+  const openCount = open!.n;
+  if (openCount >= MAX_OPEN_INVOICES) return { ok: false, code: 429, error: 'TOO_MANY_OPEN_INVOICES' };
+  const payload = `inv:${randomUUID()}`;
+  const [inv] = await d.sql<{ id: string; expires_at: Date }[]>`
+    insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta)
+    values (${r.userId}, ${r.itemId}, ${stars}, ${payload}, 'created', now() + make_interval(mins => ${INVOICE_TTL_MINUTES}), ${d.sql.json(meta as never)})
+    returning id, expires_at`;
+  try {
+    const input = { title, description, payload, stars };
+    const link = await d.createLink(input).catch(() => d.createLink({ ...input }));
+    await d.sql`update ledger.invoices set link = ${link} where id = ${inv!.id}`;
+    return { ok: true, invoiceId: inv!.id, link, stars, expiresAt: inv!.expires_at.toISOString() };
+  } catch {
+    await d.sql`update ledger.invoices set status = 'cancelled' where id = ${inv!.id}`;
     return { ok: false, code: 502, error: 'TELEGRAM_INVOICE_FAILED' };
   }
 }

@@ -1,5 +1,5 @@
 import type { Sql, TransactionSql } from 'postgres';
-import { PRO_POINTS, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { LOOK_ALL_ITEM, PRO_POINTS, parseLookItemId, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 type Policy = { reason: string; own: 'ref' | 'self' | null; ownPrefix?: string; refRequired?: boolean; /** the entitlement that marks the first, free use of this item (one per user) */ firstFree?: string; grantsPro?: boolean };
@@ -25,9 +25,16 @@ export const SPEND_POLICY: Record<string, Policy> = {
   letters_unlock_all: { reason: 'spend_letter_unlock', own: null, refRequired: true },   // ARCHA.63 M9: the whole box (ref = the box and the newest letter it covers)
 };
 
+/** Tree workshop looks (migration 0052): one paid look (`look_<category>_<id>`) or the `look_all` bundle; free looks and unknown ids are not sold. */
+const lookPolicy = (itemId: string): Policy | undefined => {
+  if (itemId === LOOK_ALL_ITEM) return { reason: 'spend_look', own: 'self' };
+  const p = parseLookItemId(itemId);
+  return p && p.tier !== 'free' ? { reason: 'spend_look', own: 'self' } : undefined;
+};
+
 export type SpendResult =
   | { ok: true; charged: number; balance: number; duplicate: boolean; free?: true; entryId?: number; proUntil?: Date }
-  | { ok: false; code: 404 | 409 | 422; error: string };
+  | { ok: false; code: 400 | 404 | 409 | 422; error: string };
 
 export interface SpendDeps { applyEntry: (tx: TransactionSql, userId: number, delta: number, reason: string, ref: string | null, key: string) => Promise<{ entryId: number; balance: number; duplicate: boolean }>; onCharged: (tx: TransactionSql, userId: number, delta: number, balance: number, reason: string) => Promise<void> }
 
@@ -35,8 +42,12 @@ const lockUser = (tx: Q, userId: number) => tx`select pg_advisory_xact_lock(hash
 const balanceOf = async (tx: Q, userId: number) => Number((await tx<{ balance: string }[]>`select balance from ledger.accounts where user_id = ${userId}`)[0]?.balance ?? 0);
 
 export async function spend(sql: Sql, d: SpendDeps, r: SpendRequest): Promise<SpendResult> {
-  const policy = SPEND_POLICY[r.itemId];
-  if (!policy) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+  const isLook = r.itemId.startsWith('look_');
+  const policy = SPEND_POLICY[r.itemId] ?? lookPolicy(r.itemId);
+  if (!policy) {
+    if (isLook) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };
+    return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
+  }
   if (policy.refRequired && !r.ref) return { ok: false, code: 422, error: 'REF_REQUIRED' };
   const owned = policy.own === 'ref' ? `${policy.ownPrefix}:${r.ref!.toLowerCase()}` : policy.own === 'self' ? r.itemId : null;
   return sql.begin(async (tx): Promise<SpendResult> => {
@@ -47,10 +58,10 @@ export async function spend(sql: Sql, d: SpendDeps, r: SpendRequest): Promise<Sp
       return { ok: true, charged: prev.points, balance: await balanceOf(tx, r.userId), duplicate: true, ...(prev.points === 0 ? { free: true as const } : {}) };
     }
     const [price] = await tx<{ points: number }[]>`
-      select points from ledger.price_catalog where item_id = ${r.itemId} and kind = 'point_cost' and valid_from <= now() and (valid_to is null or valid_to > now())`;
+      select points from ledger.price_catalog where item_id = ${r.itemId} and kind in ('point_cost','look') and valid_from <= now() and (valid_to is null or valid_to > now())`;
     if (!price) return { ok: false, code: 404, error: 'UNKNOWN_ITEM' };
-    // a single tree design is also covered by owning all of them (bought or given by Pro)
-    const covers = policy.ownPrefix === 'design' ? [owned, 'all_tree_designs'] : [owned];
+    // a single tree design is also covered by owning all of them (bought or given by Pro); a single look is covered by look_all
+    const covers = policy.ownPrefix === 'design' ? [owned, 'all_tree_designs'] : isLook && r.itemId !== LOOK_ALL_ITEM ? [owned, LOOK_ALL_ITEM] : [owned];
     if (owned && (await tx`select 1 from ledger.entitlements where user_id = ${r.userId} and item_id in ${tx(covers as string[])}`).length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };
 
     // B3: a Stars subscription renews by itself and Telegram sets its end date; adding paid days on top would be lost, so it is refused while that is active
@@ -102,7 +113,7 @@ export async function refundSpend(sql: Sql, d: SpendDeps, r: SpendRefundRequest)
       select user_id, item_id, ref, points, refunded_at from ledger.spend_log where key = ${r.idempotencyKey} for update`;
     if (!row || Number(row.user_id) !== r.userId) return { ok: false, code: 404, error: 'SPEND_NOT_FOUND' };
     if (row.refunded_at) return { ok: true, credited: 0, balance: await balanceOf(tx, r.userId), duplicate: true };
-    const policy = SPEND_POLICY[row.item_id];
+    const policy = SPEND_POLICY[row.item_id] ?? lookPolicy(row.item_id);
     if (policy?.grantsPro) return { ok: false, code: 409, error: 'NOT_REFUNDABLE' };   // days of Pro already given are not taken back
     let balance = await balanceOf(tx, r.userId);
     if (row.points > 0) {

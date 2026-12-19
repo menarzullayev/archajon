@@ -5,7 +5,7 @@ import { LANGS } from './i18n/index.js';
 export const LEDGER_REASONS = [
   'referral', 'signup_bonus', 'purchase_pack', 'subscription_grant', 'spend_design', 'spend_video',
   'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon', 'promo_redeem', 'transfer_in', 'transfer_out', 'achievement', 'spend_letter_unlock', 'spend_ai_video',
-  'daily_gift', 'daily_task', 'spend_pro', 'marathon_invites',
+  'daily_gift', 'daily_task', 'spend_pro', 'marathon_invites', 'spend_look',
 ] as const;
 
 export const ApplyEntryRequest = z.object({

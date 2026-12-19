@@ -1150,6 +1150,166 @@
         "test/enqueue.test.ts > jobs.enqueue: the door the API uses > accepts every valid shape and refuses every invalid one, exactly as zod does"
       ],
       "seconds": 5.8
+    },
+    {
+      "id": "L38-rare-stars",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "every paid look and look_all is seeded with kind look and the shared prices; free looks are not for sale",
+        "a rare look costs 50 Stars and look_all costs 149 Stars, each with its own title and description",
+        "pre-checkout accepts the invoice amount only, for its owner only",
+        "paying grants the look for good (source stars), the same charge twice grants nothing more, and a wrong amount grants nothing",
+        "a refunded look payment takes that entitlement back and nothing else; a refunded look_all payment removes the bundle"
+      ],
+      "seconds": 5.3
+    },
+    {
+      "id": "L38-bundle-stars",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "every paid look and look_all is seeded with kind look and the shared prices; free looks are not for sale",
+        "a rare look costs 50 Stars and look_all costs 149 Stars, each with its own title and description",
+        "paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards",
+        "a refunded look payment takes that entitlement back and nothing else; a refunded look_all payment removes the bundle",
+        "test/looks.test.ts > tree workshop looks: catalogue (migration 0052) > every paid look and look_all is seeded with kind look and the shared prices; free looks are not for sale"
+      ],
+      "seconds": 3.6
+    },
+    {
+      "id": "L38-regular-points",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "every paid look and look_all is seeded with kind look and the shared prices; free looks are not for sale",
+        "a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+        "refunding a points spend takes the look back",
+        "30 parallel identical spends are charged once and 20 parallel invoices for the same look reuse one invoice",
+        "test/looks.test.ts > tree workshop looks: catalogue (migration 0052) > every paid look and look_all is seeded with kind look and the shared prices; free looks are not for sale"
+      ],
+      "seconds": 3.8
+    },
+    {
+      "id": "L38-free-refused",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "free looks and unknown look ids are refused with 400 and open no invoice",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > free looks and unknown look ids are refused with 400 and open no invoice"
+      ],
+      "seconds": 4
+    },
+    {
+      "id": "L38-owned-refused",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "an owned look or one covered by look_all is refused with 409 ALREADY_OWNED; buying the bundle after one look is still allowed",
+        "paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > an owned look or one covered by look_all is refused with 409 ALREADY_OWNED; buying the bundle after one look is still allowed",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards"
+      ],
+      "seconds": 6.2
+    },
+    {
+      "id": "L38-cover-look-all",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "an owned look or one covered by look_all is refused with 409 ALREADY_OWNED; buying the bundle after one look is still allowed",
+        "paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > an owned look or one covered by look_all is refused with 409 ALREADY_OWNED; buying the bundle after one look is still allowed",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards"
+      ],
+      "seconds": 6
+    },
+    {
+      "id": "L38-rare-title",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a rare look costs 50 Stars and look_all costs 149 Stars, each with its own title and description",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > a rare look costs 50 Stars and look_all costs 149 Stars, each with its own title and description"
+      ],
+      "seconds": 6.5
+    },
+    {
+      "id": "L38-stars-grant",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "paying grants the look for good (source stars), the same charge twice grants nothing more, and a wrong amount grants nothing",
+        "paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > paying grants the look for good (source stars), the same charge twice grants nothing more, and a wrong amount grants nothing",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > paying look_all grants the bundle (source stars), which covers every look and blocks buying one afterwards"
+      ],
+      "seconds": 6.6
+    },
+    {
+      "id": "L38-stars-refund",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a refunded look payment takes that entitlement back and nothing else; a refunded look_all payment removes the bundle",
+        "test/looks.test.ts > tree workshop looks: Stars invoices > a refunded look payment takes that entitlement back and nothing else; a refunded look_all payment removes the bundle"
+      ],
+      "seconds": 7.8
+    },
+    {
+      "id": "L38-points-free-refused",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "free looks and unknown look ids are refused with 400 without a charge or a spend log row",
+        "test/looks.test.ts > tree workshop looks: points spends > free looks and unknown look ids are refused with 400 without a charge or a spend log row"
+      ],
+      "seconds": 4.9
+    },
+    {
+      "id": "L38-points-own",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+        "a rare look costs 12 points; look_all costs 36 and opens every look",
+        "test/looks.test.ts > tree workshop looks: points spends > a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+        "test/looks.test.ts > tree workshop looks: points spends > a rare look costs 12 points; look_all costs 36 and opens every look"
+      ],
+      "seconds": 5.7
+    },
+    {
+      "id": "L38-points-covers",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a rare look costs 12 points; look_all costs 36 and opens every look",
+        "test/looks.test.ts > tree workshop looks: points spends > a rare look costs 12 points; look_all costs 36 and opens every look"
+      ],
+      "seconds": 7.2
+    },
+    {
+      "id": "L38-points-reason",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+        "test/looks.test.ts > tree workshop looks: points spends > a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED"
+      ],
+      "seconds": 6.1
+    },
+    {
+      "id": "L38-points-price-kind",
+      "cap": "L38",
+      "caught": true,
+      "failedTests": [
+        "a regular look costs 6 points under reason spend_look, is owned for good, replays free and a second try is 409 ALREADY_OWNED",
+        "a rare look costs 12 points; look_all costs 36 and opens every look",
+        "without enough points nothing is charged and no entitlement is granted",
+        "refunding a points spend takes the look back",
+        "30 parallel identical spends are charged once and 20 parallel invoices for the same look reuse one invoice"
+      ],
+      "seconds": 6.6
     }
   ]
 }
