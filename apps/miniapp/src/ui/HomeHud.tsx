@@ -29,9 +29,11 @@ const TRACK_KEYS: Record<Track, Key> = { 'winter-night': 'uiTrackWinterNight', b
 
 function Round({ label, onClick, badge, children, testId }: { label: string; onClick: () => void; badge?: number | undefined; children: ReactNode; testId?: string }) {
   return (
-    <button type="button" aria-label={badge ? `${label} (${badge})` : label} title={label} data-testid={testId} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
+    // the name is real (screen-reader-only) text, not aria-label: axe's label-content-name-mismatch flagged the visible badge digit against an aria-label
+    <button type="button" title={label} data-testid={testId} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
       className="press relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-bg/45 text-ink shadow-sheet backdrop-blur-md">
       {children}
+      <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
       {badge ? <span aria-hidden className="absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
     </button>
   );
@@ -110,7 +112,7 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
       <div data-testid="hud-left" className="pointer-events-auto absolute top-2 left-edge z-20 flex flex-col gap-2">
         <Round label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => sfx.toggle()}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
         <Round label={t('uiMusicLabel')} testId="hud-music" onClick={() => { audio.unlock(); setOpen('music'); }}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
-        <Round label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
+        <Round label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
       </div>
       <div data-testid="hud-right" className="pointer-events-auto absolute top-2 right-edge z-20 flex flex-col items-end gap-2">
         <div className="flex h-11 items-center rounded-full border border-white/15 bg-bg/45 p-1 shadow-sheet backdrop-blur-md">
