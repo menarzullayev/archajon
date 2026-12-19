@@ -2,7 +2,8 @@
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { handle } from '../src/handlers.js';
 import { scanJobInput, scanPendingInputs } from '../src/scan.js';
 import { createRunner } from '../src/runner.js';

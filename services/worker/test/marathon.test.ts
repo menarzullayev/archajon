@@ -1,5 +1,6 @@
 // The daily marathon (ARCHA.28 #4): core.close_marathons() run by the worker's schedule `core.close_marathons`, paid by payRewards through the ledger.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
 import { MARATHON_PRIZES } from '@archajon/shared';
 import { httpLedgerCredit, payRewards } from '../src/rewards.js';

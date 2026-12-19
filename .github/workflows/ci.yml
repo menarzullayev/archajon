@@ -74,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        step: [typecheck, test, build]
+        step: [typecheck, build]
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -84,6 +84,37 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm ${{ matrix.step }}
+
+  # Owner decision 2026-12-19 (CI speed): the unit tests run as parallel jobs instead of one job. The API and worker suites give every vitest
+  # worker its own copy of the test database, so their files run in parallel; the API suite is also split in three shards. Same tests, same gates.
+  test:
+    name: test (${{ matrix.part }})
+    needs: changes
+    if: needs.changes.outputs.ui != 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: api 1/3, run: "pnpm --filter @archajon/api exec vitest run --shard=1/3" }
+          - { part: api 2/3, run: "pnpm --filter @archajon/api exec vitest run --shard=2/3" }
+          - { part: api 3/3, run: "pnpm --filter @archajon/api exec vitest run --shard=3/3" }
+          - { part: worker, run: "pnpm --filter @archajon/worker test" }
+          - { part: db, run: "pnpm --filter @archajon/db test" }
+          - { part: rest, run: "pnpm -r --filter '!@archajon/api' --filter '!@archajon/worker' --filter '!@archajon/db' test" }
+    env:
+      API_TEST_WORKERS: "4"
+      WORKER_TEST_WORKERS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: ${{ matrix.run }}
 
   coverage:
     name: coverage ${{ matrix.gate }}
@@ -115,10 +146,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { app: miniapp, shard: 1/4 }
-          - { app: miniapp, shard: 2/4 }
-          - { app: miniapp, shard: 3/4 }
-          - { app: miniapp, shard: 4/4 }
+          - { app: miniapp, shard: 1/8 }
+          - { app: miniapp, shard: 2/8 }
+          - { app: miniapp, shard: 3/8 }
+          - { app: miniapp, shard: 4/8 }
+          - { app: miniapp, shard: 5/8 }
+          - { app: miniapp, shard: 6/8 }
+          - { app: miniapp, shard: 7/8 }
+          - { app: miniapp, shard: 8/8 }
           - { app: admin, shard: 1/1 }
     steps:
       - uses: actions/checkout@v4

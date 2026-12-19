@@ -1,6 +1,7 @@
 // Races and chaos on a real database: the database decides who owns a job, a schedule or an event; the worker only follows.
 import { rmSync } from 'node:fs';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { pumpOutboxes } from '../src/outbox-consumer.js';
 import { createRunner } from '../src/runner.js';
 import type { MaintenancePort } from '../src/scheduler.js';
@@ -19,7 +20,8 @@ describe('claiming jobs', () => {
     const ids = got.flat().map((r) => r.id);
     expect(ids).toHaveLength(30);
     expect(new Set(ids).size).toBe(30);
-    expect((await sql`select max(attempts) as a from jobs.jobs`)[0]!.a).toBe(1);
+    // only these jobs: an earlier file on the same database copy may have left finished jobs with more attempts
+    expect((await sql`select max(attempts) as a from jobs.jobs where id = any(${ids})`)[0]!.a).toBe(1);
   });
 
   it('a job whose lock expired is taken over by exactly one of 12 racing workers, and its attempt counter goes up once', async () => {

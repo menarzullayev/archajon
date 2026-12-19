@@ -1,6 +1,7 @@
 // FLOWS-3: the worker never runs, and never keeps the result of, an AI job of an erased person (migration 0030).
 import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { createRunner } from '../src/runner.js';
 import { config, enqueue, fakePorts, getJob, mediaDir, outbox } from './helpers.js';
 

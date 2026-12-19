@@ -89,6 +89,9 @@ test('the columns fit a short phone in every language without covering the quest
     await onboarded(page);
     await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { status: 404, json: { error: 'NOT_FOUND' } } });
     await page.goto(`/${launchHash()}`);
+    await expect(page.getByTestId('hud-right')).toBeVisible();
+    // the question rises in with the tree (scene-in): measure where it rests, not mid-animation
+    await page.locator('h1').evaluate((h) => Promise.all(h.getAnimations().map((a) => a.finished)));
     const right = await page.getByTestId('hud-right').boundingBox();
     const panel = await page.locator('section').first().boundingBox();
     const h1 = await page.locator('h1').boundingBox();

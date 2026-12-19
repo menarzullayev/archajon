@@ -67,6 +67,10 @@ export default async function setup(project: TestProject) {
       await admin.unsafe(`alter role archajon_${role} password '${rolePassword}'`);
     }
     await admin.end();
+    // one copy of the migrated database per vitest worker: test files run in parallel without sharing tables (test/inject.ts picks the copy)
+    const copier = conn('postgres');
+    for (let w = 1; w <= Number(process.env.WORKER_TEST_WORKERS ?? 6); w++) await copier.unsafe(`create database archajon_w${w} template archajon`);
+    await copier.end();
     const url = (role: string) => `postgres://archajon_${role}:${rolePassword}@127.0.0.1:${port}/archajon`;
     project.provide('jobsUrl', url('jobs'));
     project.provide('coreUrl', url('core'));

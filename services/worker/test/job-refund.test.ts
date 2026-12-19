@@ -1,6 +1,7 @@
 // A job that ends failed gives the points back (ARCHA.28 #2) and tells the user and the owner (#3).
 import { rmSync } from 'node:fs';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
 import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler, pumpOutboxes } from '../src/outbox-consumer.js';

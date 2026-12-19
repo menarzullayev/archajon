@@ -2,7 +2,7 @@
 
 | Nima | Buyruq | Natija |
 |---|---|---|
-| Hamma API testlari | `pnpm --filter @archajon/api test` | 17+ fayl, ~150 test (embedded PostgreSQL) |
+| Hamma API testlari | `pnpm --filter @archajon/api test` | 55 fayl, ~805 test (embedded PostgreSQL). Fayllar parallel: har vitest ishchisiga migratsiya qilingan bazaning nusxasi `archajon_w<N>` (`API_TEST_WORKERS`, standart 6; GitHub'da 4 va 3 bo'lak `--shard`). Lokal: 450 s -> ~104 s |
 | 100% o'lchovi | `pnpm api:coverage --strict` | `API COVERAGE COMPLETE` |
 | Mutatsiya isboti | `pnpm api:mutate` (`--only <id yoki AP06>`, `--list` qo'shsa bo'ladi) | `docs/api/mutation-report.json` |
 | OpenAPI qayta yaratish | `pnpm --filter @archajon/api openapi` | `docs/api/openapi.json` |

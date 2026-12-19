@@ -1,6 +1,7 @@
 // Owner alerts (ARCHA.28 #3): every schedule failure reaches the owner, throttled once per 6 hours per key, names only, never a token.
 import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { alertOwner, resetAlertThrottle } from '../src/alerts.js';
 import { createScheduler, type MaintenancePort } from '../src/scheduler.js';
 

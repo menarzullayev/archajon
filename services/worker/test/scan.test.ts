@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { PermanentError } from '../src/params.js';
 import { DEFAULT_INPUT_OPTIONS, detectMime, inspectBytes, scanJobInput, scanPendingInputs } from '../src/scan.js';
 import { JPEG, enqueue, mediaDir } from './helpers.js';

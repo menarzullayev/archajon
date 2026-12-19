@@ -1,5 +1,6 @@
 // Letters by link (migration 0046): the schedule handler core.notify_opened_link_letters runs every minute and queues the opening-day pushes.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';
 import { mediaDir, quiet, realPort, uid } from './helpers.js';
 

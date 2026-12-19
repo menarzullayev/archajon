@@ -112,12 +112,17 @@ export interface Env {
   close(): Promise<void>;
 }
 
+/** This worker's copy of the test database (globalSetup.ts makes archajon_w1..N; VITEST_POOL_ID is 1-based). */
+export function workerUrl(key: 'adminUrl' | 'coreUrl' | 'ledgerUrl'): string {
+  return inject(key).replace(/\/archajon$/, `/archajon_w${Number(process.env.VITEST_POOL_ID ?? 1)}`);
+}
+
 export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number }; admin?: { ledger: LedgerAdmin; bot: BotAdmin }; oidc?: import('../src/oidc.ts').OidcPort; botLanguage?: import('../src/admin/ports.ts').BotLanguage } = {}): Promise<Env> {
   const config = loadConfig({
-    BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: inject('coreUrl'), ...overrides,
+    BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: workerUrl('coreUrl'), ...overrides,
   });
   const core = connect(config.DATABASE_URL_CORE, 20);
-  const admin = connect(inject('adminUrl'), 2);
+  const admin = connect(workerUrl('adminUrl'), 2);
   const ledger = new FakeLedger();
   const clock = { ms: Date.now() };
   const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), ...(extra.admin ? { admin: extra.admin } : {}), ...(extra.oidc ? { oidc: extra.oidc } : {}), ...(extra.botLanguage ? { botLanguage: extra.botLanguage } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });

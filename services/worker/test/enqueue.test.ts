@@ -1,6 +1,7 @@
 // jobs.enqueue(): how the API creates a job (ARCHA.28 #1). The API connects as archajon_core: it may call the function and nothing else of jobs.
 import { rmSync } from 'node:fs';
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { ParamSchemas, parseParams, type JobKind } from '../src/params.js';
 import { createRunner } from '../src/runner.js';
 import { config, fakePorts, getJob, mediaDir, quiet, uid } from './helpers.js';

@@ -5,6 +5,7 @@ export default defineConfig({
     globalSetup: ['./test/global-setup.ts'],
     testTimeout: 30_000,
     hookTimeout: 120_000,
-    fileParallelism: false,
+    // each worker has its own copy of the database (test/global-setup.ts, test/inject.ts)
+    maxWorkers: Number(process.env.WORKER_TEST_WORKERS ?? 6),
   },
 });
