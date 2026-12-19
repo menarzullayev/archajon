@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { I18nProvider } from '../i18n/index.tsx';
@@ -7,13 +7,26 @@ import { resetOnboarding } from '../state/onboarding.ts';
 import { About } from './Account.tsx';
 import { Age } from './Age.tsx';
 import { Consent } from './Consent.tsx';
+import { Splash } from './Splash.tsx';
 import { Under13 } from './Under13.tsx';
 
 // FLOWS-2: the screens now call the API (through state/compliance.ts); the sign-in is ready and the API is a recorder that answers like the server
 const seen: { method: string; path: string; body?: unknown }[] = [];
 const legal = vi.hoisted(() => ({ opened: [] as string[][] }));
 vi.mock('../flows/legal.ts', async (orig) => ({ ...(await orig<typeof import('../flows/legal.ts')>()), openLegal: (kind: string, lang: string) => { legal.opened.push([kind, lang]); } }));
-vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, retry: () => {}, launch: { startParam: null } }) }));
+const bootState = vi.hoisted(() => {
+  let status: 'pending' | 'ready' = 'ready';
+  const listeners = new Set<() => void>();
+  return {
+    get: () => status,
+    set: (next: 'pending' | 'ready') => { status = next; for (const l of listeners) l(); },
+    subscribe: (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; },
+  };
+});
+vi.mock('../boot.tsx', async () => {
+  const { useSyncExternalStore } = await import('react');
+  return { useBoot: () => ({ boot: { status: useSyncExternalStore(bootState.subscribe, bootState.get) }, retry: () => {}, launch: { startParam: null } }) };
+});
 vi.mock('../api/index.ts', () => ({
   api: {
     GET: async (path: string) => { seen.push({ method: 'GET', path }); return { data: { required: { terms: 'v1', privacy: 'v1', marketing: 'v1' }, age: { band: null, allowed: false } }, response: { status: 200 } }; },
@@ -24,12 +37,12 @@ vi.mock('../api/index.ts', () => ({
 
 function mount(initial: string) {
   const router = createMemoryRouter([
-    { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> },
+    { path: '/', element: <Splash /> }, { path: '/consent', element: <Consent /> }, { path: '/age', element: <Age /> }, { path: '/about', element: <About /> }, { path: '/under-13', element: <Under13 /> }, { path: '/home', element: <p>home</p> },
   ], { initialEntries: [initial] });
   render(<I18nProvider><RouterProvider router={router} /></I18nProvider>);
   return router;
 }
-beforeEach(() => { seen.length = 0; legal.opened.length = 0; localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });
+beforeEach(() => { seen.length = 0; legal.opened.length = 0; bootState.set('ready'); localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });
 afterEach(cleanup);
 
 describe('first-flow screens (Uzbek copy)', () => {
@@ -82,5 +95,49 @@ describe('first-flow screens (Uzbek copy)', () => {
     const r = mount('/under-13');
     fireEvent.click(screen.getByRole('button', { name: 'Yoshni qayta tanlash' }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/age'));
+  });
+});
+
+describe('night splash (decision 34)', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+  it('renders the particle-tree icon with no title and shows the loading line only after 1.2 s', () => {
+    vi.useFakeTimers();
+    bootState.set('pending');
+    const r = mount('/');
+    const status = screen.getByRole('status');
+    expect(status.getAttribute('aria-label')).toBe('Yuklanmoqda…');
+    expect(status.querySelector('svg')).toBeTruthy();
+    expect(status.querySelectorAll('circle').length).toBeGreaterThan(200);
+    expect(status.querySelector('radialGradient')).toBeTruthy();
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.queryByText('Archajon')).toBeNull();
+    expect(screen.queryByText('Yuklanmoqda…')).toBeNull();
+    act(() => { vi.advanceTimersByTime(1199); });
+    expect(screen.queryByText('Yuklanmoqda…')).toBeNull();
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(screen.getByText('Yuklanmoqda…')).toBeTruthy();
+    expect(r.state.location.pathname).toBe('/');
+  });
+
+  it('dissolves the icon for 350 ms when boot finishes, then navigates to /home', () => {
+    vi.useFakeTimers();
+    bootState.set('pending');
+    const r = mount('/');
+    expect(screen.getByRole('status')).toBeTruthy();
+    act(() => { bootState.set('ready'); });
+    expect(screen.getByRole('status').querySelector('.splash-leaving')).toBeTruthy();
+    act(() => { vi.advanceTimersByTime(349); });
+    expect(r.state.location.pathname).toBe('/');
+    act(() => { vi.advanceTimersByTime(1); });
+    expect(r.state.location.pathname).toBe('/home');
+  });
+
+  it('with prefers-reduced-motion there is no dissolve and /home opens at once', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q.includes('prefers-reduced-motion'), media: q, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false }));
+    bootState.set('ready');
+    const r = mount('/');
+    await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
+    expect(screen.getByText('home')).toBeTruthy();
   });
 });

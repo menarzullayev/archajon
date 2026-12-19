@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build && node scripts/check-bundle.mjs",
     "preview": "vite preview",
-    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-api.mjs",
+    "gen": "node scripts/gen-tokens.mjs && node scripts/gen-api.mjs && node scripts/gen-splash-icon.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test"

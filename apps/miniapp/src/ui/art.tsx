@@ -79,17 +79,6 @@ export function BaubleAvatar({ name, size = 48, slot = 0 }: { name: string; size
   );
 }
 
-/** Falling snow. `count` flakes with fixed, hand-spread positions and speeds so the picture is stable between renders. */
-export function Snow({ count = 14 }: { count?: number }) {
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
-      {Array.from({ length: count }, (_, i) => (
-        <span key={i} className="snow-flake" style={css({ left: `${(i * 37 + 8) % 96}%`, width: 3 + (i % 3) * 2, height: 3 + (i % 3) * 2, '--dur': `${9 + (i % 5) * 2.500}s`, '--delay': `${-(i * 1.700) % 11}s`, '--dx': `${(i % 2 ? 1 : -1) * (14 + (i % 4) * 6)}px` })} />
-      ))}
-    </div>
-  );
-}
-
 const CONFETTI = ['var(--c-accent)', 'var(--c-coral)', 'var(--c-mint)', 'var(--c-snow)'] as const;
 /** One-shot confetti burst (result screens). Pieces start invisible and fly out; removed entirely under reduced motion. */
 export function Confetti({ count = 36 }: { count?: number }) {
