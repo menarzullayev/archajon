@@ -1,0 +1,165 @@
+/* Splash concepts, ported from the approved prototype (18-splash.html). Scoped under .sp-stage (300x650 logical stage). */
+.sp-stage{
+  position:absolute; left:50%; top:50%; width:300px; height:650px; overflow:hidden;
+  background:#011414; isolation:isolate; transform-origin:50% 50%;
+  transform:translate(-50%,-50%) scale(1);
+  box-shadow:0 0 0 1px rgba(230,255,249,.16), 0 28px 60px -22px rgba(0,0,0,.9), 0 0 46px -20px rgba(127,224,208,.28);
+}
+.sp-stage::after{
+  content:''; position:absolute; inset:0; pointer-events:none; z-index:8;
+  box-shadow:inset 0 0 56px rgba(0,10,10,.5), inset 0 0 0 1px rgba(255,255,255,.035);
+}
+.sp-bg-base{position:absolute; inset:0; background:#011414; z-index:0}
+.sp-bg-home{
+  position:absolute; inset:0; z-index:0; opacity:0; will-change:opacity;
+  background:
+    radial-gradient(66% 36% at 50% 45%, rgba(253,187,65,.13) 0%, rgba(253,187,65,0) 70%),
+    radial-gradient(90% 55% at 50% 42%, #0f4a4a 0%, #042424 55%, #011414 100%);
+}
+.sp-bg-aurora{
+  position:absolute; left:-25%; right:-25%; top:-6%; height:62%; z-index:0; opacity:0; pointer-events:none;
+  filter:blur(16px); mix-blend-mode:screen; will-change:transform,opacity;
+  background:
+    radial-gradient(38% 34% at 26% 36%, rgba(127,224,208,.42), transparent 72%),
+    radial-gradient(34% 30% at 62% 24%, rgba(120,255,190,.26), transparent 72%),
+    radial-gradient(36% 30% at 82% 46%, rgba(150,132,255,.22), transparent 72%);
+  animation:sp-aurora-idle 10s ease-in-out infinite alternate;
+}
+@keyframes sp-aurora-idle{0%{transform:translate3d(-2%,0,0) scaleY(1)}100%{transform:translate3d(2%,1.6%,0) scaleY(1.09)}}
+.sp-fx,.sp-over{position:absolute; inset:0; pointer-events:none}
+.sp-fx{z-index:1}
+.sp-over{z-index:5}
+.sp-stage canvas{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none}
+.sp-stage > .sp-cv{z-index:2}
+.sp-fx canvas{z-index:1}
+
+.sp-rm .sp-bg-aurora{animation:none !important}
+
+/* concept 1: existing generated SplashIcon mark */
+.sp-c1-mark{position:absolute; left:150px; top:302px; width:136px; height:136px; margin:-68px 0 0 -68px; transform-origin:50% 50%; will-change:transform,opacity; z-index:2}
+.sp-c1-icon{display:block; width:100%; height:100%}
+
+/* concept 3: SVG garland */
+.sp-garland{position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:0; will-change:opacity}
+
+/* concept 4: snow globe */
+.sp-globe-glow{
+  position:absolute; left:0; top:148px; width:300px; height:300px; opacity:0; will-change:opacity;
+  background:radial-gradient(circle at 50% 50%, rgba(127,224,208,.38) 0%, rgba(127,224,208,.13) 40%, rgba(127,224,208,0) 68%);
+}
+.sp-globe-base{
+  position:absolute; left:50%; top:386px; width:128px; height:32px; margin-left:-64px; z-index:1;
+  border-radius:7px 7px 18px 18px / 6px 6px 16px 16px; opacity:0; will-change:transform,opacity;
+  background:linear-gradient(180deg,#fff1c8 0%,#ffd27a 22%,#fdbb41 52%,#c4821c 82%,#8d5a12 100%);
+  box-shadow:0 12px 24px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,255,255,.65), inset 0 -6px 10px rgba(90,50,0,.4), 0 0 22px rgba(253,187,65,.28);
+}
+.sp-globe-base::before{
+  content:''; position:absolute; left:-8px; right:-8px; top:-6px; height:12px; border-radius:7px;
+  background:linear-gradient(180deg,#fff6dc,#ffd27a 45%,#e0a02c 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75), 0 3px 8px rgba(0,0,0,.4);
+}
+.sp-globe{
+  position:absolute; left:54px; top:202px; width:192px; height:192px; border-radius:50%; z-index:2; opacity:0;
+  will-change:transform,opacity; transform-origin:50% 50%;
+  background:
+    radial-gradient(circle at 32% 25%, rgba(255,255,255,.58) 0 1.6%, rgba(230,255,249,.30) 6%, rgba(230,255,249,.09) 19%, rgba(230,255,249,0) 37%),
+    radial-gradient(circle at 50% 50%, rgba(127,224,208,.015) 52%, rgba(127,224,208,.12) 82%, rgba(230,255,249,.30) 96%, rgba(230,255,249,.10) 100%);
+  box-shadow:inset -15px -18px 30px rgba(1,20,20,.6), inset 11px 13px 24px rgba(230,255,249,.14), 0 0 42px rgba(127,224,208,.22), inset 0 0 0 1px rgba(230,255,249,.24);
+  overflow:hidden;
+}
+.sp-globe::before{
+  content:''; position:absolute; left:18%; top:9%; width:43%; height:25%; border-radius:50%;
+  background:radial-gradient(ellipse at 40% 40%, rgba(255,255,255,.9), rgba(255,255,255,.14) 55%, rgba(255,255,255,0) 72%);
+  transform:rotate(-28deg); filter:blur(1.1px);
+}
+.sp-globe::after{
+  content:''; position:absolute; right:13%; bottom:14%; width:30%; height:12%; border-radius:50%;
+  background:rgba(230,255,249,.32); filter:blur(3.5px); transform:rotate(-36deg);
+}
+
+/* concept 5: aurora ribbons */
+.sp-ribsvg{
+  position:absolute; inset:0; width:100%; height:100%; overflow:visible; opacity:0;
+  mix-blend-mode:screen; pointer-events:none; will-change:opacity;
+}
+.sp-rpath{transform-box:fill-box; transform-origin:50% 50%; will-change:transform,opacity}
+
+/* concept 7: gold wordmark */
+.sp-word-wrap{position:absolute; left:0; top:0; width:300px; text-align:center; z-index:3; opacity:0; will-change:transform,opacity; pointer-events:none}
+.sp-wordmark{
+  display:inline-block; padding:0 6px 4px; font-family:'Nunito Variable', Nunito, system-ui, sans-serif;
+  font-weight:900; font-size:50px; line-height:1; letter-spacing:-1.5px; white-space:nowrap;
+  background:linear-gradient(100deg,#f0a92c 0%,#ffd27a 20%,#fffbe9 38%,#ffe3a1 50%,#ffd27a 58%,#f0a92c 82%,#ffd27a 100%);
+  background-size:260% 100%; background-position:50% 0;
+  -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 3px 14px rgba(253,187,65,.4)) drop-shadow(0 1px 0 rgba(110,62,0,.4));
+}
+.sp-tagline{
+  margin-top:6px; font-family:'Nunito Variable', Nunito, system-ui, sans-serif;
+  font-weight:800; font-size:12.5px; line-height:1.3; letter-spacing:.015em; white-space:nowrap;
+  color:#c6ece6; text-shadow:0 2px 10px rgba(0,0,0,.7); opacity:0; will-change:transform,opacity;
+}
+
+/* concept 8: gift box */
+.sp-gift{
+  position:absolute; left:50%; top:392px; width:130px; height:100px; margin-left:-65px; z-index:3;
+  opacity:0; will-change:transform,opacity; transform-origin:50% 100%;
+}
+.sp-gift-body{
+  position:absolute; inset:0; border-radius:10px 10px 14px 14px; overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 25%, rgba(127,224,208,.24) 0 1px, rgba(127,224,208,0) 1.7px) 0 0 / 13px 13px,
+    linear-gradient(155deg,#17625c 0%,#0b3b39 48%,#052222 100%);
+  border:1px solid rgba(230,255,249,.22);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.15), inset 0 -16px 24px rgba(0,0,0,.42), 0 20px 34px rgba(0,0,0,.62), 0 0 28px rgba(127,224,208,.2);
+}
+.sp-rib-v{position:absolute; left:50%; top:0; bottom:0; width:24px; margin-left:-12px; background:linear-gradient(90deg,#8f5c14,#e9a832 20%,#ffe6a8 46%,#ffd27a 58%,#c8861f 82%,#8a5712); box-shadow:0 0 14px rgba(253,187,65,.42), inset 0 0 0 1px rgba(255,246,216,.24)}
+.sp-rib-h{position:absolute; left:0; right:0; top:38px; height:20px; background:linear-gradient(180deg,#8f5c14,#e9a832 20%,#ffe6a8 46%,#ffd27a 58%,#c8861f 82%,#8a5712); box-shadow:0 0 14px rgba(253,187,65,.36), inset 0 0 0 1px rgba(255,246,216,.22)}
+.sp-gift-lid{
+  position:absolute; left:-8px; top:-26px; width:146px; height:32px; border-radius:9px; z-index:2; will-change:transform,opacity;
+  background:linear-gradient(180deg,#20726b 0%,#0f4c48 55%,#082f2d 100%);
+  border:1px solid rgba(230,255,249,.26);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.2), 0 8px 16px rgba(0,0,0,.52), 0 0 22px rgba(127,224,208,.18);
+}
+.sp-gift-lid::before{
+  content:''; position:absolute; left:50%; top:0; bottom:0; width:24px; margin-left:-12px;
+  background:linear-gradient(90deg,#8f5c14,#e9a832 20%,#ffe6a8 46%,#ffd27a 58%,#c8861f 82%,#8a5712);
+  box-shadow:0 0 12px rgba(253,187,65,.42);
+}
+.sp-bow{position:absolute; left:50%; top:-23px; width:66px; height:30px; margin-left:-33px}
+.sp-bow i{
+  position:absolute; top:1px; width:29px; height:23px; border-radius:50% 50% 50% 50% / 62% 62% 38% 38%;
+  border:5px solid #fdbb41; background:rgba(253,187,65,.16);
+  box-shadow:0 0 11px rgba(253,187,65,.55), inset 0 0 5px rgba(255,255,255,.55), inset 0 0 0 1px rgba(160,95,10,.4);
+}
+.sp-bow i:first-child{left:2px; transform:rotate(-24deg)}
+.sp-bow i:last-child{right:2px; transform:rotate(24deg)}
+.sp-bow b{position:absolute; left:50%; top:9px; width:15px; height:15px; margin-left:-7.5px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff8e0,#ffd27a 45%,#c9861f 100%); box-shadow:0 0 10px rgba(253,187,65,.75)}
+
+/* concepts 9 & 10: glass/gold balls */
+.sp-ball,.sp-orb{position:absolute; left:0; top:0; border-radius:50%; pointer-events:none; will-change:transform,opacity; z-index:3}
+.sp-ball{
+  width:26px; height:26px; display:flex; align-items:center; justify-content:center;
+  font-family:'Nunito Variable', Nunito, system-ui, sans-serif;
+  font-weight:900; font-size:13px; line-height:1; color:#063f3b;
+  background:radial-gradient(circle at 34% 27%, rgba(255,255,255,.98) 0 5%, rgba(230,255,249,.9) 11%, rgba(164,240,228,.72) 30%, rgba(86,190,178,.62) 58%, rgba(20,96,92,.78) 86%, rgba(190,245,236,.55) 100%);
+  border:1px solid rgba(253,211,130,.55);
+  box-shadow:0 0 12px rgba(127,224,208,.55), inset 0 -5px 8px rgba(3,40,40,.5), inset 0 2px 4px rgba(255,255,255,.6);
+  text-shadow:0 1px 0 rgba(255,255,255,.35);
+}
+.sp-ball.gold{
+  color:#452900;
+  background:radial-gradient(circle at 34% 27%, #fffdf5 0 5%, #fff3cf 11%, #ffe0a0 30%, #ffcb63 58%, #e09a26 86%, #fff0c4 100%);
+  border-color:rgba(255,250,235,.8);
+  box-shadow:0 0 13px rgba(253,187,65,.6), inset 0 -5px 8px rgba(110,60,0,.45), inset 0 2px 4px rgba(255,255,255,.75);
+}
+.sp-orb{
+  width:24px; height:24px; border:1px solid rgba(230,255,249,.45);
+  background:radial-gradient(circle at 34% 27%, #ffffff 0 5%, #dffcf6 11%, #9fe9dd 30%, #57bcb0 58%, #176b66 86%, #c8f5ee 100%);
+  box-shadow:0 0 12px rgba(127,224,208,.55), inset 0 -5px 8px rgba(3,40,40,.5), inset 0 2px 4px rgba(255,255,255,.65);
+}
+.sp-orb.gold{
+  border-color:rgba(255,246,214,.8);
+  background:radial-gradient(circle at 34% 27%, #ffffff 0 5%, #fff5d6 11%, #ffe1a2 30%, #ffc95c 58%, #dd9622 86%, #fff1c8 100%);
+  box-shadow:0 0 13px rgba(253,187,65,.6), inset 0 -5px 8px rgba(110,60,0,.45), inset 0 2px 4px rgba(255,255,255,.75);
+}

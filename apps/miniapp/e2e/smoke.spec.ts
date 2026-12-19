@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { e2eMode } from './harness.ts';
 import { SCREENS, chooseLook } from './screens.ts';
 
 // A mocked Telegram launch: the SDK reads the signed initData from the URL hash. The API is mocked too, so this only
@@ -24,6 +25,8 @@ async function mockApi(page: Page, open: boolean, account: { code: string; chose
   await page.route('**/v1/trees/me', async (r) => { seen.treeCalls += 1; seen.treeAuth = r.request().headers()['authorization']; await r.fulfill(open ? { json: TREE } : { status: 404, json: { error: 'NOT_FOUND' } }); });
   return seen;
 }
+
+test.beforeEach(async ({ page }) => { await e2eMode(page); });
 
 test('a new person: the first screen with the numbers straight away, the terms and age only at "make my tree"', async ({ page }) => {
   const errors: string[] = [];
