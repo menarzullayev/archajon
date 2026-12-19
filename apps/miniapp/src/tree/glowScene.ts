@@ -177,6 +177,10 @@ export interface GlowScene {
   setFriends(friends: readonly Friend[]): void;
   /** Stars lit on the tree while it is being made: one per answered question (owner decision 28). */
   setStars(n: number): void;
+  /** The gold ribbon under the star; none when empty. */
+  setRibbon(text: string | undefined): void;
+  /** The accessible name of every empty "?" place. */
+  setPlaceLabel(label: string): void;
   skipIntro(): void;
   dispose(): void;
 }
@@ -267,11 +271,22 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const clock = { elapsedTime: 0, last: performance.now(), getDelta(): number { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
   // the owner's ribbon (decision 11): under the star, facing the camera, not turning with the tree
   let ribbonEl: HTMLElement | null = null;
-  if (opts.ribbon) {
-    ribbonEl = document.createElement('div'); ribbonEl.className = 'orn-ribbon'; ribbonEl.dataset.testid = 'tree-ribbon';
-    const span = document.createElement('span'); span.textContent = opts.ribbon; ribbonEl.appendChild(span);
-    const rib = new CSS2DObject(ribbonEl); rib.position.set(0, H + 0.62 - 0.56, 0.4); scene.add(rib);
-  }
+  let ribbonObj: CSS2DObject | null = null;
+  const setRibbon = (text: string | undefined): void => {
+    if (!text) {
+      if (ribbonObj) scene.remove(ribbonObj);
+      ribbonEl?.remove();
+      ribbonObj = null; ribbonEl = null;
+      return;
+    }
+    if (!ribbonEl) {
+      ribbonEl = document.createElement('div'); ribbonEl.className = 'orn-ribbon'; ribbonEl.dataset.testid = 'tree-ribbon';
+      ribbonEl.appendChild(document.createElement('span'));
+      ribbonObj = new CSS2DObject(ribbonEl); ribbonObj.position.set(0, H + 0.62 - 0.56, 0.4); scene.add(ribbonObj);
+    }
+    ribbonEl.firstElementChild!.textContent = text;
+  };
+  setRibbon(opts.ribbon);
 
   // friends' baubles (decisions 12-17): gold glowing spheres with a name tag on places ordered by score; empty places are glass "?"
   const orbTex = radialTexture(128, [[0, 1], [0.2, 0.95], [0.45, 0.45], [0.75, 0.08], [1, 0]], true);
@@ -279,6 +294,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   interface Hung { key: string; o: THREE.Object3D; orb: THREE.Sprite; el: HTMLElement; from: THREE.Vector3 | null; t0: number; landed: boolean; target: THREE.Vector3; phase: number }
   const hung = new Map<string, Hung>();
   const glass: { o: THREE.Object3D; el: HTMLButtonElement }[] = [];
+  let placeLabel = opts.placeLabel;
   let places: THREE.Vector3[] = [];
   const sparks: { pts: THREE.Points; t0: number }[] = [];
   let dress = dressFor(0);
@@ -295,10 +311,14 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     places.slice(from).forEach((pos, i) => {
       const el = document.createElement('button'); el.type = 'button'; el.className = 'orn-place'; el.textContent = '?';
       el.style.setProperty('--d', `${((i * 1.37) % 6).toFixed(2)}s`); el.style.setProperty('--k', `${(6 + ((i * 2.1) % 5)).toFixed(2)}s`);
-      if (opts.placeLabel) el.setAttribute('aria-label', opts.placeLabel);
+      if (placeLabel) el.setAttribute('aria-label', placeLabel);
       if (opts.onPlace) el.addEventListener('click', () => opts.onPlace?.()); else el.classList.add('still');   // a friend's tree: only a sign
       const o = new THREE.Object3D(); o.position.copy(pos); o.add(new CSS2DObject(el)); group.add(o); glass.push({ o, el });
     });
+  };
+  const setPlaceLabel = (label: string): void => {
+    placeLabel = label;
+    glass.forEach((g) => { if (label) g.el.setAttribute('aria-label', label); else g.el.removeAttribute('aria-label'); });
   };
   const setFriends = (list: readonly Friend[], first = false): void => {
     const order = hangingOrder(list);
@@ -455,6 +475,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   return {
     setFriends: (list) => setFriends(list),
     setStars,
+    setRibbon,
+    setPlaceLabel,
     skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();

@@ -25,15 +25,18 @@ function Glow({ friends, ribbon, places, stars, onPlace, intro, skip, frame, wid
   const scene = useRef<GlowScene | null>(null);
   const tap = useRef(onPlace); tap.current = onPlace;
   const starsNow = useRef(stars); starsNow.current = stars;
-  const first = useRef({ friends, ribbon, places, intro, frame, onReady, onFail, placeLabel: t('uiPlaceEmpty') });
+  const ribbonNow = useRef(ribbon); ribbonNow.current = ribbon;
+  const placeLabel = t('uiPlaceEmpty');
+  const placeLabelNow = useRef(placeLabel); placeLabelNow.current = placeLabel;
+  const first = useRef({ friends, places, intro, frame, onReady, onFail });
   useEffect(() => {
     let dead = false;
     let s: GlowScene | null = null;
-    const { friends: f, ribbon: r, places: p, intro: i, frame: fr, onReady: ready, onFail: fail, placeLabel } = first.current;
+    const { friends: f, places: p, intro: i, frame: fr, onReady: ready, onFail: fail } = first.current;
     import('./glowScene.ts').then((m) => {
       if (dead || !host.current) return;
       try {
-        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(r ? { ribbon: r } : {}), places: p, placeLabel, onPlace: () => { sfx.tap(); tap.current?.(); }, onLand: () => { sfx.chime(); sfx.sparkle(); } });
+        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, onPlace: () => { sfx.tap(); tap.current?.(); }, onLand: () => { sfx.chime(); sfx.sparkle(); } });
         scene.current = s; if (starsNow.current !== undefined) s.setStars(starsNow.current); ready?.();
       } catch { fail(); }
     }, fail);
@@ -43,6 +46,8 @@ function Glow({ friends, ribbon, places, stars, onPlace, intro, skip, frame, wid
   useEffect(() => { scene.current?.setFriends(friends); }, [key]); // `friends` is a new array on every render: its contents are the key
   useEffect(() => { if (skip) scene.current?.skipIntro(); }, [skip]);
   useEffect(() => { if (stars !== undefined) scene.current?.setStars(stars); }, [stars]);
+  useEffect(() => { scene.current?.setRibbon(ribbon); }, [ribbon]);
+  useEffect(() => { scene.current?.setPlaceLabel(placeLabel); }, [placeLabel]);
   return <div ref={host} aria-hidden={!onPlace} className={`glow-host absolute ${wide ? 'glow-wide' : 'inset-0'}`} />;
 }
 
