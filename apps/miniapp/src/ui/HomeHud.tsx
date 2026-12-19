@@ -4,7 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Bell, EnvelopeSimple, GearSix, Gift, GlobeHemisphereWest, Lightning, ListChecks, Megaphone, MusicNotes, MusicNotesMinus, SpeakerHigh, SpeakerSlash, Star, TreeEvergreen, Trophy, type Icon as Glyph } from '@phosphor-icons/react';
-import { LANG_NAMES, LANGS, type Key, type Lang } from '@archajon/shared/i18n';
+import { LANG_NAMES, LANGS, type Key, type Lang } from '@archajon/shared/i18n/lazy';
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
 import { inboxQuery, useBalance, useDaily, useInbox } from '../api/hooks.ts';

@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
-import { LANG_NAMES } from '@archajon/shared/i18n';
+import { LANG_NAMES } from '@archajon/shared/i18n/lazy';
 import { ADMIN_LANGS } from '../i18n/dict.ts';
 import { toAdminLang, useI18n } from '../i18n/index.tsx';
 import type { AKey } from '../i18n/dict.ts';

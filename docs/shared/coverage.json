@@ -1661,8 +1661,8 @@
         "schema": {
           "status": "ok",
           "evidence": [
-            "grep:packages/shared/src/i18n/index.ts::export const LANGS",
-            "grep:packages/shared/src/i18n/index.ts::export function pickLang"
+            "grep:packages/shared/src/i18n/core.ts::export const LANGS",
+            "grep:packages/shared/src/i18n/core.ts::export function pickLang"
           ]
         },
         "producer": {

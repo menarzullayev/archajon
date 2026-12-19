@@ -1,5 +1,5 @@
 import { ERRORS, type ErrorInfo } from '@archajon/shared/errors';
-import type { Key } from '@archajon/shared/i18n';
+import type { Key } from '@archajon/shared/i18n/lazy';
 
 /** An API answer that is not a 2xx. `code` is the `error` string of the body, or NETWORK when no answer came. */
 export class ApiFailure extends Error {

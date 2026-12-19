@@ -1,5 +1,5 @@
-import { DICTS, dirOf, pickLang } from '@archajon/shared/i18n';
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { dirOf, dictOf, isLoaded, loadLang, pickLang } from '@archajon/shared/i18n/lazy';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { errorKey } from '../api/errors.ts';
 import { ADMIN_DICTS, type AdminLang, type AKey } from './dict.ts';
 
@@ -17,13 +17,27 @@ const Ctx = createContext<I18n | null>(null);
 export function I18nProvider({ telegramLang, children }: { telegramLang: string | null; children: ReactNode }) {
   const [stored, setStored] = useState(get);
   const lang = toAdminLang(stored ?? telegramLang ?? (typeof navigator === 'undefined' ? null : navigator.language));
-  useEffect(() => { document.documentElement.lang = lang; document.documentElement.dir = dirOf(lang); }, [lang]);
-  const value = useMemo<I18n>(() => ({
-    lang,
+  const [shown, setShown] = useState<AdminLang | null>(() => (isLoaded(lang) ? lang : null));
+  const warned = useRef(false);
+  // keep showing the old texts while a new dictionary loads; block the first render until its dictionary is in
+  useEffect(() => {
+    if (isLoaded(lang)) { setShown(lang); return; }
+    let alive = true;
+    loadLang(lang).then(() => { if (alive) setShown(lang); }, () => {
+      if (!alive) return;
+      if (!warned.current) { warned.current = true; console.warn(`i18n: could not load "${lang}", falling back to uz`); }
+      setShown('uz');
+    });
+    return () => { alive = false; };
+  }, [lang]);
+  useEffect(() => { if (shown) { document.documentElement.lang = shown; document.documentElement.dir = dirOf(shown); } }, [shown]);
+  const value = useMemo<I18n | null>(() => shown && ({
+    lang: shown,
     setLang: (l) => { try { localStorage.setItem(LANG_KEY, l); } catch { /* ignore */ } setStored(l); },
-    t: (k, vars) => fill(ADMIN_DICTS[lang][k], vars),
-    err: (code) => DICTS[lang][errorKey(code)],
-  }), [lang]);
+    t: (k, vars) => fill(ADMIN_DICTS[shown][k], vars),
+    err: (code) => dictOf(shown)[errorKey(code)],
+  }), [shown]);
+  if (!value) return null;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 export function useI18n(): I18n {
