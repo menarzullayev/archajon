@@ -117,11 +117,35 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 /* on a light page the screen blend would wash the glow out: the tree gets its own night window there */
 [data-theme='light'] .glow-host { inset: 0; background: #012727; border-radius: var(--radius-dialog); }
 .glow-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-.orn-label { --s: 0; padding: 2px 9px; border-radius: 999px; background: var(--c-accent); color: var(--c-accent-contrast); font: 800 0.8rem var(--font-heading); transform: scale(var(--s)); transition: opacity 0.2s; }
+.orn-label { padding: 2px 9px; border-radius: 999px; background: var(--c-accent); color: var(--c-accent-contrast); font: 800 0.8rem var(--font-heading); white-space: nowrap; transform: scale(0); transition: opacity 0.2s, transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .orn-label.hidden { opacity: 0; }
+.orn-label.land { transform: scale(1); }
+/* the owner's ribbon under the star (decision 11): gold band with notched tails, a long name is cut with an ellipsis */
+.orn-ribbon { max-width: min(16rem, 72vw); padding: 4px 14px; border-radius: 6px; background: linear-gradient(#ffd77a, var(--c-accent)); color: var(--c-accent-contrast); font: 900 0.85rem var(--font-heading); box-shadow: 0 0 18px rgb(253 187 65 / 0.55), inset 0 2px 0 rgb(255 240 200 / 0.8); transition: opacity 0.6s; white-space: nowrap; }
+.orn-ribbon span { display: block; overflow: hidden; text-overflow: ellipsis; }
+.orn-ribbon::before, .orn-ribbon::after { content: ''; position: absolute; top: 6px; width: 18px; height: 100%; background: #c4821c; z-index: -1; }
+.orn-ribbon::before { left: -12px; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 40% 50%); }
+.orn-ribbon::after { right: -12px; clip-path: polygon(0 0, 100% 0, 60% 50%, 100% 100%, 0 100%); }
+.orn-ribbon.hidden { opacity: 0; }
+/* an empty place (decisions 12-13, 17): frosted glass with "?", a star twinkles on it now and then; a tap invites a friend */
+.orn-place { position: relative; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 1px solid rgb(232 255 253 / 0.45); pointer-events: auto; cursor: pointer;
+  background: radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.8) 0 8%, rgb(223 244 242 / 0.6) 16%, rgb(159 208 203 / 0.3) 55%, rgb(94 168 162 / 0.2) 80%);
+  color: rgb(12 59 56 / 0.85); font: 900 12px var(--font-heading); box-shadow: 0 0 10px rgb(191 242 236 / 0.35), inset 0 -4px 8px rgb(10 60 58 / 0.35); opacity: 0.75; transition: opacity 0.5s; }
+.orn-place::after { content: ''; position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; margin: -10px; opacity: 0; pointer-events: none; animation: place-star var(--k, 7s) ease-in-out var(--d, 0s) infinite;
+  background: radial-gradient(circle, #fff 0 12%, transparent 13%), linear-gradient(transparent 46%, rgb(255 255 255 / 0.9) 50%, transparent 54%), linear-gradient(90deg, transparent 46%, rgb(255 255 255 / 0.9) 50%, transparent 54%); }
+@keyframes place-star { 0%, 85%, 100% { opacity: 0; transform: scale(0.3) rotate(0); } 92% { opacity: 1; transform: scale(1.3) rotate(45deg); } }
+.orn-place.hidden { opacity: 0; pointer-events: none; }
+.orn-place.still { pointer-events: none; cursor: default; }
+.orn-place:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+/* a one-off flash of the main button after a tap on an empty place on the first screen */
+.cta-flash { animation: cta-flash 1.1s ease-out; }
+@keyframes cta-flash { 0%, 100% { box-shadow: 0 0 0 0 rgb(253 187 65 / 0); } 30% { box-shadow: 0 0 0 8px rgb(253 187 65 / 0.55), 0 0 28px rgb(253 187 65 / 0.8); } }
 /* after the intro (--intro, seconds) the greeting appears, stays a while and fades; the question and panel rise in with the star */
 @keyframes greet { 0% { opacity: 0; transform: translateY(10px) scale(0.9); } 12% { opacity: 1; transform: none; } 80% { opacity: 1; } 100% { opacity: 0; } }
 .greet { opacity: 0; animation: greet 3.2s var(--motion-ease-out) forwards; animation-delay: var(--intro, 0s); }
+/* the friends counter takes the greeting's place when it fades; a tap explanation pops in and leaves after a while */
+.places-in { opacity: 0; animation: places-in 0.6s var(--motion-ease-out) forwards; animation-delay: calc(var(--intro, 0s) + 3.1s); }
+@keyframes places-in { to { opacity: 1; } }
 .scene-in { animation: page-in var(--motion-duration-slow) var(--motion-ease-out) backwards; animation-delay: calc(var(--intro, 0s) * 0.6); }
 @keyframes tick { from { opacity: 0.35; transform: translateY(-20%); } }
 .tick { display: inline-block; animation: tick 0.4s var(--motion-ease-spring); }
@@ -130,7 +154,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .greet { opacity: 1; }
+  .greet, .places-in { opacity: 1; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .confetti-piece, .snow-flake { display: none; } /* purely decorative, and they start invisible */
 }

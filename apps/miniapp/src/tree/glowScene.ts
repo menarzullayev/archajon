@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { dressFor, hangingOrder, placesFor, type Friend } from './tiers.ts';
 
 const C = { bg: '#012727', teal: '#157670', tealGlow: '#2fc4b4', snow: '#dbf2f3', mint: '#b7e4e4', gold: '#fdbb41' } as const;
 const col = (h: string): THREE.Color => new THREE.Color(h);
@@ -14,7 +15,6 @@ const H = 4.2;          // tree height
 const R0 = 1.75;        // base radius
 const TIERS = 3;
 const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
-const timers: number[] = [];   // pending bauble timers of the running scene
 
 export interface Quality { low: boolean; reduced: boolean; pixelRatio: number }
 /** Cheaper settings for weak phones (little memory or few cores). */
@@ -121,7 +121,8 @@ function flyIn(d: Dot): Dot {
 /** The tip of the tree holds the same number of particles in a tiny space: shrink them there, or the additive glow burns into a white spike. */
 const tip = (f: number): number => (f > 0.8 ? Math.max(0.4, 1 - (f - 0.8) * 3) : 1);
 
-function treeDots(count: number): Dot[] {
+/** The tree's particles; the first `garland` of them are the three gold and snow garlands (they light up at 5 friends). */
+function treeDots(count: number): { items: Dot[]; garland: number } {
   const items: Dot[] = [];
   const teal = col(C.teal); const glowT = col(C.tealGlow); const snow = col(C.snow); const gold = col(C.gold); const mint = col(C.mint);
   const spiral = Math.floor(count * 0.3);
@@ -147,12 +148,16 @@ function treeDots(count: number): Dot[] {
     const a = Math.random() * Math.PI * 2; const r = 0.14 * Math.sqrt(Math.random());
     items.push({ pos: [Math.cos(a) * r, rnd(0.05, 0.6), Math.sin(a) * r], color: gold.clone().multiplyScalar(0.9), scale: rnd(0.6, 1.0) });
   }
-  return items;
+  return { items, garland: spiral };
 }
 
-function ornamentSlots(n: number): THREE.Vector3[] {
-  return Array.from({ length: n }, (_, i) => {
-    const f = 0.1 + ((i * 0.381966) % 1) * 0.72; const a = i * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
+/** `n` places spread over the tree (golden-angle spiral), highest first: place 0 is for the best guesser.
+ *  They stop below the owner's ribbon, so a name tag never covers it. */
+export function ornamentSlots(n: number): THREE.Vector3[] {
+  // even steps down the tree; each next place turns by the golden angle, so neighbours sit on different sides
+  // and place 0 (the best guesser) starts in front of the camera
+  return Array.from({ length: n }, (_, k) => {
+    const f = 0.76 - ((k + 0.5) / n) * 0.66; const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
     return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
   });
 }
@@ -166,8 +171,20 @@ function radialTexture(size: number, stops: [number, number][], srgb = false): T
   return t;
 }
 
-export interface GlowScene { addOrnament(label: string): boolean; skipIntro(): void; dispose(): void }
+export interface GlowScene {
+  /** The friends on the tree (any order): newcomers fly in from below, the rest move to their place by score. */
+  setFriends(friends: readonly Friend[]): void;
+  skipIntro(): void;
+  dispose(): void;
+}
 export interface GlowOptions {
+  /** The gold ribbon under the star (owner decision 11), e.g. "Sen (Aziz)"; none when empty. */
+  ribbon?: string;
+  /** Show the empty glass "?" places (owner decisions 12-14). */
+  places?: boolean;
+  /** Accessible name of an empty place; a tap on one calls `onPlace`. */
+  placeLabel?: string;
+  onPlace?: () => void;
   /** Clear colour. Black with CSS `mix-blend-mode: screen` lets a CSS sky show through (the glow is additive). */
   bg?: string;
   /** Intro length in seconds (0 = the tree is there at once). The first baubles hang after it. */
@@ -176,8 +193,8 @@ export interface GlowOptions {
   frame?: HTMLElement | null;
 }
 
-/** Draws the tree into `container` (it must have a size). `names` are the labels of the first baubles. Throws when WebGL cannot start: the caller keeps the flat tree. */
-export function createGlowScene(container: HTMLElement, names: string[] = [], opts: GlowOptions = {}): GlowScene {
+/** Draws the tree into `container` (it must have a size) with `friends` already hanging. Throws when WebGL cannot start: the caller keeps the flat tree. */
+export function createGlowScene(container: HTMLElement, friends: readonly Friend[] = [], opts: GlowOptions = {}): GlowScene {
   const Q = detectQuality();
   const bg = opts.bg ?? C.bg;
   let intro = Q.reduced ? 0 : Math.max(0, opts.intro ?? 0);
@@ -197,16 +214,12 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
   const group = new THREE.Group(); scene.add(group);
 
   const treeMat = glowMaterial(0.11, 0.95, Q.pixelRatio);
-  const dots = treeDots(Q.low ? 3600 : 7500);
-  group.add(new THREE.Points(pointsGeometry(intro > 0 ? dots.map(flyIn) : dots), treeMat));
-  (treeMat.uniforms.uIntro as { value: number }).value = intro;
-
-  const slots = ornamentSlots(21);
-  const palette = [col(C.gold), col(C.snow), col(C.mint), col(C.gold)];
-  const orbMat = glowMaterial(0.9, 1, Q.pixelRatio);
-  const orbs = new THREE.Points(pointsGeometry(slots.map((p, i) => ({ pos: p.toArray(), color: palette[i % 4]!.clone(), scale: rnd(0.9, 1.25), birth: 1e9, speed: rnd(1.4, 2.4) }))), orbMat);
-  group.add(orbs);
-  const orbBirth = orbs.geometry.getAttribute('aBirth') as THREE.BufferAttribute;
+  const garlandMat = glowMaterial(0.11, 0.95, Q.pixelRatio);   // the garlands dim until 5 friends light them (decision 14)
+  const { items: dots, garland } = treeDots(Q.low ? 3600 : 7500);
+  const intoTree = (d: Dot[]): Dot[] => (intro > 0 ? d.map(flyIn) : d);
+  group.add(new THREE.Points(pointsGeometry(intoTree(dots.slice(0, garland))), garlandMat));
+  group.add(new THREE.Points(pointsGeometry(intoTree(dots.slice(garland))), treeMat));
+  [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = intro; });
 
   const star = new THREE.Mesh(
     new THREE.ExtrudeGeometry(starShape(0.4), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 2 }),
@@ -247,18 +260,67 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
 
   // THREE.Clock is deprecated: a tiny clock with the same two reads
   const clock = { elapsedTime: 0, last: performance.now(), getDelta(): number { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
-  const holders: { o: THREE.Object3D; el: HTMLElement; t0: number }[] = [];
-  const addOrnament = (label: string): boolean => {
-    const i = holders.length;
-    if (i >= slots.length) return false;
-    orbBirth.setX(i, clock.elapsedTime); orbBirth.needsUpdate = true;
-    const o = new THREE.Object3D(); o.position.copy(slots[i]!); group.add(o);
-    const el = document.createElement('div'); el.className = 'orn-label'; el.textContent = label;
-    const lab = new CSS2DObject(el); lab.position.set(0, 0.32, 0); o.add(lab);
-    holders.push({ o, el, t0: performance.now() });
-    return true;
+  // the owner's ribbon (decision 11): under the star, facing the camera, not turning with the tree
+  let ribbonEl: HTMLElement | null = null;
+  if (opts.ribbon) {
+    ribbonEl = document.createElement('div'); ribbonEl.className = 'orn-ribbon'; ribbonEl.dataset.testid = 'tree-ribbon';
+    const span = document.createElement('span'); span.textContent = opts.ribbon; ribbonEl.appendChild(span);
+    const rib = new CSS2DObject(ribbonEl); rib.position.set(0, H + 0.62 - 0.56, 0.4); scene.add(rib);
+  }
+
+  // friends' baubles (decisions 12-17): gold glowing spheres with a name tag on places ordered by score; empty places are glass "?"
+  const orbTex = radialTexture(128, [[0, 1], [0.2, 0.95], [0.45, 0.45], [0.75, 0.08], [1, 0]], true);
+  const sparkTex = radialTexture(64, [[0, 1], [1, 0]], true);
+  interface Hung { key: string; o: THREE.Object3D; orb: THREE.Sprite; el: HTMLElement; from: THREE.Vector3 | null; t0: number; landed: boolean; target: THREE.Vector3; phase: number }
+  const hung = new Map<string, Hung>();
+  const glass: { o: THREE.Object3D; el: HTMLButtonElement }[] = [];
+  let places: THREE.Vector3[] = [];
+  const sparks: { pts: THREE.Points; t0: number }[] = [];
+  let dress = dressFor(0);
+  const spawnSparks = (at: THREE.Vector3): void => {
+    const n = Q.low ? 14 : 24; const g = new THREE.BufferGeometry(); const p = new Float32Array(n * 3); const v = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const d = new THREE.Vector3().randomDirection().multiplyScalar(rnd(0.6, 1.3)); p.set(at.toArray(), i * 3); v.set(d.toArray(), i * 3); }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.userData = { v, at: at.clone() };
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: sparkTex, color: C.gold, size: 0.09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    group.add(pts); sparks.push({ pts, t0: clock.elapsedTime });
   };
-  names.forEach((n, i) => { timers.push(window.setTimeout(() => addOrnament(n), intro * 1000 + 700 + i * 450)); });
+  const layoutGlass = (from: number): void => {
+    glass.forEach((g) => { group.remove(g.o); g.el.remove(); }); glass.length = 0;
+    if (!opts.places) return;
+    places.slice(from).forEach((pos, i) => {
+      const el = document.createElement('button'); el.type = 'button'; el.className = 'orn-place'; el.textContent = '?';
+      el.style.setProperty('--d', `${((i * 1.37) % 6).toFixed(2)}s`); el.style.setProperty('--k', `${(6 + ((i * 2.1) % 5)).toFixed(2)}s`);
+      if (opts.placeLabel) el.setAttribute('aria-label', opts.placeLabel);
+      if (opts.onPlace) el.addEventListener('click', () => opts.onPlace?.()); else el.classList.add('still');   // a friend's tree: only a sign
+      const o = new THREE.Object3D(); o.position.copy(pos); o.add(new CSS2DObject(el)); group.add(o); glass.push({ o, el });
+    });
+  };
+  const setFriends = (list: readonly Friend[], first = false): void => {
+    const order = hangingOrder(list);
+    const cap = placesFor(list.length);
+    if (cap !== places.length) places = ornamentSlots(cap);
+    dress = dressFor(list.length);
+    const keep = new Set(order.map((f) => f.key));
+    hung.forEach((h, k) => { if (!keep.has(k)) { group.remove(h.o); h.el.remove(); hung.delete(k); } });
+    order.forEach((f, i) => {
+      const target = places[i]!.clone();
+      const h = hung.get(f.key);
+      if (h) { h.target = target; h.el.querySelector('b')!.textContent = f.label; return; }
+      const o = new THREE.Object3D(); group.add(o);
+      const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTex, color: C.gold, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      orb.scale.setScalar(0.0001); o.add(orb);
+      const el = document.createElement('div'); el.className = 'orn-label'; const b = document.createElement('b'); b.textContent = f.label; el.appendChild(b);
+      const lab = new CSS2DObject(el); lab.position.set(0, 0.3, 0); o.add(lab);
+      // the first friends appear after the intro; a friend who arrives while the tree is open flies in from below (decision 16)
+      const delay = first ? intro + 0.6 + i * 0.12 : 0;
+      group.updateMatrixWorld();   // newcomers start low in front of the camera, whatever way the tree has turned
+      const from = first ? null : group.worldToLocal(new THREE.Vector3(0, -0.6, 3));
+      o.position.copy(from ?? target);
+      hung.set(f.key, { key: f.key, o, orb, el, from, t0: clock.elapsedTime + delay, landed: false, target, phase: Math.random() * 6.28 });
+    });
+    layoutGlass(order.length);
+  };
+  setFriends(friends, true);
 
   let yaw = 0.3; let vel = 0; let dragging = false; let lastX = 0; let idleSince = performance.now();
   const el = renderer.domElement;
@@ -269,7 +331,7 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
 
   const fov0 = camera.fov;
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov0 / 2));
-  const mats = [treeMat, orbMat, burstMat];
+  const mats = [treeMat, garlandMat, burstMat];
   const resize = (): void => {
     const w = Math.max(container.clientWidth, 1); const h = Math.max(container.clientHeight, 1);
     renderer.setSize(w, h, false); composer.setSize(w, h);
@@ -297,6 +359,7 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
   const ro = new ResizeObserver(resize); ro.observe(container); if (opts.frame) ro.observe(opts.frame); resize();
 
   let raf = 0; let visible = true;
+  let snowShown = snowN * 0.45; let rays = 0; const bloom0 = bloom.strength;
   const guard = fpsGuard(() => { renderer.setPixelRatio(1); bloom.strength = Math.min(bloom.strength, 0.7); resize(); });
   const tmp = new THREE.Vector3(); const camDir = new THREE.Vector3();
   const frame = (now: number): void => {
@@ -309,7 +372,7 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
     group.rotation.y = yaw;
     // the star, its burst and the sky decorations light up as the last particles land
     const lit = intro > 0 ? THREE.MathUtils.smoothstep(t, intro * 0.85, intro * 1.1) : 1;
-    star.scale.setScalar(Math.max(lit * (1 + (1 - lit) * 0.6), 0.0001)); burst.scale.setScalar(Math.max(lit, 0.0001)); starHalo.material.opacity = 0.6 * lit;
+    star.scale.setScalar(Math.max(lit * (1 + (1 - lit) * 0.6), 0.0001)); burst.scale.setScalar(Math.max(lit, 0.0001));
     moon.scale.setScalar(Math.max(lit, 0.0001)); moonHalo.material.opacity = 0.45 * lit;
     star.rotation.y = Math.sin(t * 0.9) * 0.5 + (1 - lit) * 6; star.position.y = H + 0.62 + Math.sin(t * 1.6) * 0.03; burst.position.y = star.position.y;
     moon.position.y = 4.7 + Math.sin(t * 0.7) * 0.06; starHalo.position.copy(star.position); moonHalo.position.set(moon.position.x + 0.2, moon.position.y, -0.2);
@@ -321,27 +384,54 @@ export function createGlowScene(container: HTMLElement, names: string[] = [], op
     }
     snowGeo.getAttribute('position').needsUpdate = true;
     camera.getWorldDirection(camDir);   // a label shows only on the side that faces the camera
-    for (const h of holders) {
-      h.el.style.setProperty('--s', String(Math.min((now - h.t0) / 600, 1)));
-      h.o.getWorldPosition(tmp); tmp.y = 0;
-      h.el.classList.toggle('hidden', !(tmp.normalize().dot(camDir) < -0.1));
+    const front = (o: THREE.Object3D): boolean => { o.getWorldPosition(tmp); tmp.y = 0; return tmp.normalize().dot(camDir) < -0.1; };
+    // tier decorations ease in (decision 14): garland at 5, full snow at 15, star rays at 25, everything at 40
+    const ease = 1 - Math.pow(0.02, dt);
+    const gOp = garlandMat.uniforms.uOpacity as { value: number }; gOp.value += ((dress.garland ? 1.15 : 0.62) - gOp.value) * ease;
+    snowShown += ((dress.snow ? snowN : Math.round(snowN * 0.45)) - snowShown) * ease; snowGeo.setDrawRange(0, Math.round(snowShown));
+    rays += ((dress.starRays ? 1 : 0) - rays) * ease;
+    starHalo.scale.setScalar(2.6 + rays * 1.4); starHalo.material.opacity = (0.6 + rays * 0.25) * lit; burst.scale.multiplyScalar(1 + rays * 0.5);
+    bloom.strength += ((dress.full ? bloom0 + 0.25 : bloom0) - bloom.strength) * ease;
+    for (const h of hung.values()) {
+      const age = t - h.t0;
+      if (age < 0) { h.el.classList.add('hidden'); continue; }
+      if (h.from && age < 0.9) {   // the flight: a lifted arc from below into the place
+        const k = age / 0.9; const e = 1 - Math.pow(1 - k, 3);
+        h.o.position.lerpVectors(h.from, h.target, e); h.o.position.y += Math.sin(k * Math.PI) * 0.9;
+      } else {
+        if (!h.landed) { h.landed = true; h.o.position.copy(h.target); h.el.classList.add('land'); if (h.from || age < 1.2) spawnSparks(h.target); }
+        h.o.position.lerp(h.target, ease * 0.5);   // a better score elsewhere moves the bauble smoothly to its new place
+      }
+      const grow = Math.min(age / 0.5, 1); const pop = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.5 : 1;
+      h.orb.scale.setScalar(Math.max(0.32 * grow * pop * (1 + 0.06 * Math.sin(t * 2 + h.phase)), 0.0001));
+      h.el.classList.toggle('hidden', !h.landed || !front(h.o));
     }
+    for (const g of glass) { const on = lit > 0.95 && front(g.o); g.el.classList.toggle('hidden', !on); g.el.tabIndex = on && opts.onPlace ? 0 : -1; }
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      const sp = sparks[i]!; const age = t - sp.t0; const g = sp.pts.geometry; const u = g.userData as { v: Float32Array; at: THREE.Vector3 };
+      const pos = g.getAttribute('position').array as Float32Array;
+      for (let j = 0; j < pos.length; j += 3) { pos[j] = u.at.x + u.v[j]! * age; pos[j + 1] = u.at.y + u.v[j + 1]! * age - age * age * 0.6; pos[j + 2] = u.at.z + u.v[j + 2]! * age; }
+      g.getAttribute('position').needsUpdate = true; (sp.pts.material as THREE.PointsMaterial).opacity = Math.max(0, 1 - age / 0.8);
+      if (age > 0.8) { group.remove(sp.pts); g.dispose(); (sp.pts.material as THREE.Material).dispose(); sparks.splice(i, 1); }
+    }
+    if (ribbonEl) ribbonEl.classList.toggle('hidden', lit < 0.95);
     composer.render(); labels.render(scene, camera);
   };
   raf = requestAnimationFrame(frame);
   const io = new IntersectionObserver(([e]) => { visible = e?.isIntersecting ?? true; }); io.observe(container);
 
   return {
-    addOrnament,
-    skipIntro() { intro = 0; (treeMat.uniforms.uIntro as { value: number }).value = 0; },
+    setFriends: (list) => setFriends(list),
+    skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
-      timers.forEach(clearTimeout); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
+      orbTex.dispose(); sparkTex.dispose(); haloTex.dispose();
       composer.dispose(); renderer.dispose(); renderer.domElement.remove(); labels.domElement.remove();
     },
   };
