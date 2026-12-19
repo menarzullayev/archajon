@@ -3442,6 +3442,114 @@
         "test/inbox.test.ts"
       ],
       "why": "a new letter would not be announced"
+    },
+    {
+      "id": "AP54-save-unowned",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "if (!ownsLook(owned, e.pro.active, category, id)) throw new ApiError(403, 'NOT_OWNED');",
+      "replace": "if (false) throw new ApiError(403, 'NOT_OWNED');",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a person could save a paid look they do not own"
+    },
+    {
+      "id": "AP54-save-overwrite",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "update core.users set look = look || ${sql.json(patch as never)} where id = ${uid} returning look",
+      "replace": "update core.users set look = ${sql.json(patch as never)} where id = ${uid} returning look",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a partial save would wipe the other categories"
+    },
+    {
+      "id": "AP54-catalog-pro-owned",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "owned: ownsLook(owned, e.pro.active, category, i.id)",
+      "replace": "owned: ownsLook(owned, false, category, i.id)",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the catalog would say Pro does not own the paid looks"
+    },
+    {
+      "id": "AP54-me-ignores-pro",
+      "cap": "AP54",
+      "file": "services/api/src/app.ts",
+      "find": "look: resolveLook(u.look, owned, pro) });",
+      "replace": "look: resolveLook(u.look, owned, false) });",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the profile would drop a paid look saved while Pro is active"
+    },
+    {
+      "id": "AP54-me-ledger-down",
+      "cap": "AP54",
+      "file": "services/api/src/app.ts",
+      "find": "} catch { /* the profile stays available */ }",
+      "replace": "} catch { throw new ApiError(502, 'PAYMENT_UNAVAILABLE'); }",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the profile would fail while the ledger is down"
+    },
+    {
+      "id": "AP54-invoice-other-user",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "const inv = await ledger.createInvoice({ userId: uid, itemId: b.item, lang });",
+      "replace": "const inv = await ledger.createInvoice({ userId: uid + 1, itemId: b.item, lang });",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the invoice would be opened for somebody else"
+    },
+    {
+      "id": "AP54-invoice-no-lang",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "const lang = (LANGS as readonly string[]).includes(me?.language_code ?? '') ? (me!.language_code as (typeof LANGS)[number]) : 'uz';",
+      "replace": "const lang = 'uz' as const;",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the invoice would ignore the person's language"
+    },
+    {
+      "id": "AP54-spend-other-user",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "const s = await ledger.spend({ userId: uid, itemId: b.item, idempotencyKey: `look:${uid}:${b.item}` });",
+      "replace": "const s = await ledger.spend({ userId: uid + 1, itemId: b.item, idempotencyKey: `look:${uid}:${b.item}` });",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the points spend would act on somebody else"
+    },
+    {
+      "id": "AP54-spend-random-key",
+      "cap": "AP54",
+      "file": "services/api/src/routes/looks.ts",
+      "find": "idempotencyKey: `look:${uid}:${b.item}`",
+      "replace": "idempotencyKey: `look:${uid}:${b.item}:${Math.random()}`",
+      "pkg": "services/api",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a retried purchase would not replay the same idempotency key"
     }
   ]
 }

@@ -3083,6 +3083,102 @@
         "test/inbox.test.ts > notifications centre > a letter to the tree is announced without the author; the 15th and 25th friend open the next places once"
       ],
       "seconds": 9
+    },
+    {
+      "id": "AP54-save-unowned",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "saving a selection: only owned looks; free looks always; partial patches merge; /v1/me returns the resolved look",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > saving a selection: only owned looks; free looks always; partial patches merge; /v1/me returns the resolved look"
+      ],
+      "seconds": 12.3
+    },
+    {
+      "id": "AP54-save-overwrite",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "saving a selection: only owned looks; free looks always; partial patches merge; /v1/me returns the resolved look",
+        "parallel saves of different categories merge instead of overwriting each other",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > saving a selection: only owned looks; free looks always; partial patches merge; /v1/me returns the resolved look",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > parallel saves of different categories merge instead of overwriting each other"
+      ],
+      "seconds": 11
+    },
+    {
+      "id": "AP54-catalog-pro-owned",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "a bought look, look_all and Pro each make a paid look owned; free looks stay owned",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > a bought look, look_all and Pro each make a paid look owned; free looks stay owned"
+      ],
+      "seconds": 17.2
+    },
+    {
+      "id": "AP54-me-ignores-pro",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "a look saved while Pro is active falls back to defaults after Pro ends (free choices stay)",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > a look saved while Pro is active falls back to defaults after Pro ends (free choices stay)"
+      ],
+      "seconds": 17.6
+    },
+    {
+      "id": "AP54-me-ledger-down",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "the profile answers while the ledger is down: paid looks fall back, free ones stay; the catalog needs the ledger",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > the profile answers while the ledger is down: paid looks fall back, free ones stay; the catalog needs the ledger"
+      ],
+      "seconds": 16.1
+    },
+    {
+      "id": "AP54-invoice-other-user",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "another user cannot set or see somebody else's look, and money calls use the session user only",
+        "Stars invoice for a look: the ledger gets the session user, the item and the person's language; errors map",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > another user cannot set or see somebody else's look, and money calls use the session user only",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > Stars invoice for a look: the ledger gets the session user, the item and the person's language; errors map"
+      ],
+      "seconds": 15.2
+    },
+    {
+      "id": "AP54-invoice-no-lang",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "Stars invoice for a look: the ledger gets the session user, the item and the person's language; errors map",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > Stars invoice for a look: the ledger gets the session user, the item and the person's language; errors map"
+      ],
+      "seconds": 14.9
+    },
+    {
+      "id": "AP54-spend-other-user",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "another user cannot set or see somebody else's look, and money calls use the session user only",
+        "buying a look with points: the ledger gets the session user, item and a stable key; errors map",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > another user cannot set or see somebody else's look, and money calls use the session user only",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > buying a look with points: the ledger gets the session user, item and a stable key; errors map"
+      ],
+      "seconds": 12.7
+    },
+    {
+      "id": "AP54-spend-random-key",
+      "cap": "AP54",
+      "caught": true,
+      "failedTests": [
+        "buying a look with points: the ledger gets the session user, item and a stable key; errors map",
+        "test/looks.test.ts > tree workshop looks (owner decisions 30, 31) > buying a look with points: the ledger gets the session user, item and a stable key; errors map"
+      ],
+      "seconds": 11.9
     }
   ]
 }

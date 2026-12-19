@@ -6,6 +6,7 @@ import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from 
 import { CardJobBody, PackInvoiceBody, PortraitBody, SelfieBody, StatusQuery, UnlockBody, UnlockPointsBody } from './routes/card-internal.ts';
 import { MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
+import { LookBody, LookItemBody } from './routes/looks.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
 import { LettersOp } from './routes/internal.ts';
@@ -62,6 +63,7 @@ const letter = z.union([
 ]);
 const limits = z.object({ dailyLimit: z.number().int(), usedToday: z.number().int(), remaining: z.number().int(), perTree: z.number().int(), resetsAt: date, pro: z.boolean() });
 const invoiceLink = z.object({ invoiceId: z.string(), link: z.string(), stars: z.number().int(), expiresAt: z.string() });
+const look = z.object({ theme: z.string(), sky: z.string(), star: z.string(), icons: z.string() });
 const adminAction = z.object({ id: z.number().int() });
 const decision = z.object({ version: z.string(), granted: z.boolean(), at: date }).nullable();
 
@@ -74,8 +76,14 @@ export const Responses = {
     restricted: z.boolean(),
   }),
   stats: z.object({ players: z.number().int().nullable().describe('People with a personal tree, only above 1 000, else null'), days: z.number().int().nullable().describe('Days to 1 January (Tashkent), only from 45 days out up to 30 December, else null') }),
-  me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), timezone: z.string(), hasTree: z.boolean(), invitedBy: z.object({ name: z.string().nullable(), treeId: treeId.nullable() }).nullable().describe('Who invited the caller through a tree link; name only when that person is public by name; treeId of the inviter\'s personal tree, or null') }),
+  me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), timezone: z.string(), hasTree: z.boolean(), invitedBy: z.object({ name: z.string().nullable(), treeId: treeId.nullable() }).nullable().describe('Who invited the caller through a tree link; name only when that person is public by name; treeId of the inviter\'s personal tree, or null') , look }),
   mePut: z.object({ region: z.string().nullable(), languageCode: z.string(), timezone: z.string() }),
+  looks: z.object({
+    items: z.array(z.object({ category: z.enum(['theme', 'sky', 'star', 'icons']), id: z.string(), itemId: z.string(), tier: z.enum(['free', 'regular', 'rare']), stars: z.number().int(), points: z.number().int(), owned: z.boolean() })),
+    look, pro: z.boolean(),
+  }),
+  lookSaved: z.object({ look }),
+  lookSpend: z.object({ charged: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }),
   questions: z.object({ questions: z.array(z.object({ id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   treeCreated: z.object({ id: treeId }),
   tree,
@@ -214,6 +222,13 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/stats', tag: 'profile', summary: 'The numbers of the first screen: players (above 1 000) and days to New Year. Open before the terms are accepted; cached 5 minutes', auth: 'session', status: 200, response: Responses.stats },
   { method: 'get', path: '/v1/feed/recent', tag: 'profile', summary: 'Live feed of the first screen: new trees and friend-count milestones (5, 10, 15, 25, 40) from the last 48 h, newest first, at most 20. The first name only when the person is shown by name publicly, otherwise null; never ids, usernames or tree ids; cached 30 s; open before the terms are accepted', auth: 'session', status: 200, response: Responses.feedRecent },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region, language and/or the device time zone (IANA; moves the still closed wishes once)', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_TIMEZONE'), ...E(429, 'TIMEZONE_LIMIT') } },
+  { method: 'get', path: '/v1/looks', tag: 'looks', summary: 'Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro) and the caller\'s current selection', auth: 'session', status: 200, response: Responses.looks, errors: E(502, 'PAYMENT_UNAVAILABLE') },
+  { method: 'put', path: '/v1/me/look', tag: 'looks', summary: 'Save the caller\'s look selection (only looks the caller owns; 403 NOT_OWNED otherwise)', auth: 'session', body: LookBody, status: 200, response: Responses.lookSaved,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(403, 'NOT_OWNED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/looks/invoice', tag: 'looks', summary: 'A Telegram Stars invoice link for one paid look or the look_all bundle (price from the ledger)', auth: 'session', body: LookItemBody, status: 201, response: Responses.invoice,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'LOOK_NOT_FOR_SALE'), ...E(404, 'UNKNOWN_ITEM'), ...E(409, 'ALREADY_OWNED'), ...E(429, 'TOO_MANY_OPEN_INVOICES'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/v1/looks/buy-with-points', tag: 'looks', summary: 'Buy one paid look or the look_all bundle for points through the ledger (idempotent; owned for good)', auth: 'session', body: LookItemBody, status: 200, response: Responses.lookSpend,
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'LOOK_NOT_FOR_SALE'), ...E(404, 'UNKNOWN_ITEM'), ...E(409, 'ALREADY_OWNED', 'INSUFFICIENT_POINTS'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/v1/me/consents', tag: 'consent', summary: 'Required legal text versions, the latest decision per kind, whether terms and privacy are accepted at the required version, and the age band', auth: 'session', status: 200, response: Responses.consents },
   { method: 'post', path: '/v1/me/consents', tag: 'consent', summary: 'Record accepting or revoking terms, privacy or marketing at the required version (append-only; created=false when the latest decision is the same)', auth: 'session', body: ConsentBody, status: 201, response: Responses.consentRecorded,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(409, 'CONSENT_VERSION_STALE') } },

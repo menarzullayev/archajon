@@ -1201,6 +1201,174 @@
         "test/enqueue.test.ts"
       ],
       "why": "a portrait job without a selfie would pass the database door"
+    },
+    {
+      "id": "L38-rare-stars",
+      "cap": "L38",
+      "file": "packages/db/migrations/0052_tree_workshop_looks.sql",
+      "find": "('look_theme_clay','look',12,50,now())",
+      "replace": "('look_theme_clay','look',12,25,now())",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a rare look would cost 25 Stars instead of 50"
+    },
+    {
+      "id": "L38-bundle-stars",
+      "cap": "L38",
+      "file": "packages/db/migrations/0052_tree_workshop_looks.sql",
+      "find": "('look_all','look',36,149,now())",
+      "replace": "('look_all','look',36,1,now())",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "the look_all bundle would cost 1 Star instead of 149"
+    },
+    {
+      "id": "L38-regular-points",
+      "cap": "L38",
+      "file": "packages/db/migrations/0052_tree_workshop_looks.sql",
+      "find": "('look_theme_aurora','look',6,25,now())",
+      "replace": "('look_theme_aurora','look',1,25,now())",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a regular look would cost 1 point instead of 6"
+    },
+    {
+      "id": "L38-free-refused",
+      "cap": "L38",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (!all && (!parsed || parsed.tier === 'free')) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };",
+      "replace": "if (!all && !parsed) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "an invoice could be opened for a free look"
+    },
+    {
+      "id": "L38-owned-refused",
+      "cap": "L38",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "if (owned.length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };",
+      "replace": "if (false) return { ok: false, code: 409, error: 'ALREADY_OWNED' };",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "an owned look could be bought again"
+    },
+    {
+      "id": "L38-cover-look-all",
+      "cap": "L38",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "const ownedItems = all ? [LOOK_ALL_ITEM] : [r.itemId, LOOK_ALL_ITEM];",
+      "replace": "const ownedItems = all ? [LOOK_ALL_ITEM] : [r.itemId];",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "owning look_all would not stop buying a single look"
+    },
+    {
+      "id": "L38-rare-title",
+      "cap": "L38",
+      "file": "services/ledger/src/invoices.ts",
+      "find": "const title = all ? text.lookAllTitle : parsed!.tier === 'rare' ? text.lookRareTitle : text.lookInvoiceTitle;",
+      "replace": "const title = text.lookInvoiceTitle;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a rare look or the bundle would use the regular invoice title"
+    },
+    {
+      "id": "L38-stars-grant",
+      "cap": "L38",
+      "file": "services/ledger/src/app.ts",
+      "find": "await tx`insert into ledger.entitlements(user_id, item_id, source) values (${b.userId}, ${lookItem}, 'stars') on conflict do nothing`;",
+      "replace": "await tx`select 1`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a paid look would not be granted"
+    },
+    {
+      "id": "L38-stars-refund",
+      "cap": "L38",
+      "file": "services/ledger/src/app.ts",
+      "find": "if (l) await tx`delete from ledger.entitlements where user_id = ${userId} and item_id = ${l.item_id} and source = 'stars'`;",
+      "replace": "if (l) await tx`select 1`;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a refunded look payment would leave the look owned"
+    },
+    {
+      "id": "L38-points-free-refused",
+      "cap": "L38",
+      "file": "services/ledger/src/spend.ts",
+      "find": "return p && p.tier !== 'free' ? { reason: 'spend_look', own: 'self' } : undefined;",
+      "replace": "return p ? { reason: 'spend_look', own: 'self' } : undefined;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a free look could be bought with points"
+    },
+    {
+      "id": "L38-points-own",
+      "cap": "L38",
+      "file": "services/ledger/src/spend.ts",
+      "find": "return p && p.tier !== 'free' ? { reason: 'spend_look', own: 'self' } : undefined;",
+      "replace": "return p && p.tier !== 'free' ? { reason: 'spend_look', own: null } : undefined;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a look bought with points would not be owned"
+    },
+    {
+      "id": "L38-points-covers",
+      "cap": "L38",
+      "file": "services/ledger/src/spend.ts",
+      "find": "isLook && r.itemId !== LOOK_ALL_ITEM ? [owned, LOOK_ALL_ITEM] : [owned]",
+      "replace": "[owned]",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "owning look_all would not stop buying a single look with points"
+    },
+    {
+      "id": "L38-points-reason",
+      "cap": "L38",
+      "file": "services/ledger/src/spend.ts",
+      "find": "return p && p.tier !== 'free' ? { reason: 'spend_look', own: 'self' } : undefined;",
+      "replace": "return p && p.tier !== 'free' ? { reason: 'spend_design', own: 'self' } : undefined;",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a look bought with points would be booked under the wrong reason"
+    },
+    {
+      "id": "L38-points-price-kind",
+      "cap": "L38",
+      "file": "services/ledger/src/spend.ts",
+      "find": "kind in ('point_cost','look')",
+      "replace": "kind in ('point_cost')",
+      "pkg": "services/ledger",
+      "tests": [
+        "test/looks.test.ts"
+      ],
+      "why": "a look bought with points would not find its catalogue price"
     }
   ]
 }

@@ -818,4 +818,10 @@ export const tg: Record<Key, string> = {
   uiInvitedByAnon: "Дӯстат туро ба дарахти навсоли худ даъват кард",
   uiInvitedOpen: "Аввал {name}-ро ёб",
   uiInvitedOpenAnon: "Аввал дӯстатро ёб",
+  lookInvoiceTitle: 'Archajon: намуди нав',
+  lookInvoiceDesc: 'Намуди нав як бор пардохт мешавад ва то абад назди ту мемонад.',
+  lookRareTitle: 'Archajon: намуди нодир',
+  lookRareDesc: 'Намуди нодир як бор пардохт мешавад ва то абад назди ту мемонад.',
+  lookAllTitle: 'Archajon: ҳамаи намудҳо',
+  lookAllDesc: 'Ҳамаи намудҳо як бор пардохт мешаванд ва то абад назди ту мемонанд.',
 };

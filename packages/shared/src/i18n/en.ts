@@ -819,4 +819,10 @@ export const en: Record<Key, string> = {
   uiInvitedByAnon: "A friend invited you to their tree",
   uiInvitedOpen: "First guess {name}",
   uiInvitedOpenAnon: "First guess your friend",
+  lookInvoiceTitle: 'Archajon: a new look',
+  lookInvoiceDesc: 'A new look is paid once and stays yours forever.',
+  lookRareTitle: 'Archajon: a rare look',
+  lookRareDesc: 'A rare look is paid once and stays yours forever.',
+  lookAllTitle: 'Archajon: all looks',
+  lookAllDesc: 'All looks are paid once and stay yours forever.',
 };

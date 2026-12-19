@@ -2155,6 +2155,68 @@
           ]
         }
       }
+    },
+    {
+      "id": "LW01",
+      "name": "Tree workshop ko'rinishlari (egasi qarorlari 30, 31): LOOKS (theme/sky/star/icons, free/regular/rare), LOOK_PRICES (regular 25 Stars/6 ball, rare 50/12, look_all 149/36), LOOK_PAID_ITEM_IDS, ownsLook (bepul, sotib olingan, look_all, Pro), resolveLook (Pro tugasa defaultga qaytadi)",
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/looks.ts::export const LOOKS",
+            "grep:packages/shared/src/prices.ts::LOOK_PRICES"
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/invoices.ts::createLookInvoice",
+            "grep:services/ledger/src/spend.ts::lookPolicy"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/looks.ts::resolveLook",
+            "grep:services/api/src/app.ts::resolveLook"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/looks.test.ts::every category has exactly the agreed looks, tiers and one free default",
+            "test:packages/shared/test/looks.test.ts::the rare looks are exactly theme clay, sky realistic, star crystal and star neon; every other paid look is regular",
+            "test:packages/shared/test/looks.test.ts::prices: regular 25 Stars / 6 points, rare 50 Stars / 12 points, look_all 149 Stars / 36 points",
+            "test:packages/shared/test/looks.test.ts::free looks belong to everyone; paid looks need their own entitlement, look_all or active Pro",
+            "test:packages/shared/test/looks.test.ts::resolveLook keeps a saved look only while it is owned and falls back to the default otherwise (also after Pro ends)"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/looks.test.ts::the paid items list is every non-free look plus look_all, and free looks are not for sale",
+            "test:packages/shared/test/looks.test.ts::resolveLook keeps a saved look only while it is owned and falls back to the default otherwise (also after Pro ends)"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:LW01-rare-stars",
+            "mutation:LW01-bundle-points",
+            "mutation:LW01-pro-unlocks-all",
+            "mutation:LW01-look-all-covers",
+            "mutation:LW01-pro-end-fallback",
+            "mutation:LW01-free-sold",
+            "mutation:LW01-rare-tier"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::LW01"
+          ]
+        }
+      }
     }
   ]
 }

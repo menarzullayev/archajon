@@ -3,10 +3,19 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts", "./i18n": "./src/i18n/index.ts", "./i18n/lazy": "./src/i18n/lazy.ts", "./errors": "./src/errors.ts", "./prices": "./src/prices.ts" },
+  "exports": {
+    ".": "./src/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./i18n/lazy": "./src/i18n/lazy.ts",
+    "./errors": "./src/errors.ts",
+    "./prices": "./src/prices.ts",
+    "./looks": "./src/looks.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
-  "dependencies": { "zod": "^4.0.0" }
+  "dependencies": {
+    "zod": "^4.0.0"
+  }
 }

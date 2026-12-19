@@ -816,4 +816,10 @@ export const ar: Record<Key, string> = {
   uiInvitedByAnon: "دعاك أحد الأصدقاء إلى شجرته",
   uiInvitedOpen: "خمّن {name} أولًا",
   uiInvitedOpenAnon: "خمّن صديقك أولًا",
+  lookInvoiceTitle: 'Archajon: مظهر جديد',
+  lookInvoiceDesc: 'يُدفع ثمن المظهر الجديد مرة واحدة ويبقى لك إلى الأبد.',
+  lookRareTitle: 'Archajon: مظهر نادر',
+  lookRareDesc: 'يُدفع ثمن المظهر النادر مرة واحدة ويبقى لك إلى الأبد.',
+  lookAllTitle: 'Archajon: كل المظاهر',
+  lookAllDesc: 'تُدفع جميع المظاهر مرة واحدة وتبقى لك إلى الأبد.',
 };

@@ -819,4 +819,10 @@ export const ru: Record<Key, string> = {
   uiInvitedByAnon: "Друг пригласил тебя на свою ёлку",
   uiInvitedOpen: "Сначала угадай {name}",
   uiInvitedOpenAnon: "Сначала угадай друга",
+  lookInvoiceTitle: 'Archajon: новый вид',
+  lookInvoiceDesc: 'Новый вид оплачивается один раз и остаётся у тебя навсегда.',
+  lookRareTitle: 'Archajon: редкий вид',
+  lookRareDesc: 'Редкий вид оплачивается один раз и остаётся у тебя навсегда.',
+  lookAllTitle: 'Archajon: все виды',
+  lookAllDesc: 'Все виды оплачиваются один раз и остаются у тебя навсегда.',
 };

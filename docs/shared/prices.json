@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-16.7",
+  "version": "2026-12-20.1",
   "content": {
     "packs": [
       {
@@ -80,6 +80,20 @@
           "stars": 25
         }
       ]
+    },
+    "looks": {
+      "regular": {
+        "stars": 25,
+        "points": 6
+      },
+      "rare": {
+        "stars": 50,
+        "points": 12
+      },
+      "all": {
+        "stars": 149,
+        "points": 36
+      }
     },
     "marathon": {
       "first": 50,

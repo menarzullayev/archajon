@@ -37,7 +37,8 @@
             "daily_gift",
             "daily_task",
             "spend_pro",
-            "marathon_invites"
+            "marathon_invites",
+            "spend_look"
           ]
         },
         "ref": {
@@ -572,7 +573,8 @@
       "daily_gift",
       "daily_task",
       "spend_pro",
-      "marathon_invites"
+      "marathon_invites",
+      "spend_look"
     ],
     "ENTRY_REASONS": [
       "admin_adjust",
