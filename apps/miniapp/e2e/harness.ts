@@ -22,14 +22,20 @@ export function launchHash(startParam?: string): string {
   return `#tgWebAppData=${encodeURIComponent(init)}&tgWebAppVersion=8.0&tgWebAppPlatform=android&tgWebAppThemeParams=${encodeURIComponent(JSON.stringify({ bg_color: '#ffffff' }))}`;
 }
 
+/** E2E builds skip the splash concept animation (and allow the test-only `?splash=N`); set before the app reads it. */
+export async function e2eMode(page: Page) {
+  await page.addInitScript(() => {
+    (window as unknown as { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__ = true;
+  });
+}
+
 /** Language chosen and consent + age stored, so a spec starts on the screen it tests. */
 export async function onboarded(page: Page) {
+  await e2eMode(page);
   await page.addInitScript(() => {
     if (!localStorage.getItem('archajon.lang')) localStorage.setItem('archajon.lang', 'uz'); // a spec's chosen look (ru) must survive
     localStorage.setItem('archajon.onboarding', JSON.stringify({ consent: true, age: '18' }));
     localStorage.setItem('archajon.muted', '1');
-    // returning visitor: the short ~1 s splash (when a spec runs with motion on); reduced motion skips it entirely
-    localStorage.setItem('archajon.splash.last', '1');
   });
 }
 

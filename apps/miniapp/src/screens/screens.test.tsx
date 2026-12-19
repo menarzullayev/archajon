@@ -138,12 +138,11 @@ describe('night splash (decision 34)', () => {
   });
 
   it('waits for boot and the animation, then navigates to /home; a tap skips the rest', async () => {
-    vi.useFakeTimers();
     bootState.set('pending');
     const r = mount('/');
     expect(screen.getByRole('status')).toBeTruthy();
-    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
-    expect(concept.plays).toHaveLength(1);
+    await waitFor(() => expect(concept.plays).toHaveLength(1));
+    vi.useFakeTimers();
     act(() => { bootState.set('ready'); });
     act(() => { vi.advanceTimersByTime(500); });
     expect(r.state.location.pathname).toBe('/');
@@ -155,7 +154,7 @@ describe('night splash (decision 34)', () => {
   it('navigates when the animation finishes and boot is done', async () => {
     bootState.set('pending');
     const r = mount('/');
-    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    await waitFor(() => expect(concept.plays).toHaveLength(1));
     act(() => { bootState.set('ready'); });
     expect(r.state.location.pathname).toBe('/');
     act(() => { concept.resolveDone?.(); });

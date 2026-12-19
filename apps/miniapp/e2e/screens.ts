@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { DICTS, type Key, type Lang } from '@archajon/shared/i18n';
 import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookItemId, ownsLook } from '@archajon/shared/looks';
 import { LOOK_PRICES } from '@archajon/shared/prices';
-import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, launchHash, mockApi, onboarded } from './harness.ts';
+import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, e2eMode, launchHash, mockApi, onboarded } from './harness.ts';
 
 // The screen catalogue used by the visual-regression and accessibility specs: how to reach each key screen with the mocked Telegram + API.
 const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
@@ -124,8 +124,8 @@ export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */
 export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en' | 'kk' | 'tg' | 'tr' | 'ar', storeLang = true) {
+  await e2eMode(page);
   await page.addInitScript(([th, lg, st]) => {
     localStorage.setItem('archajon.theme', th!); if (st === '1') localStorage.setItem('archajon.lang', lg!);
-    localStorage.setItem('archajon.splash.last', '1'); // returning visitor: short splash when motion is on
   }, [theme, lang, storeLang ? '1' : '0']);
 }

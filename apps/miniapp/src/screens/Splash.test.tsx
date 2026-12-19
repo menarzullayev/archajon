@@ -66,6 +66,7 @@ beforeEach(() => {
   localStorage.clear();
   localStorage.setItem('archajon.lang', 'uz');
   reducedMotion(false);
+  delete (window as typeof window & { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__;
   window.history.replaceState({}, '', '/');
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -77,7 +78,7 @@ describe('Splash (owner decision 45)', () => {
     expect(status.getAttribute('aria-label')).toBe('Yuklanmoqda…');
     expect(status.getAttribute('aria-live')).toBe('polite');
     expect(status.querySelector('svg')).toBeTruthy(); // static SplashIcon while the chunk loads
-    await flush();
+    await waitFor(() => expect(loader.plays).toHaveLength(1));
     expect(loader.calls).toHaveLength(1);
     expect(loader.calls[0]).toBeGreaterThanOrEqual(1);
     expect(loader.calls[0]).toBeLessThanOrEqual(10);
@@ -90,7 +91,7 @@ describe('Splash (owner decision 45)', () => {
   it('uses short mode on a returning launch and never repeats the stored concept', async () => {
     localStorage.setItem('archajon.splash.last', '5');
     mount();
-    await flush();
+    await waitFor(() => expect(loader.plays).toHaveLength(1));
     expect(loader.calls).toHaveLength(1);
     expect(loader.calls[0]).not.toBe(5);
     expect(loader.plays[0]!.opts.mode).toBe('short');
@@ -100,14 +101,13 @@ describe('Splash (owner decision 45)', () => {
   it('honours the test-only ?splash=N query param in dev', async () => {
     window.history.replaceState({}, '', '/?splash=7');
     mount();
-    await flush();
-    expect(loader.calls).toEqual([7]);
+    await waitFor(() => expect(loader.calls).toEqual([7]));
     expect(loader.plays[0]!.opts.mode).toBe('full');
   });
 
   it('navigates when both boot and the animation are done, and disposes the animation on unmount', async () => {
     const { router } = mount();
-    await flush();
+    await waitFor(() => expect(loader.plays).toHaveLength(1));
     act(() => { bootState.set('ready'); });
     expect(router.state.location.pathname).toBe('/'); // boot done, animation still playing
     act(() => { loader.resolveDone?.(); });
@@ -180,5 +180,28 @@ describe('Splash (owner decision 45)', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
     expect(loader.calls).toHaveLength(0);
     expect(loader.plays).toHaveLength(0);
+  });
+
+  it('with the e2e flag and no ?splash=N no concept is loaded and /home opens as soon as boot is done', async () => {
+    (window as typeof window & { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__ = true;
+    const { router } = mount();
+    expect(loader.calls).toHaveLength(0);
+    act(() => { bootState.set('ready'); });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
+    expect(loader.calls).toHaveLength(0);
+    expect(loader.plays).toHaveLength(0);
+  });
+
+  it('with the e2e flag and ?splash=3 the forced concept still plays with motion', async () => {
+    (window as typeof window & { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__ = true;
+    window.history.replaceState({}, '', '/?splash=3');
+    const { router } = mount();
+    await waitFor(() => expect(loader.plays).toHaveLength(1));
+    expect(loader.calls).toEqual([3]);
+    expect(loader.plays).toHaveLength(1);
+    act(() => { bootState.set('ready'); });
+    expect(router.state.location.pathname).toBe('/');
+    act(() => { loader.resolveDone?.(); });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
   });
 });

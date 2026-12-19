@@ -25,9 +25,7 @@ export function pickSplash(last: number | null, rnd: () => number = Math.random)
 /** `null` when there is no stored key (or it is not a valid concept): the first ever launch. */
 export function readLastSplash(storage: Pick<Storage, 'getItem'> | null = defaultStorage()): number | null {
   try {
-    const raw = storage?.getItem(SPLASH_LAST_KEY);
-    if (raw == null) return null;
-    const n = Number(raw);
+    const n = Number(storage?.getItem(SPLASH_LAST_KEY));
     return isConcept(n) ? n : null;
   } catch {
     return null;
@@ -59,8 +57,7 @@ export function chooseSplash(last: number | null, forced: number | null = null, 
 export function readForcedSplash(search: string, dev: boolean, e2e: boolean): number | null {
   if (!dev && !e2e) return null;
   const raw = new URLSearchParams(search).get('splash');
-  if (raw == null || raw === '') return null;
-  const n = Number(raw);
+  const n = raw ? Number(raw) : NaN;
   return isConcept(n) ? n : null;
 }
 
