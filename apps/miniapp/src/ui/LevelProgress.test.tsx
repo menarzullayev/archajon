@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { loadLang } from '@archajon/shared/i18n/lazy';
 import { I18nProvider } from '../i18n/index.tsx';
 import { LevelProgress } from './LevelProgress.tsx';
 
+beforeAll(() => loadLang('en'));
 beforeEach(() => localStorage.setItem('archajon.lang', 'en'));
 afterEach(cleanup);
 const show = (count: number) => render(<I18nProvider><LevelProgress count={count} /></I18nProvider>);

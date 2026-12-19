@@ -827,7 +827,7 @@
     {
       "id": "I18N03-default-lang",
       "cap": "I18N03",
-      "file": "packages/shared/src/i18n/index.ts",
+      "file": "packages/shared/src/i18n/core.ts",
       "find": "(base as Lang) : 'uz';",
       "replace": "(base as Lang) : 'ru';",
       "pkg": "packages/shared",
@@ -839,7 +839,7 @@
     {
       "id": "I18N03-langs-order",
       "cap": "I18N03",
-      "file": "packages/shared/src/i18n/index.ts",
+      "file": "packages/shared/src/i18n/core.ts",
       "find": "['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const",
       "replace": "['uz', 'ru', 'en', 'kk', 'tg', 'tr'] as const",
       "pkg": "packages/shared",
@@ -875,7 +875,7 @@
     {
       "id": "I18N03-ar-not-rtl",
       "cap": "I18N03",
-      "file": "packages/shared/src/i18n/index.ts",
+      "file": "packages/shared/src/i18n/core.ts",
       "find": "RTL_LANGS: readonly Lang[] = ['ar'];",
       "replace": "RTL_LANGS: readonly Lang[] = [];",
       "pkg": "packages/shared",
@@ -887,7 +887,7 @@
     {
       "id": "I18N03-ar-plural-two",
       "cap": "I18N03",
-      "file": "packages/shared/src/i18n/index.ts",
+      "file": "packages/shared/src/i18n/core.ts",
       "find": "two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },\n    uiPackPoints",
       "replace": "two: '{n} نقطة', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },\n    uiPackPoints",
       "pkg": "packages/shared",

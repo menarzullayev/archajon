@@ -1,5 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadLang } from '@archajon/shared/i18n/lazy';
 import { LANGS, dirOf, initialLang, translate } from './translate.ts';
+
+beforeAll(async () => { for (const l of LANGS) await loadLang(l); });
 
 describe('translate', () => {
   it('uz is the default and every Mini App text exists in all seven languages', () => {

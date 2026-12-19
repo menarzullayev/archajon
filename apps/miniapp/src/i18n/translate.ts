@@ -1,11 +1,11 @@
-import { DICTS, isRtl, pickLang, tn, type Key, type Lang } from '@archajon/shared/i18n';
+import { dictOf, isRtl, pickLang, tnLazy, type Key, type Lang } from '@archajon/shared/i18n/lazy';
 
-export { LANGS, LANG_NAMES, RTL_LANGS, dirOf, isRtl, pickLang, type Key, type Lang } from '@archajon/shared/i18n';
+export { LANGS, LANG_NAMES, RTL_LANGS, dirOf, isRtl, pickLang, type Key, type Lang } from '@archajon/shared/i18n/lazy';
 
 /** `{name}` placeholders are replaced from `vars`; a missing var stays visible so the gap is noticed. */
 export function translate(lang: Lang, key: Key, vars?: Record<string, string | number>): string {
   // a count picks the plural form of languages that have one (Arabic); the others return the dictionary text
-  const text = typeof vars?.n === 'number' ? tn(lang, key, vars.n) : DICTS[lang][key];
+  const text = typeof vars?.n === 'number' ? tnLazy(lang, key, vars.n) : dictOf(lang)[key];
   const filled = vars ? text.replace(/\{(\w+)\}/g, (m, n: string) => (n in vars ? (isRtl(lang) ? isolate(vars[n]!) : String(vars[n])) : m)) : text;
   return isRtl(lang) ? filled.replace(BRAND, (b) => `${LRI}${b}${PDI}`) : filled;
 }
