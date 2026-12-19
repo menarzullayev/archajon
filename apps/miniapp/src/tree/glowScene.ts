@@ -8,15 +8,11 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { dressFor, hangingOrder, placesFor, type Friend } from './tiers.ts';
+import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
+import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
 
-const C = { bg: '#012727', teal: '#157670', tealGlow: '#2fc4b4', snow: '#dbf2f3', mint: '#b7e4e4', gold: '#fdbb41' } as const;
-const col = (h: string): THREE.Color => new THREE.Color(h);
-const H = 4.2;          // tree height
-const R0 = 1.75;        // base radius
-const TIERS = 3;
-const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
+export type { Quality };
 
-export interface Quality { low: boolean; reduced: boolean; pixelRatio: number }
 /** Cheaper settings for weak phones (little memory or few cores). */
 export function detectQuality(): Quality {
   const nav = navigator as Navigator & { deviceMemory?: number };
@@ -33,83 +29,10 @@ export function fpsGuard(onSlow: () => void, frames = 90, minFps = 40): (now: nu
   };
 }
 
-function starShape(outer: number): THREE.Shape {
-  const s = new THREE.Shape(); const inner = outer * 0.47;
-  for (let i = 0; i < 10; i++) {
-    const a = Math.PI / 2 + (i * Math.PI) / 5; const r = i % 2 === 0 ? outer : inner;
-    if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r); else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-  }
-  s.closePath();
-  return s;
-}
-function crescentShape(R: number, r: number, d: number): THREE.Shape {
-  const x = (d * d + R * R - r * r) / (2 * d); const y = Math.sqrt(Math.max(R * R - x * x, 0)); const t = Math.atan2(y, x);
-  const s = new THREE.Shape();
-  s.moveTo(x, y); s.absarc(0, 0, R, t, Math.PI * 2 - t, false); s.absarc(d, 0, r, Math.atan2(-y, x - d), Math.atan2(y, x - d), true); s.closePath();
-  return s;
-}
-function sparkleShape(r: number): THREE.Shape {
-  const k = r * 0.16; const s = new THREE.Shape();
-  s.moveTo(0, r); s.quadraticCurveTo(k, k, r, 0); s.quadraticCurveTo(k, -k, 0, -r); s.quadraticCurveTo(-k, -k, -r, 0); s.quadraticCurveTo(-k, k, 0, r);
-  return s;
-}
-
 /** Radius of the three-tier silhouette; f runs from 0 (base) to 1 (tip). */
 function radiusAt(f: number): number {
   const t = f * TIERS; const u = t - Math.floor(t);
   return R0 * Math.pow(1 - f, 0.92) * (0.5 + 0.5 * Math.pow(1 - u, 0.75)) + 0.02;
-}
-
-const VERT = /* glsl */ `
-  uniform float uTime; uniform float uSize; uniform float uPixel; uniform float uIntro;
-  attribute float aScale; attribute float aPhase; attribute float aSpeed; attribute float aBirth; attribute vec3 aColor; attribute vec3 aFrom; attribute float aDelay;
-  varying vec3 vColor; varying float vTw;
-  float easeOutBack(float x){ float c1=1.70158; float c3=c1+1.0; float t=x-1.0; return 1.0 + c3*t*t*t + c1*t*t; }
-  void main(){
-    vColor = aColor;
-    vTw = 0.62 + 0.38 * sin(uTime * aSpeed + aPhase);
-    float born = clamp((uTime - aBirth) / 0.75, 0.0, 1.0);
-    float grow = aBirth > 1e8 ? 0.0 : easeOutBack(born);
-    float breathe = 1.0 + 0.18 * sin(uTime * 1.7 + aPhase * 6.2831);
-    // intro: each particle flies from aFrom to its place, the lower ones first (aDelay), easing out
-    float k = uIntro > 0.0 ? clamp((uTime - aDelay * uIntro) / (uIntro * 0.6), 0.0, 1.0) : 1.0;
-    float e = 1.0 - pow(1.0 - k, 3.0);
-    vec3 p = mix(aFrom, position, e);
-    vTw *= mix(1.8, 1.0, e);
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_PointSize = aScale * uSize * uPixel * breathe * max(grow, 0.0) * (300.0 / -mv.z);
-    gl_Position = projectionMatrix * mv;
-  }`;
-const FRAG = /* glsl */ `
-  uniform float uOpacity; varying vec3 vColor; varying float vTw;
-  void main(){
-    float d = length(gl_PointCoord - 0.5);
-    float core = 1.0 - smoothstep(0.0, 0.5, d); float glow = exp(-d * 6.0); float hot = 1.0 - smoothstep(0.0, 0.18, d);
-    vec3 c = vColor * (core * 0.95 + glow * 0.5) * vTw + vec3(1.0, 0.97, 0.88) * hot * 0.22 * vTw;
-    float a = (core * 0.75 + glow * 0.55) * uOpacity;
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(c, a);
-  }`;
-const glowMaterial = (size: number, opacity: number, pixel: number): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSize: { value: size }, uPixel: { value: pixel }, uOpacity: { value: opacity }, uIntro: { value: 0 } },
-  vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-});
-
-interface Dot { pos: [number, number, number]; color: THREE.Color; scale: number; speed?: number; birth?: number; from?: [number, number, number]; delay?: number }
-function pointsGeometry(items: Dot[]): THREE.BufferGeometry {
-  const n = items.length;
-  const pos = new Float32Array(n * 3); const colr = new Float32Array(n * 3); const from = new Float32Array(n * 3);
-  const scale = new Float32Array(n); const phase = new Float32Array(n); const speed = new Float32Array(n); const birth = new Float32Array(n); const delay = new Float32Array(n);
-  items.forEach((p, i) => {
-    pos.set(p.pos, i * 3); colr.set(p.color.toArray(), i * 3); from.set(p.from ?? p.pos, i * 3);
-    scale[i] = p.scale; phase[i] = Math.random() * 6.2831; speed[i] = p.speed ?? rnd(1.2, 3.4); birth[i] = p.birth ?? 0; delay[i] = p.delay ?? 0;
-  });
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aColor', new THREE.BufferAttribute(colr, 3));
-  g.setAttribute('aScale', new THREE.BufferAttribute(scale, 1)); g.setAttribute('aPhase', new THREE.BufferAttribute(phase, 1));
-  g.setAttribute('aSpeed', new THREE.BufferAttribute(speed, 1)); g.setAttribute('aBirth', new THREE.BufferAttribute(birth, 1));
-  g.setAttribute('aFrom', new THREE.BufferAttribute(from, 3)); g.setAttribute('aDelay', new THREE.BufferAttribute(delay, 1));
-  return g;
 }
 
 /** Intro start of a tree particle: a wide swirl around and above the tree; it lands after `delay` (0..0.4 of the intro), lowest first. */
@@ -163,15 +86,6 @@ export function ornamentSlots(n: number): THREE.Vector3[] {
   });
 }
 
-function radialTexture(size: number, stops: [number, number][], srgb = false): THREE.CanvasTexture {
-  const c = document.createElement('canvas'); c.width = c.height = size;
-  const x = c.getContext('2d')!; const g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  stops.forEach(([o, a]) => g.addColorStop(o, `rgba(255,255,255,${a})`));
-  x.fillStyle = g; x.fillRect(0, 0, size, size);
-  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export interface GlowScene {
   /** The friends on the tree (any order): newcomers fly in from below, the rest move to their place by score. */
   setFriends(friends: readonly Friend[]): void;
@@ -200,6 +114,8 @@ export interface GlowOptions {
   intro?: number;
   /** The tree is fitted into this element's band of the canvas (default: the whole canvas). */
   frame?: HTMLElement | null;
+  /** Star and sky styles (owner decision 29: defaults are the particle star and the aurora sky; the other styles stay as options for a later premium choice, not exposed in any UI yet). */
+  sky?: SkyOptions;
 }
 
 /** Draws the tree into `container` (it must have a size) with `friends` already hanging. Throws when WebGL cannot start: the caller keeps the flat tree. */
@@ -230,34 +146,27 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   group.add(new THREE.Points(pointsGeometry(intoTree(dots.slice(garland))), treeMat));
   [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = intro; });
 
-  const star = new THREE.Mesh(
-    new THREE.ExtrudeGeometry(starShape(0.4), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.035, bevelSegments: 2 }),
-    new THREE.MeshBasicMaterial({ color: col(C.gold).multiplyScalar(0.95) }),
-  );
-  star.geometry.translate(0, 0, -0.06); star.position.set(0, H + 0.62, 0); scene.add(star);
   const burstMat = glowMaterial(0.07, 0.9, Q.pixelRatio);
   const burst = new THREE.Points(pointsGeometry(Array.from({ length: Q.low ? 90 : 180 }, () => {
     const d = new THREE.Vector3().randomDirection();
     return { pos: [d.x * 0.5, d.y * 0.5, d.z * 0.5] as [number, number, number], color: col(C.gold), scale: rnd(0.5, 1.1), speed: rnd(2, 5) };
   })), burstMat);
-  burst.position.copy(star.position); scene.add(burst);
+  burst.position.set(0, H + 0.62, 0); scene.add(burst);
 
   const haloTex = radialTexture(256, [[0, 1], [0.18, 0.55], [0.4, 0.2], [0.7, 0.05], [1, 0]], true);
-  const halo = (size: number, opacity: number): THREE.Sprite => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: C.gold, transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sp.scale.setScalar(size); scene.add(sp);
-    return sp;
-  };
-  const starHalo = halo(2.6, 0.6);
-  const moon = new THREE.Mesh(new THREE.ExtrudeGeometry(crescentShape(0.62, 0.52, 0.3), { depth: 0.14, bevelEnabled: false, curveSegments: 28 }), new THREE.MeshBasicMaterial({ color: col(C.gold).multiplyScalar(0.8) }));
-  moon.rotation.z = Math.PI * 0.1; scene.add(moon);
-  const moonHalo = halo(3.4, 0.45);
-  const sparkleGeo = new THREE.ShapeGeometry(sparkleShape(0.2));
-  const sparkleMat = new THREE.MeshBasicMaterial({ color: col(C.gold).multiplyScalar(1.1), side: THREE.DoubleSide });
-  const sparkles = ([[-2.2, 4.3, 0.4, 1], [2.6, 2.4, 0.3, 0.8], [-2.6, 1.8, 0.3, 0.7]] as const).map(([x, y, z, s], i) => {
-    const m = new THREE.Mesh(sparkleGeo, sparkleMat); m.position.set(x, y, z); m.userData = { base: s, phase: i * 1.7 }; scene.add(m);
-    return m;
-  });
+  const extraMats: THREE.ShaderMaterial[] = [];
+  const { star: starStyle, sky: skyStyle } = resolveSky(opts);
+  const skyCtx: SkyCtx = { scene, camera, haloTex, Q, burst, registerMat: (m) => extraMats.push(m) };
+  const starCtl = buildStar(starStyle, skyCtx);
+  const skyCtl = buildSky(skyStyle, skyCtx);
+  const sparkles: THREE.Mesh[] = [];
+  if (skyStyle !== 'aurora' && skyStyle !== 'none') {
+    const sparkleGeo = new THREE.ShapeGeometry(sparkleShape(0.2));
+    const sparkleMat = new THREE.MeshBasicMaterial({ color: col(C.gold).multiplyScalar(1.1), side: THREE.DoubleSide });
+    ([[-2.2, 4.3, 0.4, 1], [2.6, 2.4, 0.3, 0.8], [-2.6, 1.8, 0.3, 0.7]] as const).forEach(([x, y, z, s], i) => {
+      const m = new THREE.Mesh(sparkleGeo, sparkleMat); m.position.set(x, y, z); m.userData = { base: s, phase: i * 1.7 }; scene.add(m); sparkles.push(m);
+    });
+  }
 
   const snowN = Q.low ? 120 : 320; const BOX = { x: 10, y: 9, z: 8 };
   const snowPos = new Float32Array(snowN * 3); const snowSpeed = new Float32Array(snowN);
@@ -269,7 +178,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   // THREE.Clock is deprecated: a tiny clock with the same two reads
   const clock = { elapsedTime: 0, last: performance.now(), getDelta(): number { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
-  // the owner's ribbon (decision 11): under the star, facing the camera, not turning with the tree
+  // the owner's ribbon (decision 11): under the star, facing the camera, not turning with the tree; keeps its main position (decision 29)
   let ribbonEl: HTMLElement | null = null;
   let ribbonObj: CSS2DObject | null = null;
   const setRibbon = (text: string | undefined): void => {
@@ -378,7 +287,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   const fov0 = camera.fov;
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov0 / 2));
-  const mats = [treeMat, garlandMat, burstMat];
+  const mats = [treeMat, garlandMat, burstMat, ...extraMats];
   const resize = (): void => {
     const w = Math.max(container.clientWidth, 1); const h = Math.max(container.clientHeight, 1);
     renderer.setSize(w, h, false); composer.setSize(w, h);
@@ -398,7 +307,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       camera.setViewOffset(w, full, 0, Math.abs(shift) - shift, w, h);
     }
     camera.position.set(0, K.y + 0.45, dist); camera.lookAt(0, K.y, 0); camera.updateProjectionMatrix();
-    moon.position.x = Math.min(1.45, 0.8 + (w / h) * 1.4); moon.position.y = 4.7;   // close to the tree, so the tight frame never cuts it
+    skyCtl.resize(w, h);
     // point sprites are sized in pixels: on a small canvas (a phone) they must shrink with the tree, or the additive glow piles up into a white blob
     const fit = Math.min(Math.max(hr / 560, 0.4), 1.3);
     mats.forEach((m) => { (m.uniforms.uPixel as { value: number }).value = renderer.getPixelRatio() * fit; });
@@ -419,10 +328,12 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     group.rotation.y = yaw;
     // the star, its burst and the sky decorations light up as the last particles land
     const lit = intro > 0 ? THREE.MathUtils.smoothstep(t, intro * 0.85, intro * 1.1) : 1;
-    star.scale.setScalar(Math.max(lit * (1 + (1 - lit) * 0.6), 0.0001)); burst.scale.setScalar(Math.max(lit, 0.0001));
-    moon.scale.setScalar(Math.max(lit, 0.0001)); moonHalo.material.opacity = 0.45 * lit;
-    star.rotation.y = Math.sin(t * 0.9) * 0.5 + (1 - lit) * 6; star.position.y = H + 0.62 + Math.sin(t * 1.6) * 0.03; burst.position.y = star.position.y;
-    moon.position.y = 4.7 + Math.sin(t * 0.7) * 0.06; starHalo.position.copy(star.position); moonHalo.position.set(moon.position.x + 0.2, moon.position.y, -0.2);
+    const ease = 1 - Math.pow(0.02, dt);
+    rays += ((dress.starRays ? 1 : 0) - rays) * ease;
+    burst.scale.setScalar(Math.max(lit * (1 + rays * 0.5), 0.0001));
+    burst.position.copy(starCtl.anchor);
+    starCtl.update(t, dt, lit, rays);
+    skyCtl.update(t, dt, lit);
     sparkles.forEach((s) => { const u = s.userData as { base: number; phase: number }; s.scale.setScalar(Math.max(lit * u.base * (0.6 + 0.4 * Math.sin(t * 2.4 + u.phase)), 0.0001)); s.quaternion.copy(camera.quaternion); });
     const arr = snowGeo.getAttribute('position').array as Float32Array;
     for (let i = 0; i < snowN; i++) {
@@ -433,11 +344,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     camera.getWorldDirection(camDir);   // a label shows only on the side that faces the camera
     const front = (o: THREE.Object3D): boolean => { o.getWorldPosition(tmp); tmp.y = 0; return tmp.normalize().dot(camDir) < -0.1; };
     // tier decorations ease in (decision 14): garland at 5, full snow at 15, star rays at 25, everything at 40
-    const ease = 1 - Math.pow(0.02, dt);
     const gOp = garlandMat.uniforms.uOpacity as { value: number }; gOp.value += ((dress.garland ? 1.15 : 0.62) - gOp.value) * ease;
     snowShown += ((dress.snow ? snowN : Math.round(snowN * 0.45)) - snowShown) * ease; snowGeo.setDrawRange(0, Math.round(snowShown));
-    rays += ((dress.starRays ? 1 : 0) - rays) * ease;
-    starHalo.scale.setScalar(2.6 + rays * 1.4); starHalo.material.opacity = (0.6 + rays * 0.25) * lit; burst.scale.multiplyScalar(1 + rays * 0.5);
     bloom.strength += ((dress.full ? bloom0 + 0.25 : bloom0) - bloom.strength) * ease;
     for (const h of hung.values()) {
       const age = t - h.t0;
@@ -480,6 +388,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      starCtl.dispose(); skyCtl.dispose();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
@@ -487,7 +396,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
       orbTex.dispose(); sparkTex.dispose(); haloTex.dispose();
-      composer.dispose(); renderer.dispose(); renderer.domElement.remove(); labels.domElement.remove();
+      composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); labels.domElement.remove();
     },
   };
 }

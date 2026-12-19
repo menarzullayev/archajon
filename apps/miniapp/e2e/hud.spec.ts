@@ -43,7 +43,7 @@ test('language button: a quick sheet, one tap switches the app and saves it to t
   await page.getByTestId('hud-lang').click();
   await page.getByRole('radio', { name: 'Русский' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
-  await expect(page.getByTestId('hud-lang')).toHaveText('RU');
+  await expect(page.getByTestId('hud-lang')).toHaveAccessibleName('RU · Язык');
   await expect.poll(() => seen.posts.find((p) => p.path === '/v1/me')?.body).toEqual({ languageCode: 'ru' });
 });
 
