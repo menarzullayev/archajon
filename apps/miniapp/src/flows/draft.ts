@@ -1,18 +1,34 @@
 import { store } from '../state/storage.ts';
 
-export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport'] as const;
+/** Owner decision 25 (2026-12-19): followers, students, neighbours have banks of their own; mixed takes every topic; own: the person writes them. */
+export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own'] as const;
+/** Topics that are new in this release (the "Yangi" badge). */
+export const NEW_TOPICS: readonly Topic[] = ['followers', 'students', 'neighbours', 'mixed', 'own'];
 export type Topic = (typeof TOPICS)[number];
 export const QUESTION_COUNT = 10;
 /** `own`: written by the user (id 0); the API stores it with the tree. */
 export interface Question { id: number; body: string; options: string[]; own?: true }
 /** The tree being made; saved after every step so a reload resumes at the same question. */
-export interface Draft { topic: Topic | null; questions: Question[]; answers: (number | null)[]; index: number; title: string }
+/** `pool`: more questions of the topic for "another question" and the bank (owner decisions 26-27); the ten in use are not in it. */
+export interface Draft { topic: Topic | null; questions: Question[]; answers: (number | null)[]; index: number; title: string; pool?: Question[] }
 
 const KEY = 'archajon.draft';
 export const emptyDraft: Draft = { topic: null, questions: [], answers: [], index: 0, title: '' };
 
-export const withQuestions = (d: Draft, topic: Topic, questions: Question[]): Draft =>
-  ({ ...d, topic, questions, answers: questions.map(() => null), index: 0 });
+/** The first ten of `all` are the questions, the rest is the pool. */
+export const withQuestions = (d: Draft, topic: Topic, all: Question[]): Draft =>
+  ({ ...d, topic, questions: all.slice(0, QUESTION_COUNT), pool: all.slice(QUESTION_COUNT), answers: all.slice(0, QUESTION_COUNT).map(() => null), index: 0 });
+/** Puts `q` from the pool in place of the current question (its answer starts over); the replaced bank question goes back to the end of the pool. */
+export const replaceCurrent = (d: Draft, q: Question): Draft => {
+  const old = d.questions[d.index]!;
+  const pool = (d.pool ?? []).filter((x) => x.id !== q.id).concat(old.own ? [] : [old]);
+  return { ...d, questions: d.questions.map((x, i) => (i === d.index ? q : x)), answers: d.answers.map((a, i) => (i === d.index ? null : a)), pool };
+};
+/** "Another question": the next one of the pool, or the draft unchanged when the pool is empty. */
+export const shuffleCurrent = (d: Draft): Draft => (d.pool && d.pool.length > 0 ? replaceCurrent(d, d.pool[0]!) : d);
+/** The edited current question becomes the person's own (sent as a custom question); the chosen answer stays. */
+export const editCurrent = (d: Draft, body: string, options: string[]): Draft =>
+  ({ ...d, questions: d.questions.map((x, i) => (i === d.index ? { id: 0, body: body.trim(), options: options.map((o) => o.trim()), own: true as const } : x)) });
 export const answer = (d: Draft, choice: number): Draft =>
   ({ ...d, answers: d.answers.map((a, i) => (i === d.index ? choice : a)) });
 /** index === QUESTION_COUNT is the preview step; an unanswered question blocks moving on. */
@@ -40,7 +56,8 @@ function valid(v: unknown): v is Draft {
   return !!d && (d.topic === null || (TOPICS as readonly string[]).includes(d.topic)) && Array.isArray(d.questions) && Array.isArray(d.answers)
     && d.answers.length === d.questions.length && typeof d.title === 'string' && Number.isInteger(d.index) && d.index >= 0 && d.index <= QUESTION_COUNT
     && d.questions.every((q) => typeof q?.id === 'number' && typeof q.body === 'string' && Array.isArray(q.options) && q.options.length === 4)
-    && d.answers.every((a) => a === null || (Number.isInteger(a) && a >= 0 && a <= 3));
+    && d.answers.every((a) => a === null || (Number.isInteger(a) && a >= 0 && a <= 3))
+    && (d.pool === undefined || (Array.isArray(d.pool) && d.pool.every((q) => typeof q?.id === 'number' && typeof q.body === 'string' && Array.isArray(q.options) && q.options.length === 4)));
 }
 export function loadDraft(): Draft {
   try { const v: unknown = JSON.parse(store.get(KEY) ?? 'null'); return valid(v) ? v : emptyDraft; } catch { return emptyDraft; }

@@ -175,6 +175,8 @@ function radialTexture(size: number, stops: [number, number][], srgb = false): T
 export interface GlowScene {
   /** The friends on the tree (any order): newcomers fly in from below, the rest move to their place by score. */
   setFriends(friends: readonly Friend[]): void;
+  /** Stars lit on the tree while it is being made: one per answered question (owner decision 28). */
+  setStars(n: number): void;
   skipIntro(): void;
   dispose(): void;
 }
@@ -325,6 +327,28 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   };
   setFriends(friends, true);
 
+  // making the tree (owner decision 28): a gold star lights on the tree for every answered question, with a few sparks
+  const STARS = 10;
+  const starPos = Array.from({ length: STARS }, (_, k) => {
+    const f = 0.12 + ((k + 0.5) / STARS) * 0.7; const a = 0.9 + k * 2.399963; const r = radiusAt(f) * 0.96;
+    return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
+  });
+  const starSprites = starPos.map((pos) => {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTex, color: C.gold, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sp.position.copy(pos); sp.scale.setScalar(0.0001); group.add(sp);
+    return { sp, t0: -1 };
+  });
+  let starsLit = 0;
+  const setStars = (n: number): void => {
+    const want = Math.max(0, Math.min(STARS, n));
+    for (let k = 0; k < STARS; k++) {
+      const s = starSprites[k]!;
+      if (k < want && s.t0 < 0) { s.t0 = clock.elapsedTime + (k >= starsLit ? 0 : -1); if (k >= starsLit) spawnSparks(s.sp.position); }
+      if (k >= want) s.t0 = -1;
+    }
+    starsLit = want;
+  };
+
   let yaw = 0.3; let vel = 0; let dragging = false; let lastX = 0; let idleSince = performance.now();
   const el = renderer.domElement;
   el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; vel = 0; el.setPointerCapture(e.pointerId); });
@@ -409,6 +433,11 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       h.orb.scale.setScalar(Math.max(0.32 * grow * pop * (1 + 0.06 * Math.sin(t * 2 + h.phase)), 0.0001));
       h.el.classList.toggle('hidden', !h.landed || !front(h.o));
     }
+    for (const s of starSprites) {
+      if (s.t0 < 0) { s.sp.scale.setScalar(0.0001); continue; }
+      const k = Math.min((t - s.t0) / 0.5, 1); const pop = k < 1 ? 1 + Math.sin(k * Math.PI) * 0.6 : 1;
+      s.sp.scale.setScalar(Math.max(0.2 * k * pop * (1 + 0.1 * Math.sin(t * 3 + s.sp.position.x * 5)), 0.0001));
+    }
     for (const g of glass) { const on = lit > 0.95 && front(g.o); g.el.classList.toggle('hidden', !on); g.el.tabIndex = on && opts.onPlace ? 0 : -1; }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const sp = sparks[i]!; const age = t - sp.t0; const g = sp.pts.geometry; const u = g.userData as { v: Float32Array; at: THREE.Vector3 };
@@ -425,6 +454,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   return {
     setFriends: (list) => setFriends(list),
+    setStars,
     skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();

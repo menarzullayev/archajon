@@ -4,7 +4,7 @@ import { useGate } from '../api/hooks.ts';
 import { audio } from '../audio/index.tsx';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { applyFullscreen, nativeBackAvailable, screenMode, wantsFullscreen } from '../telegram/index.ts';
+import { applyFullscreen, isTreeScene, nativeBackAvailable, screenMode, wantsFullscreen } from '../telegram/index.ts';
 import { IconButton } from './Button.tsx';
 import { Nav, TAB_ROUTES } from './Nav.tsx';
 import { GateWall, OfflineBanner } from './States.tsx';
@@ -23,7 +23,7 @@ export function Shell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { boot } = useBoot();
-  const showBar = pathname !== '/' && pathname !== '/home'; // the splash and the Archa tab are full-bleed scenes with their own top row
+  const showBar = pathname !== '/' && !isTreeScene(pathname); // the splash, the Archa tab and the making of the tree are full-bleed scenes with their own top row
   const tab = TAB_ROUTES.includes(pathname);
   useEffect(() => { if (boot.status === 'ready') applyFullscreen(wantsFullscreen(screenMode(), pathname)); }, [pathname, boot.status]);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -32,7 +32,7 @@ export function Shell() {
   const gated = tab && pathname !== '/home' && boot.status === 'ready';
   const gate = useGate(gated);
   const walled = gated && gate.open === false;   // a disabled query still returns what other screens cached: only look when this route needs the gate
-  useApplyScheme(pathname === '/home');
+  useApplyScheme(isTreeScene(pathname));
   return (
     <ToastProvider>
       {/* the first tap anywhere starts the music (browser autoplay rule) */}

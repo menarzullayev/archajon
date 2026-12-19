@@ -2559,6 +2559,11 @@
                 "colleagues",
                 "classmates",
                 "sport",
+                "followers",
+                "students",
+                "neighbours",
+                "mixed",
+                "own",
                 "team"
               ]
             }
@@ -2762,7 +2767,12 @@
                       "family",
                       "colleagues",
                       "classmates",
-                      "sport"
+                      "sport",
+                      "followers",
+                      "students",
+                      "neighbours",
+                      "mixed",
+                      "own"
                     ]
                   },
                   "visibility": {

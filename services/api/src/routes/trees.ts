@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Sql } from '../db.ts';
 import {
   HIDDEN_NAME, LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
-  TREE_TOPICS, VISIBILITIES, anonLabel, emit, levelFor,
+  TREE_TOPICS, VISIBILITIES, ANY_TOPIC, anonLabel, emit, levelFor,
 } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { trackSafe } from '../funnel.ts';
@@ -91,7 +91,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const lang = q.lang ?? me?.language_code ?? 'uz';
     const rows = await sql<{ id: number; body: string; options: string[] }[]>`
       select id, body, options from core.questions
-      where active and author_id is null and lang = ${lang} ${q.topic ? sql`and topic = ${q.topic}` : sql``}
+      where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql``}
       order by random() limit ${q.limit}`;
     return c.json({ questions: rows });
   });

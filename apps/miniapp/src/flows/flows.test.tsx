@@ -51,7 +51,7 @@ describe('A2 create-tree flow', () => {
   it('picks a topic, loads 10 questions, resumes at the same question after a reload, then creates the tree', async () => {
     h.handler = route({ 'GET /v1/questions': () => json({ questions: bank }), 'POST /v1/trees': () => json({ id: ID }, 201), 'GET /v1/trees/me': () => json({ error: 'NOT_FOUND' }, 404) });
     mount('/create');
-    click("Do'stlar");
+    click(/^Do'stlar/);
     await answerAndNext(1);
     await screen.findByRole('heading', { name: 'Savol 2 / 10' });
     expect(calls.find((c) => c.path === '/v1/questions')).toBeTruthy();
@@ -72,7 +72,7 @@ describe('A2 create-tree flow', () => {
   it('shows maintenance when the question bank cannot serve 10 questions, and offers a retry', async () => {
     h.handler = route({ 'GET /v1/questions': () => json({ questions: bank.slice(0, 3) }) });
     mount('/create');
-    click("Do'stlar");
+    click(/^Do'stlar/);
     await screen.findByRole('heading', { name: 'Texnik ishlar' });
     expect(screen.getByRole('button', { name: 'Qayta urinish' })).toBeTruthy();
   });

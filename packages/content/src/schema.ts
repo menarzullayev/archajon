@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 /** Mirrors core.questions CHECK constraints (packages/db/migrations/0001_core.sql). */
-export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport'] as const;
+// followers, students, neighbours added 2026-12-19 (owner decision 25); mixed and own are tree topics without a bank of their own
+export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours'] as const;
 export const LANGS = ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const;
 export type Topic = (typeof TOPICS)[number];
 export type Lang = (typeof LANGS)[number];
