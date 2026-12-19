@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
 import * as Switch from '@radix-ui/react-switch';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

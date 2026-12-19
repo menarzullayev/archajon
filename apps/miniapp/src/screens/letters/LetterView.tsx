@@ -1,3 +1,4 @@
+import '../../styles/lazy.css';
 import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { POINT_COSTS } from '@archajon/shared/prices';

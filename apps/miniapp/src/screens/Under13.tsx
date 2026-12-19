@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { closeApp } from '../telegram/index.ts';

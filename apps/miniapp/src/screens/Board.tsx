@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
 import { useState } from 'react';
 import { useBoard, type Category, type Period } from '../api/hooks.ts';

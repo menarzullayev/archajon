@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import {
   ArrowLeft, Coins, Crown, Diamond, Lightning, LockSimple, Moon, Palette, Shapes, Snowflake, Sparkle, Star, MoonStars,
   IconContext,
