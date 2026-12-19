@@ -1,6 +1,7 @@
 import '../../styles/lazy.css';
 import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { LockKey } from '@phosphor-icons/react';
 import { POINT_COSTS } from '@archajon/shared/prices';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { lettersQuery } from '../../api/hooks.ts';
@@ -8,12 +9,11 @@ import { api } from '../../api/index.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import { Authed, Back, Q } from '../../ui/Authed.tsx';
 import { Button } from '../../ui/Button.tsx';
-import { Card } from '../../ui/Card.tsx';
 import { Screen } from '../../ui/Screen.tsx';
 import { fmtDate, useLetterActions, type Letter } from './letters.ts';
 
-/** Stitch 40: one letter. Opened: the full text, author and date; delete is soft and can be restored from the box.
- *  Sealed: only the unlock action. Reply, complaint, photo and voice are not in the API yet (see the report). */
+/** Stitch 40: one letter. Opened: the full text on a glass paper with a gold edge, author and date; delete is soft and can be restored from the box.
+ *  Sealed: the wax seal and the unlock action only. Reply, complaint, photo and voice are not in the API yet (see the report). */
 export function LetterView() {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
@@ -30,18 +30,23 @@ export function LetterView() {
         if (!l) return <Navigate to="/letters" replace state={deleting.current ? { deleted: id } : null} />;
         if (!l.opened || l.body === undefined) {
           return (
-            <Screen title={t('uiLetterLocked', { l: l.hintLetter ?? '?' })} hint={t('uiLetterOpensNY')} footer={<Button variant="ghost" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>} />
+            <Screen title={t('uiLetterLocked', { l: l.hintLetter ?? '?' })} hint={t('uiLetterOpensNY')}
+              footer={<Button variant="accent" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>}>
+              <section className="glass-panel flex justify-center p-6">
+                <span aria-hidden className="wax-seal h-24 w-24"><LockKey size={44} weight="duotone" /></span>
+              </section>
+            </Screen>
           );
         }
         return (
           <Screen
             title={t('uiLetterFrom', { name: l.authorName ?? '' })}
             hint={fmtDate(lang, l.createdAt, { dateStyle: 'long', timeStyle: 'short' })}
-            footer={<Button variant="text" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
+            footer={<Button variant="ghost" className="glass-chip letter-chip" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
           >
-            <Card className="flex flex-col gap-3">
-              <p className="m-0 text-lg whitespace-pre-wrap break-words">{l.body}</p>
-            </Card>
+            <article className="glass-panel letter-paper">
+              <p className="m-0 text-lg leading-relaxed whitespace-pre-wrap break-words">{l.body}</p>
+            </article>
           </Screen>
         );
       }}</Q>
