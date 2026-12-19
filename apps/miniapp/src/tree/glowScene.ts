@@ -157,7 +157,8 @@ export function ornamentSlots(n: number): THREE.Vector3[] {
   // even steps down the tree; each next place turns by the golden angle, so neighbours sit on different sides
   // and place 0 (the best guesser) starts in front of the camera
   return Array.from({ length: n }, (_, k) => {
-    const f = 0.8 - ((k + 0.5) / n) * 0.5;   // 30-80% of the height: the tree's foot sits under the panel on the first screen (v3) const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
+    // 30-80% of the height: the tree's foot sits under the panel on the first screen (v3)
+    const f = 0.8 - ((k + 0.5) / n) * 0.5; const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
     return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
   });
 }
