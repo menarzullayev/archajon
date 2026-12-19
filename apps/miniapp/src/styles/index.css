@@ -45,8 +45,8 @@
 
 @layer base {
 html, body, #root { height: 100%; }
-html { overflow-x: clip; } /* scenes and bars reach past the column to the window's edges; nothing may scroll sideways */
-body { margin: 0; background: var(--c-bg); color: var(--c-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.45; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+html { overflow-x: clip; background: transparent !important; } /* scenes and bars reach past the column to the window's edges; nothing may scroll sideways */
+body { margin: 0; background: var(--c-bg) !important; color: var(--c-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.45; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; letter-spacing: -0.01em; }
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .pt-safe { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); }
@@ -59,9 +59,6 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 .press { transition: transform var(--motion-duration-press) var(--motion-ease-out), background-color var(--motion-duration-fast) var(--motion-ease-out), border-color var(--motion-duration-fast) var(--motion-ease-out); }
 .press:active:not(:disabled) { transform: scale(var(--motion-press-scale)); }
 
-/* Soft backdrop glow + teal vignette behind hero art (the only "shadow" in the flat style). */
-.hero-glow { background: radial-gradient(ellipse 60% 45% at 50% 38%, var(--c-glow), transparent 70%), radial-gradient(ellipse 100% 60% at 50% 0%, color-mix(in srgb, var(--c-primary) 22%, transparent), transparent 70%); }
-
 /* Motion: base state is always the final state, so `animation: none` (reduced motion) is a complete, static screen. */
 @keyframes page-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes grow-in { from { opacity: 0; transform: scale(0.55) translateY(14px); } }
@@ -70,7 +67,6 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 @keyframes star-breathe { 0%, 100% { opacity: 0.7; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.06); } }
 @keyframes twinkle { 0%, 100% { opacity: 0.55; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1); } }
 @keyframes shimmer-sweep { from { background-position: 200% 0; } to { background-position: -200% 0; } }
-@keyframes snow-fall { from { transform: translate3d(0, -12vh, 0); } to { transform: translate3d(var(--dx, 16px), 112vh, 0); } }
 @keyframes confetti-burst { 0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); } 12% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); } }
 @keyframes pop-in { from { opacity: 0; transform: scale(0.7); } }
 @keyframes sheet-in { from { transform: translateY(100%); } }
@@ -78,7 +74,6 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes toast-in { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
-@keyframes dot-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1.1); } }
 
 .page-in { animation: page-in var(--motion-duration-fast) var(--motion-ease-out) backwards; }
 .grow-in { transform-box: fill-box; transform-origin: 50% 100%; animation: grow-in var(--motion-duration-grow) var(--motion-ease-spring-soft) backwards; animation-delay: calc(var(--i, 0) * 140ms); }
@@ -87,8 +82,6 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 .star-breathe { transform-box: fill-box; transform-origin: 50% 50%; animation: star-breathe var(--motion-duration-breathe) ease-in-out infinite; }
 .twinkle { transform-box: fill-box; transform-origin: 50% 50%; animation: twinkle 2.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.45s); }
 .shimmer { background: linear-gradient(100deg, var(--c-surface-2) 30%, color-mix(in srgb, var(--c-primary) 35%, var(--c-surface-2)) 50%, var(--c-surface-2) 70%) 0 0 / 200% 100%; animation: shimmer-sweep var(--motion-duration-shimmer) linear infinite; }
-.dot-pulse { animation: dot-pulse 1.2s ease-in-out infinite; animation-delay: calc(var(--i, 0) * 160ms); }
-.snow-flake { position: absolute; top: 0; border-radius: 999px; background: var(--c-snow); opacity: 0.7; animation: snow-fall var(--dur, 12s) linear infinite; animation-delay: var(--delay, 0s); }
 .confetti-piece { position: absolute; left: 50%; top: 38%; opacity: 0; animation: confetti-burst var(--motion-duration-confetti) var(--motion-ease-out) forwards; animation-delay: var(--delay, 0s); }
 .pop-in { animation: pop-in var(--motion-duration-base) var(--motion-ease-spring) backwards; }
 .sheet-content[data-state='open'] { animation: sheet-in var(--motion-duration-base) var(--motion-ease-out); }
@@ -153,6 +146,14 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 .scene-in { animation: page-in var(--motion-duration-slow) var(--motion-ease-out) backwards; animation-delay: calc(var(--intro, 0s) * 0.6); }
 @keyframes tick { from { opacity: 0.35; transform: translateY(-20%); } }
 .tick { display: inline-block; animation: tick 0.4s var(--motion-ease-spring); }
+/* night splash (owner decision 34): the brand icon breathes, then dissolves into the same night sky as Home */
+@keyframes splash-breathe { 0%, 100% { opacity: 0.55; transform: scale(0.92); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes splash-icon-breathe { 0%, 100% { opacity: 0.88; transform: scale(0.985); } 50% { opacity: 1; transform: scale(1.015); } }
+@keyframes splash-dissolve { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.12); } }
+.splash-mark { position: relative; display: flex; align-items: center; justify-content: center; width: 128px; height: 128px; }
+.splash-halo { position: absolute; inset: -42%; border-radius: 999px; pointer-events: none; background: radial-gradient(circle, rgb(127 224 208 / 0.28) 0%, rgb(253 187 65 / 0.14) 40%, transparent 70%); animation: splash-breathe 2.8s ease-in-out infinite; }
+.splash-icon { display: block; transform-origin: 50% 50%; animation: splash-icon-breathe 2.8s ease-in-out infinite; }
+.splash-leaving { animation: splash-dissolve 350ms var(--motion-ease-out) forwards; }
 .cta-shine { position: relative; overflow: hidden; }
 .cta-shine::after { content: ''; position: absolute; inset: 0 auto 0 -60%; width: 40%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.55), transparent); transform: skewX(-20deg); animation: shine 3.4s ease-in-out infinite; }
 @keyframes shine { 0%, 60% { left: -60%; } 100% { left: 130%; } }
@@ -160,7 +161,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 @media (prefers-reduced-motion: reduce) {
   .greet, .places-in { opacity: 1; }
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-  .confetti-piece, .snow-flake { display: none; } /* purely decorative, and they start invisible */
+  .confetti-piece { display: none; } /* purely decorative, and they start invisible */
 }
 
 /* Arabic (RTL): Nunito has no Arabic glyphs, so Cairo (bundled, owner decision 2026-12-19) leads; Nunito still draws Latin words and digits inside Arabic text. Letter-spacing breaks cursive joining. */
