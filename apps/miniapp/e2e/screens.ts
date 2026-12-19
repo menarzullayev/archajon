@@ -93,7 +93,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'help', open: profileRow(6, 'h1') },
   { name: 'about', open: profileRow(7, 'main a') },
   { name: 'blocked', open: profileRow(8, 'textarea') },
-  { name: 'own-question', open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.locator('#own-body').waitFor(); } }, // a page since Stitch 16, no longer a sheet
+  { name: 'own-question', night: true, open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.locator('#own-body').waitFor(); } }, // a page since Stitch 16, no longer a sheet
   { name: 'tree-settings', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('main button[title]:not([role=switch])').first().click(); await p.getByRole('radio').first().waitFor(); } },
   { name: 'maintenance', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...AUTH, 'GET /v1/trees/me': { status: 503, json: { error: 'NOT_CONFIGURED' } } }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
 ];
