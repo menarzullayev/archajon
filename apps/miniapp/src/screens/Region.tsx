@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';

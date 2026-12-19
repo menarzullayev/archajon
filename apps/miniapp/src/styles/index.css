@@ -1,47 +1,33 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source(none);
 @import './tokens.css';
+@import './theme.css';
 @import '@fontsource-variable/nunito';
 @import '@fontsource-variable/cairo';
 
-@theme inline {
-  --color-bg: var(--c-bg);
-  --color-surface: var(--c-surface);
-  --color-surface-2: var(--c-surface-2);
-  --color-line: var(--c-border);
-  --color-ink: var(--c-text);
-  --color-muted: var(--c-text-muted);
-  --color-primary: var(--c-primary);
-  --color-primary-ink: var(--c-primary-contrast);
-  --color-accent: var(--c-accent);
-  --color-accent-ink: var(--c-accent-contrast);
-  --color-accent-text: var(--c-accent-text);
-  --color-danger: var(--c-danger);
-  --color-danger-ink: var(--c-danger-contrast);
-  --color-coral: var(--c-coral);
-  --color-success: var(--c-success);
-  --color-mint: var(--c-mint);
-  --color-snow: var(--c-snow);
-  --color-scrim: var(--c-scrim);
-  --font-heading: var(--font-heading);
-  --font-body: var(--font-body);
-  --radius-base: var(--radius-base);
-  --radius-dialog: var(--radius-dialog);
-  --radius-sheet: var(--radius-sheet);
-  --shadow-glow: var(--elevation-glow);
-  --shadow-sheet: var(--elevation-sheet);
-  --shadow-card: var(--elevation-card);
-  --spacing-edge: var(--space-edge);
-  --spacing-section: var(--space-section);
-  --spacing-button: var(--size-button);
-  --spacing-tabbar: var(--size-tabbar);
-  --spacing-option: var(--size-option);
-  --spacing-row: var(--size-row);
-  --text-display: var(--text-display);
-  --text-h1: var(--text-h1);
-  --text-h2: var(--text-h2);
-  --text-h3: var(--text-h3);
-  --text-h4: var(--text-h4);
-}
+/* Utilities for the modules in the entry chunk (first screen, Shell, shared kit). Lazy screens and sheets scan in lazy.css instead,
+   so their utilities ship with their own chunks and the entry CSS stays under its budget (scripts/check-bundle.mjs).
+   Add a module here when the entry imports it; Tailwind no longer auto-detects sources (source(none) above). */
+@source '../main.tsx';
+@source '../App.tsx';
+@source '../boot.tsx';
+@source '../ui/Button.tsx';
+@source '../ui/Card.tsx';
+@source '../ui/Chip.tsx';
+@source '../ui/LevelProgress.tsx';
+@source '../ui/Nav.tsx';
+@source '../ui/Progress.tsx';
+@source '../ui/Screen.tsx';
+@source '../ui/Shell.tsx';
+@source '../ui/SplashIcon.tsx';
+@source '../ui/States.tsx';
+@source '../ui/art.tsx';
+@source '../ui/icons.tsx';
+@source '../screens/Home.tsx';
+@source '../screens/OwnerGuess.tsx';
+@source '../screens/Splash.tsx';
+@source '../screens/home';
+@source '../tree/Tree.tsx';
+
 
 /* Tree workshop themes (owner decisions 30, 31): data-look-theme on <html> overrides colours, radius, shadow and blur only.
    night = the current look (the defaults below and the dark/light tokens); the other five override the same variables. */

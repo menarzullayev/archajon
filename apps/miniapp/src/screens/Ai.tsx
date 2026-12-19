@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { POINT_COSTS } from '@archajon/shared/prices';

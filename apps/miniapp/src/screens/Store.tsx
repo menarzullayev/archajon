@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS } from '@archajon/shared/prices';
 import { useState } from 'react';

@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import { useState } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { useMyTree } from '../api/hooks.ts';

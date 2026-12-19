@@ -1,0 +1,40 @@
+@import 'tailwindcss/theme.css' layer(theme) source(none);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@import './theme.css';
+
+/* Utilities for lazy screens and sheets: each of those modules imports this file, so Vite ships this CSS with its chunk.
+   Tokens and the base layer come from index.css, which is always loaded first. Theme defaults and utilities only, no preflight:
+   a second preflight (the full 'tailwindcss' import) would re-declare h1-h6 font-weight: inherit after index.css's base rules. */
+@source '../screens/Account.tsx';
+@source '../screens/Achievements.tsx';
+@source '../screens/Age.tsx';
+@source '../screens/Ai.tsx';
+@source '../screens/Board.tsx';
+@source '../screens/Consent.tsx';
+@source '../screens/Create.tsx';
+@source '../screens/Guess.tsx';
+@source '../screens/GuessExtras.tsx';
+@source '../screens/GuessIntro.tsx';
+@source '../screens/Letters.tsx';
+@source '../screens/Money.tsx';
+@source '../screens/OwnQuestion.tsx';
+@source '../screens/Region.tsx';
+@source '../screens/Store.tsx';
+@source '../screens/Tasks.tsx';
+@source '../screens/TreeSettings.tsx';
+@source '../screens/Under13.tsx';
+@source '../screens/Workshop.tsx';
+@source '../screens/ai/parts.tsx';
+@source '../screens/letters/LetterView.tsx';
+@source '../screens/profile/parts.tsx';
+@source '../ui/GateSheet.tsx';
+@source '../ui/HomeHud.tsx';
+@source '../ui/LangFlag.tsx';
+@source '../ui/LegalCheck.tsx';
+@source '../ui/Option.tsx';
+@source '../ui/QrCode.tsx';
+@source '../ui/Question.tsx';
+@source '../ui/ShareSheet.tsx';
+@source '../ui/SheetImpl.tsx';
+@source '../ui/ToastView.tsx';
+@source '../ui/Toggles.tsx';

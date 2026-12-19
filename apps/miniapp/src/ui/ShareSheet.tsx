@@ -1,3 +1,4 @@
+import '../styles/lazy.css';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { canShareStory, copyText, saveImage, shareToChannel, shareToChat, shareToStory, treeLink } from '../flows/share.ts';

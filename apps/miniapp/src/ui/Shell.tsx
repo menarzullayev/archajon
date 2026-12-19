@@ -9,7 +9,7 @@ import { IconButton } from './Button.tsx';
 import { Nav, TAB_ROUTES } from './Nav.tsx';
 import { GateWall, OfflineBanner } from './States.tsx';
 import { ToastProvider } from './Toast.tsx';
-import { useApplyScheme } from './Toggles.tsx';
+import { useApplyScheme } from './scheme.ts';
 
 /** The per-screen app bar (Stitch): the screen's title (+ a back arrow only where Telegram draws none). `Screen` portals its <h1> into `slot`; `Back` sets `setBack`.
  *  `tab`: the screen is one of the five tabs (the tab bar is shown, so a screen's action sits in its content, not pinned). */

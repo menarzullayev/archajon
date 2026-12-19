@@ -8,7 +8,7 @@ import { useI18n } from '../i18n/index.tsx';
 import { ScenePine } from './art.tsx';
 import { Button } from './Button.tsx';
 import { Icon } from './icons.tsx';
-import { GateSheet } from './GateSheet.tsx';
+import { GateSheet } from './GateSheetLazy.tsx';
 import { Screen } from './Screen.tsx';
 
 /** Loading placeholder: card-shaped shimmer rows; the sweep stops under prefers-reduced-motion (global CSS rule). */

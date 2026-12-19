@@ -4,19 +4,19 @@ import { createMemoryRouter, Navigate, RouterProvider } from 'react-router';
 import { BootProvider } from './boot.tsx';
 import { I18nProvider } from './i18n/index.tsx';
 import { LookProvider } from './look/look.tsx';
-import { Age } from './screens/Age.tsx';
-import { Board } from './screens/Board.tsx';
-import { Consent } from './screens/Consent.tsx';
 import { Home } from './screens/Home.tsx';
 import { Splash } from './screens/Splash.tsx';
-import { Store } from './screens/Store.tsx';
-import { Under13 } from './screens/Under13.tsx';
 import type { TelegramLaunch } from './telegram/index.ts';
 import { Skeleton } from './ui/States.tsx';
 import { Shell } from './ui/Shell.tsx';
 
 // Screens outside the first-run and tree flow load on demand, so the main bundle stays under its budget (scripts/check-bundle.mjs).
 const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(load); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
+const Age = page(() => import('./screens/Age.tsx').then((m) => ({ default: m.Age })));
+const Board = page(() => import('./screens/Board.tsx').then((m) => ({ default: m.Board })));
+const Consent = page(() => import('./screens/Consent.tsx').then((m) => ({ default: m.Consent })));
+const Store = page(() => import('./screens/Store.tsx').then((m) => ({ default: m.Store })));
+const Under13 = page(() => import('./screens/Under13.tsx').then((m) => ({ default: m.Under13 })));
 const Guess = page(() => import('./screens/Guess.tsx').then((m) => ({ default: m.Guess })));
 const Account = (n: 'Profile' | 'Settings' | 'DataScreen' | 'Help' | 'About' | 'Blocked') => page(() => import('./screens/Account.tsx').then((m) => ({ default: m[n] })));
 const Profile = Account('Profile'), Settings = Account('Settings'), DataScreen = Account('DataScreen'), Help = Account('Help'), About = Account('About'), Blocked = Account('Blocked');
