@@ -6,7 +6,7 @@ import { I18nProvider, useI18n } from '../i18n/index.tsx';
 import { Tree } from './Tree.tsx';
 
 const h = vi.hoisted(() => ({
-  scene: { setFriends: vi.fn(), setStars: vi.fn(), setRibbon: vi.fn(), setPlaceLabel: vi.fn(), skipIntro: vi.fn(), dispose: vi.fn() },
+  scene: { setFriends: vi.fn(), setStars: vi.fn(), setRibbon: vi.fn(), setPlaceLabel: vi.fn(), celebrate: vi.fn(), skipIntro: vi.fn(), dispose: vi.fn() },
   createGlowScene: vi.fn(),
 }));
 vi.mock('./glowScene.ts', () => ({ createGlowScene: h.createGlowScene }));
@@ -38,5 +38,17 @@ describe('Tree glow scene wiring', () => {
     await waitFor(() => expect(h.scene.setRibbon).toHaveBeenCalledWith('Ты (Aziz)'));
     expect(h.scene.setPlaceLabel).toHaveBeenCalledWith('Пустое место: позови друга');
     expect(h.createGlowScene).toHaveBeenCalledTimes(1);
+  });
+  it('passes the tier moment to the scene when the owner crosses a tier', async () => {
+    const { rerender } = render(<I18nProvider><Tree ornaments={[]} celebrate={null} /></I18nProvider>);
+    await waitFor(() => expect(h.createGlowScene).toHaveBeenCalledTimes(1));
+    expect(h.scene.celebrate).not.toHaveBeenCalled();
+    rerender(<I18nProvider><Tree ornaments={[]} celebrate={15} /></I18nProvider>);
+    expect(h.scene.celebrate).toHaveBeenCalledTimes(1);
+    expect(h.scene.celebrate).toHaveBeenCalledWith(15);
+    rerender(<I18nProvider><Tree ornaments={[]} celebrate={null} /></I18nProvider>);
+    rerender(<I18nProvider><Tree ornaments={[]} celebrate={25} /></I18nProvider>);
+    expect(h.scene.celebrate).toHaveBeenLastCalledWith(25);
+    expect(h.scene.celebrate).toHaveBeenCalledTimes(2);
   });
 });
