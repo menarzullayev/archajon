@@ -1,0 +1,4 @@
+/* the owner's tier moment card (owner decision 33): fades in over the scene, static under reduced motion */
+.tier-moment { border-radius: 28px; animation: tier-moment-in 0.5s var(--motion-ease-out) 0.2s both; }
+.tier-moment-number { font-size: 3.75rem; text-shadow: 0 0 24px rgb(253 187 65 / 0.55); }
+@keyframes tier-moment-in { from { opacity: 0; transform: translateY(10px) scale(0.94); } }

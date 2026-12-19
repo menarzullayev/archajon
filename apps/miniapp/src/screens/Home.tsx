@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
 import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
@@ -19,14 +19,15 @@ import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
-import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
 import { HomeHud } from '../ui/HudLazy.tsx';
 import { telegramPhotoUrl } from '../telegram/index.ts';
-import { TreeReady } from './home/TreeReady.tsx';
-import { TierMoment } from './home/TierMoment.tsx';
+import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
 import { noteSeenTier } from '../tree/celebration.ts';
 import type { CelebrateTier } from '../tree/tiers.ts';
 import { sfx } from '../audio/sfx.ts';
+
+const TierMoment = lazy(() => import('./home/TierMoment.tsx').then((m) => ({ default: m.TierMoment })));
+const TreeReady = lazy(() => import('./home/TreeReady.tsx').then((m) => ({ default: m.TreeReady })));
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
 let treeWasMissing = false; // Home showed "no tree yet" in this run: the next tree with no guesses is a fresh one, so celebrate it once
@@ -91,7 +92,7 @@ export function Home() {
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
   if (treeWasMissing && !celebrated && data.guessCount === 0) {
-    return <TreeReady treeId={data.id} ownerName={data.ownerName} title={data.title} onDone={() => { treeWasMissing = false; setCelebrated(true); }} />;
+    return <Suspense fallback={null}><TreeReady treeId={data.id} ownerName={data.ownerName} title={data.title} onDone={() => { treeWasMissing = false; setCelebrated(true); }} /></Suspense>;
   }
   return (
     <>
@@ -131,7 +132,7 @@ export function Home() {
         </div>
       </section>
       </NightScene>
-      {moment && <TierMoment tier={moment.tier} treeId={data.id} ownerName={data.ownerName} title={data.title} onClose={() => setMoment(null)} />}
+      {moment && <Suspense fallback={null}><TierMoment tier={moment.tier} treeId={data.id} ownerName={data.ownerName} title={data.title} onClose={() => setMoment(null)} /></Suspense>}
       <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (

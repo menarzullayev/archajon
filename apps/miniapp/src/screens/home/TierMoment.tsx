@@ -1,3 +1,4 @@
+import './TierMoment.css';
 import { shareToStory, saveImage, treeLink } from '../../flows/share.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import type { Key } from '../../i18n/translate.ts';
@@ -36,8 +37,8 @@ export function TierMoment({ tier, treeId, ownerName, title, onClose }: { tier: 
   return (
     <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-5">
       <section data-testid="tier-moment" role="dialog" aria-modal="false" aria-label={text}
-        className="tier-moment pointer-events-auto w-full max-w-sm rounded-[28px] border border-white/20 bg-bg/70 p-6 text-center text-ink shadow-sheet backdrop-blur-xl">
-        <p data-testid="tier-number" className="m-0 font-heading text-6xl leading-none font-black text-accent-text tabular-nums [text-shadow:0_0_24px_rgb(253_187_65/0.55)]">{tier}</p>
+        className="tier-moment pointer-events-auto w-full max-w-sm border border-white/20 bg-bg/70 p-6 text-center text-ink shadow-sheet backdrop-blur-xl">
+        <p data-testid="tier-number" className="tier-moment-number m-0 font-heading leading-none font-black text-accent-text tabular-nums">{tier}</p>
         <p data-testid="tier-text" className="m-0 mt-3 font-heading text-xl leading-snug font-black">{text}</p>
         <div className="mt-5 flex flex-col gap-2">
           <Button variant="accent" icon="share" onClick={story}>{t('uiTierStory')}</Button>
