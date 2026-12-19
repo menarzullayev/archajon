@@ -1,9 +1,11 @@
 // @vitest-environment node
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
   AURORA_BANDS, PARTICLE_STAR_R,
-  auroraBandDefs, particleStarDots, pointInPolygon, resolveSky, starPolygon, starfieldDots,
+  auroraBandDefs, buildStar, crescentShape, particleStarDots, pointInPolygon, resolveSky, starPolygon, starfieldDots,
 } from './sky.ts';
+import { H } from './sceneKit.ts';
 
 const seeded = (seed: number): (() => number) => {
   let s = seed >>> 0;
@@ -21,6 +23,68 @@ describe('resolveSky', () => {
     expect(resolveSky({ sky: { star: 'snowflake' } })).toEqual({ star: 'snowflake', sky: 'aurora' });
     expect(resolveSky({ sky: { sky: 'none' } })).toEqual({ star: 'particles', sky: 'none' });
     expect(resolveSky({ star: 'neon', sky: 'thin' })).toEqual({ star: 'neon', sky: 'thin' });
+  });
+  it('accepts the crescent star style', () => {
+    expect(resolveSky({ sky: { star: 'crescent' } })).toEqual({ star: 'crescent', sky: 'aurora' });
+    expect(resolveSky({ star: 'crescent', sky: 'moon' })).toEqual({ star: 'crescent', sky: 'moon' });
+  });
+});
+
+describe('buildStar', () => {
+  const starCtx = () => {
+    const scene = new THREE.Scene();
+    return {
+      scene,
+      camera: new THREE.PerspectiveCamera(),
+      haloTex: new THREE.Texture(),
+      Q: { low: false, reduced: false, pixelRatio: 1 },
+      burst: new THREE.Points(),
+      registerMat: () => {},
+    };
+  };
+
+  it('crescent is anchored and positioned like classic, including the bob, scale and burst', () => {
+    const classicCtx = starCtx();
+    const crescentCtx = starCtx();
+    const classic = buildStar('classic', classicCtx);
+    const crescent = buildStar('crescent', crescentCtx);
+    expect(crescent.anchor.x).toBeCloseTo(0);
+    expect(crescent.anchor.y).toBeCloseTo(H + 0.62);
+    expect(crescent.anchor.z).toBeCloseTo(0);
+    expect(crescent.anchor.equals(classic.anchor)).toBe(true);
+
+    const t = 0.4;
+    classic.update(t, 0.016, 1, 0);
+    crescent.update(t, 0.016, 1, 0);
+    const classicObj = classicCtx.scene.children[0]!;
+    const crescentObj = crescentCtx.scene.children[0]!;
+    expect(crescentObj.position.x).toBeCloseTo(classicObj.position.x);
+    expect(crescentObj.position.y).toBeCloseTo(classicObj.position.y);
+    expect(crescentObj.position.z).toBeCloseTo(classicObj.position.z);
+    expect(crescentObj.position.y).toBeCloseTo(H + 0.62 + Math.sin(t * 1.6) * 0.03);
+    expect(crescentObj.scale.x).toBeCloseTo(classicObj.scale.x);
+    expect(crescentObj.rotation.y).toBeCloseTo(classicObj.rotation.y);
+    expect(crescentCtx.burst.position.equals(classicCtx.burst.position)).toBe(true);
+    expect(crescentCtx.burst.position.y).toBeCloseTo(crescentObj.position.y);
+
+    crescent.dispose();
+    expect(crescentCtx.scene.children).toHaveLength(0);
+  });
+});
+
+describe('crescentShape', () => {
+  it('stays inside the outer circle, outside the inner bite circle, and closes', () => {
+    const R = 0.4, r = 0.33, dx = 0.17, dy = 0.07, eps = 1e-6;
+    const shape = crescentShape(R, r, dx, dy);
+    const pts = shape.getPoints(48);
+    expect(pts.length).toBeGreaterThan(8);
+    for (const p of pts) {
+      expect(Math.hypot(p.x, p.y)).toBeLessThanOrEqual(R + eps);
+      expect(Math.hypot(p.x - dx, p.y - dy)).toBeGreaterThanOrEqual(r - eps);
+    }
+    const first = pts[0]!, last = pts[pts.length - 1]!;
+    expect(Math.hypot(first.x - last.x, first.y - last.y)).toBeLessThan(1e-6);
+    expect(shape.curves.length).toBeGreaterThanOrEqual(2);
   });
 });
 

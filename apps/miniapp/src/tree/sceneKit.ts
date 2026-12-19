@@ -82,10 +82,16 @@ export function starShape(outer: number): THREE.Shape {
   s.closePath();
   return s;
 }
-export function crescentShape(R: number, r: number, d: number): THREE.Shape {
-  const x = (d * d + R * R - r * r) / (2 * d); const y = Math.sqrt(Math.max(R * R - x * x, 0)); const t = Math.atan2(y, x);
+/** Outer disc (R at the origin) minus an inner disc (r centred at dx, dy), joined at the two circle intersections. */
+export function crescentShape(R: number, r: number, dx: number, dy = 0): THREE.Shape {
+  const d = Math.hypot(dx, dy); const phi = Math.atan2(dy, dx);
+  const a = (d * d + R * R - r * r) / (2 * d); const h = Math.sqrt(Math.max(R * R - a * a, 0));
+  const beta = Math.atan2(h, a); const psi = Math.atan2(h, a - d);
   const s = new THREE.Shape();
-  s.moveTo(x, y); s.absarc(0, 0, R, t, Math.PI * 2 - t, false); s.absarc(d, 0, r, Math.atan2(-y, x - d), Math.atan2(y, x - d), true); s.closePath();
+  s.moveTo(Math.cos(phi + beta) * R, Math.sin(phi + beta) * R);
+  s.absarc(0, 0, R, phi + beta, phi + Math.PI * 2 - beta, false);
+  s.absarc(dx, dy, r, phi - psi, phi + psi, true);
+  s.closePath();
   return s;
 }
 export function sparkleShape(r: number): THREE.Shape {
