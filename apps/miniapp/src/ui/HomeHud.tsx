@@ -31,14 +31,14 @@ function Round({ label, onClick, badge, children, testId }: { label: string; onC
   return (
     // the name is real (screen-reader-only) text, not aria-label: axe's label-content-name-mismatch flagged the visible badge digit against an aria-label
     <button type="button" title={label} data-testid={testId} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
-      className="press relative grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-bg/45 text-ink shadow-sheet backdrop-blur-md">
+      className="press glass-chip relative grid h-11 w-11 place-items-center rounded-full text-ink">
       {children}
       <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
       {badge ? <span aria-hidden className="absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
     </button>
   );
 }
-const G = ({ icon: I }: { icon: Glyph }) => <I size={24} weight="duotone" aria-hidden />;
+const G = ({ icon: I }: { icon: Glyph }) => <I size={24} aria-hidden />;
 
 /** Counts from the last shown value to the new one (the points change after a reward). */
 function useCountUp(value: number): [number, boolean] {
@@ -115,13 +115,13 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
         <Round label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
       </div>
       <div data-testid="hud-right" className="pointer-events-auto absolute top-2 right-edge z-20 flex flex-col items-end gap-2">
-        <div className="flex h-11 items-center rounded-full border border-white/15 bg-bg/45 p-1 shadow-sheet backdrop-blur-md">
+        <div className="glass-chip flex h-11 items-center rounded-full p-1">
           <button type="button" aria-label={t('uiProfileHubTitle')} data-testid="hud-profile" onClick={() => { sfx.tap(); ready ? go('/profile') : setOpen('needTree'); }} className="press rounded-full">
             {photo && photoOk ? <img src={photo} alt="" width={34} height={34} onError={() => setPhotoOk(false)} className="h-[34px] w-[34px] rounded-full object-cover" /> : <BaubleAvatar name={name} size={34} />}
           </button>
           <button type="button" aria-label={`${t('uiWalletTitle')}: ${points}`} data-testid="hud-wallet" onClick={() => { sfx.tap(); ready ? go('/wallet') : setOpen('needTree'); }}
             className={`press flex h-9 items-center gap-1 rounded-full px-2 font-heading text-[15px] font-black tabular-nums ${flash ? 'text-accent-text' : ''}`}>
-            <Lightning size={18} weight="duotone" aria-hidden className="text-accent-text" />{points}
+            <Lightning size={18} aria-hidden className="text-accent-text" />{points}
           </button>
         </div>
         <Round label={t('uiInboxTitle')} testId="hud-inbox" badge={unread} onClick={() => setOpen('inbox')}><G icon={Bell} /></Round>
@@ -132,7 +132,7 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
       <Sheet open={open === 'inbox'} onOpenChange={close} title={t('uiInboxTitle')}>
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <Bell size={44} weight="duotone" aria-hidden className="text-accent-text" />
+            <Bell size={44} aria-hidden className="text-accent-text" />
             <p className="m-0 text-muted">{t(ready ? 'uiInboxEmpty' : 'uiInboxEmptyNew')}</p>
             {!ready && <Button variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>}
           </div>
@@ -141,7 +141,7 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
             {items.map((i) => { const k = KIND[i.kind]; return (
               <li key={i.id} className="list-none">
                 <button type="button" onClick={() => go(i.kind === 'news' && i.link ? i.link : k.to)} className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface px-3 py-2 text-start">
-                  <k.icon size={26} weight="duotone" aria-hidden className="shrink-0 text-accent-text" />
+                  <k.icon size={26} aria-hidden className="shrink-0 text-accent-text" />
                   <span className="min-w-0 flex-1 font-semibold">{itemText(i, t)}</span>
                   <span className="shrink-0 text-xs text-muted">{ago(i.at, lang)}</span>
                   {!i.read && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />}
@@ -154,12 +154,12 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
 
       <Sheet open={open === 'music'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiMusicLabel')}>
         <div className="flex min-h-14 items-center gap-3 rounded-(--radius-base) bg-surface px-4">
-          <MusicNotes size={24} weight="duotone" aria-hidden className="text-accent-text" />
+          <MusicNotes size={24} aria-hidden className="text-accent-text" />
           <label htmlFor="hud-music-on" className="min-w-0 flex-1 font-semibold">{t('uiMusicLabel')}</label>
           <Switch.Root id="hud-music-on" checked={!musicMuted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
         </div>
         <Radio.Root value={musicMuted ? '' : track} onValueChange={(v) => { audio.unlock(); audio.setTrack(v as Track); haptic.select(); }} aria-label={t('uiMusicLabel')} className="flex flex-col gap-2">
-          {TRACKS.map((k) => <ChoiceRow key={k} value={k} compact leading={<MusicNotes size={22} weight="duotone" aria-hidden className="text-accent-text" />}>{t(TRACK_KEYS[k])}</ChoiceRow>)}
+          {TRACKS.map((k) => <ChoiceRow key={k} value={k} compact leading={<MusicNotes size={22} aria-hidden className="text-accent-text" />}>{t(TRACK_KEYS[k])}</ChoiceRow>)}
         </Radio.Root>
       </Sheet>
 
@@ -171,7 +171,7 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
 
       <Sheet open={open === 'needTree' || open === 'firstTask'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t(open === 'firstTask' ? 'uiTasksTitle' : 'uiProfileHubTitle')}>
         <div className="flex flex-col items-center gap-3 py-2 text-center">
-          <TreeEvergreen size={44} weight="duotone" aria-hidden className="text-accent-text" />
+          <TreeEvergreen size={44} aria-hidden className="text-accent-text" />
           <p className="m-0 font-semibold">{t(open === 'firstTask' ? 'uiFirstTaskTitle' : 'uiNeedTreeFirst')}</p>
           <Button variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>
         </div>

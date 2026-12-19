@@ -23,7 +23,8 @@ export function Shell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { boot } = useBoot();
-  const showBar = pathname !== '/' && !isTreeScene(pathname); // the splash, the Archa tab and the making of the tree are full-bleed scenes with their own top row
+  const treeScene = isTreeScene(pathname);
+  const showBar = pathname !== '/' && !treeScene; // the splash, the Archa tab and the making of the tree are full-bleed scenes with their own top row
   const tab = TAB_ROUTES.includes(pathname);
   useEffect(() => { if (boot.status === 'ready') applyFullscreen(wantsFullscreen(screenMode(), pathname)); }, [pathname, boot.status]);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
@@ -32,7 +33,9 @@ export function Shell() {
   const gated = tab && pathname !== '/home' && boot.status === 'ready';
   const gate = useGate(gated);
   const walled = gated && gate.open === false;   // a disabled query still returns what other screens cached: only look when this route needs the gate
-  useApplyScheme(isTreeScene(pathname));
+  useApplyScheme(treeScene);
+  // look themes style tree scenes (dark hero) and ordinary pages (light palette) differently; the attribute is CSS-only
+  useEffect(() => { document.documentElement.dataset.lookScene = treeScene ? 'tree' : 'page'; }, [treeScene]);
   return (
     <ToastProvider>
       {/* the first tap anywhere starts the music (browser autoplay rule) */}

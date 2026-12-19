@@ -32,7 +32,7 @@ const TOPIC_DESC: Record<Topic, Key> = {
 const BANKED: readonly Topic[] = TOPICS.filter((x) => x !== 'mixed' && x !== 'own');
 const POOL = 50;   // the API's list limit: ten questions + forty for "another question" and the bank
 const emoji = (topic: Topic) => `${import.meta.env.BASE_URL}emoji/topic-${topic}.webp`;
-const PANEL = 'relative z-10 mx-edge mb-2 flex flex-col gap-3 rounded-[28px] border border-white/15 bg-bg/70 p-4 shadow-sheet backdrop-blur-xl';
+const PANEL = 'glass-panel glass-panel-strong relative z-10 mx-edge mb-2 flex flex-col gap-3 p-4';
 
 /** Topic -> 10 questions (answers saved per step) -> name -> POST /v1/trees, all on the night scene with the tree on top (owner decisions 24-28). */
 export function Create() {
@@ -80,8 +80,8 @@ export function Create() {
   );
   const title = (text: string, hint?: string) => (
     <div className="relative z-10 px-edge pt-2 text-center">
-      <h1 ref={heading} tabIndex={-1} className="m-0 font-heading text-h2 leading-tight font-black outline-none">{text}</h1>
-      {hint && <p className="m-0 mt-1 text-sm font-bold text-muted">{hint}</p>}
+      <h1 ref={heading} tabIndex={-1} className="m-0 font-heading text-h2 leading-tight font-black text-snow outline-none">{text}</h1>
+      {hint && <p className="m-0 mt-1 text-sm font-bold text-snow/85">{hint}</p>}
     </div>
   );
 
@@ -137,8 +137,8 @@ export function Create() {
         <>
           <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
           <div className="grid grid-cols-2 gap-2">
-            <Tool label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} weight="duotone" aria-hidden /></Tool>
-            <Tool label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} weight="duotone" aria-hidden /></Tool>
+            <Tool label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
+            <Tool label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
           </div>
           {pool.length > 0 && (
             <div className="flex flex-col gap-2">
@@ -204,7 +204,7 @@ function BankSheet({ open, onOpenChange, pool, onPick }: { open: boolean; onOpen
   return (
     <Sheet open={open} onOpenChange={(o) => { if (!o) setFind(''); onOpenChange(o); }} title={t('uiQBank')}>
       <label className="flex min-h-12 items-center gap-2 rounded-(--radius-base) bg-surface px-3">
-        <MagnifyingGlass size={20} weight="duotone" aria-hidden className="text-muted" />
+        <MagnifyingGlass size={20} aria-hidden className="text-muted" />
         <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('uiQSearch')} aria-label={t('uiQSearch')} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" />
       </label>
       {shown.length === 0 ? <p className="m-0 text-center text-muted">{t('uiQNothing')}</p> : (

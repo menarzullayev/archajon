@@ -3,6 +3,7 @@ import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { createMemoryRouter, Navigate, RouterProvider } from 'react-router';
 import { BootProvider } from './boot.tsx';
 import { I18nProvider } from './i18n/index.tsx';
+import { LookProvider } from './look/look.tsx';
 import { Age } from './screens/Age.tsx';
 import { Board } from './screens/Board.tsx';
 import { Consent } from './screens/Consent.tsx';
@@ -34,6 +35,7 @@ const loadCreate = () => import('./screens/Create.tsx');
 const Create = page(() => loadCreate().then((m) => ({ default: m.Create })));
 if (typeof window !== 'undefined') window.setTimeout(() => { void loadCreate().catch(() => {}); }, 2500);
 const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
+const Workshop = page(() => import('./screens/Workshop.tsx').then((m) => ({ default: m.Workshop })));
 
 export function App({ launch }: { launch: TelegramLaunch }) {
   const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } }), []);
@@ -50,6 +52,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/board', element: <Board /> },
       { path: '/store', element: <Store /> },
       { path: '/tree/settings', element: <TreeSettings /> },
+      { path: '/workshop', element: <Workshop /> },
       { path: '/letters', element: <Letters /> },
       { path: '/letters/:id', element: <LetterView /> },
       { path: '/letter/new/:treeId', element: <WriteLetter /> },
@@ -78,7 +81,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
-        <BootProvider launch={launch}><RouterProvider router={router} /></BootProvider>
+        <BootProvider launch={launch}><LookProvider><RouterProvider router={router} /></LookProvider></BootProvider>
       </I18nProvider>
     </QueryClientProvider>
   );
