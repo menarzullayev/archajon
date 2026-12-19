@@ -17,9 +17,8 @@ import { Screen } from '../ui/Screen.tsx';
 import { ErrorState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
-export const REGIONS = ['toshkent_sh', 'toshkent_v', 'samarqand', 'buxoro', 'xorazm', 'navoiy', 'qashqadaryo', 'surxondaryo', 'jizzax', 'sirdaryo', 'fargona', 'andijon', 'namangan', 'qoraqalpogiston'] as const;
-export type Region = (typeof REGIONS)[number];
-export const regionKey = (r: string): Key | null => ((REGIONS as readonly string[]).includes(r) ? (`uiRegion_${r}` as Key) : null);
+import { REGIONS, regionKey, type Region } from '../regions.ts';
+export { REGIONS, regionKey, type Region };
 
 /** Stitch 06: country (names from the browser's Intl data, search), the time zone (device zone, changeable from the Intl list) and,
  *  for Uzbekistan, the region that the regional ranking needs. The API has no country field: the country only decides whether the region list shows. */

@@ -1,12 +1,18 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useFeed } from '../../api/hooks.ts';
 import { useBoot } from '../../boot.tsx';
 import { useI18n } from '../../i18n/index.tsx';
+import { regionKey } from '../../regions.ts';
 import { store } from '../../state/storage.ts';
 import { telegramFirstName, telegramPhotoUrl } from '../../telegram/index.ts';
 import { HomeHud } from '../../ui/HudLazy.tsx';
+import { BaubleAvatar } from '../../ui/art.tsx';
 import { canRunGlow, Tree } from '../../tree/Tree.tsx';
+import type { Ornament } from '../../tree/layout.ts';
 import { MAX_PLACES, placesFor } from '../../tree/tiers.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Icon } from '../../ui/icons.tsx';
+import { countdownParts } from './countdown.ts';
 
 const TZ_OFFSET = 5 * 3600e3; // the New Year is counted in Tashkent time (UTC+5, no daylight saving)
 /** The next New Year midnight in Tashkent, as epoch ms, and that year. */
@@ -27,21 +33,88 @@ const SHORT_INTRO = 0.6;
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now());
-  useEffect(() => { const id = window.setInterval(() => setNow(Date.now()), 1000); return () => window.clearInterval(id); }, []);
+  useEffect(() => {
+    let id: number | undefined;
+    const tick = () => setNow(Date.now());
+    const stop = () => { if (id !== undefined) { window.clearInterval(id); id = undefined; } };
+    const start = () => { if (id === undefined && !document.hidden) id = window.setInterval(tick, 1000); };
+    const onVisibility = () => { if (document.hidden) stop(); else { tick(); start(); } };
+    start();
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { stop(); document.removeEventListener('visibilitychange', onVisibility); };
+  }, []);
   return now;
+}
+
+interface FeedEvent { kind: 'tree_created' | 'friends_milestone'; name: string | null; region: string | null; count?: number; at: string }
+
+/** The live feed ("Jonli lenta") of the first screen: one line, rotating every ~4 s with a soft fade; hidden when empty or failed. */
+function FeedTicker() {
+  const { t } = useI18n();
+  const feed = useFeed(true);
+  const events: FeedEvent[] = feed.data?.events ?? [];
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (events.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const id = window.setInterval(() => setIndex((i) => (i + 1) % events.length), 4000);
+    return () => window.clearInterval(id);
+  }, [events.length]);
+  if (events.length === 0) return null;
+  const i = index % events.length;
+  const e = events[i]!;
+  const who = e.name ?? t('uiFeedSomeone');
+  const rk = e.region ? regionKey(e.region) : null;
+  const region = rk ? t(rk) : null;
+  const text = e.kind === 'friends_milestone'
+    ? (region ? t('uiFeedMilestoneFrom', { who, n: e.count ?? 0, region }) : t('uiFeedMilestone', { who, n: e.count ?? 0 }))
+    : (region ? t('uiFeedTreeFrom', { who, region }) : t('uiFeedTree', { who }));
+  return <p key={i} data-testid="feed-ticker" className="feed-in m-0 min-h-5 w-full truncate text-center text-[13px] leading-tight font-extrabold text-ink/90">{text}</p>;
+}
+
+/** The friend who invited the person through a tree link (owner decision 35): name only when the inviter is public by name. */
+function InvitedBanner({ invited, onOpen }: { invited: { name: string | null; treeId: string | null } | null | undefined; onOpen?: ((treeId: string) => void) | undefined }) {
+  const { t } = useI18n();
+  if (!invited) return null;
+  const name = invited.name;
+  const treeId = invited.treeId;
+  return (
+    <div data-testid="invited-banner" className="relative z-10 mx-edge mb-2 flex items-center gap-2.5 rounded-[22px] border border-accent/35 bg-bg/60 px-3 py-2 shadow-sheet backdrop-blur-xl">
+      <BaubleAvatar name={name ?? '?'} size={30} />
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-[13px] leading-tight font-extrabold">{name ? t('uiInvitedBy', { name }) : t('uiInvitedByAnon')}</p>
+        {treeId && onOpen && (
+          <button type="button" data-testid="invited-open" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
+            {name ? t('uiInvitedOpen', { name }) : t('uiInvitedOpenAnon')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const SAMPLE_COUNT = 15;
+/** The fixed localized sample friends for "How does it look?": 15 names, scores descending. */
+function sampleFriends(t: ReturnType<typeof useI18n>['t']): Ornament[] {
+  return t('uiSampleFriends').split(/[,،]/u).map((x) => x.trim()).filter(Boolean).slice(0, SAMPLE_COUNT)
+    .map((displayName, slot) => ({ displayName, score: 10 - Math.floor(slot / 2), slot }));
 }
 
 function Countdown({ now }: { now: number }) {
   const { t } = useI18n();
-  const parts = splitLeft(newYear(now).at - now);
-  const units = ['uiUnitDays', 'uiUnitHours', 'uiUnitMinutes', 'uiUnitSeconds'] as const;
+  const p = countdownParts(new Date(now));
+  if (p.phase === 'congrats') {
+    return <p data-testid="ny-congrats" role="status" className="m-0 py-1 text-center font-heading text-xl leading-tight font-black text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]">{t('uiNyCongrats')}</p>;
+  }
+  const final = p.phase === 'final';
+  const units = final ? (['uiUnitMinutes', 'uiUnitSeconds'] as const) : (['uiUnitDays', 'uiUnitHours', 'uiUnitMinutes', 'uiUnitSeconds'] as const);
+  const parts = final ? [p.minutes, p.seconds] : [p.days, p.hours, p.minutes, p.seconds];
   return (
     <div role="timer" aria-label={`${t('uiToNewYear')}: ${parts.map((n, i) => `${n} ${t(units[i]!)}`).join(' ')}`} className="flex w-full flex-col items-center gap-1.5">
       <div aria-hidden dir="ltr" className="flex gap-2">
         {parts.map((n, i) => (
-          <div key={units[i]} className="flex min-w-15 flex-col items-center rounded-2xl border border-white/15 bg-white/8 px-2 py-1.5">
-            <span key={n} className="tick font-heading text-xl leading-none font-black tabular-nums">{String(n).padStart(2, '0')}</span>
-            <span className="text-[11px] font-bold text-muted">{t(units[i]!)}</span>
+          <div key={units[i]} className={`flex flex-col items-center rounded-2xl border px-2 py-1.5 ${final ? 'min-w-20 border-accent/60 bg-accent/10' : 'min-w-15 border-white/15 bg-white/8'}`}>
+            <span key={n} className={`tick font-heading leading-none font-black tabular-nums ${final ? 'text-3xl text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]' : 'text-xl'}`}>{String(n).padStart(2, '0')}</span>
+            <span className={`text-[11px] font-bold ${final ? 'text-accent-text' : 'text-muted'}`}>{t(units[i]!)}</span>
           </div>
         ))}
       </div>
@@ -110,7 +183,7 @@ export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clam
  *  with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
  *  The tree builds itself up (long on the first visit), then greets the person by name; their name is on the gold ribbon under the star
  *  and 15 glass "?" places wait for friends (decisions 11-17): a tap on one explains it and flashes the main button once. */
-export function NightHome({ players, days, onCreate, ready = false }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean }) {
+export function NightHome({ players, days, onCreate, ready = false, invitedBy = null, onOpenInviter }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean; invitedBy?: { name: string | null; treeId: string | null } | null | undefined; onOpenInviter?: ((treeId: string) => void) | undefined }) {
   const { t } = useI18n();
   const { launch } = useBoot();
   const now = useNow();
@@ -118,13 +191,29 @@ export function NightHome({ players, days, onCreate, ready = false }: { players:
   const [intro] = useState(() => (store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
   const [skip, setSkip] = useState(false);
   const [shown, setShown] = useState(false); // the greeting waits for the tree (the 3D chunk can take a moment on a phone)
+  const [introDone, setIntroDone] = useState(intro <= 0);
+  const [sample, setSample] = useState(false);
   const [hint, setHint] = useState(0); // a tap on an empty place: the explanation shows and the button flashes (its key restarts both)
   const [hintOn, setHintOn] = useState(false);
   useEffect(() => { if (!hint) return undefined; setHintOn(true); const id = window.setTimeout(() => setHintOn(false), 5000); return () => window.clearTimeout(id); }, [hint]);
   useEffect(() => { store.set(INTRO_KEY, '1'); }, []);
+  useEffect(() => {
+    if (introDone) return undefined;
+    if (skip) { setIntroDone(true); return undefined; }
+    if (!shown) return undefined;
+    const id = window.setTimeout(() => setIntroDone(true), intro * 1000);
+    return () => window.clearTimeout(id);
+  }, [shown, skip, intro, introDone]);
+  useEffect(() => {
+    if (!sample) return undefined;
+    const id = window.setTimeout(() => setSample(false), 3000);
+    return () => window.clearTimeout(id);
+  }, [sample]);
+  const sampleOrnaments = sample ? sampleFriends(t) : [];
+  const startSample = () => { if (!introDone || sample) return; setSample(true); };
   return (
     <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
-      tree={{ ornaments: [], placeholders: true, intro, skip, owner: name, onPlace: () => setHint((n) => n + 1), onReady: () => setShown(true) }}
+      tree={{ ornaments: sampleOrnaments, placeholders: !sample, intro, skip, owner: name, onPlace: () => setHint((n) => n + 1), onReady: () => setShown(true) }}
       top={<>
         {/* in full screen the badge sits in Telegram's own top bar, between Close and the menu (owner 2026-12-19); elsewhere it is the first row */}
         <div className="relative z-10 flex items-center justify-center px-24" style={{ marginTop: 'calc(-1 * var(--tg-viewport-content-safe-area-inset-top, 0px))', minHeight: 'max(var(--tg-viewport-content-safe-area-inset-top, 0px), 2.75rem)' }}>
@@ -135,11 +224,17 @@ export function NightHome({ players, days, onCreate, ready = false }: { players:
       band={<>
         <HomeHud ready={ready} name={name ?? ''} photo={telegramPhotoUrl(launch.initData)} onCreate={onCreate} />
         {name && shown && hint === 0 && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
-        {shown && !hintOn && <PlacesCount n={0} className={hint === 0 ? 'places-in' : ''} />}
+        {shown && !hintOn && <PlacesCount n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
         {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
       </>}>
+      <InvitedBanner invited={invitedBy} onOpen={onOpenInviter} />
       <section className="scene-in relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
+        <FeedTicker />
         {days != null && <Countdown now={now} />}
+        <button type="button" data-testid="sample-tree" disabled={!introDone || sample} onPointerDown={(e) => e.stopPropagation()} onClick={startSample}
+          className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-xs font-extrabold text-ink backdrop-blur-md disabled:cursor-default">
+          <Icon name="sparkles" size={15} className="text-accent-text" />{t('uiSampleCta')}
+        </button>
         <Button key={hint} variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{t('uiHomeCreate')}</Button>
         <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
           {([['time', 'uiPromiseTime'], ['free', 'uiPromiseFree'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (

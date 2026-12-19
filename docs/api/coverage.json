@@ -4360,6 +4360,87 @@
           ]
         }
       }
+    },
+    {
+      "id": "AP53",
+      "name": "Birinchi ekran lentasi va taklif (egasi qarori 35, 2026-12-20): GET /v1/feed/recent (oxirgi 48 soatdagi yangi archalar va 5/10/15/25/40 do'st bosqichlari, eng yangisi birinchi, ko'pi 20 ta; ism faqat reytingda ommaviy ko'rinadigan odamda, aks holda null; id/username/archa id chiqmaydi; o'z voqealari chiqmaydi; 30 s kesh; shartlar qabul qilinmasa ham ochiq), GET /v1/me javobiga invitedBy {name, treeId} (taklif qilgan do'st, ism xuddi shu qoida bilan)",
+      "securityCritical": false,
+      "cells": {
+        "route": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/api/src/routes/feed.ts::app.get('/v1/feed/recent'",
+            "grep:services/api/src/app.ts::invitedBy"
+          ]
+        },
+        "validation": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field"
+          ]
+        },
+        "auth": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/security.test.ts::every /v1 and admin operation refuses a call without a session, with a forged token or with an expired one"
+          ]
+        },
+        "errors": {
+          "status": "na",
+          "why": "no parameters and no error branches beyond auth; an empty feed is an empty list"
+        },
+        "effect": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/feed.test.ts::a new public tree comes with the first name, the region code and no ids, usernames or tree ids",
+            "test:services/api/test/feed.test.ts::friends milestones fire at 5, 10, 15, 25 and 40 guesses, newest first, with the owner and region",
+            "test:services/api/test/feed.test.ts::names the inviter and their tree when the inviter is public"
+          ]
+        },
+        "caller": {
+          "status": "ok",
+          "evidence": [
+            "grep:apps/miniapp/src/api/hooks.ts::/v1/feed/recent",
+            "grep:apps/miniapp/src/screens/home/NightHome.tsx::data-testid=\"feed-ticker\"",
+            "grep:apps/miniapp/src/screens/Home.tsx::invitedBy"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:services/api/test/feed.test.ts::hidden and non-public people come back with name null (the region stays)",
+            "test:services/api/test/feed.test.ts::a hidden owner keeps the milestone but loses the name",
+            "test:services/api/test/feed.test.ts::only events from the last 48 hours come back",
+            "test:services/api/test/feed.test.ts::returns at most 20 events",
+            "test:services/api/test/feed.test.ts::and the cache still filters per viewer",
+            "test:services/api/test/feed.test.ts::hides the name of a hidden or non-public inviter but keeps the tree id",
+            "test:services/api/test/feed.test.ts::when the inviter"
+          ]
+        },
+        "race": {
+          "status": "na",
+          "why": "read-only queries; the 30 s cache is one in-memory value per process and filters per viewer, nothing shared to serialise"
+        },
+        "mutation": {
+          "status": "na",
+          "why": "not money or security critical: the feed and invite info are read-only; name privacy is enforced in the query and covered by the hidden/non-public tests"
+        },
+        "openapi": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/openapi.json::/v1/feed/recent",
+            "grep:docs/api/openapi.json::invitedBy",
+            "test:services/api/test/openapi.test.ts::the committed docs/api/openapi.json is exactly what the code generates",
+            "test:services/api/test/contract.test.ts::every documented operation answers with a body that matches its response schema"
+          ]
+        },
+        "ops": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/api/STATUS.md::AP53"
+          ]
+        }
+      }
     }
   ]
 }

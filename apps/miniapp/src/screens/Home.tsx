@@ -38,8 +38,10 @@ export function Home() {
   // onboarding v2: the server's gate decides. Before the terms and age are in, the person sees the first screen (no tree, the numbers) and is asked only when they press "make my tree".
   const gate = useGate(ready);
   const gateOpen = gate.open === true;
-  const me = useMe(ready && gate.open === false);
   const tree = useMyTree(ready && gateOpen);
+  // the inviter of the first screen comes with /v1/me: needed before the terms and when there is no tree yet
+  const firstScreen = ready && (gate.open === false || (gateOpen && tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND'));
+  const me = useMe(firstScreen);
   const friendTree = parseTreeParam(launch.startParam);
   const daily = useDaily(ready && gateOpen && !tree.error);
   const balance = useBalance(ready && gateOpen && !tree.error);
@@ -66,13 +68,13 @@ export function Home() {
     treeWasMissing = true;
     return (
       <>
-        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} />
+        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} />
         <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => navigate('/create')} />
       </>
     );
   }
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);

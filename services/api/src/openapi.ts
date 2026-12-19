@@ -74,7 +74,7 @@ export const Responses = {
     restricted: z.boolean(),
   }),
   stats: z.object({ players: z.number().int().nullable().describe('People with a personal tree, only above 1 000, else null'), days: z.number().int().nullable().describe('Days to 1 January (Tashkent), only from 45 days out up to 30 December, else null') }),
-  me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), timezone: z.string(), hasTree: z.boolean() }),
+  me: z.object({ id: z.number().int(), firstName: z.string(), username: z.string().nullable(), region: z.string().nullable(), languageCode: z.string(), timezone: z.string(), hasTree: z.boolean(), invitedBy: z.object({ name: z.string().nullable(), treeId: treeId.nullable() }).nullable().describe('Who invited the caller through a tree link; name only when that person is public by name; treeId of the inviter\'s personal tree, or null') }),
   mePut: z.object({ region: z.string().nullable(), languageCode: z.string(), timezone: z.string() }),
   questions: z.object({ questions: z.array(z.object({ id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   treeCreated: z.object({ id: treeId }),
@@ -178,6 +178,12 @@ export const Responses = {
     /** from the ledger; null while the ledger cannot be reached */
     rewards: z.object({ credited: z.number().int(), points: z.number().int() }).nullable(),
   }),
+  feedRecent: z.object({
+    events: z.array(z.object({
+      kind: z.enum(['tree_created', 'friends_milestone']), name: z.string().nullable(), region: z.string().nullable(),
+      count: z.number().int().optional().describe('friends_milestone: the milestone reached (5, 10, 15, 25, 40)'), at: date,
+    })),
+  }),
   /** the notifications centre (owner decision 20): waiting rewards first, then events and app news, newest first; `unread` counts what is newer than the last "read" */
   notifications: z.object({
     items: z.array(z.object({
@@ -206,6 +212,7 @@ export const OPS: Op[] = [
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'BANNED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'OIDC_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/me', tag: 'profile', summary: 'The caller\'s profile', auth: 'session', status: 200, response: Responses.me },
   { method: 'get', path: '/v1/stats', tag: 'profile', summary: 'The numbers of the first screen: players (above 1 000) and days to New Year. Open before the terms are accepted; cached 5 minutes', auth: 'session', status: 200, response: Responses.stats },
+  { method: 'get', path: '/v1/feed/recent', tag: 'profile', summary: 'Live feed of the first screen: new trees and friend-count milestones (5, 10, 15, 25, 40) from the last 48 h, newest first, at most 20. The first name only when the person is shown by name publicly, otherwise null; never ids, usernames or tree ids; cached 30 s; open before the terms are accepted', auth: 'session', status: 200, response: Responses.feedRecent },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region, language and/or the device time zone (IANA; moves the still closed wishes once)', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_TIMEZONE'), ...E(429, 'TIMEZONE_LIMIT') } },
   { method: 'get', path: '/v1/me/consents', tag: 'consent', summary: 'Required legal text versions, the latest decision per kind, whether terms and privacy are accepted at the required version, and the age band', auth: 'session', status: 200, response: Responses.consents },
   { method: 'post', path: '/v1/me/consents', tag: 'consent', summary: 'Record accepting or revoking terms, privacy or marketing at the required version (append-only; created=false when the latest decision is the same)', auth: 'session', body: ConsentBody, status: 201, response: Responses.consentRecorded,

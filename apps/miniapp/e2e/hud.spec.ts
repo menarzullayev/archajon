@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { AUTH, DAILY, TREE, launchHash, mockApi, onboarded } from './harness.ts';
-import { chooseLook } from './screens.ts';
+import { FEED, chooseLook } from './screens.ts';
 
 // Owner decisions 18-23 (2026-12-19): the home buttons in two columns, a tune picker, a quick language sheet, the notifications centre,
 // the profile + points pill, and the same buttons for a new person (their sheets lead to "make my tree").
@@ -98,5 +98,23 @@ test('the columns fit a short phone in every language without covering the quest
     expect(right!.y).toBeGreaterThanOrEqual(h1!.y + h1!.height - 1);
     expect(right!.y + right!.height).toBeLessThanOrEqual(panel!.y + 1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
+  }
+});
+
+test('live feed ticker stays on one line at 360 px in all seven languages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 360, height: 650 });
+  for (const lang of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+    await chooseLook(page, 'dark', lang);
+    await onboarded(page);
+    await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { status: 404, json: { error: 'NOT_FOUND' } }, 'GET /v1/feed/recent': FEED });
+    await page.goto(`/${launchHash()}`);
+    const ticker = page.getByTestId('feed-ticker');
+    await expect(ticker).toBeVisible();
+    await expect(ticker).toContainText('Dilnoza');
+    const m = await ticker.evaluate((el) => { const cs = getComputedStyle(el); return { h: el.getBoundingClientRect().height, lh: parseFloat(cs.lineHeight), ws: cs.whiteSpace }; });
+    expect(m.ws, lang).toBe('nowrap');
+    expect(m.h, lang).toBeLessThanOrEqual(m.lh * 1.5);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), lang).toBe(true);
   }
 });
