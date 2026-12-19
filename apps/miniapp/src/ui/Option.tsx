@@ -17,10 +17,10 @@ export function Option({ value, index, children, mark }: { value: string; index?
 /** A compact single-choice row with a check mark at the end (language, age). */
 export function ChoiceRow({ value, leading, children, badge, compact = false }: { value: string; leading?: ReactNode; children: ReactNode; badge?: ReactNode; compact?: boolean }) {
   return (
-    <Radio.Item value={value} className={`press flex w-full items-center gap-3 rounded-(--radius-base) border-2 border-transparent bg-surface px-4 py-2 text-start ${compact ? 'min-h-12 text-base' : 'min-h-option text-lg'} data-[state=checked]:border-accent data-[state=checked]:bg-surface-2`}>
+    <Radio.Item value={value} className={`press flex w-full items-center rounded-(--radius-base) border-2 border-transparent bg-surface py-2 text-start ${compact ? 'relative min-h-12 gap-2 px-2 text-base' : 'min-h-option gap-3 px-4 text-lg'} data-[state=checked]:border-accent data-[state=checked]:bg-surface-2`}>
       {leading}
-      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{children}{badge}</span>
-      <Radio.Indicator aria-hidden className="text-accent-text"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-4 9.200 2.800 2.800L16 9.500" /></svg></Radio.Indicator>
+      <span className={`flex min-w-0 flex-1 items-center gap-x-2 gap-y-1 ${compact ? 'flex-nowrap whitespace-nowrap' : 'flex-wrap'}`}>{children}{badge}</span>
+      <Radio.Indicator aria-hidden className={compact ? 'absolute end-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-accent text-accent-ink' : 'text-accent-text'}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={compact ? 'h-3 w-3' : undefined}><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-4 9.200 2.800 2.800L16 9.500" /></svg></Radio.Indicator>
     </Radio.Item>
   );
 }
