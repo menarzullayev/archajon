@@ -1,5 +1,6 @@
 // Second round: rules the full mutation run showed were not protected.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { telegramFiles } from '../src/media-scan.js';
 import { reconcileTelegram } from '../src/reconcile-telegram.js';
 import type { HandlerCtx, MaintenancePort } from '../src/scheduler.js';

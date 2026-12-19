@@ -1,5 +1,6 @@
 // W2 (ARCHA.41/42/45): core.notify_opened_letters() run by the worker every minute queues ONE silent-capable push per owner when the wishes box has opened.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';
 import { mediaDir, quiet, realPort, uid } from './helpers.js';
 

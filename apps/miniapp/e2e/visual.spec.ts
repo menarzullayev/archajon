@@ -21,7 +21,8 @@ const overflowing = (page: Page) => page.evaluate(() => {
 
 for (const [theme, lang] of LOOKS) {
   test.describe(`${theme}-${lang}`, () => {
-    for (const screen of SCREENS.filter((s) => !s.freshLang || lang === 'uz')) {
+    // a night screen draws the same dark picture in the light look: its light run stays only in Uzbek, where it proves the night override (owner 2026-12-19, CI speed)
+    for (const screen of SCREENS.filter((s) => (!s.freshLang || lang === 'uz') && !(s.night && theme === 'light' && lang !== 'uz'))) {
       test(screen.name, async ({ page }) => {
         await chooseLook(page, theme, lang, !screen.freshLang);
         await screen.open(page);

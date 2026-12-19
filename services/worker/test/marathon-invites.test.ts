@@ -1,5 +1,6 @@
 // ARCHA.62 B6: the second daily marathon, "most invites": counted by the referrals of that local day, closed by the same core.close_marathons(), paid under its own ledger reason.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
 import { httpLedgerCredit, payRewards } from '../src/rewards.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';

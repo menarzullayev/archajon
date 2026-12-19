@@ -1,5 +1,6 @@
 import postgres from 'postgres';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { nextRun } from '../src/cron.js';
 import { HANDLERS, createScheduler, type MaintenancePort } from '../src/scheduler.js';
 

@@ -1,6 +1,7 @@
 // Every schedule and every outbox reaction on REAL databases, each on its own schema role (the way production connects).
 // The other tests use fake ports; this file is what proves the SQL the worker sends is allowed for the role that sends it.
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler } from '../src/outbox-consumer.js';
 import { HANDLERS, createScheduler } from '../src/scheduler.js';

@@ -4,8 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vites
 import { createApp, MAX_BODY_BYTES } from '../src/app.ts';
 import { connect } from '../src/db.ts';
 import { HttpLedgerClient } from '../src/ledger-client.ts';
-import { BOT_TOKEN, SESSION_KEY, call, initDataFor, makeEnv, mkUser, reset, type Env } from './helpers.ts';
-import { inject } from 'vitest';
+import { BOT_TOKEN, SESSION_KEY, call, initDataFor, makeEnv, mkUser, reset, type Env, workerUrl } from './helpers.ts';
 
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
@@ -18,7 +17,7 @@ describe('health, errors, limits', () => {
   });
 
   it('GET /health reports 503 when the database is unreachable', async () => {
-    const dead = connect(inject('coreUrl').replace(/:\d+\//, ':1/'));
+    const dead = connect(workerUrl('coreUrl').replace(/:\d+\//, ':1/'));
     const app = createApp({ sql: dead, config: env.config, ledger: env.ledger, now: Date.now });
     const res = await app.request('/health');
     expect(res.status).toBe(503);
@@ -43,7 +42,7 @@ describe('health, errors, limits', () => {
   });
 
   it('turns internal failures into a bare 500 without stack traces or messages', async () => {
-    const broken = connect(inject('coreUrl'));
+    const broken = connect(workerUrl('coreUrl'));
     const app = createApp({ sql: broken, config: env.config, ledger: env.ledger, now: () => env.clock.ms });
     const t = await mkUser(env, 1);
     await broken.end();

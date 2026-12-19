@@ -1,5 +1,6 @@
 // FLOWS-1 (achievements by name) and marketing source purchases, on REAL databases with the roles production uses.
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { outboxHandler } from '../src/outbox-consumer.js';
 import { quiet, realPort, uid } from './helpers.js';
 

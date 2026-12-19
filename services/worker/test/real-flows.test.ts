@@ -1,7 +1,8 @@
 // Whole flows on real databases, every schema on its own role: export, letter-media scan, file sweep, account deletion cascade, Stars reconciliation.
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler, pumpOutboxes } from '../src/outbox-consumer.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';

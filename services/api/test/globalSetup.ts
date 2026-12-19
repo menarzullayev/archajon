@@ -25,6 +25,8 @@ const run = (cmd: string, args: string[]) =>
     p.once('exit', (code) => (code === 0 ? res() : rej(new Error(`${cmd} exited with ${code}`))));
   });
 const MIGRATIONS = resolve(import.meta.dirname, '../../../packages/db/migrations');
+/** Parallel test workers (vitest.config.ts maxWorkers uses the same number). */
+export const WORKERS = Number(process.env.API_TEST_WORKERS ?? 6);
 
 function freePort(): Promise<number> {
   return new Promise((res, rej) => {
@@ -68,6 +70,10 @@ export default async function setup(project: TestProject): Promise<() => Promise
   await admin.unsafe(`alter role archajon_core password 'core-test-pw'`);
   await admin.unsafe(`alter role archajon_ledger password 'ledger-test-pw'`);
   await admin.end();
+  // one copy of the migrated database per vitest worker, so test files run in parallel without sharing tables (helpers.ts picks by VITEST_POOL_ID)
+  const copier = postgres(`postgres://postgres:${adminPw}@127.0.0.1:${port}/postgres`, { max: 1, onnotice: () => {} });
+  for (let w = 1; w <= WORKERS; w++) await copier.unsafe(`create database archajon_w${w} template archajon`);
+  await copier.end();
 
   project.provide('adminUrl', `postgres://postgres:${adminPw}@127.0.0.1:${port}/archajon`);
   project.provide('coreUrl', `postgres://archajon_core:core-test-pw@127.0.0.1:${port}/archajon`);

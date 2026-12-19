@@ -1,7 +1,8 @@
 // Gaps found by the matrix: catch-up after downtime, two workers paying the same prizes, a file sweep that cannot remove a file.
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterAll, describe, expect, inject, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
 import { sweepExpiredFiles } from '../src/files-sweep.js';
 import { httpLedgerCredit, payRewards } from '../src/rewards.js';

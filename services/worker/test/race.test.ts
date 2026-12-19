@@ -1,6 +1,7 @@
 // Races and chaos on a real database: the database decides who owns a job, a schedule or an event; the worker only follows.
 import { rmSync } from 'node:fs';
-import { afterAll, beforeEach, describe, expect, inject, it } from 'vitest';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { inject } from './inject.js';
 import { pumpOutboxes } from '../src/outbox-consumer.js';
 import { createRunner } from '../src/runner.js';
 import type { MaintenancePort } from '../src/scheduler.js';
