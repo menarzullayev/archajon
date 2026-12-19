@@ -396,6 +396,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/trees/{treeId}/avatars/{guessId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Telegram profile photo of a visible guesser on that tree as JPEG; 404 when the guess is not on the tree, the name is hidden, a row is deleted or the person has no photo */
+        get: operations["getV1TreesTreeIdAvatarsGuessId"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/leaderboard": {
         parameters: {
             query?: never;
@@ -3563,6 +3580,8 @@ export interface operations {
                             hidden: boolean;
                             score: number;
                             slot: number;
+                            /** @description Avatar path of a visible guesser, null when the name is hidden */
+                            photo: string | null;
                         }[];
                     };
                 };
@@ -3660,6 +3679,8 @@ export interface operations {
                             hidden: boolean;
                             score: number;
                             slot: number;
+                            /** @description Avatar path of a visible guesser, null when the name is hidden */
+                            photo: string | null;
                         }[];
                     };
                 };
@@ -4267,6 +4288,95 @@ export interface operations {
                 };
             };
             /** @description error codes: INVALID_ID, INVALID_QUERY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1TreesTreeIdAvatarsGuessId: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                treeId: string;
+                guessId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description file */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+            /** @description error codes: INVALID_ID */
             400: {
                 headers: {
                     [name: string]: unknown;

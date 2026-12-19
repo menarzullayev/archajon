@@ -80,6 +80,7 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: () => call(env, 'POST', '/v1/groups/-1001/secrets', { token: b, body: { body: 'let me in please' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.anon_secrets`)[0]!.n).toBe(0) },
   'get /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: async () => { await internalCall(env, 'POST', '/internal/groups/-1001/members', { userId: 1, title: 'A group', present: true }); return call(env, 'GET', '/v1/groups/-1001/secrets', { token: b }); } },
+  'get /v1/trees/:treeId/avatars/:guessId': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/trees/${treeId}/avatars/999999`, { token: b }) },
 };
 
 describe('IDOR matrix: a second user against the first user\'s resources', () => {

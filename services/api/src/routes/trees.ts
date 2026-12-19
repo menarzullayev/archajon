@@ -66,7 +66,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
     guessCount: n,
     // `id` (to delete or restore a guess) only for the tree's owner; nobody else learns guess ids
-    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot })),
+    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden ? null : `/v1/trees/${t.id}/avatars/${o.id}` })),
   };
 }
 

@@ -178,7 +178,7 @@ describe('ornaments and leaderboards', () => {
     expect((await call(env, 'GET', `/v1/trees/${treeId}/ornaments?offset=-1`, { token: owner })).status).toBe(400);
     expect((await call(env, 'GET', '/v1/trees/6f1b2d3e-1111-4222-8333-444455556666/ornaments', { token: owner })).status).toBe(404);
     // the tree view shows the same ornaments
-    expect((await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner })).json.ornaments[0]).toEqual({ id: expect.any(Number), displayName: 'N3', hidden: false, score: 10, slot: 0 });
+    expect((await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner })).json.ornaments[0]).toEqual({ id: expect.any(Number), displayName: 'N3', hidden: false, score: 10, slot: 0, photo: expect.stringMatching(new RegExp(`^/v1/trees/${treeId}/avatars/\\d+$`)) });
   });
 
   it('only the tree owner sees guess ids (tree view, own tree and ornaments list); everybody else gets none', async () => {

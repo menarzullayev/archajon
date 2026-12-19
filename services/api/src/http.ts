@@ -25,6 +25,8 @@ export interface Deps {
   admin?: { ledger: import('./admin/ports.ts').LedgerAdmin; bot: import('./admin/ports.ts').BotAdmin };
   /** Onboarding v2: the bot's language of a person (asked at login while none is chosen, told when the Mini App chooses). Absent = the two are not linked. */
   botLanguage?: import('./admin/ports.ts').BotLanguage;
+  /** Owner decision 32: Telegram profile photos of guessers. Absent = every avatar answers 404 (no photo). */
+  avatars?: import('./avatars.ts').AvatarPort;
 }
 /** `gateOpen`: this caller has accepted the terms and declared an allowed age. False only on the few read-only routes the gate leaves open (GATE_OPEN_READ). */
 export type AppEnv = { Variables: { userId: number; gateOpen: boolean } };
@@ -50,8 +52,8 @@ export function parseQuery<S extends z.ZodType>(c: Ctx, schema: S): z.infer<S> {
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-export function treeIdParam(c: Ctx): string {
-  const id = c.req.param('id') ?? '';
+export function treeIdParam(c: Ctx, name = 'id'): string {
+  const id = c.req.param(name) ?? '';
   if (!UUID.test(id)) throw new ApiError(400, 'INVALID_ID');
   return id.toLowerCase();
 }

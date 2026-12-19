@@ -42,7 +42,7 @@ function Glow({ friends, ribbon, places, stars, onPlace, intro, skip, frame, wid
     }, fail);
     return () => { dead = true; s?.dispose(); scene.current = null; };
   }, []);
-  const key = friends.map((f) => `${f.key}:${f.label}:${f.score}`).join('\u0000');
+  const key = friends.map((f) => `${f.key}:${f.label}:${f.score}:${f.photo ?? ''}:${f.hidden ? 'h' : ''}`).join('\u0000');
   useEffect(() => { scene.current?.setFriends(friends); }, [key]); // `friends` is a new array on every render: its contents are the key
   useEffect(() => { if (skip) scene.current?.skipIntro(); }, [skip]);
   useEffect(() => { if (stars !== undefined) scene.current?.setStars(stars); }, [stars]);
@@ -61,7 +61,7 @@ export function Tree({ ornaments, newest, placeholders = false, fill = false, ow
   const [glow, setGlow] = useState(canRunGlow);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!glow) onReady?.(); }, [glow]); // the flat tree is there at once
-  const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score }));
+  const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score, photo: o.photo ?? null, hidden: o.hidden === true }));
   const ribbon = owner ? t('uiTreeYou', { name: owner }) : undefined;
   return (
     <div ref={box} data-testid="tree" data-glow={glow ? '1' : '0'} className={fill ? 'absolute inset-0' : 'glow-card relative mx-auto h-72 w-full max-w-xs'}>

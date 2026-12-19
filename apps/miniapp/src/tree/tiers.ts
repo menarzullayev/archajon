@@ -14,7 +14,7 @@ export function dressFor(n: number): Dress {
   return { garland: n >= 5, snow: n >= 15, starRays: n >= 25, full: n >= 40 };
 }
 
-export interface Friend { key: string; label: string; score: number }
+export interface Friend { key: string; label: string; score: number; photo?: string | null; hidden?: boolean }
 /** The friends in hanging order: highest score first (it hangs at the top, under the owner's ribbon); a tie keeps the given order. At most 40. */
 export function hangingOrder<T extends { score: number }>(friends: readonly T[]): T[] {
   return friends.map((f, i) => ({ f, i })).sort((a, b) => b.f.score - a.f.score || a.i - b.i).slice(0, MAX_PLACES).map((x) => x.f);
