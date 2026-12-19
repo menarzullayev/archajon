@@ -76,7 +76,7 @@ export function Create() {
   useEffect(() => { heading.current?.focus(); }, [d.index, d.questions.length, editing]);
   const answered = d.answers.filter((a) => a != null).length;
   const scene = (top: ReactNode, children: ReactNode) => (
-    <NightScene testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner: name, places: false, stars: answered }} top={top}>{children}</NightScene>
+    <><div aria-hidden className="top-scrim" /><NightScene testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner: name, places: false, stars: answered }} top={top}>{children}</NightScene></>
   );
   const title = (text: string, hint?: string) => (
     <div className="relative z-10 px-edge pt-2 text-center">
@@ -98,7 +98,7 @@ export function Create() {
               <button type="button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 py-2 text-start">
                 <img src={emoji(tp)} alt="" width={44} height={44} className="shrink-0" />
                 <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span className="rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
+                  <span className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
                   <span className="line-clamp-2 block text-sm text-muted">{sample(tp) ? `«${sample(tp)}»` : t(TOPIC_DESC[tp])}</span>
                 </span>
                 <Icon name="arrowRight" className="shrink-0 text-muted" />
@@ -171,7 +171,7 @@ export function Create() {
 
 function Tool({ label, onClick, disabled, testId, children }: { label: string; onClick: () => void; disabled?: boolean; testId?: string; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} data-testid={testId} className="press flex min-h-12 items-center justify-center gap-2 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 font-bold disabled:opacity-40">
+    <button type="button" onClick={onClick} disabled={disabled} data-testid={testId} className="press flex min-h-16 flex-col items-center justify-center gap-1 rounded-(--radius-base) border border-white/10 bg-white/6 px-2 py-2 text-center text-sm font-bold leading-tight disabled:opacity-40">
       <span className="text-accent-text">{children}</span>{label}
     </button>
   );
