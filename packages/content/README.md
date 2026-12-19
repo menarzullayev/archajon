@@ -39,7 +39,7 @@ No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in
 
 ## Adding questions
 1. Append to the right `data/questions.<lang>.json`; id = `<topic>-<lang>-<NNN>`, next free number, never reuse or renumber.
-2. Topics: friends, sweetheart, family, colleagues, classmates, sport. Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50, tr 50, ar 50 (ARCHA.29: >= 300 per language).
+2. Topics: friends, sweetheart, family, colleagues, classmates, sport, followers, students, neighbours (the last three since 2026-12-19, owner decision 25). Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50, tr 50, ar 50 (ARCHA.29: >= 300 per language). The tree topics `mixed` and `own` have no bank of their own: the API serves every topic for them.
 3. Run `test` and `build:seed`.
 
 See `REVIEW.md` for the repeatable AI review (checklist per language, `review-report`).

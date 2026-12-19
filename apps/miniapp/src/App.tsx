@@ -6,7 +6,6 @@ import { I18nProvider } from './i18n/index.tsx';
 import { Age } from './screens/Age.tsx';
 import { Board } from './screens/Board.tsx';
 import { Consent } from './screens/Consent.tsx';
-import { Create } from './screens/Create.tsx';
 import { Guess } from './screens/Guess.tsx';
 import { Home } from './screens/Home.tsx';
 import { Splash } from './screens/Splash.tsx';
@@ -30,6 +29,10 @@ const LetterView = page(() => import('./screens/letters/LetterView.tsx').then((m
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
 const Tasks = page(() => import('./screens/Tasks.tsx').then((m) => ({ default: m.Tasks })));
 const Achievements = page(() => import('./screens/Achievements.tsx').then((m) => ({ default: m.Achievements })));
+// the making of the tree grew with the topic list, the bank and the editor (owner decisions 24-28): its own chunk, fetched shortly after start so "make my tree" opens at once
+const loadCreate = () => import('./screens/Create.tsx');
+const Create = page(() => loadCreate().then((m) => ({ default: m.Create })));
+if (typeof window !== 'undefined') window.setTimeout(() => { void loadCreate().catch(() => {}); }, 2500);
 const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
 
 export function App({ launch }: { launch: TelegramLaunch }) {

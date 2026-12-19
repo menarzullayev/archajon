@@ -349,7 +349,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/trees.test.ts::validates title, topic, question count and correct option",
-            "test:services/api/test/trees.test.ts::rejects a 4th custom question, bad custom shapes and duplicates",
+            "test:services/api/test/trees.test.ts::rejects bad custom shapes and duplicates",
             "test:services/api/test/guess.test.ts::404 for an unknown tree, 400 for a malformed id",
             "test:services/api/test/validation.test.ts::every operation with a body refuses non-JSON, an empty object, a missing required field, a wrong type and an extra field",
             "test:services/api/test/validation.test.ts::path ids that are malformed are refused with INVALID_ID on every operation"
@@ -375,7 +375,7 @@
           "status": "ok",
           "evidence": [
             "test:services/api/test/trees.test.ts::creates a tree with 10 built-in questions and emits tree.created.v1",
-            "test:services/api/test/trees.test.ts::allows up to 3 custom questions and stores them as the author",
+            "test:services/api/test/trees.test.ts::allows custom questions and stores them as the author",
             "test:services/api/test/trees.test.ts::public view has no correct answers and no owner id"
           ]
         },

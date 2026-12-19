@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { answer, back, clearDraft, emptyDraft, isComplete, loadDraft, next, saveDraft, titleOk, toRequest, withQuestions, type Question } from './draft.ts';
+import { answer, back, clearDraft, editCurrent, emptyDraft, isComplete, loadDraft, next, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, withQuestions, type Question } from './draft.ts';
 
 const qs: Question[] = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, body: `Savol ${i + 1}?`, options: ['a', 'b', 'c', 'd'] }));
 beforeEach(() => localStorage.clear());
@@ -39,6 +39,43 @@ describe('create-tree draft', () => {
     ['option count', JSON.stringify({ ...emptyDraft, topic: 'friends', questions: [{ id: 1, body: 'x', options: ['a'] }], answers: [null] })],
   ])('ignores a damaged saved draft (%s)', (_n, raw) => {
     localStorage.setItem('archajon.draft', raw);
+    expect(loadDraft()).toEqual(emptyDraft);
+  });
+});
+
+describe('question step: pool, another question, edit (owner decisions 25-27)', () => {
+  const bank = (n: number): Question[] => Array.from({ length: n }, (_, i) => ({ id: i + 1, body: `Savol ${i + 1}?`, options: ['a', 'b', 'c', 'd'] }));
+  it('the first ten are the questions, the rest is the pool', () => {
+    const d = withQuestions(emptyDraft, 'mixed', bank(14));
+    expect(d.questions.map((q) => q.id)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(d.pool!.map((q) => q.id)).toEqual([11, 12, 13, 14]);
+  });
+  it('"another question" takes the next of the pool, resets that answer only, and puts the old question back at the end', () => {
+    let d = withQuestions(emptyDraft, 'friends', bank(12));
+    d = answer(d, 2); d = next(d); d = answer(d, 1);
+    d = shuffleCurrent(d);
+    expect(d.questions[1]!.id).toBe(11);
+    expect(d.answers.slice(0, 2)).toEqual([2, null]);
+    expect(d.pool!.map((q) => q.id)).toEqual([12, 2]);
+    expect(shuffleCurrent({ ...d, pool: [] })).toEqual({ ...d, pool: [] });
+  });
+  it('a pick from the bank replaces the current question and leaves the pool without it', () => {
+    let d = withQuestions(emptyDraft, 'friends', bank(13));
+    d = replaceCurrent(d, d.pool![2]!);
+    expect(d.questions[0]!.id).toBe(13);
+    expect(d.pool!.map((q) => q.id)).toEqual([11, 12, 1]);
+  });
+  it('an edited question becomes the person\'s own (sent as a custom question) and keeps the chosen answer', () => {
+    let d = withQuestions(emptyDraft, 'friends', bank(10));
+    d = answer(d, 3);
+    d = editCurrent(d, '  Sevimli taoming?  ', [' Osh', 'Somsa ', 'Manti', "Lag'mon"]);
+    expect(d.questions[0]).toEqual({ id: 0, body: 'Sevimli taoming?', options: ['Osh', 'Somsa', 'Manti', "Lag'mon"], own: true });
+    expect(d.answers[0]).toBe(3);
+    for (let i = 0; i < 10; i++) { d = { ...d, index: i }; d = answer(d, 0); }
+    expect(toRequest({ ...d, title: 'Archam' })!.questions[0]).toEqual({ body: 'Sevimli taoming?', options: ['Osh', 'Somsa', 'Manti', "Lag'mon"], correct: 0 });
+  });
+  it('a saved draft with a broken pool is not resumed', () => {
+    saveDraft({ ...withQuestions(emptyDraft, 'friends', bank(10)), pool: [{ id: 'x' } as never] });
     expect(loadDraft()).toEqual(emptyDraft);
   });
 });

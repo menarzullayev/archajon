@@ -1,40 +1,66 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
+import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
+import { MagnifyingGlass, PencilSimpleLine, Shuffle } from '@phosphor-icons/react';
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
+import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, loadDraft, next, QUESTION_COUNT, saveDraft, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Topic } from '../flows/draft.ts';
-import { haptic } from '../telegram/index.ts';
+import { answer, back, clearDraft, editCurrent, loadDraft, NEW_TOPICS, next, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { haptic, telegramFirstName } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
 import { Icon } from '../ui/icons.tsx';
 import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
-import { Screen } from '../ui/Screen.tsx';
+import { Sheet } from '../ui/Sheet.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
+import { NightScene } from './home/NightHome.tsx';
 import { OwnQuestion } from './OwnQuestion.tsx';
 
-const TOPIC_KEYS: Record<Topic, Key> = { friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport' };
+export const TOPIC_KEYS: Record<Topic, Key> = {
+  friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
+  followers: 'uiTopicFollowers', students: 'uiTopicStudents', neighbours: 'uiTopicNeighbours', mixed: 'uiTopicMixed', own: 'uiTopicOwn',
+};
+const TOPIC_DESC: Record<Topic, Key> = {
+  friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
+  followers: 'uiTopicDescFollowers', students: 'uiTopicDescStudents', neighbours: 'uiTopicDescNeighbours', mixed: 'uiTopicDescMixed', own: 'uiTopicDescOwn',
+};
+/** mixed and own have no bank of their own: they draw from every topic. */
+const BANKED: readonly Topic[] = TOPICS.filter((x) => x !== 'mixed' && x !== 'own');
+const POOL = 50;   // the API's list limit: ten questions + forty for "another question" and the bank
+const emoji = (topic: Topic) => `${import.meta.env.BASE_URL}emoji/topic-${topic}.webp`;
+const PANEL = 'relative z-10 mx-edge mb-2 flex flex-col gap-3 rounded-[28px] border border-white/15 bg-bg/70 p-4 shadow-sheet backdrop-blur-xl';
 
-/** Topic -> 10 questions (answers saved per step) -> preview with name -> POST /v1/trees. */
+/** Topic -> 10 questions (answers saved per step) -> name -> POST /v1/trees, all on the night scene with the tree on top (owner decisions 24-28). */
 export function Create() {
   const { t, lang } = useI18n();
+  const { launch } = useBoot();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [resumed] = useState(() => { const d = loadDraft(); return d.questions.length > 0; });
   const [d, setD] = useState<Draft>(loadDraft);
   const [own, setOwn] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [bank, setBank] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
   useEffect(() => { saveDraft(d); }, [d]);
-  useBackButton(() => { if (own) setOwn(false); else if (d.questions.length && d.index > 0) update(back); else navigate('/home', { replace: true }); });
+  useEffect(() => { setEditing(d.topic === 'own' && !!d.questions[d.index] && !d.questions[d.index]!.own); }, [d.index, d.topic]);   // "own": the editor opens on every question
+  useBackButton(() => { if (own) setOwn(false); else if (editing) setEditing(false); else if (d.questions.length && d.index > 0) update(back); else if (d.questions.length) update((x) => ({ ...x, questions: [], answers: [], pool: [], topic: null, index: 0 })); else navigate('/home', { replace: true }); });
+
+  // a sample question of every banked topic, in the person's language (the row shows it, owner decision 26); questions in all 7 languages
+  const samples = useQueries({ queries: BANKED.map((topic) => ({
+    queryKey: ['questions', 'sample', topic, lang] as const, staleTime: Infinity, retry: false, enabled: d.questions.length === 0,
+    queryFn: () => unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: 1 } } })).then((r) => r.questions[0]?.body ?? null),
+  })) });
+  const sample = (topic: Topic): string | null => { const i = BANKED.indexOf(topic); return i < 0 ? null : samples[i]?.data ?? null; };
 
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
-      const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang: lang === 'ru' || lang === 'en' ? lang : 'uz', limit: QUESTION_COUNT } } }));
-      if (r.questions.length !== QUESTION_COUNT) throw new ApiFailure(503, 'NOT_CONFIGURED'); // the bank has too few questions for this topic yet
+      const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: POOL } } }));
+      if (r.questions.length < QUESTION_COUNT) throw new ApiFailure(503, 'NOT_CONFIGURED'); // the bank has too few questions for this topic yet
       return { topic, questions: r.questions };
     },
     onSuccess: ({ topic, questions }) => update((x) => withQuestions(x, topic, questions)),
@@ -44,15 +70,44 @@ export function Create() {
     onSuccess: async () => { haptic.notify('success'); clearDraft(); await qc.invalidateQueries({ queryKey: ['trees', 'me'] }); navigate('/home', { replace: true }); },
   });
 
+  const name = telegramFirstName(launch.initData);
+  const heading = useRef<HTMLHeadingElement>(null);
+  // every step moves the focus to its title, as Screen does (screen readers hear the new step)
+  useEffect(() => { heading.current?.focus(); }, [d.index, d.questions.length, editing]);
+  const answered = d.answers.filter((a) => a != null).length;
+  const scene = (top: ReactNode, children: ReactNode) => (
+    <NightScene testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner: name, places: false, stars: answered }} top={top}>{children}</NightScene>
+  );
+  const title = (text: string, hint?: string) => (
+    <div className="relative z-10 px-edge pt-2 text-center">
+      <h1 ref={heading} tabIndex={-1} className="m-0 font-heading text-h2 leading-tight font-black outline-none">{text}</h1>
+      {hint && <p className="m-0 mt-1 text-sm font-bold text-muted">{hint}</p>}
+    </div>
+  );
+
   if (load.isPending) return <Skeleton rows={4} />;
   if (load.error) return <ErrorState error={load.error} onRetry={() => load.reset()} />;
 
   if (d.questions.length === 0) {
-    return (
-      <Screen title={t('uiTopicTitle')} hint={t('uiCreateTitle')}>
-        <div className="grid grid-cols-2 gap-2.5">{TOPICS.map((tp) => <Button key={tp} variant="ghost" className="!min-h-option !text-lg" onClick={() => load.mutate(tp)}>{t(TOPIC_KEYS[tp])}</Button>)}</div>
-      </Screen>
-    );
+    return scene(title(t('uiTopicTitle')), (
+      <section className={PANEL} data-testid="topic-list">
+        <p className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
+        <ul className="m-0 flex flex-col gap-2 p-0">
+          {TOPICS.map((tp) => (
+            <li key={tp} className="list-none">
+              <button type="button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 py-2 text-start">
+                <img src={emoji(tp)} alt="" width={44} height={44} className="shrink-0" />
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span className="rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
+                  <span className="line-clamp-2 block text-sm text-muted">{sample(tp) ? `«${sample(tp)}»` : t(TOPIC_DESC[tp])}</span>
+                </span>
+                <Icon name="arrowRight" className="shrink-0 text-muted" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ));
   }
 
   if (own && d.index < QUESTION_COUNT) {
@@ -62,31 +117,108 @@ export function Create() {
   if (d.index >= QUESTION_COUNT) {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
-    return (
-      <Screen title={t('uiCreateNameTitle')} action={{ label: t('uiCreateSubmit'), disabled: !body || create.isPending, busy: create.isPending, onClick: () => { if (body) create.mutate(body); } }} footer={<><Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button><Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button></>}>
-        <div className="flex w-full flex-col gap-6 text-start">
-          <Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
-          <section className="flex flex-col gap-3">
-            <h2 className="m-0 font-heading text-h4 font-bold">{t('uiDesignTitle')}</h2>
-            {/* The design catalogue has no API yet (API gap #17): only the design every tree gets is shown, nothing is priced or locked. */}
-            <div className="grid grid-cols-3 gap-2.5">
-              <button type="button" aria-pressed="true" className="flex min-h-32 flex-col items-center justify-between gap-2 rounded-(--radius-base) border-2 border-accent bg-surface-2 p-2.5 text-center">
-                <Icon name="tree" size={48} className="flex-1 text-accent" />
-                <span className="text-sm font-semibold">{t('uiDesignClassic')}</span>
-              </button>
-            </div>
-          </section>
-        </div>
-      </Screen>
-    );
+    return scene(title(t('uiCreateNameTitle')), (
+      <section className={PANEL}>
+        <Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
+        <Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
+        <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>
+      </section>
+    ));
   }
 
   const q = d.questions[d.index]!;
   const picked = d.answers[d.index];
+  const pool = d.pool ?? [];
+  return scene(title(t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT }), d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')), (
+    <section className={PANEL} data-testid="question-step">
+      {editing ? (
+        <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
+      ) : (
+        <>
+          <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
+          <div className="grid grid-cols-2 gap-2">
+            <Tool label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} weight="duotone" aria-hidden /></Tool>
+            <Tool label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} weight="duotone" aria-hidden /></Tool>
+          </div>
+          {pool.length > 0 && (
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center justify-between text-sm font-bold text-muted"><span>{t('uiQMore')}</span><button type="button" onClick={() => setBank(true)} className="press font-black text-accent-text" data-testid="q-bank-all">{t('uiQBankAll')}</button></div>
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="q-strip">
+                {pool.slice(0, 8).map((x) => (
+                  <button key={x.id} type="button" onClick={() => { haptic.select(); update((y) => replaceCurrent(y, x)); }} className="press w-[72%] shrink-0 rounded-(--radius-base) border border-white/10 bg-white/6 p-3 text-start text-sm font-bold">
+                    <span className="line-clamp-2">{x.body}</span>
+                    <span className="mt-1 line-clamp-1 block text-xs font-semibold text-muted">{x.options.join(' · ')}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+      {!editing && (
+        <div className="flex flex-col gap-2">
+          <Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button>
+          <div className="flex gap-2">
+            <Button variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
+            {d.index > 0 && <Button variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
+          </div>
+        </div>
+      )}
+      <BankSheet open={bank} onOpenChange={setBank} pool={pool} onPick={(x) => { update((y) => replaceCurrent(y, x)); setBank(false); haptic.select(); }} />
+    </section>
+  ));
+}
+
+function Tool({ label, onClick, disabled, testId, children }: { label: string; onClick: () => void; disabled?: boolean; testId?: string; children: ReactNode }) {
   return (
-    <Screen step title={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => update(next) }} secondary={{ label: t('uiOwnQuestion'), onClick: () => setOwn(true) }} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')}
-      footer={<><Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button><div className="flex gap-2"><Button variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>{d.index > 0 && <Button variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}</div></>}>
-      <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
-    </Screen>
+    <button type="button" onClick={onClick} disabled={disabled} data-testid={testId} className="press flex min-h-12 items-center justify-center gap-2 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 font-bold disabled:opacity-40">
+      <span className="text-accent-text">{children}</span>{label}
+    </button>
+  );
+}
+
+/** Edits the current question in place: the text up to 120 characters, each option up to 40 (the screen's width); it is then sent as the person's own. */
+function Editor({ q, onCancel, onSave }: { q: Q; onCancel: () => void; onSave: (body: string, options: string[]) => void }) {
+  const { t } = useI18n();
+  const [body, setBody] = useState(q.body);
+  const [opts, setOpts] = useState<string[]>([...q.options]);
+  const ok = ownOk(body, opts);
+  return (
+    <div className="flex flex-col gap-2" data-testid="q-editor">
+      <label htmlFor="q-body" className="flex justify-between text-sm font-bold text-muted"><span>{t('uiQEditBody')}</span><span className="tabular-nums">{[...body].length}/120</span></label>
+      <textarea id="q-body" value={body} maxLength={120} rows={3} onChange={(e) => setBody(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-accent/50 bg-black/25 p-3 font-heading text-lg font-black text-ink" />
+      {opts.map((o, i) => (
+        <input key={i} aria-label={t('uiQEditOption', { n: i + 1 })} value={o} maxLength={40} onChange={(e) => setOpts((x) => x.map((y, j) => (j === i ? e.target.value : y)))} className="min-h-12 w-full rounded-(--radius-base) border border-white/15 bg-black/25 px-3 font-bold text-ink" />
+      ))}
+      <Button variant="accent" disabled={!ok} onClick={() => onSave(body, opts)}>{t('uiQSave')}</Button>
+      <Button variant="text" onClick={onCancel}>{t('uiCancel')}</Button>
+    </div>
+  );
+}
+
+/** The whole pool of the topic with a search; a pick replaces the current question (owner decision 27). */
+function BankSheet({ open, onOpenChange, pool, onPick }: { open: boolean; onOpenChange: (o: boolean) => void; pool: Q[]; onPick: (q: Q) => void }) {
+  const { t } = useI18n();
+  const [find, setFind] = useState('');
+  const shown = useMemo(() => pool.filter((x) => x.body.toLowerCase().includes(find.trim().toLowerCase())), [pool, find]);
+  return (
+    <Sheet open={open} onOpenChange={(o) => { if (!o) setFind(''); onOpenChange(o); }} title={t('uiQBank')}>
+      <label className="flex min-h-12 items-center gap-2 rounded-(--radius-base) bg-surface px-3">
+        <MagnifyingGlass size={20} weight="duotone" aria-hidden className="text-muted" />
+        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('uiQSearch')} aria-label={t('uiQSearch')} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" />
+      </label>
+      {shown.length === 0 ? <p className="m-0 text-center text-muted">{t('uiQNothing')}</p> : (
+        <ul className="m-0 flex flex-col gap-2 p-0" data-testid="q-bank-list">
+          {shown.map((x) => (
+            <li key={x.id} className="list-none">
+              <button type="button" onClick={() => onPick(x)} className="press w-full rounded-(--radius-base) bg-surface p-3 text-start">
+                <span className="block font-bold">{x.body}</span>
+                <span className="mt-1 block text-xs text-muted">{x.options.join(' · ')}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Sheet>
   );
 }

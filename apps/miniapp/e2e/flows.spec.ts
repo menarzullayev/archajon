@@ -15,7 +15,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   });
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: 'Archamni yasash' }).click();
-  await page.getByRole('button', { name: "Do'stlar" }).click();
+  await page.getByTestId('topic-list').getByRole('button', { name: /^Do'stlar/ }).click();
   await expect(page.getByRole('heading', { name: 'Savol 1 / 10' })).toBeFocused(); // focus moves to the new screen's title
   await page.getByRole('radio', { name: 'b' }).click();
   await page.getByRole('button', { name: 'Keyingi' }).click();

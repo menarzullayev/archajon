@@ -24,6 +24,21 @@ describe('GET /v1/questions', () => {
     expect(r.text.toLowerCase()).not.toContain('correct');
   });
 
+  it('"mixed" and "own" draw from every built-in topic; a topic with its own bank stays inside it (owner decision 25)', async () => {
+    const t = await mkUser(env, 1);
+    await seedQuestions(env, 12, 'family');
+    await seedQuestions(env, 12, 'followers');
+    const topics = async (topic: string) => {
+      const r = await call(env, 'GET', `/v1/questions?topic=${topic}&lang=uz&limit=50`, { token: t });
+      expect(r.status).toBe(200);
+      const ids = r.json.questions.map((q: { id: number }) => q.id);
+      return new Set((await env.admin<{ topic: string }[]>`select topic from core.questions where id in ${env.admin(ids)}`).map((x) => x.topic));
+    };
+    expect([...await topics('mixed')].sort()).toEqual(['family', 'followers', 'friends']);
+    expect([...await topics('own')].sort()).toEqual(['family', 'followers', 'friends']);
+    expect([...await topics('followers')]).toEqual(['followers']);
+  });
+
   it('filters by topic/lang and validates and caps the limit', async () => {
     const t = await mkUser(env, 1);
     await seedQuestions(env, 3, 'family', 'ru');
@@ -47,19 +62,22 @@ describe('POST /v1/trees', () => {
     expect(ob[0]?.payload).toEqual({ treeId: r.json.id, ownerId: 1 });
   });
 
-  it('allows up to 3 custom questions and stores them as the author\'s own', async () => {
+  it('allows custom questions and stores them as the author\'s own; with the topic "own" all ten are (owner decisions 25-26)', async () => {
     const t = await mkUser(env, 1);
     const r = await create(t, { questions: [...refs([1, 2, 3, 4, 5, 6, 7]), custom(1), custom(2), custom(3)] });
     expect(r.status).toBe(201);
     const rows = await env.admin`select author_id, topic from core.questions where author_id = 1`;
     expect(rows).toHaveLength(3);
     expect(rows[0]?.topic).toBe('friends');
+    const t2 = await mkUser(env, 2);
+    const own = await create(t2, { topic: 'own', questions: Array.from({ length: 10 }, (_, i) => custom(i + 1)) });
+    expect(own.status).toBe(201);
+    expect(await env.admin`select 1 from core.questions where author_id = 2 and topic = 'own'`).toHaveLength(10);
+    expect(await env.admin`select topic from core.trees where owner_id = 2`).toEqual([{ topic: 'own' }]);
   });
 
-  it('rejects a 4th custom question, bad custom shapes and duplicates', async () => {
+  it('rejects bad custom shapes and duplicates', async () => {
     const t = await mkUser(env, 1);
-    const q4 = [...refs([1, 2, 3, 4, 5, 6]), custom(1), custom(2), custom(3), custom(4)];
-    expect((await create(t, { questions: q4 })).status).toBe(400);
     const base = refs([1, 2, 3, 4, 5, 6, 7, 8, 9]);
     const bad = [
       { ...custom(1), body: 'abcd' }, // 4 chars

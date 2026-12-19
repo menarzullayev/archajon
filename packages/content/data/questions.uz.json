@@ -4013,5 +4013,1985 @@
    "Do'stlar",
    "Hech narsa"
   ]
+ },
+ {
+  "id": "followers-uz-001",
+  "topic": "followers",
+  "body": "Yangi post yozishdan oldin sen nima qilasan?",
+  "options": [
+   "Reja tuzib chiqaman",
+   "Darrov yoza boshlayman",
+   "Do'stimdan maslahat so'rayman",
+   "Bir kun pishitib yuraman"
+  ]
+ },
+ {
+  "id": "followers-uz-002",
+  "topic": "followers",
+  "body": "Post chiqargan zahoting sen nima qilasan?",
+  "options": [
+   "Layklarni sanayman",
+   "Telefonni qo'yib qo'yaman",
+   "Izohlarni kutaman",
+   "Do'stlarimga yuboraman"
+  ]
+ },
+ {
+  "id": "followers-uz-003",
+  "topic": "followers",
+  "body": "Kanalingga eng ko'p qaysi payt post qo'yasan?",
+  "options": [
+   "Ertalab",
+   "Tushlikda",
+   "Kechqurun",
+   "Tunda"
+  ]
+ },
+ {
+  "id": "followers-uz-004",
+  "topic": "followers",
+  "body": "G'oyalar sening xayolingga ko'pincha qayerda keladi?",
+  "options": [
+   "Yo'lda ketayotganda",
+   "Dush qabul qilayotganda",
+   "Yotishdan oldin",
+   "Choy ichib o'tirganda"
+  ]
+ },
+ {
+  "id": "followers-uz-005",
+  "topic": "followers",
+  "body": "Obunachi yomon izoh yozsa, sen nima qilasan?",
+  "options": [
+   "E'tibor bermayman",
+   "Xushmuomala javob yozaman",
+   "Do'stimga ko'rsataman",
+   "Izohni o'chirib tashlayman"
+  ]
+ },
+ {
+  "id": "followers-uz-006",
+  "topic": "followers",
+  "body": "Obunachilar soni to'satdan oshib ketsa, sen...",
+  "options": [
+   "Do'stlarga maqtanaman",
+   "Jimgina xursand bo'laman",
+   "Nima sababdan ekanini izlayman",
+   "Yangi post yozishga shoshaman"
+  ]
+ },
+ {
+  "id": "followers-uz-007",
+  "topic": "followers",
+  "body": "Post matnini yozayotganda sen nimani yoningda ushlaysan?",
+  "options": [
+   "Choy",
+   "Qahva",
+   "Shirinlik",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "followers-uz-008",
+  "topic": "followers",
+  "body": "Kontent yaratishning eng yoqmaydigan joyi sening uchun qaysi?",
+  "options": [
+   "Sarlavha o'ylash",
+   "Rasm tanlash",
+   "Xatolarni tekshirish",
+   "Doimiy bo'lish"
+  ]
+ },
+ {
+  "id": "followers-uz-009",
+  "topic": "followers",
+  "body": "Yozgan postingni nashr qilishdan oldin necha marta o'qiysan?",
+  "options": [
+   "Bir marta",
+   "Ikki-uch marta",
+   "Ko'p marta",
+   "O'qimay yuboraman"
+  ]
+ },
+ {
+  "id": "followers-uz-010",
+  "topic": "followers",
+  "body": "Ijodiy tanaffus bo'lsa, sen odatda nima qilasan?",
+  "options": [
+   "Sayr qilaman",
+   "Boshqalarning kanalini o'qiyman",
+   "Uxlab dam olaman",
+   "Majburlab yozaveraman"
+  ]
+ },
+ {
+  "id": "followers-uz-011",
+  "topic": "followers",
+  "body": "Obunachilar bilan yozishmalarga sen qanday qarasan?",
+  "options": [
+   "Hammasiga javob beraman",
+   "Faqat qiziqlarga javob beraman",
+   "Vaqt topsam javob beraman",
+   "Ko'proq izohda gaplashaman"
+  ]
+ },
+ {
+  "id": "followers-uz-012",
+  "topic": "followers",
+  "body": "Sen o'z kanalingni boshqalarga qanday tavsiflaysan?",
+  "options": [
+   "Jiddiy va foydali",
+   "Hazilkash va yengil",
+   "Shaxsiy kundalik",
+   "Hammasidan bir oz"
+  ]
+ },
+ {
+  "id": "followers-uz-013",
+  "topic": "followers",
+  "body": "Sening kanalingda eng ko'p qaysi turdagi post bor?",
+  "options": [
+   "Matnli yozuvlar",
+   "Rasmlar",
+   "Qisqa videolar",
+   "So'rovnomalar"
+  ]
+ },
+ {
+  "id": "followers-uz-014",
+  "topic": "followers",
+  "body": "Post rejasini sen qayerda saqlaysan?",
+  "options": [
+   "Daftarda",
+   "Telefon eslatmasida",
+   "Boshimda",
+   "Rejam umuman yo'q"
+  ]
+ },
+ {
+  "id": "followers-uz-015",
+  "topic": "followers",
+  "body": "Biror post kutilganidan ko'p o'qilsa, sen birinchi nima deysan?",
+  "options": [
+   "Qiziq, nega ekan?",
+   "Mana, ishladi!",
+   "Yana shunaqasini yozay",
+   "Ishonmayman, tekshiray"
+  ]
+ },
+ {
+  "id": "followers-uz-016",
+  "topic": "followers",
+  "body": "Rasm yoki video olishda sen qaysi paytni yoqtirasan?",
+  "options": [
+   "Tong yorug'ida",
+   "Kunduzi",
+   "Quyosh botayotganda",
+   "Kechqurun chiroq ostida"
+  ]
+ },
+ {
+  "id": "followers-uz-017",
+  "topic": "followers",
+  "body": "Kanalingga yangi obunachi qo'shilsa, sen nima qilasan?",
+  "options": [
+   "Profilini ko'raman",
+   "Hech narsa qilmayman",
+   "Salom yozaman",
+   "Xursand bo'lib qo'yaman"
+  ]
+ },
+ {
+  "id": "followers-uz-018",
+  "topic": "followers",
+  "body": "Sen o'z postlaringni keyinroq qayta o'qiysanmi?",
+  "options": [
+   "Tez-tez o'qiyman",
+   "Ba'zan o'qiyman",
+   "Kamdan-kam o'qiyman",
+   "Uyalib o'qimayman"
+  ]
+ },
+ {
+  "id": "followers-uz-019",
+  "topic": "followers",
+  "body": "Kontent uchun sen telefonda eng ko'p qaysi ilovadan foydalanasan?",
+  "options": [
+   "Rasm tahrirlash",
+   "Video montaj",
+   "Oddiy yozuv daftari",
+   "Faqat Telegramning o'zi"
+  ]
+ },
+ {
+  "id": "followers-uz-020",
+  "topic": "followers",
+  "body": "Obunachilar sendan nimani eng ko'p so'rashadi deb o'ylaysan?",
+  "options": [
+   "Maslahat",
+   "Shaxsiy hayotim haqida",
+   "Yangi post haqida",
+   "Hamkorlik haqida"
+  ]
+ },
+ {
+  "id": "followers-uz-021",
+  "topic": "followers",
+  "body": "Kanalingni yuritishdagi eng katta yutug'ing nima?",
+  "options": [
+   "Yaxshi do'stlar topdim",
+   "Ko'p narsa o'rgandim",
+   "Obunachilarim ko'paydi",
+   "O'zimga ishonch ortdi"
+  ]
+ },
+ {
+  "id": "followers-uz-022",
+  "topic": "followers",
+  "body": "Yozayotganingda sen qanday musiqa tinglaysan?",
+  "options": [
+   "Sokin musiqa",
+   "Quvnoq qo'shiqlar",
+   "Milliy qo'shiqlar",
+   "Musiqasiz, sukunatda"
+  ]
+ },
+ {
+  "id": "followers-uz-023",
+  "topic": "followers",
+  "body": "Postga xato ketib qolganini ko'rsang, sen...",
+  "options": [
+   "Darrov tahrirlayman",
+   "Izohda to'g'rilab qo'yaman",
+   "Hech kim sezmasin deb jim turaman",
+   "Postni o'chirib qayta yozaman"
+  ]
+ },
+ {
+  "id": "followers-uz-024",
+  "topic": "followers",
+  "body": "Sen kanaldagi eng yaxshi postingni qanday tanlaysan?",
+  "options": [
+   "Eng ko'p o'qilgani",
+   "Eng ko'p izoh yig'gani",
+   "Menga ko'ngildagisi",
+   "Eng ko'p ulashilgani"
+  ]
+ },
+ {
+  "id": "followers-uz-025",
+  "topic": "followers",
+  "body": "Obunachilar uchun konkurs o'tkazsang, sovg'a sifatida nima berasan?",
+  "options": [
+   "Kitob",
+   "Pul",
+   "Oshxonada tushlik",
+   "Esdalik sovg'a"
+  ]
+ },
+ {
+  "id": "followers-uz-026",
+  "topic": "followers",
+  "body": "Uyda kontent tayyorlayotganda sen qayerda o'tirasan?",
+  "options": [
+   "Stol oldida",
+   "Divanda",
+   "Yotoqda",
+   "Hovlida"
+  ]
+ },
+ {
+  "id": "followers-uz-027",
+  "topic": "followers",
+  "body": "Kanalingdagi eng sevimli bo'limingni sen qanday tanlaysan?",
+  "options": [
+   "Shaxsiy fikrlar",
+   "Maslahatlar",
+   "Kundalik lavhalar",
+   "Hazil-mutoyiba"
+  ]
+ },
+ {
+  "id": "followers-uz-028",
+  "topic": "followers",
+  "body": "Sen post uchun sarlavhani qachon o'ylab topasan?",
+  "options": [
+   "Eng avval",
+   "Matn tugagach",
+   "Oxirgi daqiqada",
+   "Ba'zan sarlavhasiz qoldiraman"
+  ]
+ },
+ {
+  "id": "followers-uz-029",
+  "topic": "followers",
+  "body": "Telefoningda kanal bildirishnomalarini sen qanday ushlaysan?",
+  "options": [
+   "Hammasi yoqilgan",
+   "Faqat muhimlari",
+   "Butunlay o'chirilgan",
+   "Kuniga bir marta ko'raman"
+  ]
+ },
+ {
+  "id": "followers-uz-030",
+  "topic": "followers",
+  "body": "Do'stlaring sening kanalingni o'qishsa, sen...",
+  "options": [
+   "Xursand bo'laman",
+   "Biroz xijolat bo'laman",
+   "Fikrlarini so'rayman",
+   "Parvo qilmayman"
+  ]
+ },
+ {
+  "id": "followers-uz-031",
+  "topic": "followers",
+  "body": "Kanalga qisqa video qo'yishdan oldin sen necha marta qayta olasan?",
+  "options": [
+   "Bir marta",
+   "Ikki-uch marta",
+   "Besh martadan ko'p",
+   "Hech qachon video olmayman"
+  ]
+ },
+ {
+  "id": "followers-uz-032",
+  "topic": "followers",
+  "body": "Sening postlaringda eng ko'p qaysi so'z yoki ibora uchraydi?",
+  "options": [
+   "Do'stlar",
+   "Aytgancha",
+   "Xullas",
+   "Mana shu"
+  ]
+ },
+ {
+  "id": "followers-uz-033",
+  "topic": "followers",
+  "body": "Yangi obunachilar uchun sen qanday xush kelibsan posti yozasan?",
+  "options": [
+   "Qisqa salom",
+   "Kanal haqida batafsil",
+   "Hech qanday post yozmayman",
+   "Eng yaxshi postlarim to'plami"
+  ]
+ },
+ {
+  "id": "followers-uz-034",
+  "topic": "followers",
+  "body": "Kontent yaratishdan charchasang, sen qanday dam olasan?",
+  "options": [
+   "Film ko'raman",
+   "Do'stlar bilan chiqaman",
+   "Uyqu bilan dam olaman",
+   "Kitob o'qiyman"
+  ]
+ },
+ {
+  "id": "followers-uz-035",
+  "topic": "followers",
+  "body": "Sen kanaldagi reklama taklifiga qanday qaraysan?",
+  "options": [
+   "Faqat yoqqanini olaman",
+   "Hammasini ko'rib chiqaman",
+   "Reklama qo'ymayman",
+   "Obunachilar bilan maslahatlashaman"
+  ]
+ },
+ {
+  "id": "followers-uz-036",
+  "topic": "followers",
+  "body": "Obunachilar sening kanalingda nimani ko'proq yoqtirishadi deb o'ylaysan?",
+  "options": [
+   "Samimiyligimni",
+   "Hazillarimni",
+   "Foydali maslahatlarimni",
+   "Rasmlarimni"
+  ]
+ },
+ {
+  "id": "followers-uz-037",
+  "topic": "followers",
+  "body": "Rasm tahrirlashga sen qancha vaqt sarflaysan?",
+  "options": [
+   "Bir-ikki daqiqa",
+   "Taxminan yarim soat",
+   "Bir soatdan ko'p",
+   "Tahrirlamay qo'yaman"
+  ]
+ },
+ {
+  "id": "followers-uz-038",
+  "topic": "followers",
+  "body": "Kanalingga nom qo'yayotganda sen nimaga asoslangansan?",
+  "options": [
+   "Qiziq so'z o'yini",
+   "O'z ismimga",
+   "Mavzuga mosligiga",
+   "Bir zumda kelgan fikrga"
+  ]
+ },
+ {
+  "id": "followers-uz-039",
+  "topic": "followers",
+  "body": "Eng ko'p izoh yig'gan postlaring odatda qanday bo'ladi?",
+  "options": [
+   "Savol beruvchi",
+   "Hazil postlar",
+   "Shaxsiy hikoyalar",
+   "Munozarali fikrlar"
+  ]
+ },
+ {
+  "id": "followers-uz-040",
+  "topic": "followers",
+  "body": "Sen post yozish uchun kun davomida qancha vaqt ajratasan?",
+  "options": [
+   "Yarim soat",
+   "Bir-ikki soat",
+   "Fursat topganda",
+   "Deyarli butun kunni"
+  ]
+ },
+ {
+  "id": "followers-uz-041",
+  "topic": "followers",
+  "body": "Telegram kanalingni sen odatda qaysi qurilmada yuritasan?",
+  "options": [
+   "Faqat telefonda",
+   "Noutbukda",
+   "Planshetda",
+   "Ikkalasida ham"
+  ]
+ },
+ {
+  "id": "followers-uz-042",
+  "topic": "followers",
+  "body": "Obunachi bilan ko'chada uchrashib qolsang, sen...",
+  "options": [
+   "Birinchi salom beraman",
+   "Kutaman, o'zi tanisin",
+   "Biroz xijolat bo'laman",
+   "Suratga tushishga taklif qilaman"
+  ]
+ },
+ {
+  "id": "followers-uz-043",
+  "topic": "followers",
+  "body": "Sening kanalingdagi eng qiyin mavzu nima bo'lgan?",
+  "options": [
+   "Shaxsiy mavzu",
+   "Texnik mavzu",
+   "Ko'pchilikka yoqmaydigan fikr",
+   "Hech qiyini bo'lmagan"
+  ]
+ },
+ {
+  "id": "followers-uz-044",
+  "topic": "followers",
+  "body": "Sen ertalab uyg'onib birinchi nimani ko'rasan?",
+  "options": [
+   "Kanal statistikasini",
+   "Xabarlarni",
+   "Ob-havoni",
+   "Soatni"
+  ]
+ },
+ {
+  "id": "followers-uz-045",
+  "topic": "followers",
+  "body": "Postni yozib, nashr qilmay qoldirib ketganing ko'pmi?",
+  "options": [
+   "Juda ko'p",
+   "Ba'zan",
+   "Kamdan-kam",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "followers-uz-046",
+  "topic": "followers",
+  "body": "Kanal uchun yangi g'oya topolmasang, sen...",
+  "options": [
+   "Obunachilardan so'rayman",
+   "Eski postlarni ko'raman",
+   "Dam olaman",
+   "Boshqa kanallardan ilhom olaman"
+  ]
+ },
+ {
+  "id": "followers-uz-047",
+  "topic": "followers",
+  "body": "Sen o'z kanalingni do'stlaringga qanday tanishtirasan?",
+  "options": [
+   "Havola tashlayman",
+   "Maqtanib aytaman",
+   "So'rashsa aytaman",
+   "Aytmayman, o'zlari topishsin"
+  ]
+ },
+ {
+  "id": "followers-uz-048",
+  "topic": "followers",
+  "body": "Obunachilar sening sevimli taoming nima deb o'ylashadi?",
+  "options": [
+   "Osh",
+   "Somsa",
+   "Manti",
+   "Lag'mon"
+  ]
+ },
+ {
+  "id": "followers-uz-049",
+  "topic": "followers",
+  "body": "Sen kanalda eng ko'p qaysi mavzu haqida yozishni xohlaysan?",
+  "options": [
+   "Kundalik hayot",
+   "O'qish va ish",
+   "Sayohat",
+   "Qiziqarli kashfiyotlar"
+  ]
+ },
+ {
+  "id": "followers-uz-050",
+  "topic": "followers",
+  "body": "Kontent yaratishda sening eng katta yordamchi kim?",
+  "options": [
+   "Do'stim",
+   "Oila a'zom",
+   "Telefonim",
+   "Faqat o'zim"
+  ]
+ },
+ {
+  "id": "followers-uz-051",
+  "topic": "followers",
+  "body": "Obunachilar sening kanalingdan nimani kutishadi?",
+  "options": [
+   "Kulgi",
+   "Foydali ma'lumot",
+   "Ilhom",
+   "Samimiy suhbat"
+  ]
+ },
+ {
+  "id": "followers-uz-052",
+  "topic": "followers",
+  "body": "Sen jonli efirga chiqishga qanday qaraysan?",
+  "options": [
+   "Juda yoqtiraman",
+   "Ba'zan chiqaman",
+   "Hayajonlanaman",
+   "Hech qachon chiqmayman"
+  ]
+ },
+ {
+  "id": "followers-uz-053",
+  "topic": "followers",
+  "body": "Hafta oxiri kanalga qancha vaqt ajratasan?",
+  "options": [
+   "Ko'proq vaqt",
+   "Xuddi odatdagidek",
+   "Kamroq vaqt",
+   "Umuman kirmayman"
+  ]
+ },
+ {
+  "id": "followers-uz-054",
+  "topic": "followers",
+  "body": "Postlaringda emoji ishlatishga sen qanday qaraysan?",
+  "options": [
+   "Ko'p ishlataman",
+   "Bir-ikkitasini qo'yaman",
+   "Deyarli ishlatmayman",
+   "Faqat kulgili joyda ishlataman"
+  ]
+ },
+ {
+  "id": "followers-uz-055",
+  "topic": "followers",
+  "body": "Obunachilar so'rovnomasida sen qaysi mavzuni berasan?",
+  "options": [
+   "Keyingi post nima haqida",
+   "Sevimli taom",
+   "Dam olish joyi",
+   "Bilimlar bo'yicha"
+  ]
+ },
+ {
+  "id": "followers-uz-056",
+  "topic": "followers",
+  "body": "Sening eng kuchli tomoning kontent yaratishda nima?",
+  "options": [
+   "G'oyalarim ko'pligi",
+   "Izchilligim",
+   "Yozish uslubim",
+   "Obunachilar bilan muloqotim"
+  ]
+ },
+ {
+  "id": "followers-uz-057",
+  "topic": "followers",
+  "body": "Nashr qilishdan oldin sen postni kimga ko'rsatasan?",
+  "options": [
+   "Do'stimga",
+   "Oila a'zosiga",
+   "Hech kimga",
+   "Obunachilarga yopiq guruhda"
+  ]
+ },
+ {
+  "id": "followers-uz-058",
+  "topic": "followers",
+  "body": "Kanaling o'n baravar katta bo'lsa, sen birinchi nima qilasan?",
+  "options": [
+   "Bayram qilaman",
+   "Yanada ko'p yozaman",
+   "Jamoa yig'aman",
+   "Hech narsa o'zgarmaydi"
+  ]
+ },
+ {
+  "id": "followers-uz-059",
+  "topic": "followers",
+  "body": "Sen kanaldagi eski postlaringni ko'rib nima deysan?",
+  "options": [
+   "Qanday yaxshi yozgan ekanman",
+   "Xatolarimdan kulaman",
+   "Ko'p o'zgarganman",
+   "Ko'rmayman"
+  ]
+ },
+ {
+  "id": "followers-uz-060",
+  "topic": "followers",
+  "body": "Obunachilar bilan birinchi yuzma-yuz uchrashuvni sen qayerda o'tkazasan?",
+  "options": [
+   "Choyxonada",
+   "Kafeda",
+   "Bog'da",
+   "Onlayn efirda"
+  ]
+ },
+ {
+  "id": "students-uz-001",
+  "topic": "students",
+  "body": "Ertalabki birinchi darsga sen odatda qanday kelasan?",
+  "options": [
+   "Oldinroq kelaman",
+   "Aynan vaqtida",
+   "Besh daqiqa kechikib",
+   "Yugurib kirib kelaman"
+  ]
+ },
+ {
+  "id": "students-uz-002",
+  "topic": "students",
+  "body": "Ma'ruza vaqtida sen qayerda o'tirasan?",
+  "options": [
+   "Birinchi qatorda",
+   "O'rtada",
+   "Orqada",
+   "Deraza yonida"
+  ]
+ },
+ {
+  "id": "students-uz-003",
+  "topic": "students",
+  "body": "Ma'ruzani sen qanday yozib borasan?",
+  "options": [
+   "Daftarga qo'lda",
+   "Telefonda",
+   "Noutbukda",
+   "Do'stimdan ko'chiraman"
+  ]
+ },
+ {
+  "id": "students-uz-004",
+  "topic": "students",
+  "body": "Sessiya oldidan sen qachon tayyorlana boshlaysan?",
+  "options": [
+   "Bir oy oldin",
+   "Ikki hafta oldin",
+   "Imtihondan bir kun oldin",
+   "Imtihon ertalabi"
+  ]
+ },
+ {
+  "id": "students-uz-005",
+  "topic": "students",
+  "body": "Imtihondan oldingi kechada sen nima qilasan?",
+  "options": [
+   "Tun bo'yi o'qiyman",
+   "Erta yotaman",
+   "Do'stlar bilan takrorlayman",
+   "Tinchlanib choy ichaman"
+  ]
+ },
+ {
+  "id": "students-uz-006",
+  "topic": "students",
+  "body": "Imtihon biletini olayotganda sen...",
+  "options": [
+   "Tinch turaman",
+   "Hayajonlanaman",
+   "Omadga ishonaman",
+   "Ichimda gapirib qo'yaman"
+  ]
+ },
+ {
+  "id": "students-uz-007",
+  "topic": "students",
+  "body": "Talabalar oshxonasida sen odatda nima olasan?",
+  "options": [
+   "Osh",
+   "Somsa",
+   "Chuchvara",
+   "Faqat choy va non"
+  ]
+ },
+ {
+  "id": "students-uz-008",
+  "topic": "students",
+  "body": "Stipendiya tushganda sen birinchi nimaga sarflaysan?",
+  "options": [
+   "Ovqatga",
+   "Kitob va o'quv buyumlariga",
+   "Do'stlar bilan kafega",
+   "Yig'ib qo'yaman"
+  ]
+ },
+ {
+  "id": "students-uz-009",
+  "topic": "students",
+  "body": "Yotoqxonada sen qaysi vaqtda uxlaysan?",
+  "options": [
+   "Erta",
+   "Yarim kechada",
+   "Tonggacha uyg'oq",
+   "Bir xil bo'lmaydi"
+  ]
+ },
+ {
+  "id": "students-uz-010",
+  "topic": "students",
+  "body": "Guruhdoshlaring orasida sen qanday rolni o'ynaysan?",
+  "options": [
+   "Tashkilotchi",
+   "Hazilkash",
+   "A'lochi",
+   "Tinch kuzatuvchi"
+  ]
+ },
+ {
+  "id": "students-uz-011",
+  "topic": "students",
+  "body": "Kurs ishini sen qachon topshirasan?",
+  "options": [
+   "Muddatdan ancha oldin",
+   "Oxirgi kuni",
+   "Bir kun kechikib",
+   "Do'stim bilan birga yozaman"
+  ]
+ },
+ {
+  "id": "students-uz-012",
+  "topic": "students",
+  "body": "Qaysi fandan ko'proq zerikasan?",
+  "options": [
+   "Nazariy fanlardan",
+   "Hisob-kitob fanlaridan",
+   "Tillardan",
+   "Hech qaysisidan zerikmayman"
+  ]
+ },
+ {
+  "id": "students-uz-013",
+  "topic": "students",
+  "body": "Domla savol berganda sen...",
+  "options": [
+   "Qo'limni ko'taraman",
+   "Boshimni egaman",
+   "Do'stimga qarayman",
+   "Yaxshi bilsam javob beraman"
+  ]
+ },
+ {
+  "id": "students-uz-014",
+  "topic": "students",
+  "body": "Guruh bilan sinfdan keyin sen qayerga borasan?",
+  "options": [
+   "Kutubxonaga",
+   "Kafega",
+   "Yotoqxonaga",
+   "Uyga ketaman"
+  ]
+ },
+ {
+  "id": "students-uz-015",
+  "topic": "students",
+  "body": "Dars orasidagi tanaffusda sen nima qilasan?",
+  "options": [
+   "Telefon ko'raman",
+   "Do'stlar bilan gaplashaman",
+   "Hovlida aylanaman",
+   "Choy ichaman"
+  ]
+ },
+ {
+  "id": "students-uz-016",
+  "topic": "students",
+  "body": "Imtihonga sen odatda nima bilan borasan?",
+  "options": [
+   "Faqat qalam bilan",
+   "Shpargalka bilan",
+   "Bilimim bilan",
+   "Omad tilab borib qo'yaman"
+  ]
+ },
+ {
+  "id": "students-uz-017",
+  "topic": "students",
+  "body": "Sen talabalik davrining qaysi qismini yoqtirasan?",
+  "options": [
+   "Dars vaqtini",
+   "Tanaffuslarni",
+   "Sessiyadan keyingi dam olishni",
+   "Tadbirlarni"
+  ]
+ },
+ {
+  "id": "students-uz-018",
+  "topic": "students",
+  "body": "Talabalarning qaysi an'anasi senga yoqadi?",
+  "options": [
+   "Ilk dars bayrami",
+   "Navro'z tadbirlari",
+   "Guruh bilan sayr",
+   "Bitiruv kechasi"
+  ]
+ },
+ {
+  "id": "students-uz-019",
+  "topic": "students",
+  "body": "Kutubxonada sen qanday o'tirasan?",
+  "options": [
+   "Jimgina o'qiyman",
+   "Do'stlar bilan pichirlashaman",
+   "Uxlab qolaman",
+   "Kamdan-kam boraman"
+  ]
+ },
+ {
+  "id": "students-uz-020",
+  "topic": "students",
+  "body": "Dars kechroq boshlansa, sen ertalab nima qilasan?",
+  "options": [
+   "Yana uxlayman",
+   "Mashq qilaman",
+   "Uy ishlarini bajaraman",
+   "Telefon ko'rib yotaman"
+  ]
+ },
+ {
+  "id": "students-uz-021",
+  "topic": "students",
+  "body": "Guruhdagi oxirgi imtihon natijasi chiqqanda sen...",
+  "options": [
+   "Birinchi bo'lib ko'raman",
+   "Do'stimdan so'rayman",
+   "Biroz kutaman",
+   "Qo'rqib ko'rmayman"
+  ]
+ },
+ {
+  "id": "students-uz-022",
+  "topic": "students",
+  "body": "Yotoqxonada sen ko'proq qaysi ishni qilasan?",
+  "options": [
+   "Ovqat tayyorlayman",
+   "Dars qilaman",
+   "Do'stlar bilan o'tiraman",
+   "Dam olaman"
+  ]
+ },
+ {
+  "id": "students-uz-023",
+  "topic": "students",
+  "body": "Talabalik yillarida sening eng katta tashvishing nima?",
+  "options": [
+   "Baholar",
+   "Pul",
+   "Vaqt yetmasligi",
+   "Kelajak"
+  ]
+ },
+ {
+  "id": "students-uz-024",
+  "topic": "students",
+  "body": "Yaqin do'sting darsga kelmasa, sen...",
+  "options": [
+   "Qo'ng'iroq qilaman",
+   "Konspekt olib beraman",
+   "Domlaga bahona aytaman",
+   "Qiziqmay o'tiraman"
+  ]
+ },
+ {
+  "id": "students-uz-025",
+  "topic": "students",
+  "body": "Sen darsga olib kelgan narsa ko'pincha nima bo'ladi?",
+  "options": [
+   "Suv va nonushta",
+   "Faqat daftar",
+   "Noutbuk",
+   "Naushnik"
+  ]
+ },
+ {
+  "id": "students-uz-026",
+  "topic": "students",
+  "body": "Shpargalka haqida sen nima deb o'ylaysan?",
+  "options": [
+   "Hech qachon ishlatmayman",
+   "Ba'zan tayyorlayman",
+   "Faqat xotirjamlik uchun",
+   "Do'stlarimga tayyorlab beraman"
+  ]
+ },
+ {
+  "id": "students-uz-027",
+  "topic": "students",
+  "body": "Do'stlar bilan birga tayyorgarlik ko'rishni sen qanday qabul qilasan?",
+  "options": [
+   "Juda yoqtiraman",
+   "Yolg'iz tayyorlanaman",
+   "Faqat bir kishi bilan",
+   "Oxirgi kechada birga o'tiramiz"
+  ]
+ },
+ {
+  "id": "students-uz-028",
+  "topic": "students",
+  "body": "Talabalik hayotingda sen eng ko'p qaysi joyda vaqt o'tkazasan?",
+  "options": [
+   "Auditoriyada",
+   "Kutubxonada",
+   "Yotoqxonada",
+   "Kafeda"
+  ]
+ },
+ {
+  "id": "students-uz-029",
+  "topic": "students",
+  "body": "Mustaqil ishni sen qanday tayyorlaysan?",
+  "options": [
+   "Ishonchli manbalardan",
+   "Internetdan qidiraman",
+   "Guruhdoshim bilan bo'lishaman",
+   "Oxirgi kechada yozaman"
+  ]
+ },
+ {
+  "id": "students-uz-030",
+  "topic": "students",
+  "body": "Guruh yig'ilishlarida sen nima qilasan?",
+  "options": [
+   "Faol qatnashaman",
+   "Jim o'tiraman",
+   "Hazil aytaman",
+   "Tezroq ketishni o'ylayman"
+  ]
+ },
+ {
+  "id": "students-uz-031",
+  "topic": "students",
+  "body": "Sessiyadan keyin sen birinchi nima qilasan?",
+  "options": [
+   "Uzoq uxlayman",
+   "Do'stlar bilan sayr qilaman",
+   "Oilaga boraman",
+   "Sayohatga chiqaman"
+  ]
+ },
+ {
+  "id": "students-uz-032",
+  "topic": "students",
+  "body": "Sening eng sevimli domlang qanday bo'lishi kerak?",
+  "options": [
+   "Qiziqarli gapirsin",
+   "Adolatli baholasin",
+   "Tushunarli tushuntirsin",
+   "Kam uy vazifa bersin"
+  ]
+ },
+ {
+  "id": "students-uz-033",
+  "topic": "students",
+  "body": "Talabalar kanalida sen nima yozasan?",
+  "options": [
+   "Dars jadvalini so'rayman",
+   "Mem yuboraman",
+   "Hech narsa yozmayman",
+   "Konspektlarni ulashaman"
+  ]
+ },
+ {
+  "id": "students-uz-034",
+  "topic": "students",
+  "body": "Tushlik uchun sen qaysi joyni tanlaysan?",
+  "options": [
+   "Universitet oshxonasi",
+   "Atrofdagi kafe",
+   "O'zim olib kelgan ovqat",
+   "Do'stim bilan oshxonaga boraman"
+  ]
+ },
+ {
+  "id": "students-uz-035",
+  "topic": "students",
+  "body": "Qiyin fanni sen qanday o'zlashtirasan?",
+  "options": [
+   "Takror o'qib",
+   "Do'stga tushuntirib",
+   "Video darslar orqali",
+   "Oxirgi kuni yodlab"
+  ]
+ },
+ {
+  "id": "students-uz-036",
+  "topic": "students",
+  "body": "Ertalab uyg'otuvchi soat chalganda sen...",
+  "options": [
+   "Darrov turaman",
+   "Yana besh daqiqa yotaman",
+   "O'chirib uxlayman",
+   "Bir necha soat ichida turaman"
+  ]
+ },
+ {
+  "id": "students-uz-037",
+  "topic": "students",
+  "body": "Fakultetdagi eng yaxshi payt sening nazaringda qaysi?",
+  "options": [
+   "Yangi o'quv yili boshlanishi",
+   "Bayramlar",
+   "Imtihonlardan so'ng",
+   "Diplom topshirish"
+  ]
+ },
+ {
+  "id": "students-uz-038",
+  "topic": "students",
+  "body": "Sening uy vazifalarini bajarish usuling qanday?",
+  "options": [
+   "Kechqurun o'tirib",
+   "Darsdan oldin shoshib",
+   "Guruhdoshdan olib",
+   "Oldindan bajarib qo'yaman"
+  ]
+ },
+ {
+  "id": "students-uz-039",
+  "topic": "students",
+  "body": "Dars paytida telefon sening qo'lingda bo'ladi?",
+  "options": [
+   "Doim",
+   "Ba'zan",
+   "Kamdan-kam",
+   "Hech qachon"
+  ]
+ },
+ {
+  "id": "students-uz-040",
+  "topic": "students",
+  "body": "Praktika paytida sen qayerda bo'lishni xohlaysan?",
+  "options": [
+   "Katta kompaniyada",
+   "Maktabda yoki kollejda",
+   "Davlat tashkilotida",
+   "O'zim qidirgan joyda"
+  ]
+ },
+ {
+  "id": "students-uz-041",
+  "topic": "students",
+  "body": "Sen kursdoshlaring bilan eng ko'p nima haqida gaplashasan?",
+  "options": [
+   "Dars va imtihonlar",
+   "Kino va musiqa",
+   "Kelajak rejalari",
+   "Hazil va voqealar"
+  ]
+ },
+ {
+  "id": "students-uz-042",
+  "topic": "students",
+  "body": "Talabalik yillaridagi eng yaxshi xotirang nimaga bog'liq bo'ladi?",
+  "options": [
+   "Sayohat",
+   "Do'stlar",
+   "Tadbirlar",
+   "Muvaffaqiyatli imtihon"
+  ]
+ },
+ {
+  "id": "students-uz-043",
+  "topic": "students",
+  "body": "Imtihon topshirgandan keyin sen kimga birinchi xabar berasan?",
+  "options": [
+   "Oilamga",
+   "Yaqin do'stimga",
+   "Guruh chatiga",
+   "Hech kimga"
+  ]
+ },
+ {
+  "id": "students-uz-044",
+  "topic": "students",
+  "body": "Talabalar bayramlarida sen qanday qatnashasan?",
+  "options": [
+   "Tashkilotchi bo'laman",
+   "Tomoshabin bo'laman",
+   "Sahnada chiqaman",
+   "Qatnashmayman"
+  ]
+ },
+ {
+  "id": "students-uz-045",
+  "topic": "students",
+  "body": "Qaysi paytda sen eng ko'p kofe yoki choy ichasan?",
+  "options": [
+   "Sessiya paytida",
+   "Ertalab",
+   "Darsdan keyin",
+   "Kunning har soatida"
+  ]
+ },
+ {
+  "id": "students-uz-046",
+  "topic": "students",
+  "body": "Sening o'qish stoling odatda qanday ko'rinadi?",
+  "options": [
+   "Tartibli",
+   "Daftarlarga to'la",
+   "Qog'ozlar tog'dek",
+   "Stolsiz, yotib o'qiyman"
+  ]
+ },
+ {
+  "id": "students-uz-047",
+  "topic": "students",
+  "body": "Stipendiyaning kech tushishiga sen qanday qaraysan?",
+  "options": [
+   "Hafsalam pir bo'ladi",
+   "Oiladan qarz so'rayman",
+   "Tejab yashayman",
+   "E'tibor bermayman"
+  ]
+ },
+ {
+  "id": "students-uz-048",
+  "topic": "students",
+  "body": "Guruhing bilan sayrga chiqsang, nimani olib borasan?",
+  "options": [
+   "Sharbat va yeguliklar",
+   "Gitara yoki karnay",
+   "Faqat o'zimni",
+   "Rasmga olish uchun telefon"
+  ]
+ },
+ {
+  "id": "students-uz-049",
+  "topic": "students",
+  "body": "Sen universitetga qanday yetib borasan?",
+  "options": [
+   "Piyoda",
+   "Avtobusda",
+   "Metroda",
+   "Do'stlar bilan taksida"
+  ]
+ },
+ {
+  "id": "students-uz-050",
+  "topic": "students",
+  "body": "O'qish uchun sen eng yoqtirgan joy qaysi?",
+  "options": [
+   "Kutubxona",
+   "Yotoqxona",
+   "Kafe",
+   "Uydagi xonam"
+  ]
+ },
+ {
+  "id": "students-uz-051",
+  "topic": "students",
+  "body": "Guruh bilan tug'ilgan kunga borsang, sen...",
+  "options": [
+   "Sovg'ani men tanlayman",
+   "Pul yig'ishga yordam beraman",
+   "Faqat borib o'tiraman",
+   "Raqsga birinchi tushaman"
+  ]
+ },
+ {
+  "id": "students-uz-052",
+  "topic": "students",
+  "body": "Ma'ruza uzoq cho'zilganda sen nima qilasan?",
+  "options": [
+   "Rasm chizaman",
+   "Telefonga qarayman",
+   "Diqqat bilan tinglayman",
+   "Soatga qarayverib o'tiraman"
+  ]
+ },
+ {
+  "id": "students-uz-053",
+  "topic": "students",
+  "body": "Sen konspektni qanday saqlaysan?",
+  "options": [
+   "Papkada tartib bilan",
+   "Daftarning orqasida",
+   "Telefondagi rasmda",
+   "Do'stimdan so'rayman"
+  ]
+ },
+ {
+  "id": "students-uz-054",
+  "topic": "students",
+  "body": "Talabalik paytida sen yarim kunlik ishlaysanmi?",
+  "options": [
+   "Ha, doimiy ishlayman",
+   "Ba'zan ishlayman",
+   "Faqat yozda",
+   "Yo'q, faqat o'qiyman"
+  ]
+ },
+ {
+  "id": "students-uz-055",
+  "topic": "students",
+  "body": "Sening eng yaxshi dars qilish vaqting qachon?",
+  "options": [
+   "Ertalab",
+   "Tushdan keyin",
+   "Kechqurun",
+   "Tunda"
+  ]
+ },
+ {
+  "id": "students-uz-056",
+  "topic": "students",
+  "body": "Guruhdoshing yordam so'rasa, sen...",
+  "options": [
+   "Darrov yordam beraman",
+   "Biroz o'ylab qolaman",
+   "Vaqtim bo'lsa yordam beraman",
+   "Boshqa kishiga yo'naltiraman"
+  ]
+ },
+ {
+  "id": "students-uz-057",
+  "topic": "students",
+  "body": "Qaysi dars kunini sen eng yoqtirasan?",
+  "options": [
+   "Dushanba",
+   "Chorshanba",
+   "Juma",
+   "Shanba"
+  ]
+ },
+ {
+  "id": "students-uz-058",
+  "topic": "students",
+  "body": "Talabalik chog'ida sen kamroq nimaga e'tibor berasan?",
+  "options": [
+   "Kiyimimga",
+   "Ovqatlanishga",
+   "Uyquga",
+   "Pulni sarflashga"
+  ]
+ },
+ {
+  "id": "students-uz-059",
+  "topic": "students",
+  "body": "Diplom ishi uchun mavzuni sen qanday tanlaysan?",
+  "options": [
+   "Qiziqishimga qarab",
+   "Oson bo'lganini",
+   "Domlaning maslahati bilan",
+   "Oxirgi kunda tanlayman"
+  ]
+ },
+ {
+  "id": "students-uz-060",
+  "topic": "students",
+  "body": "Bitirgandan keyin sen eng ko'p nimani sog'inasan deb o'ylaysan?",
+  "options": [
+   "Guruhdoshlarni",
+   "Darsdan keyingi sayrlarni",
+   "Yotoqxona hayotini",
+   "Hech narsani"
+  ]
+ },
+ {
+  "id": "neighbours-uz-001",
+  "topic": "neighbours",
+  "body": "Ertalab mahallada sen odatda kim bilan salomlashasan?",
+  "options": [
+   "Hamma bilan",
+   "Qo'shnilar bilan",
+   "Tanishlarim bilan",
+   "Faqat yaqin odamlar bilan"
+  ]
+ },
+ {
+  "id": "neighbours-uz-002",
+  "topic": "neighbours",
+  "body": "Hovlida bolalar o'ynayotganini ko'rsang, sen...",
+  "options": [
+   "Qo'shilib o'ynayman",
+   "Kulib qarab turaman",
+   "Rasmga olaman",
+   "Jim o'tib ketaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-003",
+  "topic": "neighbours",
+  "body": "Qo'shning sendan tuz yoki un so'rasa, sen...",
+  "options": [
+   "Darrov beraman",
+   "Biroz ko'proq beraman",
+   "Savol berib beraman",
+   "Do'konga yuboraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-004",
+  "topic": "neighbours",
+  "body": "Mahallada hashar bo'lsa, sen qanday qatnashasan?",
+  "options": [
+   "Eng birinchi boraman",
+   "Chaqirsalar boraman",
+   "Choy tashiyman",
+   "Kuzatib turaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-005",
+  "topic": "neighbours",
+  "body": "Mahalladagi to'yda sen nima qilasan?",
+  "options": [
+   "Raqsga tushaman",
+   "Ovqat tarqataman",
+   "Do'stlar bilan o'tiraman",
+   "Tezroq qaytib ketaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-006",
+  "topic": "neighbours",
+  "body": "Qo'shning uyida kichik bayram bo'lsa, sen...",
+  "options": [
+   "Sovg'a bilan boraman",
+   "Qo'ng'iroq qilaman",
+   "Ovqat olib boraman",
+   "Faqat tabriklab qo'yaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-007",
+  "topic": "neighbours",
+  "body": "Darvoza oldida sen ko'proq nima bilan shug'ullanasan?",
+  "options": [
+   "Tozalayman",
+   "Gaplashib turaman",
+   "Gul ekaman",
+   "Hech narsa qilmayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-008",
+  "topic": "neighbours",
+  "body": "Mahalla oqsoqoli senga biror ish buyursa, sen...",
+  "options": [
+   "Darrov bajaraman",
+   "Biroz kechikaman",
+   "Yordamchi topaman",
+   "Sabab aytib uzr so'rayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-009",
+  "topic": "neighbours",
+  "body": "Qo'shnilar shovqin qilsa, sen qanday qilasan?",
+  "options": [
+   "E'tibor bermayman",
+   "Odob bilan so'rayman",
+   "Quloqchin taqaman",
+   "Men ham ovozni oshiraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-010",
+  "topic": "neighbours",
+  "body": "Navro'z kunlari mahallada sen nima qilasan?",
+  "options": [
+   "Sumalak aytishda qatnashaman",
+   "Bog'ni obod qilaman",
+   "Qo'shnilarni tabriklayman",
+   "Uyda dam olaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-011",
+  "topic": "neighbours",
+  "body": "Mahalladagi bolalar sen bilan nima qilishni xohlashadi?",
+  "options": [
+   "To'p o'ynash",
+   "Hikoya eshitish",
+   "Shirinlik so'rash",
+   "Velosipedga o'tirish"
+  ]
+ },
+ {
+  "id": "neighbours-uz-012",
+  "topic": "neighbours",
+  "body": "Qo'shni choyga taklif qilsa, sen...",
+  "options": [
+   "Albatta boraman",
+   "Vaqt bo'lsa boraman",
+   "Biroz o'tirib ketaman",
+   "Kechga qolib o'tiraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-013",
+  "topic": "neighbours",
+  "body": "Ko'chada ko'zing tushgan chiqindini sen...",
+  "options": [
+   "Terib tashlayman",
+   "Boshqalar yig'ishsin deb o'tib ketaman",
+   "Qo'shnimga aytaman",
+   "Chiqindi qutiga solaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-014",
+  "topic": "neighbours",
+  "body": "Mahallada eng ko'p kim bilan gaplashasan?",
+  "options": [
+   "Yoshi kattalar bilan",
+   "Tengqurlar bilan",
+   "Bolalar bilan",
+   "Hamma bilan bir xil"
+  ]
+ },
+ {
+  "id": "neighbours-uz-015",
+  "topic": "neighbours",
+  "body": "Qo'shning uyida marosim bo'lsa, sen odatda qanday yordam berasan?",
+  "options": [
+   "Stol-stul tashiyman",
+   "Idish-tovoq yuvaman",
+   "Ovqat tarqataman",
+   "Kerakli narsa olib boraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-016",
+  "topic": "neighbours",
+  "body": "Mahalladan uzoqqa ketganingda sen nimani sog'inasan?",
+  "options": [
+   "Hovlimizni",
+   "Qo'shnilarni",
+   "Kechqurungi suhbatlarni",
+   "Hech narsani"
+  ]
+ },
+ {
+  "id": "neighbours-uz-017",
+  "topic": "neighbours",
+  "body": "Yangi qo'shni ko'chib kelsa, sen birinchi nima qilasan?",
+  "options": [
+   "Taom olib boraman",
+   "Salom berib tanishaman",
+   "Yordam taklif qilaman",
+   "Boshqalardan so'rayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-018",
+  "topic": "neighbours",
+  "body": "Hovlingizdagi daraxt yoki gul haqida sen nima qilasan?",
+  "options": [
+   "Parvarish qilaman",
+   "Boshqalar ekib ketishsin",
+   "Suv quyaman, shuncha",
+   "Umuman ekmayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-019",
+  "topic": "neighbours",
+  "body": "Mahallangizdagi eng yoqimli payt qaysi?",
+  "options": [
+   "Tongda tinch payt",
+   "Kechki soyada o'tirish",
+   "To'ylar",
+   "Hashar kunlari"
+  ]
+ },
+ {
+  "id": "neighbours-uz-020",
+  "topic": "neighbours",
+  "body": "Qo'shning mashinasini yo'lga to'sib qo'ysa, sen...",
+  "options": [
+   "Xushmuomala aytaman",
+   "Telefon qilaman",
+   "Boshqa yo'ldan ketaman",
+   "Biroz jahlim chiqadi"
+  ]
+ },
+ {
+  "id": "neighbours-uz-021",
+  "topic": "neighbours",
+  "body": "Mahalla do'konida sen ko'proq nima olasan?",
+  "options": [
+   "Non",
+   "Sut mahsulotlari",
+   "Shirinliklar",
+   "Ichimliklar"
+  ]
+ },
+ {
+  "id": "neighbours-uz-022",
+  "topic": "neighbours",
+  "body": "Sen o'z mahallangni boshqalarga qanday tasvirlaysan?",
+  "options": [
+   "Tinch va ozoda",
+   "Jonli va shovqinli",
+   "Mehribon va do'stona",
+   "Eski, lekin yoqimli"
+  ]
+ },
+ {
+  "id": "neighbours-uz-023",
+  "topic": "neighbours",
+  "body": "Bolalarga sen qayerda shirinlik berasan?",
+  "options": [
+   "Hovlida",
+   "Ko'chada",
+   "Bayramlarda",
+   "Hech qachon bermayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-024",
+  "topic": "neighbours",
+  "body": "Keksa qo'shnilarga sen qanday yordam berasan?",
+  "options": [
+   "Do'kondan olib kelaman",
+   "Sumka ko'tarishda yordam beraman",
+   "Gaplashib o'tiraman",
+   "Muhtoj bo'lsa aytishadi"
+  ]
+ },
+ {
+  "id": "neighbours-uz-025",
+  "topic": "neighbours",
+  "body": "Mahalla qo'shiqlari yoki musiqa kechasida sen...",
+  "options": [
+   "Qo'shilib kuylayman",
+   "Tinglayman",
+   "Uydan chiqmayman",
+   "Rasmga olaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-026",
+  "topic": "neighbours",
+  "body": "Choyxonada qo'shnilar bilan o'tirsang, sen nima buyurasan?",
+  "options": [
+   "Osh",
+   "Somsa",
+   "Shashlik",
+   "Faqat choy"
+  ]
+ },
+ {
+  "id": "neighbours-uz-027",
+  "topic": "neighbours",
+  "body": "Mahalla yig'inida sen ko'proq qanday bo'lasan?",
+  "options": [
+   "Faol so'zlayman",
+   "Jim tinglayman",
+   "Oxirida fikr aytaman",
+   "Qatnashmayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-028",
+  "topic": "neighbours",
+  "body": "Hovlidagi kichik muammoni sen qanday hal qilasan?",
+  "options": [
+   "O'zim tuzataman",
+   "Qo'shnidan yordam so'rayman",
+   "Usta chaqiraman",
+   "Kutib turaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-029",
+  "topic": "neighbours",
+  "body": "Qo'shnilar senga qanday odam deb o'ylashadi?",
+  "options": [
+   "Xushmuomala",
+   "Ko'mak beruvchi",
+   "Kamgap",
+   "Quvnoq"
+  ]
+ },
+ {
+  "id": "neighbours-uz-030",
+  "topic": "neighbours",
+  "body": "Mahalla bolalari uchun tadbir tashkil qilsang, u nima bo'ladi?",
+  "options": [
+   "Futbol musobaqasi",
+   "Rasm chizish",
+   "Hikoyalar kechasi",
+   "Sovg'ali o'yinlar"
+  ]
+ },
+ {
+  "id": "neighbours-uz-031",
+  "topic": "neighbours",
+  "body": "Qo'shnidan qarz olishga sen qanday qarasan?",
+  "options": [
+   "Tortinmay olaman",
+   "Faqat zarur bo'lsa",
+   "Hech qachon olmayman",
+   "Oldin o'zim yordam beraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-032",
+  "topic": "neighbours",
+  "body": "Sening mahallangda eng sevimli joy qaysi?",
+  "options": [
+   "Maydoncha",
+   "Do'kon",
+   "Choyxona",
+   "Hovlimiz"
+  ]
+ },
+ {
+  "id": "neighbours-uz-033",
+  "topic": "neighbours",
+  "body": "Kechqurun hovlida o'tirib sen nima qilasan?",
+  "options": [
+   "Choy ichaman",
+   "Telefonga qarayman",
+   "Qo'shnilar bilan gaplashaman",
+   "Kitob o'qiyman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-034",
+  "topic": "neighbours",
+  "body": "Qo'shning sening sevimli taomingni pishirsa, sen...",
+  "options": [
+   "Rahmat aytaman",
+   "Qaytarib yaxshi narsa jo'nataman",
+   "Retseptini so'rayman",
+   "Ko'p yeb yuboraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-035",
+  "topic": "neighbours",
+  "body": "Mahalla ko'chasida sen eng ko'p kim bilan uchrashasan?",
+  "options": [
+   "Maktab o'quvchilari",
+   "Do'kondorlar",
+   "Keksa qo'shnilar",
+   "Tengqurlarim"
+  ]
+ },
+ {
+  "id": "neighbours-uz-036",
+  "topic": "neighbours",
+  "body": "Qo'shnilar bilan bayramda sen odatda nima qilasan?",
+  "options": [
+   "Uylariga tabriklashga boraman",
+   "Telefonda tabriklayman",
+   "Taom almashaman",
+   "Ko'cha tadbiriga boraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-037",
+  "topic": "neighbours",
+  "body": "Mahallangdagi to'yda sening vazifang nima bo'ladi?",
+  "options": [
+   "Mehmonlarni kutib olish",
+   "Ovqat tarqatish",
+   "Musiqa qo'yish",
+   "Suratga olish"
+  ]
+ },
+ {
+  "id": "neighbours-uz-038",
+  "topic": "neighbours",
+  "body": "Sen qo'shnilarga qancha vaqtda bir marta salom berib turasan?",
+  "options": [
+   "Har kuni",
+   "Haftada bir marta",
+   "Oyda bir marta",
+   "Faqat bayramlarda"
+  ]
+ },
+ {
+  "id": "neighbours-uz-039",
+  "topic": "neighbours",
+  "body": "Kichkina bolalar sening hovlingga to'p tashlab yuborsa, sen...",
+  "options": [
+   "Qaytarib beraman",
+   "Birga o'ynayman",
+   "Hazil qilib jahl qilaman",
+   "E'tibor bermayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-040",
+  "topic": "neighbours",
+  "body": "Mahalladagi sening eng yaxshi ko'rgan tadbiring qaysi?",
+  "options": [
+   "Hashar",
+   "To'y",
+   "Navro'z",
+   "Bolalar bayrami"
+  ]
+ },
+ {
+  "id": "neighbours-uz-041",
+  "topic": "neighbours",
+  "body": "Qo'shnining kasal yaqiniga sen qanday yordam berasan?",
+  "options": [
+   "Ovqat tayyorlab beraman",
+   "Borib ko'rib kelaman",
+   "Dori-darmon keltirishga yordam beraman",
+   "Telefon qilib so'rayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-042",
+  "topic": "neighbours",
+  "body": "Mahallangizda hashar vaqtida sen qaysi ishni yoqtirasan?",
+  "options": [
+   "Ko'cha supurish",
+   "Daraxt o'tqazish",
+   "Ovqat pishirish",
+   "Hamma ishni oz-ozdan"
+  ]
+ },
+ {
+  "id": "neighbours-uz-043",
+  "topic": "neighbours",
+  "body": "Qo'shni bolalarga sen qanday laqab qo'yasan?",
+  "options": [
+   "Kichkina polvon",
+   "Ukam",
+   "Shirin bola",
+   "Laqabsiz, ismi bilan"
+  ]
+ },
+ {
+  "id": "neighbours-uz-044",
+  "topic": "neighbours",
+  "body": "Mahalla yig'inida sen qaysi masalani ko'tarishni xohlaysan?",
+  "options": [
+   "Yo'l va yoritish",
+   "Bolalar maydonchasi",
+   "Ozodalik",
+   "Hech narsa"
+  ]
+ },
+ {
+  "id": "neighbours-uz-045",
+  "topic": "neighbours",
+  "body": "Mahallada sening eng ko'p ishlatadigan so'zing qaysi?",
+  "options": [
+   "Salom",
+   "Yaxshimisan",
+   "Ishlar qalay",
+   "Nima gap"
+  ]
+ },
+ {
+  "id": "neighbours-uz-046",
+  "topic": "neighbours",
+  "body": "Sening hovlingda sen eng ko'p nimadan zavqlanasan?",
+  "options": [
+   "Tong havosidan",
+   "Qo'shnilar bilan suhbatdan",
+   "Gullarimdan",
+   "Tinchlikdan"
+  ]
+ },
+ {
+  "id": "neighbours-uz-047",
+  "topic": "neighbours",
+  "body": "Qo'shni uyga mehmon kelsa, sen...",
+  "options": [
+   "Salom berib o'taman",
+   "Choy olib boraman",
+   "Hech narsa qilmayman",
+   "Kerak bo'lsa joy beraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-048",
+  "topic": "neighbours",
+  "body": "Qo'shni sendan ish asbobi so'rasa, sen...",
+  "options": [
+   "Darrov beraman",
+   "Qaytarishini so'rayman",
+   "O'zim borib yordam beraman",
+   "Boshqa joydan topishini aytaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-049",
+  "topic": "neighbours",
+  "body": "Mahallangizda kechasi shovqin bo'lsa, sen...",
+  "options": [
+   "Uxlashda davom etaman",
+   "Derazadan qarayman",
+   "Chiqib ko'raman",
+   "Qo'shnilarga yozaman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-050",
+  "topic": "neighbours",
+  "body": "Yozning issiq kunlarida sen mahallada qayerda salqinlaysan?",
+  "options": [
+   "Daraxt soyasida",
+   "Hovlidagi supada",
+   "Uyda sovutkich yonida",
+   "Do'kon yaqinida"
+  ]
+ },
+ {
+  "id": "neighbours-uz-051",
+  "topic": "neighbours",
+  "body": "Mahalla bolalariga sen qanday maslahat berasan?",
+  "options": [
+   "Yaxshi o'qishni",
+   "Kattalarni hurmat qilishni",
+   "Ko'p o'ynashni",
+   "Maslahat bermayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-052",
+  "topic": "neighbours",
+  "body": "Sening mahallangdagi eng yaxshi qo'shning qanday?",
+  "options": [
+   "Doim xushmuomala",
+   "Yordamga tayyor",
+   "Hazil gaplar aytadigan",
+   "Tinch va kamgap"
+  ]
+ },
+ {
+  "id": "neighbours-uz-053",
+  "topic": "neighbours",
+  "body": "Qo'shni uyda kutilmagan mehmonlar kelsa, sen...",
+  "options": [
+   "Idish-tovoq olib boraman",
+   "Choy tayyorlashga yordam beraman",
+   "Hech narsa qilmayman",
+   "Taom yuboraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-054",
+  "topic": "neighbours",
+  "body": "Mahalla maydonchasida sen qaysi o'yinni yoqtirasan?",
+  "options": [
+   "Futbol",
+   "Voleybol",
+   "Shaxmat",
+   "Oddiy suhbat"
+  ]
+ },
+ {
+  "id": "neighbours-uz-055",
+  "topic": "neighbours",
+  "body": "Ko'chadagi hayvonlarga sen qanday munosabatda bo'lasan?",
+  "options": [
+   "Ovqat beraman",
+   "Yaqinlashmayman",
+   "Rasmga olaman",
+   "Mushuk bo'lsa erkalayman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-056",
+  "topic": "neighbours",
+  "body": "Mahalladan ko'chib ketsang, qo'shnilar senga nima deyishadi?",
+  "options": [
+   "Sog'inamiz",
+   "Hali tez-tez keling",
+   "Yangi joyda omad",
+   "Uyingni sotma"
+  ]
+ },
+ {
+  "id": "neighbours-uz-057",
+  "topic": "neighbours",
+  "body": "Qo'shnilar bilan sen qanday yig'ilishni yoqtirasan?",
+  "options": [
+   "Oshxo'rlikni",
+   "Choy ustida suhbatni",
+   "Hasharni",
+   "Bayram yig'inini"
+  ]
+ },
+ {
+  "id": "neighbours-uz-058",
+  "topic": "neighbours",
+  "body": "Qo'shning bolasi eshigingni taqillatsa, sen...",
+  "options": [
+   "Xursand bo'lib ochaman",
+   "Nima kerakligini so'rayman",
+   "Shirinlik beraman",
+   "Ota-onasini chaqiraman"
+  ]
+ },
+ {
+  "id": "neighbours-uz-059",
+  "topic": "neighbours",
+  "body": "Sen mahalla haqida eng ko'p nimani maqtaysan?",
+  "options": [
+   "Odamlarini",
+   "Tozaligini",
+   "Tinchligini",
+   "Joylashuvini"
+  ]
+ },
+ {
+  "id": "neighbours-uz-060",
+  "topic": "neighbours",
+  "body": "Yaxshi qo'shni bo'lish uchun senga nima eng muhim?",
+  "options": [
+   "Hurmat",
+   "Yordam",
+   "Xushmuomalalik",
+   "Sabr"
+  ]
  }
 ]

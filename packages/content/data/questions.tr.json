@@ -3298,5 +3298,1655 @@
    "Bisiklet turu",
    "Yatakta maç özeti"
   ]
+ },
+ {
+  "id": "followers-tr-001",
+  "topic": "followers",
+  "body": "Yeni bir paylaşım yapmadan önce genellikle...",
+  "options": [
+   "Metni üç kez okurum",
+   "Direkt atarım",
+   "Bir arkadaşıma gösteririm",
+   "Taslağa kaydedip beklerim"
+  ]
+ },
+ {
+  "id": "followers-tr-002",
+  "topic": "followers",
+  "body": "Kanalınıza yazdığınız metne ilk iş ne yaparsınız?",
+  "options": [
+   "Başlığı değiştiririm",
+   "Emoji eklerim",
+   "Yazım hatalarına bakarım",
+   "Hemen yayınlarım"
+  ]
+ },
+ {
+  "id": "followers-tr-003",
+  "topic": "followers",
+  "body": "İçerik fikri en çok nerede aklınıza gelir?",
+  "options": [
+   "Duşta",
+   "Dolmuşta",
+   "Gece yatarken",
+   "Çay molasında"
+  ]
+ },
+ {
+  "id": "followers-tr-004",
+  "topic": "followers",
+  "body": "Paylaşım yaparken yanınızda en çok bulunan şey...",
+  "options": [
+   "Bir bardak çay",
+   "Kahve",
+   "Atıştırmalık",
+   "Kulaklık"
+  ]
+ },
+ {
+  "id": "followers-tr-005",
+  "topic": "followers",
+  "body": "Takipçi sayınız bir anda artarsa ilk tepkiniz...",
+  "options": [
+   "Ekran görüntüsü alırım",
+   "Arkadaşıma yazarım",
+   "Sebebini araştırırım",
+   "Hiç bakmam"
+  ]
+ },
+ {
+  "id": "followers-tr-006",
+  "topic": "followers",
+  "body": "Olumsuz bir yorum aldığınızda...",
+  "options": [
+   "Görmezden gelirim",
+   "Nazikçe cevap veririm",
+   "Biraz canım sıkılır",
+   "Sildirip geçerim"
+  ]
+ },
+ {
+  "id": "followers-tr-007",
+  "topic": "followers",
+  "body": "Paylaşımlarınızı genellikle günün hangi saatinde yaparsınız?",
+  "options": [
+   "Sabah erkenden",
+   "Öğle arası",
+   "Akşam",
+   "Gece yarısı"
+  ]
+ },
+ {
+  "id": "followers-tr-008",
+  "topic": "followers",
+  "body": "İçerik planınız nasıl işler?",
+  "options": [
+   "Takvim tutarım",
+   "O anın ilhamıyla",
+   "Not defterime yazarım",
+   "Son dakikaya bırakırım"
+  ]
+ },
+ {
+  "id": "followers-tr-009",
+  "topic": "followers",
+  "body": "Paylaşım yazarken fon müziği olarak...",
+  "options": [
+   "Sakin enstrümantal",
+   "Türkçe pop",
+   "Rock",
+   "Hiçbir şey dinlemem"
+  ]
+ },
+ {
+  "id": "followers-tr-010",
+  "topic": "followers",
+  "body": "Takipçilerle konuşurken sizi en iyi hangisi anlatır?",
+  "options": [
+   "Samimi ve şakacı",
+   "Ciddi ve bilgilendirici",
+   "Sakin ve içten",
+   "Esprili ve ironik"
+  ]
+ },
+ {
+  "id": "followers-tr-011",
+  "topic": "followers",
+  "body": "Bir paylaşımınız beklenenden az ilgi görürse...",
+  "options": [
+   "Nedenini analiz ederim",
+   "Bir sonrakine odaklanırım",
+   "Silip yeniden atarım",
+   "Hiç umursamam"
+  ]
+ },
+ {
+  "id": "followers-tr-012",
+  "topic": "followers",
+  "body": "Kanal için en çok vakit harcadığınız kısım hangisi?",
+  "options": [
+   "Görsel hazırlamak",
+   "Metin yazmak",
+   "Fikir bulmak",
+   "Yorumlara cevap vermek"
+  ]
+ },
+ {
+  "id": "followers-tr-013",
+  "topic": "followers",
+  "body": "Takipçilerinizden gelen mesajları ne sıklıkla okursunuz?",
+  "options": [
+   "Anında",
+   "Günde birkaç kez",
+   "Akşamları toplu",
+   "Haftada bir"
+  ]
+ },
+ {
+  "id": "followers-tr-014",
+  "topic": "followers",
+  "body": "Anket yaptığınızda en çok hangi konuyu sorarsınız?",
+  "options": [
+   "Hangi içeriği istediklerini",
+   "Günlük hayatlarını",
+   "Eğlenceli tercihleri",
+   "Hiç anket yapmam"
+  ]
+ },
+ {
+  "id": "followers-tr-015",
+  "topic": "followers",
+  "body": "Kanalınızın profil fotoğrafı sizce...",
+  "options": [
+   "Çok sade",
+   "Yaratıcı",
+   "Sık sık değişir",
+   "Hiç değişmez"
+  ]
+ },
+ {
+  "id": "followers-tr-016",
+  "topic": "followers",
+  "body": "Hafta sonu içerik hazırlamak için...",
+  "options": [
+   "Sabah erkenden kalkarım",
+   "Öğleden sonraya bırakırım",
+   "Hiç çalışmam",
+   "Gece geç saatlere kadar uğraşırım"
+  ]
+ },
+ {
+  "id": "followers-tr-017",
+  "topic": "followers",
+  "body": "Takipçi sayınız konusunda siz...",
+  "options": [
+   "Her gün bakarım",
+   "Haftada bir bakarım",
+   "Önemsemem",
+   "Hedef koyarım"
+  ]
+ },
+ {
+  "id": "followers-tr-018",
+  "topic": "followers",
+  "body": "Bir paylaşımda en çok hangisine dikkat edersiniz?",
+  "options": [
+   "Başlığa",
+   "Görsele",
+   "Yazım diline",
+   "Paylaşım saatine"
+  ]
+ },
+ {
+  "id": "followers-tr-019",
+  "topic": "followers",
+  "body": "Yeni bir içerik fikrini ilk kime anlatırsınız?",
+  "options": [
+   "Anneme",
+   "En yakın arkadaşıma",
+   "Kimseye",
+   "Takipçilere sorarım"
+  ]
+ },
+ {
+  "id": "followers-tr-020",
+  "topic": "followers",
+  "body": "Kanal yönetirken en büyük zayıflığınız hangisi?",
+  "options": [
+   "Erteleme",
+   "Mükemmeliyetçilik",
+   "Düzensizlik",
+   "Aşırı heyecan"
+  ]
+ },
+ {
+  "id": "followers-tr-021",
+  "topic": "followers",
+  "body": "Bir takipçiniz sizinle sokakta karşılaşsa...",
+  "options": [
+   "Çok sevinirim",
+   "Biraz utanırım",
+   "Sohbet ederiz",
+   "Fark etmesin isterim"
+  ]
+ },
+ {
+  "id": "followers-tr-022",
+  "topic": "followers",
+  "body": "İlham gelmediğinde ne yaparsınız?",
+  "options": [
+   "Yürüyüşe çıkarım",
+   "Başka kanallara bakarım",
+   "Kahve içerim",
+   "Zorla bir şeyler yazarım"
+  ]
+ },
+ {
+  "id": "followers-tr-023",
+  "topic": "followers",
+  "body": "Paylaşımlarınızda en sık kullandığınız ifade türü...",
+  "options": [
+   "Soru sormak",
+   "Espri yapmak",
+   "Bilgi vermek",
+   "Hikaye anlatmak"
+  ]
+ },
+ {
+  "id": "followers-tr-024",
+  "topic": "followers",
+  "body": "Kanalınızın en sadık takipçisi sizce kim?",
+  "options": [
+   "Bir akrabam",
+   "Okul arkadaşım",
+   "Hiç tanımadığım biri",
+   "Komşum"
+  ]
+ },
+ {
+  "id": "followers-tr-025",
+  "topic": "followers",
+  "body": "Yayın yaparken masanızda mutlaka...",
+  "options": [
+   "Defter ve kalem",
+   "Bir bardak çay",
+   "Küçük bir bitki",
+   "Dağınık kâğıtlar"
+  ]
+ },
+ {
+  "id": "followers-tr-026",
+  "topic": "followers",
+  "body": "Sosyal medyadan uzaklaşmak istediğinizde...",
+  "options": [
+   "Telefonu kapatırım",
+   "Doğaya giderim",
+   "Film izlerim",
+   "Uyurum"
+  ]
+ },
+ {
+  "id": "followers-tr-027",
+  "topic": "followers",
+  "body": "Hangi tür paylaşım size en çok keyif verir?",
+  "options": [
+   "Kişisel hikayeler",
+   "Tavsiye listeleri",
+   "Komik anılar",
+   "Günlük notlar"
+  ]
+ },
+ {
+  "id": "followers-tr-028",
+  "topic": "followers",
+  "body": "Takipçiler sizi en çok hangi yönünüzle tanır?",
+  "options": [
+   "Mizahımla",
+   "Bilgimle",
+   "Samimiyetimle",
+   "Düzenimle"
+  ]
+ },
+ {
+  "id": "followers-tr-029",
+  "topic": "followers",
+  "body": "Bir paylaşımı yayınladıktan sonra...",
+  "options": [
+   "Beğenileri sürekli kontrol ederim",
+   "Telefonu bırakırım",
+   "Yorumları beklerim",
+   "Hemen yenisini planlarım"
+  ]
+ },
+ {
+  "id": "followers-tr-030",
+  "topic": "followers",
+  "body": "Kanalınızı büyütmek için en çok güvendiğiniz şey...",
+  "options": [
+   "Düzenli paylaşım",
+   "Kaliteli içerik",
+   "Arkadaş tavsiyesi",
+   "Şans"
+  ]
+ },
+ {
+  "id": "followers-tr-031",
+  "topic": "followers",
+  "body": "Paylaşım yapmadan önce en çok neye takılırsınız?",
+  "options": [
+   "Başlık bulmaya",
+   "Görsel seçmeye",
+   "Cümleleri düzeltmeye",
+   "Etiket seçmeye"
+  ]
+ },
+ {
+  "id": "followers-tr-032",
+  "topic": "followers",
+  "body": "Sabah uyandığınızda telefonda ilk baktığınız yer...",
+  "options": [
+   "Kanalım",
+   "Mesajlar",
+   "Haberler",
+   "Hava durumu"
+  ]
+ },
+ {
+  "id": "followers-tr-033",
+  "topic": "followers",
+  "body": "Takipçilerle yüz yüze buluşma olsa nerede olurdu?",
+  "options": [
+   "Bir çay bahçesinde",
+   "Kafede",
+   "Parkta",
+   "Evimde"
+  ]
+ },
+ {
+  "id": "followers-tr-034",
+  "topic": "followers",
+  "body": "Kanalınız için hiç geç saatlere kadar uyanık kaldınız mı?",
+  "options": [
+   "Sık sık",
+   "Ara sıra",
+   "Nadiren",
+   "Asla"
+  ]
+ },
+ {
+  "id": "followers-tr-035",
+  "topic": "followers",
+  "body": "Bir paylaşımda hata yaptığınızı fark ederseniz...",
+  "options": [
+   "Hemen düzeltirim",
+   "Altına not düşerim",
+   "Silip yeniden atarım",
+   "Görmemiş gibi yaparım"
+  ]
+ },
+ {
+  "id": "followers-tr-036",
+  "topic": "followers",
+  "body": "Kanalınızda bir gün iş birliği teklifi gelse...",
+  "options": [
+   "Hemen kabul ederim",
+   "Önce araştırırım",
+   "Arkadaşlarıma danışırım",
+   "Genelde reddederim"
+  ]
+ },
+ {
+  "id": "followers-tr-037",
+  "topic": "followers",
+  "body": "En çok hangi tür içerik izlersiniz?",
+  "options": [
+   "Kısa videolar",
+   "Uzun yazılar",
+   "Podcast",
+   "Belgesel"
+  ]
+ },
+ {
+  "id": "followers-tr-038",
+  "topic": "followers",
+  "body": "İçerik üretirken en sık içtiğiniz şey...",
+  "options": [
+   "Demli çay",
+   "Türk kahvesi",
+   "Su",
+   "Filtre kahve"
+  ]
+ },
+ {
+  "id": "followers-tr-039",
+  "topic": "followers",
+  "body": "Takipçi yorumlarına cevap verirken...",
+  "options": [
+   "Hepsine yazarım",
+   "Seçerek yazarım",
+   "Sadece beğenirim",
+   "Çok geç yazarım"
+  ]
+ },
+ {
+  "id": "followers-tr-040",
+  "topic": "followers",
+  "body": "Kanal adını seçerken en çok neyi önemsediniz?",
+  "options": [
+   "Akılda kalıcı olmasını",
+   "Anlamlı olmasını",
+   "Komik olmasını",
+   "Kısa olmasını"
+  ]
+ },
+ {
+  "id": "followers-tr-041",
+  "topic": "followers",
+  "body": "Yeni bir takipçi grubunda ilk mesajınız genellikle...",
+  "options": [
+   "Kısa bir merhaba",
+   "Kendimi tanıtan uzun bir yazı",
+   "Komik bir paylaşım",
+   "Sessizce izlerim"
+  ]
+ },
+ {
+  "id": "followers-tr-042",
+  "topic": "followers",
+  "body": "İçerik üretirken en çok vakit kaybettiğiniz şey...",
+  "options": [
+   "Telefon bildirimleri",
+   "Fikir bulamamak",
+   "Görsel aramak",
+   "Gereksiz detaylar"
+  ]
+ },
+ {
+  "id": "followers-tr-043",
+  "topic": "followers",
+  "body": "Takipçileriniz size hangi lakabı verirdi?",
+  "options": [
+   "Çaycı",
+   "Gece kuşu",
+   "Meraklı",
+   "Şakacı"
+  ]
+ },
+ {
+  "id": "followers-tr-044",
+  "topic": "followers",
+  "body": "Paylaşımlarınızın çoğu hangi ruh halinde yazılır?",
+  "options": [
+   "Neşeli",
+   "Sakin",
+   "Yorgun",
+   "Heyecanlı"
+  ]
+ },
+ {
+  "id": "followers-tr-045",
+  "topic": "followers",
+  "body": "Bir paylaşım viral olsa ilk yapacağınız şey...",
+  "options": [
+   "Teşekkür yazısı atmak",
+   "Ailemle paylaşmak",
+   "Yeni içerik hazırlamak",
+   "Telefonu kapatmak"
+  ]
+ },
+ {
+  "id": "followers-tr-046",
+  "topic": "followers",
+  "body": "İçerik üretmek için en sevdiğiniz mekan...",
+  "options": [
+   "Evdeki masam",
+   "Kafe",
+   "Kütüphane",
+   "Balkon"
+  ]
+ },
+ {
+  "id": "followers-tr-047",
+  "topic": "followers",
+  "body": "Takipçilerin sorularına cevap verme tarzınız...",
+  "options": [
+   "Kısa ve net",
+   "Uzun ve ayrıntılı",
+   "Esprili",
+   "Sesli mesajla"
+  ]
+ },
+ {
+  "id": "followers-tr-048",
+  "topic": "followers",
+  "body": "Kanalınızı sürdürmenizin asıl nedeni...",
+  "options": [
+   "Paylaşmayı sevmem",
+   "İnsanlarla bağ kurmak",
+   "Kendimi geliştirmek",
+   "Alışkanlık oldu"
+  ]
+ },
+ {
+  "id": "followers-tr-049",
+  "topic": "followers",
+  "body": "Bir ay paylaşım yapmasanız ilk ne olur?",
+  "options": [
+   "Özlerim",
+   "Rahatlarım",
+   "Sürekli kontrol ederim",
+   "Takipçilere haber veririm"
+  ]
+ },
+ {
+  "id": "followers-tr-050",
+  "topic": "followers",
+  "body": "Kanal için aldığınız en iyi tavsiye türü...",
+  "options": [
+   "Düzenli ol",
+   "Kendin ol",
+   "Dinlemeyi bil",
+   "Acele etme"
+  ]
+ },
+ {
+  "id": "students-tr-001",
+  "topic": "students",
+  "body": "Vize haftasında genellikle...",
+  "options": [
+   "Sabaha kadar çalışırım",
+   "Düzenli program yaparım",
+   "Son geceye bırakırım",
+   "Arkadaşlarla birlikte çalışırım"
+  ]
+ },
+ {
+  "id": "students-tr-002",
+  "topic": "students",
+  "body": "Derste en çok oturduğunuz yer...",
+  "options": [
+   "En ön sıra",
+   "Orta sıra",
+   "En arka sıra",
+   "Pencere kenarı"
+  ]
+ },
+ {
+  "id": "students-tr-003",
+  "topic": "students",
+  "body": "Yemekhanede en sık tercih ettiğiniz öğün...",
+  "options": [
+   "Çorba ve pilav",
+   "Tavuk menü",
+   "Vejetaryen seçenek",
+   "Sadece tatlı"
+  ]
+ },
+ {
+  "id": "students-tr-004",
+  "topic": "students",
+  "body": "Ödev teslim tarihi yaklaşırken siz...",
+  "options": [
+   "Çoktan bitirmişimdir",
+   "Son geceyi beklerim",
+   "Arkadaştan yardım isterim",
+   "Hocadan süre uzatma isterim"
+  ]
+ },
+ {
+  "id": "students-tr-005",
+  "topic": "students",
+  "body": "Sınav öncesi sabah kahvaltısında ne yersiniz?",
+  "options": [
+   "Simit ve çay",
+   "Hiçbir şey",
+   "Börek",
+   "Yumurtalı bir şeyler"
+  ]
+ },
+ {
+  "id": "students-tr-006",
+  "topic": "students",
+  "body": "Yurtta oda arkadaşınız için en çok neye dikkat edersiniz?",
+  "options": [
+   "Temizliğe",
+   "Sessizliğe",
+   "Uyku saatine",
+   "Sohbetine"
+  ]
+ },
+ {
+  "id": "students-tr-007",
+  "topic": "students",
+  "body": "Derse geç kaldığınızda genellikle...",
+  "options": [
+   "Sessizce arka sıraya geçerim",
+   "Hocadan özür dilerim",
+   "Derse girmeyip kantine giderim",
+   "Hiç geç kalmam"
+  ]
+ },
+ {
+  "id": "students-tr-008",
+  "topic": "students",
+  "body": "Ders notlarınızı genellikle nasıl tutarsınız?",
+  "options": [
+   "Defterime elle yazarım",
+   "Tablete kaydederim",
+   "Fotoğraf çekerim",
+   "Arkadaşımdan alırım"
+  ]
+ },
+ {
+  "id": "students-tr-009",
+  "topic": "students",
+  "body": "Burs ödemesi hesaba geçtiğinde ilk iş...",
+  "options": [
+   "Kitap alırım",
+   "Arkadaşlarla yemeğe çıkarım",
+   "Birikime atarım",
+   "Faturaları öderim"
+  ]
+ },
+ {
+  "id": "students-tr-010",
+  "topic": "students",
+  "body": "Okul kantininde en çok hangi içeceği alırsınız?",
+  "options": [
+   "Çay",
+   "Ayran",
+   "Soğuk kahve",
+   "Gazlı içecek"
+  ]
+ },
+ {
+  "id": "students-tr-011",
+  "topic": "students",
+  "body": "Final sınavından önce kendinizi nasıl motive edersiniz?",
+  "options": [
+   "Müzik dinlerim",
+   "Kahve içerim",
+   "Kendimi ödüllendiririm",
+   "Arkadaşlarla konuşurum"
+  ]
+ },
+ {
+  "id": "students-tr-012",
+  "topic": "students",
+  "body": "Grup ödevinde genellikle hangi rolü üstlenirsiniz?",
+  "options": [
+   "Lider",
+   "Araştırmacı",
+   "Sunum yapan",
+   "Son kontrolü yapan"
+  ]
+ },
+ {
+  "id": "students-tr-013",
+  "topic": "students",
+  "body": "Kütüphanede çalışırken hangi köşeyi seçersiniz?",
+  "options": [
+   "Pencere kenarı",
+   "Sessiz bölüm",
+   "Grup masası",
+   "Prizin yanı"
+  ]
+ },
+ {
+  "id": "students-tr-014",
+  "topic": "students",
+  "body": "Derste telefonunuzu genellikle...",
+  "options": [
+   "Sessize alırım",
+   "Çantada tutarım",
+   "Masada bırakırım",
+   "Gizlice bakarım"
+  ]
+ },
+ {
+  "id": "students-tr-015",
+  "topic": "students",
+  "body": "Sınavdan önceki gece uykunuz nasıl olur?",
+  "options": [
+   "Rahat uyurum",
+   "Hiç uyuyamam",
+   "Kısa uyurum",
+   "Erken yatarım"
+  ]
+ },
+ {
+  "id": "students-tr-016",
+  "topic": "students",
+  "body": "Okula genellikle nasıl gidersiniz?",
+  "options": [
+   "Yürüyerek",
+   "Otobüsle",
+   "Dolmuşla",
+   "Servisle"
+  ]
+ },
+ {
+  "id": "students-tr-017",
+  "topic": "students",
+  "body": "Yurt odanızda en çok neyi yaparsınız?",
+  "options": [
+   "Dizi izlerim",
+   "Ders çalışırım",
+   "Uyurum",
+   "Arkadaşlarla sohbet ederim"
+  ]
+ },
+ {
+  "id": "students-tr-018",
+  "topic": "students",
+  "body": "Hocaya soru sormanız gerekse...",
+  "options": [
+   "Derste sorarım",
+   "Ders sonunda sorarım",
+   "E-posta atarım",
+   "Arkadaşa sordururum"
+  ]
+ },
+ {
+  "id": "students-tr-019",
+  "topic": "students",
+  "body": "Vize sonuçları açıklanınca ilk yaptığınız...",
+  "options": [
+   "Hemen bakarım",
+   "Arkadaşlara sorarım",
+   "Cesaret toplarım",
+   "Sonra bakarım"
+  ]
+ },
+ {
+  "id": "students-tr-020",
+  "topic": "students",
+  "body": "Ders arasında genellikle ne yaparsınız?",
+  "options": [
+   "Çay içerim",
+   "Telefona bakarım",
+   "Arkadaşlarla konuşurum",
+   "Biraz uyurum"
+  ]
+ },
+ {
+  "id": "students-tr-021",
+  "topic": "students",
+  "body": "Kampüste en sevdiğiniz yer...",
+  "options": [
+   "Kütüphane",
+   "Çimenlik",
+   "Kantin",
+   "Spor salonu"
+  ]
+ },
+ {
+  "id": "students-tr-022",
+  "topic": "students",
+  "body": "Ders çalışırken en çok neyi atıştırırsınız?",
+  "options": [
+   "Çikolata",
+   "Çerez",
+   "Meyve",
+   "Hiçbir şey yemem"
+  ]
+ },
+ {
+  "id": "students-tr-023",
+  "topic": "students",
+  "body": "Okulda en iyi arkadaşınız genellikle...",
+  "options": [
+   "Aynı bölümden biri",
+   "Yurttan biri",
+   "Eski arkadaş",
+   "Kantinde tanıştığım biri"
+  ]
+ },
+ {
+  "id": "students-tr-024",
+  "topic": "students",
+  "body": "Sunum yaparken siz...",
+  "options": [
+   "Çok heyecanlanırım",
+   "Rahat olurum",
+   "Notlara bakarım",
+   "Espri yaparım"
+  ]
+ },
+ {
+  "id": "students-tr-025",
+  "topic": "students",
+  "body": "Hafta sonu yurtta ya da evde...",
+  "options": [
+   "Ders çalışırım",
+   "Dinlenirim",
+   "Arkadaşlarla gezerim",
+   "Ailemi ziyaret ederim"
+  ]
+ },
+ {
+  "id": "students-tr-026",
+  "topic": "students",
+  "body": "Sınav kağıdı dağıtılırken aklınızdan ilk ne geçer?",
+  "options": [
+   "Umarım bildiğim sorular gelir",
+   "Bitse de gitsem",
+   "Kalemim yazıyor mu",
+   "Hiçbir şey düşünmem"
+  ]
+ },
+ {
+  "id": "students-tr-027",
+  "topic": "students",
+  "body": "Ders programınızı genellikle...",
+  "options": [
+   "Sabaha yoğun yaparım",
+   "Akşama yoğun yaparım",
+   "Boş günler bırakırım",
+   "Hepsini dağıtırım"
+  ]
+ },
+ {
+  "id": "students-tr-028",
+  "topic": "students",
+  "body": "Okulda en sık yaptığınız alışveriş...",
+  "options": [
+   "Kırtasiye",
+   "Yiyecek",
+   "Kitap",
+   "Hiç yapmam"
+  ]
+ },
+ {
+  "id": "students-tr-029",
+  "topic": "students",
+  "body": "Kantinde sıra uzunsa siz...",
+  "options": [
+   "Sabırla beklerim",
+   "Başka yere giderim",
+   "Yemek yemem",
+   "Arkadaşa aldırırım"
+  ]
+ },
+ {
+  "id": "students-tr-030",
+  "topic": "students",
+  "body": "Bir dersi geçmek için en çok neye güvenirsiniz?",
+  "options": [
+   "Düzenli çalışmaya",
+   "Arkadaş notlarına",
+   "Son gece çalışmaya",
+   "Şansa"
+  ]
+ },
+ {
+  "id": "students-tr-031",
+  "topic": "students",
+  "body": "Yurtta çamaşır günü genellikle...",
+  "options": [
+   "Hafta içi bir akşam",
+   "Hafta sonu",
+   "Ne zaman müsaitsem",
+   "Eve götürürüm"
+  ]
+ },
+ {
+  "id": "students-tr-032",
+  "topic": "students",
+  "body": "Sınıfta kendinizi hangi şekilde tanımlarsınız?",
+  "options": [
+   "Sessiz öğrenci",
+   "Sınıfın neşesi",
+   "Çalışkan öğrenci",
+   "Arka sıranın kralı"
+  ]
+ },
+ {
+  "id": "students-tr-033",
+  "topic": "students",
+  "body": "Dönem sonunda kendinize en çok ne alırsınız?",
+  "options": [
+   "Yeni bir kitap",
+   "Bir tatil bileti",
+   "Güzel bir yemek",
+   "Hiçbir şey, sadece uyurum"
+  ]
+ },
+ {
+  "id": "students-tr-034",
+  "topic": "students",
+  "body": "Ders anlatımı sıkıcıysa siz...",
+  "options": [
+   "Not tutmaya devam ederim",
+   "Çizim yaparım",
+   "Telefona bakarım",
+   "Hayal kurarım"
+  ]
+ },
+ {
+  "id": "students-tr-035",
+  "topic": "students",
+  "body": "Sınavda zorlandığınız soruyu...",
+  "options": [
+   "Atlayıp devam ederim",
+   "Uzun uzun düşünürüm",
+   "Tahmin ederim",
+   "Boş bırakırım"
+  ]
+ },
+ {
+  "id": "students-tr-036",
+  "topic": "students",
+  "body": "Okul çıkışında genellikle...",
+  "options": [
+   "Direkt eve giderim",
+   "Arkadaşlarla kafeye giderim",
+   "Kütüphanede kalırım",
+   "Biraz yürürüm"
+  ]
+ },
+ {
+  "id": "students-tr-037",
+  "topic": "students",
+  "body": "Okul servisi kaçarsa siz...",
+  "options": [
+   "Taksiye binerim",
+   "Dolmuşla giderim",
+   "Yürürüm",
+   "Arkadaştan araba isterim"
+  ]
+ },
+ {
+  "id": "students-tr-038",
+  "topic": "students",
+  "body": "Hangi tür sınavı daha çok seversiniz?",
+  "options": [
+   "Test",
+   "Klasik",
+   "Sözlü",
+   "Proje ödevi"
+  ]
+ },
+ {
+  "id": "students-tr-039",
+  "topic": "students",
+  "body": "Kampüste çay mı kahve mi dendiğinde siz...",
+  "options": [
+   "Her zaman çay",
+   "Her zaman kahve",
+   "Sıcak çikolata",
+   "Soğuk bir şey"
+  ]
+ },
+ {
+  "id": "students-tr-040",
+  "topic": "students",
+  "body": "Ders kitabınızı genellikle...",
+  "options": [
+   "Satın alırım",
+   "Fotokopi çektiririm",
+   "PDF okurum",
+   "Kütüphaneden alırım"
+  ]
+ },
+ {
+  "id": "students-tr-041",
+  "topic": "students",
+  "body": "Okulda bir hocanız sizi tanısaydı sizi nasıl anlatırdı?",
+  "options": [
+   "Çalışkan",
+   "Sakin",
+   "Konuşkan",
+   "Meraklı"
+  ]
+ },
+ {
+  "id": "students-tr-042",
+  "topic": "students",
+  "body": "Arkadaşınız sınavdan önce panik yaparsa...",
+  "options": [
+   "Sakinleştirmeye çalışırım",
+   "Birlikte çalışırız",
+   "Şaka yaparım",
+   "Ben de panik yaparım"
+  ]
+ },
+ {
+  "id": "students-tr-043",
+  "topic": "students",
+  "body": "Yurt odasının en dağınık yeri...",
+  "options": [
+   "Masa",
+   "Yatak",
+   "Dolap",
+   "Zemin"
+  ]
+ },
+ {
+  "id": "students-tr-044",
+  "topic": "students",
+  "body": "Gece geç saatte aç kaldığınızda yurtta...",
+  "options": [
+   "Tost yaparım",
+   "Hazır noodle yerim",
+   "Bisküvi yerim",
+   "Uyumaya çalışırım"
+  ]
+ },
+ {
+  "id": "students-tr-045",
+  "topic": "students",
+  "body": "Okulda size en çok yaşatan şey hangisi?",
+  "options": [
+   "Sınav stresi",
+   "Servis saati",
+   "Kalabalık kantin",
+   "Sabah dersleri"
+  ]
+ },
+ {
+  "id": "students-tr-046",
+  "topic": "students",
+  "body": "Mezuniyet gününde en çok yapmak istediğiniz şey...",
+  "options": [
+   "Fotoğraf çekilmek",
+   "Arkadaşlarla kutlama",
+   "Ailemle yemeğe gitmek",
+   "Dinlenmek"
+  ]
+ },
+ {
+  "id": "students-tr-047",
+  "topic": "students",
+  "body": "Burs ya da harçlığınızı genellikle nasıl harcarsınız?",
+  "options": [
+   "Planlı",
+   "Ay sonunu getiremem",
+   "Biriktiririm",
+   "Arkadaşlara yedirir"
+  ]
+ },
+ {
+  "id": "students-tr-048",
+  "topic": "students",
+  "body": "Bir derste çok şanslı olsanız hocadan ne istersiniz?",
+  "options": [
+   "Kolay sınav",
+   "Ödev iptali",
+   "Ders yoklaması",
+   "Erken çıkış"
+  ]
+ },
+ {
+  "id": "students-tr-049",
+  "topic": "students",
+  "body": "Öğrenciyken en çok özleyeceğiniz şey sizce...",
+  "options": [
+   "Arkadaşlar",
+   "Yurt hayatı",
+   "Kantin sohbetleri",
+   "Serbest zamanlar"
+  ]
+ },
+ {
+  "id": "students-tr-050",
+  "topic": "students",
+  "body": "Okulda arkadaş çevreniz genellikle...",
+  "options": [
+   "Geniş ve kalabalık",
+   "Küçük ve yakın",
+   "Sadece bölüm arkadaşları",
+   "Her yerden biri"
+  ]
+ },
+ {
+  "id": "neighbours-tr-001",
+  "topic": "neighbours",
+  "body": "Apartmanda komşuyla merdivende karşılaşınca...",
+  "options": [
+   "Kısa bir selam veririm",
+   "Hal hatır sorarım",
+   "Hızlıca geçerim",
+   "Uzun sohbet ederim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-002",
+  "topic": "neighbours",
+  "body": "Komşunuz kapınızı çalıp bir şey isterse ilk ne olur?",
+  "options": [
+   "Şeker ya da tuz",
+   "Bir bardak çay",
+   "Matkap gibi bir alet",
+   "Telefon şarj aleti"
+  ]
+ },
+ {
+  "id": "neighbours-tr-003",
+  "topic": "neighbours",
+  "body": "Komşuya ödünç verdiğinizi geri almak için...",
+  "options": [
+   "Hemen isterim",
+   "Biraz beklerim",
+   "Unuturum gitsin",
+   "Hatırlatma notu bırakırım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-004",
+  "topic": "neighbours",
+  "body": "Yeni taşınan bir komşuya ilk götürdüğünüz şey...",
+  "options": [
+   "Börek",
+   "Tatlı",
+   "Çay",
+   "Hiçbir şey, sadece hoş geldin derim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-005",
+  "topic": "neighbours",
+  "body": "Apartman toplantısına siz...",
+  "options": [
+   "Mutlaka katılırım",
+   "Kısa süreliğine uğrarım",
+   "Hiç gitmem",
+   "Önerilerimi mesajla iletirim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-006",
+  "topic": "neighbours",
+  "body": "Üst kat komşunuz gece gürültü yaparsa...",
+  "options": [
+   "Kapıyı çalarım",
+   "Mesaj atarım",
+   "Tavana vururum",
+   "Kulaklık takarım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-007",
+  "topic": "neighbours",
+  "body": "Mahalle bakkalına en sık gittiğiniz saat...",
+  "options": [
+   "Sabah",
+   "Öğle",
+   "Akşam",
+   "Gece geç saatte"
+  ]
+ },
+ {
+  "id": "neighbours-tr-008",
+  "topic": "neighbours",
+  "body": "Kapıcı ya da apartman görevlisiyle iletişiminiz...",
+  "options": [
+   "Çok samimi",
+   "Sadece selam",
+   "Mesajlaşırız",
+   "Pek konuşmayız"
+  ]
+ },
+ {
+  "id": "neighbours-tr-009",
+  "topic": "neighbours",
+  "body": "Komşunuz kargo teslim alsa...",
+  "options": [
+   "Teşekkür edip bir şey götürürüm",
+   "Hemen alırım",
+   "Mesajla teşekkür ederim",
+   "Ben de onun kargosunu alırım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-010",
+  "topic": "neighbours",
+  "body": "Apartman girişinde ayakkabı fazlası görünce siz...",
+  "options": [
+   "Düzenlemeye çalışırım",
+   "Görmezden gelirim",
+   "Mesaj atarım",
+   "Yönetime söylerim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-011",
+  "topic": "neighbours",
+  "body": "Bir komşunuz doğum günü verse siz...",
+  "options": [
+   "Hediye götürürüm",
+   "Pasta yaparım",
+   "Sadece uğrarım",
+   "Mesaj atarım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-012",
+  "topic": "neighbours",
+  "body": "Mahallede yürüyüşe çıkarken...",
+  "options": [
+   "Kulaklık takarım",
+   "Komşularla selamlaşırım",
+   "Telefona bakarım",
+   "Çevreyi izlerim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-013",
+  "topic": "neighbours",
+  "body": "Balkonda en çok yaptığınız şey...",
+  "options": [
+   "Çay içmek",
+   "Çiçek bakmak",
+   "Telefonla konuşmak",
+   "Etrafı izlemek"
+  ]
+ },
+ {
+  "id": "neighbours-tr-014",
+  "topic": "neighbours",
+  "body": "Asansörde komşuyla karşılaştığınızda...",
+  "options": [
+   "Sohbet başlatırım",
+   "Nazikçe selam veririm",
+   "Telefona bakarım",
+   "Merdiveni tercih ederim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-015",
+  "topic": "neighbours",
+  "body": "Apartman WhatsApp grubunda siz...",
+  "options": [
+   "Aktif yazarım",
+   "Sadece okurum",
+   "Sessize almışımdır",
+   "Grupta yokum"
+  ]
+ },
+ {
+  "id": "neighbours-tr-016",
+  "topic": "neighbours",
+  "body": "Komşuya yemek ikram etmek için...",
+  "options": [
+   "Evden getirip veririm",
+   "Davet ederim",
+   "Kapıya bırakırım",
+   "Pek yapmam"
+  ]
+ },
+ {
+  "id": "neighbours-tr-017",
+  "topic": "neighbours",
+  "body": "Yemek yaptığınızda komşuya tabak göndermek...",
+  "options": [
+   "Sık yaparım",
+   "Ara sıra yaparım",
+   "Nadiren yaparım",
+   "Hiç yapmam"
+  ]
+ },
+ {
+  "id": "neighbours-tr-018",
+  "topic": "neighbours",
+  "body": "Mahallenizde en çok sevdiğiniz mekan...",
+  "options": [
+   "Çay bahçesi",
+   "Fırın",
+   "Park",
+   "Bakkal"
+  ]
+ },
+ {
+  "id": "neighbours-tr-019",
+  "topic": "neighbours",
+  "body": "Apartman kapısı açık kalmışsa siz...",
+  "options": [
+   "Hemen kapatırım",
+   "Yönetime haber veririm",
+   "Komşuya söylerim",
+   "Fark etmem"
+  ]
+ },
+ {
+  "id": "neighbours-tr-020",
+  "topic": "neighbours",
+  "body": "Komşunuz size bir sır anlatırsa...",
+  "options": [
+   "Kimseye söylemem",
+   "Yakın arkadaşıma söylerim",
+   "Dinler geçerim",
+   "Hemen unuturum"
+  ]
+ },
+ {
+  "id": "neighbours-tr-021",
+  "topic": "neighbours",
+  "body": "Mahallede çocuklarla karşılaşınca...",
+  "options": [
+   "Gülümserim",
+   "Oyuna katılırım",
+   "Selam veririm",
+   "Uzak dururum"
+  ]
+ },
+ {
+  "id": "neighbours-tr-022",
+  "topic": "neighbours",
+  "body": "Yukarıdaki komşunun musluğu akarsa siz...",
+  "options": [
+   "Hemen haber veririm",
+   "Yönetime söylerim",
+   "Biraz beklerim",
+   "Tamirciyi ararım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-023",
+  "topic": "neighbours",
+  "body": "Komşunuz eve gelince en çok neyi ikram edersiniz?",
+  "options": [
+   "Çay",
+   "Kahve",
+   "Meyve",
+   "Tatlı"
+  ]
+ },
+ {
+  "id": "neighbours-tr-024",
+  "topic": "neighbours",
+  "body": "Apartmanın en eğlenceli komşusu sizce...",
+  "options": [
+   "Alt kattaki teyze",
+   "Karşı dairedeki çift",
+   "Üst kattaki öğrenci",
+   "Ben"
+  ]
+ },
+ {
+  "id": "neighbours-tr-025",
+  "topic": "neighbours",
+  "body": "Komşunuzdan hangi konuda yardım istersiniz?",
+  "options": [
+   "Alışveriş",
+   "Kargo",
+   "Tamir işi",
+   "Bakmaya gittiğinde"
+  ]
+ },
+ {
+  "id": "neighbours-tr-026",
+  "topic": "neighbours",
+  "body": "Yeni yıl gecesinde apartmanda...",
+  "options": [
+   "Komşularla kutlarım",
+   "Evde kalırım",
+   "Dışarı çıkarım",
+   "Mesaj atarım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-027",
+  "topic": "neighbours",
+  "body": "Mahalle bakkalından en çok aldığınız şey...",
+  "options": [
+   "Ekmek",
+   "Süt",
+   "Çay",
+   "Atıştırmalık"
+  ]
+ },
+ {
+  "id": "neighbours-tr-028",
+  "topic": "neighbours",
+  "body": "Komşular arası bir tatlı yarışması olsa siz...",
+  "options": [
+   "Kek yaparım",
+   "Baklava yaparım",
+   "Sütlü tatlı yaparım",
+   "İzlerim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-029",
+  "topic": "neighbours",
+  "body": "Apartman bahçesinde ya da önünde otururken...",
+  "options": [
+   "Çay içerim",
+   "Kitap okurum",
+   "Komşularla sohbet ederim",
+   "Tavla oynarım"
+  ]
+ },
+ {
+  "id": "neighbours-tr-030",
+  "topic": "neighbours",
+  "body": "Evinizde misafir varken komşu gelirse...",
+  "options": [
+   "İçeri davet ederim",
+   "Kapıda konuşurum",
+   "Sonra görüşürüz derim",
+   "Ses çıkarmam"
+  ]
+ },
+ {
+  "id": "neighbours-tr-031",
+  "topic": "neighbours",
+  "body": "Komşuların size en çok sorduğu şey...",
+  "options": [
+   "Nasılsın",
+   "Yardıma ihtiyacın var mı",
+   "Ne pişirdin",
+   "Evde misin"
+  ]
+ },
+ {
+  "id": "neighbours-tr-032",
+  "topic": "neighbours",
+  "body": "Komşuyla ortak bir işte karar verirken...",
+  "options": [
+   "Çoğunluğa uyarım",
+   "Fikrimi savunurum",
+   "Konuşup uzlaşırım",
+   "Karışmam"
+  ]
+ },
+ {
+  "id": "neighbours-tr-033",
+  "topic": "neighbours",
+  "body": "Merdiven temizliği sırası size gelince...",
+  "options": [
+   "Hemen yaparım",
+   "Biraz erteleyip yaparım",
+   "Görevli çağırırım",
+   "Komşuyla bölüşürüm"
+  ]
+ },
+ {
+  "id": "neighbours-tr-034",
+  "topic": "neighbours",
+  "body": "Mahallede pazarı ne sıklıkla gidersiniz?",
+  "options": [
+   "Her hafta",
+   "Ayda birkaç kez",
+   "Nadiren",
+   "Hiç gitmem"
+  ]
+ },
+ {
+  "id": "neighbours-tr-035",
+  "topic": "neighbours",
+  "body": "Komşunuzun kedisi kapınıza gelirse...",
+  "options": [
+   "Su koyarım",
+   "Mama veririm",
+   "Sever geçerim",
+   "Ürkerim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-036",
+  "topic": "neighbours",
+  "body": "Apartmanda en sık duyduğunuz ses...",
+  "options": [
+   "Çocuk sesi",
+   "Müzik",
+   "Televizyon",
+   "Süpürge"
+  ]
+ },
+ {
+  "id": "neighbours-tr-037",
+  "topic": "neighbours",
+  "body": "Komşunuz sizi çaya çağırsa...",
+  "options": [
+   "Memnuniyetle giderim",
+   "Önce bir şey götürürüm",
+   "Bahane bulurum",
+   "Kısa süre otururum"
+  ]
+ },
+ {
+  "id": "neighbours-tr-038",
+  "topic": "neighbours",
+  "body": "Mahallenizde en sık yürüdüğünüz yer...",
+  "options": [
+   "Ana cadde",
+   "Park çevresi",
+   "Pazar yeri",
+   "Sahil ya da dere kenarı"
+  ]
+ },
+ {
+  "id": "neighbours-tr-039",
+  "topic": "neighbours",
+  "body": "Komşular toplanıp piknik yapsa siz...",
+  "options": [
+   "Yemek getirirsiniz",
+   "Organizasyon yaparsınız",
+   "Sadece katılırsınız",
+   "Oyun düzenlersiniz"
+  ]
+ },
+ {
+  "id": "neighbours-tr-040",
+  "topic": "neighbours",
+  "body": "Akşamları apartmanda ışıkları genelde...",
+  "options": [
+   "Erken kapatırım",
+   "Geç saate kadar açık tutarım",
+   "Hiç düşünmem",
+   "Sadece oturma odası açık olur"
+  ]
+ },
+ {
+  "id": "neighbours-tr-041",
+  "topic": "neighbours",
+  "body": "Apartmanda bir düğün ya da kutlama olsa...",
+  "options": [
+   "Hediye alırım",
+   "Tatlı yaparım",
+   "Hazırlığa yardım ederim",
+   "Sadece tebrik ederim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-042",
+  "topic": "neighbours",
+  "body": "Komşunuzun asansörde taşıdığı poşetlere...",
+  "options": [
+   "Hemen yardım ederim",
+   "Kapıyı tutarım",
+   "Sormadan bakarım",
+   "Fark etmem"
+  ]
+ },
+ {
+  "id": "neighbours-tr-043",
+  "topic": "neighbours",
+  "body": "Mahallede en çok hangi tür komşuyu seversiniz?",
+  "options": [
+   "Konuşkan",
+   "Sakin",
+   "Yardımsever",
+   "Mizahı güçlü"
+  ]
+ },
+ {
+  "id": "neighbours-tr-044",
+  "topic": "neighbours",
+  "body": "Bir komşunuz hastaneye gitse siz...",
+  "options": [
+   "Ziyaretine giderim",
+   "Yemek gönderirim",
+   "Mesaj atarım",
+   "Ailesine yardım ederim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-045",
+  "topic": "neighbours",
+  "body": "Sokağınızda tavla ya da okey masası olsa...",
+  "options": [
+   "Hemen oturur oynarım",
+   "İzlerim",
+   "Çay getiririm",
+   "Hiç ilgilenmem"
+  ]
+ },
+ {
+  "id": "neighbours-tr-046",
+  "topic": "neighbours",
+  "body": "Komşuyla en çok ne konuşursunuz?",
+  "options": [
+   "Hava durumu",
+   "Mahalledeki yenilikler",
+   "Yemek tarifleri",
+   "Apartman işleri"
+  ]
+ },
+ {
+  "id": "neighbours-tr-047",
+  "topic": "neighbours",
+  "body": "Evden çıkarken komşunuza genelde...",
+  "options": [
+   "Selam veririm",
+   "Başımla işaret ederim",
+   "Telaşla geçerim",
+   "Anahtarı emanet ederim"
+  ]
+ },
+ {
+  "id": "neighbours-tr-048",
+  "topic": "neighbours",
+  "body": "Komşuların size verdiği lakap şu olurdu...",
+  "options": [
+   "Yardımsever",
+   "Misafirperver",
+   "Sessiz",
+   "Neşeli"
+  ]
+ },
+ {
+  "id": "neighbours-tr-049",
+  "topic": "neighbours",
+  "body": "Şehir değiştirseniz komşularınızdan en çok neyi özlersiniz?",
+  "options": [
+   "Sohbeti",
+   "Yardımlaşmayı",
+   "Çay saatlerini",
+   "Sadece selamlaşmayı"
+  ]
+ },
+ {
+  "id": "neighbours-tr-050",
+  "topic": "neighbours",
+  "body": "İdeal bir apartmanda en önemli şey...",
+  "options": [
+   "Güvenli olması",
+   "Sessiz olması",
+   "Sıcak komşuluk",
+   "Temizlik"
+  ]
  }
 ]

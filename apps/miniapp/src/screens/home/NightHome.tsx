@@ -81,7 +81,7 @@ type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
  *  `fill`: the page is one screen (the band takes the free height and runs 120 px under the panel, so the tree's base sits behind
  *  the frosted glass and the tree gets the most room, variant v3); otherwise the band
  *  has a set height, the page scrolls and the scene ends under the first panel. The sky itself is the Shell's. */
-export function NightScene({ top, band, tree, fill = false, testId, onPointerDown, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; testId?: string; onPointerDown?: () => void; style?: CSSProperties; children: ReactNode }) {
+export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clamp(16rem,44vh,26rem)]', testId, onPointerDown, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; bandClass?: string; testId?: string; onPointerDown?: () => void; style?: CSSProperties; children: ReactNode }) {
   const [glow] = useState(canRunGlow);
   const wrap = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -96,7 +96,7 @@ export function NightScene({ top, band, tree, fill = false, testId, onPointerDow
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
         {top}
-        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1 -mb-30' : 'h-[clamp(16rem,44vh,26rem)]'}`}>
+        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1 -mb-30' : bandClass}`}>
           {!glow && el}
           {band}
         </div>

@@ -3,7 +3,10 @@ import type postgres from 'postgres';
 import { pickLang, t } from '@archajon/shared';
 import type { Sql } from './db.ts';
 
-export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'team'] as const;
+// followers, students, neighbours: question banks of their own; mixed: any built-in topic; own: the person writes all ten (owner decision 25, 2026-12-19)
+export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own', 'team'] as const;
+/** Topics without a bank of their own: the questions come from every built-in topic. */
+export const ANY_TOPIC: readonly string[] = ['mixed', 'own'];
 /** Team trees are a separate (later) feature; a personal tree may not use topic 'team'. */
 export const PERSONAL_TOPICS = TREE_TOPICS.filter((t) => t !== 'team') as unknown as readonly [string, ...string[]];
 /** every language the product speaks (the DB accepts any 2-3 letter code; core.languages lists these): one list, from the shared UI texts */
@@ -21,7 +24,7 @@ export async function anonLabel(sql: Sql, userId: number): Promise<string> {
 }
 
 export const QUESTIONS_PER_TREE = 10;
-export const MAX_CUSTOM_QUESTIONS = 3;
+export const MAX_CUSTOM_QUESTIONS = 10;   // every question may be the person's own or an edited bank question (owner decisions 25-26)
 
 /** Tree level by number of DISTINCT guessers (guesses are unique per (tree, guesser)). */
 export const LEVEL_THRESHOLDS = { silver: 3, gold: 10, diamond: 25 } as const;
