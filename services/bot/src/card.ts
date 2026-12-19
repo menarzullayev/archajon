@@ -189,6 +189,10 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, [])); return; }   // the worker gives the points (or the free one) back
     await tg.sendVideo(chatId, bytes, markOff ? undefined : c.caption.replace('{link}', CARD_START_LINK), [[{ text: c.btnAnimate, callbackData: 'c:anim' }]]);
     await quiet(tg.deleteMessage(chatId, note));
+    if (!st.pro && started.charged === 0) {   // decision 40: after the free video, invite making one for a friend
+      const stars = String(ACTION_PACKS.find((p) => p.id === 'card_video_pack')!.stars);
+      await tg.sendText(chatId, c.freeUsedNote.replace('{points}', String(POINT_COSTS.card_video)).replace('{stars}', stars), [[{ text: c.btnForFriend, callbackData: 'c:new' }]]);
+    }
   }
 
   /** The style question: a collage of the three lettering styles written with the name on the chosen design, then the three buttons. When the collage cannot be drawn the question is asked as plain text. */

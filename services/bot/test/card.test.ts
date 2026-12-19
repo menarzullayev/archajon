@@ -445,13 +445,26 @@ describe('the animation: first free, then 2 points, Pro unlimited', () => {
     const v = ctg.of('sendVideo')[0]!;
     expect(v.text).toBe(T.caption.replace('{link}', CARD_START_LINK));
     expect(ctg.of('delete').map((o) => o.id)).toContain(ctg.of('sendText').find((o) => o.text === T.animating)!.id);
+    const note = ctg.of('sendText').at(-1)!;
+    expect(note.text).toBe(T.freeUsedNote.replace('{points}', '2').replace('{stars}', '8'));
+    expect(note.text).not.toMatch(/\{(points|stars)\}/);
+    expect(data(note.buttons)).toEqual(['c:new']);
+    expect(label(note.buttons, 'c:new')).toBe(T.btnForFriend);
+  });
+  it('the "for a friend" button starts a new card flow from the beginning', async () => {
+    await make(); await press('c:anim');
+    await press('c:new');
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.askName });
+    expect(await store.get(U.id)).toMatchObject({ step: 'name' });
   });
   it('a paid one says so (the API reports the charge); Pro says unlimited', async () => {
     await make();
     api.startResult = { ok: true, jobId: 'jv', charged: 2 };
     await press('c:anim'); expect(toast()).toBe(T.videoPaid);
+    expect(ctg.of('sendText').some((o) => o.text === T.freeUsedNote.replace('{points}', '2').replace('{stars}', '8'))).toBe(false);
     api.startResult = null; api.st = { pro: true, designs: [], videoFree: false };
     await press('c:anim'); expect(toast()).toBe(T.videoPro);
+    expect(ctg.of('sendText').some((o) => o.text === T.freeUsedNote.replace('{points}', '2').replace('{stars}', '8'))).toBe(false);
   });
   it('no points: the toast and the wallet button, no video', async () => {
     await make();
