@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { dressFor, hangingOrder, placesFor, type Friend } from './tiers.ts';
+import { dressFor, hangingOrder, placesFor, type CelebrateTier, type Friend } from './tiers.ts';
 import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
 import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
 import { layoutLabels, type BallLabel } from './labelLayout.ts';
@@ -138,6 +138,8 @@ export interface GlowScene {
   setRibbon(text: string | undefined): void;
   /** The accessible name of every empty "?" place. */
   setPlaceLabel(label: string): void;
+  /** Owner decision 33: the tier moment (camera dolly, the new decoration assembling from particles, fireworks). No-op under reduced motion. */
+  celebrate(tier: CelebrateTier): void;
   skipIntro(): void;
   dispose(): void;
 }
@@ -180,11 +182,17 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   renderer.setPixelRatio(Q.pixelRatio); renderer.setClearColor(bg, 1);
   renderer.domElement.className = 'glow-canvas';
   container.appendChild(renderer.domElement);
+  // the sky dims softly behind the additive glow during the tier moment (the canvas is screen-blended over this layer)
+  const dimEl = document.createElement('div');
+  dimEl.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:0;opacity:0;background:radial-gradient(ellipse 75% 60% at 50% 40%,rgba(0,8,10,0.42) 0%,rgba(0,5,7,0.62) 65%,rgba(0,2,3,0.82) 100%)';
+  container.insertBefore(dimEl, renderer.domElement);
+  renderer.domElement.style.position = 'relative'; renderer.domElement.style.zIndex = '1';
   const labels = new CSS2DRenderer(); labels.domElement.className = 'glow-labels';
   container.appendChild(labels.domElement);
   const leadersSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   leadersSvg.setAttribute('class', 'glow-leaders');
   leadersSvg.setAttribute('aria-hidden', 'true');
+  leadersSvg.style.transition = 'opacity 0.2s';
   container.appendChild(leadersSvg);
 
   const scene = new THREE.Scene(); scene.background = col(bg);
@@ -231,7 +239,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     snowPos[i * 3] = (Math.random() - 0.5) * BOX.x; snowPos[i * 3 + 1] = Math.random() * BOX.y; snowPos[i * 3 + 2] = (Math.random() - 0.5) * BOX.z; snowSpeed[i] = rnd(0.25, 0.7);
   }
   const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
-  scene.add(new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: radialTexture(128, [[0, 1], [1, 0]]), size: 0.09, transparent: true, depthWrite: false, opacity: 0.8, blending: THREE.AdditiveBlending, color: 0xdbf2f3 })));
+  const snowMat = new THREE.PointsMaterial({ map: radialTexture(128, [[0, 1], [1, 0]]), size: 0.09, transparent: true, depthWrite: false, opacity: 0.8, blending: THREE.AdditiveBlending, color: 0xdbf2f3 });
+  scene.add(new THREE.Points(snowGeo, snowMat));
 
   // THREE.Clock is deprecated: a tiny clock with the same two reads
   const clock = { elapsedTime: 0, last: performance.now(), getDelta(): number { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
@@ -267,6 +276,16 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const glowTex = radialTexture(128, [[0, 0.7], [0.3, 0.42], [0.55, 0.18], [0.8, 0.05], [1, 0]], true);
   const goldTex = goldBallTexture();
   const sparkTex = radialTexture(64, [[0, 1], [1, 0]], true);
+  // celebration particles (fireworks, trails, decoration arrival): per-particle colour, alpha and size, white-hot cores
+  const fxMat = new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uPixel: { value: 1 } },
+    vertexShader: `uniform float uTime; uniform float uPixel; attribute vec3 aColor; attribute float aAlpha; attribute float aSize; varying vec3 vC; varying float vA;
+      void main(){ vC = aColor; vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uPixel * (300.0 / max(-mv.z, 0.1)); gl_Position = projectionMatrix * mv; }`,
+    fragmentShader: `varying vec3 vC; varying float vA;
+      void main(){ float d = length(gl_PointCoord - 0.5); float core = 1.0 - smoothstep(0.0, 0.30, d); float glow = exp(-d * 5.5); float a = (core + glow * 0.5) * vA;
+        if (a < 0.01) discard; vec3 c = vC * (core * 1.1 + glow * 0.85) + vec3(1.0, 0.95, 0.85) * core * 0.35; gl_FragColor = vec4(c * a, a); }`,
+    transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
+  });
   interface Hung {
     key: string; label: string; o: THREE.Object3D; orb: THREE.Sprite; base: THREE.Sprite; baseMat: THREE.SpriteMaterial; el: HTMLElement; anchor: HTMLElement;
     from: THREE.Vector3 | null; t0: number; landed: boolean; target: THREE.Vector3; phase: number;
@@ -519,7 +538,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   const fov0 = camera.fov;
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov0 / 2));
-  const mats = [treeMat, garlandMat, burstMat, ...extraMats];
+  const camBase = new THREE.Vector3(); const camLook = new THREE.Vector3(0, 2.6, 0); const camLookIn = new THREE.Vector3(0, 3.2, 0); const camIn = new THREE.Vector3(); const camLookCur = new THREE.Vector3();
+  const mats = [treeMat, garlandMat, burstMat, fxMat, ...extraMats];
   const resize = (): void => {
     const w = Math.max(container.clientWidth, 1); const h = Math.max(container.clientHeight, 1);
     renderer.setSize(w, h, false); composer.setSize(w, h);
@@ -539,7 +559,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((tanHalf * full) / h)); camera.aspect = w / full;
       camera.setViewOffset(w, full, 0, Math.abs(shift) - shift, w, h);
     }
-    camera.position.set(0, K.y + 0.45, dist); camera.lookAt(0, K.y, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    camBase.set(0, K.y + 0.45, dist); camLook.set(0, K.y, 0); camLookIn.set(0, K.y + 0.6, 0); camIn.copy(camLook).lerp(camBase, 0.75);
+    camera.position.copy(camBase); camera.lookAt(camLook); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     skyCtl.resize(w, h);
     // point sprites are sized in pixels: on a small canvas (a phone) they must shrink with the tree, or the additive glow piles up into a white blob
     const fit = Math.min(Math.max(hr / 560, 0.4), 1.3);
@@ -552,21 +573,223 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const guard = fpsGuard(() => { renderer.setPixelRatio(1); bloom.strength = Math.min(bloom.strength, 0.7); resize(); });
   const tmp = new THREE.Vector3(); const camDir = new THREE.Vector3();
   const ballPos = new THREE.Vector3(); const viewPos = new THREE.Vector3();
+
+  // --- Owner decision 33: the tier moment (fireworks, a dimmed sky, decoration arrival, camera dolly) ---
+  interface FxBuf { parent: THREE.Object3D; pts: THREE.Points; geo: THREE.BufferGeometry; pos: Float32Array; col: Float32Array; alpha: Float32Array; size: Float32Array; n: number }
+  const makeFx = (n: number, parent: THREE.Object3D = scene): FxBuf => {
+    const geo = new THREE.BufferGeometry();
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), alpha = new Float32Array(n), size = new Float32Array(n);
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(col, 3));
+    geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
+    const pts = new THREE.Points(geo, fxMat); pts.frustumCulled = false; parent.add(pts);
+    return { parent, pts, geo, pos, col, alpha, size, n };
+  };
+  const updFx = (b: FxBuf): void => {
+    (b.geo.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+    (b.geo.getAttribute('aColor') as THREE.BufferAttribute).needsUpdate = true;
+    (b.geo.getAttribute('aAlpha') as THREE.BufferAttribute).needsUpdate = true;
+    (b.geo.getAttribute('aSize') as THREE.BufferAttribute).needsUpdate = true;
+  };
+  makeFx(1);   // a zero-size point compiles the fx shader on the first normal frame, so the moment does not hitch
+  type FxKind = 'garland' | 'snow' | 'rays' | 'shimmer';
+  interface Fx {
+    kind: FxKind; buf: FxBuf; start: number; end: number;
+    t0?: Float32Array; a?: Float32Array; b?: Float32Array; c?: Float32Array; d?: Float32Array;
+    sprite?: THREE.Sprite; spriteMat?: THREE.SpriteMaterial; head?: number;
+  }
+  interface Firework {
+    buf: FxBuf; n: number; trail: number; launch: number; rise: number; life: number;
+    target: THREE.Vector3; start: THREE.Vector3; vel: Float32Array;
+    flash: THREE.Sprite; flashMat: THREE.SpriteMaterial;
+  }
+  interface Celebration { tier: CelebrateTier; t0: number; fx: Fx[]; fireworks: Firework[] }
+  let celebration: Celebration | null = null;
+  let tagsHidden = false;
+  let showTagsAfterLayout = false;
+  let camMoving = false;
+  let rayTex: THREE.CanvasTexture | null = null;
+  const makeRayTex = (): THREE.CanvasTexture => {
+    const S = 256; const c = document.createElement('canvas'); c.width = c.height = S;
+    const x = c.getContext('2d')!; x.translate(S / 2, S / 2); x.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2 + (i % 2 ? 0.11 : 0);
+      const len = (i % 2 ? 0.5 : 0.86) * S * 0.47; const wid = i % 2 ? 1.1 : 1.9;
+      const g = x.createLinearGradient(0, 0, Math.cos(ang) * len, Math.sin(ang) * len);
+      g.addColorStop(0, 'rgba(255,236,190,0.6)'); g.addColorStop(0.35, 'rgba(255,210,120,0.45)'); g.addColorStop(1, 'rgba(253,187,65,0)');
+      x.strokeStyle = g; x.lineWidth = wid; x.lineCap = 'round';
+      x.beginPath(); x.moveTo(Math.cos(ang) * S * 0.11, Math.sin(ang) * S * 0.11); x.lineTo(Math.cos(ang) * len, Math.sin(ang) * len); x.stroke();
+    }
+    const rg = x.createRadialGradient(0, 0, 0, 0, 0, S * 0.11);
+    rg.addColorStop(0, 'rgba(255,232,170,0.08)'); rg.addColorStop(0.5, 'rgba(255,196,90,0.04)'); rg.addColorStop(1, 'rgba(255,180,60,0)');
+    x.fillStyle = rg; x.beginPath(); x.arc(0, 0, S * 0.11, 0, Math.PI * 2); x.fill();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  };
+  const clearCelebration = (): void => {
+    if (!celebration) return;
+    for (const f of celebration.fx) {
+      f.buf.parent.remove(f.buf.pts); f.buf.geo.dispose();
+      if (f.sprite) { scene.remove(f.sprite); f.spriteMat?.dispose(); }
+    }
+    for (const f of celebration.fireworks) {
+      f.buf.parent.remove(f.buf.pts); f.buf.geo.dispose();
+      scene.remove(f.flash); f.flashMat.dispose();
+    }
+    celebration = null;
+    dimEl.style.opacity = '0';
+    snowMat.size = 0.09; snowMat.opacity = 0.8;
+    if (!Q.reduced) { camera.position.copy(camBase); camera.lookAt(camLook); camera.updateMatrixWorld(); layoutDirty = true; }
+  };
+  const spawnGarland = (): void => {
+    const n = Q.low ? 150 : 300;
+    const buf = makeFx(n + 1, group);
+    const delay = new Float32Array(n);
+    const gold = col(C.gold), snowC = col(C.snow), mint = col(C.mint);
+    for (let i = 0; i < n; i++) {
+      const f = Math.pow((i + 0.5) / n, 0.92) * 0.97;
+      const k = i % 3; const ang = f * Math.PI * 17 + (k * Math.PI * 2) / 3 + rnd(-0.05, 0.05);
+      const r = radiusAt(f) * rnd(0.99, 1.1);
+      buf.pos[i * 3] = Math.cos(ang) * r; buf.pos[i * 3 + 1] = f * H + 0.35; buf.pos[i * 3 + 2] = Math.sin(ang) * r;
+      delay[i] = f * 1.15 + rnd(0, 0.06);
+      const c = i % 5 === 0 ? snowC : i % 9 === 0 ? mint : gold;
+      buf.col.set(c.toArray(), i * 3);
+      buf.size[i] = rnd(0.26, 0.42) * (f > 0.86 ? 0.78 : 1);
+    }
+    buf.col.set(col('#fff3d0').toArray(), n * 3); buf.size[n] = 0.5;
+    celebration!.fx.push({ kind: 'garland', buf, start: 0.02, end: 3.0, a: delay, head: n });
+  };
+  const spawnSnow = (): void => {
+    const n = Q.low ? 120 : 260;
+    const buf = makeFx(n);
+    const base = new Float32Array(n * 3), speed = new Float32Array(n), delay = new Float32Array(n), life = new Float32Array(n), phase = new Float32Array(n);
+    const snowC = col(C.snow), mint = col(C.mint);
+    for (let i = 0; i < n; i++) {
+      base[i * 3] = rnd(-2.3, 2.3); base[i * 3 + 1] = rnd(4.8, 8.8); base[i * 3 + 2] = rnd(-1.5, 1.8);
+      speed[i] = rnd(2.2, 4.2); delay[i] = rnd(0, 0.35); life[i] = rnd(1.3, 2.2); phase[i] = Math.random() * 6.28;
+      buf.col.set((i % 4 === 0 ? mint : snowC).toArray(), i * 3);
+      buf.size[i] = rnd(0.09, 0.18);
+    }
+    celebration!.fx.push({ kind: 'snow', buf, start: 0.0, end: 2.8, t0: base, a: speed, b: delay, c: life, d: phase });
+  };
+  const spawnRays = (): void => {
+    const n = Q.low ? 48 : 90;
+    const buf = makeFx(n);
+    const dirs = new Float32Array(n * 3), len = new Float32Array(n), delay = new Float32Array(n), dur = new Float32Array(n);
+    const gold = col(C.gold), snowC = col(C.snow), white = col('#fff4d6');
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2; const elev = rnd(-0.5, 0.6);
+      dirs[i * 3] = Math.cos(ang) * Math.cos(elev); dirs[i * 3 + 1] = Math.sin(elev); dirs[i * 3 + 2] = Math.sin(ang) * Math.cos(elev) * 0.5;
+      len[i] = rnd(1.3, 3.2); delay[i] = rnd(0, 0.25); dur[i] = rnd(0.45, 0.8);
+      buf.col.set((i % 4 === 0 ? snowC : i % 3 === 0 ? white : gold).toArray(), i * 3);
+      buf.size[i] = rnd(0.22, 0.36);
+    }
+    if (!rayTex) rayTex = makeRayTex();
+    const spriteMat = new THREE.SpriteMaterial({ map: rayTex, color: col('#ffe0a0'), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const sprite = new THREE.Sprite(spriteMat); sprite.position.copy(starCtl.anchor); sprite.visible = false; scene.add(sprite);
+    celebration!.fx.push({ kind: 'rays', buf, start: 0.02, end: 2.6, t0: dirs, a: len, b: delay, c: dur, sprite, spriteMat });
+  };
+  const spawnShimmer = (): void => {
+    const n = Q.low ? 240 : 440;
+    const buf = makeFx(n, group);
+    const f = new Float32Array(n), phase = new Float32Array(n);
+    const gold = col(C.gold), snowC = col(C.snow), hot = col('#ffe08a');
+    for (let i = 0; i < n; i++) {
+      const fi = rnd(0.01, 0.98); f[i] = fi;
+      const ang = Math.random() * Math.PI * 2; const r = radiusAt(fi) * rnd(0.9, 1.14);
+      buf.pos[i * 3] = Math.cos(ang) * r; buf.pos[i * 3 + 1] = fi * H + 0.35; buf.pos[i * 3 + 2] = Math.sin(ang) * r;
+      phase[i] = Math.random() * 6.28;
+      buf.col.set((i % 6 === 0 ? snowC : i % 3 === 0 ? hot : gold).toArray(), i * 3);
+      buf.size[i] = rnd(0.3, 0.55);
+    }
+    celebration!.fx.push({ kind: 'shimmer', buf, start: 0.45, end: 2.3, a: f, b: phase });
+  };
+  const addFirework = (i: number, pos: [number, number, number], launch: number): void => {
+    const n = Q.low ? 140 : 150; const trail = Q.low ? 18 : 26;
+    const buf = makeFx(n + trail + 1);
+    const target = new THREE.Vector3(pos[0], pos[1], pos[2]);
+    const start = new THREE.Vector3(pos[0] * 1.6, -1.0, 0.65);
+    const vel = new Float32Array(n * 3);
+    const white = col('#fff4d6'); const goldC = col(C.gold);
+    const pals: THREE.Color[][] = [
+      [goldC, col(C.snow), col('#ff6f9c')],
+      [col('#35e8c0'), col(C.mint), goldC],
+      [goldC, col('#ff6f9c'), col(C.snow)],
+      [col('#35e8c0'), goldC, col('#ff6f9c')],
+      [goldC, col('#ff6f9c'), col(C.snow)],
+    ];
+    const pal = pals[i % pals.length]!;
+    for (let k = 0; k < n; k++) {
+      const z = rnd(-1, 1); const a = Math.random() * Math.PI * 2; const rr = Math.sqrt(1 - z * z);
+      const inner = k % 20 === 0;
+      const speed = inner ? rnd(0.4, 0.8) : rnd(1.3, 1.85);
+      vel[k * 3] = Math.cos(a) * rr * speed; vel[k * 3 + 1] = z * speed; vel[k * 3 + 2] = Math.sin(a) * rr * speed;
+      const c = inner ? white : pal[k % 12 < 8 ? 0 : k % 12 < 10 ? 1 : 2]!;
+      buf.col.set(c.toArray(), k * 3);
+      buf.size[k] = inner ? rnd(0.2, 0.28) : rnd(0.17, 0.28);
+    }
+    for (let j = 0; j < trail; j++) {
+      const idx = n + j;
+      buf.col.set((j % 3 === 0 ? white : goldC).toArray(), idx * 3);
+      buf.size[idx] = 0.09 + 0.18 * (1 - j / trail);
+    }
+    buf.col.set(white.toArray(), (n + trail) * 3); buf.size[n + trail] = 0.34;
+    const flashMat = new THREE.SpriteMaterial({ map: haloTex, color: pal[0]!.clone().lerp(col('#ffffff'), 0.45), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+    const flash = new THREE.Sprite(flashMat); flash.visible = false; scene.add(flash);
+    celebration!.fireworks.push({ buf, n, trail, launch, rise: 0.46, life: rnd(1.7, 2.0), target, start, vel, flash, flashMat });
+  };
+  const celebrate = (tier: CelebrateTier): void => {
+    if (Q.reduced) return;   // no camera move or fireworks under reduced motion; the card still appears
+    clearCelebration();
+    const t0 = clock.elapsedTime;
+    const spots: [number, number, number][] = [[-0.92, 5.35, 0.45], [0.94, 5.15, 0.35], [-0.98, 4.45, 0.55], [0.98, 4.60, 0.5], [0.0, 5.55, 0.3]];
+    const count = tier === 40 ? 5 : 4;
+    celebration = { tier, t0, fx: [], fireworks: [] };
+    for (let i = 0; i < count; i++) addFirework(i, spots[i]!, 0.10 + i * 0.28);
+    if (tier === 5 || tier === 40) { (garlandMat.uniforms.uOpacity as { value: number }).value = 0.62; spawnGarland(); }
+    if (tier === 15 || tier === 40) { snowShown = snowN; spawnSnow(); }
+    if (tier === 25 || tier === 40) { rays = 0; spawnRays(); }
+    if (tier === 40) spawnShimmer();
+  };
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame);
     if (!visible || document.hidden) { clock.getDelta(); return; }
     const dt = Math.min(clock.getDelta(), 0.05); const t = clock.elapsedTime;
     guard(now);
+    // tier moment: camera dollies 25% closer with a slight upward tilt (~1 s), holds, then eases back; reduced motion never moves it
+    const cAge = celebration ? t - celebration.t0 : -1;
+    let dolly = 0;
+    if (celebration && !Q.reduced) {
+      dolly = THREE.MathUtils.smoothstep(cAge, 0, 0.95) * (1 - THREE.MathUtils.smoothstep(cAge, 2.0, 2.75));
+      camera.position.copy(camBase).lerp(camIn, dolly);
+      camLookCur.copy(camLook).lerp(camLookIn, dolly);
+      camera.lookAt(camLookCur); camera.updateMatrixWorld();
+      if (dolly > 0.0005) layoutDirty = true;
+    }
+    const moving = dolly > 0.0005;
+    if (moving) {
+      if (!tagsHidden) { tagsHidden = true; leadersSvg.style.opacity = '0'; }   // name tags fade out while the camera moves
+    } else if (camMoving) {
+      layoutDirty = true; showTagsAfterLayout = true;   // recompute the tag layout at the base camera before fading them back in
+    }
+    camMoving = moving;
+    // the sky dims softly behind the additive glow for ~2 s, so the new decoration and fireworks pop
+    if (celebration) {
+      const dim = THREE.MathUtils.smoothstep(cAge, 0, 0.35) * (1 - THREE.MathUtils.smoothstep(cAge, 1.8, 2.5));
+      dimEl.style.opacity = dim.toFixed(3);
+    } else dimEl.style.opacity = '0';
     mats.forEach((m) => { (m.uniforms.uTime as { value: number }).value = t; });
     if (!dragging) { yaw += vel * dt; vel *= Math.pow(0.04, dt); if (now - idleSince > 1500) yaw += 0.2 * dt; }
     group.rotation.y = yaw;
     // the star, its burst and the sky decorations light up as the last particles land
     const lit = intro > 0 ? THREE.MathUtils.smoothstep(t, intro * 0.85, intro * 1.1) : 1;
     const ease = 1 - Math.pow(0.02, dt);
-    rays += ((dress.starRays ? 1 : 0) - rays) * ease;
-    burst.scale.setScalar(Math.max(lit * (1 + rays * 0.5), 0.0001));
+    const rayCelebrate = celebration != null && (celebration.tier === 25 || celebration.tier === 40);
+    rays += ((dress.starRays ? 1 : 0) - rays) * (rayCelebrate ? Math.min(1, ease * 2.5) : ease);
+    const starRays = rays;
+    burst.scale.setScalar(Math.max(lit * (1 + starRays * 0.5), 0.0001));
     burst.position.copy(starCtl.anchor);
-    starCtl.update(t, dt, lit, rays);
+    starCtl.update(t, dt, lit, starRays);
     skyCtl.update(t, dt, lit);
     sparkles.forEach((s) => { const u = s.userData as { base: number; phase: number }; s.scale.setScalar(Math.max(lit * u.base * (0.6 + 0.4 * Math.sin(t * 2.4 + u.phase)), 0.0001)); s.quaternion.copy(camera.quaternion); });
     const arr = snowGeo.getAttribute('position').array as Float32Array;
@@ -578,8 +801,14 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     camera.getWorldDirection(camDir);   // a label shows only on the side that faces the camera
     const front = (o: THREE.Object3D): boolean => { o.getWorldPosition(tmp); tmp.y = 0; return tmp.normalize().dot(camDir) < -0.1; };
     // tier decorations ease in (decision 14): garland at 5, full snow at 15, star rays at 25, everything at 40
-    const gOp = garlandMat.uniforms.uOpacity as { value: number }; gOp.value += ((dress.garland ? 1.15 : 0.62) - gOp.value) * ease;
-    snowShown += ((dress.snow ? snowN : Math.round(snowN * 0.45)) - snowShown) * ease; snowGeo.setDrawRange(0, Math.round(snowShown));
+    const garlandTarget = celebration && (celebration.tier === 5 || celebration.tier === 40)
+      ? 0.62 + (1.15 - 0.62) * THREE.MathUtils.smoothstep(cAge, 0.08, 1.3) : (dress.garland ? 1.15 : 0.62);
+    const gOp = garlandMat.uniforms.uOpacity as { value: number }; gOp.value += (garlandTarget - gOp.value) * ease;
+    snowShown += ((dress.snow ? snowN : Math.round(snowN * 0.45)) - snowShown) * ease;
+    snowGeo.setDrawRange(0, Math.round(snowShown));
+    // 15/40: the normal snow starts dense and settles back to its usual size/opacity
+    const snowBoost = celebration && (celebration.tier === 15 || celebration.tier === 40) && cAge >= 0 ? 1 - THREE.MathUtils.smoothstep(cAge, 0.9, 2.5) : 0;
+    snowMat.size = 0.09 * (1 + 0.35 * snowBoost); snowMat.opacity = 0.8 + 0.15 * snowBoost;
     bloom.strength += ((dress.full ? bloom0 + 0.25 : bloom0) - bloom.strength) * ease;
     const targetPx = ballOuterPx(densityOf(friendCount)) * (Math.max(lastW, 1) / 390);
     for (const h of hung.values()) {
@@ -610,7 +839,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       }
       const kind = h.hidden ? 'anon' : h.faceMat.map ? 'photo' : 'letter';
       if (h.faceKind !== kind) { h.faceKind = kind; h.anchor.dataset.face = kind; }
-      h.el.classList.toggle('hidden', !h.landed);   // every name label stays visible (owner decision 32)
+      h.el.classList.toggle('hidden', !h.landed || tagsHidden);   // every name label stays visible (owner decision 32) except while the camera moves
     }
     for (const s of starSprites) {
       if (s.t0 < 0) { s.sp.scale.setScalar(0.0001); continue; }
@@ -626,10 +855,118 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       if (age > 0.8) { group.remove(sp.pts); g.dispose(); (sp.pts.material as THREE.Material).dispose(); sparks.splice(i, 1); }
     }
     if (ribbonEl) ribbonEl.classList.toggle('hidden', lit < 0.95);
+    if (celebration) {
+      for (let i = celebration.fireworks.length - 1; i >= 0; i--) {
+        const fw = celebration.fireworks[i]!; const age = cAge - fw.launch;
+        if (age < 0) { fw.buf.pts.visible = false; fw.flash.visible = false; continue; }
+        const buf = fw.buf; buf.pts.visible = true;
+        if (age < fw.rise) {
+          const k = age / fw.rise; const e = 1 - Math.pow(1 - k, 2.2);
+          const hi = fw.n + fw.trail;
+          buf.pos[hi * 3] = fw.start.x + (fw.target.x - fw.start.x) * e;
+          buf.pos[hi * 3 + 1] = fw.start.y + (fw.target.y - fw.start.y) * e;
+          buf.pos[hi * 3 + 2] = fw.start.z + (fw.target.z - fw.start.z) * e;
+          buf.alpha[hi] = Math.min(1, k * 8);
+          for (let j = 0; j < fw.trail; j++) {
+            const kj = Math.max(0, k - (j + 1) * 0.028); const ej = 1 - Math.pow(1 - kj, 2.2);
+            const idx = fw.n + j;
+            buf.pos[idx * 3] = fw.start.x + (fw.target.x - fw.start.x) * ej + Math.sin(kj * 26 + j * 1.7) * 0.035 * (1 - kj);
+            buf.pos[idx * 3 + 1] = fw.start.y + (fw.target.y - fw.start.y) * ej;
+            buf.pos[idx * 3 + 2] = fw.start.z + (fw.target.z - fw.start.z) * ej;
+            buf.alpha[idx] = Math.pow(1 - j / fw.trail, 0.6) * 0.95 * Math.min(1, k * 6);
+          }
+          for (let k2 = 0; k2 < fw.n; k2++) buf.alpha[k2] = 0;
+          fw.flash.visible = false;
+        } else {
+          const b = age - fw.rise; const u = b / fw.life;
+          if (u >= 1) {
+            buf.parent.remove(buf.pts); buf.geo.dispose(); scene.remove(fw.flash); fw.flashMat.dispose();
+            celebration.fireworks.splice(i, 1); continue;
+          }
+          for (let j = 0; j <= fw.trail; j++) buf.alpha[fw.n + j] = 0;
+          const decay = (1 - Math.exp(-1.6 * b)) / 1.6; const drop = 0.45 * b * b;
+          for (let k2 = 0; k2 < fw.n; k2++) {
+            const j = k2 * 3;
+            buf.pos[j] = fw.target.x + fw.vel[j]! * decay;
+            buf.pos[j + 1] = fw.target.y + fw.vel[j + 1]! * decay - drop;
+            buf.pos[j + 2] = fw.target.z + fw.vel[j + 2]! * decay;
+            buf.alpha[k2] = Math.pow(1 - u, 0.7) * (0.72 + 0.28 * Math.sin(t * 24 + k2 * 1.7)) * Math.min(1, b / 0.05);
+          }
+          const fk = b / 0.42;
+          if (fk < 1) {
+            fw.flash.visible = true; fw.flash.position.copy(fw.target);
+            fw.flash.scale.setScalar(0.3 + 0.45 * (1 - Math.pow(1 - fk, 3)));
+            fw.flashMat.opacity = Math.pow(1 - fk, 2) * 0.26;
+          } else fw.flash.visible = false;
+        }
+        updFx(buf);
+      }
+      for (let i = celebration.fx.length - 1; i >= 0; i--) {
+        const f = celebration.fx[i]!; const a = cAge - f.start;
+        if (a < 0) { f.buf.pts.visible = false; if (f.sprite) f.sprite.visible = false; continue; }
+        if (cAge > f.end) {
+          f.buf.parent.remove(f.buf.pts); f.buf.geo.dispose();
+          if (f.sprite) { scene.remove(f.sprite); f.spriteMat?.dispose(); }
+          celebration.fx.splice(i, 1); continue;
+        }
+        const buf = f.buf; buf.pts.visible = true;
+        if (f.kind === 'garland') {
+          const delay = f.a!; const fade = 1 - THREE.MathUtils.smoothstep(cAge, 2.4, 3.0);
+          for (let k = 0; k < buf.n - 1; k++) {
+            const tt = a - delay[k]!;
+            buf.alpha[k] = tt < 0 ? 0 : Math.min(1, tt / 0.12) * (0.62 + 0.4 * (1 - Math.min(tt / 0.5, 1))) * fade;
+          }
+          const p = Math.min(Math.max((cAge - 0.02) / 1.15, 0), 1); const hf = p * 0.97;
+          const ha = hf * Math.PI * 17; const hr = radiusAt(hf) * 1.1; const hi = f.head!;
+          buf.pos[hi * 3] = Math.cos(ha) * hr; buf.pos[hi * 3 + 1] = hf * H + 0.35; buf.pos[hi * 3 + 2] = Math.sin(ha) * hr;
+          buf.alpha[hi] = Math.min(1, p * 12) * (1 - THREE.MathUtils.smoothstep(p, 0.94, 1));
+        } else if (f.kind === 'snow') {
+          const base = f.t0!, speed = f.a!, delay = f.b!, life = f.c!, phase = f.d!;
+          for (let k = 0; k < buf.n; k++) {
+            const u = a - delay[k]!;
+            if (u < 0) { buf.alpha[k] = 0; continue; }
+            const l = life[k]!;
+            buf.alpha[k] = Math.min(u / 0.18, 1) * (1 - THREE.MathUtils.smoothstep(u, l * 0.55, l)) * 0.8;
+            buf.pos[k * 3] = base[k * 3]! + Math.sin(u * 1.6 + phase[k]!) * 0.35 * Math.min(u, 1);
+            buf.pos[k * 3 + 1] = base[k * 3 + 1]! - speed[k]! * u;
+            buf.pos[k * 3 + 2] = base[k * 3 + 2]!;
+          }
+        } else if (f.kind === 'rays') {
+          const dirs = f.t0!, len = f.a!, delay = f.b!, dur = f.c!; const anchor = starCtl.anchor;
+          const fl = THREE.MathUtils.smoothstep(cAge, 0.05, 0.45) * (1 - THREE.MathUtils.smoothstep(cAge, 1.3, 2.3));
+          if (f.sprite && f.spriteMat) {
+            f.sprite.visible = fl > 0.001;
+            f.sprite.scale.setScalar(1.7 + 2.0 * fl);
+            f.spriteMat.opacity = fl * 0.34 * (0.88 + 0.12 * Math.sin(t * 9));
+            f.spriteMat.rotation = t * 0.07;
+          }
+          for (let k = 0; k < buf.n; k++) {
+            const u = (a - delay[k]!) / dur[k]!;
+            if (u < 0 || u > 1) { buf.alpha[k] = 0; continue; }
+            const r = 0.18 + (len[k]! - 0.18) * (1 - Math.pow(1 - u, 2));
+            buf.pos[k * 3] = anchor.x + dirs[k * 3]! * r;
+            buf.pos[k * 3 + 1] = anchor.y + dirs[k * 3 + 1]! * r;
+            buf.pos[k * 3 + 2] = anchor.z + dirs[k * 3 + 2]! * r;
+            buf.alpha[k] = Math.pow(Math.sin(u * Math.PI), 0.8) * 0.95;
+          }
+        } else {
+          const fs = f.a!, phase = f.b!; const sweep = (cAge - 0.45) / 1.4;
+          for (let k = 0; k < buf.n; k++) {
+            if (sweep < -0.1 || sweep > 1.15) { buf.alpha[k] = 0; continue; }
+            const d = fs[k]! - sweep;
+            const band = d > 0 ? Math.exp(-Math.pow(d / 0.05, 2)) : Math.exp(-Math.pow(d / 0.12, 2));
+            buf.alpha[k] = band * (0.72 + 0.28 * Math.sin(t * 16 + phase[k]!));
+          }
+        }
+        updFx(buf);
+      }
+      if (cAge > 3.2 && celebration.fx.length === 0 && celebration.fireworks.length === 0) celebration = null;
+    }
     composer.render(); labels.render(scene, camera);
     const nowMs = performance.now();
     // labels are positioned instantly (no CSS transition on their offset), so while the tree turns the layout follows the balls closely
     if (layoutDirty || nowMs - lastLayoutAt > 250 || Math.abs(yaw - lastLayoutYaw) > 0.003) computeLayout();
+    if (showTagsAfterLayout) { showTagsAfterLayout = false; tagsHidden = false; leadersSvg.style.opacity = '1'; }
   };
   raf = requestAnimationFrame(frame);
   const io = new IntersectionObserver(([e]) => { visible = e?.isIntersecting ?? true; }); io.observe(container);
@@ -639,9 +976,11 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     setStars,
     setRibbon,
     setPlaceLabel,
+    celebrate,
     skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
+      clearCelebration();
       starCtl.dispose(); skyCtl.dispose();
       hung.forEach((h) => { h.anchor.remove(); disposeHung(h); });
       hung.clear();
@@ -652,7 +991,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
-      orbTex.dispose(); glowTex.dispose(); goldTex.dispose(); sparkTex.dispose(); haloTex.dispose();
+      orbTex.dispose(); glowTex.dispose(); goldTex.dispose(); sparkTex.dispose(); haloTex.dispose(); fxMat.dispose(); rayTex?.dispose();
+      dimEl.remove();
       composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); labels.domElement.remove();
     },
   };

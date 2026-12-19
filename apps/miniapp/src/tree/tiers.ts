@@ -19,3 +19,23 @@ export interface Friend { key: string; label: string; score: number; photo?: str
 export function hangingOrder<T extends { score: number }>(friends: readonly T[]): T[] {
   return friends.map((f, i) => ({ f, i })).sort((a, b) => b.f.score - a.f.score || a.i - b.i).slice(0, MAX_PLACES).map((x) => x.f);
 }
+
+/** The owner's tier moment (owner decision 33): the friend counts at which the tree gets a new decoration and the owner sees it once. */
+export const FRIEND_TIERS = [5, 15, 25, 40] as const;
+export type CelebrateTier = (typeof FRIEND_TIERS)[number];
+/** The highest decoration tier reached with `count` friends (0 before the first tier). */
+export function tierFor(count: number): 0 | CelebrateTier {
+  let out: 0 | CelebrateTier = 0;
+  for (const t of FRIEND_TIERS) if (count >= t) out = t;
+  return out;
+}
+/**
+ * The tier to celebrate when the owner last saw `lastSeen` (null = first ever visit for this tree: already seen, no moment)
+ * and now has `count` friends: the highest newly reached tier, or null when nothing new was crossed. Never looks back down:
+ * a deleted guess that drops the count does not make the same tier new again later.
+ */
+export function tierToCelebrate(lastSeen: number | null | undefined, count: number): CelebrateTier | null {
+  if (lastSeen == null) return null;
+  const reached = tierFor(count);
+  return reached > lastSeen && reached !== 0 ? reached : null;
+}

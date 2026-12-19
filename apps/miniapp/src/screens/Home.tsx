@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
 import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
@@ -19,10 +19,15 @@ import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 import { DeleteGuess, RemovedGuesses, type Removed } from './OwnerGuess.tsx';
 import { FirstShare } from './home/FirstShare.tsx';
 import { Tile } from './home/Tile.tsx';
-import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
 import { HomeHud } from '../ui/HudLazy.tsx';
 import { telegramPhotoUrl } from '../telegram/index.ts';
-import { TreeReady } from './home/TreeReady.tsx';
+import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
+import { noteSeenTier } from '../tree/celebration.ts';
+import type { CelebrateTier } from '../tree/tiers.ts';
+import { sfx } from '../audio/sfx.ts';
+
+const TierMoment = lazy(() => import('./home/TierMoment.tsx').then((m) => ({ default: m.TierMoment })));
+const TreeReady = lazy(() => import('./home/TreeReady.tsx').then((m) => ({ default: m.TreeReady })));
 
 let deepLinkHandled = false; // a friend's link opens the guess flow once per app start, not on every visit to Home
 let treeWasMissing = false; // Home showed "no tree yet" in this run: the next tree with no guesses is a fresh one, so celebrate it once
@@ -50,6 +55,15 @@ export function Home() {
   const [sharing, setSharing] = useState(false);
   const [open, setOpen] = useState<{ id?: number | undefined; displayName: string; score: number; slot: number } | null>(null);
   const [removed, setRemoved] = useState<Removed[]>([]);
+  const [moment, setMoment] = useState<{ tier: CelebrateTier } | null>(null);
+  const treeId = tree.data?.id;
+  const friendCount = tree.data?.ornaments.length;
+  useEffect(() => {
+    // owner decision 33: the tier moment plays once when the tree has crossed a decoration tier since the owner last saw it
+    if (!treeId || friendCount === undefined) return;
+    const tier = noteSeenTier(treeId, friendCount);
+    if (tier) { setMoment({ tier }); sfx.chime(); }
+  }, [treeId, friendCount]);
   useEffect(() => {
     // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2); `startapp=wallet` is the "My points" button of /start (ARCHA.57)
     const target = friendTree ? `/g/${friendTree}` : launch.startParam === 'letters' ? '/letters' : launch.startParam === 'wallet' ? '/wallet' : null;
@@ -78,11 +92,11 @@ export function Home() {
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);
   if (treeWasMissing && !celebrated && data.guessCount === 0) {
-    return <TreeReady treeId={data.id} ownerName={data.ownerName} title={data.title} onDone={() => { treeWasMissing = false; setCelebrated(true); }} />;
+    return <Suspense fallback={null}><TreeReady treeId={data.id} ownerName={data.ownerName} title={data.title} onDone={() => { treeWasMissing = false; setCelebrated(true); }} /></Suspense>;
   }
   return (
     <>
-      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
+      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
         <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar name={data.ownerName} size={40} />
           <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>
@@ -118,6 +132,7 @@ export function Home() {
         </div>
       </section>
       </NightScene>
+      {moment && <Suspense fallback={null}><TierMoment tier={moment.tier} treeId={data.id} ownerName={data.ownerName} title={data.title} onClose={() => setMoment(null)} /></Suspense>}
       <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
       <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (
