@@ -124,5 +124,8 @@ export const SHEETS: { name: string; open: (page: Page) => Promise<void> }[] = [
 
 /** Theme + language for one run; an init script, so it applies before the app reads storage. */
 export async function chooseLook(page: Page, theme: 'dark' | 'light', lang: 'uz' | 'ru' | 'en' | 'kk' | 'tg' | 'tr' | 'ar', storeLang = true) {
-  await page.addInitScript(([th, lg, st]) => { localStorage.setItem('archajon.theme', th!); if (st === '1') localStorage.setItem('archajon.lang', lg!); }, [theme, lang, storeLang ? '1' : '0']);
+  await page.addInitScript(([th, lg, st]) => {
+    localStorage.setItem('archajon.theme', th!); if (st === '1') localStorage.setItem('archajon.lang', lg!);
+    localStorage.setItem('archajon.splash.last', '1'); // returning visitor: short splash when motion is on
+  }, [theme, lang, storeLang ? '1' : '0']);
 }

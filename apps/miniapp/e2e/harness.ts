@@ -28,6 +28,8 @@ export async function onboarded(page: Page) {
     if (!localStorage.getItem('archajon.lang')) localStorage.setItem('archajon.lang', 'uz'); // a spec's chosen look (ru) must survive
     localStorage.setItem('archajon.onboarding', JSON.stringify({ consent: true, age: '18' }));
     localStorage.setItem('archajon.muted', '1');
+    // returning visitor: the short ~1 s splash (when a spec runs with motion on); reduced motion skips it entirely
+    localStorage.setItem('archajon.splash.last', '1');
   });
 }
 

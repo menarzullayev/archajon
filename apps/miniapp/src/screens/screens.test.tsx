@@ -34,6 +34,23 @@ vi.mock('../api/index.ts', () => ({
     PUT: async (path: string, o: { body: { band: string } }) => { seen.push({ method: 'PUT', path, body: o.body }); const u = o.body.band === 'under13'; return { data: { band: o.body.band, allowed: !u, blocked: u }, response: { status: 200 } }; },
   },
 }));
+const concept = vi.hoisted(() => ({
+  loaded: [] as number[],
+  plays: [] as { mode: string }[],
+  disposeCalls: 0,
+  resolveDone: null as (() => void) | null,
+}));
+vi.mock('./splash/load.ts', () => ({
+  loadConcept: async (n: number) => {
+    concept.loaded.push(n);
+    return {
+      play: (_host: HTMLElement, opts: { mode: string }) => {
+        concept.plays.push({ mode: opts.mode });
+        return { done: new Promise<void>((res) => { concept.resolveDone = res; }), dispose: () => { concept.disposeCalls += 1; } };
+      },
+    };
+  },
+}));
 
 function mount(initial: string) {
   const router = createMemoryRouter([
@@ -42,7 +59,7 @@ function mount(initial: string) {
   render(<I18nProvider><RouterProvider router={router} /></I18nProvider>);
   return router;
 }
-beforeEach(() => { seen.length = 0; legal.opened.length = 0; bootState.set('ready'); localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); });
+beforeEach(() => { seen.length = 0; legal.opened.length = 0; bootState.set('ready'); localStorage.clear(); resetOnboarding(); localStorage.setItem('archajon.lang', 'uz'); concept.loaded.length = 0; concept.plays.length = 0; concept.disposeCalls = 0; concept.resolveDone = null; });
 afterEach(cleanup);
 
 describe('first-flow screens (Uzbek copy)', () => {
@@ -120,17 +137,29 @@ describe('night splash (decision 34)', () => {
     expect(r.state.location.pathname).toBe('/');
   });
 
-  it('dissolves the icon for 350 ms when boot finishes, then navigates to /home', () => {
+  it('waits for boot and the animation, then navigates to /home; a tap skips the rest', async () => {
     vi.useFakeTimers();
     bootState.set('pending');
     const r = mount('/');
     expect(screen.getByRole('status')).toBeTruthy();
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    expect(concept.plays).toHaveLength(1);
     act(() => { bootState.set('ready'); });
-    expect(screen.getByRole('status').querySelector('.splash-leaving')).toBeTruthy();
-    act(() => { vi.advanceTimersByTime(349); });
+    act(() => { vi.advanceTimersByTime(500); });
     expect(r.state.location.pathname).toBe('/');
-    act(() => { vi.advanceTimersByTime(1); });
+    fireEvent.click(screen.getByRole('status'));
+    await act(async () => { await Promise.resolve(); });
     expect(r.state.location.pathname).toBe('/home');
+  });
+
+  it('navigates when the animation finishes and boot is done', async () => {
+    bootState.set('pending');
+    const r = mount('/');
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+    act(() => { bootState.set('ready'); });
+    expect(r.state.location.pathname).toBe('/');
+    act(() => { concept.resolveDone?.(); });
+    await waitFor(() => expect(r.state.location.pathname).toBe('/home'));
   });
 
   it('with prefers-reduced-motion there is no dissolve and /home opens at once', async () => {
