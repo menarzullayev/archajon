@@ -69,7 +69,7 @@ function OneLine({ className, children }: { className: string; children: string 
 export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '' }: { n: number; at?: string; className?: string }) {
   const { t } = useI18n();
   const cap = placesFor(n);
-  return <p data-testid="places-count" className={`pointer-events-none absolute inset-x-0 ${at} m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
+  return <p data-testid="places-count" className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
 }
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
@@ -136,7 +136,7 @@ export function NightHome({ players, days, onCreate }: { players: number | null 
         <div className="pointer-events-auto absolute top-1 right-edge"><MuteToggle /></div>
         {name && shown && hint === 0 && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
         {shown && !hintOn && <PlacesCount n={0} className={hint === 0 ? 'places-in' : ''} />}
-        {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
+        {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
       </>}>
       <section className="scene-in relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 rounded-[28px] border border-white/15 bg-bg/60 p-3 shadow-sheet backdrop-blur-xl">
         {days != null && <Countdown now={now} />}
