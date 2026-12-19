@@ -43,3 +43,13 @@
    A picked row turns gold. Plain rules (no layer), so the look's border and background shorthands in index.css cannot win over the pick. */
 .guess-option { background: var(--look-chip-bg); border: var(--look-chip-border); border-width: 2px; -webkit-backdrop-filter: blur(var(--look-chip-blur)); backdrop-filter: blur(var(--look-chip-blur)); }
 .guess-option[data-state='checked'] { border-color: var(--c-accent); box-shadow: 0 0 22px var(--c-glow); }
+/* Letters (owner decision 36, Tungi sehr): the gold envelope's glow, the wax seal, the reading paper with a soft gold edge, and the small glass chips of the rows.
+   Unlayered like index.css's glass classes, so they win over the utilities of the same element (the chip's glass beats Button's ghost border). */
+.letter-hero-disc { background: radial-gradient(circle, color-mix(in oklab, var(--c-accent) 34%, transparent) 0%, transparent 70%); }
+.wax-seal { display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--c-accent-contrast);
+  background: radial-gradient(circle at 35% 30%, #ffd77a 0%, var(--c-accent) 58%, #c4821c 100%);
+  box-shadow: 0 0 18px color-mix(in oklab, var(--c-accent) 45%, transparent), inset 0 2px 0 rgb(255 240 200 / 0.7); }
+.glass-panel.letter-paper { position: relative; overflow: hidden; padding: 1.5rem 1.25rem;
+  box-shadow: var(--look-panel-shadow), inset 0 0 0 1px color-mix(in oklab, var(--c-accent) 30%, transparent); }
+.glass-panel.letter-paper::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--c-accent) 50%, transparent); }
+.letter-chip { min-height: 2.75rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; padding-inline: 1rem; }
