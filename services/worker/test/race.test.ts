@@ -20,7 +20,8 @@ describe('claiming jobs', () => {
     const ids = got.flat().map((r) => r.id);
     expect(ids).toHaveLength(30);
     expect(new Set(ids).size).toBe(30);
-    expect((await sql`select max(attempts) as a from jobs.jobs`)[0]!.a).toBe(1);
+    // only these jobs: an earlier file on the same database copy may have left finished jobs with more attempts
+    expect((await sql`select max(attempts) as a from jobs.jobs where id = any(${ids})`)[0]!.a).toBe(1);
   });
 
   it('a job whose lock expired is taken over by exactly one of 12 racing workers, and its attempt counter goes up once', async () => {
