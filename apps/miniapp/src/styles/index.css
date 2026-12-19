@@ -116,8 +116,9 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
   background: color-mix(in srgb, var(--c-bg) 88%, transparent); border-top: 1px solid color-mix(in srgb, var(--c-text) 10%, transparent); backdrop-filter: blur(12px); }
 /* on a light page the screen blend would wash the glow out: the tree gets its own night window there */
 [data-theme='light'] .glow-host { inset: 0; background: #012727; border-radius: var(--radius-dialog); }
-/* CSS2DRenderer gives every tag its own z-index: keep them inside this layer, under the texts and panels of the page (it is not the canvas' parent, so the screen blend is untouched) */
-.glow-labels { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+/* CSS2DRenderer gives every tag its own z-index: keep them inside this layer (it is not the canvas' parent, so the screen blend is untouched).
+   5: over the scene's positioned wrappers (the glass places must take taps), under the texts and panels (z-10) */
+.glow-labels { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 .orn-label { padding: 2px 9px; border-radius: 999px; background: var(--c-accent); color: var(--c-accent-contrast); font: 800 0.8rem var(--font-heading); white-space: nowrap; transform: scale(0); transition: opacity 0.2s, transform 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); }
 .orn-label.hidden { opacity: 0; }
 .orn-label.land { transform: scale(1); }

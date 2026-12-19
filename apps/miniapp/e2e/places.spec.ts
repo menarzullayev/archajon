@@ -9,6 +9,10 @@ const friends = (n: number) => Array.from({ length: n }, (_, i) => ({ displayNam
 const glowOn = async (page: Page) => (await page.getByTestId('tree').first().getAttribute('data-glow')) === '1';
 /** The places show once the star has lit (after the intro) and while they face the camera. */
 const shownPlaces = (page: Page) => page.locator('.orn-place:not(.hidden)');
+/** A real tap lands on the place: nothing of the page covers its centre (dispatchEvent alone would not prove that). */
+const tappable = (page: Page) => page.locator('.orn-place:not(.hidden)').first().evaluate((el) => {
+  const r = el.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === el;
+});
 
 test('first screen: the ribbon under the star says "Sen (name)", 0 / 15, a tap on a "?" explains it and flashes the button', async ({ page }) => {
   await chooseLook(page, 'dark', 'uz');
@@ -22,6 +26,7 @@ test('first screen: the ribbon under the star says "Sen (name)", 0 / 15, a tap o
   await expect(page.locator('.orn-place')).toHaveCount(15);
   await expect(shownPlaces(page).first()).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: test.info().outputPath('first-screen.png') });
+  expect(await tappable(page)).toBe(true);
   await shownPlaces(page).first().dispatchEvent('click');   // the tree keeps turning, so the place never stands still for a normal click
   await expect(page.getByRole('status')).toContainText("Bu joy — do'stingniki");
   await expect(page.locator('.cta-flash')).toBeVisible();
@@ -40,6 +45,7 @@ test('own tree: friends hang by score, the count grows 15 -> 25, a tap on a "?" 
   await expect(page.locator('.orn-label')).toHaveCount(16);
   await expect(shownPlaces(page).first()).toBeVisible({ timeout: 10_000 });
   await page.screenshot({ path: test.info().outputPath('own-tree.png') });
+  expect(await tappable(page)).toBe(true);
   await shownPlaces(page).first().dispatchEvent('click');   // the tree keeps turning, so the place never stands still for a normal click
   await expect(page.getByRole('dialog')).toBeVisible();
 });
