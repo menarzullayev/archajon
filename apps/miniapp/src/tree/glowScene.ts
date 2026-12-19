@@ -10,6 +10,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { dressFor, hangingOrder, placesFor, type Friend } from './tiers.ts';
 import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
 import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
+import { layoutLabels, type BallLabel } from './labelLayout.ts';
+import { letterTexture, loadFriendAvatar } from './avatar.ts';
 
 export type { Quality };
 
@@ -74,14 +76,55 @@ function treeDots(count: number): { items: Dot[]; garland: number } {
   return { items, garland: spiral };
 }
 
-/** `n` places spread over the tree (golden-angle spiral), highest first: place 0 is for the best guesser.
- *  They stop below the owner's ribbon, so a name tag never covers it. */
+/** Friend count -> label/ball density tier. */
+const densityOf = (n: number): 0 | 25 | 40 => (n >= 40 ? 40 : n >= 25 ? 25 : 0);
+
+/** Outer ball diameter on screen (px) on a 390 px wide frame: 38 / 32 / 28 px, so the photo inside the 2 px gold rim
+ *  is 34 / 28 / 24 px. Larger frames scale up with the width; smaller ones down. */
+function ballOuterPx(density: number): number {
+  return density >= 40 ? 28 : density >= 25 ? 32 : 38;
+}
+
+/** Gold ball texture for friends without a photo (same disc size as the photo balls, with a thin gold rim). */
+function goldBallTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(50, 46, 4, 64, 64, 64);
+  g.addColorStop(0, '#ffe7a0'); g.addColorStop(0.32, '#f7c14d'); g.addColorStop(0.78, '#e0961c'); g.addColorStop(1, '#a9620d');
+  x.fillStyle = g; x.beginPath(); x.arc(64, 64, 64, 0, Math.PI * 2); x.fill();
+  x.lineWidth = 7.6; x.strokeStyle = '#ffe08a'; x.beginPath(); x.arc(64, 64, 60.2, 0, Math.PI * 2); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+const shortenLabel = (s: string): string => { const ch = [...s]; return ch.length > 6 ? `${ch.slice(0, 6).join('')}…` : s; };
+
+/** `n` places spread over the visible tree body on the first screen (golden-angle spiral), highest first: place 0 is for the best guesser.
+ *  From just under the owner's ribbon (f = 0.85) down to 82% of the tree height from the top (f = 0.18); the bottom panel covers
+ *  below that. Slots are spread evenly by area (density proportional to the tree radius at that height), so the wider lower tiers
+ *  get more places, and each next place turns by the golden angle so neighbours sit on different sides. */
 export function ornamentSlots(n: number): THREE.Vector3[] {
-  // even steps down the tree; each next place turns by the golden angle, so neighbours sit on different sides
-  // and place 0 (the best guesser) starts in front of the camera
+  const TOP = 0.85;
+  const BOTTOM = 0.18;
+  const STEPS = 512;
+  const cum = new Float64Array(STEPS + 1);
+  for (let i = 1; i <= STEPS; i++) {
+    const f0 = BOTTOM + ((i - 1) / STEPS) * (TOP - BOTTOM);
+    const f1 = BOTTOM + (i / STEPS) * (TOP - BOTTOM);
+    cum[i] = cum[i - 1]! + radiusAt((f0 + f1) / 2) * ((TOP - BOTTOM) / STEPS);
+  }
+  const total = cum[STEPS]!;
+  const fAtAreaFromBottom = (area: number): number => {
+    let lo = 0; let hi = STEPS;
+    while (lo + 1 < hi) { const mid = (lo + hi) >> 1; if (cum[mid]! < area) lo = mid; else hi = mid; }
+    const c0 = cum[lo]!; const c1 = cum[hi]!;
+    const t = c1 > c0 ? (area - c0) / (c1 - c0) : 0;
+    return BOTTOM + ((lo + t) / STEPS) * (TOP - BOTTOM);
+  };
   return Array.from({ length: n }, (_, k) => {
-    // 30-74% of the height: the tree's foot sits under the panel on the first screen (v3), and the top tag stays clear of the ribbon
-    const f = 0.74 - ((k + 0.5) / n) * 0.44; const a = Math.PI / 2 - 0.3 + k * 2.399963; const r = radiusAt(f) * 1.02 + 0.05;
+    const fromTop = (k + 0.5) / n;
+    const f = fAtAreaFromBottom(total * (1 - fromTop));
+    const a = Math.PI / 2 - 0.3 + k * 2.399963;
+    const r = radiusAt(f) * 1.02 + 0.05;
     return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
   });
 }
@@ -139,6 +182,10 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   container.appendChild(renderer.domElement);
   const labels = new CSS2DRenderer(); labels.domElement.className = 'glow-labels';
   container.appendChild(labels.domElement);
+  const leadersSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  leadersSvg.setAttribute('class', 'glow-leaders');
+  leadersSvg.setAttribute('aria-hidden', 'true');
+  container.appendChild(leadersSvg);
 
   const scene = new THREE.Scene(); scene.background = col(bg);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
@@ -191,11 +238,18 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   // the owner's ribbon (decision 11): under the star, facing the camera, not turning with the tree; keeps its main position (decision 29)
   let ribbonEl: HTMLElement | null = null;
   let ribbonObj: CSS2DObject | null = null;
+  let layoutDirty = true;
+  let friendCount = 0;
+  let lastW = 1;
+  let lastH = 1;
+  let lastLayoutAt = 0;
+  let lastLayoutYaw = 0;
   const setRibbon = (text: string | undefined): void => {
     if (!text) {
       if (ribbonObj) scene.remove(ribbonObj);
       ribbonEl?.remove();
       ribbonObj = null; ribbonEl = null;
+      layoutDirty = true;
       return;
     }
     if (!ribbonEl) {
@@ -204,14 +258,61 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       ribbonObj = new CSS2DObject(ribbonEl); ribbonObj.position.set(0, H + 0.62 - 0.56, 0.4); scene.add(ribbonObj);
     }
     ribbonEl.firstElementChild!.textContent = text;
+    layoutDirty = true;
   };
   setRibbon(opts.ribbon);
 
-  // friends' baubles (decisions 12-17): gold glowing spheres with a name tag on places ordered by score; empty places are glass "?"
+  // friends' baubles (decisions 12-17, 32): gold glowing spheres with a name tag on places ordered by score; empty places are glass "?"
   const orbTex = radialTexture(128, [[0, 1], [0.2, 0.95], [0.45, 0.45], [0.75, 0.08], [1, 0]], true);
+  const glowTex = radialTexture(128, [[0, 0.7], [0.3, 0.42], [0.55, 0.18], [0.8, 0.05], [1, 0]], true);
+  const goldTex = goldBallTexture();
   const sparkTex = radialTexture(64, [[0, 1], [1, 0]], true);
-  interface Hung { key: string; o: THREE.Object3D; orb: THREE.Sprite; el: HTMLElement; from: THREE.Vector3 | null; t0: number; landed: boolean; target: THREE.Vector3; phase: number }
+  interface Hung {
+    key: string; label: string; o: THREE.Object3D; orb: THREE.Sprite; base: THREE.Sprite; baseMat: THREE.SpriteMaterial; el: HTMLElement; anchor: HTMLElement;
+    from: THREE.Vector3 | null; t0: number; landed: boolean; target: THREE.Vector3; phase: number;
+    photo: string | null; hidden: boolean; rimFrac: number;
+    face: THREE.Sprite; faceMat: THREE.SpriteMaterial; avatarTex: THREE.Texture | null; avatarSeq: number;
+    letter: THREE.Sprite | null; letterMat: THREE.SpriteMaterial | null; letterTex: THREE.Texture | null;
+    fullW: number; fullH: number; shortW: number; shortH: number; measuredDensity: number; faceKind: string;
+  }
   const hung = new Map<string, Hung>();
+  const disposeHung = (h: Hung): void => {
+    h.avatarSeq++;
+    h.faceMat.map = null;
+    h.faceMat.dispose();
+    h.baseMat.dispose();
+    if (h.avatarTex) { h.avatarTex.dispose(); h.avatarTex = null; }
+    if (h.letterMat) { h.letterMat.dispose(); h.letterMat = null; }
+    if (h.letterTex) { h.letterTex.dispose(); h.letterTex = null; }
+  };
+  const setLetter = (h: Hung, label: string): void => {
+    if (h.letter) { h.o.remove(h.letter); h.letterMat?.dispose(); h.letterTex?.dispose(); h.letter = null; h.letterMat = null; h.letterTex = null; }
+    if (h.hidden) return;
+    const ltex = letterTexture(label);
+    const lmat = new THREE.SpriteMaterial({ map: ltex, transparent: true, depthWrite: false, depthTest: false });
+    const ls = new THREE.Sprite(lmat); ls.scale.setScalar(0.0001); ls.renderOrder = 3; ls.visible = false; h.o.add(ls);
+    h.letter = ls; h.letterMat = lmat; h.letterTex = ltex;
+  };
+  const applyAvatar = (h: Hung, f: Friend, force = false): void => {
+    const photo = f.photo ?? null; const hidden = f.hidden === true;
+    const rimFrac = 2 / ballOuterPx(densityOf(friendCount));
+    if (!force && h.photo === photo && h.hidden === hidden && h.rimFrac === rimFrac) return;
+    h.photo = photo; h.hidden = hidden; h.rimFrac = rimFrac;
+    const seq = ++h.avatarSeq;
+    h.faceMat.map = null; h.faceMat.needsUpdate = true;
+    if (h.avatarTex) { h.avatarTex.dispose(); h.avatarTex = null; }
+    setLetter(h, f.label);
+    if (hidden || !photo) return;
+    // weak devices still show photos, at 64 px; the scene is never blocked by the request
+    void loadFriendAvatar({ photo, hidden: false }, { size: Q.low ? 64 : 128, rim: rimFrac }).then((tex) => {
+      const cur = hung.get(h.key);
+      if (cur !== h || h.avatarSeq !== seq) { tex?.dispose(); return; }
+      if (!tex) return;   // letter stays
+      if (h.avatarTex) h.avatarTex.dispose();
+      h.avatarTex = tex;
+      h.faceMat.map = tex; h.faceMat.needsUpdate = true;
+    }).catch(() => undefined);
+  };
   const glass: { o: THREE.Object3D; el: HTMLButtonElement }[] = [];
   let placeLabel = opts.placeLabel;
   let places: THREE.Vector3[] = [];
@@ -241,30 +342,54 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   };
   const setFriends = (list: readonly Friend[], first = false): void => {
     const order = hangingOrder(list);
+    friendCount = list.length;
+    layoutDirty = true;
+    labels.domElement.dataset.density = String(densityOf(list.length));
     const cap = placesFor(list.length);
     if (cap !== places.length) places = ornamentSlots(cap);
     dress = dressFor(list.length);
     const keep = new Set(order.map((f) => f.key));
-    hung.forEach((h, k) => { if (!keep.has(k)) { group.remove(h.o); h.el.remove(); hung.delete(k); } });
+    hung.forEach((h, k) => { if (!keep.has(k)) { group.remove(h.o); h.anchor.remove(); disposeHung(h); hung.delete(k); } });
     order.forEach((f, i) => {
       const target = places[i]!.clone();
       const h = hung.get(f.key);
-      if (h) { h.target = target; h.el.querySelector('b')!.textContent = f.label; return; }
+      if (h) {
+        h.target = target;
+        if (h.label !== f.label) { h.label = f.label; h.el.querySelector('b')!.textContent = f.label; setLetter(h, f.label); h.measuredDensity = -1; }
+        applyAvatar(h, f);
+        layoutDirty = true;
+        return;
+      }
       const o = new THREE.Object3D(); group.add(o);
-      const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTex, color: C.gold, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-      orb.scale.setScalar(0.0001); o.add(orb);
-      const el = document.createElement('div'); el.className = 'orn-label'; const b = document.createElement('b'); b.textContent = f.label; el.appendChild(b);
-      const lab = new CSS2DObject(el); lab.position.set(0, 0.3, 0); o.add(lab);
+      const orb = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.gold, transparent: true, opacity: 0.7, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+      orb.scale.setScalar(0.0001); orb.renderOrder = 0; o.add(orb);
+      const baseMat = new THREE.SpriteMaterial({ map: goldTex, transparent: true, depthWrite: false, depthTest: false });
+      const base = new THREE.Sprite(baseMat); base.scale.setScalar(0.0001); base.renderOrder = 1; base.visible = false; o.add(base);
+      const faceMat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false });
+      const face = new THREE.Sprite(faceMat); face.scale.setScalar(0.0001); face.renderOrder = 2; face.visible = false; o.add(face);
+      const anchor = document.createElement('div'); anchor.className = 'orn-label-anchor';
+      const el = document.createElement('div'); el.className = 'orn-label'; const b = document.createElement('b'); b.textContent = f.label; el.appendChild(b); anchor.appendChild(el);
+      const lab = new CSS2DObject(anchor); lab.position.set(0, 0, 0); o.add(lab);
       // the first friends appear after the intro; a friend who arrives while the tree is open flies in from below (decision 16)
       const delay = first ? intro + 0.6 + i * 0.12 : 0;
       group.updateMatrixWorld();   // newcomers start low in front of the camera, whatever way the tree has turned
       const from = first ? null : group.worldToLocal(new THREE.Vector3(0, -0.6, 3));
       o.position.copy(from ?? target);
-      hung.set(f.key, { key: f.key, o, orb, el, from, t0: clock.elapsedTime + delay, landed: false, target, phase: Math.random() * 6.28 });
+      const item: Hung = {
+        key: f.key, label: f.label, o, orb, base, baseMat, el, anchor, from, t0: clock.elapsedTime + delay, landed: false, target, phase: Math.random() * 6.28,
+        photo: null, hidden: false, rimFrac: 0, face, faceMat, avatarTex: null, avatarSeq: 0, letter: null, letterMat: null, letterTex: null,
+        fullW: 0, fullH: 0, shortW: 0, shortH: 0, measuredDensity: -1, faceKind: '',
+      };
+      hung.set(f.key, item);
+      applyAvatar(item, f, true);
+      layoutDirty = true;
     });
     layoutGlass(order.length);
   };
   setFriends(friends, true);
+  if (typeof document !== 'undefined' && document.fonts?.ready) {
+    void document.fonts.ready.then(() => { hung.forEach((h) => { h.measuredDensity = -1; }); layoutDirty = true; });
+  }
 
   // making the tree (owner decision 28): a gold star lights on the tree for every answered question, with a few sparks
   const STARS = 10;
@@ -295,6 +420,103 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const end = (): void => { dragging = false; idleSince = performance.now(); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 
+  // Smart name-tag layout (owner decision 32): recomputed on changes, on resize and while the tree turns.
+  const proj = new THREE.Vector3();
+  const setLabelText = (h: Hung, text: string): void => {
+    const b = h.el.querySelector('b');
+    if (b && b.textContent !== text) b.textContent = text;
+  };
+  const measureLabel = (h: Hung, density: number, maxW: number, charW: number, fallbackH: number): void => {
+    if (h.measuredDensity === density && h.fullW > 0) return;
+    const b = h.el.querySelector('b')!;
+    const cur = b.textContent ?? h.label;
+    b.textContent = h.label;
+    h.fullW = h.el.offsetWidth || Math.min(maxW, Math.max(24, 18 + [...h.label].length * charW));
+    h.fullH = h.el.offsetHeight || fallbackH;
+    const short = shortenLabel(h.label);
+    b.textContent = short;
+    h.shortW = h.el.offsetWidth || Math.min(maxW, Math.max(24, 18 + [...short].length * charW));
+    h.shortH = h.el.offsetHeight || fallbackH;
+    b.textContent = cur;
+    h.measuredDensity = density;
+  };
+  const computeLayout = (): void => {
+    layoutDirty = false;
+    lastLayoutAt = performance.now();
+    lastLayoutYaw = yaw;
+    const frame = { x: 0, y: 0, w: lastW, h: lastH };
+    if (frame.w <= 1 || frame.h <= 1) { leadersSvg.replaceChildren(); return; }
+    const box = container.getBoundingClientRect();
+    let ribbonRect: { x: number; y: number; w: number; h: number } | null = null;
+    if (ribbonEl) {
+      const r = ribbonEl.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) ribbonRect = { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
+    }
+    const density = densityOf(friendCount);
+    const maxW = density >= 40 ? 58 : density >= 25 ? 80 : 112;
+    const charW = density >= 40 ? 5.4 : density >= 25 ? 6.2 : 7.2;
+    const fallbackH = density >= 40 ? 14 : density >= 25 ? 16 : 19;
+    const ballR = (ballOuterPx(density) * (Math.max(lastW, 1) / 390)) / 2;
+    const items: { h: Hung; x: number; y: number }[] = [];
+    for (const h of hung.values()) {
+      if (!h.landed) continue;
+      h.o.getWorldPosition(proj);
+      proj.project(camera);
+      if (!Number.isFinite(proj.x) || !Number.isFinite(proj.y)) continue;
+      const px = (proj.x * 0.5 + 0.5) * lastW;
+      const py = (-proj.y * 0.5 + 0.5) * lastH;
+      measureLabel(h, density, maxW, charW, fallbackH);
+      const rText = ballR.toFixed(2);
+      if (h.anchor.dataset.r !== rText) h.anchor.dataset.r = rText;
+      items.push({ h, x: px, y: py });
+    }
+    leadersSvg.replaceChildren();
+    if (items.length === 0) return;
+    const shortened = new Set<string>();
+    const makeBalls = (): BallLabel[] => items.map(({ h, x, y }) => {
+      const short = shortened.has(h.key);
+      return { id: h.key, x, y, w: short ? h.shortW : h.fullW, h: short ? h.shortH : h.fullH, r: ballR };
+    });
+    let balls = makeBalls();
+    let placements = layoutLabels({ balls, ribbon: ribbonRect, frame });
+    if (density >= 40) {
+      // smallest style is already applied by CSS; if a tag still cannot be placed without covering a ball,
+      // shorten it to the first 6 letters + "…" and try again before giving up (never hide it)
+      for (let pass = 0; pass < 2; pass++) {
+        const conflicts = placements.filter((p) => p.conflict && !shortened.has(p.id));
+        if (conflicts.length === 0) break;
+        let changed = false;
+        for (const p of conflicts) {
+          const it = items.find((i) => i.h.key === p.id);
+          if (it && it.h.shortW < it.h.fullW - 0.5) { shortened.add(p.id); changed = true; }
+        }
+        if (!changed) break;
+        balls = makeBalls();
+        placements = layoutLabels({ balls, ribbon: ribbonRect, frame });
+      }
+    }
+    for (const { h } of items) setLabelText(h, shortened.has(h.key) ? shortenLabel(h.label) : h.label);
+    const byId = new Map(placements.map((p) => [p.id, p]));
+    for (const { h, x: bx, y: by } of items) {
+      const p = byId.get(h.key);
+      if (!p) continue;
+      const cx = p.x + p.w / 2; const cy = p.y + p.h / 2;
+      h.el.style.setProperty('--lx', `${(cx - bx).toFixed(2)}px`);
+      h.el.style.setProperty('--ly', `${(cy - by).toFixed(2)}px`);
+      if (p.leader) {
+        const ex = Math.max(p.x, Math.min(p.x + p.w, bx));
+        const ey = Math.max(p.y, Math.min(p.y + p.h, by));
+        const dx = ex - bx; const dy = ey - by; const len = Math.hypot(dx, dy) || 1;
+        const sx = bx + (dx / len) * ballR; const sy = by + (dy / len) * ballR;
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('class', 'glow-leader');
+        line.setAttribute('x1', sx.toFixed(2)); line.setAttribute('y1', sy.toFixed(2));
+        line.setAttribute('x2', ex.toFixed(2)); line.setAttribute('y2', ey.toFixed(2));
+        leadersSvg.appendChild(line);
+      }
+    }
+  };
+
   const fov0 = camera.fov;
   const tanHalf = Math.tan(THREE.MathUtils.degToRad(fov0 / 2));
   const mats = [treeMat, garlandMat, burstMat, ...extraMats];
@@ -303,6 +525,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     renderer.setSize(w, h, false); composer.setSize(w, h);
     composer.setPixelRatio(Q.low ? Math.min(renderer.getPixelRatio(), 1) : renderer.getPixelRatio());
     bloom.resolution.set(w / 2, h / 2); labels.setSize(w, h);
+    lastW = w; lastH = h; layoutDirty = true;
     // the tree fits `frame` (a band of the canvas, in px from its top); a canvas larger than the tree keeps the glow's edges off screen
     const box = container.getBoundingClientRect(); const fr = opts.frame?.getBoundingClientRect();
     const top = fr ? Math.max(0, fr.top - box.top) : 0; const bottom = fr ? Math.min(h, fr.bottom - box.top) : h;
@@ -316,7 +539,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan((tanHalf * full) / h)); camera.aspect = w / full;
       camera.setViewOffset(w, full, 0, Math.abs(shift) - shift, w, h);
     }
-    camera.position.set(0, K.y + 0.45, dist); camera.lookAt(0, K.y, 0); camera.updateProjectionMatrix();
+    camera.position.set(0, K.y + 0.45, dist); camera.lookAt(0, K.y, 0); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
     skyCtl.resize(w, h);
     // point sprites are sized in pixels: on a small canvas (a phone) they must shrink with the tree, or the additive glow piles up into a white blob
     const fit = Math.min(Math.max(hr / 560, 0.4), 1.3);
@@ -328,6 +551,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   let snowShown = snowN * 0.45; let rays = 0; const bloom0 = bloom.strength;
   const guard = fpsGuard(() => { renderer.setPixelRatio(1); bloom.strength = Math.min(bloom.strength, 0.7); resize(); });
   const tmp = new THREE.Vector3(); const camDir = new THREE.Vector3();
+  const ballPos = new THREE.Vector3(); const viewPos = new THREE.Vector3();
   const frame = (now: number): void => {
     raf = requestAnimationFrame(frame);
     if (!visible || document.hidden) { clock.getDelta(); return; }
@@ -357,6 +581,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     const gOp = garlandMat.uniforms.uOpacity as { value: number }; gOp.value += ((dress.garland ? 1.15 : 0.62) - gOp.value) * ease;
     snowShown += ((dress.snow ? snowN : Math.round(snowN * 0.45)) - snowShown) * ease; snowGeo.setDrawRange(0, Math.round(snowShown));
     bloom.strength += ((dress.full ? bloom0 + 0.25 : bloom0) - bloom.strength) * ease;
+    const targetPx = ballOuterPx(densityOf(friendCount)) * (Math.max(lastW, 1) / 390);
     for (const h of hung.values()) {
       const age = t - h.t0;
       if (age < 0) { h.el.classList.add('hidden'); continue; }
@@ -364,12 +589,28 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
         const k = age / 0.9; const e = 1 - Math.pow(1 - k, 3);
         h.o.position.lerpVectors(h.from, h.target, e); h.o.position.y += Math.sin(k * Math.PI) * 0.9;
       } else {
-        if (!h.landed) { h.landed = true; h.o.position.copy(h.target); h.el.classList.add('land'); if (h.from || age < 1.2) spawnSparks(h.target); if (h.from) opts.onLand?.(); }
+        if (!h.landed) { h.landed = true; layoutDirty = true; h.o.position.copy(h.target); h.el.classList.add('land'); if (h.from || age < 1.2) spawnSparks(h.target); if (h.from) opts.onLand?.(); }
         h.o.position.lerp(h.target, ease * 0.5);   // a better score elsewhere moves the bauble smoothly to its new place
       }
+      // constant on-screen ball size per density (independent of depth), so photos stay readable at 8/25/40
+      h.o.getWorldPosition(ballPos);
+      viewPos.copy(ballPos).applyMatrix4(camera.matrixWorldInverse);
+      const depth = Math.max(0.1, -viewPos.z);
+      const pxPerWorld = ((lastH / 2) * camera.projectionMatrix.elements[5]!) / depth;
       const grow = Math.min(age / 0.5, 1); const pop = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.5 : 1;
-      h.orb.scale.setScalar(Math.max(0.32 * grow * pop * (1 + 0.06 * Math.sin(t * 2 + h.phase)), 0.0001));
-      h.el.classList.toggle('hidden', !h.landed || !front(h.o));
+      const bs = Math.max((targetPx / pxPerWorld) * grow * pop * (1 + 0.06 * Math.sin(t * 2 + h.phase)), 0.0001);
+      h.orb.scale.setScalar(bs * 1.75);
+      h.base.scale.setScalar(bs);
+      h.face.scale.setScalar(bs);
+      h.base.visible = !h.faceMat.map;
+      h.face.visible = !!h.faceMat.map;
+      if (h.letter) {
+        h.letter.scale.setScalar(Math.max(bs * 0.62, 0.0001));
+        h.letter.visible = !h.hidden && !h.faceMat.map;
+      }
+      const kind = h.hidden ? 'anon' : h.faceMat.map ? 'photo' : 'letter';
+      if (h.faceKind !== kind) { h.faceKind = kind; h.anchor.dataset.face = kind; }
+      h.el.classList.toggle('hidden', !h.landed);   // every name label stays visible (owner decision 32)
     }
     for (const s of starSprites) {
       if (s.t0 < 0) { s.sp.scale.setScalar(0.0001); continue; }
@@ -386,6 +627,9 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     }
     if (ribbonEl) ribbonEl.classList.toggle('hidden', lit < 0.95);
     composer.render(); labels.render(scene, camera);
+    const nowMs = performance.now();
+    // labels are positioned instantly (no CSS transition on their offset), so while the tree turns the layout follows the balls closely
+    if (layoutDirty || nowMs - lastLayoutAt > 250 || Math.abs(yaw - lastLayoutYaw) > 0.003) computeLayout();
   };
   raf = requestAnimationFrame(frame);
   const io = new IntersectionObserver(([e]) => { visible = e?.isIntersecting ?? true; }); io.observe(container);
@@ -399,13 +643,16 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();
       starCtl.dispose(); skyCtl.dispose();
+      hung.forEach((h) => { h.anchor.remove(); disposeHung(h); });
+      hung.clear();
+      leadersSvg.remove();
       scene.traverse((o) => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         const mat = m.material as THREE.Material | THREE.Material[] | undefined;
         if (mat) (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
       });
-      orbTex.dispose(); sparkTex.dispose(); haloTex.dispose();
+      orbTex.dispose(); glowTex.dispose(); goldTex.dispose(); sparkTex.dispose(); haloTex.dispose();
       composer.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); labels.domElement.remove();
     },
   };

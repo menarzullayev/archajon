@@ -36,6 +36,7 @@ import { registerLetters } from './routes/letters.ts';
 import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
+import { registerAvatars } from './routes/avatars.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
 /** base64 of SELFIE_MAX_BYTES plus the JSON frame */
@@ -273,6 +274,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   registerFeed(app, deps);
   registerTrees(app, deps);
+  registerAvatars(app, deps);
   registerLetters(app, deps);
   registerLeaderboard(app, deps);
   registerContent(app, deps);

@@ -9,10 +9,23 @@ import type { AppEnv } from '../src/http.ts';
 import { LedgerError, type LedgerClient } from '../src/ledger-client.ts';
 import { pgSecrets } from '../src/secrets.ts';
 import type { BotAdmin, FraudFlagRow, LedgerAdmin, PriceChange, PromoRow, RefundRequestRow, TicketRow, TicketThread } from '../src/admin/ports.ts';
+import type { AvatarPort } from '../src/avatars.ts';
 
 export const BOT_TOKEN = '123456789:TEST-bot-token-not-real-aaaaaaaaaaaa';
 export const SESSION_KEY = 'session-key-for-tests-0123456789-abcdef';
 export const CORRECT = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1];
+
+/** Telegram profile photos faked: records the Telegram user ids asked for and answers from `photo` (null = no photo). */
+export class FakeAvatars implements AvatarPort {
+  calls: number[] = [];
+  photo: Uint8Array | null = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4]);
+  fail = false;
+  async fetchPhoto(telegramUserId: number) {
+    this.calls.push(telegramUserId);
+    if (this.fail) throw new Error('telegram down: secret-ish token 123456');
+    return this.photo;
+  }
+}
 
 export class FakeLedger implements LedgerClient {
   calls: { referrerId: number; newUserId: number }[] = [];
@@ -117,7 +130,7 @@ export function workerUrl(key: 'adminUrl' | 'coreUrl' | 'ledgerUrl'): string {
   return inject(key).replace(/\/archajon$/, `/archajon_w${Number(process.env.VITEST_POOL_ID ?? 1)}`);
 }
 
-export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number }; admin?: { ledger: LedgerAdmin; bot: BotAdmin }; oidc?: import('../src/oidc.ts').OidcPort; botLanguage?: import('../src/admin/ports.ts').BotLanguage } = {}): Promise<Env> {
+export async function makeEnv(overrides: Record<string, string> = {}, extra: { secrets?: { ring: import('@archajon/shared').KeyRing; pepper: string }; limits?: { perUser: number; writesPerUser: number; authPerIp: number }; admin?: { ledger: LedgerAdmin; bot: BotAdmin }; oidc?: import('../src/oidc.ts').OidcPort; botLanguage?: import('../src/admin/ports.ts').BotLanguage; avatars?: AvatarPort } = {}): Promise<Env> {
   const config = loadConfig({
     BOT_TOKEN, SESSION_KEY, INTERNAL_HMAC_KEY: 'internal-hmac-key-test', DATABASE_URL_CORE: workerUrl('coreUrl'), ...overrides,
   });
@@ -125,7 +138,7 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { s
   const admin = connect(workerUrl('adminUrl'), 2);
   const ledger = new FakeLedger();
   const clock = { ms: Date.now() };
-  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), ...(extra.admin ? { admin: extra.admin } : {}), ...(extra.oidc ? { oidc: extra.oidc } : {}), ...(extra.botLanguage ? { botLanguage: extra.botLanguage } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });
+  const app = createApp({ sql: core, config, ledger, now: () => clock.ms, ...(extra.secrets ? { secrets: pgSecrets(core, extra.secrets.ring, extra.secrets.pepper) } : {}), ...(extra.admin ? { admin: extra.admin } : {}), ...(extra.oidc ? { oidc: extra.oidc } : {}), ...(extra.botLanguage ? { botLanguage: extra.botLanguage } : {}), ...(extra.avatars ? { avatars: extra.avatars } : {}), limits: extra.limits ?? { perUser: 1_000_000, writesPerUser: 1_000_000, authPerIp: 1_000_000 } });
   return { app, admin, core, ledger, clock, config, close: async () => { await core.end(); await admin.end(); } };
 }
 

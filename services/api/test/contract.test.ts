@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LEGAL_VERSION, parseKeyRing } from '@archajon/shared';
 import { OPS } from '../src/openapi.ts';
-import { CORRECT, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { CORRECT, FakeAvatars, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 import { internalCall, opKey, urlOf } from './matrix.ts';
 import { FakeOidc, NONCE, REDIRECT, VERIFIER, goodClaims, oidcOverrides, signJwt } from './oidc-fixture.ts';
 
@@ -14,7 +14,8 @@ mkdirSync(join(media, 'exports'));
 const ring = parseKeyRing(JSON.stringify({ current: 1, keys: { 1: randomBytes(32).toString('base64') } }));
 let env: Env;
 const oidc = new FakeOidc();
-beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc }); });
+const avatars = new FakeAvatars();
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc, avatars }); });
 afterAll(async () => { await env.close(); });
 
 const seen = new Set<string>();
@@ -97,6 +98,7 @@ describe('response contract', () => {
 
     // delete and restore
     const guessId = (await env.admin`select id from core.guesses where guesser_id = 2`)[0]!.id as number;
+    await hit('get', '/v1/trees/:treeId/avatars/:guessId', { token: guest, path: { treeId, guessId: String(guessId) } });
     await hit('delete', '/v1/guesses/:id', { token: guest, path: { id: String(guessId) } });
     await hit('post', '/v1/guesses/:id/restore', { token: guest, path: { id: String(guessId) } });
     // ARCHA.63: the chat's letters

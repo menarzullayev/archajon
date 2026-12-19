@@ -6,6 +6,7 @@ import { connect } from './db.ts';
 import { parseKeyRing } from '@archajon/shared';
 import { HttpLedgerClient } from './ledger-client.ts';
 import { telegramOidcPort } from './oidc.ts';
+import { telegramAvatarPort } from './avatars.ts';
 import { pgSecrets } from './secrets.ts';
 
 const config = loadConfig();
@@ -14,7 +15,8 @@ const secrets = config.FIELD_KEYS && config.ANON_PEPPER ? pgSecrets(sql, parseKe
 const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), now: Date.now, ...(secrets ? { secrets } : {}),
   ...(config.TG_OIDC_CLIENT_ID && config.TG_OIDC_CLIENT_SECRET ? { oidc: telegramOidcPort({ clientId: config.TG_OIDC_CLIENT_ID, clientSecret: config.TG_OIDC_CLIENT_SECRET }) } : {}),
   admin: { ledger: httpLedgerAdmin(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), bot: httpBotAdmin(config.BOT_URL, config.INTERNAL_HMAC_KEY) },
-  botLanguage: httpBotLanguage(config.BOT_URL, config.INTERNAL_HMAC_KEY) });
+  botLanguage: httpBotLanguage(config.BOT_URL, config.INTERNAL_HMAC_KEY),
+  avatars: telegramAvatarPort(config.BOT_TOKEN) });
 
 const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: config.PORT_API });
 console.log(`api listening on 127.0.0.1:${config.PORT_API}`);
