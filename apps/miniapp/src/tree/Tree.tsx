@@ -63,18 +63,18 @@ function Glow({ friends, ribbon, places, stars, celebrate, onPlace, intro, skip,
 }
 
 /** The tree. `fill`: the tree is the whole background of its (positioned) parent, as on the first screen; otherwise a 288 px block.
- *  `owner`: the name on the gold ribbon under the star ("You (name)", decision 11); `places`: the empty glass "?" places (decisions 12-14),
+ *  `owner`: the name on the gold ribbon under the star ("You (name)", decision 11); `ribbon`: the ribbon's text instead (a friend's view of the owner's tree: just the owner's name); `places`: the empty glass "?" places (decisions 12-14),
  *  a tap on one calls `onPlace`; `intro` is the build-up animation in seconds, `skip` ends it at once;
  *  `frame`: the band the tree must fit when the scene is larger than it (the first screen draws the scene behind its texts);
  *  `onReady`: the tree is on screen (the 3D scene started, or the flat tree is shown), so timed texts can start with it. */
-export function Tree({ ornaments, newest, placeholders = false, fill = false, owner, places = true, stars, celebrate, onPlace, intro = 0, skip = false, frame, sky, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; owner?: string | null | undefined; places?: boolean; stars?: number | undefined; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; sky?: { star?: string; sky?: string } | undefined; onReady?: () => void }) {
+export function Tree({ ornaments, newest, placeholders = false, fill = false, owner, ribbon: ribbonText, places = true, stars, celebrate, onPlace, intro = 0, skip = false, frame, sky, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; owner?: string | null | undefined; ribbon?: string | undefined; places?: boolean; stars?: number | undefined; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; sky?: { star?: string; sky?: string } | undefined; onReady?: () => void }) {
   const { t } = useI18n();
   const { look } = useLook();
   const [glow, setGlow] = useState(canRunGlow);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!glow) onReady?.(); }, [glow]); // the flat tree is there at once
   const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score, photo: o.photo ?? null, hidden: o.hidden === true }));
-  const ribbon = owner ? t('uiTreeYou', { name: owner }) : undefined;
+  const ribbon = ribbonText ?? (owner ? t('uiTreeYou', { name: owner }) : undefined);
   // the look's star and sky styles (workshop try-on passes them explicitly; every other tree follows the saved look)
   const skyOpts = { star: (sky?.star ?? look.star) as StarStyle, sky: (sky?.sky ?? look.sky) as SkyStyle };
   const skyKey = `${skyOpts.sky}:${skyOpts.star}`;

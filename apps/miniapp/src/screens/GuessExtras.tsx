@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { CheckCircle, XCircle } from '@phosphor-icons/react';
 import { POINT_PACKS } from '@archajon/shared/prices';
 import { useState } from 'react';
 import { unwrap } from '../api/client.ts';
@@ -8,26 +9,28 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
 import { Button } from '../ui/Button.tsx';
-import { Icon } from '../ui/icons.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
 const LETTERS = 'ABCD';
 interface Q { position: number; body: string; options: string[] }
 
-/** Stitch 26: every question with your answer and, when it was wrong, the right one. Only shown when the API sent one correct answer per question. */
+/** Stitch 26 (night redesign 2026-12-20): every question with your answer and, when it was wrong, the right one, in frosted rows; the icon says right or wrong.
+ *  Only shown when the API sent one correct answer per question. */
 export function ReviewList({ questions, answers, correct }: { questions: Q[]; answers: (number | null)[]; correct: number[] }) {
   const { t } = useI18n();
   if (correct.length !== questions.length) return null;
   return (
     <section aria-label={t('uiReviewTitle')} className="flex w-full flex-col gap-2 text-start">
-      <h2 className="text-h4">{t('uiReviewTitle')}</h2>
+      <h2 className="font-heading text-base font-black">{t('uiReviewTitle')}</h2>
       <ol className="m-0 flex list-none flex-col gap-2 p-0">
         {questions.map((q, i) => {
           const mine = answers[i], right = correct[i]!, ok = mine === right;
           return (
-            <li key={q.position} className={`flex gap-3 rounded-(--radius-base) border bg-surface p-3 ${ok ? 'border-success' : 'border-danger'}`}>
-              <Icon name={ok ? 'checkCircle' : 'xCircle'} className={ok ? 'text-success' : 'text-danger'} />
+            <li key={q.position} className="glass-chip flex gap-3 rounded-(--radius-base) p-3">
+              {ok
+                ? <CheckCircle size={24} weight="duotone" aria-hidden className="shrink-0 text-success" />
+                : <XCircle size={24} weight="duotone" aria-hidden className="shrink-0 text-danger" />}
               <div className="min-w-0 flex-1">
                 <p className="m-0 font-semibold">{i + 1}. {q.body}</p>
                 <p className="m-0 text-sm text-muted"><span className="sr-only">{ok ? t('uiCorrect') : t('uiWrong')}. </span>{mine != null && t('uiYourAnswer', { a: `${LETTERS[mine]}. ${q.options[mine] ?? ''}` })}</p>
