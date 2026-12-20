@@ -19,6 +19,25 @@ const poem = (key = 'key-poem-00001') => ({ kind: 'poem', params: { prompt: 'abo
 const jobs = async () => env.admin`select user_id, kind, params, state, idempotency_key, spend_key from jobs.jobs order by created_at`;
 
 describe('POST /v1/jobs', () => {
+  it('decision 94: a kind the worker has no key for is refused before anything is charged, queued or counted; the availability list says so', async () => {
+    await env.admin`update jobs.kind_availability set available = false where kind = 'ai_image'`;
+    const r = await post(a, image());
+    expect(r.status).toBe(409);
+    expect(r.json).toMatchObject({ error: 'KIND_UNAVAILABLE' });
+    expect(env.ledger.spends).toEqual([]);
+    expect(await jobs()).toEqual([]);
+    const av = await call(env, 'GET', '/v1/jobs/availability', { token: a });
+    expect(av.status).toBe(200);
+    expect(av.json).toEqual({ kinds: { poem: true, ai_image: false, ai_video: true, greeting_video: true } });
+  });
+
+  it('decision 94: when the key is added and the worker reports it, the kind starts to take jobs with no code change', async () => {
+    await env.admin`update jobs.kind_availability set available = false where kind = 'ai_image'`;
+    expect((await post(a, image('key-image-off1'))).status).toBe(409);
+    await env.admin`update jobs.kind_availability set available = true where kind = 'ai_image'`;
+    expect((await post(a, image('key-image-on-01'))).status).toBe(202);
+  });
+
   it('a paid job: the ledger charges the caller for the right item under the job key, then the job is queued with that key as its spend key', async () => {
     const r = await post(a, image());
     expect(r.status).toBe(202);

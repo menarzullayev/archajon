@@ -85,6 +85,16 @@ describe('failed job: refund, notification, owner alert', () => {
     expect(b.sent).toHaveLength(1);   // the second alert is throttled
   });
 
+  it('provider failure refunds exactly once: a ledger that credits only the first refund of a key, the same failure delivered twice and a retry after it, gives back 35 points once', async () => {
+    const { port } = fakePort({ kind: 'ai_video', spend_key: `job:${JOB}` });
+    const b = bot(); const credited = new Map<string, number>();
+    const ledger: LedgerRefund = async (r) => { const first = !credited.has(r.idempotencyKey); if (first) credited.set(r.idempotencyKey, 35); return { credited: first ? 35 : 0, duplicate: !first }; };
+    const h = outboxHandler('jobs', port, { refund: ledger, alert: b.alert });
+    await h(failed); await h(failed); await h(failed);
+    expect([...credited.values()].reduce((x, y) => x + y, 0)).toBe(35);
+    expect(credited.size).toBe(1);
+  });
+
   it('no ledger connection: a failed PAID job fails loudly (retried, then dead-lettered) and nobody is told it was refunded', async () => {
     const { port, notifications } = fakePort({ kind: 'ai_image', spend_key: `job:${JOB}` });
     await expect(outboxHandler('jobs', port, { alert: bot().alert })(failed)).rejects.toThrow('cannot be refunded');

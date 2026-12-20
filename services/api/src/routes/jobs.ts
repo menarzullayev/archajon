@@ -73,6 +73,12 @@ export async function startJob({ sql, ledger, featureOn }: Pick<Deps, 'sql' | 'l
   }
 }
 
+/** decision 94: true only when the worker reported this kind as available (no report = not available). */
+export async function kindAvailable(sql: Deps['sql'], kind: string): Promise<boolean> {
+  const [r] = await dbCall(() => sql<{ available: boolean }[]>`select available from jobs.kinds_available() where kind = ${kind}`);
+  return r?.available === true;
+}
+
 /** The finished file of a job of this person. The path comes from the database row (written by the worker), never from the request. */
 export async function jobFile({ sql, config }: Pick<Deps, 'sql' | 'config'>, uid: number, id: string): Promise<Response> {
   const [f] = await sql<{ path: string }[]>`select path from jobs.job_file(${uid}, ${id}::uuid)`;
@@ -91,11 +97,20 @@ export function registerJobs(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/v1/jobs', async (c) => {
     const uid = c.get('userId');
     const b = await parseBody(c, JobBody);
+    // decision 94: a kind the worker cannot serve (no provider key) is refused before the rate limit counts it and before anything is charged
+    if (!(await kindAvailable(sql, b.kind))) throw new ApiError(409, 'KIND_UNAVAILABLE');
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`jb:${uid}`}, 3600, ${JOBS_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
 
     const r = await startJob(deps, uid, b.kind, b.params, b.idempotencyKey, JOB_ITEM[b.kind]);
     return c.json(r, 202);
+  });
+
+  // decision 94: which kinds the worker can serve now (a kind that is not listed is not available). Registered before /v1/jobs/:id.
+  app.get('/v1/jobs/availability', async (c) => {
+    const rows = await dbCall(() => sql<{ kind: string; available: boolean }[]>`select kind, available from jobs.kinds_available()`);
+    const on = new Map(rows.map((r) => [r.kind, r.available]));
+    return c.json({ kinds: { poem: on.get('poem') === true, ai_image: on.get('ai_image') === true, ai_video: on.get('ai_video') === true, greeting_video: on.get('greeting_video') === true } });
   });
 
   // Owner only by construction: the lookup is by (id, caller) inside a security-definer function; another person's job answers like a missing one.

@@ -77,6 +77,8 @@ export async function boot() {
   const jobsSql = quiet(inject('jobsUrl'), 10);
   const bot = new FakeBotApi();
   const providers = new FakeProviders();
+  // decision 94: the worker reports every AI kind as available (the flows test the paid path, not a missing key)
+  await admin`insert into jobs.kind_availability(kind, available) values ('poem', true), ('ai_image', true), ('ai_video', true), ('greeting_video', true) on conflict (kind) do update set available = excluded.available`;
 
   // Telegram only: any other absolute URL would be a real network call, which a flow test must never make.
   vi.stubGlobal('fetch', async (url: string | URL | Request, init?: RequestInit) => {
