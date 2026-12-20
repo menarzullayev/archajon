@@ -213,10 +213,11 @@ export function createBot(d: BotDeps): Bot {
    * ARCHA.57: the text opens with "Salom, <name>!", may end with the players count (> 1 000) and the days to New Year; the menu is the same for everybody.
    * The API is asked at most twice (700 ms each); if it is slow or down the person simply gets the pitch, never an error.
    */
-  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][]; howMain: Button }> {
+  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][]; howMain: Button; hasTree: boolean }> {
     const uid = ctx.from?.id;
     let body = t(l, 'startPitch');
-    let main: Button[][] = [[open(ctx, t(l, 'btnMakeTree'))]];
+    // owner 2026-12-20: the button that starts the game is green (success), alone in the first row
+    let main: Button[][] = [[{ ...open(ctx, t(l, 'btnMakeTree')), style: 'success' }]];
     // ARCHA.60: the state button under "how it works"
     let howMain: Button = open(ctx, t(l, 'btnMakeTree'));
     let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>> = null;
@@ -235,7 +236,7 @@ export function createBot(d: BotDeps): Bot {
       howMain = { text: t(l, 'btnHowShare'), switchInline: '' };
     } else if (treeKnown && uid) {
       const st = statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid), STATUS_TIMEOUT_MS).then((s) => s, () => null);
-      if (st?.exists) { body = t(l, 'startContinue'); main = [[open(ctx, t(l, 'btnContinue'))]]; howMain = open(ctx, t(l, 'btnContinue')); }
+      if (st?.exists) { body = t(l, 'startContinue'); main = [[{ ...open(ctx, t(l, 'btnContinue')), style: 'success' }]]; howMain = open(ctx, t(l, 'btnContinue')); }
     }
     const lines: string[] = [];
     const name = greetingName(ctx.from?.first_name);
@@ -247,14 +248,14 @@ export function createBot(d: BotDeps): Bot {
     const days = daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
     if (days !== null) extra.push(tn(l, 'startCountdown', days).replace('{n}', String(days)));
     if (extra.length) lines.push('', ...extra);
-    return { text: lines.join('\n'), buttons: menu(l, main), howMain };
+    return { text: lines.join('\n'), buttons: menu(l, main), howMain, hasTree: !!tree };
   }
   /** The first message (private chat): the state-aware text and buttons, as the animation's caption when one is configured. */
   async function sendFirst(ctx: Context, l: Lang) {
-    const { text, buttons } = await startView(ctx, l);
+    const { text, buttons, hasTree } = await startView(ctx, l);
     const chatId = ctx.chat!.id;
-    // the menu button left of the composer carries the same name in the person's language; cosmetic, so a failure is ignored
-    void d.tg.setMenuButton(chatId, t(l, 'menuButton'), app()).catch(() => {});
+    // the menu button left of the composer: "Make a tree" until the person has one, then "My tree", in their language; cosmetic, so a failure is ignored
+    void d.tg.setMenuButton(chatId, t(l, hasTree ? 'menuButton' : 'menuButtonNew'), app()).catch(() => {});
     if (d.startAnimation) {
       try {
         return await d.tg.sendAnimation(chatId, d.startAnimation, text, buttons);
@@ -408,8 +409,8 @@ export function createBot(d: BotDeps): Bot {
         loaded.set(ctx.update, l);
         text = t(l, 'langSet');
         if (cb.message && isPrivate(ctx)) {
-          // the menu button follows the new language in both cases
-          void d.tg.setMenuButton(cb.from.id, t(l, 'menuButton'), app()).catch(() => {});
+          // the menu button follows the new language in both cases (and the tree state, see sendFirst)
+          void withTimeout(d.api.getTreeByOwner(cb.from.id), STATUS_TIMEOUT_MS).then((tr) => d.tg.setMenuButton(cb.from.id, t(l, tr ? 'menuButton' : 'menuButtonNew'), app())).catch(() => {});
           if (m[2]) {
             // ARCHA.58: chosen on the first message: that same message is rewritten in the new language, no new one is sent
             const v = await startView(ctx, l);

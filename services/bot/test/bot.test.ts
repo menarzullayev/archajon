@@ -72,7 +72,7 @@ describe('dedupe', () => {
 describe('commands', () => {
   it('/start replies with a Mini App web_app button built from PUBLIC_BASE_URL', async () => {
     await h.deliver(msg('/start'));
-    expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'primary' });
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'success' });
   });
   it('/start tree_<uuid> -> web_app button with startapp param', async () => {
     const id = newTreeId();
