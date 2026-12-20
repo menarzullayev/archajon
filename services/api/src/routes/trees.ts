@@ -54,10 +54,13 @@ interface TreeRow { id: string; title: string; topic: string; level: string; own
 
 /** Public tree view. Never contains correct answers or the owner's id. */
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
-  const ornaments = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; slot: number }[]>`
-    select id, display_name, name_hidden, score::int as score, (row_number() over (order by score desc, created_at, id) - 1)::int as slot
-    from core.guesses where tree_id = ${t.id} and deleted_at is null
-    order by score desc, created_at, id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
+  // owner decision 54: a guesser who hid their photo (user_settings.hide_photo) has no photo for anybody, the tree's owner included
+  const ornaments = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; slot: number; hide_photo: boolean }[]>`
+    select g.id, g.display_name, g.name_hidden, g.score::int as score, (row_number() over (order by g.score desc, g.created_at, g.id) - 1)::int as slot,
+           coalesce(us.hide_photo, false) as hide_photo
+    from core.guesses g left join core.user_settings us on us.user_id = g.guesser_id
+    where g.tree_id = ${t.id} and g.deleted_at is null
+    order by g.score desc, g.created_at, g.id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
   const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
   const anon = ornaments.some((o) => o.name_hidden) ? await anonLabel(sql, viewerId) : '';
   return {
@@ -66,7 +69,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
     guessCount: n,
     // `id` (to delete or restore a guess) only for the tree's owner; nobody else learns guess ids
-    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden ? null : `/v1/trees/${t.id}/avatars/${o.id}` })),
+    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden || o.hide_photo ? null : `/v1/trees/${t.id}/avatars/${o.id}` })),
   };
 }
 

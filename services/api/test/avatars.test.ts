@@ -37,7 +37,7 @@ describe('GET /v1/trees/:treeId/avatars/:guessId', () => {
     const first = await raw(`/v1/trees/${treeId}/avatars/${guessId}`, owner);
     expect(first.status).toBe(200);
     expect(first.type).toBe('image/jpeg');
-    expect(first.cache).toBe('private, max-age=86400');
+    expect(first.cache).toBe('private, max-age=300');
     expect([...first.bytes]).toEqual([...fake.photo!]);
     expect(fake.calls).toEqual([2]);
     const second = await raw(`/v1/trees/${treeId}/avatars/${guessId}`, owner);
@@ -74,6 +74,54 @@ describe('GET /v1/trees/:treeId/avatars/:guessId', () => {
     expect(err.text).not.toContain('telegram');
     expect((await raw(`/v1/trees/${treeId}/avatars/${broken}`, owner)).status).toBe(404);
     expect(fake.calls).toEqual([2, 3]);
+  });
+
+  it('hidePhoto (decision 54): the flag round-trips on /v1/me, defaults to false and does not touch the other settings', async () => {
+    const t = await mkUser(env, 5, 'Hidden');
+    expect((await call(env, 'GET', '/v1/me', { token: t })).json.hidePhoto).toBe(false);
+    const on = await call(env, 'PUT', '/v1/me', { token: t, body: { hidePhoto: true } });
+    expect(on.status).toBe(200);
+    expect(on.json).toMatchObject({ languageCode: expect.any(String) });
+    expect((await call(env, 'GET', '/v1/me', { token: t })).json.hidePhoto).toBe(true);
+    const [row] = await env.admin`select hide_photo, notify_guess, show_name_publicly from core.user_settings where user_id = 5`;
+    expect(row).toEqual({ hide_photo: true, notify_guess: true, show_name_publicly: true });
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { languageCode: 'ru' } })).status).toBe(200);   // another setting leaves it alone
+    expect((await call(env, 'GET', '/v1/me', { token: t })).json.hidePhoto).toBe(true);
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { hidePhoto: false } })).status).toBe(200);
+    expect((await call(env, 'GET', '/v1/me', { token: t })).json.hidePhoto).toBe(false);
+    expect((await call(env, 'PUT', '/v1/me', { token: t, body: { hidePhoto: 'yes' } })).status).toBe(400);
+    // nobody else's flag moves
+    const other = await mkUser(env, 6, 'Other');
+    expect((await call(env, 'GET', '/v1/me', { token: other })).json.hidePhoto).toBe(false);
+  });
+
+  it('a guesser who hid their photo: the tree says no photo, the avatar is 404 for everybody (the tree\'s owner too) and Telegram is never asked; turning it off brings the photo back', async () => {
+    const shown = await addGuess(2, 'Jasur');
+    const hidden = await addGuess(3, 'Dilnoza');
+    const hiderToken = await mkUser(env, 3, 'Dilnoza');
+    expect((await call(env, 'PUT', '/v1/me', { token: hiderToken, body: { hidePhoto: true } })).status).toBe(200);
+
+    const view = await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner });
+    const byName = (n: string) => view.json.ornaments.find((o: { displayName: string }) => o.displayName === n);
+    expect(byName('Dilnoza')).toMatchObject({ hidden: false, photo: null });   // the letter stays: the name is public, only the photo is private
+    expect(byName('Jasur').photo).toBe(`/v1/trees/${treeId}/avatars/${shown}`);
+
+    const asOwner = await raw(`/v1/trees/${treeId}/avatars/${hidden}`, owner);
+    expect(asOwner.status).toBe(404);
+    expect(JSON.parse(asOwner.text)).toEqual({ error: 'NOT_FOUND' });
+    const stranger = await mkUser(env, 9, 'Stranger');
+    expect((await raw(`/v1/trees/${treeId}/avatars/${hidden}`, stranger)).status).toBe(404);
+    expect((await raw(`/v1/trees/${treeId}/avatars/${hidden}`, hiderToken)).status).toBe(404);
+    expect(fake.calls).toEqual([]);
+    expect((await raw(`/v1/trees/${treeId}/avatars/${shown}`, owner)).status).toBe(200);   // the other guesser is untouched
+
+    // it takes effect at once even when the image was already in the server's memory cache
+    expect((await call(env, 'PUT', '/v1/me', { token: hiderToken, body: { hidePhoto: false } })).status).toBe(200);
+    expect((await raw(`/v1/trees/${treeId}/avatars/${hidden}`, owner)).status).toBe(200);
+    expect((await call(env, 'PUT', '/v1/me', { token: hiderToken, body: { hidePhoto: true } })).status).toBe(200);
+    expect((await raw(`/v1/trees/${treeId}/avatars/${hidden}`, owner)).status).toBe(404);
+    const again = await call(env, 'GET', `/v1/trees/${treeId}`, { token: owner });
+    expect(again.json.ornaments.find((o: { displayName: string }) => o.displayName === 'Dilnoza').photo).toBeNull();
   });
 
   it('a guess id that does not exist is 404 and a malformed one is 400 INVALID_ID', async () => {

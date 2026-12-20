@@ -609,6 +609,8 @@ export const tg: Record<Key, string> = {
   uiTier40: "{n} дӯст! Арчаи ту пурра оро дода шуд 🎄✨",
   uiTierStory: "📤 Ба ҳикоя нашр кардан",
   uiSfxLabel: "Эффектҳои садо",
+  uiHidePhotoTitle: "Акси ман дар арчаҳои дигарон нишон дода нашавад",
+  uiHidePhotoHint: "Агар фаъол шавад, дар ҳамаи арчаҳо ба ҷои аксатон ҳарфи аввали номатон намоён мешавад.",
   uiMusicLabel: "Мусиқӣ",
   uiInboxTitle: "Огоҳиномаҳо",
   uiTrackWinterNight: "Шаби зимистон",

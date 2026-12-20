@@ -610,6 +610,8 @@ export const en: Record<Key, string> = {
   uiTier40: "{n} friends! Your tree is fully dressed 🎄✨",
   uiTierStory: "📤 Share to Story",
   uiSfxLabel: "Sound effects",
+  uiHidePhotoTitle: "Hide my photo on other people's trees",
+  uiHidePhotoHint: "When on, your ball shows the first letter of your name instead of your photo on every tree.",
   uiMusicLabel: "Music",
   uiInboxTitle: "Notifications",
   uiTrackWinterNight: "Winter night",
