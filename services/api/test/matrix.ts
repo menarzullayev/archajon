@@ -59,6 +59,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/moderation/:id/appeal': { body: 'this decision was a mistake' },
   'post /v1/groups/:chatId/secrets': { body: 'a secret to keep' },
   'post /v1/link-letters': { body: 'Yangi yilingiz muborak bo\'lsin, do\'stim!', anonymous: false },
+  'post /v1/compat/:id/answers': { position: 1, answer: 0 },
   'post /v1/invoices': { itemId: 'pack_5' },
   'post /v1/me/promo': { code: 'WELCOME2027' },
   'post /v1/me/daily/tasks/claim': { code: 'guess_1' },

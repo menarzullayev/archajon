@@ -41,10 +41,13 @@ beforeEach(async () => {
   jobId = (await call(env, 'POST', '/v1/jobs', { token: a, body: { kind: 'poem', params: { prompt: 'Marker-Prompt-A', language: 'uz' }, idempotencyKey: 'idor-key-00001' } })).json.jobId;
   [{ id: inboxId }] = await env.admin`insert into core.inbox_events(user_id, kind, value) values (1, 'rank_up', 2) returning id`;
   actionId = (await call(env, 'POST', '/v1/admin/moderation', { token: staff, body: { kind: 'warn', targetKind: 'user', targetId: '1', reason: 'a warning about the marker user' } })).json.id;
+  compatId = (await call(env, 'POST', '/v1/compat', { token: a })).json.id;
 });
 
 /** Operations that take an id and are open to ANY signed-in user on purpose: what they return must still be free of private data. */
-const PUBLIC_BY_DESIGN = new Set(['get /v1/trees/:id', 'get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments', 'get /v1/trees/:id/share-card/:kind', 'post /v1/trees/:id/share-card/:kind/shared']);
+let compatId = '';
+// Moslik testi: an open invite is joinable by whoever holds its link (by design); the rest of the test is for its two people only
+const PUBLIC_BY_DESIGN = new Set(['get /v1/trees/:id', 'get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments', 'post /v1/compat/:id/join', 'get /v1/trees/:id/share-card/:kind', 'post /v1/trees/:id/share-card/:kind/shared', 'post /v1/compat/:id/join']);
 /** Operations that never take a session, only the bot's HMAC: covered by the signature matrix in security.test.ts. */
 const HMAC_ONLY = new Set(OPS.filter((o) => o.auth === 'hmac').map(opKey));
 
@@ -52,6 +55,9 @@ type Attempt = { status: number; error?: string; run: () => Promise<{ status: nu
 const forbidden = (error: string) => ({ status: 403, error });
 
 const MATRIX: Record<string, Attempt> = {
+  // Moslik testi: a stranger gets 404 (never 403) for a test they are not in, so an id cannot be probed
+  'get /v1/compat/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/compat/${compatId}`, { token: b }) },
+  'post /v1/compat/:id/answers': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/compat/${compatId}/answers`, { token: b, body: { position: 1, answer: 0 } }) },
   'patch /v1/trees/:id': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PATCH', `/v1/trees/${treeId}`, { token: b, body: { title: 'hijacked' } }),
     after: async () => expect((await env.admin`select title from core.trees where id = ${treeId}`)[0]!.title).toBe(MARK.title) },
   'put /v1/trees/:id/ornament': { ...forbidden('NOT_GUESSED'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/ornament`, { token: b, body: { slot: 1, branch: 1, color: '#e53935' } }) },

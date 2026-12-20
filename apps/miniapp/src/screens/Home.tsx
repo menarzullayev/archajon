@@ -4,6 +4,7 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
+import { parseCompatParam } from '../flows/compat.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button, IconButton } from '../ui/Button.tsx';
@@ -47,6 +48,10 @@ export function Home() {
   const firstScreen = ready && (gate.open === false || (gateOpen && tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND'));
   const me = useMe(firstScreen);
   const friendTree = parseTreeParam(launch.startParam);
+  // Moslik testi (B2): an invite link opens the test itself; nothing is drawn here first
+  const compatTest = parseCompatParam(launch.startParam);
+  const compatPath = compatTest ? `/compat/${compatTest}` : launch.startParam === 'moslik' ? '/compat' : null;
+  useEffect(() => { if (compatPath) navigate(compatPath, { replace: true }); }, [compatPath, navigate]);
   const daily = useDaily(ready && gateOpen && !tree.error);
   const balance = useBalance(ready && gateOpen && !tree.error);
   const stats = useStats(ready && (gate.open === false || (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND')));

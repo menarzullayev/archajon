@@ -177,6 +177,12 @@ describe('response contract', () => {
     await hit('post', '/v1/me/export/:id/send', { token: guest, path: { id: ex.json.id } });
     await hit('post', '/v1/link-letters', { token: guest, body: { body: 'Yangi yilingiz muborak bo\'lsin, do\'stim!', anonymous: true } });
     await hit('get', '/v1/link-letters', { token: guest });
+    const cpPartner = await mkUser(env, 9_000_000_200_001, 'Compat partner');
+    const cp = await hit('post', '/v1/compat', { token: guest });
+    await hit('get', '/v1/compat', { token: guest });
+    await hit('get', '/v1/compat/:id', { token: guest, path: { id: cp.json.id } });
+    await hit('post', '/v1/compat/:id/join', { token: cpPartner, path: { id: cp.json.id } });
+    await hit('post', '/v1/compat/:id/answers', { token: guest, path: { id: cp.json.id }, body: { position: 1, answer: 0 } });
 
     // bot -> api, then the group secrets that depend on it
     await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });

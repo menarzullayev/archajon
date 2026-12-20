@@ -94,6 +94,12 @@ export const ERRORS = {
   INVALID_ID: e(400, 'errInvalid', 'api', 'db'),
   INVALID_JSON: e(400, 'errInvalid', 'api'),
   INVALID_BODY: e(400, 'errInvalid', 'api'),
+  // Moslik testi (B2)
+  TOO_MANY_OPEN: e(409, 'errInvalid', 'api'),
+  OWN_INVITE: e(409, 'errInvalid', 'api'),
+  NOT_ANSWERING: e(409, 'errInvalid', 'api'),
+  ALREADY_ANSWERED: e(409, 'errInvalid', 'api'),
+  EXPIRED: e(410, 'errExpired', 'api'),
   INVALID_QUERY: e(400, 'errInvalid', 'api'),
   UNKNOWN_QUESTION: e(400, 'errInvalid', 'api'),
   ALREADY_EXISTS: e(409, 'errAlreadyDone', 'api', 'db'),

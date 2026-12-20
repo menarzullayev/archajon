@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 58 |
+| screen | 60 |
 | sheet | 20 |
-| button | 219 |
+| button | 225 |
 | link | 9 |
 | input | 52 |
 | switch | 9 |
 | tab | 1 |
-| text | 622 |
+| text | 628 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1309** |
+| **total** | **1323** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -471,6 +471,20 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.stop.button.resume` | bot-button | services/bot/src/views.ts | `btnResume` · cb `notif:on` |
 | `bot.stop.done` | bot-response | services/bot/src/views.ts | `stopDone` |
 | `bot.stop.resumed` | bot-response | services/bot/src/bot.ts | `resumeDone` |
+| `compat.answer-{value}` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.create-button` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.join-button` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.list` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.list.hint` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.list.screen` | screen | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.list.title` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.question` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.result` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.row` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.share-invite` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.share-result` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.test.screen` | screen | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.test.title` | text | apps/miniapp/src/screens/Compat.tsx |  |
 | `consent.art` | image | apps/miniapp/src/screens/Consent.tsx |  |
 | `consent.continue-button` | button | apps/miniapp/src/screens/Consent.tsx | uiContinue |
 | `consent.footer` | text | apps/miniapp/src/screens/Consent.tsx | uiContinue |

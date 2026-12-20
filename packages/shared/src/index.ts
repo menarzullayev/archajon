@@ -24,3 +24,4 @@ export * from './time.js';
 export * from './features.js';
 export * from './deletion.js';
 export * from './load-test.js';
+export * from './compat.js';
