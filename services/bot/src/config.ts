@@ -29,6 +29,8 @@ const Env = BaseConfig.extend({
   /** ARCHA.64 K7: the "AI portrait" entry of /karta. Needs the worker to have an image-model key (OPENAI_API_KEY or GEMINI_API_KEY); hidden while 0. */
   CARD_AI_PORTRAIT: z.enum(['0', '1']).default('0'),
   START_ANIMATION: z.string().min(1).max(512).optional(),
+  /** Owner 2026-12-20: folder with banner-<lang>[-<days>].mp4; when set, the first message uses these before START_ANIMATION. */
+  START_BANNER_DIR: z.string().min(1).max(512).optional(),
 });
 export type Config = z.infer<typeof Env>;
 

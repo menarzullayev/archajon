@@ -16,6 +16,7 @@ import { pgDrafts } from './drafts.js';
 import { createPayWorker, pgPayQueue } from './pay-queue.js';
 import { pgSupport } from './support.js';
 import { registerWebhook } from './webhook.js';
+import { bannerStore } from './banner.js';
 
 const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
@@ -28,7 +29,7 @@ const state = pgState(sql);
 const payQueue = pgPayQueue(sql);
 const ledger = httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY);
 const bot = createBot({
-  state, payQueue, drafts: pgDrafts(sql), ...(env.CARD_CHAT === '1' ? { card: { api: httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY), tg: grammyCardTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' }), store: pgCardStore(sql), aiWish: env.CARD_AI_WISH === '1', ...(env.CARD_AI_PORTRAIT === '1' ? { portrait: { samples: portraitSamples() } } : {}) } } : {}), ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}),
+  state, payQueue, drafts: pgDrafts(sql), ...(env.CARD_CHAT === '1' ? { card: { api: httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY), tg: grammyCardTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' }), store: pgCardStore(sql), aiWish: env.CARD_AI_WISH === '1', ...(env.CARD_AI_PORTRAIT === '1' ? { portrait: { samples: portraitSamples() } } : {}) } } : {}), ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}), ...(env.START_BANNER_DIR ? { banners: bannerStore(env.START_BANNER_DIR) } : {}),
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger, api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY), points: httpPoints(env.API_URL, env.INTERNAL_HMAC_KEY),
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
