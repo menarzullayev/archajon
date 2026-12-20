@@ -609,6 +609,8 @@ export const kk: Record<Key, string> = {
   uiTier40: "{n} дос! Шыршаң толық безендірілді 🎄✨",
   uiTierStory: "📤 Сториге бөлісу",
   uiSfxLabel: "Дыбыс эффектілері",
+  uiHidePhotoTitle: "Фотомды басқалардың шыршасында көрсетпеу",
+  uiHidePhotoHint: "Қосылса, барлық шыршада фотоңыздың орнына атыңыздың бірінші әрпі көрінеді.",
   uiMusicLabel: "Музыка",
   uiInboxTitle: "Хабарландырулар",
   uiTrackWinterNight: "Қысқы түн",

@@ -1,14 +1,19 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Radio from '@radix-ui/react-radio-group';
 import * as Switch from '@radix-ui/react-switch';
-import { CaretRight, CheckCircle, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CaretRight, CheckCircle, EyeSlash, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
+import { unwrap } from '../../api/client.ts';
+import { useMe } from '../../api/hooks.ts';
+import { api } from '../../api/index.ts';
 import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
 import { Icon, type IconName } from '../../ui/icons.tsx';
+import { useToast } from '../../ui/Toast.tsx';
 
 /** One row of the grouped sections before the owner's decision 36 (Stitch 53/54/55/56): min 56 px, divider above all but the first. Kept for the Blocked page. */
 export const ROW = 'press flex min-h-row w-full items-center gap-3 px-4 py-3 text-start font-semibold';
@@ -78,6 +83,38 @@ export function SoundRow() {
         <Switch.Root id="sound" checked={!fxMuted} onCheckedChange={() => { sfx.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
       </div>
     </>
+  );
+}
+
+type MeData = NonNullable<ReturnType<typeof useMe>['data']>;
+/** Owner decision 54: "my photo is not shown on other people's trees". On = every ball of mine shows the name letter. Saved on the account (PUT /v1/me);
+ *  the switch flips at once and goes back (with a toast) when the save fails. */
+export function HidePhotoRow() {
+  const { t } = useI18n();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const me = useMe(true);
+  const set = useMutation({
+    mutationFn: (hidePhoto: boolean) => unwrap(api.PUT('/v1/me', { body: { hidePhoto } })),
+    onMutate: async (hidePhoto) => {
+      await qc.cancelQueries({ queryKey: ['me'], exact: true });
+      const prev = qc.getQueryData<MeData>(['me']);
+      qc.setQueryData<MeData>(['me'], (m) => (m ? { ...m, hidePhoto } : m));
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => { qc.setQueryData(['me'], ctx?.prev); toast(t('uiErrorTitle'), 'error'); },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['trees'] }),   // the trees on screen ask again: the ball may have lost (or got back) its photo
+    onSettled: () => qc.invalidateQueries({ queryKey: ['me'], exact: true }),
+  });
+  return (
+    <div className={GLASS_ROW}>
+      <RowIcon icon={EyeSlash} />
+      <div className="min-w-0 flex-1">
+        <label htmlFor="hide-photo" className="block">{t('uiHidePhotoTitle')}</label>
+        <p className="m-0 text-sm font-normal text-muted">{t('uiHidePhotoHint')}</p>
+      </div>
+      <Switch.Root id="hide-photo" disabled={!me.data} checked={me.data?.hidePhoto ?? false} onCheckedChange={(v) => { haptic.select(); set.mutate(v); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+    </div>
   );
 }
 

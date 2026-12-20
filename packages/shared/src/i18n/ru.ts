@@ -610,6 +610,8 @@ export const ru: Record<Key, string> = {
   uiTier40: "{n} друзей! Ёлка полностью украшена 🎄✨",
   uiTierStory: "📤 Поделиться в историю",
   uiSfxLabel: "Звуковые эффекты",
+  uiHidePhotoTitle: "Не показывать моё фото на чужих ёлках",
+  uiHidePhotoHint: "Если включить, на всех ёлках вместо вашего фото будет первая буква имени.",
   uiMusicLabel: "Музыка",
   uiInboxTitle: "Уведомления",
   uiTrackWinterNight: "Зимняя ночь",

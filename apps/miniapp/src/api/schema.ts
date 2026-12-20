@@ -60,7 +60,7 @@ export interface paths {
         };
         /** The caller's profile */
         get: operations["getV1Me"];
-        /** Set region, language and/or the device time zone (IANA; moves the still closed wishes once) */
+        /** Set region, language, the device time zone (IANA; moves the still closed wishes once) and/or hidePhoto (the Telegram photo is not shown on other people's trees) */
         put: operations["putV1Me"];
         post?: never;
         delete?: never;
@@ -403,7 +403,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Telegram profile photo of a visible guesser on that tree as JPEG; 404 when the guess is not on the tree, the name is hidden, a row is deleted or the person has no photo */
+        /** Telegram profile photo of a visible guesser on that tree as JPEG; 404 when the guess is not on the tree, the name is hidden, the guesser hid their photo (decision 54, also for the tree's owner), a row is deleted or the person has no photo */
         get: operations["getV1TreesTreeIdAvatarsGuessId"];
         put?: never;
         post?: never;
@@ -1929,6 +1929,8 @@ export interface operations {
                             name: string | null;
                             treeId: string | null;
                         } | null;
+                        /** @description true = the caller's Telegram photo is not shown in their ball on any tree (owner decision 54) */
+                        hidePhoto: boolean;
                         look: {
                             theme: string;
                             sky: string;
@@ -1998,6 +2000,7 @@ export interface operations {
                     /** @enum {string} */
                     languageCode?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                     timezone?: string;
+                    hidePhoto?: boolean;
                 };
             };
         };

@@ -607,6 +607,8 @@ export const tr: Record<Key, string> = {
   uiTier40: "{n} arkadaş! Ağacın tamamen süslendi 🎄✨",
   uiTierStory: "📤 Story'ye paylaş",
   uiSfxLabel: "Ses efektleri",
+  uiHidePhotoTitle: "Fotoğrafım başkalarının ağaçlarında görünmesin",
+  uiHidePhotoHint: "Açıkken tüm ağaçlarda fotoğrafın yerine adının ilk harfi görünür.",
   uiMusicLabel: "Müzik",
   uiInboxTitle: "Bildirimler",
   uiTrackWinterNight: "Kış gecesi",

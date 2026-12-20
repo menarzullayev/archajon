@@ -57,8 +57,9 @@ export const OidcBody = z.strictObject({
   nonce: z.string().min(16).max(128),
 });
 export const MeBody = z
-  .strictObject({ /** null = "Boshqa" (ARCHA.57 G7): the person leaves the regional ranking */ region: z.enum(REGIONS).nullable().optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
-  .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined);
+  .strictObject({ /** null = "Boshqa" (ARCHA.57 G7): the person leaves the regional ranking */ region: z.enum(REGIONS).nullable().optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional(),
+    /** owner decision 54: true = my Telegram photo is not shown in my ball on any tree */ hidePhoto: z.boolean().optional() })
+  .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined || b.hidePhoto !== undefined);
 
 export function createApp(rawDeps: Deps): Hono<AppEnv> {
   const maintenanceOn = maintenanceReader(rawDeps.sql, rawDeps.now);
@@ -234,8 +235,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   app.get('/v1/me', async (c) => {
     const uid = c.get('userId');
-    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; look: unknown; invited_by: { name: string | null; treeId: string | null } | null }[]>`
-      select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone, u.look,
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; look: unknown; hide_photo: boolean; invited_by: { name: string | null; treeId: string | null } | null }[]>`
+      select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone, u.look, coalesce(own.hide_photo, false) as hide_photo,
              exists(select 1 from core.trees where owner_id = u.id and kind = 'personal' and deleted_at is null) as has_tree,
              case when r.id is null then null else jsonb_build_object(
                'name', case when coalesce(us.show_name_publicly, true) and exists(
@@ -246,12 +247,13 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
       from core.users u
       left join core.users r on r.id = u.referrer_id and r.deleted_at is null
       left join core.user_settings us on us.user_id = r.id
+      left join core.user_settings own on own.user_id = u.id
       where u.id = ${uid}`;
     if (!u) throw new ApiError(404, 'NOT_FOUND');
     // tree workshop: the saved look resolved against what the ledger says the person owns; if the ledger is down the free looks still answer
     let owned: string[] = []; let pro = false;
     try { const e = await ledger.entitlements(uid); owned = e.items.map((i) => i.id); pro = e.pro.active; } catch { /* the profile stays available */ }
-    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null, look: resolveLook(u.look, owned, pro) });
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null, hidePhoto: u.hide_photo, look: resolveLook(u.look, owned, pro) });
   });
 
   // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window
@@ -268,6 +270,13 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
         language_chosen = language_chosen or ${b.languageCode !== undefined}
       where id = ${uid} returning region, language_code, timezone`;
     // onboarding v2: a language chosen in the Mini App is the bot's language too (best effort: the bot may be down, the account already has it)
+    // owner decision 54: the settings row may not exist yet (it is created lazily, like the bot's /stop does)
+    if (b.hidePhoto !== undefined) {
+      await sql`
+        insert into core.user_settings(user_id, hide_photo, language)
+          select u.id, ${b.hidePhoto}, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz') from core.users u where u.id = ${uid}
+        on conflict (user_id) do update set hide_photo = ${b.hidePhoto}, updated_at = now()`;
+    }
     if (b.languageCode !== undefined && deps.botLanguage) void deps.botLanguage.set(uid, b.languageCode).catch(() => undefined);
     return c.json({ region: u?.region ?? null, languageCode: u?.language_code, timezone: u?.timezone });
   });

@@ -607,6 +607,8 @@ export const ar: Record<Key, string> = {
   uiTier40: "{n} أصدقاء! اكتملت زينة شجرتك 🎄✨",
   uiTierStory: "📤 مشاركة في القصة",
   uiSfxLabel: "المؤثرات الصوتية",
+  uiHidePhotoTitle: "لا تُظهر صورتي على أشجار الآخرين",
+  uiHidePhotoHint: "عند التفعيل، تظهر الحرف الأول من اسمك بدل صورتك على كل الأشجار.",
   uiMusicLabel: "الموسيقى",
   uiInboxTitle: "الإشعارات",
   uiTrackWinterNight: "ليلة شتوية",

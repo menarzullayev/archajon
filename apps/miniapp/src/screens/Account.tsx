@@ -24,7 +24,7 @@ import { Screen } from '../ui/Screen.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
-import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -104,6 +104,10 @@ export function Settings() {
         <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
         <GlassGroup>
           <SoundRow />
+        </GlassGroup>
+        {/* privacy (owner decision 54) */}
+        <GlassGroup>
+          <HidePhotoRow />
         </GlassGroup>
       </Screen>
     </Authed>
