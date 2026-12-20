@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 542 |
+| text | 544 |
 | image | 71 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1180** |
+| **total** | **1182** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -926,9 +926,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `region.auto-detected-badge` | text | apps/miniapp/src/screens/Region.tsx | uiAutoDetected |
 | `region.country-{toLowerCase}` | input | apps/miniapp/src/screens/Region.tsx | uiAutoDetected |
 | `region.done-button` | button | apps/miniapp/src/screens/Region.tsx | uiDone |
-| `region.footer` | text | apps/miniapp/src/screens/Region.tsx | uiDone |
+| `region.footer` | text | apps/miniapp/src/screens/Region.tsx | uiRegionPickFirst |
 | `region.hint` | text | apps/miniapp/src/screens/Region.tsx | uiWhereFromHint |
 | `region.only-uz-note` | text | apps/miniapp/src/screens/Region.tsx | uiRegionOnlyUz |
+| `region.pick-first-hint` | text | apps/miniapp/src/screens/Region.tsx | uiRegionPickFirst |
 | `region.region-other` | input | apps/miniapp/src/screens/Region.tsx | uiRegionOther |
 | `region.region-title` | text | apps/miniapp/src/screens/Region.tsx | uiRegionTitle |
 | `region.region-{r}` | input | apps/miniapp/src/screens/Region.tsx |  |
@@ -974,6 +975,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.screen-mode-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen-mode-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.sound-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.theme-title` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeSection |
 | `settings.theme-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeToggle |
 | `settings.theme-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.title` | text | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |

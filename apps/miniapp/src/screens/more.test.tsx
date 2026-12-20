@@ -291,6 +291,15 @@ describe('region and data', () => {
     await waitFor(() => expect(r.state.location.pathname).toBe('/profile'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: null });
   });
+  it('decision 93: the region page shows the pick-first hint next to a disabled Tayyor, the new subtitle and search placeholder', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
+    mount('/region');
+    expect(await screen.findByText('Viloyat reytingida qatnashish va yarim tunni to\'g\'ri hisoblash uchun.')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Davlat yoki viloyatni qidir')).toBeTruthy();
+    expect(screen.getByText('Davom etish uchun viloyatingni tanla.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('radio', { name: 'Boshqa' }));
+    expect(screen.queryByText('Davom etish uchun viloyatingni tanla.')).toBeNull();
+  });
   it('Tayyor stays disabled in Uzbekistan until a region or "Boshqa" is chosen (owner decision 86)', async () => {
     h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
     mount('/region');

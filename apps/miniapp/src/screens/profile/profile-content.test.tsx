@@ -55,7 +55,36 @@ describe('Profil and Sozlamalar content (decision 85)', () => {
     mount(<Settings />);
     await waitFor(() => expect(has('sound.music-switch')).toBe(true));
     for (const n of ['sound.sfx-switch', 'settings.theme-toggle', 'settings.language-list']) expect(has(n)).toBe(true);
-    expect(document.querySelector('[data-name="settings.language-note"]')?.textContent).toBe('Savollar tanlagan tilingda chiqadi.');
+    expect(document.querySelector('[data-name="settings.language-note"]')?.textContent).toBe("Ilova va savollar shu tilda ko'rinadi.");
+  });
+});
+
+describe('Sozlamalar sections and the Til anchor (decision 93)', () => {
+  const scrolled: string[] = [];
+  beforeEach(() => {
+    scrolled.length = 0;
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+  });
+  const mountAt = (state: unknown) => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><I18nProvider><MemoryRouter initialEntries={[{ pathname: '/settings', state }]}><ToastProvider><Settings /></ToastProvider></MemoryRouter></I18nProvider></QueryClientProvider>);
+  };
+
+  it('Profil Til opens Settings scrolled to the language list', async () => {
+    mountAt({ section: 'language' });
+    await waitFor(() => expect(scrolled).toContain('settings-language'));
+  });
+
+  it('Settings opened without the language state stays at the top', async () => {
+    mountAt(null);
+    await waitFor(() => expect(has('settings.language-list')).toBe(true));
+    expect(scrolled).toEqual([]);
+  });
+
+  it('the theme section has its heading "Mavzu"', async () => {
+    mountAt(null);
+    await waitFor(() => expect(has('settings.theme-title')).toBe(true));
+    expect(document.querySelector('[data-name="settings.theme-title"]')?.textContent).toBe('Mavzu');
   });
 });
 

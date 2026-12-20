@@ -80,8 +80,8 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
   if (save.error) return <ErrorState error={save.error} onRetry={() => save.reset()} />;
 
   return (
-    <Screen name="region" title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button name="region.done-button" variant="accent" disabled={!canSave} busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
-      <input type="search" data-name="region.search-input" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
+    <Screen name="region" title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<>{!canSave && <p data-name="region.pick-first-hint" className="m-0 text-center text-sm text-muted">{t('uiRegionPickFirst')}</p>}<Button name="region.done-button" variant="accent" disabled={!canSave} busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button></>}>
+      <input type="search" data-name="region.search-input" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiRegionSearch')}
         className="glass-chip min-h-(--size-input) w-full rounded-full px-5 text-lg outline-none focus-visible:border-accent" />
       <Radio.Root value={country} onValueChange={setCountry} aria-label={t('uiWhereFrom')} className="flex flex-col gap-2">
         {shown.map((c) => (
