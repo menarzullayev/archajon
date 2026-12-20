@@ -22,11 +22,13 @@ import { registerWebhook } from './webhook.js';
 import { bannerStore } from './banner.js';
 import { createGroupGame } from './group-game.js';
 import { pgGameStore } from './group-game-store.js';
+import { loadTestGuard } from './load-test-guard.js';
 
 const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
 // A bare Bot only provides bot.api for the Telegram port; createBot() builds the one that handles updates.
 const botApi = new Bot(env.BOT_TOKEN).api;
+botApi.config.use(loadTestGuard);   // synthetic load-test people never reach Telegram (owner, 2026-12-21)
 const tg = grammyTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' });
 /** The four sample pictures of the AI portrait styles (services/bot/assets/portrait/<style>.jpg), read once at start. */
 const portraitSamples = (): Record<PortraitStyle, Uint8Array> => Object.fromEntries(PORTRAIT_STYLES.map((k) => [k, new Uint8Array(readFileSync(new URL(`../assets/portrait/${k}.jpg`, import.meta.url)))])) as Record<PortraitStyle, Uint8Array>;
@@ -48,7 +50,9 @@ const bot = createBot({
 if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`, [[openButton('uz')]]) });
 else console.error('OWNER_CHAT_ID is not set: the bot error summary to the owner is OFF');
 installFatalHandlers('bot');
-const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
+const menuApi = httpApi(env.API_URL, env.INTERNAL_HMAC_KEY);
+const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton,
+  menuButton: async (userId, lang) => { const tree = await menuApi.getTreeByOwner(userId).catch(() => null); await tg.setMenuButton(userId, t(lang, tree ? 'menuButton' : 'menuButtonNew'), links.miniApp(env.PUBLIC_BASE_URL)); }, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
 const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
 groupGame.start();

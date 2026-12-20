@@ -6,10 +6,10 @@ import { FEED, chooseLook } from './screens.ts';
 // the profile + points pill, and the same buttons for a new person (their sheets lead to "make my tree").
 const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/me/daily': { json: DAILY } };
 const INBOX = { json: { unread: 3, items: [
-  { id: 'tasks', kind: 'task_ready', at: new Date().toISOString(), read: false, value: 1 },
-  { id: 'e2', kind: 'friend_guessed', at: new Date(Date.now() - 120_000).toISOString(), read: false, name: 'Dilnoza', score: 9, treeId: TREE.id },
-  { id: 'e1', kind: 'new_letter', at: new Date(Date.now() - 3_600_000).toISOString(), read: false, treeId: TREE.id },
-  { id: 'n1', kind: 'news', at: new Date(Date.now() - 86_400_000).toISOString(), read: true, title: 'Yangi mavzular', link: '/store' },
+  { id: 'tasks', kind: 'task_ready', at: new Date().toISOString(), read: false, value: 1, actionStatus: 'pending' },
+  { id: 'e2', kind: 'friend_guessed', at: new Date(Date.now() - 120_000).toISOString(), read: false, actionStatus: 'none', name: 'Dilnoza', score: 9, treeId: TREE.id },
+  { id: 'e1', kind: 'new_letter', at: new Date(Date.now() - 3_600_000).toISOString(), read: false, actionStatus: 'none', treeId: TREE.id },
+  { id: 'n1', kind: 'news', at: new Date(Date.now() - 86_400_000).toISOString(), read: true, actionStatus: 'none', title: 'Yangi mavzular', link: '/store' },
 ] } };
 const CLOSED = { json: { required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
 const columns = async (page: Page) => {
@@ -20,18 +20,25 @@ const columns = async (page: Page) => {
 test('own tree: two columns, points pill, notifications with a badge that opens the list and marks it read', async ({ page }) => {
   await chooseLook(page, 'dark', 'uz');
   await onboarded(page);
-  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': INBOX, 'POST /v1/me/notifications/read': { json: { ok: true } } });
+  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': INBOX, 'POST /v1/me/notifications/read': { json: { ok: true } }, 'POST /v1/me/notifications/e2/read': { json: { ok: true } } });
   await page.goto(`/${launchHash()}`);
   await columns(page);
   await expect(page.getByTestId('hud-wallet')).toContainText('15');
   await expect(page.getByTestId('hud-inbox')).toHaveAccessibleName(/\(3\)/);
   await page.getByTestId('hud-inbox').click();
   const list = page.getByTestId('inbox-list');
-  await expect(list).toContainText('Dilnoza archangni yechdi: 9/10');
+  await expect(list).toContainText("Dilnoza archangdagi savollardan 9/10 ball to'pladi");
   await expect(list).toContainText('Archangga yangi maktub keldi');
   await expect(list).toContainText('Yangi mavzular');
+  // decision 105: closing the sheet marks nothing; tapping one item marks that item only
   await page.keyboard.press('Escape');
-  await expect.poll(() => seen.posts.map((p) => p.path)).toContain('/v1/me/notifications/read');
+  await page.waitForTimeout(300);
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/read');
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/e2/read');
+  await page.getByTestId('hud-inbox').click();
+  await page.getByRole('button', { name: /Dilnoza/ }).click();
+  await expect.poll(() => seen.posts.map((p) => p.path)).toContain('/v1/me/notifications/e2/read');
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/read');
   await page.screenshot({ path: test.info().outputPath('own-tree-hud.png') });
 });
 
@@ -45,6 +52,32 @@ test('language button: a quick sheet, one tap switches the app and saves it to t
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByTestId('hud-lang')).toHaveAccessibleName('RU · Язык');
   await expect.poll(() => seen.posts.find((p) => p.path === '/v1/me')?.body).toEqual({ languageCode: 'ru' });
+  // owner decision 104: a toast names the new language in that language
+  await expect(page.locator('.toast-root').first()).toContainText('Язык изменён: Русский');
+});
+
+test('Arabic (decision 104): the ribbon and the language sheet are on screen, the toast is Arabic, the 7th language takes the whole row', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'PUT /v1/me': { json: { ok: true } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-lang').click();
+  const arabic = page.getByRole('radio', { name: 'العربية' });
+  const english = page.getByRole('radio', { name: 'English' });
+  // the last item of the seven spans the full row; the others take half of it
+  const [wide, half] = [await arabic.boundingBox(), await english.boundingBox()];
+  expect(wide!.width).toBeGreaterThan(half!.width * 1.8);
+  await arabic.click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.toast-root').first()).toContainText(/تم تغيير اللغة:.*العربية/);   // the name is bidi-isolated, so the text has invisible marks around it
+  // the gold ribbon is laid out inside the screen (a right-to-left page used to park it off-screen)
+  const ribbon = page.getByTestId('tree-ribbon');
+  const shown = await ribbon.waitFor({ timeout: 10_000 }).then(() => true, () => false);
+  test.skip(!shown, 'the ribbon lives in the 3D scene (no WebGL2 here)');
+  const box = await ribbon.boundingBox();
+  const view = page.viewportSize()!;
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(view.width);
 });
 
 test('music button: a tune picker; picking a tune turns the music on; sound effects switch on their own', async ({ page }) => {

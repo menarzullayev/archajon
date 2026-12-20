@@ -3,6 +3,7 @@ import type { InlineKeyboardMarkup } from 'grammy/types';
 import { z } from 'zod';
 import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
+import { isLoadTestParams } from './load-test-guard.js';
 import type { CaptionLink, CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
   BlockedError, GiftError, type GameQuestion, type GroupGameApi, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
@@ -382,6 +383,7 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
 
 /** Bot API methods newer than grammY. The URL carries the token: never log it or include it in errors. Not used in tests. */
 export async function rawCall(token: string, method: string, params: Record<string, unknown>, fetchImpl: Fetch = fetch): Promise<unknown> {
+  if (isLoadTestParams(params)) return true;   // a synthetic load-test person: answered here, never sent
   const res = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

@@ -11,6 +11,7 @@ import { IconButton } from './Button.tsx';
 import { Nav, TAB_ROUTES } from './Nav.tsx';
 import { GateWall, OfflineBanner } from './States.tsx';
 import { ToastProvider } from './Toast.tsx';
+import { MusicChip } from './AudioControls.tsx';
 import { useApplyScheme } from './scheme.ts';
 
 /** The per-screen app bar (Stitch): the screen's title (+ a back arrow only where Telegram draws none). `Screen` portals its <h1> into `slot`; `Back` sets `setBack`.
@@ -48,9 +49,9 @@ export function Shell() {
   useEffect(() => { document.documentElement.dataset.lookScene = treeScene ? 'tree' : 'page'; }, [treeScene]);
   return (
     <ToastProvider>
-      {/* the first tap anywhere starts the music (browser autoplay rule) */}
+      {/* the first tap anywhere starts the music, once, if the browser refused it on open (owner decision 103) */}
       <div aria-hidden className="night-sky" />
-      <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-md flex-col" onPointerDownCapture={() => audio.unlock()}>
+      <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-md flex-col" onPointerDownCapture={() => audio.gesture()}>
         <OfflineBanner />
         {showBar && (
           <header data-name="shell.app-bar" className="flex min-h-14 items-center gap-2 px-edge py-2">
@@ -63,6 +64,7 @@ export function Shell() {
         </BarContext.Provider>
         {tab && <Nav />}
       </div>
+      <MusicChip />
     </ToastProvider>
   );
 }

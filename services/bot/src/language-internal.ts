@@ -11,7 +11,7 @@ const Body = z.strictObject({ lang: z.enum(LANGS as unknown as [Lang, ...Lang[]]
  * Onboarding v2: the language of a person is ONE value kept on the account; the bot keeps its own copy (bot.user_state.lang) because it speaks to people who never opened the Mini App.
  * The API asks it (GET) when a person has not chosen yet, and tells it (POST) when the person chooses in the Mini App. Only a caller that signs with the shared HMAC key gets an answer.
  */
-export function registerLanguageSync(app: Hono, d: { state: StatePort; hmacKey: string }): void {
+export function registerLanguageSync(app: Hono, d: { state: StatePort; hmacKey: string; menuButton?: (userId: number, lang: Lang) => Promise<void> }): void {
   const guard = async (c: { req: { text(): Promise<string>; header(n: string): string | undefined } }): Promise<string | null> => {
     const raw = await c.req.text();
     return verifyInternal(d.hmacKey, c.req.header('x-internal-timestamp') ?? '', c.req.header('x-internal-signature') ?? '', raw) ? raw : null;
@@ -31,6 +31,8 @@ export function registerLanguageSync(app: Hono, d: { state: StatePort; hmacKey: 
     const b = Body.safeParse(body);
     if (!id.success || !b.success) return c.json({ error: 'BAD_REQUEST' }, 400);
     await d.state.setLang(id.data, b.data.lang);
+    // owner decision 104: the menu button follows the new language at once (the API cannot call Telegram; this is the bot's own call); a failure is cosmetic
+    await d.menuButton?.(id.data, b.data.lang).catch(() => undefined);
     return c.json({ updated: true });
   });
 }

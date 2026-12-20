@@ -9,6 +9,7 @@ import { unwrap } from '../../api/client.ts';
 import { useMe } from '../../api/hooks.ts';
 import { api } from '../../api/index.ts';
 import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
+import { MusicPanel } from '../../ui/AudioControls.tsx';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
@@ -75,13 +76,14 @@ export function SoundRow() {
       <div className={GLASS_ROW}>
         <RowIcon icon={MusicNotes} />
         <label htmlFor="music" data-name="sound.music-label" className="min-w-0 flex-1 truncate">{t('uiMusicLabel')}</label>
-        <Switch.Root id="music" data-name="sound.music-switch" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+        <Switch.Root id="music" data-name="sound.music-switch" checked={!muted} onCheckedChange={() => { audio.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
       </div>
       <div className={GLASS_ROW}>
         <RowIcon icon={SpeakerHigh} />
         <label htmlFor="sound" data-name="sound.sfx-label" className="min-w-0 flex-1 truncate">{t('uiSfxLabel')}</label>
         <Switch.Root id="sound" data-name="sound.sfx-switch" checked={!fxMuted} onCheckedChange={() => { sfx.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
       </div>
+      <MusicPanel prefix="sound" />
     </>
   );
 }

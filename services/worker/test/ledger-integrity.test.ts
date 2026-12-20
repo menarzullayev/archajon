@@ -123,3 +123,16 @@ describe('scheduled integrity handlers', () => {
     expect(sent[1]!.text).toContain('3 new fraud flag(s)');
   });
 });
+
+describe('compare: seeded load-test payments', () => {
+  it('ignores a "seed_" charge that Telegram never saw, still flags a real one', () => {
+    const now = 1_800_000_000;
+    const ours: OurPayment[] = [
+      { id: 'seed_000001', stars: 19, status: 'paid', createdAt: now - 3600 },
+      { id: 'real_charge', stars: 19, status: 'paid', createdAt: now - 3600 },
+    ];
+    const r = compare([], ours, now, 3);
+    expect(r.missingInTelegram).toEqual(['real_charge']);
+    expect(compare([], [ours[0]!], now, 3).ok).toBe(true);
+  });
+});

@@ -1,3 +1,5 @@
+import { isLoadTestUser } from '@archajon/shared';
+
 // Telegram profile photos for the friends' balls (owner decision 32): the Telegram Bot API calls live behind this port so tests use a fake.
 export interface AvatarPort {
   /** The user's Telegram profile photo as JPEG bytes, or null when there is no photo or Telegram fails. */
@@ -28,6 +30,7 @@ export function telegramAvatarPort(botToken: string, f: typeof fetch = fetch): A
   };
   return {
     async fetchPhoto(telegramUserId) {
+      if (isLoadTestUser(telegramUserId)) return null;   // a synthetic load-test person: never ask Telegram
       try {
         // getUserProfilePhotos answers { total_count, photos: PhotoSize[][] }; limit 1 leaves one photo in the list
         const result = await call('getUserProfilePhotos', { user_id: telegramUserId, limit: 1 }) as { photos?: PhotoSize[][] } | PhotoSize[][] | null;

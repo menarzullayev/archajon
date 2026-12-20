@@ -26,7 +26,7 @@ export const BoardQuery = z.object({
 }).refine((q) => (q.scope !== undefined ? q.category === undefined && q.period === undefined : q.category !== undefined || q.period !== undefined))
   .refine((q) => q.region === undefined || q.category === 'region');
 
-interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number; rank?: number }
+interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number; rank?: number; answered?: boolean }
 type Category = (typeof BOARD_CATEGORIES)[number];
 type Period = (typeof BOARD_PERIODS)[number];
 export interface Place { region: Region; trees: number; score: number }
@@ -196,7 +196,8 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
         group by t.id, u.id order by guess_count desc, t.created_at, t.id limit ${q.limit}`;
     } else {
       rows = await sql<Row[]>`
-        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count
+        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count,
+          exists(select 1 from core.guesses gx where gx.tree_id = t.id and gx.guesser_id = ${uid} and gx.deleted_at is null) as answered
         from core.trees t join core.users u on u.id = t.owner_id
         left join core.guesses g on g.tree_id = t.id and g.deleted_at is null
         where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (
@@ -210,7 +211,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     return c.json({
       scope: q.scope,
       computedAt,
-      entries: rows.map((r, i) => ({ rank: i + 1, treeId: r.id, title: r.title, level: r.level, ownerName: r.owner_name, guessCount: r.guess_count, isMe: r.owner_id === uid })),
+      entries: rows.map((r, i) => ({ rank: i + 1, treeId: r.id, title: r.title, level: r.level, ownerName: r.owner_name, guessCount: r.guess_count, isMe: r.owner_id === uid, ...(q.scope === 'friends' ? { answered: r.answered === true } : {}) })),
     });
   });
 }

@@ -67,17 +67,44 @@ describe('notifications centre', () => {
     expect(tiers).toEqual([expect.objectContaining({ value: 25 })]);
   });
 
-  it('"read" marks everything up to now; new events after it are unread again', async () => {
+  it('"mark all" marks every visible item; the reward stays pending; new events after it are unread again', async () => {
     await friendGuesses(2);
     expect((await inbox()).unread).toBeGreaterThan(0);
     const r = await call(env, 'POST', '/v1/me/notifications/read', { token: owner });
     expect(r.status).toBe(200);
     const j = await inbox();
-    expect(stored(j).every((i) => i.read)).toBe(true);
-    expect(j.unread).toBe(j.items.filter((i) => ['gift_ready', 'task_ready'].includes(i.kind)).length);
+    expect(j.items.every((i) => i.read)).toBe(true);
+    expect(j.unread).toBe(0);
+    expect(j.items.find((i) => i.kind === 'gift_ready')).toMatchObject({ actionStatus: 'pending' });
     await new Promise((res) => setTimeout(res, 5));
     await friendGuesses(3);
     expect((await inbox()).items.find((i) => i.name === "Do'st 3").read).toBe(false);
+  });
+
+  it('tapping one item marks only that one; the badge counts the rest', async () => {
+    await friendGuesses(2);
+    await friendGuesses(3);
+    const before = await inbox();
+    const one = before.items.find((i) => i.name === "Do'st 2");
+    expect((await call(env, 'POST', `/v1/me/notifications/${one.id}/read`, { token: owner })).status).toBe(200);
+    const j = await inbox();
+    expect(j.items.find((i) => i.id === one.id).read).toBe(true);
+    expect(j.items.find((i) => i.name === "Do'st 3").read).toBe(false);
+    expect(j.unread).toBe(before.unread - 1);
+  });
+
+  it('marking is idempotent; another person\'s item and an unknown id are 404 and mark nothing', async () => {
+    await friendGuesses(2);
+    const mine = (await inbox()).items.find((i) => i.name === "Do'st 2");
+    const other = await mkUser(env, 9);
+    expect((await call(env, 'POST', `/v1/me/notifications/${mine.id}/read`, { token: other })).status).toBe(404);
+    expect((await call(env, 'POST', '/v1/me/notifications/e999999/read', { token: owner })).status).toBe(404);
+    expect((await call(env, 'POST', '/v1/me/notifications/zz/read', { token: owner })).status).toBe(400);
+    expect((await inbox()).items.find((i) => i.id === mine.id).read).toBe(false);
+    const unreadBefore = (await inbox()).unread;
+    expect((await call(env, 'POST', `/v1/me/notifications/${mine.id}/read`, { token: owner })).status).toBe(200);
+    expect((await call(env, 'POST', `/v1/me/notifications/${mine.id}/read`, { token: owner })).status).toBe(200);
+    expect((await inbox()).unread).toBe(unreadBefore - 1);
   });
 
   it('a better rank is told once; the first rank is only remembered', async () => {
@@ -100,14 +127,24 @@ describe('notifications centre', () => {
     expect((await inbox()).items).toContainEqual(expect.objectContaining({ kind: 'news', title: 'Yangi mavzular' }));
   });
 
-  it('a daily gift waiting to be claimed is on top and counts as unread even after "read"', async () => {
+  it('a daily gift is a reward item: pending and unread until tapped; completed once claimed; the amount is today\'s', async () => {
     expect((await call(env, 'GET', '/v1/me/daily', { token: owner })).json.gift.claimable).toBe(true);
     const j = await inbox();
-    expect(j.items[0]).toMatchObject({ id: 'gift', kind: 'gift_ready', read: false });
-    await call(env, 'POST', '/v1/me/notifications/read', { token: owner });
-    expect((await inbox()).unread).toBeGreaterThanOrEqual(1);
+    const gift = j.items.find((i) => i.kind === 'gift_ready');
+    expect(gift).toMatchObject({ read: false, actionStatus: 'pending', value: expect.any(Number) });
+    expect(gift.value).toBeGreaterThan(0);
+    expect(j.unread).toBeGreaterThanOrEqual(1);
+    await call(env, 'POST', `/v1/me/notifications/${gift.id}/read`, { token: owner });
+    expect((await inbox()).items.find((i) => i.id === gift.id)).toMatchObject({ read: true, actionStatus: 'pending' });
     expect((await call(env, 'POST', '/v1/me/daily/gift', { token: owner })).status).toBe(201);
-    expect((await inbox()).items.some((i) => i.kind === 'gift_ready')).toBe(false);
+    expect((await inbox()).items.find((i) => i.id === gift.id)).toMatchObject({ read: true, actionStatus: 'completed' });
+  });
+
+  it('a reward of an earlier day that was never claimed has expired; today\'s one is new and pending', async () => {
+    await inbox();
+    await env.admin`update core.inbox_events set reward_day = reward_day - 1 where kind = 'gift_ready'`;
+    const gifts = (await inbox()).items.filter((i) => i.kind === 'gift_ready');
+    expect(gifts.map((g) => g.actionStatus).sort()).toEqual(['expired', 'pending']);
   });
 
   it('a person without a tree and an empty ranking cache gets an empty list, nothing unread, no rank notice', async () => {

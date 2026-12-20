@@ -14,6 +14,7 @@ import { answer, back, clearDraft, editCurrent, isNewTopic, loadDraft, next, own
 import { useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
+import { sfx } from '../audio/sfx.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Option.tsx';
@@ -135,7 +136,7 @@ export function Create() {
           <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
         ) : (
           <>
-            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
+            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => { sfx.answer(); update((x) => answer(x, i)); }} />
             <div className="grid grid-cols-2 gap-2">
               <Tool name="create.shuffle-button" label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
               <Tool name="create.edit-button" label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
@@ -157,7 +158,7 @@ export function Create() {
         )}
         {!editing && (
           <div className="sticky bottom-0 z-20 flex flex-col gap-2 pt-2">
-            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => update(next)}>{d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
+            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => { sfx.next(); update(next); }}>{d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
             <div className="flex gap-2">
               <Button name="create.own-button" variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
               {d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}

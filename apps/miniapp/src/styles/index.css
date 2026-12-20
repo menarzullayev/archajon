@@ -268,7 +268,9 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 html[data-look-theme='light'] .workshop-stage .glow-host { inset: -6rem -5rem; background: transparent; border-radius: 0; }
 /* CSS2DRenderer gives every tag its own z-index: keep them inside this layer (it is not the canvas' parent, so the screen blend is untouched).
    5: over the scene's positioned wrappers (the glass places must take taps), under the texts and panels (z-10) */
-.glow-labels { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
+.glow-labels { position: absolute; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; direction: ltr; }
+/* CSS2DRenderer sets only position:absolute: without left/top an element sits at its static position, which in an RTL page lands off-screen (owner decision 104: Arabic ribbon and name tags) */
+.glow-labels > * { left: 0; top: 0; }
 .glow-leaders { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; overflow: hidden; }
 .glow-leader { stroke: #fdbb41; stroke-width: 1; stroke-opacity: 0.8; }
 .orn-label-anchor { position: absolute; width: 0; height: 0; pointer-events: none; }

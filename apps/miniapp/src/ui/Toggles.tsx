@@ -14,7 +14,7 @@ export function MuteToggle() {
     <Switch.Root
       data-name="shell.mute-switch"
       checked={!muted}
-      onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }}
+      onCheckedChange={() => { audio.toggle(); haptic.select(); }}
       aria-label={t(muted ? 'uiSoundOff' : 'uiSoundOn')}
       title={t(muted ? 'uiSoundOff' : 'uiSoundOn')}
       className="press flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink"

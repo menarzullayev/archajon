@@ -102,7 +102,7 @@ export const Responses = {
   leaderboard: z.object({
     scope:z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
     me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
-    entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
+    entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean(), answered: z.boolean().optional().describe('scope=friends only: the caller already answered this tree') })),
   }),
   letterSent: z.object({ id: z.number().int(), createdAt: date, opensAt: date, self: z.boolean(), remaining: z.number().int(), treeRemaining: z.number().int() }),
   lettersSent: z.object({ letters: z.array(z.object({ id: z.number().int(), treeId, recipientName: z.string().nullable(), self: z.boolean(), body: z.string(), createdAt: date, opensAt: date, status: z.enum(['sealed', 'opened']), openedByOwner: z.boolean(), canDelete: z.boolean() })) }),
@@ -206,10 +206,12 @@ export const Responses = {
       count: z.number().int().optional().describe('friends_milestone: the milestone reached (5, 10, 15, 25, 40)'), at: date,
     })),
   }),
-  /** the notifications centre (owner decision 20): waiting rewards first, then events and app news, newest first; `unread` counts what is newer than the last "read" */
+  /** the notifications centre (owner decisions 20, 105): stored events, app news and today's rewards, newest first; `read` is per item; `unread` counts the items not read */
   notifications: z.object({
     items: z.array(z.object({
       id: z.string(), kind: z.enum(['gift_ready', 'task_ready', 'friend_guessed', 'new_letter', 'tier_up', 'rank_up', 'news']), at: date, read: z.boolean(),
+      /** rewards: pending (claim in Tasks), completed or expired; everything else none */
+      actionStatus: z.enum(['none', 'pending', 'completed', 'expired']),
       /** friend_guessed: the guesser's name (their anonymous label when hidden) and score */
       name: z.string().optional(), score: z.number().int().optional(),
       treeId: z.string().uuid().optional(),
@@ -342,7 +344,8 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/me/notifications', tag: 'retention', summary: 'Notifications centre: daily gift and finished tasks waiting, a friend guessed, a new letter, a new tier of places (25, 40), a better rank, app news. Newest first, at most 50 stored items', auth: 'session', status: 200, response: Responses.notifications },
   { method: 'get', path: '/v1/me/notification-prefs', tag: 'retention', summary: 'Decisions 98 and 100: the three push switches (friend answers, new letters, reminders); on by default; transactional pushes are never muted', auth: 'session', status: 200, response: Responses.notificationPrefs, errors: E(401, 'UNAUTHORIZED') },
   { method: 'put', path: '/v1/me/notification-prefs', tag: 'retention', summary: 'Decision 98: change one or both push switches; the bot checks them again before it sends a queued push', auth: 'session', body: NotificationPrefs, status: 200, response: Responses.notificationPrefs, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
-  { method: 'post', path: '/v1/me/notifications/read', tag: 'retention', summary: 'Mark everything up to now as read (the waiting rewards stay until claimed)', auth: 'session', status: 200, response: Responses.ok },
+  { method: 'post', path: '/v1/me/notifications/read', tag: 'retention', summary: 'Notifications: mark every visible item as read ("Hammasini o\'qilgan deb belgilash"); the rewards stay pending until claimed', auth: 'session', status: 200, response: Responses.ok },
+  { method: 'post', path: '/v1/me/notifications/:id/read', tag: 'retention', summary: 'Notifications: mark one item read (id e<n> or n<n>). Another person\'s item or an unknown id is 404 and marks nothing', auth: 'session', params: { id: 'string' }, status: 200, response: Responses.ok, errors: { ...E(400, 'INVALID_ID'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/me/referrals', tag: 'retention', summary: 'Referral numbers for the caller: opened, joined, guessed, tree levels of those who joined, ledger rewards. Counts only', auth: 'session', status: 200, response: Responses.referrals },
   { method: 'get', path: '/v1/me/balance', tag: 'billing', summary: 'Points balance', auth: 'session', status: 200, response: Responses.balance, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'get', path: '/v1/me/entitlements', tag: 'billing', summary: 'Pro status and owned items', auth: 'session', status: 200, response: Responses.entitlements, errors: E(502, 'PAYMENT_UNAVAILABLE') },
