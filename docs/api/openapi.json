@@ -5908,6 +5908,30 @@
             }
           },
           {
+            "name": "region",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "toshkent_sh",
+                "toshkent_v",
+                "samarqand",
+                "buxoro",
+                "xorazm",
+                "navoiy",
+                "qashqadaryo",
+                "surxondaryo",
+                "jizzax",
+                "sirdaryo",
+                "fargona",
+                "andijon",
+                "namangan",
+                "qoraqalpogiston"
+              ]
+            }
+          },
+          {
             "name": "limit",
             "in": "query",
             "required": false,
@@ -6120,6 +6144,189 @@
           },
           "409": {
             "description": "error codes: REGION_REQUIRED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/leaderboard/places": {
+      "get": {
+        "tags": [
+          "guesses"
+        ],
+        "summary": "Night globe (decision 38): per region the ranked trees (alive, listed, score above 0) and their points score, no names or places of people; `me.region` is the caller's own region",
+        "operationId": "getV1LeaderboardPlaces",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "places": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "region": {
+                            "type": "string",
+                            "enum": [
+                              "toshkent_sh",
+                              "toshkent_v",
+                              "samarqand",
+                              "buxoro",
+                              "xorazm",
+                              "navoiy",
+                              "qashqadaryo",
+                              "surxondaryo",
+                              "jizzax",
+                              "sirdaryo",
+                              "fargona",
+                              "andijon",
+                              "namangan",
+                              "qoraqalpogiston"
+                            ]
+                          },
+                          "trees": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "score": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "region",
+                          "trees",
+                          "score"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "me": {
+                      "type": "object",
+                      "properties": {
+                        "region": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "toshkent_sh",
+                                "toshkent_v",
+                                "samarqand",
+                                "buxoro",
+                                "xorazm",
+                                "navoiy",
+                                "qashqadaryo",
+                                "surxondaryo",
+                                "jizzax",
+                                "sirdaryo",
+                                "fargona",
+                                "andijon",
+                                "namangan",
+                                "qoraqalpogiston"
+                              ]
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "region"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "places",
+                    "me"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
             "content": {
               "application/json": {
                 "schema": {

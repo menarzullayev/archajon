@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
+import { REGIONS, type Region } from '@archajon/shared';
 import { MAX_LIST_LIMIT, anonLabel } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
@@ -18,14 +19,21 @@ function decodeCursor(raw: string): z.infer<typeof Cursor> {
 }
 export const BOARD_CATEGORIES = ['friends', 'gifts', 'points', 'region'] as const;
 export const BOARD_PERIODS = ['today', 'week', 'all'] as const;
-/** Old clients send `scope` alone (unchanged answer). New clients send `category` and/or `period` (default points / all); never both kinds. */
+/** Old clients send `scope` alone (unchanged answer). New clients send `category` and/or `period` (default points / all); never both kinds.
+ *  `region` (owner decision 38, the night globe): the region board of another region; only with category=region, default the caller's own region. */
 export const BoardQuery = z.object({
-  scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(BOARD_CATEGORIES).optional(), period: z.enum(BOARD_PERIODS).optional(), limit: LimitQuery.shape.limit,
-}).refine((q) => (q.scope !== undefined ? q.category === undefined && q.period === undefined : q.category !== undefined || q.period !== undefined));
+  scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(BOARD_CATEGORIES).optional(), period: z.enum(BOARD_PERIODS).optional(), region: z.enum(REGIONS).optional(), limit: LimitQuery.shape.limit,
+}).refine((q) => (q.scope !== undefined ? q.category === undefined && q.period === undefined : q.category !== undefined || q.period !== undefined))
+  .refine((q) => q.region === undefined || q.category === 'region');
 
 interface Row { id: string; title: string; level: string; owner_name: string; owner_id: number; guess_count: number; rank?: number }
 type Category = (typeof BOARD_CATEGORIES)[number];
 type Period = (typeof BOARD_PERIODS)[number];
+export interface Place { region: Region; trees: number; score: number }
+const PLACES_TTL_MS = 60_000;
+/** The places aggregate per database handle (a test that changes the data calls forgetPlaces). */
+const placesCache = new WeakMap<object, { at: number; places: Place[] }>();
+export function forgetPlaces(sql: object): void { placesCache.delete(sql); }
 
 export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/trees/:id/ornaments', async (c) => {
@@ -59,17 +67,20 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
    */
   /**
    * 0036: `category` x `period` boards. Score: points = guesses received, gifts = gifts received + sent (refunded ones do not count), region = points inside the
-   * caller's region, friends = points among the friends above. Only alive 'link' personal trees with a score above 0 are ranked. Equal scores share one rank
+   * caller's region (or the `region` param), friends = points among the friends above. Only alive 'link' personal trees with a score above 0 are ranked. Equal scores share one rank
    * (1, 2, 2, 4); inside a tie the older tree is listed first, then the smaller id. today = 24 h, week = 7 days. `me` is the caller's own place, also outside
-   * the listed top. Lists come from core.board_rank (5-minute cache); the own rank is 1 + the trees with a higher score in core.board_hist.
+   * the listed top; its rank is null when the caller is not in the board shown (a region board of another region). Lists come from core.board_rank (5-minute cache); the own rank is 1 + the trees with a higher score in core.board_hist.
    */
-  async function periodBoard(uid: number, category: Category, period: Period, limit: number) {
+  async function periodBoard(uid: number, category: Category, period: Period, limit: number, pick?: Region) {
     const since = sql`(case ${period}::text when 'today' then now() - interval '1 day' when 'week' then now() - interval '7 days' else '-infinity'::timestamptz end)`;
     let region = '';
+    let ownRegion: string | null = null;
     if (category === 'region') {
-      region = (await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`)[0]?.region ?? '';
+      ownRegion = (await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`)[0]?.region ?? null;
+      region = pick ?? ownRegion ?? '';
       if (!region) throw new ApiError(409, 'REGION_REQUIRED');
     }
+    const inBoard = category !== 'region' || region === ownRegion;
     const [mine] = await sql<{ id: string; title: string; visibility: string }[]>`select id, title, visibility from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
     const listed = mine?.visibility === 'link';
     const score = !mine || !listed ? 0 : category === 'gifts'
@@ -105,13 +116,13 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
         order by b.pos limit ${limit}`;
       if (cached.length > 0) {
         rows = cached; computedAt = cached[0]!.computed_at;
-        if (score > 0) rank = (await sql<{ r: number }[]>`select (1 + coalesce(sum(n) filter (where score > ${score}), 0))::int as r from core.board_hist where category = ${category} and period = ${period} and scope_value = ${region}`)[0]!.r;
+        if (score > 0 && inBoard) rank = (await sql<{ r: number }[]>`select (1 + coalesce(sum(n) filter (where score > ${score}), 0))::int as r from core.board_hist where category = ${category} and period = ${period} and scope_value = ${region}`)[0]!.r;
       } else {
         rows = await sql<Row[]>`
           select rank() over (order by x.score desc)::int as rank, t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, x.score as guess_count
           from core.board_scores(${since}) x join core.trees t on t.id = x.tree_id join core.users u on u.id = x.owner_id
           where x.category = ${category} and x.scope_value = ${region} order by x.score desc, x.tree_created, x.tree_id limit ${limit}`;
-        if (score > 0) rank = (await sql<{ r: number }[]>`select (1 + count(*))::int as r from core.board_scores(${since}) x where x.category = ${category} and x.scope_value = ${region} and x.score > ${score}`)[0]!.r;
+        if (score > 0 && inBoard) rank = (await sql<{ r: number }[]>`select (1 + count(*))::int as r from core.board_scores(${since}) x where x.category = ${category} and x.scope_value = ${region} and x.score > ${score}`)[0]!.r;
       }
     }
     return {
@@ -121,10 +132,37 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     };
   }
 
+  /**
+   * Night globe (owner decision 38): per region the ranked trees (alive, 'link', personal, score above 0) and their points score. Only region codes, counts and
+   * sums leave the server: no names, no trees, no exact place. The aggregate is the same for everybody, so it is kept PLACES_TTL_MS in this process (per database
+   * handle); the caller's own region is read live (`me`).
+   */
+  app.get('/v1/leaderboard/places', async (c) => {
+    const uid = c.get('userId');
+    const hit = placesCache.get(sql);
+    let places: Place[];
+    if (hit && Date.now() - hit.at < PLACES_TTL_MS) places = hit.places;
+    else {
+      places = (await sql<{ region: string; trees: number; score: number }[]>`
+        select u.region, count(*)::int as trees, sum(x.score)::int as score
+        from (
+          select t.owner_id, count(g.id)::int as score
+          from core.trees t join core.guesses g on g.tree_id = t.id and g.deleted_at is null
+          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link'
+          group by t.id) x
+        join core.users u on u.id = x.owner_id
+        where u.region is not null
+        group by u.region order by trees desc, u.region`).filter((r): r is Place => (REGIONS as readonly string[]).includes(r.region));
+      placesCache.set(sql, { at: Date.now(), places });
+    }
+    const [me] = await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`;
+    return c.json({ places, me: { region: me?.region ?? null } });
+  });
+
   app.get('/v1/leaderboard', async (c) => {
     const uid = c.get('userId');
     const q = parseQuery(c, BoardQuery);
-    if (q.scope === undefined) return c.json(await periodBoard(uid, q.category ?? 'points', q.period ?? 'all', q.limit));
+    if (q.scope === undefined) return c.json(await periodBoard(uid, q.category ?? 'points', q.period ?? 'all', q.limit, q.region));
     let rows: Row[] = [];
     let computedAt: Date | null = null;
     // 0015: day/region boards are recomputed every 5 minutes (core.refresh_leaderboard). Only ids and counts are cached; names, titles and

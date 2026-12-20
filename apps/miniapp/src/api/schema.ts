@@ -430,6 +430,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/leaderboard/places": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Night globe (decision 38): per region the ranked trees (alive, listed, score above 0) and their points score, no names or places of people; `me.region` is the caller's own region */
+        get: operations["getV1LeaderboardPlaces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trees/{id}/letters": {
         parameters: {
             query?: never;
@@ -4450,6 +4467,7 @@ export interface operations {
                 scope?: "day" | "region" | "friends";
                 category?: "friends" | "gifts" | "points" | "region";
                 period?: "today" | "week" | "all";
+                region?: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
                 limit?: number;
             };
             header?: never;
@@ -4527,6 +4545,80 @@ export interface operations {
             };
             /** @description error codes: REGION_REQUIRED */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1LeaderboardPlaces: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        places: {
+                            /** @enum {string} */
+                            region: "toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston";
+                            trees: number;
+                            score: number;
+                        }[];
+                        me: {
+                            region: ("toshkent_sh" | "toshkent_v" | "samarqand" | "buxoro" | "xorazm" | "navoiy" | "qashqadaryo" | "surxondaryo" | "jizzax" | "sirdaryo" | "fargona" | "andijon" | "namangan" | "qoraqalpogiston") | null;
+                        };
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

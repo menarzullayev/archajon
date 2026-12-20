@@ -20,7 +20,7 @@ import { SecretBody } from './routes/secrets.ts';
 import { TaskClaimBody } from './routes/daily.ts';
 import { CreateTree, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
 import { VISIBILITIES } from './domain.ts';
-import { DAILY_TASK_CODES, EntriesQuery } from '@archajon/shared';
+import { DAILY_TASK_CODES, EntriesQuery, REGIONS } from '@archajon/shared';
 
 /**
  * The single list of HTTP operations. docs/api/openapi.json is generated from it (`pnpm --filter @archajon/api openapi`), the request
@@ -92,8 +92,9 @@ export const Responses = {
   quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
   ornaments: z.object({ ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
+  places: z.object({ places: z.array(z.object({ region: z.enum(REGIONS), trees: z.number().int(), score: z.number().int() })), me: z.object({ region: z.enum(REGIONS).nullable() }) }),
   leaderboard: z.object({
-    scope: z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
+    scope:z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
     me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
     entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
   }),
@@ -257,6 +258,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/trees/:treeId/avatars/:guessId', tag: 'guesses', summary: 'Telegram profile photo of a visible guesser on that tree as JPEG; 404 when the guess is not on the tree, the name is hidden, a row is deleted or the person has no photo', auth: 'session', params: { treeId: 'uuid', guessId: 'integer' }, status: 200,
     errors: { ...E(400, 'INVALID_ID'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/leaderboard', tag: 'guesses', summary: 'Board: legacy `scope` (day / region / friends) or `category` (points / gifts / region / friends) x `period` (today / week / all) with the caller\'s own rank in `me`; guessCount = the score of the category', auth: 'session', query: BoardQuery, status: 200, response: Responses.leaderboard, errors: { ...E(400, 'INVALID_QUERY'), ...E(409, 'REGION_REQUIRED') } },
+  { method: 'get', path: '/v1/leaderboard/places', tag: 'guesses', summary: 'Night globe (decision 38): per region the ranked trees (alive, listed, score above 0) and their points score, no names or places of people; `me.region` is the caller\'s own region', auth: 'session', status: 200, response: Responses.places },
   { method: 'post', path: '/v1/trees/:id/letters', tag: 'letters', summary: 'Write a wish letter to a tree owner', auth: 'session', params: { id: 'uuid' }, body: LetterBody, status: 201, response: Responses.letterSent,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'NOT_OWN_TREE', 'BLOCKED'), ...E(404, 'NOT_FOUND'), ...E(429, 'LETTER_LIMIT_DAY', 'LETTER_LIMIT_TREE') } },
   { method: 'get', path: '/v1/trees/me/letters', tag: 'letters', summary: 'The owner\'s wishes box (closed letters have no text)', auth: 'session', status: 200, response: Responses.letters, errors: E(404, 'NOT_FOUND') },

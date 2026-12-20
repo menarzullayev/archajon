@@ -1,21 +1,27 @@
 import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
 import { Crown } from '@phosphor-icons/react';
-import { useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useState, type CSSProperties } from 'react';
 import { useBoard, type Category, type Period } from '../api/hooks.ts';
 import { useNavigate } from 'react-router';
 import { useMe } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
+import { regionKey, type Region } from '../regions.ts';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { BootError, EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
 
+// the night globe (owner decision 38) is its own lazy chunk: three.js only loads when the Map tab opens
+const BoardGlobe = lazy(() => import('./BoardGlobe.tsx').then((m) => ({ default: m.BoardGlobe })));
+
+/** The tabs: the four rankings and the night globe (owner decision 38), which is not a ranking of its own. */
+type Tab = Category | 'map';
 const PERIODS: [Period, Key][] = [['today', 'uiPeriodToday'], ['week', 'uiPeriodWeek'], ['all', 'uiPeriodAll']];
-const CATEGORIES: [Category, Key][] = [['points', 'uiCatPoints'], ['gifts', 'uiCatGifts'], ['friends', 'uiScopeFriends'], ['region', 'uiScopeRegion']];
+const CATEGORIES: [Tab, Key][] = [['points', 'uiCatPoints'], ['gifts', 'uiCatGifts'], ['friends', 'uiScopeFriends'], ['region', 'uiScopeRegion'], ['map', 'uiCatMap']];
 // the period is one glass segmented control (Letters' pattern); the category is glass chips (owner decision 36)
 const TAB = 'press min-h-11 min-w-0 flex-1 truncate rounded-full px-2 font-heading text-sm font-bold text-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-ink';
 const CHIP = 'glass-chip press inline-flex min-h-11 items-center rounded-full px-4 font-heading text-sm font-bold text-muted';
@@ -87,32 +93,51 @@ function MyRank({ me, category }: { me: NonNullable<Data['me']>; category: Categ
 export function Board() {
   const { t, lang } = useI18n();
   const { boot, retry } = useBoot();
-  const [category, setCategory] = useState<Category>('points');
+  const [tab, setTab] = useState<Tab>('points');
   const [period, setPeriod] = useState<Period>('today');
   const [how, setHow] = useState(false);
-  const board = useBoard(category, period, boot.status === 'ready');
-  const me = useMe(boot.status === 'ready' && category === 'region');
+  // a dot on the night globe opens that region's ranking (owner decision 38); any other chip goes back to the viewer's own board
+  const [place, setPlace] = useState<Region | null>(null);
+  const onMap = tab === 'map';
+  const category: Category = tab === 'map' ? 'points' : tab;
+  const regionPick = tab === 'region' && place !== null ? place : undefined;
+  const board = useBoard(category, period, boot.status === 'ready' && !onMap, regionPick);
+  const me = useMe(boot.status === 'ready' && tab === 'region');
   const navigate = useNavigate();
   if (boot.status === 'error' || boot.status === 'no-telegram') return <BootError boot={boot} retry={retry} />;
   const updated = board.data ? (board.data.computedAt ? t('uiBoardUpdated', { time: new Date(board.data.computedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) }) : t('uiBoardLive')) : '';
+  // the viewer's own rank is shown on their own board only (a region opened from the globe may be another region)
+  const ownBoard = place === null || place === me.data?.region;
+  const pickedKey = regionPick ? regionKey(regionPick) : null;
   return (
     <>
       <Screen title={t('uiLeaderboard')}>
-        <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} className="glass-chip flex gap-1 rounded-full p-1">
-          {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
-        </Radio.Root>
-        <Radio.Root value={category} onValueChange={(v) => setCategory(v as Category)} aria-label={t('uiCategoryLabel')} className="flex flex-wrap gap-2">
+        {!onMap && (
+          <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} className="glass-chip flex gap-1 rounded-full p-1">
+            {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
+          </Radio.Root>
+        )}
+        <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} className="flex flex-wrap gap-2">
           {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} className={CHIP}>{t(k)}</Radio.Item>)}
         </Radio.Root>
-        <div className="flex items-center justify-between gap-2 text-sm text-muted">
-          <span data-testid="board-updated">{updated}</span>
-          <button type="button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
-        </div>
-        {category === 'region' && me.data && !me.data.region && <Button variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
-        {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState text={t('uiBoardEmpty')} /> : (
-          <Rows entries={board.data!.entries} category={category} />
+        {onMap ? (
+          <Suspense fallback={<Skeleton rows={3} />}>
+            <BoardGlobe onPick={(r) => { setPlace(r); setTab('region'); }} />
+          </Suspense>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2 text-sm text-muted">
+              <span data-testid="board-updated">{updated}</span>
+              <button type="button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
+            </div>
+            {tab === 'region' && place === null && me.data && !me.data.region && <Button variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
+            {pickedKey && <h2 className="m-0 font-heading text-base font-black" data-testid="place-ranking">{t('uiPlaceRanking', { name: t(pickedKey) })}</h2>}
+            {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState text={t('uiBoardEmpty')} /> : (
+              <Rows entries={board.data!.entries} category={category} />
+            )}
+            {board.data?.me && ownBoard && <MyRank me={board.data.me} category={category} />}
+          </>
         )}
-        {board.data?.me && <MyRank me={board.data.me} category={category} />}
       </Screen>
       <Sheet open={how} onOpenChange={setHow} title={t('uiBoardHow')}>
         {(['uiBoardHowPoints', 'uiBoardHowGifts', 'uiBoardHowTies', 'uiBoardHowPeriods'] as const).map((k) => <p key={k} className="m-0">{t(k)}</p>)}

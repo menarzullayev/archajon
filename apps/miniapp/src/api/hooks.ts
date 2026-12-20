@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from './index.ts';
 import { unwrap, type Api } from './client.ts';
 import { ApiFailure } from './errors.ts';
+import type { Region } from '../regions.ts';
 
 export const myTreeQuery = (a: Api) => ({
   queryKey: ['trees', 'me'] as const,
@@ -34,12 +35,16 @@ export const treeQuery = (a: Api, id: string) => ({ queryKey: ['trees', id] as c
 export const quizQuery = (a: Api, id: string) => ({ queryKey: ['trees', id, 'quiz'] as const, queryFn: () => unwrap(a.GET('/v1/trees/{id}/quiz', { params: { path: { id } } })), retry: noRetryOn4xx });
 export type Category = 'points' | 'gifts' | 'friends' | 'region';
 export type Period = 'today' | 'week' | 'all';
-export const boardQuery = (a: Api, category: Category, period: Period) => ({ queryKey: ['leaderboard', category, period] as const, queryFn: () => unwrap(a.GET('/v1/leaderboard', { params: { query: { category, period, limit: 50 } } })), retry: noRetryOn4xx });
+/** `region`: another region's board (category region only, owner decision 38); default the caller's own. */
+export const boardQuery = (a: Api, category: Category, period: Period, region?: Region) => ({ queryKey: ['leaderboard', category, period, region ?? null] as const, queryFn: () => unwrap(a.GET('/v1/leaderboard', { params: { query: { category, period, limit: 50, ...(region ? { region } : {}) } } })), retry: noRetryOn4xx });
+/** The night globe's dots (owner decision 38): per region the ranked trees and points, cached for a minute. */
+export const placesQuery = (a: Api) => ({ queryKey: ['leaderboard', 'places'] as const, queryFn: () => unwrap(a.GET('/v1/leaderboard/places')), staleTime: 60_000, retry: noRetryOn4xx });
+export const usePlaces = (enabled: boolean) => useQuery({ ...placesQuery(api), enabled });
 
 export const useBalance = (enabled: boolean) => useQuery({ ...balanceQuery(api), enabled });
 export const useTree = (id: string, enabled: boolean) => useQuery({ ...treeQuery(api, id), enabled });
 export const useQuiz = (id: string, enabled: boolean) => useQuery({ ...quizQuery(api, id), enabled });
-export const useBoard = (category: Category, period: Period, enabled: boolean) => useQuery({ ...boardQuery(api, category, period), enabled });
+export const useBoard = (category: Category, period: Period, enabled: boolean, region?: Region) => useQuery({ ...boardQuery(api, category, period, region), enabled });
 
 // Screens added after the first release: each key matches one GET route of docs/api/openapi.json.
 export const lettersQuery = (a: Api) => ({ queryKey: ['letters'] as const, queryFn: () => unwrap(a.GET('/v1/trees/me/letters')), retry: noRetryOn4xx });

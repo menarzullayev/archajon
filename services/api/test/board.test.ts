@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { CORRECT, call, guessBody, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { forgetPlaces } from '../src/routes/leaderboard.ts';
 
 // 0036: category x period boards and the caller's own rank. Definitions: see the comment above periodBoard in routes/leaderboard.ts.
 let env: Env;
@@ -123,6 +124,45 @@ describe('region and friends boards', () => {
     for (const period of ['today', 'week', 'all']) {
       const r = await board('C', `category=friends&period=${period}`);
       expect(ranks(r).map((x) => x[0]), period).toEqual(['C']);   // only C's own listed tree is left
+    }
+  });
+});
+
+// decision 38: the night globe. Setup (beforeEach above): samarqand = A 3, B 2, C 1 guesses (3 trees); buxoro = E 2 (1 tree); D has no tree and no region.
+describe('night globe: places and the region param', () => {
+  beforeEach(() => forgetPlaces(env.core));
+  const places = (as: string) => call(env, 'GET', '/v1/leaderboard/places', { token: tok[as]! });
+
+  it('places: per region the listed trees with a score above 0 and their points; me.region is the caller\'s own', async () => {
+    const r = await places('D');
+    expect(r.status).toBe(200);
+    expect(r.json).toEqual({ places: [{ region: 'samarqand', trees: 3, score: 6 }, { region: 'buxoro', trees: 1, score: 2 }], me: { region: null } });
+    expect((await places('A')).json.me).toEqual({ region: 'samarqand' });
+  });
+
+  it('an unlisted tree leaves the places; the aggregate is cached but the answer follows the next call after a forget', async () => {
+    await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A!, body: { visibility: 'unlisted' } });
+    expect((await places('A')).json.places).toEqual([{ region: 'samarqand', trees: 2, score: 3 }, { region: 'buxoro', trees: 1, score: 2 }]);
+    await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A!, body: { visibility: 'link' } });
+    expect((await places('A')).json.places[0]).toEqual({ region: 'samarqand', trees: 2, score: 3 });   // still the cached answer (60 s)
+    forgetPlaces(env.core);
+    expect((await places('A')).json.places[0]).toEqual({ region: 'samarqand', trees: 3, score: 6 });
+  });
+
+  it('region=<code> ranks that region; the caller is not ranked in a region that is not theirs', async () => {
+    const other = await board('A', 'category=region&period=all&region=buxoro');
+    expect(other.status).toBe(200);
+    expect(ranks(other)).toEqual([['E', 1, 2]]);
+    expect(other.json.me).toMatchObject({ rank: null, score: 3, treeId: tree.A });
+    const own = await board('A', 'category=region&period=all&region=samarqand');
+    expect(ranks(own).map((x) => x[0])).toEqual(['A', 'B', 'C']);
+    expect(own.json.me).toMatchObject({ rank: 1, score: 3 });
+  });
+
+  it('region is only valid with category=region and must be a known region code', async () => {
+    for (const q of ['category=points&region=buxoro', 'category=region&region=mars', 'region=buxoro', 'scope=region&region=buxoro']) {
+      const r = await board('A', q);
+      expect([q, r.status, r.json.error]).toEqual([q, 400, 'INVALID_QUERY']);
     }
   });
 });
