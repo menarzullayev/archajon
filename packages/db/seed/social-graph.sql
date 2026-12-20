@@ -1,4 +1,4 @@
--- B3 social graph seed (2026-12-21). Migrations 0066 and 0067. Synthetic people only: ids 9000000000001..9000000000010 (>= 9e12, never a Telegram user).
+-- B3 social graph seed (2026-12-21). Migrations 0067 and 0068. Synthetic people only: ids 9000000000001..9000000000010 (>= 9e12, never a Telegram user).
 -- Fills core.users (for these rows), core.trees (team), core.team_members (every role), core.team_invites (active, expired, used up),
 -- core.friend_requests (every status), core.friendships, core.user_blocks, core.invite_links (every source), core.guesses on the team tree.
 -- Idempotent: safe to run twice. Removing these rows is a separate, owner-approved step.
