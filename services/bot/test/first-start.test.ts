@@ -136,7 +136,7 @@ describe('ARCHA.32: the first /start message', () => {
     expect(last().buttons).toEqual([[{ text: t('uz', 'btnOpen'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);   // in a group there is no first message to edit; decision 55a: the reply still has a button (the link to the bot)
   });
   it('decisions 62, 63: "how it works" is 6 numbered steps (the given emoji, in order) and a footer with /privacy and the inline mode; no /help line; fits a caption in all 7 languages', () => {
-    const icons = ['🎄', '📤', '🎯', '🏆', '🤫', '🎁'];
+    const icons = ['🎄', '📤', '🎯', '🏆', '💌', '🎁'];
     for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
       const x = t(l, 'howText');
       expect(x.length, l).toBeLessThanOrEqual(1024);
@@ -148,13 +148,13 @@ describe('ARCHA.32: the first /start message', () => {
       expect(x, l).not.toContain('/help');
       expect(x, l).not.toMatch(/\n\/\w+: /);                                          // no "/command: ..." line left
     }
-    // the Uzbek source of decisions 62-63, word for word
+    // the Uzbek source of decisions 62-63 and 69, word for word
     expect(t('uz', 'howText')).toBe([
       '❓ Qanday ishlaydi', '',
-      '1. 🎄 10 ta savolga javob ber — archang tayyor.', '2. 📤 Havolani do\'stlarga, guruhga yoki Story\'ga yubor.',
-      '3. 🎯 Do\'stlar javoblaringni topadi; har biri ismi yozilgan shar bo\'lib archangga osiladi.', '4. 🏆 Eng ko\'p topgan reytingda yuqorida.',
-      '5. 🤫 Maktublar anonim, 1-yanvar 00:00 da ochiladi.', '6. 🎁 Tabrik kartasi va guruh o\'yini ham bor.', '',
-      '🔒 Javoblaring faqat do\'stlaringga ko\'rinadi — /privacy', '💡 Istalgan chatda @archajon_game deb yoz — archang kartasi chiqadi.',
+      '1. 🎄 10 ta savolga javob ber — archang tayyor.', '2. 📤 Havolangni do\'stlaringga, guruhlarga yoki Story\'ga yubor.',
+      '3. 🎯 Do\'stlaring javoblaringni taxmin qiladi — har biri ismi yozilgan shar bo\'lib archangga osiladi.', '4. 🏆 Seni eng yaxshi bilgan do\'stlaring reytingda yuqoriga chiqadi.',
+      '5. 💌 Maktublar anonim, 1-yanvar 00:00 da ochiladi.', '6. 🎁 Tabrik kartasi va guruh o\'yini ham bor.', '',
+      '🔒 Javoblaring faqat do\'stlaringga ko\'rinadi — /privacy', '💡 Istalgan chatda @archajon_game deb yozsang, archang kartasi chiqadi.',
     ].join('\n'));
   });
 });
