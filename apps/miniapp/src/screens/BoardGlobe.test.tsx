@@ -53,16 +53,16 @@ describe('night globe: the list fallback', () => {
     expect(names[0]).toContain('120');   // toshkent_sh first
     expect(names[1]).toContain('42');
     expect(names[2]).toContain('3');
-    expect(screen.getAllByText('Siz shu yerdasiz')).toHaveLength(1);
-    expect(within(list).getByText('Siz shu yerdasiz').closest('button')!.textContent).toContain('42');
+    expect(screen.getAllByText('Sen shu yerdasan')).toHaveLength(1);
+    expect(within(list).getByText('Sen shu yerdasan').closest('button')!.textContent).toContain('42');
   });
 
-  it('writes "Siz shu yerdasiz" as its own chip, never glued to the city name', async () => {
+  it('writes "Sen shu yerdasan" as its own chip, never glued to the city name', async () => {
     mount();
     const list = await screen.findByTestId('globe-list');
-    const chip = within(list).getByText('Siz shu yerdasiz');
+    const chip = within(list).getByText('Sen shu yerdasan');
     const name = chip.previousElementSibling as HTMLElement;
-    expect(name.textContent).not.toContain('Siz shu yerdasiz');
+    expect(name.textContent).not.toContain('Sen shu yerdasan');
     expect(name.textContent!.length).toBeGreaterThan(3);
     expect(chip.parentElement!.className).toContain('gap-2');
     expect(chip.className).toContain('glass-chip');
