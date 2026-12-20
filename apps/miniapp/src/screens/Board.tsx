@@ -10,6 +10,7 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { regionKey, type Region } from '../regions.ts';
 import { BaubleAvatar } from '../ui/art.tsx';
+import { useOwnAvatar } from '../ui/ownAvatar.ts';
 import { Button } from '../ui/Button.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -77,11 +78,12 @@ function Rows({ entries, category }: { entries: Entry[]; category: Category }) {
 /** "Your rank", pinned above the tab bar: the caller's own place even when it is outside the listed top. */
 function MyRank({ me, category }: { me: NonNullable<Data['me']>; category: Category }) {
   const { t } = useI18n();
+  const own = useOwnAvatar();
   const text = me.treeId === null ? t('uiRankNoTree') : !me.listed ? t('uiRankUnlisted') : me.rank === null ? t('uiRankNone')
     : `${t('uiRankOf', { rank: me.rank })} · ${category === 'gifts' ? t('uiGiftsN', { n: me.score }) : t('uiBaubles', { n: me.score })}`;
   return (
     <section data-name="board.my-rank" aria-label={t('uiYourRank')} className="glass-panel glass-panel-strong rank-me sticky bottom-16 z-10 flex items-center gap-3 p-3">
-      <BaubleAvatar regName="board.my-rank-avatar" name={me.title ?? t('uiYou')} slot={me.rank ?? 0} size={44} />
+      <BaubleAvatar regName="board.my-rank-avatar" name={own.name || t('uiYou')} slot={me.rank ?? 0} size={44} photo={own.photo} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h2 data-name="board.my-rank-title" className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
         <p data-testid="my-rank" data-name="board.my-rank-text" className="m-0 font-heading text-base font-black">{text}</p>

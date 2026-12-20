@@ -46,16 +46,33 @@ export function GateWall({ onRetry }: { onRetry?: (() => void) | undefined }) {
   );
 }
 
+/** Opens the bot's chat (the support line, and the link-letter flow that lives there). */
+export function openBotChat(): void {
+  if (!BOT_USERNAME) return;
+  try { if (openLink.isAvailable()) { openLink(`https://t.me/${BOT_USERNAME}`); return; } } catch { /* fall through */ }
+  window.open(`https://t.me/${BOT_USERNAME}`, '_blank', 'noopener');
+}
+
+/** A problem inside a screen that keeps its own title: one human line and a retry, no code (decision 84). */
+export function InlineError({ text, onRetry }: { text: string; onRetry?: (() => void) | undefined }) {
+  const { t } = useI18n();
+  return (
+    <div role="alert" data-name="shell.inline-error" className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
+      <p data-name="shell.inline-error-text" className="m-0">{text}</p>
+      {onRetry && <Button name="shell.inline-error-retry" variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>}
+    </div>
+  );
+}
+
 function FailureView({ error, onRetry }: { error: unknown; onRetry?: (() => void) | undefined }) {
   const { t } = useI18n();
   const v = errorView(error);
-  const server = v.title === 'uiErrorTitle'; // not offline, not maintenance: the answer was an error, so its code and a way to write to support apply
-  const code = server && error instanceof ApiFailure ? error.code : null;
-  const support = server && BOT_USERNAME ? () => { try { if (openLink.isAvailable()) { openLink(`https://t.me/${BOT_USERNAME}`); return; } } catch { /* fall through */ } window.open(`https://t.me/${BOT_USERNAME}`, '_blank', 'noopener'); } : null;
+  const server = v.title === 'uiErrorTitle'; // not offline, not maintenance: the answer was an error, so a way to write to support applies
+  useEffect(() => { if (error instanceof ApiFailure) console.warn('[miniapp] request failed', error.status, error.code); }, [error]);
+  const support = server && BOT_USERNAME ? openBotChat : null;
   return (
     <Screen name="error" align="center" art={<ScenePine name="error.art" mood="sleep" className="mt-4 w-56" />} title={t(v.title)} hint={t(v.body)}
       footer={(onRetry || support) && <>{onRetry && <Button name="error.retry-button" variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>}{support && <Button name="error.help-button" variant="ghost" onClick={support}>{t('uiErrorHelp')}</Button>}</>}>
-      {code && <p data-name="error.code" className="m-0 text-sm text-muted">{t('uiErrorCode', { code })}</p>}
       {v.title === 'uiMaintenanceTitle' && <p data-name="error.maintenance-note" className="m-0 text-sm text-muted">{t('uiMaintenanceSafe')}</p>}
     </Screen>
   );

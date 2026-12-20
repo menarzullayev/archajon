@@ -49,7 +49,7 @@ export function Shell() {
           </header>
         )}
         <BarContext.Provider value={{ slot: showBar ? slot : null, setBack, tab }}>
-          <main className={`flex flex-1 flex-col px-edge ${tab ? 'pb-4' : 'pb-6'}`}>{walled ? <GateWall /> : <Outlet />}</main>
+          <main className={`flex flex-1 flex-col px-edge ${tab && pathname !== '/home' ? 'pb-[calc(var(--size-tabbar)+1rem)]' : tab ? 'pb-4' : 'pb-6'}`}>{walled ? <GateWall /> : <Outlet />}</main>
         </BarContext.Provider>
         {tab && <Nav />}
       </div>

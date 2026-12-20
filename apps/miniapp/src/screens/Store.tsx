@@ -1,7 +1,7 @@
 import '../styles/lazy.css';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle, Crown, Sparkle } from '@phosphor-icons/react';
-import { POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS } from '@archajon/shared/prices';
+import { packSavings, POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS } from '@archajon/shared/prices';
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
@@ -20,10 +20,9 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 
 const MSG: Record<PayResult, Key> = { paid: 'uiPaid', cancelled: 'uiPayCancelled', failed: 'uiPayFailed', pending: 'uiPayPending' };
-/** The pack the design marks as the most bought one (Stitch 43 "Mashhur"). */
-const POPULAR_POINTS = 10;
-/** The best value is the largest pack (it gives the most points per Star); it gets the gold frame and the full width. There is no "best value" label yet. */
-const BEST = POINT_PACKS.reduce((a, p) => (p.points > a.points ? p : a));
+/** decision 84 (the bot's rule, decision 73): each pack's saving per point against the 5-point pack; the biggest saving is the best value ("🔥 Eng tejamkor", gold frame, full width). */
+const SAVINGS = packSavings();
+const BEST_ID = SAVINGS.reduce((a, s) => (s.pct > a.pct ? s : a)).id;
 /** Each pack comes in a little after the one above (capped, so a long list does not wait). */
 const rowIn = (i: number): CSSProperties => ({ animationDelay: `${Math.min(i, 6) * 60}ms` });
 type Tab = 'points' | 'pro';
@@ -59,13 +58,15 @@ export function Store() {
         {tab === 'points' ? (
           <ul data-name="store.packs" className="m-0 grid grid-cols-2 gap-3 p-0">
             {POINT_PACKS.map((p, i) => {
-              const best = p.id === BEST.id;
+              const best = p.id === BEST_ID;
+              const pct = SAVINGS.find((x) => x.id === p.id)?.pct ?? 0;
               return (
                 <li key={p.id} data-name="store.pack" className={`glass-panel page-in relative flex list-none flex-col items-center gap-3 p-4 text-center ${best ? 'col-span-2 pack-best' : ''}`} style={rowIn(i)}>
-                  {p.points === POPULAR_POINTS && <span data-name="store.pack-popular-badge" className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
+                  {best && <span data-name="store.pack-best-badge" className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('ptsBestValue')}</span>}
                   <span aria-hidden data-name="store.pack-icon" className="gold-disc flex h-12 w-12 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
                   <span data-name="store.pack-points" className="min-w-0 font-heading text-2xl leading-tight font-black">{t('uiPackPoints', { n: p.points })}</span>
-                  <Button name="store.pack-buy-button" variant={best ? 'accent' : 'ghost'} trailing="star" className={best ? '!px-3' : 'glass-chip !px-3'} disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
+                  {pct > 0 && <span data-name="store.pack-saving" className="text-sm font-semibold text-success">{`−${pct}%`}</span>}
+                  <Button name="store.pack-buy-button" variant={best ? 'accent' : 'ghost'} className={best ? '!px-3' : 'glass-chip !px-3'} disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{`${p.stars} ⭐`}</Button>
                 </li>
               );
             })}

@@ -24,6 +24,7 @@ import { Screen } from '../ui/Screen.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
+import { useOwnAvatar } from '../ui/ownAvatar.ts';
 import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
@@ -34,6 +35,7 @@ export function Profile() {
   const navigate = useNavigate();
   const me = useMe(true);
   const balance = useBalance(true);
+  const own = useOwnAvatar();
   return (
     <Authed>
       <Screen name="profile" title={t('uiProfileHubTitle')}>
@@ -41,7 +43,7 @@ export function Profile() {
         <Q q={me}>{(m) => (
           <section data-name="profile.hero" className="glass-panel page-in flex flex-col gap-4 p-4">
             <header className="flex items-center gap-3">
-              <BaubleAvatar regName="profile.avatar" name={m.firstName} slot={m.id} size={56} />
+              <BaubleAvatar regName="profile.avatar" name={m.firstName} slot={m.id} size={56} photo={own.photo} />
               <div className="min-w-0 flex-1">
                 <p data-name="profile.name" className="m-0 truncate font-heading text-h4 font-bold">{m.firstName}</p>
                 <p data-name="profile.subtitle" className="m-0 truncate text-sm text-muted">{[m.username && `@${m.username}`, m.region && regionKey(m.region) && t(regionKey(m.region)!)].filter(Boolean).join(' · ') || t('uiYourId', { id: m.id })}</p>
@@ -59,7 +61,7 @@ export function Profile() {
         <GlassGroup name="profile.preferences-group">
           {/* SLOT language (P1): a language row fits here; today it is the Settings page */}
           <NavRow name="profile.language-row" icon={GlobeHemisphereWest} label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings')} />
-          <NavRow name="profile.region-row" icon={MapPin} label={t('uiRegionTitle')} onClick={() => navigate('/region')} />
+          <NavRow name="profile.region-row" icon={MapPin} label={t('uiRegionTitle')} value={me.data?.region && regionKey(me.data.region) ? t(regionKey(me.data.region)!) : t('uiRegionPick')} onClick={() => navigate('/region')} />
           <SoundRow />
           {/* SLOT theme (P1): a theme row fits here; the dark/light segment is below */}
           <ThemeRow />
