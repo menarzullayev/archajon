@@ -1,4 +1,4 @@
--- Decision 92 A: gift links ("Sovg'a havolasi"). Points leave the sender's balance when the link is created (held), are paid to the first
+-- 0061 decision 92 A: gift links ("Sovg'a havolasi"). Points leave the sender's balance when the link is created (held), are paid to the first
 -- other person who claims it, and go back to the sender if the link expires unclaimed (7 days). The 50 points/day limit per sender is shared
 -- with direct transfers (ledger.points_transfers). Error codes: AJ018 not found, AJ019 already claimed by someone else, AJ020 self claim, AJ021 expired.
 
