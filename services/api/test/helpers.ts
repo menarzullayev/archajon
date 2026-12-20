@@ -57,8 +57,11 @@ export class FakeLedger implements LedgerClient {
   }
   credits: import('@archajon/shared').ApplyEntryRequest[] = [];
   creditFail = false;
+  /** the ledger answers this refusal (e.g. EARN_LIMIT) to the next credit */
+  creditRefuse: { status: number; code: string } | null = null;
   async credit(req: import('@archajon/shared').ApplyEntryRequest) {
     this.credits.push(req);
+    if (this.creditRefuse) { const r = this.creditRefuse; this.creditRefuse = null; throw new LedgerError(r.status, r.code); }
     if (this.creditFail || this.fail) throw new Error('ledger down: secret-ish detail 12345');
     const seen = this.credits.filter((c) => c.idempotencyKey === req.idempotencyKey).length > 1;
     return { entryId: this.credits.length, balance: 10 + this.credits.length, duplicate: seen };
@@ -160,6 +163,7 @@ export async function reset(env: Env): Promise<void> {
   env.ledger.balance = 20;
   env.ledger.invoiceError = null;
   env.ledger.credits = [];
+  env.ledger.creditRefuse = null;
   env.ledger.creditFail = false;
   env.ledger.referral = { credited: 3, points: 3 };
   env.clock.ms = Date.now();

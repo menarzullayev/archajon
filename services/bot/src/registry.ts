@@ -15,6 +15,7 @@ export interface BotRegistryEntry {
 }
 
 const B = 'services/bot/src/bot.ts', V = 'services/bot/src/views.ts', N = 'services/bot/src/notifier.ts', P = 'services/bot/src/points.ts';
+const GGM = 'services/bot/src/group-game.ts';
 const L = 'services/bot/src/letters.ts', C = 'services/bot/src/card.ts', G = 'services/bot/src/gifts.ts', A = 'services/bot/src/admin.ts', D = 'services/bot/src/demo.ts', PG = 'services/bot/src/pager.ts';
 const cmd = (where: string, i18n?: string): BotRegistryEntry => (i18n ? { kind: 'bot-command', where, i18n } : { kind: 'bot-command', where });
 const res = (where: string, i18n: string): BotRegistryEntry => ({ kind: 'bot-response', where, i18n });
@@ -90,6 +91,16 @@ export const BOT_REGISTRY: Readonly<Record<string, BotRegistryEntry>> = {
   'bot.qorbobo.private': res(V, 'qorboboPrivate'),
   'bot.qorbobo.button.start': btn(V, 'btnQorbobo'),
   'bot.qorbobo.button.pick-group': btn(V, 'btnPickGroup'),
+  // decision 81: the group game "Kim yaxshi biladi" (its texts are GROUP_GAME_TEXT in packages/shared/src/group-game.ts)
+  'bot.group-game.lobby': { kind: 'bot-response', where: GGM },
+  'bot.group-game.round': { kind: 'bot-response', where: GGM },
+  'bot.group-game.result': { kind: 'bot-response', where: GGM },
+  'bot.group-game.final': { kind: 'bot-response', where: GGM },
+  'bot.group-game.ended': { kind: 'bot-response', where: GGM },
+  'bot.group-game.button.join': { kind: 'bot-button', where: GGM, callback: 'gg:j:' },
+  'bot.group-game.button.begin': { kind: 'bot-button', where: GGM, callback: 'gg:b:' },
+  'bot.group-game.button.option': { kind: 'bot-button', where: GGM, callback: 'gg:r:' },
+  'bot.group-game.button.make-tree': btn(GGM, 'btnMakeTree'),
   'bot.privacy.text': res(V, 'privacy'),
   'bot.privacy.button.policy': btn(V, 'btnPrivacy'),
   'bot.privacy.button.export': btn(V, 'btnExport'),

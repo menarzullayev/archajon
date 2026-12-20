@@ -10,7 +10,7 @@ export const uz = {
   video: '🎬 Video tabrik',
   maktub: '💌 Maktublar qutisi (1-yanvar yarim tunda ochiladi)',
   qorbobo: "🎅 Qorbobo o'yini: botda davom et.",
-  qorboboPrivate: "🎅 Qorbobo o'yini guruhda o'ynaladi. Botni guruhga qo'sh va u yerda /qorbobo buyrug'ini yubor.",
+  qorboboPrivate: "🎅 Kim yaxshi biladi? — guruh o'yini\n\nBot guruhda do'stlaring haqida savol beradi: o'sha odam rost javobni yashirin belgilaydi, qolganlar topadi. Eng yaxshilar Archajon ballari oladi: 🥇 +5, 🥈 +3, 🥉 +1.\n\n1. 👥 «Guruhni tanlash» ni bos va guruhni tanla\n2. 🤖 Bot guruhga qo'shiladi va o'yinni o'zi ochadi\n3. 🙋 Guruhdagilar «Men ham» ni bosadi (kamida 3 kishi)\n4. ▶️ «Boshlash» ni bos va 5 raund o'ynanglar!\n\nKeyinroq guruhda /qorbobo yozsang ham o'yin ochiladi.",
   btnPickGroup: '👥 Guruhni tanlash',
   lang: '🌐 Tilni tanla:',
   langSet: 'Til almashtirildi.',
