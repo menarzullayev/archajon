@@ -6,6 +6,8 @@ import { anthropicLlm, geminiLlm, geminiVideo, openaiImage, openaiLlm } from './
 import { remotionCard, remotionGreeting, warmBundle } from './render.js';
 import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
+import { DIGEST_WINDOW_MS, initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
+import { alertOwner } from './alerts.js';
 import { clamdEngine } from './clamd.js';
 import { startOutboxLoop } from './outbox-consumer.js';
 import { httpLedgerCredit, httpLedgerRefund } from './rewards.js';
@@ -36,6 +38,11 @@ void warmBundle().then(() => log('video bundle ready'), (e) => log(`video bundle
 const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
 const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;
 const ring = env.FIELD_KEYS ? parseKeyRing(env.FIELD_KEYS) : undefined;
+// Decision 47: unexpected job failures reach the owner as one grouped summary per 15 minutes, through the same alertOwner path as the schedule alerts.
+// The alert key is the 15-minute slot (a unique key per summary: the 6-hour per-key throttle of alertOwner must not swallow a later summary).
+if (env.OWNER_CHAT_ID && env.BOT_TOKEN) initErrorDigest('worker', { send: (text) => alertOwner({ botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID }, `error_digest:${Math.floor(Date.now() / DIGEST_WINDOW_MS)}`, text), log });
+else log('OWNER_CHAT_ID / BOT_TOKEN is not set: the worker error summary to the owner is OFF');
+installFatalHandlers('worker');
 const runner = createRunner({ sql, ports, config: { ...config, ...(engine ? { engine } : {}) }, log });
 const health = await startHealth(config.port, async () => {
   await sql`select 1`;

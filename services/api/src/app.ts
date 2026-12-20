@@ -1,7 +1,9 @@
 import { Hono, type Context } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { z } from 'zod';
+import { routePath } from 'hono/route';
 import { REGIONS, resolveLook } from '@archajon/shared';
+import { recordError } from '@archajon/shared/error-digest';
 import { signSession, validateInitData, verifySessionToken } from './auth.ts';
 import { LANGS, emit } from './domain.ts';
 import { trackSafe } from './funnel.ts';
@@ -60,6 +62,11 @@ export const MeBody = z
   .strictObject({ /** null = "Boshqa" (ARCHA.57 G7): the person leaves the regional ranking */ region: z.enum(REGIONS).nullable().optional(), languageCode: z.enum(LANGS).optional(), timezone: z.string().min(1).max(64).regex(/^[A-Za-z0-9_+\-/]+$/).optional() })
   .refine((b) => b.region !== undefined || b.languageCode !== undefined || b.timezone !== undefined);
 
+/** "GET /v1/trees/:id": the route PATTERN of the handler (or middleware) that failed, never the real path, which holds ids. For the error digest (decision 47). */
+export function routeLabel(c: Context): string {
+  try { return `${c.req.method} ${routePath(c) || 'unmatched'}`; } catch { return `${c.req.method} unmatched`; }
+}
+
 export function createApp(rawDeps: Deps): Hono<AppEnv> {
   const maintenanceOn = maintenanceReader(rawDeps.sql, rawDeps.now);
   const deps: Deps = { ...rawDeps, ledger: guardLedger(rawDeps.ledger, maintenanceOn), maintenanceOn, featureOn: featureReader(rawDeps.sql, rawDeps.now) };
@@ -91,6 +98,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   app.use('*', (c, next) => (c.req.method === 'POST' && /^\/internal\/users\/[0-9]+\/card\/selfie$/.test(c.req.path) ? selfie(c, next) : small(c, next)));
 
   app.onError((err, c) => {
+    // Decision 47: only the unexpected (a non-ApiError, or an ApiError that is a 5xx such as a dependency being down) reaches the owner's grouped digest; the other ApiErrors are the client's mistakes.
+    if (!(err instanceof ApiError) || err.status >= 500) recordError('api', err, routeLabel(c));
     if (err instanceof ApiError) return c.json({ error: err.code }, err.status);
     // Log the class only: messages from drivers may contain query values.
     console.error('unhandled error', err instanceof Error ? err.name : 'unknown');

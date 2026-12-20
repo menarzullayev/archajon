@@ -1,6 +1,7 @@
 import { rm } from 'node:fs/promises';
 import type postgres from 'postgres';
 import { EventSchemas } from '@archajon/shared';
+import { recordError } from '@archajon/shared/error-digest';
 import type { WorkerConfig } from './config.js';
 import { costFor } from './costs.js';
 import { handle, selfiePath } from './handlers.js';
@@ -52,6 +53,8 @@ export function createRunner({ sql, ports, config, log = () => {} }: Deps) {
   }
 
   async function finishErr(job: JobRow, e: unknown) {
+    // Decision 47: a PermanentError is the expected "this job can never work" (bad params, rejected input); anything else is unexpected and goes to the owner's grouped summary (place = the job kind, never its params).
+    if (!(e instanceof PermanentError)) recordError('worker', e, `job:${job.kind}`);
     const message = safeMessage(e);
     const final = e instanceof PermanentError || job.attempts >= job.max_attempts;
     if (!final) {
@@ -88,6 +91,7 @@ export function createRunner({ sql, ports, config, log = () => {} }: Deps) {
     } catch (e) {
       // Job stays 'running'; its lock expires and jobs.claim hands it out again.
       log(`job ${job.id}: could not record outcome: ${safeMessage(e)}`);
+      recordError('worker', e, 'job:record-outcome');
     }
   }
 
@@ -114,6 +118,7 @@ export function createRunner({ sql, ports, config, log = () => {} }: Deps) {
         started = (await claimAndStart()).length;
       } catch (e) {
         log(`claim failed: ${safeMessage(e)}`);
+        recordError('worker', e, 'job:claim');
       }
       if (stopping || (started > 0 && inflight.size < config.concurrency)) continue;
       await new Promise<void>((resolve) => {

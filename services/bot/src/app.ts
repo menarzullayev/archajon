@@ -3,6 +3,7 @@ import type { Bot } from 'grammy';
 import type { Update } from 'grammy/types';
 import type { Sql } from 'postgres';
 import { z } from 'zod';
+import { reportBotError } from './error-report.js';
 import { safeEqual, verifyInternal } from './hmac.js';
 import { registerSupportAdmin } from './admin-internal.js';
 import { registerLanguageSync } from './language-internal.js';
@@ -36,7 +37,8 @@ export function createApp(d: AppDeps) {
   const pending = new Set<Promise<void>>();
   /** Background work; tests await drain(). Never rejects. */
   const background = (fn: () => Promise<void>) => {
-    const p = fn().catch((e) => console.error('update processing failed:', e instanceof Error ? e.name : 'unknown')).finally(() => pending.delete(p));
+    // decision 47: through the webhook a handler error arrives HERE (grammY's handleUpdate throws the BotError; bot.catch only runs when polling): it goes to the owner's grouped error summary
+    const p = fn().catch((e) => { console.error('update processing failed:', e instanceof Error ? e.name : 'unknown'); reportBotError(e); }).finally(() => pending.delete(p));
     pending.add(p);
   };
 
@@ -93,6 +95,7 @@ export function createApp(d: AppDeps) {
     } catch (e) {
       if (e instanceof BlockedError) return c.json({ sent: false, reason: 'blocked' });
       console.error('notify failed:', e instanceof Error ? e.name : 'unknown');
+      reportBotError(e, 'POST /internal/notify');   // decision 47: a 502 is a 5xx
       return c.json({ sent: false, reason: 'error' }, 502);
     }
   });
