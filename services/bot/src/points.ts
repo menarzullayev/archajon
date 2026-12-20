@@ -3,7 +3,7 @@
 // only asks the API (PointsPort) and shows the answer. Texts are in shared i18n (7 languages).
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
-import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack } from '@archajon/shared';
+import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack, uzDative } from '@archajon/shared';
 import { t, type Key, type Lang } from './i18n.js';
 import { pagerRow } from './pager.js';
 import { PointsError, type Button, type ChatSpendItem, type MarathonKind, type PointsPort, type TelegramPort } from './ports.js';
@@ -142,10 +142,33 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
 
   async function sendMenu(l: Lang, uid: number): Promise<Screen> {
     const h = await c.points.home(uid);
+    // decision 78: with nothing to send there are no amount buttons; only the amounts the balance covers are offered
+    if (h.balance === 0) return { text: `${t(l, 'ptsSendNone')}\n\n${earnHint(l)}`, buttons: [[{ ...invite(l), style: 'success' as const }], [back(l, 'pts:home')]] };
+    const amounts = SEND_AMOUNTS.filter((n) => n <= h.balance);
     return {
       text: fill(t(l, 'ptsSendTitle'), { bal: pts(l, h.balance), limit: pts(l, SEND_POINTS_DAILY_LIMIT) }),
-      buttons: [SEND_AMOUNTS.map((n): Button => ({ text: String(n), callbackData: `pts:amt:${n}` })), ...foot(l, 'pts:home')],
+      buttons: [amounts.map((n): Button => ({ text: pts(l, n), callbackData: `pts:amt:${n}` })), ...foot(l, 'pts:home')],
     };
+  }
+
+  /** The one transfer behind a "Ha, yubor" press. The key is fixed on that confirm screen, so a double tap or a retry is the same transfer. */
+  async function sent(l: Lang, uid: number, to: number, n: number, key: string): Promise<Screen> {
+    const next: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }], [invite(l)]];
+    try {
+      const r = await c.points.transfer(uid, to, n, key);
+      return { text: fill(t(l, 'ptsSent'), { n: pts(l, n), bal: pts(l, r.balance) }), buttons: next };
+    } catch (e) {
+      if (!(e instanceof PointsError)) throw e;   // the retry screen repeats this same press, with the same key
+      const bal = e.code === 'INSUFFICIENT_POINTS' ? await c.points.home(uid).then((h) => pts(l, h.balance), () => '—') : '';
+      const text = e.code === 'INSUFFICIENT_POINTS' ? fill(t(l, 'ptsNoPoints'), { need: pts(l, n), bal })
+        : e.code === 'TRANSFER_DAILY_LIMIT' ? fill(t(l, 'ptsSendLimit'), { limit: pts(l, SEND_POINTS_DAILY_LIMIT) })
+        : e.code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
+        : e.code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
+        : e.code === 'MAINTENANCE' ? t(l, 'errMaintenance')
+        : e.code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
+        : t(l, 'ptsError');
+      return { text, buttons: next };
+    }
   }
 
   async function marathon(l: Lang, uid: number): Promise<Screen> {
@@ -177,11 +200,11 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
     };
   }
 
-  return { pts, home, spendList, ask, buy, packs, pack, sendMenu, marathon, rating, rules, retry, foot, invite };
+  return { pts, home, spendList, ask, buy, packs, pack, sendMenu, sent, marathon, rating, rules, retry, foot, invite };
 }
 
 export function registerPoints(bot: Bot, c: PointsCtx): void {
-  const { pts, home, spendList, ask, buy, packs, pack, sendMenu, marathon, rating, rules, retry, foot, invite } = pointsScreens(c);
+  const { pts, home, spendList, ask, buy, packs, pack, sendMenu, sent, marathon, rating, rules, retry, foot, invite } = pointsScreens(c);
 
   // every press: draw the screen in place; an API that is slow or down turns the same message into a short retry screen (never a new message, never a raw error)
   bot.callbackQuery(/^pts:(?!back$)/, async (ctx) => {
@@ -208,6 +231,11 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
             // the picker needs a message of its own (a reply keyboard cannot sit on an inline message); the amount travels in its request id
             await c.tg.sendUserPicker(cb.from.id, t(l, 'ptsSendKb'), t(l, 'btnPtsPickFriend'), n);
           }
+        } else if (what === 'ok') {
+          // decision 78: "Ha, yubor" moves the points, and only for the person who picked the friend (the ids travel in the button)
+          const [, , from, to, amt, key = ''] = cb.data.split(':');
+          if (Number(from) !== uid || !(SEND_AMOUNTS as readonly number[]).includes(Number(amt)) || !/^[0-9a-f]{12}$/.test(key)) return;
+          s = await sent(l, uid, Number(to), Number(amt), key);
         } else if (what === 'mar') s = await marathon(l, uid);
         else if (what === 'rate') {
           const page = Number(b);
@@ -233,28 +261,17 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
     await c.reply(ctx, s.text, s.buttons);
   });
 
-  // the friend picked with Telegram's own picker: the request id IS the amount; the ledger moves the points
+  // the friend picked with Telegram's own picker: the request id IS the amount. decision 78: nothing moves yet, a confirm screen asks first
   bot.on('message:users_shared', async (ctx) => {
     const l = c.langOf(ctx);
     const n = ctx.message.users_shared.request_id;
-    const to = ctx.message.users_shared.users[0]?.user_id;
-    if (!ctx.from || !to || !(SEND_AMOUNTS as readonly number[]).includes(n)) return;
-    const next: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }], [invite(l)]];
-    let text: string;
-    try {
-      const r = await c.points.transfer(ctx.from.id, to, n, `s${ctx.message.message_id}-${ctx.update.update_id}`);
-      text = fill(t(l, 'ptsSent'), { n: pts(l, n), bal: pts(l, r.balance) });
-    } catch (e) {
-      const code = e instanceof PointsError ? e.code : '';
-      const bal = code === 'INSUFFICIENT_POINTS' ? await c.points.home(ctx.from.id).then((h) => pts(l, h.balance), () => '—') : '';
-      text = code === 'INSUFFICIENT_POINTS' ? fill(t(l, 'ptsNoPoints'), { need: pts(l, n), bal })
-        : code === 'TRANSFER_DAILY_LIMIT' ? fill(t(l, 'ptsSendLimit'), { limit: pts(l, SEND_POINTS_DAILY_LIMIT) })
-        : code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
-        : code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
-        : code === 'MAINTENANCE' ? t(l, 'errMaintenance')
-        : code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
-        : t(l, 'ptsError');
-    }
-    await c.reply(ctx, text, next);
+    const friend = ctx.message.users_shared.users[0];
+    if (!ctx.from || !friend || !(SEND_AMOUNTS as readonly number[]).includes(n)) return;
+    // one key per confirm screen: pressing "Ha" twice on it is ONE transfer, a new pick is a new transfer
+    const key = randomUUID().replaceAll('-', '').slice(0, 12);
+    const text = friend.first_name
+      ? fill(t(l, 'ptsSendConfirm'), { name: l === 'uz' ? uzDative(friend.first_name) : friend.first_name, n: pts(l, n) })
+      : fill(t(l, 'ptsSendConfirmAnon'), { n: pts(l, n) });
+    await c.reply(ctx, text, [[{ text: t(l, 'btnPtsSendYes'), callbackData: `pts:ok:${ctx.from.id}:${friend.user_id}:${n}:${key}`, style: 'success' }], [{ text: t(l, 'btnPtsSendCancel'), callbackData: 'pts:send' }]]);
   });
 }
