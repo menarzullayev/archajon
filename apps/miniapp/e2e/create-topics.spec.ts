@@ -7,21 +7,38 @@ import { chooseLook } from './screens.ts';
 const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
 const bank30 = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, body: `Bank savoli ${i + 1}?`, options: [`a${i}`, `b${i}`, `c${i}`, `d${i}`] }));
 
-test('topics: 11 rows with emoji, a sample question from the bank and a "Yangi" badge on the 5 new ones; questions come in the app language', async ({ page }) => {
+// decision 101: an existing user who joined before the five topics were added (2026-12-19), inside their 14 days: the badge
+const OLD_USER = { id: 7, createdAt: Date.parse('2026-12-01T00:00:00Z'), firstName: 'Anvar', username: null, region: null, languageCode: 'kk', timezone: 'Asia/Tashkent', hasTree: false, draftAnswered: null, invitedBy: null, hidePhoto: false, look: {} };
+const NEW_USER = { ...OLD_USER, createdAt: Date.parse('2026-12-20T08:00:00Z') };
+
+test('topics: 11 cards in two columns, each with its example question; the "Yangi" badge on the 5 new ones for an existing user', async ({ page }) => {
   await chooseLook(page, 'dark', 'kk');
   await onboarded(page);
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
   const asked: string[] = [];
-  await mockApi(page, { ...AUTH, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank30 } } });
+  await mockApi(page, { ...AUTH, 'GET /v1/me': { json: OLD_USER }, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank30 } } });
   page.on('request', (r) => { if (r.url().includes('/v1/questions')) asked.push(new URL(r.url()).searchParams.get('lang') ?? ''); });
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: /Шыршамды жасау|Archamni yasash|Create/ }).first().click();
   const rows = page.getByTestId('topic-list').locator('button');
   await expect(rows).toHaveCount(11);
-  await expect(rows.first()).toContainText('«Bank savoli 1?»');
-  await expect(page.getByTestId('topic-list').getByText('Жаңа')).toHaveCount(5);
+  await expect(rows.first()).toContainText('«Достарыңызбен дастарханда нені таңдайсыз?»');
+  await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(5);
+  await page.screenshot({ path: test.info().outputPath('topics.png') });
+  await rows.first().click();
   expect(asked.length).toBeGreaterThan(0);
   expect(new Set(asked)).toEqual(new Set(['kk']));   // not Uzbek any more for a Kazakh app
-  await page.screenshot({ path: test.info().outputPath('topics.png') });
+});
+
+test('topics: a new user sees no "Yangi" badge, even inside the 14 days', async ({ page }) => {
+  await chooseLook(page, 'dark', 'kk');
+  await onboarded(page);
+  await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
+  await mockApi(page, { ...AUTH, 'GET /v1/me': { json: NEW_USER }, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank30 } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByRole('button', { name: /Шыршамды жасау|Archamni yasash|Create/ }).first().click();
+  await expect(page.getByTestId('topic-list').locator('button')).toHaveCount(11);
+  await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(0);
 });
 
 test('question step: another question, a pick from the strip, the full bank with a search, an edit sent as the person\'s own', async ({ page }) => {

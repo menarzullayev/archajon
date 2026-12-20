@@ -10,7 +10,8 @@
     "./errors": "./src/errors.ts",
     "./error-digest": "./src/error-digest.ts",
     "./prices": "./src/prices.ts",
-    "./looks": "./src/looks.ts"
+    "./looks": "./src/looks.ts",
+    "./topic-examples": "./src/topic-examples.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

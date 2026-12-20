@@ -56,7 +56,7 @@ test('a new person: the first screen with the numbers straight away, the terms a
   await sheet.getByRole('checkbox', { name: /Foydalanish shartlari/ }).click();
   await sheet.getByRole('radio', { name: '18 yosh va undan katta' }).click();
   await sheet.getByRole('button', { name: 'Davom etish', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Archa kimlar uchun?' })).toBeVisible();   // the create flow starts
+  await expect(page.getByRole('heading', { name: 'Qaysi mavzuda archa yasaymiz?' })).toBeVisible();   // the create flow starts
 
   expect(seen.authBody).toEqual({ initData: INIT_DATA });
   expect(errors).toEqual([]);

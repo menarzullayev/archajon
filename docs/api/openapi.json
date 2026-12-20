@@ -553,6 +553,10 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "createdAt": {
+                      "type": "number",
+                      "description": "Decision 101: when the account was created, ms since the epoch; a topic marked new shows its badge only to people who joined before it was added"
+                    },
                     "firstName": {
                       "type": "string"
                     },
@@ -657,6 +661,7 @@
                   },
                   "required": [
                     "id",
+                    "createdAt",
                     "firstName",
                     "username",
                     "region",
