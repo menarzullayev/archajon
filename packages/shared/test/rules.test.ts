@@ -63,10 +63,10 @@ describe('44: Arabic market uses neutral wording', () => {
       for (const s of list) expect(s, name).not.toMatch(CHRISTMAS);
     }
   });
-  // OPEN QUESTION for the owner (see REPORT.md): the Arabic group-game command is /santa (commands.ts), a Santa name in the Arabic command menu.
-  // Skipped, not hidden: decision 44 talks about names and decoration, and a Telegram command name is neither; the owner decides whether it counts.
-  it.skip('44: no Christmas word in the Arabic command NAMES (the group game is /santa today)', () => {
-    for (const [name] of Object.values(COMMAND_MENU.ar)) expect(name).not.toMatch(/santa|noel|xmas|christmas/i);
+  // decision 64 (owner 2026-12-20): the Arabic group-game command keeps its name /santa; decision 44 is about texts, not command names.
+  // Any OTHER Christmas word in an Arabic command name is still a failure.
+  it('44 + 64: no Christmas word in the Arabic command names except the kept /santa', () => {
+    for (const [name] of Object.values(COMMAND_MENU.ar)) if (name !== 'santa') expect(name).not.toMatch(/santa|noel|xmas|christmas/i);
   });
 });
 
