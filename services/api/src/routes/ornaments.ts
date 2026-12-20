@@ -25,7 +25,7 @@ export function registerOrnaments(app: Hono<AppEnv>, { sql }: Deps): void {
     const b = await parseBody(c, PlaceBody);
     const [{ result } = { result: 'NO_TREE' }] = await sql<{ result: string }[]>`select core.place_ornament(${id}, ${uid}, ${b.slot}, ${b.branch}, ${b.color}) as result`;
     if (result !== 'ok') {
-      const [status, code] = PLACE_ERRORS[result] ?? [409, 'NOT_PLACED'] as const;
+      const [status, code] = PLACE_ERRORS[result] ?? [404, 'NOT_FOUND'] as const;
       throw new ApiError(status, code);
     }
     return c.json({ treeId: id, slot: b.slot, branch: b.branch, color: b.color }, 201);

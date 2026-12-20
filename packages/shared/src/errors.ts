@@ -85,6 +85,9 @@ export const ERRORS = {
   TREE_EXISTS: e(409, 'errAlreadyDone', 'api'),
   ALREADY_GUESSED: e(409, 'errAlreadyDone', 'api'),
   ALREADY_REPLIED: e(409, 'errAlreadyDone', 'api'),   // decision 53: a gift is answered once
+  NOT_GUESSED: e(403, 'errForbidden', 'api'),     // B4 item 1: an ornament needs an own answer on the tree
+  ALREADY_PLACED: e(409, 'errAlreadyDone', 'api'),
+  SLOT_TAKEN: e(409, 'errAlreadyDone', 'api'),
   NOT_READY: e(409, 'errNotReady', 'api'),
   REGION_REQUIRED: e(409, 'errRegionRequired', 'api'),
   EXPORT_EXPIRED: e(410, 'errExpired', 'api'),
