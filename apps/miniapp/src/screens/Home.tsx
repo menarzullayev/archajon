@@ -87,7 +87,7 @@ export function Home() {
     );
   }
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NightHome ready players={stats.data?.players} days={stats.data?.days} onCreate={() => navigate('/create')} invitedBy={me.data?.invitedBy ?? null} draftAnswered={me.data?.draftAnswered ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const data = tree.data!;
   const friends = [...data.ornaments].sort((a, b) => b.score - a.score);

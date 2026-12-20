@@ -42,6 +42,21 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   expect(post.questions.map((q) => q.correct)).toEqual([1, ...Array(9).fill(2)]);
 });
 
+test('decision 83: home with a saved draft shows "Davom ettirish · 3/10" and opens the saved question', async ({ page }) => {
+  await mockApi(page, {
+    ...AUTH,
+    'GET /v1/trees/me': NO_TREE,
+    'GET /v1/me': { json: { id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false, draftAnswered: 3, invitedBy: null, hidePhoto: false, look: {} } },
+    'GET /v1/questions': { json: { questions: bank } },
+  });
+  await page.goto(`/${launchHash()}`);
+  await page.evaluate((draft) => localStorage.setItem('archajon.draft', JSON.stringify(draft)), { topic: 'friends', questions: bank, answers: [1, 2, null, null, null, null, null, null, null, null], index: 2, title: '' });
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Archamni yasash' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Davom ettirish · 3/10' }).click();
+  await expect(page.getByRole('heading', { name: 'Savol 3 / 10' })).toBeVisible();
+});
+
 test('guess flow from a friend deep link: greeting, questions, hidden name, result', async ({ page }) => {
   const seen = await mockApi(page, {
     ...AUTH,

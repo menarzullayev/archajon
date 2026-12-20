@@ -577,6 +577,19 @@
                     "hasTree": {
                       "type": "boolean"
                     },
+                    "draftAnswered": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Decision 83: questions answered of the unfinished tree (0..10) while fresh (30 days), null without a draft; the same number the bot's /start uses"
+                    },
                     "invitedBy": {
                       "anyOf": [
                         {
@@ -650,6 +663,7 @@
                     "languageCode",
                     "timezone",
                     "hasTree",
+                    "draftAnswered",
                     "invitedBy",
                     "hidePhoto",
                     "look"
