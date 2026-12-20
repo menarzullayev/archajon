@@ -26,6 +26,8 @@ export function launchHash(startParam?: string): string {
 export async function e2eMode(page: Page) {
   await page.addInitScript(() => {
     (window as unknown as { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__ = true;
+    // no music in the tests: the tune would start on open and the browser may ask for a tap (chip); a spec can still choose it
+    if (localStorage.getItem('archajon.muted') === null) localStorage.setItem('archajon.muted', '1');
   });
 }
 
