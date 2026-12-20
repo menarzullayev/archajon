@@ -187,9 +187,14 @@ describe('query rules and compatibility', () => {
     expect(r.json.category).toBeUndefined();
   });
 
-  it('a cache older than 15 minutes is ignored: the live board answers', async () => {
+  it('a late refresh still serves the last cache (computedAt says how old); only an empty cache answers live', async () => {
+    // 2026-12-21: at 1M answers the live board took 7-44 s per request, so a stale cache is better than recomputing per request
     await env.admin`select * from core.refresh_leaderboard()`;
     await env.admin`update core.board_rank set computed_at = now() - interval '16 minutes'`;
+    const late = await board('A', 'category=points&period=all');
+    expect(late.json.computedAt).not.toBeNull();
+    expect(Date.now() - new Date(late.json.computedAt).getTime()).toBeGreaterThan(15 * 60_000);
+    await env.admin`delete from core.board_rank`;
     expect((await board('A', 'category=points&period=all')).json.computedAt).toBeNull();
   });
 });

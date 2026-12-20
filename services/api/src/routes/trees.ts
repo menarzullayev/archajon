@@ -63,7 +63,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     from core.guesses g left join core.user_settings us on us.user_id = g.guesser_id left join core.tree_ornaments o on o.guess_id = g.id
     where g.tree_id = ${t.id} and g.deleted_at is null
     order by g.score desc, g.created_at, g.id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
-  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
+  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select guess_count as n from core.trees where id = ${t.id}`;   // exact counter (0064)
   const anon = ornaments.some((o) => o.name_hidden) ? await anonLabel(sql, viewerId) : '';
   return {
     id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,

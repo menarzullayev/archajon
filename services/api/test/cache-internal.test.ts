@@ -49,11 +49,15 @@ describe('leaderboard cache', () => {
     expect((await call(env, 'GET', '/v1/leaderboard?scope=region', { token: guest })).json.entries.filter((e: { treeId: string }) => e.treeId === treeId)).toHaveLength(0);
   });
 
-  it('a cache older than 15 minutes (cron stopped) is ignored and the live board answers; region boards are per region', async () => {
+  it('a late refresh still serves the last cache; an empty cache answers live; region boards are per region', async () => {
     await guessAs(guest);
     await env.admin`select * from core.refresh_leaderboard()`;
     await guessAs(other);
     await env.admin`update core.leaderboard_cache set computed_at = now() - interval '16 minutes'`;
+    const late = await call(env, 'GET', '/v1/leaderboard?scope=day', { token: guest });
+    expect(late.json.computedAt).not.toBeNull();   // 2026-12-21: stale beats a per-request recompute at 1M answers
+    expect(late.json.entries[0].guessCount).toBe(1);   // the cached count, not the live one
+    await env.admin`delete from core.leaderboard_cache`;
     const r = await call(env, 'GET', '/v1/leaderboard?scope=day', { token: guest });
     expect([r.json.computedAt, r.json.entries[0].guessCount]).toEqual([null, 2]);
     await env.admin`select * from core.refresh_leaderboard()`;

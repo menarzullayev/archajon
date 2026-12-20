@@ -87,7 +87,9 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       ? (await sql<{ n: number }[]>`select (
           (select count(*) from core.tree_gifts g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since})
           + (select count(*) from core.tree_gifts g where g.sender_id = ${uid} and g.deleted_at is null and g.created_at >= ${since}))::int as n`)[0]!.n
-      : (await sql<{ n: number }[]>`select count(*)::int as n from core.guesses g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since}`)[0]!.n;
+      : period === 'all'
+        ? (await sql<{ n: number }[]>`select guess_count::int as n from core.trees where id = ${mine.id}`)[0]?.n ?? 0
+        : (await sql<{ n: number }[]>`select count(*)::int as n from core.guesses g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since}`)[0]!.n;
     let rows: Row[];
     let computedAt: Date | null = null;
     let rank: number | null = null;
@@ -108,11 +110,11 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       rows = all.filter((r) => r.rn <= limit);
       rank = all.find((r) => r.owner_id === uid)?.rank ?? null;
     } else {
-      // a cache older than 15 minutes (cron stopped) or an empty board falls back to the live scores
+      // the last cache is served even when the refresh is late (computedAt says how old); only an empty board falls back to the live scores
       const cached = await sql<(Row & { computed_at: Date })[]>`
         select b.rank, t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, b.score as guess_count, b.computed_at
         from core.board_rank b join core.trees t on t.id = b.tree_id and t.deleted_at is null and t.visibility = 'link' join core.users u on u.id = t.owner_id
-        where b.category = ${category} and b.period = ${period} and b.scope_value = ${region} and b.computed_at > now() - interval '15 minutes'
+        where b.category = ${category} and b.period = ${period} and b.scope_value = ${region}
         order by b.pos limit ${limit}`;
       if (cached.length > 0) {
         rows = cached; computedAt = cached[0]!.computed_at;
@@ -146,10 +148,9 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       places = (await sql<{ region: string; trees: number; score: number }[]>`
         select u.region, count(*)::int as trees, sum(x.score)::int as score
         from (
-          select t.owner_id, count(g.id)::int as score
-          from core.trees t join core.guesses g on g.tree_id = t.id and g.deleted_at is null
-          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link'
-          group by t.id) x
+          select t.owner_id, t.guess_count as score
+          from core.trees t
+          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.guess_count > 0) x
         join core.users u on u.id = x.owner_id
         where u.region is not null
         group by u.region order by trees desc, u.region`).filter((r): r is Place => (REGIONS as readonly string[]).includes(r.region));
@@ -166,14 +167,14 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     let rows: Row[] = [];
     let computedAt: Date | null = null;
     // 0015: day/region boards are recomputed every 5 minutes (core.refresh_leaderboard). Only ids and counts are cached; names, titles and
-    // deletions are read live. A cache older than 15 minutes (cron stopped) or an empty board falls back to the live query below.
+    // deletions are read live. The last cache is served even when the refresh is late (computedAt says how old); an empty board falls back to the live query below.
     if (q.scope !== 'friends') {
       const region = q.scope === 'region' ? (await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`)[0]?.region ?? null : '';
       if (q.scope === 'region' && !region) throw new ApiError(409, 'REGION_REQUIRED');
       const cached = await sql<(Row & { computed_at: Date })[]>`
         select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, lc.guess_count::int as guess_count, lc.computed_at
         from core.leaderboard_cache lc join core.trees t on t.id = lc.tree_id and t.deleted_at is null and t.visibility = 'link' join core.users u on u.id = t.owner_id
-        where lc.scope = ${q.scope} and lc.scope_value = ${region ?? ''} and lc.computed_at > now() - interval '15 minutes'
+        where lc.scope = ${q.scope} and lc.scope_value = ${region ?? ''}
         order by lc.rank limit ${q.limit}`;
       if (cached.length > 0) { rows = cached; computedAt = cached[0]!.computed_at; }
     }
