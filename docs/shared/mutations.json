@@ -65,7 +65,7 @@
       "id": "EV06-schema-weaken",
       "cap": "EV06",
       "file": "packages/shared/src/events.ts",
-      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_preview', 'card_portrait']) }),\n  'user.deletion",
+      "find": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_designs', 'card_preview', 'card_portrait']) }),\n  'user.deletion",
       "replace": "'ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video']) }),\n  'user.deletion",
       "pkg": "packages/shared",
       "tests": [
