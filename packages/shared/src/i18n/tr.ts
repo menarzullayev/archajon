@@ -325,7 +325,7 @@ export const tr: Record<Key, string> = {
   uiAchCelebrateBody: "Ağacına {n} arkadaş süs attı.",
   uiAchProgress: "{level} seviyesine ulaşmak için {n} süs topu daha",
   uiAchTop: "En üst seviye!",
-  uiAchNeedTree: "Önce bir ağaç hazırlayın",
+  uiAchHint: "Arkadaşların seni buldukça yeni seviyeler açılır.",
   uiLettersTitle: "Mektuplar",
   uiLettersHint: "Arkadaşların mektupları yılbaşında açılır.",
   uiLettersEmpty: "Henüz mektup yok. Bağlantınızı arkadaşlarınıza gönderin!",

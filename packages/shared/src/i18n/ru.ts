@@ -328,7 +328,7 @@ export const ru: Record<Key, string> = {
   uiAchCelebrateBody: "Твоя ёлка получила шары от друзей: {n}.",
   uiAchProgress: "До уровня «{level}» осталось шаров: {n}",
   uiAchTop: "Максимальный уровень!",
-  uiAchNeedTree: "Сначала сделай ёлку",
+  uiAchHint: "Чем больше друзей тебя найдут, тем новые уровни откроются.",
   uiLettersTitle: "Письма",
   uiLettersHint: "Письма друзей откроются в Новый год.",
   uiLettersEmpty: "Писем пока нет. Отправь ссылку друзьям!",

@@ -328,7 +328,7 @@ export const en: Record<Key, string> = {
   uiAchCelebrateBody: "{n} friends added baubles to your tree.",
   uiAchProgress: "{n} more baubles to reach {level}",
   uiAchTop: "Top level!",
-  uiAchNeedTree: "Make a tree first",
+  uiAchHint: "The more friends find you, the more new levels open.",
   uiLettersTitle: "Letters",
   uiLettersHint: "Friends' letters open at New Year.",
   uiLettersEmpty: "No letters yet. Send your link to friends!",

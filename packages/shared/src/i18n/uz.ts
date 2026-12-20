@@ -329,7 +329,7 @@ export const uz = {
   uiAchCelebrateBody: "Archangga {n} ta do'st shar osdi.",
   uiAchProgress: "Keyingi daraja ({level}) uchun yana {n} ta shar",
   uiAchTop: "Eng yuqori daraja!",
-  uiAchNeedTree: "Avval archa yasa",
+  uiAchHint: "Do'stlaring seni topgan sari yangi daraja ochiladi.",
   uiLettersTitle: "Maktublar",
   uiLettersHint: "Do'stlaring qoldirgan maktublar yangi yilda ochiladi.",
   uiLettersEmpty: "Hali maktub yo'q. Havolani do'stlaringga yubor!",
