@@ -13,14 +13,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | button | 198 |
 | link | 11 |
 | input | 44 |
-| switch | 6 |
+| switch | 8 |
 | tab | 1 |
-| text | 563 |
+| text | 571 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1211** |
+| **total** | **1221** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -987,6 +987,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `send.title` | text | apps/miniapp/src/screens/Money.tsx | uiSendTitle |
 | `send.to-input` | input | apps/miniapp/src/screens/Money.tsx | uiRecipientId |
 | `send.to-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiRecipientId |
+| `settings.bot-messages-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.bot-messages-title` | text | apps/miniapp/src/screens/Account.tsx | uiBotMessagesTitle |
 | `settings.hide-photo-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiHidePhotoHint |
 | `settings.hide-photo-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiHidePhotoTitle |
 | `settings.hide-photo-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
@@ -999,6 +1001,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.native-button-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiNativeButton |
 | `settings.native-button-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.privacy-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.push-friend-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushFriendHint |
+| `settings.push-friend-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushFriendTitle |
+| `settings.push-friend-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-friend-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-letters-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushLettersHint |
+| `settings.push-letters-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushLettersTitle |
+| `settings.push-letters-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-letters-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.screen-mode-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenModeHint |
 | `settings.screen-mode-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenMode |

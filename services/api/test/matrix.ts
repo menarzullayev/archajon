@@ -30,6 +30,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'put /v1/me': { region: 'samarqand' },
   'put /v1/me/look': { theme: 'night' },
   'put /v1/me/draft-progress': { answered: 4 },
+  'put /v1/me/notification-prefs': { friendAnswers: true },
   'post /internal/group-game/questions': { lang: 'uz', userIds: [1, 2] },
   'post /internal/group-game/reward': { gameId: '0b6f1c1e-3f0e-4c58-9a57-2a0d7c1e9f10', userId: 1, place: 1 },
   'post /v1/looks/invoice': { item: 'look_theme_aurora' },

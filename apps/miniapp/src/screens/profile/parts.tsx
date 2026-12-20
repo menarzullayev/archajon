@@ -1,8 +1,8 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Radio } from '../../ui/Radio.tsx';
 import * as Switch from '@radix-ui/react-switch';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CaretRight, CheckCircle, EyeSlash, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bell, CaretRight, CheckCircle, EnvelopeSimple, EyeSlash, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { unwrap } from '../../api/client.ts';
@@ -115,6 +115,46 @@ export function HidePhotoRow() {
       </div>
       <Switch.Root id="hide-photo" data-name="settings.hide-photo-switch" disabled={!me.data} checked={me.data?.hidePhoto ?? false} onCheckedChange={(v) => { haptic.select(); set.mutate(v); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
     </div>
+  );
+}
+
+/** Decision 98: "Bot xabarlari" — the two push switches (friend answers, new letters). Stored on the server (notify_guess, notify_letters); the bot checks them before it sends. The in-app inbox is not affected. */
+export function BotMessagesRows() {
+  const { t } = useI18n();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const prefs = useQuery({ queryKey: ['me', 'notification-prefs'] as const, queryFn: () => unwrap(api.GET('/v1/me/notification-prefs')), retry: false });
+  const set = useMutation({
+    mutationFn: (body: { friendAnswers: boolean } | { letters: boolean }) => unwrap(api.PUT('/v1/me/notification-prefs', { body })),
+    onMutate: async (body) => {
+      await qc.cancelQueries({ queryKey: ['me', 'notification-prefs'], exact: true });
+      const prev = qc.getQueryData<{ friendAnswers: boolean; letters: boolean }>(['me', 'notification-prefs']);
+      qc.setQueryData<{ friendAnswers: boolean; letters: boolean }>(['me', 'notification-prefs'], (p) => (p ? { ...p, ...body } : p));
+      return { prev };
+    },
+    onError: (_e, _v, ctx) => { qc.setQueryData(['me', 'notification-prefs'], ctx?.prev); toast(t('uiErrorTitle'), 'error'); },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['me', 'notification-prefs'], exact: true }),
+  });
+  const data = prefs.data;
+  return (
+    <>
+      <div data-name="settings.push-friend-row" className={GLASS_ROW}>
+        <RowIcon icon={Bell} />
+        <div className="min-w-0 flex-1">
+          <label htmlFor="push-friend" data-name="settings.push-friend-label" className="block">{t('uiPushFriendTitle')}</label>
+          <p data-name="settings.push-friend-hint" className="m-0 text-sm font-normal text-muted">{t('uiPushFriendHint')}</p>
+        </div>
+        <Switch.Root id="push-friend" data-name="settings.push-friend-switch" disabled={!data} checked={data?.friendAnswers ?? true} onCheckedChange={(v) => { haptic.select(); set.mutate({ friendAnswers: v }); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+      </div>
+      <div data-name="settings.push-letters-row" className={GLASS_ROW}>
+        <RowIcon icon={EnvelopeSimple} />
+        <div className="min-w-0 flex-1">
+          <label htmlFor="push-letters" data-name="settings.push-letters-label" className="block">{t('uiPushLettersTitle')}</label>
+          <p data-name="settings.push-letters-hint" className="m-0 text-sm font-normal text-muted">{t('uiPushLettersHint')}</p>
+        </div>
+        <Switch.Root id="push-letters" data-name="settings.push-letters-switch" disabled={!data} checked={data?.letters ?? true} onCheckedChange={(v) => { haptic.select(); set.mutate({ letters: v }); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+      </div>
+    </>
   );
 }
 

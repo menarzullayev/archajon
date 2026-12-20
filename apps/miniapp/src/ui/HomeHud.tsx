@@ -35,7 +35,7 @@ function Round({ name, label, onClick, badge, children, testId }: { name: string
       className="press glass-chip relative grid h-11 w-11 place-items-center rounded-full text-ink">
       {children}
       <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
-      {badge ? <span aria-hidden className="absolute -top-1 -end-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
+      {badge ? <span aria-hidden className="absolute -top-1 -end-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge >= 9 ? '9+' : badge}</span> : null}
     </button>
   );
 }
@@ -87,7 +87,8 @@ function itemText(i: Item, t: (k: Key, v?: Record<string, string | number>) => s
 type Open = null | 'inbox' | 'music' | 'lang' | 'needTree' | 'firstTask';
 
 /** `ready`: the person passed the gate (their data can be read). `onCreate`: start making the tree (the new person's way forward). */
-export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name: string; photo: string | null; onCreate: () => void }) {
+/** `hasTree` (decision 98): a person past the gate without a tree is told what the bell will show once they have one, with the button to make it. */
+export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { ready: boolean; name: string; photo: string | null; onCreate: () => void; hasTree?: boolean }) {
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -134,8 +135,8 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <Bell size={44} aria-hidden className="text-accent-text" />
-            <p data-name="hud.inbox-empty" className="m-0 text-muted">{t(ready ? 'uiInboxEmpty' : 'uiInboxEmptyNew')}</p>
-            {!ready && <Button name="hud.inbox-create-button" variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>}
+            <p data-name="hud.inbox-empty" className="m-0 text-muted">{t(!ready ? 'uiInboxEmptyNew' : hasTree ? 'uiInboxEmpty' : 'uiInboxNoTree')}</p>
+            {(!ready || !hasTree) && <Button name="hud.inbox-create-button" variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>}
           </div>
         ) : (
           <ul data-testid="inbox-list" data-name="hud.inbox-list" className="m-0 flex flex-col gap-2 p-0">

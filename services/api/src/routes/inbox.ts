@@ -1,8 +1,16 @@
 import type { Hono } from 'hono';
+import { z } from 'zod';
 import { pickLang } from '@archajon/shared/i18n';
 import { anonLabel } from '../domain.ts';
 import { dbCall } from '../db-errors.ts';
-import type { AppEnv, Deps } from '../http.ts';
+import { parseBody, type AppEnv, type Deps } from '../http.ts';
+
+/** Decision 98: the two push switches of "Bot xabarlari" (the settings the queue and the bot check; the transactional pushes are never muted). */
+export const NotificationPrefs = z.union([
+  z.strictObject({ friendAnswers: z.boolean() }),
+  z.strictObject({ letters: z.boolean() }),
+  z.strictObject({ friendAnswers: z.boolean(), letters: z.boolean() }),
+]);
 
 interface FeedItem { id: string; kind: string; at: string; value: number | null; name: string | null; hidden: boolean | null; score: number | null; treeId: string | null; read: boolean }
 interface Daily { gift?: { claimable?: boolean; points?: number }; tasks?: { state: string }[] }
@@ -51,5 +59,21 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
   app.post('/v1/me/notifications/read', async (c) => {
     await dbCall(() => sql`select core.inbox_mark_read(${c.get('userId')})`);
     return c.json({ ok: true });
+  });
+
+  // decision 98: read and change the two push switches. Defaults are on (no settings row = on).
+  const readPrefs = async (uid: number) => {
+    const [r] = await dbCall(() => sql<{ notify_guess: boolean; notify_letters: boolean }[]>`
+      select coalesce((select us.notify_guess from core.user_settings us where us.user_id = ${uid}), true) as notify_guess,
+             coalesce((select us.notify_letters from core.user_settings us where us.user_id = ${uid}), true) as notify_letters`);
+    return { friendAnswers: r!.notify_guess, letters: r!.notify_letters };
+  };
+  app.get('/v1/me/notification-prefs', async (c) => c.json(await readPrefs(c.get('userId'))));
+  app.put('/v1/me/notification-prefs', async (c) => {
+    const b = await parseBody(c, NotificationPrefs);
+    const uid = c.get('userId');
+    await dbCall(() => sql`insert into core.user_settings(user_id) values (${uid}) on conflict (user_id) do nothing`);
+    await dbCall(() => sql`update core.user_settings set notify_guess = coalesce(${b.friendAnswers ?? null}::boolean, notify_guess), notify_letters = coalesce(${b.letters ?? null}::boolean, notify_letters), updated_at = now() where user_id = ${uid}`);
+    return c.json(await readPrefs(uid));
   });
 }

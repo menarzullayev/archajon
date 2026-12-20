@@ -118,3 +118,26 @@ test('live feed ticker stays on one line at 360 px in all seven languages', asyn
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), lang).toBe(true);
   }
 });
+
+// Decision 98: the bell for a person past the gate with no tree says what it will show and offers the gold button; with a tree and nothing new it says so; the badge reads 1, 2 or 9+.
+test('no tree past the gate: the bell says what it will show and offers "Archamni yasash"', async ({ page }) => {
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { status: 404, json: { error: 'NOT_FOUND' } }, 'GET /v1/me/notifications': { json: { unread: 0, items: [] } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-inbox').click();
+  await expect(page.getByText("Archangni yasa — do'stlaring javob berganda yangiliklar shu yerda ko'rinadi.")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Archamni yasash' })).toBeVisible();
+});
+
+test('a tree and nothing new: the bell says there is no news yet, with no create button', async ({ page }) => {
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': { json: { unread: 0, items: [] } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-inbox').click();
+  await expect(page.getByText("Hozircha yangilik yo'q")).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Archamni yasash' })).toHaveCount(0);
+});
+
+test('the bell badge shows the unread count: 1, 2, and 9+ from nine on', async ({ page }) => {
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': { json: { unread: 12, items: INBOX.json.items } } });
+  await page.goto(`/${launchHash()}`);
+  await expect(page.getByTestId('hud-inbox')).toContainText('9+');
+});
