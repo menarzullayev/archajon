@@ -386,10 +386,10 @@ describe('send points to a friend: a gift link (decision 92 A)', () => {
     expect(await gift('INSUFFICIENT_POINTS')).toBe(t('uz', 'ptsNoPoints').replace('{need}', '5 ball').replace('{bal}', '12 ball'));
     expect(await gift('WHATEVER')).toBe(t('uz', 'ptsError'));
     const claim = async (code: string) => { reset(); pts.refuse = code; await h.deliver(press(p, `pts:claim:${CODE}`)); return lastEdit().text; };
-    expect(await claim('GIFT_NOT_FOUND')).toBe(t('uz', 'ptsGiftMissing'));
-    expect(await claim('GIFT_CLAIMED')).toBe(t('uz', 'ptsGiftTaken'));
-    expect(await claim('GIFT_SELF')).toBe(t('uz', 'ptsGiftOwn'));
-    expect(await claim('GIFT_EXPIRED')).toBe(t('uz', 'ptsGiftExpired'));
+    expect(await claim('GIFT_NOT_FOUND')).toBe(t('uz', 'errNotFound'));
+    expect(await claim('GIFT_CLAIMED')).toBe(t('uz', 'errAlreadyDone'));
+    expect(await claim('GIFT_SELF')).toBe(t('uz', 'errInvalid'));
+    expect(await claim('GIFT_EXPIRED')).toBe(t('uz', 'errExpired'));
   });
 
   it('/start g_<code>: a friend sees what the link is worth and "Qabul qilish"; a link that is gone says so', async () => {
@@ -400,7 +400,7 @@ describe('send points to a friend: a gift link (decision 92 A)', () => {
     expect(data(h.tg.sent.at(-1)!.buttons!)).toContain('pts:claim:AbCdEf123456');
     pts.refuse = 'GIFT_NOT_FOUND';
     await h.deliver(msg('/start g_AbCdEf123456', { from: p }));
-    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsGiftMissing'));
+    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'errNotFound'));
   });
   it('zero balance has no amount buttons, so no gift can be made from the menu', async () => {
     reset();

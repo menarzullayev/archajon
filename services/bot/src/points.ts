@@ -183,10 +183,10 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) 
     const home: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
     try {
       const g = await c.points.giftInfo(code);
-      if (g.status !== 'open') return { text: t(l, g.status === 'claimed' ? 'ptsGiftTaken' : 'ptsGiftExpired'), buttons: home };
+      if (g.status !== 'open') return { text: t(l, g.status === 'claimed' ? 'errAlreadyDone' : 'errExpired'), buttons: home };
       return { text: fill(t(l, 'ptsGiftOpen'), { n: pts(l, g.amount) }), buttons: [[{ text: t(l, 'btnPtsGiftClaim'), callbackData: `pts:claim:${code}`, style: 'success' }], ...home] };
     } catch (e) {
-      const text = e instanceof PointsError && e.code === 'GIFT_NOT_FOUND' ? 'ptsGiftMissing' : e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError';
+      const text = e instanceof PointsError && e.code === 'GIFT_NOT_FOUND' ? 'errNotFound' : e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError';
       return { text: t(l, text), buttons: home };
     }
   }
@@ -199,10 +199,10 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) 
       return { text: fill(t(l, 'ptsGiftGot'), { n: pts(l, r.amount), bal: pts(l, r.balance) }), buttons: home };
     } catch (e) {
       if (!(e instanceof PointsError)) throw e;
-      const text = e.code === 'GIFT_CLAIMED' ? t(l, 'ptsGiftTaken')
-        : e.code === 'GIFT_SELF' ? t(l, 'ptsGiftOwn')
-        : e.code === 'GIFT_EXPIRED' ? t(l, 'ptsGiftExpired')
-        : e.code === 'GIFT_NOT_FOUND' ? t(l, 'ptsGiftMissing')
+      const text = e.code === 'GIFT_CLAIMED' ? t(l, 'errAlreadyDone')
+        : e.code === 'GIFT_SELF' ? t(l, 'errInvalid')
+        : e.code === 'GIFT_EXPIRED' ? t(l, 'errExpired')
+        : e.code === 'GIFT_NOT_FOUND' ? t(l, 'errNotFound')
         : e.code === 'MAINTENANCE' ? t(l, 'errMaintenance')
         : e.code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
         : t(l, 'ptsError');
