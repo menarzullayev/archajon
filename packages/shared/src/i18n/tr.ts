@@ -421,7 +421,6 @@ export const tr: Record<Key, string> = {
   uiUnitMinutes: 'dk',
   uiUnitSeconds: 'sn',
   uiPromiseTime: '1 dakika',
-  uiPromiseFree: 'Ücretsiz',
   uiPromiseAnon: 'İsimsiz',
   uiIntroSkip: 'Geç',
   uiScreenMode: 'Tam ekran',

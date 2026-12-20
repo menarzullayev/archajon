@@ -424,7 +424,6 @@ export const en: Record<Key, string> = {
   uiUnitMinutes: 'min',
   uiUnitSeconds: 'sec',
   uiPromiseTime: '1 minute',
-  uiPromiseFree: 'Free',
   uiPromiseAnon: 'Anonymous',
   uiIntroSkip: 'Skip',
   uiScreenMode: 'Full screen',

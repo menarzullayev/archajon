@@ -424,7 +424,6 @@ export const uz = {
   uiUnitMinutes: 'daqiqa',
   uiUnitSeconds: 'soniya',
   uiPromiseTime: '1 daqiqa',
-  uiPromiseFree: 'Bepul',
   uiPromiseAnon: 'Anonim',
   uiIntroSkip: "O'tkazib yuborish",
   uiScreenMode: "To'liq ekran",

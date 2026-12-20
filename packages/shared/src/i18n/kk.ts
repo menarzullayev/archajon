@@ -423,7 +423,6 @@ export const kk: Record<Key, string> = {
   uiUnitMinutes: 'мин',
   uiUnitSeconds: 'сек',
   uiPromiseTime: '1 минут',
-  uiPromiseFree: 'Тегін',
   uiPromiseAnon: 'Анонимді',
   uiIntroSkip: 'Өткізіп жіберу',
   uiScreenMode: 'Толық экран',
