@@ -1992,6 +1992,8 @@ export interface operations {
                         languageCode: string;
                         timezone: string;
                         hasTree: boolean;
+                        /** @description Decision 83: questions answered of the unfinished tree (0..10) while fresh (30 days), null without a draft; the same number the bot's /start uses */
+                        draftAnswered: number | null;
                         /** @description Who invited the caller through a tree link; name only when that person is public by name; treeId of the inviter's personal tree, or null */
                         invitedBy: {
                             name: string | null;
