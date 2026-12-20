@@ -15,6 +15,8 @@ export interface CardDraft {
   ptPrompt?: string;
   ptRef?: string;
   albumIds?: number[];
+  /** decision 80: the flow started by rewriting the /start message (msgId is that message); cancel puts the /start view back */
+  startMsg?: boolean;
   /** the lettering collage message of the style question (removed when the style is chosen) */
   fontId?: number;
   /** index into CARD_WISHES[lang][kind]; -1 while `wish` is an AI wish */
