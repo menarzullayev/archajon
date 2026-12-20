@@ -2,7 +2,7 @@
 import { needFeature } from '../features.ts';
 import type { Hono } from 'hono';
 import { z } from 'zod';
-import { LANGS, PRO_POINTS, findPack } from '@archajon/shared';
+import { DEFAULT_ZONE, LANGS, PRO_POINTS, findPack } from '@archajon/shared';
 import { anonLabel } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
@@ -103,16 +103,20 @@ export function registerPointsInternal(app: Hono<AppEnv>, deps: Deps): void {
     const uid = userId(c);
     const q = MarathonQuery.safeParse(c.req.query());
     if (!q.success) throw new ApiError(400, 'INVALID_QUERY');
-    const [u] = await sql<{ timezone: string; day: string }[]>`select timezone, ((now() at time zone timezone)::date)::text as day from core.users where id = ${uid} and deleted_at is null`;
-    if (!u) throw new ApiError(404, 'NOT_FOUND');
+    // a bot-only person has no core.users row yet: the default zone applies and they are simply not ranked (me: null); a deleted person is 404
+    const [p] = await sql<{ timezone: string; deleted_at: Date | null }[]>`select timezone, deleted_at from core.users where id = ${uid}`;
+    if (p?.deleted_at) throw new ApiError(404, 'NOT_FOUND');
+    const zone = p?.timezone ?? DEFAULT_ZONE;
+    const [today] = await sql<{ day: string }[]>`select ((now() at time zone ${zone})::date)::text as day`;
+    const day = today!.day;
     const rows = await sql<{ rank: number; user_id: string; first_name: string; name_hidden: boolean; score: number; total: number; mine: boolean }[]>`
-      select * from core.marathon_standings(${q.data.kind}, ${u.day}::date, ${u.timezone}, ${uid}, ${(q.data.page - 1) * RATING_PAGE}, ${RATING_PAGE})`;
+      select * from core.marathon_standings(${q.data.kind}, ${day}::date, ${zone}, ${uid}, ${(q.data.page - 1) * RATING_PAGE}, ${RATING_PAGE})`;
     const total = Math.min(rows[0]?.total ?? 0, RATING_PAGE * RATING_PAGES);
     const anon = rows.some((r) => r.name_hidden && !r.mine) ? await anonLabel(sql, uid) : '';
     const name = (r: (typeof rows)[number]) => (r.mine || !r.name_hidden ? [...r.first_name.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, 24).join('') : anon);
     const mine = rows.find((r) => r.mine);
     return c.json({
-      day: u.day, kind: q.data.kind, page: q.data.page, pages: Math.max(1, Math.ceil(total / RATING_PAGE)), total,
+      day, kind: q.data.kind, page: q.data.page, pages: Math.max(1, Math.ceil(total / RATING_PAGE)), total,
       rows: rows.filter((r) => r.rank > (q.data.page - 1) * RATING_PAGE && r.rank <= q.data.page * RATING_PAGE).map((r) => ({ rank: r.rank, name: name(r), score: r.score, mine: r.mine })),
       me: mine ? { rank: mine.rank, score: mine.score } : null,
     });

@@ -168,6 +168,20 @@ describe('spend: the ledger decides, the chat shows the result', () => {
     expect(lastEdit().text).toContain(t('uz', 'ptsItemAllCard'));
   });
 
+  it('a failing points screen still shows the retry text and is logged with the screen name and error name, never the user id', async () => {
+    reset(); pts.fail = true;
+    const logged: unknown[][] = [];
+    const orig = console.error;
+    console.error = (...a: unknown[]) => { logged.push(a); };
+    const p = person();
+    try {
+      await h.deliver(press(p, 'pts:rate:g:1'));
+    } finally { console.error = orig; pts.fail = false; }
+    expect(lastEdit().text).toBe(t('uz', 'ptsError'));
+    expect(logged).toEqual([['points screen failed:', 'rate', 'Error']]);
+    expect(JSON.stringify(logged)).not.toContain(String(p.id));
+  });
+
   it('too few points: the confirm screen is replaced by "not enough" with a way to buy points; the ledger is never asked to spend', async () => {
     reset(); pts.homeAnswer = { ...pts.homeAnswer, balance: 12 };
     await h.deliver(press(person(), 'pts:ask:pro'));
