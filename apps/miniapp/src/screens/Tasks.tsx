@@ -10,6 +10,7 @@ import { api } from '../api/index.ts';
 import { LEVEL_KEYS } from '../flows/levels.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
+import { POINT_EARN } from '@archajon/shared/prices';
 import { haptic } from '../telegram/index.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -26,6 +27,12 @@ const TASK_KEYS: Record<TaskCode, Key> = {
   guess_1: 'uiTaskGuess1', guess_3: 'uiTaskGuess3', friend_guessed: 'uiTaskFriendGuessed',
   friends_guessed_3: 'uiTaskFriendsGuessed3', wish_1: 'uiTaskWish1', high_score: 'uiTaskHighScore',
 };
+/** "Qanday bajaraman?": how to do each task. The friend-tree tasks open the leaderboard, where the friends' trees are. */
+const TASK_HINT: Record<TaskCode, Key> = {
+  guess_1: 'uiTaskHintFriendTree', guess_3: 'uiTaskHintFriendTree', high_score: 'uiTaskHintFriendTree', wish_1: 'uiTaskHintWish',
+  friend_guessed: 'uiTaskHintInvite', friends_guessed_3: 'uiTaskHintInvite',
+};
+const BOARD_TASKS: ReadonlySet<TaskCode> = new Set(['guess_1', 'guess_3', 'high_score', 'wish_1']);
 
 /** The gift and the three tasks. Every claim is a server call: the server re-reads the events and the day, the screen only shows the answer. */
 function useClaims() {
@@ -83,6 +90,7 @@ function GiftCard({ d, claim }: { d: Daily; claim: ReturnType<typeof useClaims>[
 /** One task of the day: a glass row with a gold bar, the reward in gold, and a glass claim button when it is ready. */
 function TaskRow({ x, i, claim }: { x: Daily['tasks'][number]; i: number; claim: ReturnType<typeof useClaims>['task'] }) {
   const { t } = useI18n();
+  const navigate = useNavigate();
   const busy = claim.pending && claim.variables === x.code;
   const claimed = x.state === 'claimed';
   return (
@@ -97,6 +105,13 @@ function TaskRow({ x, i, claim }: { x: Daily['tasks'][number]; i: number; claim:
         </div>
         <BarProgress name="tasks.task-bar" value={x.progress} max={x.target} label={t(TASK_KEYS[x.code])} />
         {x.state === 'claimable' && <Button name="tasks.task-claim-button" variant="ghost" icon="bolt" className="glass-chip !text-accent-text" disabled={claim.pending} busy={busy} onClick={() => claim.claim(x.code)}>{t('uiTaskClaim', { n: x.points })}</Button>}
+        {!claimed && (
+          <div data-name="tasks.task-how" className="flex flex-col gap-1 border-t border-line pt-2">
+            <p className="m-0 text-sm font-semibold">{t('uiTaskHowTitle')}</p>
+            <p data-name="tasks.task-hint" className="m-0 text-sm text-muted">{t(TASK_HINT[x.code])}</p>
+            {BOARD_TASKS.has(x.code) && <Button name="tasks.task-board-button" variant="ghost" icon="globe" className="glass-chip self-start" onClick={() => navigate('/board')}>{t('uiTaskOpenBoard')}</Button>}
+          </div>
+        )}
         {claimed && <Chip name="tasks.task-claimed-chip" icon="check" tone="success">{t('uiTaskClaimed')}</Chip>}
         {x.state === 'open' && <span data-name="tasks.task-reward" className="glass-chip self-start rounded-full px-3 py-1 font-heading text-sm font-bold text-accent-text">{t('uiTaskGot', { n: x.points })}</span>}
       </div>
@@ -107,12 +122,14 @@ function TaskRow({ x, i, claim }: { x: Daily['tasks'][number]; i: number; claim:
 const LEVEL_ORDER = ['plain', 'silver', 'gold', 'diamond'] as const;
 
 /** Referral numbers: counts only, never a name. The counts are big gold numbers on glass tiles. */
-function Referrals() {
+function Referrals({ onInvite }: { onInvite: (() => void) | undefined }) {
   const { t } = useI18n();
   const q = useQuery({ ...referralsQuery(api) });
   return (
     <section data-name="tasks.referrals" className="flex w-full flex-col gap-2 text-start" aria-labelledby="ref-title" data-testid="referrals">
       <h2 id="ref-title" data-name="tasks.referrals-title" className="mt-3 text-h4">{t('uiRefTitle')}</h2>
+      {onInvite && <Button name="tasks.invite-button" variant="accent" icon="share" onClick={onInvite}>{t('uiTasksInvite')}</Button>}
+      <p data-name="tasks.invite-reward" className="m-0 text-sm text-muted">{t('uiRefInviteReward', { n: POINT_EARN.referral })}</p>
       <Q q={q} rows={2}>{(r) => (
         <>
           <ul data-name="tasks.referral-counts" className="m-0 grid grid-cols-3 gap-2 p-0">
@@ -145,11 +162,10 @@ function Body() {
           <GiftCard d={d} claim={claims.gift} />
           <h2 data-name="tasks.today-title" className="mt-3 text-h4">{t('uiTasksToday')}</h2>
           <ul data-name="tasks.list" className="m-0 flex w-full flex-col gap-2 p-0 text-start">{d.tasks.map((x, i) => <TaskRow key={x.code} x={x} i={i} claim={claims.task} />)}</ul>
-          {tree.data && <Button name="tasks.invite-button" variant="ghost" icon="share" className="glass-chip" onClick={() => setSharing(true)}>{t('uiTasksInvite')}</Button>}
           {tree.data && <Sheet name="tasks.invite-sheet" open={sharing} onOpenChange={setSharing} title={t('uiTasksInvite')}><ShareSheet treeId={tree.data.id} ownerName={tree.data.ownerName} /></Sheet>}
         </>
       )}</Q>
-      <Referrals />
+      <Referrals onInvite={tree.data ? () => setSharing(true) : undefined} />
     </Screen>
   );
 }
