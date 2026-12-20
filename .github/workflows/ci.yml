@@ -17,7 +17,7 @@ env:
 
 jobs:
   # Owner decision 2026-12-19: a pull request that touches only the Mini App UI, its texts or docs takes the fast path (typecheck, unit tests, bundle budget, shared i18n gate: ~1 minute);
-  # the API/bot/worker/ledger tests, coverage gates and e2e run for every other change and for EVERY push to main, so nothing reaches main untested.
+  # the API/bot/worker/ledger tests and coverage gates run for every other change and for EVERY push to main. The e2e shards (axe, overflow, flows, visual) run for EVERY pull request and every push, so a Mini App UI change is exercised before it reaches main (owner 2026-12-20: the UI-only fast path had skipped them).
   changes:
     name: changes
     runs-on: ubuntu-latest
@@ -138,8 +138,6 @@ jobs:
 
   e2e:
     name: e2e (${{ matrix.app }} ${{ matrix.shard }})
-    needs: changes
-    if: needs.changes.outputs.ui != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:

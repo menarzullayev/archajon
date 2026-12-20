@@ -20,7 +20,7 @@ export const ar: Record<Key, string> = {
   nPaymentRefunded: "↩️ تم استرداد دفعتك (Telegram Stars). للاستفسار: /paysupport.",
   nModRestrict: "⚠️ هناك قرار من المشرف يخصك. إذا لم توافق عليه، يمكنك الاعتراض.", nModRelief: "✅ تم إلغاء القرار السابق.",
   nAppealAccepted: "✅ تم قبول اعتراضك: أُلغي القرار.", nAppealRejected: "تمت مراجعة اعتراضك: القرار باقٍ كما هو.",
-  nExportReady: "📦 بياناتك جاهزة. رابط التنزيل صالح لمدة 7 أيام.", nExportFailed: "❌ تعذر تجهيز بياناتك. يرجى طلبها مرة أخرى لاحقًا.",
+  nExportReady: "📦 بياناتك جاهزة. لاستلام الملف، ادخل إلى «بياناتي» واضغط «إرسال إلى البوت».", nExportFailed: "❌ تعذر تجهيز بياناتك. يرجى طلبها مرة أخرى لاحقًا.",
   nLettersOpened: "🎄 كل عام وأنتم بخير! تم فتح صندوق الرسائل. عدد الرسائل: {n}.", btnOpenWishes: "🎁 افتح الرسائل",
   nGiftReceived: "🎁 وصلت هدية إلى شجرتك!", nGuessReceived: "🎯 أحدهم جرّب اختبارك. شاهد النتيجة.",
   nJobDone: "✨ طلبك جاهز.", nJobFailed: "❌ تعذر تنفيذ الطلب. ستُعاد نقاطك.", btnDecision: "📋 عرض القرار", btnYourData: "📦 بياناتي",
