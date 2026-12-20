@@ -20,26 +20,39 @@ export function pgNotifications(sql: Sql): NotificationsPort {
   };
 }
 
+const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
+export const NOTIFICATION_KINDS: readonly string[] = [
+  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done',
+];
+
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
 export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | null): { text: string; buttons?: Button[][] } | null {
   const l: Lang = lang ?? pickLang(String(n.payload['lang'] ?? 'uz'));
   const open = (text: string, param?: string): Button[][] => [[{ text, webApp: links.miniApp(baseUrl) + (param ? `?startapp=${param}` : ''), style: 'primary' }]];
   const p = n.payload;
   switch (n.kind) {
+    // decision 55a: no push without a button: where there is nothing special to open, "Archani ochish"
     case 'moderation_action': {
       const relief = p['kind'] === 'unban' || p['kind'] === 'restore';
-      return relief ? { text: t(l, 'nModRelief') } : { text: t(l, 'nModRestrict'), buttons: open(t(l, 'btnDecision'), `decision_${Number(p['actionId'])}`) };
+      return relief ? { text: t(l, 'nModRelief'), buttons: open(t(l, 'btnOpen')) } : { text: t(l, 'nModRestrict'), buttons: open(t(l, 'btnDecision'), `decision_${Number(p['actionId'])}`) };
     }
-    case 'moderation_appeal': return { text: t(l, p['accepted'] === true ? 'nAppealAccepted' : 'nAppealRejected') };
+    case 'moderation_appeal': return { text: t(l, p['accepted'] === true ? 'nAppealAccepted' : 'nAppealRejected'), buttons: open(t(l, 'btnOpen')) };
     case 'export_ready': return { text: t(l, 'nExportReady'), buttons: open(t(l, 'btnYourData'), 'export') };
-    case 'refund_rejected': return { text: t(l, 'nRefundRejected') };
-    case 'payment_refunded': return { text: t(l, 'nPaymentRefunded') };
-    case 'export_failed': return { text: t(l, 'nExportFailed') };
-    case 'gift_received': return { text: t(l, 'nGiftReceived'), buttons: open(t(l, 'btnOpen')) };
+    case 'refund_rejected': return { text: t(l, 'nRefundRejected'), buttons: open(t(l, 'btnOpen')) };
+    case 'payment_refunded': return { text: t(l, 'nPaymentRefunded'), buttons: open(t(l, 'btnOpen')) };
+    case 'export_failed': return { text: t(l, 'nExportFailed'), buttons: open(t(l, 'btnYourData'), 'export') };
+    case 'gift_received': {   // decision 53: the order id lets the receiver answer from the chat; an older push has none (no such button). The sender is never part of it.
+      const order = typeof p['orderId'] === 'string' && ORDER_ID.test(p['orderId']) ? p['orderId'] : null;
+      return { text: t(l, 'nGiftReceived'), buttons: [...open(t(l, 'btnOpen')), ...(order ? [[{ text: t(l, 'btnGiftReply'), callbackData: `gr:${order}` }]] : [])] };
+    }
+    case 'gift_reply': return { text: t(l, 'nGiftReply').replace('{text}', [...String(p['body'] ?? '')].slice(0, 200).join('')), buttons: open(t(l, 'btnOpen')) };   // decision 53: the receiver's answer, shown to the sender
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
-    case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest)
-      return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
+    case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest); 55a: with a button
+      return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? ''), buttons: open(t(l, 'btnOpen')) };
     case 'letter_received': {   // ARCHA.63 M3: one push per letter; the body and the author never travel in it, only the first letter of the hint
       const hint = typeof p['hint'] === 'string' ? [...p['hint']].slice(0, 1).join('') : '';
       return { text: hint ? t(l, 'nLetterReceived').replace('{hint}', hint) : t(l, 'nLetterReceivedHidden'), buttons: [[{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0', style: 'primary' }]] };
@@ -53,7 +66,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
 }
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
-export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed'];
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
 export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */

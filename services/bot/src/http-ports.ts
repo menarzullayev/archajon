@@ -5,7 +5,7 @@ import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
-  BlockedError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
+  BlockedError, GiftError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
 } from './ports.js';
 
@@ -129,6 +129,13 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       gate: async (u, profile) => z.object({ consented: z.boolean(), band: z.string().nullable(), ageOk: z.boolean() }).parse(await op(u, { op: 'gate', profile })),
       consent: async (u, profile) => { await op(u, { op: 'consent', profile }); },
       age: async (u, band, profile) => z.object({ result: z.enum(['ok', 'same', 'locked', 'blocked']) }).parse(await op(u, { op: 'age', band, profile })).result,
+    },
+    gifts: {
+      async reply(userId, giftId, text) {
+        const raw = JSON.stringify({ giftId, text });
+        const res = await fetchImpl(`${baseUrl}/internal/users/${userId}/gifts/reply`, { method: 'POST', headers: signedHeaders(hmacKey, raw), body: raw, signal: AbortSignal.timeout(8000) });
+        if (!res.ok) throw new GiftError(res.status, await res.json().then((j) => (typeof (j as { error?: unknown }).error === 'string' ? (j as { error: string }).error : 'ERROR'), () => 'ERROR'));
+      },
     },
     async maintenance() { return z.object({ on: z.boolean() }).parse(await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/maintenance`)).on; },
     async getTreeByOwner(userId): Promise<TreeSummary | null> {

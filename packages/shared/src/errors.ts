@@ -79,6 +79,7 @@ export const ERRORS = {
   ALREADY_EXISTS: e(409, 'errAlreadyDone', 'api', 'db'),
   TREE_EXISTS: e(409, 'errAlreadyDone', 'api'),
   ALREADY_GUESSED: e(409, 'errAlreadyDone', 'api'),
+  ALREADY_REPLIED: e(409, 'errAlreadyDone', 'api'),   // decision 53: a gift is answered once
   NOT_READY: e(409, 'errNotReady', 'api'),
   REGION_REQUIRED: e(409, 'errRegionRequired', 'api'),
   EXPORT_EXPIRED: e(410, 'errExpired', 'api'),

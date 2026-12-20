@@ -56,8 +56,8 @@ describe('bot errors reach the digest (decision 47)', () => {
 describe('the API summary as the owner sees it in the bot', () => {
   it('an admin_alert with code error_digest is rendered as its text, other codes are unchanged', () => {
     const text = 'Errors in api: 3 in 2 min\n2026-12-20 10:00-10:02 UTC\n1. TypeError @ GET /v1/trees/:id × 3';
-    expect(render({ id: 1, userId: 1, kind: 'admin_alert', payload: { lang: 'uz', code: 'error_digest', text } }, 'https://example.test')).toEqual({ text });
-    expect(render({ id: 2, userId: 1, kind: 'admin_alert', payload: { lang: 'uz', code: 'something_else' } }, 'https://example.test')).toEqual({ text: 'something_else' });
+    expect(render({ id: 1, userId: 1, kind: 'admin_alert', payload: { lang: 'uz', code: 'error_digest', text } }, 'https://example.test')).toMatchObject({ text, buttons: [[{ webApp: expect.any(String) }]] });   // 55a: every message has a button
+    expect(render({ id: 2, userId: 1, kind: 'admin_alert', payload: { lang: 'uz', code: 'something_else' } }, 'https://example.test')).toMatchObject({ text: 'something_else' });
     expect(render({ id: 3, userId: 1, kind: 'admin_alert', payload: { code: 'error_digest', text: 'x'.repeat(9000) } }, 'https://example.test')!.text.length).toBe(3500);
   });
 });

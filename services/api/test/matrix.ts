@@ -37,6 +37,8 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },
   'post /v1/trees/:id/letters': { body: 'happy new year' },
   'post /internal/users/:id/letters': { op: 'status' },
+  'post /v1/me/gifts/:id/reply': { text: 'Rahmat!' },
+  'post /internal/users/:id/gifts/reply': { giftId: '00000000-0000-4000-8000-000000000001', text: 'Rahmat!' },
   'post /v1/reports': { targetKind: 'letter', targetId: '1', reason: 'abuse' },
   'post /v1/me/consents': { kind: 'terms', version: LEGAL_VERSION, granted: true },
   'put /v1/me/age': { band: '18plus' },
