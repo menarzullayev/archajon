@@ -62,6 +62,40 @@ describe('entry and shape of every screen', () => {
     }
   });
 
+  it('decision 75: the spend list has the exact uz text, the chat items first, then the app items with 🔶, no retry; invite is first and green only at 0 points', async () => {
+    reset();
+    const saved = pts.homeAnswer;
+    const label = (k: 'ptsItemPro' | 'ptsItemAllTree' | 'ptsItemAllCard' | 'ptsItemDesign' | 'ptsItem3d' | 'ptsItemVideo' | 'ptsItemAiImage' | 'ptsItemAiVideo' | 'ptsItemLetter', cost: number) => `${t('uz', k)} — ${cost} ${t('uz', 'ptsUnit')}`;
+    const order = [
+      label('ptsItemPro', PRO_POINTS.points), label('ptsItemAllTree', POINT_COSTS.all_tree_designs), label('ptsItemAllCard', POINT_COSTS.all_card_designs),
+      `🔶 ${label('ptsItemDesign', POINT_COSTS.design)}`, `🔶 ${label('ptsItem3d', POINT_COSTS.premium_3d_design)}`,
+      `🔶 ${label('ptsItemVideo', POINT_COSTS.video_greeting)}`, `🔶 ${label('ptsItemAiImage', POINT_COSTS.ai_image)}`, `🔶 ${label('ptsItemAiVideo', POINT_COSTS.ai_video)}`,
+      `🔶 ${label('ptsItemLetter', POINT_COSTS.letter_unlock)}`,
+    ];
+    try {
+      expect(t('uz', 'ptsSpendTitle')).toBe("🛍 Ballar bilan nima olish mumkin\nBalans: {bal}");
+      expect(t('uz', 'ptsSpendHint')).toBe("Pro va barcha dizaynlar shu yerning o'zida olinadi; 🔶 belgili tugmalar ilovada ochiladi — u yerda dizayn yoki tilakni tanlaysan.");
+
+      pts.homeAnswer = { ...saved, balance: 12 };
+      await h.deliver(press(person(), 'pts:spend'));
+      let e = lastEdit();
+      expect(e.text).toBe(`🛍 Ballar bilan nima olish mumkin\nBalans: 12 ball\n\n${t('uz', 'ptsSpendHint')}`);
+      expect(all(e.buttons).map((b) => b.text)).toEqual([...order, t('uz', 'btnInvite'), t('uz', 'btnBack')]);
+      expect(all(e.buttons).map((b) => b.text).some((s) => s.includes('Qayta urinish'))).toBe(false);
+      expect(all(e.buttons).find((b) => 'switchInline' in b)).not.toHaveProperty('style');
+      expect(e.buttons.at(-1)).toEqual([{ text: t('uz', 'btnBack'), callbackData: 'pts:home' }]);
+
+      pts.homeAnswer = { ...saved, balance: 0 };
+      await h.deliver(press(person(), 'pts:spend'));
+      e = lastEdit();
+      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: '', style: 'success' })]);
+      expect(all(e.buttons).filter((b) => 'switchInline' in b)).toHaveLength(1);
+      expect(all(e.buttons).map((b) => b.text)).toEqual([t('uz', 'btnInvite'), ...order, t('uz', 'btnBack')]);
+    } finally {
+      pts.homeAnswer = saved;
+    }
+  });
+
   it('every inner screen has "← Orqaga" (home) and the invite button; the screens are short enough for a caption (1024)', async () => {
     reset();
     for (const d of ['pts:spend', 'pts:packs', 'pts:send', 'pts:mar', 'pts:rate:g:1', 'pts:rate:i:1', 'pts:rules']) {
@@ -202,9 +236,9 @@ describe('spend: the ledger decides, the chat shows the result', () => {
     reset();
     await h.deliver(press(person(), 'pts:spend'));
     const app = all(lastEdit().buttons).filter((b) => 'webApp' in b);
-    expect(app).toHaveLength(7);
+    expect(app).toHaveLength(6);
     for (const b of app) expect(b).toMatchObject({ webApp: links.miniApp(BASE) + '?startapp=wallet' });
-    expect(app.map((b) => b.text)).toContain(`${t('uz', 'ptsItemAiVideo')} — ${POINT_COSTS.ai_video} ball`);
+    expect(app.map((b) => b.text)).toContain(`🔶 ${t('uz', 'ptsItemAiVideo')} — ${POINT_COSTS.ai_video} ball`);
     expect(pts.calls.some((c) => c.method === 'spend')).toBe(false);
   });
 });

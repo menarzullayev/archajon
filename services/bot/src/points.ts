@@ -27,10 +27,11 @@ const CHAT_ITEMS: Record<string, { item: ChatSpendItem; name: Key; cost: number 
   card: { item: 'all_card_designs', name: 'ptsItemAllCard', cost: POINT_COSTS.all_card_designs },
 };
 /** The rest needs a design / a letter / a photo to point at, so it opens in the Mini App (no points are taken here). */
+// decision 75: order is Pro and designs (chat, then app), greetings/video/AI, letters
 const APP_ITEMS: { name: Key; cost: number }[] = [
-  { name: 'ptsItemDesign', cost: POINT_COSTS.design }, { name: 'ptsItemRetry', cost: POINT_COSTS.retry }, { name: 'ptsItemVideo', cost: POINT_COSTS.video_greeting },
-  { name: 'ptsItemAiImage', cost: POINT_COSTS.ai_image }, { name: 'ptsItem3d', cost: POINT_COSTS.premium_3d_design }, { name: 'ptsItemLetter', cost: POINT_COSTS.letter_unlock },
-  { name: 'ptsItemAiVideo', cost: POINT_COSTS.ai_video },
+  { name: 'ptsItemDesign', cost: POINT_COSTS.design }, { name: 'ptsItem3d', cost: POINT_COSTS.premium_3d_design },
+  { name: 'ptsItemVideo', cost: POINT_COSTS.video_greeting }, { name: 'ptsItemAiImage', cost: POINT_COSTS.ai_image }, { name: 'ptsItemAiVideo', cost: POINT_COSTS.ai_video },
+  { name: 'ptsItemLetter', cost: POINT_COSTS.letter_unlock },
 ];
 
 export type Screen = { text: string; buttons: Button[][] };
@@ -79,11 +80,21 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
 
   async function spendList(l: Lang, uid: number): Promise<Screen> {
     const h = await c.points.home(uid);
+    const empty = h.balance === 0;
     const chat = Object.entries(CHAT_ITEMS).map(([code, i]): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, callbackData: `pts:ask:${code}` }]);
-    const app = APP_ITEMS.map((i): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, webApp: c.app('wallet') }]);
-    // decision 71: with nothing to spend the list still shows the prices, and says how to earn points
-    const earn = h.balance === 0 ? `\n\n${earnHint(l)}` : '';
-    return { text: `${fill(t(l, 'ptsSpendTitle'), { bal: pts(l, h.balance) })}\n\n${t(l, 'ptsSpendHint')}${earn}`, buttons: [...chat, ...app, ...foot(l, 'pts:home')] };
+    // decision 75: the 🔶 mark tells the person which buttons open in the app
+    const app = APP_ITEMS.map((i): Button[] => [{ text: `🔶 ${t(l, i.name)} — ${pts(l, i.cost)}`, webApp: c.app('wallet') }]);
+    // decision 71: with nothing to spend the list still says how to earn points
+    const earn = empty ? `\n\n${earnHint(l)}` : '';
+    return {
+      text: `${fill(t(l, 'ptsSpendTitle'), { bal: pts(l, h.balance) })}\n\n${t(l, 'ptsSpendHint')}${earn}`,
+      buttons: [
+        // decision 75: at 0 points the green invite button is the first row, otherwise it stays above "back" (as in foot())
+        ...(empty ? [[{ ...invite(l), style: 'success' as const }]] : []),
+        ...chat, ...app,
+        ...(empty ? [] : [[invite(l)]]), [back(l, 'pts:home')],
+      ],
+    };
   }
 
   async function ask(l: Lang, uid: number, code: string): Promise<Screen> {
