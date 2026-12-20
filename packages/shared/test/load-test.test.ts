@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LOAD_TEST_MIN_USER_ID, isLoadTestUser } from '../src/index.js';
+import { LOAD_TEST_MIN_USER_ID, SEED_CHARGE_PREFIX, isLoadTestUser } from '../src/index.js';
 
 describe('isLoadTestUser', () => {
   it('matches the synthetic id range as a number and as digits', () => {
@@ -18,4 +18,8 @@ describe('isLoadTestUser', () => {
     expect(isLoadTestUser(undefined)).toBe(false);
     expect(isLoadTestUser(null)).toBe(false);
   });
+});
+
+describe('SEED_CHARGE_PREFIX', () => {
+  it('is a prefix no Telegram charge id starts with', () => { expect(SEED_CHARGE_PREFIX).toBe('seed_'); });
 });
