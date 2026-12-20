@@ -476,6 +476,8 @@ erDiagram
     text asset_path
     integer tree_version UK
     timestamptz created_at
+    bigint views
+    timestamptz last_viewed_at
   }
   CORE_OUTBOX_DELIVERIES {
     bigint outbox_id PK,FK
