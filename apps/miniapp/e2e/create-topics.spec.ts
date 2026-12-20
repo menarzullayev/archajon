@@ -25,6 +25,8 @@ test('topics: 11 rows with emoji, a sample question from the bank and a "Yangi" 
 });
 
 test('question step: another question, a pick from the strip, the full bank with a search, an edit sent as the person\'s own', async ({ page }) => {
+  // ~45 actions end to end: on a CI runner each takes ~0.6 s, so the POST came at 29.7 s of the 30 s budget (trace, PR #174); not a hang
+  test.slow();
   await onboarded(page);
   let posted: unknown = null;
   await mockApi(page, {
