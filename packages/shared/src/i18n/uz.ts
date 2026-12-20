@@ -703,7 +703,7 @@ export const uz = {
   ptsProActive: "⭐ Senda Stars obunasi faol, u o'zi uzayadi. Ball bilan uzaytirish shart emas.",
   ptsOwned: "Bu senda allaqachon bor.",
   ptsError: "Hozir ochib bo'lmadi. Birozdan keyin qayta urinib ko'r.",
-  ptsBuyTitle: "⭐ Ball sotib olish\n\nPaketni tanla. To'lov Telegram Stars bilan. To'lov muvaffaqiyatli yakunlangach, ballar balansingga qo'shiladi.",
+  ptsBuyTitle: "⭐ Ball sotib olish\n\nPaketni tanla va Telegram Stars orqali to'la. Muvaffaqiyatli to'lovdan so'ng ballar balansingga qo'shiladi.\nTejamkorlik 5 ball paketiga nisbatan.",
   btnPtsPack: "{points} ball — ⭐{stars}",
   btnPtsPackSave: "{p} · −{pct}%",
   ptsBestValue: "🔥 Eng tejamkor",
