@@ -1,4 +1,4 @@
--- 0066 Qorbobo (Secret Santa). A room starts in a group (chat_id) or by a link alone (chat_id null, invite_code).
+-- 0069 Qorbobo (Secret Santa). A room starts in a group (chat_id) or by a link alone (chat_id null, invite_code).
 -- Members join while the room is open, each writes a wish, the organiser sets exclusions and draws; the giver learns only the target and the wish.
 -- The reveal is on New Year (Asia/Tashkent): the room closes and every member is told. Additive only: columns, an index and one job function.
 
