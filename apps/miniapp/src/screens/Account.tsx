@@ -1,7 +1,7 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trophy } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { CaretDown, CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trophy } from '@phosphor-icons/react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { unwrap } from '../api/client.ts';
@@ -16,7 +16,7 @@ import { openTelegramUrl } from '../flows/bot.ts';
 import { openNewsChannel } from '../flows/news.ts';
 import { formatDate, formatDateTime } from '../i18n/format.ts';
 import { useI18n } from '../i18n/index.tsx';
-import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
+import { LANG_NAMES, LANGS, type Key, type Lang } from '../i18n/translate.ts';
 import { LangFlag } from '../ui/LangFlag.tsx';
 import { haptic } from '../telegram/index.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
@@ -199,16 +199,63 @@ function BotRow({ label, name }: { label: string; name: string }) {
   );
 }
 
-/** Stitch 55: where to get help. Reporting a tree lives inside the tree (Report button). */
+/** The six questions of the Help page; the answer keys are checked against the code (PR notes). `link` adds one button under the answer. */
+const FAQ: readonly { q: Key; a: Key; link?: 'privacy' | 'data' }[] = [
+  { q: 'uiHelpQ1', a: 'uiHelpA1' }, { q: 'uiHelpQ2', a: 'uiHelpA2' }, { q: 'uiHelpQ3', a: 'uiHelpA3' },
+  { q: 'uiHelpQ4', a: 'uiHelpA4' }, { q: 'uiHelpQ5', a: 'uiHelpA5', link: 'privacy' }, { q: 'uiHelpQ6', a: 'uiHelpA6', link: 'data' },
+];
+
+/** One question that opens and closes its answer (decision 89): a button with aria-expanded, the answer is the region it controls. */
+function FaqItem({ n, question, children }: { n: number; question: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = `help-faq-${n}`;
+  return (
+    <div data-name={`help.faq-${n}`} className="glass-chip flex flex-col gap-1 rounded-(--radius-base) p-3">
+      <button type="button" aria-expanded={open} aria-controls={id} data-name={`help.faq-${n}-question`} onClick={() => setOpen((v) => !v)}
+        className="press flex w-full items-center gap-3 text-left font-bold">
+        <span className="min-w-0 flex-1">{question}</span>
+        <CaretDown aria-hidden size={18} className={`shrink-0 text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div id={id} hidden={!open} data-name={`help.faq-${n}-answer`} className="flex flex-col gap-2 pt-1 text-sm leading-relaxed text-muted">
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Decision 89: the Help page. Two buttons open the bot's support intakes (/start feedback, /start paysupport), six questions with answers
+ *  that state only what the product does, a short note on reporting, and the bot link for translation mistakes. */
 export function Help() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const navigate = useNavigate();
+  const openBot = (payload: 'feedback' | 'paysupport') => { if (botUrl) openTelegramUrl(`${botUrl}?start=${payload}`); };
+  const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
   return (
     <Authed>
       <Back />
-      <Screen name="help" title={t('uiHelpTitle')} hint={t('uiHelpBody')} footer={botUrl ? <a href={botUrl} target="_blank" rel="noreferrer" data-name="help.open-bot-link" onClick={(e) => { e.preventDefault(); if (botUrl) openTelegramUrl(botUrl); }} className="press inline-flex min-h-button w-full items-center justify-center rounded-(--radius-base) bg-accent px-5 font-heading text-base font-bold text-accent-ink">{t('uiHelpOpenBot')}</a> : undefined}>
+      <Screen name="help" title={t('uiHelpTitle')} hint={t('uiHelpBody')}>
+        {botUrl && (
+          <div data-name="help.actions" className="flex flex-col gap-2">
+            <Button name="help.bot-help-button" variant="primary" onClick={() => openBot('feedback')}>{t('uiHelpOpenBot')}</Button>
+            <Button name="help.pay-help-button" variant="ghost" onClick={() => openBot('paysupport')}>{t('uiHelpPaySupport')}</Button>
+          </div>
+        )}
+        <section data-name="help.faq" className="flex flex-col gap-2">
+          <h2 data-name="help.faq-title" className="m-0 font-heading text-base font-bold">{t('uiHelpFaqTitle')}</h2>
+          {FAQ.map((item, i) => (
+            <FaqItem key={item.q} n={i + 1} question={t(item.q)}>
+              <p className="m-0">{t(item.a).replace('{days}', String(DELETION_GRACE_DAYS)).replace('{data}', t('uiDataTitle')).replace('{delete}', t('uiDeleteAccount'))}</p>
+              {item.link === 'privacy' && <Button name="help.faq-5-privacy-button" variant="ghost" onClick={() => openLegal('privacy', lang)}>{t('uiHelpLinkPrivacy')}</Button>}
+              {item.link === 'data' && <Button name="help.faq-6-data-button" variant="ghost" onClick={() => navigate('/data')}>{t('uiHelpLinkData')}</Button>}
+            </FaqItem>
+          ))}
+        </section>
+        <section data-name="help.report" className="glass-chip flex flex-col gap-1 rounded-(--radius-base) p-3">
+          <h2 data-name="help.report-title" className="m-0 font-heading text-base font-bold">{t('uiHelpReportTitle')}</h2>
+          <p data-name="help.report-body" className="m-0 text-sm leading-relaxed text-muted">{fill(t('uiHelpReportBody'), { report: t('uiReport') })}</p>
+        </section>
         {botUrl && (
           <GlassGroup name="help.group">
-            <BotRow name="help.paysupport-link" label={t('uiHelpPaySupport')} />
             <BotRow name="help.translation-link" label={t('uiHelpTranslation')} />
           </GlassGroup>
         )}

@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 198 |
-| link | 11 |
+| button | 203 |
+| link | 9 |
 | input | 44 |
 | switch | 9 |
 | tab | 1 |
-| text | 580 |
+| text | 587 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1231** |
+| **total** | **1241** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -695,11 +695,21 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-review.section` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReviewTitle |
 | `guess-review.title` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReviewTitle |
 | `guess-review.wrong-icon` | image | apps/miniapp/src/screens/GuessExtras.tsx |  |
-| `help.footer` | text | apps/miniapp/src/screens/Account.tsx | uiHelpOpenBot |
+| `help.actions` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `help.bot-help-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpOpenBot |
+| `help.faq` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `help.faq-5-privacy-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpLinkPrivacy |
+| `help.faq-6-data-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpLinkData |
+| `help.faq-title` | text | apps/miniapp/src/screens/Account.tsx | uiHelpFaqTitle |
+| `help.faq-{n}` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `help.faq-{n}-answer` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `help.faq-{n}-question` | button | apps/miniapp/src/screens/Account.tsx |  |
 | `help.group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.hint` | text | apps/miniapp/src/screens/Account.tsx | uiHelpBody |
-| `help.open-bot-link` | link | apps/miniapp/src/screens/Account.tsx | uiHelpOpenBot |
-| `help.paysupport-link` | link | apps/miniapp/src/screens/Account.tsx | uiHelpPaySupport |
+| `help.pay-help-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpPaySupport |
+| `help.report` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `help.report-body` | text | apps/miniapp/src/screens/Account.tsx | uiHelpReportBody |
+| `help.report-title` | text | apps/miniapp/src/screens/Account.tsx | uiHelpReportTitle |
 | `help.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `help.title` | text | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `help.translation-link` | link | apps/miniapp/src/screens/Account.tsx | uiHelpTranslation |

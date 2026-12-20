@@ -360,9 +360,23 @@ export function createBot(d: BotDeps): Bot {
   };
   const inGroup = (ctx: Context) => !!d.groupGame && !!ctx.from && (ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup');
 
+  // decision 89: the Mini App's Help page opens the two support intakes by deep link (the same as /feedback and /paysupport)
+  const paysupportHandler = async (ctx: Context) => {
+    if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'paysupport'));
+    await d.support.begin(ctx.from.id);
+    return say(ctx, views.intake(langOf(ctx), 'supportAsk'));
+  };
+  const feedbackHandler = async (ctx: Context) => {
+    if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'feedbackOff'));
+    await d.support.begin(ctx.from.id, 'feedback');
+    return say(ctx, views.intake(langOf(ctx), 'feedbackAsk'));
+  };
+
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
     const arg = String(ctx.match ?? '').trim();
+    if (isPrivate(ctx) && arg === 'paysupport') return paysupportHandler(ctx);
+    if (isPrivate(ctx) && arg === 'feedback') return feedbackHandler(ctx);
     if (arg === GROUP_GAME_PAYLOAD) {   // ?startgroup=qorbobo (in the group) and ?start=qorbobo (an old group message's button, in the bot chat)
       if (inGroup(ctx)) return openGame(ctx);
       if (isPrivate(ctx)) return say(ctx, views.qorbobo(l, botLink, true));
@@ -448,17 +462,9 @@ export function createBot(d: BotDeps): Bot {
   // ARCHA.60: the commands in groups; in a private chat the first button opens "how it works" in place
   const helpButtons = helpHowButtons;
   bot.command('help', (ctx) => say(ctx, views.help(langOf(ctx), openFor(ctx), isPrivate(ctx))));
-  bot.command('paysupport', async (ctx) => {
-    if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'paysupport'));
-    await d.support.begin(ctx.from.id);
-    return say(ctx, views.intake(langOf(ctx), 'supportAsk'));
-  });
+  bot.command('paysupport', paysupportHandler);
   // W4: free-form feedback, stored and answered like a support message (topic `other`; the owner reads it with /support and answers with /reply)
-  bot.command('feedback', async (ctx) => {
-    if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'feedbackOff'));
-    await d.support.begin(ctx.from.id, 'feedback');
-    return say(ctx, views.intake(langOf(ctx), 'feedbackAsk'));
-  });
+  bot.command('feedback', feedbackHandler);
   bot.command('cancel', async (ctx) => {
     if (d.support && isPrivate(ctx) && ctx.from && await d.support.cancel(ctx.from.id)) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'supportCancelled'));
     if (isPrivate(ctx) && ctx.from && await drafts.clear(ctx.from.id)) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'ltCancelled'));
