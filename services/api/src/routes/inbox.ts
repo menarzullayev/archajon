@@ -70,7 +70,7 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
   };
   app.get('/v1/me/notification-prefs', async (c) => c.json(await readPrefs(c.get('userId'))));
   app.put('/v1/me/notification-prefs', async (c) => {
-    const b = await parseBody(c, NotificationPrefs);
+    const b: { friendAnswers?: boolean; letters?: boolean } = await parseBody(c, NotificationPrefs);
     const uid = c.get('userId');
     await dbCall(() => sql`insert into core.user_settings(user_id) values (${uid}) on conflict (user_id) do nothing`);
     await dbCall(() => sql`update core.user_settings set notify_guess = coalesce(${b.friendAnswers ?? null}::boolean, notify_guess), notify_letters = coalesce(${b.letters ?? null}::boolean, notify_letters), updated_at = now() where user_id = ${uid}`);
