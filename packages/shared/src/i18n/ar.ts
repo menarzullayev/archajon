@@ -325,7 +325,7 @@ export const ar: Record<Key, string> = {
   uiAchCelebrateBody: "أضاف {n} من الأصدقاء كرات زينة إلى شجرتك.",
   uiAchProgress: "{n} كرة زينة أخرى للوصول إلى {level}",
   uiAchTop: "أعلى مستوى!",
-  uiAchNeedTree: "اصنع شجرة أولًا",
+  uiAchHint: "كلما وجدك أصدقاؤك أكثر، انفتحت مستويات جديدة.",
   uiLettersTitle: "الرسائل",
   uiLettersHint: "تُفتح رسائل الأصدقاء في رأس السنة.",
   uiLettersEmpty: "لا رسائل بعد. أرسل رابطك إلى أصدقائك!",

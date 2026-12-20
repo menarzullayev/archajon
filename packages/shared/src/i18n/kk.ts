@@ -327,7 +327,7 @@ export const kk: Record<Key, string> = {
   uiAchCelebrateBody: "Шыршаңызға {n} дос шар ілді.",
   uiAchProgress: "{level} деңгейіне жету үшін тағы {n} шар керек",
   uiAchTop: "Ең жоғары деңгей!",
-  uiAchNeedTree: "Алдымен шырша жаса",
+  uiAchHint: "Сені достарың тапқан сайын жаңа деңгейлер ашылады.",
   uiLettersTitle: "Хаттар",
   uiLettersHint: "Достарыңның хаттары Жаңа жылда ашылады.",
   uiLettersEmpty: "Хат әзірге жоқ. Сілтемені достарыңа жібер!",

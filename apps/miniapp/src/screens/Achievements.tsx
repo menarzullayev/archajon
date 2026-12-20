@@ -1,6 +1,7 @@
 import '../styles/lazy.css';
 import { Diamond, LockKey, Star, TreeEvergreen, Trophy, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { useState, type CSSProperties } from 'react';
+import { useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
 import { useMyTree } from '../api/hooks.ts';
 import { ApiFailure } from '../api/errors.ts';
@@ -62,13 +63,27 @@ function LevelCelebration({ level, n, onClose }: { level: Level; n: number; onCl
   );
 }
 
+/** Decision 91: a person without a tree sees the level tiles from the start (Oddiy open, the rest locked at their goal) and the way to the first tree. */
+function NoTree() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  return (
+    <Screen name="achievements-empty" align="center" title={t('uiAchTitle')} art={<span aria-hidden data-name="achievements-empty.art" className="reward-disc grid h-24 w-24 place-items-center rounded-full text-accent-text"><Trophy size={46} weight="duotone" /></span>} hint={t('uiAchHint')}
+      footer={<Button name="achievements-empty.create-button" variant="accent" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>}>
+      <ul data-name="achievements-empty.tiles" className="m-0 grid w-full grid-cols-2 gap-3 p-0">
+        {LEVELS.map((l, i) => <Tile key={l} l={l} current="plain" n={0} index={i} />)}
+      </ul>
+    </Screen>
+  );
+}
+
 /** Stitch 21 + 36 (derived): tree levels from the friends who guessed. Streaks, marathon and badges need the API (API-GAPS.md #12). */
 function Body() {
   const { t } = useI18n();
   const tree = useMyTree(true);
   const [dismissed, setDismissed] = useState(false);
   if (tree.isPending) return <Skeleton />;
-  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <Screen name="achievements-empty" title={t('uiAchTitle')}><EmptyState name="achievements-empty.empty" text={t('uiAchNeedTree')} /></Screen>;
+  if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') return <NoTree />;
   if (tree.error) return <ErrorState error={tree.error} onRetry={() => void tree.refetch()} />;
   const d = tree.data!, level = asLevel(d.level), n = d.guessCount;
   const fresh = level !== 'plain' && LEVELS.indexOf(level) > LEVELS.indexOf(asLevel(store.get(SEEN_KEY) ?? 'plain'));

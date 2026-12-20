@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 190 |
+| button | 191 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 541 |
+| text | 542 |
 | image | 71 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1176** |
+| **total** | **1178** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -34,10 +34,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `about.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `about.title` | text | apps/miniapp/src/screens/Account.tsx | uiAboutTitle |
 | `about.version` | text | apps/miniapp/src/screens/Account.tsx | uiVersion |
-| `achievements-empty.empty` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchNeedTree |
-| `achievements-empty.empty-art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
-| `achievements-empty.empty-text` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchNeedTree |
+| `achievements-empty.art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
+| `achievements-empty.create-button` | button | apps/miniapp/src/screens/Achievements.tsx | uiHomeCreate |
+| `achievements-empty.footer` | text | apps/miniapp/src/screens/Achievements.tsx | uiHomeCreate |
+| `achievements-empty.hint` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchHint |
 | `achievements-empty.screen` | screen | apps/miniapp/src/screens/Achievements.tsx |  |
+| `achievements-empty.tiles` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements-empty.title` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchTitle |
 | `achievements.art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.celebration-art` | image | apps/miniapp/src/screens/Achievements.tsx |  |

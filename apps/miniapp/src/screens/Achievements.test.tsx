@@ -13,14 +13,16 @@ vi.mock('../boot.tsx', () => ({ useBoot: () => ({ boot: { status: 'ready' }, ret
 
 const { I18nProvider } = await import('../i18n/index.tsx');
 const { Achievements } = await import('./Achievements.tsx');
+const { translate } = await import('../i18n/translate.ts');
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const tree = (level: string, guessCount: number) => { h.handler = async (req) => (new URL(req.url).pathname === '/v1/trees/me' ? json({ id: '11111111-1111-4111-8111-111111111111', title: 'Archam', level, guessCount }) : json({ error: 'NOT_FOUND' }, 404)); };
 
 function mount() {
-  const router = createMemoryRouter([{ path: '/achievements', element: <Achievements /> }], { initialEntries: ['/achievements'] });
+  const router = createMemoryRouter([{ path: '/achievements', element: <Achievements /> }, { path: '/create', element: <p>create</p> }], { initialEntries: ['/achievements'] });
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(<QueryClientProvider client={qc}><I18nProvider><RouterProvider router={router} /></I18nProvider></QueryClientProvider>);
+  return router;
 }
 
 beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); });
@@ -65,5 +67,25 @@ describe('achievements: tiles and the level celebration', () => {
     expect(screen.getByText('3/3')).toBeTruthy(); // clamped to the goal
     expect(screen.getByText('5/10')).toBeTruthy(); // gold, goal 10: the real count
     expect(screen.queryByText('5/3')).toBeNull();
+  });
+});
+
+describe('achievements: no tree yet (decision 91)', () => {
+  beforeEach(() => { h.handler = async () => json({ error: 'NOT_FOUND' }, 404); });
+
+  it('shows the hint, the four level tiles (Oddiy open as the start, the rest locked at 0 of their goal) and a gold button to make a tree', async () => {
+    mount();
+    expect(await screen.findByText(translate('uz', 'uiAchHint'))).toBeTruthy();
+    expect(document.querySelectorAll('[data-name="achievements.tile"]')).toHaveLength(4);
+    const states = [...document.querySelectorAll('[data-name="achievements.tile-state"]')].map((e) => e.textContent);
+    expect(states).toEqual([translate('uz', 'uiAchUnlocked'), '0/3', '0/10', '0/25']);
+    expect(screen.getByText('Oddiy')).toBeTruthy();
+    expect(screen.queryByText('Avval archa yasa')).toBeNull();
+  });
+
+  it('the button opens the tree-creation route that Home uses', async () => {
+    const router = mount();
+    fireEvent.click(await screen.findByRole('button', { name: 'Archamni yasash' }));
+    expect(router.state.location.pathname).toBe('/create');
   });
 });

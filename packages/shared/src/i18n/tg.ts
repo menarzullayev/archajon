@@ -327,7 +327,7 @@ export const tg: Record<Key, string> = {
   uiAchCelebrateBody: "Ба арчаи шумо {n} дӯст тӯп овехтанд.",
   uiAchProgress: "То сатҳи «{level}» боз {n} тӯб",
   uiAchTop: "Баландтарин сатҳ!",
-  uiAchNeedTree: "Аввал арча созед",
+  uiAchHint: "Ҳар қадар дӯстонат туро ёфтанд, сатҳҳои нав кушода мешаванд.",
   uiLettersTitle: "Мактубҳо",
   uiLettersHint: "Мактубҳои дӯстон дар Соли нав кушода мешаванд.",
   uiLettersEmpty: "Мактуб ҳоло нест. Истинодро ба дӯстон фиристед!",
