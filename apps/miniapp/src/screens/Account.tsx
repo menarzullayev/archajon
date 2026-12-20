@@ -1,8 +1,8 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trash, Trophy } from '@phosphor-icons/react';
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
@@ -63,7 +63,7 @@ export function Profile() {
         )}</Q>
         <GlassGroup name="profile.preferences-group">
           {/* the sound, music and theme rows live only in Settings (decision 85) */}
-          <NavRow name="profile.language-row" icon={GlobeHemisphereWest} label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings')} />
+          <NavRow name="profile.language-row" icon={GlobeHemisphereWest} label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings', { state: { section: 'language' } })} />
           <NavRow name="profile.region-row" icon={MapPin} label={t('uiRegionTitle')} value={me.data?.region && regionKey(me.data.region) ? t(regionKey(me.data.region)!) : t('uiRegionPick')} onClick={() => navigate('/region')} />
           {/* the sound, music and theme rows live only in Settings (decision 85) */}
           <NavRow name="profile.settings-row" icon={Gear} label={t('uiSettingsTitle')} onClick={() => navigate('/settings')} />
@@ -87,6 +87,12 @@ export function Profile() {
 export function Settings() {
   const { t, lang, setLang } = useI18n();
   const navigate = useNavigate();
+  const location = useLocation();
+  // Profil's Til row lands here already at the language list (owner decision 93)
+  useEffect(() => {
+    if ((location.state as { section?: string } | null)?.section !== 'language') return;
+    requestAnimationFrame(() => document.getElementById('settings-language')?.scrollIntoView({ block: 'start' }));
+  }, [location.state]);
   const qc = useQueryClient();
   const sync = useMutation({ mutationFn: (languageCode: Lang) => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
   const pick = (l: Lang) => { setLang(l); haptic.select(); sync.mutate(l); };
@@ -101,7 +107,7 @@ export function Settings() {
           <ScreenModeRow />
           <ThemeRow />
         </GlassGroup>
-        <h2 data-name="settings.language-title" className="text-h4">{t('uiLanguage')}</h2>
+        <h2 id="settings-language" data-name="settings.language-title" className="text-h4">{t('uiLanguage')}</h2>
         <GlassChoiceGroup name="settings.language-list" label={t('uiLanguage')} value={lang} onValueChange={(v) => pick(v as Lang)}>
           {LANGS.map((l) => <GlassChoice key={l} name={`settings.language-${l}`} value={l} leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</GlassChoice>)}
         </GlassChoiceGroup>

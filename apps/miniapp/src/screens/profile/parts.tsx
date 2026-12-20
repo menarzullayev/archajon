@@ -142,7 +142,8 @@ export function ThemeRow() {
     try { localStorage.setItem('archajon.theme', m); } catch { /* ignore: the theme still applies for this session */ }
   };
   return (
-    <div className="px-4 py-3">
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <h2 data-name="settings.theme-title" className="m-0 text-h4">{t('uiThemeSection')}</h2>
       <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} data-name="settings.theme-toggle" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
         {(['dark', 'light'] as const).map((m) => (
           <Radio.Item key={m} value={m} data-name={`settings.theme-${m}`} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
@@ -162,7 +163,7 @@ export function ScreenModeRow() {
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
       <div>
-        <span id="screen-mode" data-name="settings.screen-mode-label" className="block font-semibold">{t('uiScreenMode')}</span>
+        <h2 id="screen-mode" data-name="settings.screen-mode-label" className="m-0 text-h4">{t('uiScreenMode')}</h2>
         <p data-name="settings.screen-mode-hint" className="m-0 text-sm text-muted">{t('uiScreenModeHint')}</p>
       </div>
       <Radio.Root value={mode} onValueChange={(v) => pick(v as ScreenMode)} aria-labelledby="screen-mode" data-name="settings.screen-mode-toggle" className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
