@@ -57,10 +57,10 @@ test('from Settings: tabs and badges, try-on changes the preview, buy with point
   await expect(page.getByRole('heading', { name: 'Archa ustaxonasi' })).toBeVisible();
   for (const name of ['Mavzu', 'Osmon', 'Yulduz', 'Ikonkalar']) await expect(page.getByRole('tab', { name })).toBeVisible();
   await expect(page.getByTestId('look-badge-theme-night')).toContainText('Bepul');
-  await expect(page.getByTestId('look-badge-theme-aurora')).toContainText('⭐25 · 6 ball');
-  await expect(page.getByTestId('look-badge-theme-clay')).toContainText('Noyob ⭐50 · 12 ball');
+  await expect(page.getByTestId('look-badge-theme-aurora')).toContainText('⭐25 yoki 6 ball');
+  await expect(page.getByTestId('look-badge-theme-clay')).toContainText('Noyob: ⭐50 yoki 12 ball');
   await expect(page.getByTestId('look-theme-aurora').getByTestId('look-lock')).toBeVisible();
-  await expect(page.getByTestId('look-bundle')).toContainText('Hammasi — ⭐149 · 36 ball');
+  await expect(page.getByTestId('look-bundle')).toContainText('Hammasi: ⭐149 yoki 36 ball');
 
   await page.getByRole('tab', { name: 'Yulduz' }).click();
   await page.getByTestId('look-star-crystal').click();

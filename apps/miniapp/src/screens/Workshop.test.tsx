@@ -84,11 +84,11 @@ describe('Archa ustaxonasi (tree workshop)', () => {
     await screen.findByTestId('workshop-preview');
     for (const name of ['Mavzu', 'Osmon', 'Yulduz', 'Ikonkalar']) expect(screen.getByRole('tab', { name })).toBeTruthy();
     expect(screen.getByTestId('look-badge-theme-night').textContent).toContain('Bepul');
-    expect(screen.getByTestId('look-badge-theme-aurora').textContent).toContain('⭐25 · 6 ball');
+    expect(screen.getByTestId('look-badge-theme-aurora').textContent).toContain('⭐25 yoki 6 ball');
     expect(within(screen.getByTestId('look-theme-aurora')).getByTestId('look-lock')).toBeTruthy();
-    expect(screen.getByTestId('look-badge-theme-clay').textContent).toContain('Noyob ⭐50 · 12 ball');
-    expect(screen.getByTestId('look-badge-theme-light').textContent).toContain('⭐25 · 6 ball');
-    expect(screen.getByTestId('look-bundle').textContent).toContain('Hammasi — ⭐149 · 36 ball');
+    expect(screen.getByTestId('look-badge-theme-clay').textContent).toContain('Noyob: ⭐50 yoki 12 ball');
+    expect(screen.getByTestId('look-badge-theme-light').textContent).toContain('⭐25 yoki 6 ball');
+    expect(screen.getByTestId('look-bundle').textContent).toContain('Hammasi: ⭐149 yoki 36 ball');
   });
 
   it('tapping a card tries it on in the live preview without sending a request', async () => {
@@ -174,5 +174,39 @@ describe('Archa ustaxonasi (tree workshop)', () => {
     expect(screen.queryByTestId('look-bundle')).toBeNull();
     expect(screen.getByTestId('look-badge-theme-clay').textContent).toContain('Senda bor');
     expect(screen.queryByTestId('look-lock')).toBeNull();
+  });
+});
+
+describe('Archa ustaxonasi: decision 95 layout', () => {
+  it('has no in-page back arrow (Telegram BackButton only) and the title stays', async () => {
+    mount();
+    await screen.findByTestId('workshop-preview');
+    expect(screen.queryByTestId('workshop-back')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Archa ustaxonasi' })).toBeTruthy();
+  });
+
+  it('labels the sample tree as "Namuna" for a person without a tree', async () => {
+    mount();
+    await screen.findByTestId('workshop-preview');
+    await waitFor(() => expect(screen.getByTestId('workshop-sample').textContent).toContain('Namuna'));
+    expect(screen.getByTestId('workshop-sample').textContent).toContain("Haqiqiy archangda do'stlaringning ismlari ko'rinadi.");
+  });
+
+  it('shows no sample label once the person has a tree', async () => {
+    const base = h.handler;
+    h.handler = async (req) => { const path = new URL(req.url).pathname; if (path === '/v1/trees/me') { calls.push({ method: 'GET', path, body: null }); return json({ id: 't1', title: 'Mening archam', guessCount: 0, level: 'plain' }); } return base(req); };
+    mount();
+    await screen.findByTestId('workshop-preview');
+    await waitFor(() => expect(calls.some((c) => c.path === '/v1/trees/me')).toBe(true));
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByTestId('workshop-sample')).toBeNull();
+  });
+
+  it('an icon-style card shows four real icons, not one repeated glyph', async () => {
+    mount();
+    await screen.findByTestId('workshop-preview');
+    fireEvent.click(screen.getByRole('tab', { name: 'Ikonkalar' }));
+    const card = screen.getByTestId('look-icons-duotone');
+    expect(card.querySelectorAll('svg').length).toBeGreaterThanOrEqual(4);
   });
 });
