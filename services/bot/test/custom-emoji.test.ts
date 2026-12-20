@@ -12,12 +12,11 @@ const TREE = EMOJI_IDS.get('🎄')!;
 const WARN = EMOJI_IDS.get('⚠')!;
 
 /** Emoji deliberately left as plain Unicode (not in the pack). Keep empty unless the owner decides otherwise. */
-const INTENTIONALLY_PLAIN: string[] = ['📢', '🎮', '⚙', '🆘', '🔗', '🛍', '🏁', '📖', '🔄', '🃏', '🎨', '🔁', '🖼', '🎥', '👤', '👇', '📊', '📬', '✖', '🙋', '🔓', '🚫', '🗑', '📨', '🕶', '🚩', '📥', '⌛', '📄'];   // ARCHA.63: the letters box buttons (inbox, cancel, to myself, open, block, delete) have no pack emoji;   // ARCHA.62: the points screens use these; the pack has no picture for them (Telegram shows the Unicode ones), adding them to archajon_emoji is the owner's call
-void 0;   // ARCHA.57: the news button; the pack has no loudspeaker, Telegram shows the Unicode one
+const INTENTIONALLY_PLAIN: string[] = [];   // owner 2026-12-20: the 50 missing pictures were added to archajon_emoji (121), nothing stays plain
 
 describe('custom emoji entities', () => {
-  it('the pack map has the 71 emoji, ids are digit strings, keys carry no variation selector', () => {
-    expect(EMOJI_IDS.size).toBe(71);
+  it('the pack map has the 121 emoji, ids are digit strings, keys carry no variation selector', () => {
+    expect(EMOJI_IDS.size).toBe(121);
     for (const [k, id] of EMOJI_IDS) { expect(id).toMatch(/^\d+$/); expect(k).not.toContain('️'); }
   });
   it('surrogate pairs count as 2 UTF-16 units and later offsets shift accordingly', () => {
