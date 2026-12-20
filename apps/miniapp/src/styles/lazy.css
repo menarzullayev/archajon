@@ -38,6 +38,7 @@
 @source '../ui/SheetImpl.tsx';
 @source '../ui/ToastView.tsx';
 @source '../ui/Toggles.tsx';
+@source '../ui/BalanceHero.tsx';
 
 /* The guess options (night redesign 2026-12-20): frosted rows in the look's chip colour, 2 px border so a pick does not move the text.
    A picked row turns gold. Plain rules (no layer), so the look's border and background shorthands in index.css cannot win over the pick. */
@@ -53,3 +54,8 @@
   box-shadow: var(--look-panel-shadow), inset 0 0 0 1px color-mix(in oklab, var(--c-accent) 30%, transparent); }
 .glass-panel.letter-paper::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, transparent, var(--c-accent) 50%, transparent); }
 .letter-chip { min-height: 2.75rem; border-radius: 999px; font-size: 0.875rem; font-weight: 700; padding-inline: 1rem; }
+/* Points screens (Store, Wallet, Pro; owner decision 36): the gold glow behind a coin, a crown or a pack icon; the best pack's gold frame;
+   the purchase sheet as a glass sheet. Unlayered, like the glass classes, so they win over the utilities of the same element. */
+.gold-disc { background: radial-gradient(circle, color-mix(in oklab, var(--c-accent) 34%, transparent) 0%, transparent 70%); }
+.glass-panel.pack-best { border-color: var(--c-accent); box-shadow: var(--look-panel-shadow), 0 0 24px var(--c-glow); }
+.glass-sheet { background: var(--look-panel-bg-strong); border: var(--look-panel-border); -webkit-backdrop-filter: blur(var(--look-panel-blur)); backdrop-filter: blur(var(--look-panel-blur)); }
