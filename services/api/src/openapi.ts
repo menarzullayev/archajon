@@ -102,7 +102,7 @@ export const Responses = {
   leaderboard: z.object({
     scope:z.enum(['day', 'region', 'friends']).optional(), category: z.enum(['friends', 'gifts', 'points', 'region']).optional(), period: z.enum(['today', 'week', 'all']).optional(), computedAt: date.nullable(),
     me: z.object({ rank: z.number().int().nullable(), score: z.number().int(), treeId: treeId.nullable(), title: z.string().nullable(), listed: z.boolean() }).optional(),
-    entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean() })),
+    entries: z.array(z.object({ rank: z.number().int(), treeId, title: z.string(), level: z.string(), ownerName: z.string(), guessCount: z.number().int(), isMe: z.boolean(), answered: z.boolean().optional().describe('scope=friends only: the caller already answered this tree') })),
   }),
   letterSent: z.object({ id: z.number().int(), createdAt: date, opensAt: date, self: z.boolean(), remaining: z.number().int(), treeRemaining: z.number().int() }),
   lettersSent: z.object({ letters: z.array(z.object({ id: z.number().int(), treeId, recipientName: z.string().nullable(), self: z.boolean(), body: z.string(), createdAt: date, opensAt: date, status: z.enum(['sealed', 'opened']), openedByOwner: z.boolean(), canDelete: z.boolean() })) }),

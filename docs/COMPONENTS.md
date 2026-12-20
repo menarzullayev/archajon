@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 206 |
+| button | 211 |
 | link | 9 |
 | input | 46 |
 | switch | 9 |
 | tab | 1 |
-| text | 595 |
+| text | 606 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 143 |
-| **total** | **1255** |
+| **total** | **1271** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1110,10 +1110,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.purchase-stars` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.screen` | screen | apps/miniapp/src/screens/Store.tsx |  |
 | `store.title` | text | apps/miniapp/src/screens/Store.tsx | uiStoreTitle |
+| `tasks.done` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.done-list` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.done-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksDone |
+| `tasks.friend-tree-button` | button | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.friend-trees` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.friend-trees-list` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.friend-trees-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskFriendTreesTitle |
 | `tasks.gift-card` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.gift-chip` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskGot |
 | `tasks.gift-claim-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiDailyGiftClaim |
-| `tasks.gift-done-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiDailyGiftDone |
+| `tasks.gift-done-badge` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyGiftBadge |
 | `tasks.gift-icon` | image | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.gift-make-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiDailyMake |
 | `tasks.gift-need-tree` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyNeedTree |
@@ -1127,6 +1134,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.invite-sheet-close` | button | apps/miniapp/src/screens/Tasks.tsx | uiClose |
 | `tasks.invite-sheet-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
 | `tasks.list` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.no-friend-trees` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.no-friend-trees-invite` | button | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
+| `tasks.no-friend-trees-list` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskOpenBoard |
+| `tasks.no-friend-trees-text` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskNoFriendTrees |
+| `tasks.open` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.ready` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.ready-list` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.ready-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksReady |
 | `tasks.referral-count` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.referral-count-label` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.referral-count-number` | text | apps/miniapp/src/screens/Tasks.tsx |  |
@@ -1144,15 +1159,16 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.screen` | screen | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-bar` | text | apps/miniapp/src/screens/Tasks.tsx |  |
-| `tasks.task-board-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskOpenBoard |
 | `tasks.task-claim-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskClaim |
-| `tasks.task-claimed-chip` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskClaimed |
+| `tasks.task-claimed-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskClaimed |
 | `tasks.task-done-icon` | image | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.task-friends-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskOpenBoard |
 | `tasks.task-hint` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-how` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.task-letter-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskWriteLetter |
 | `tasks.task-open-icon` | image | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-progress` | text | apps/miniapp/src/screens/Tasks.tsx |  |
-| `tasks.task-reward` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskGot |
+| `tasks.task-share-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskShareTree |
 | `tasks.task-title` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksTitle |
 | `tasks.today-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksToday |

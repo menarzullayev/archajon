@@ -194,13 +194,13 @@ test('tasks: Home shows the gift button, one tap opens the screen with gift, thr
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
   await expect(page.getByTestId('task-friends_guessed_3')).toHaveAttribute('data-state', 'open');
   await expect(page.getByTestId('task-wish_1')).toHaveAttribute('data-state', 'claimed');
-  await expect(page.getByTestId('task-guess_1')).toContainText("1 ta do'stingning archasidagi savollarga javob ber");
+  await expect(page.getByTestId('task-guess_1')).toContainText("1 ta do'stingning archangdagi savollarga javob ber");
   await expect(page.getByTestId('task-guess_1')).toContainText('Qanday bajaraman?');
-  await expect(page.getByTestId('task-guess_1').getByRole('button', { name: 'Reytingni ochish' })).toBeVisible();
+  await expect(page.getByTestId('task-guess_1').getByRole('button', { name: "Do'stlar archasini ko'rish" })).toBeVisible();
   const ref = page.getByTestId('referrals');
   await expect(ref).toContainText('12'); await expect(ref).toContainText('5'); await expect(ref).toContainText('Faqat sonlar');
-  await expect(ref).toContainText('Archangni yechganlar');
-  await expect(ref.getByRole('button', { name: "Do'stlarni taklif qilish" })).toBeVisible();
+  await expect(ref).toContainText('Archangdagi savollarga javob berganlar');
+  await expect(ref.getByRole('button', { name: "Do'stni taklif qilish" })).toBeVisible();
   await expect(ref.locator('[data-name="tasks.invite-reward"]')).toContainText('1 ball');
 });
 
@@ -215,7 +215,7 @@ test('gift: one claim sends one POST even on a double tap, shows the points and 
   const btn = page.getByRole('button', { name: "Sovg'ani olish" });
   await btn.dblclick();
   await expect(page.getByText('+2 ball! Ketma-ket kunlar: 3').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: "Bugungi sovg'a olingan. Ertaga yana kel." })).toBeDisabled();
+  await expect(page.getByTestId('daily-gift')).toContainText('✓ Olingan');
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/gift')).toHaveLength(1);
 });
 
@@ -248,8 +248,8 @@ test('task: claim sends the code once, ledger down (paid:false) says the points 
   }));
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
-  await expect(page.getByTestId('task-friends_guessed_3').getByRole('button')).toHaveCount(0);
-  await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).dblclick();
+  await expect(page.getByTestId('task-friends_guessed_3').getByRole('button', { name: '+1 ballni olish' })).toHaveCount(0);
+  await page.getByTestId('task-guess_1').getByRole('button', { name: '+1 ballni olish' }).dblclick();
   await expect(page.getByText('Sovg\'a saqlandi, ball tez orada qo\'shiladi.').first()).toBeVisible();
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimed');
   expect(seen.posts.filter((p) => p.path === '/v1/me/daily/tasks/claim').map((p) => p.body)).toEqual([{ code: 'guess_1' }]);
@@ -259,7 +259,7 @@ test('task: a server that says the task is incomplete (409) or not today\'s (404
   await mockApi(page, homeWithTasks({ 'POST /v1/me/daily/tasks/claim': { status: 409, json: { error: 'TASK_INCOMPLETE' } } }));
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('home-tasks').click();
-  await page.getByTestId('task-guess_1').getByRole('button', { name: 'Olish: +1' }).click();
+  await page.getByTestId('task-guess_1').getByRole('button', { name: '+1 ballni olish' }).click();
   await expect(page.getByText('Hali tayyor emas. Keyinroq qayta urinib ko\'r.').first()).toBeVisible();
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
 });

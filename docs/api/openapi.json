@@ -6366,6 +6366,10 @@
                           },
                           "isMe": {
                             "type": "boolean"
+                          },
+                          "answered": {
+                            "description": "scope=friends only: the caller already answered this tree",
+                            "type": "boolean"
                           }
                         },
                         "required": [
