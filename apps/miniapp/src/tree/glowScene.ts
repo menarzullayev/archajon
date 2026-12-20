@@ -7,7 +7,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { dressFor, hangingOrder, placesFor, type CelebrateTier, type Friend } from './tiers.ts';
+import { dressFor, friendSlots, hangingOrder, placesFor, type CelebrateTier, type Friend } from './tiers.ts';
 import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
 import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
 import { layoutLabels, type BallLabel } from './labelLayout.ts';
@@ -79,10 +79,10 @@ function treeDots(count: number): { items: Dot[]; garland: number } {
 /** Friend count -> label/ball density tier. */
 const densityOf = (n: number): 0 | 25 | 40 => (n >= 40 ? 40 : n >= 25 ? 25 : 0);
 
-/** Outer ball diameter on screen (px) on a 390 px wide frame: 38 / 32 / 28 px, so the photo inside the 2 px gold rim
- *  is 34 / 28 / 24 px. Larger frames scale up with the width; smaller ones down. */
+/** Outer ball diameter on screen (px) on a 390 px wide frame: 30 / 25 / 22 px (owner 2026-12-20: 38 px hid the tree's shape),
+ *  so the photo inside the 2 px gold rim is 26 / 21 / 18 px. Larger frames scale up with the width; smaller ones down. */
 function ballOuterPx(density: number): number {
-  return density >= 40 ? 28 : density >= 25 ? 32 : 38;
+  return density >= 40 ? 22 : density >= 25 ? 25 : 30;
 }
 
 /** Gold ball texture for friends without a photo (same disc size as the photo balls, with a thin gold rim). */
@@ -344,10 +344,11 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: sparkTex, color: C.gold, size: 0.09, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     group.add(pts); sparks.push({ pts, t0: clock.elapsedTime });
   };
-  const layoutGlass = (from: number): void => {
+  let taken = new Set<number>();   // the places the friends hang on (friendSlots); the glass "?" takes the others
+  const layoutGlass = (): void => {
     glass.forEach((g) => { group.remove(g.o); g.el.remove(); }); glass.length = 0;
     if (!opts.places) return;
-    places.slice(from).forEach((pos, i) => {
+    places.filter((_, k) => !taken.has(k)).forEach((pos, i) => {
       const el = document.createElement('button'); el.type = 'button'; el.className = 'orn-place'; el.textContent = '?';
       el.style.setProperty('--d', `${((i * 1.37) % 6).toFixed(2)}s`); el.style.setProperty('--k', `${(6 + ((i * 2.1) % 5)).toFixed(2)}s`);
       if (placeLabel) el.setAttribute('aria-label', placeLabel);
@@ -369,8 +370,10 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     dress = dressFor(list.length);
     const keep = new Set(order.map((f) => f.key));
     hung.forEach((h, k) => { if (!keep.has(k)) { group.remove(h.o); h.anchor.remove(); disposeHung(h); hung.delete(k); } });
+    const slots = friendSlots(order.length, places.length);
+    taken = new Set(slots);
     order.forEach((f, i) => {
-      const target = places[i]!.clone();
+      const target = places[slots[i]!]!.clone();
       const h = hung.get(f.key);
       if (h) {
         h.target = target;
@@ -403,7 +406,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       applyAvatar(item, f, true);
       layoutDirty = true;
     });
-    layoutGlass(order.length);
+    layoutGlass();
   };
   setFriends(friends, true);
   if (typeof document !== 'undefined' && document.fonts?.ready) {

@@ -8,6 +8,13 @@ export function placesFor(n: number): number {
   return TIER_CAPS.find((c) => n < c) ?? MAX_PLACES;
 }
 
+/** Which of the `cap` places (highest first) the `m` friends take: spread evenly over the whole tree, the best guesser still
+ *  in place 0 (owner 2026-12-20: 10 friends on 15 places all sat at the top in one gold lump, the "?" places below). */
+export function friendSlots(m: number, cap: number): number[] {
+  const n = Math.min(m, cap);
+  return Array.from({ length: n }, (_, i) => Math.floor((i * cap) / n));
+}
+
 /** Decorations unlocked by the number of friends: 5 the garland lights, 15 the snow falls, 25 the star shines, 40 the tree is fully dressed. */
 export interface Dress { garland: boolean; snow: boolean; starRays: boolean; full: boolean }
 export function dressFor(n: number): Dress {
