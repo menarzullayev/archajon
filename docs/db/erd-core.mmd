@@ -41,6 +41,7 @@ erDiagram
     timestamptz deleted_at
     boolean removed_by_moderation
     text visibility
+    integer guess_count
   }
   CORE_TEAM_MEMBERS {
     uuid tree_id PK,FK
@@ -106,12 +107,16 @@ erDiagram
     text budget_note
     text state
     timestamptz created_at
+    text invite_code
+    text title
+    timestamptz reveal_at
   }
   CORE_SANTA_MEMBERS {
     uuid room_id PK,FK
     bigint user_id PK,FK
     bigint target_id FK
     integer draw_round
+    timestamptz joined_at
   }
   CORE_OUTBOX {
     bigserial id PK
@@ -471,6 +476,8 @@ erDiagram
     text asset_path
     integer tree_version UK
     timestamptz created_at
+    bigint views
+    timestamptz last_viewed_at
   }
   CORE_OUTBOX_DELIVERIES {
     bigint outbox_id PK,FK
@@ -702,6 +709,7 @@ erDiagram
     bigint user_id PK
     text source
     timestamptz first_start_at
+    bigint referrer_id
   }
   CORE_SOURCE_PURCHASES {
     text charge_id PK

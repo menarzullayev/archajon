@@ -8,6 +8,7 @@ import { GiftBody, MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTran
 import { GroupGameQuestionsBody, GroupGameRewardBody } from './routes/group-game-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { GiftReplyBody, GiftReplyInternalBody } from './routes/gifts.ts';
+import { SantaCreateBody, SantaExclusionsBody, SantaGroupBody, SantaJoinBody, SantaWishBody } from './santa.ts';
 import { LookBody, LookItemBody } from './routes/looks.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { PlaceBody } from './routes/ornaments.ts';
@@ -226,6 +227,19 @@ export const Responses = {
   /** decision 53: the gifts on the caller's tree and the caller's reply to each; the sender is never part of it */
   gifts: z.object({ gifts: z.array(z.object({ id: z.string().uuid(), giftId: z.string(), createdAt: date, reply: z.object({ text: z.string(), createdAt: date }).nullable() })) }),
   giftReplied: z.object({ id: z.string().uuid(), text: z.string(), createdAt: date }),
+  santaRoom: z.object({
+    id: z.string().uuid(), title: z.string(), inviteCode: z.string(), budgetNote: z.string().nullable(), state: z.enum(['open', 'drawn', 'closed']),
+    isOrganizer: z.boolean(), revealAt: date, revealed: z.boolean(), rounds: z.number().int(),
+    members: z.array(z.object({ userId: z.number().int(), name: z.string(), hasWish: z.boolean() })),
+    myWish: z.string().nullable(), myTarget: z.object({ name: z.string(), wish: z.string().nullable() }).nullable(),
+    pairs: z.array(z.object({ giver: z.string(), target: z.string(), wish: z.string().nullable() })).nullable(),
+    exclusions: z.array(z.tuple([z.number().int(), z.number().int()])).nullable(),
+  }),
+  santaRooms: z.object({ rooms: z.array(z.object({ id: z.string().uuid(), title: z.string(), state: z.enum(['open', 'drawn', 'closed']), isOrganizer: z.boolean(), members: z.number().int(), inviteCode: z.string() })) }),
+  santaWish: z.object({ wish: z.string() }),
+  santaExclusions: z.object({ pairs: z.array(z.tuple([z.number().int(), z.number().int()])) }),
+  santaDrawn: z.object({ round: z.number().int(), members: z.number().int() }),
+  santaGroup: z.object({ roomId: z.string().uuid(), inviteCode: z.string(), title: z.string(), created: z.boolean() }),
   ok,
 };
 
@@ -423,6 +437,15 @@ export const OPS: Op[] = [
     response: z.object({ day: z.string(), kind: z.enum(['guesses', 'invites']), page: z.number().int(), pages: z.number().int(), total: z.number().int(), rows: z.array(z.object({ rank: z.number().int(), name: z.string(), score: z.number().int(), mine: z.boolean() })), me: z.object({ rank: z.number().int(), score: z.number().int() }).nullable() }),
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'post', path: '/internal/funnel', tag: 'internal', summary: 'One anonymised funnel event of the first-start flow (bot, HMAC; tracked=false when ANON_PEPPER is not set)', auth: 'hmac', body: FunnelBody, status: 200, response: Responses.tracked, errors: { ...E(400, 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'get', path: '/v1/santa/rooms', tag: 'santa', summary: 'Qorbobo: the rooms I am in (organiser or member), newest first, at most 50', auth: 'session', status: 200, response: Responses.santaRooms },
+  { method: 'post', path: '/v1/santa/rooms', tag: 'santa', summary: 'Qorbobo: a new room by link (the caller is its organiser and first member); at most 5 open rooms a person, 20 creations an hour', auth: 'session', body: SantaCreateBody, status: 201, response: Responses.santaRoom, errors: { ...E(409, 'ROOM_LIMIT'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'post', path: '/v1/santa/rooms/join', tag: 'santa', summary: 'Qorbobo: join an open room with its invite code (10 characters); an unknown code is 404 like a missing room', auth: 'session', body: SantaJoinBody, status: 200, response: Responses.santaRoom, errors: { ...E(404, 'NOT_FOUND'), ...E(409, 'ROOM_CLOSED', 'ROOM_FULL', 'ALREADY_JOINED'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/santa/rooms/:id', tag: 'santa', summary: 'Qorbobo: the room for a member only (others get 404). Before the reveal: members, my wish, the one I gift with their wish; the organiser also sees exclusions; after the reveal every pair', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.santaRoom, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
+  { method: 'post', path: '/v1/santa/rooms/:id/leave', tag: 'santa', summary: 'Qorbobo: a member leaves an open room (the organiser cannot); my wish and exclusions go with me', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.ok, errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'ORGANIZER_CANNOT_LEAVE', 'ROOM_LOCKED') } },
+  { method: 'put', path: '/v1/santa/rooms/:id/wish', tag: 'santa', summary: 'Qorbobo: my wish, 1-300 characters, checked against the text blocklist; locked after the first draw', auth: 'session', params: { id: 'uuid' }, body: SantaWishBody, status: 200, response: Responses.santaWish, errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'ROOM_LOCKED'), ...E(422, 'TEXT_BLOCKED') } },
+  { method: 'put', path: '/v1/santa/rooms/:id/exclusions', tag: 'santa', summary: 'Qorbobo: the organiser replaces the exclusions (pairs of members who must not gift each other, either way round) before the draw', auth: 'session', params: { id: 'uuid' }, body: SantaExclusionsBody, status: 200, response: Responses.santaExclusions, errors: { ...idErr, ...E(403, 'NOT_ORGANIZER'), ...E(404, 'NOT_FOUND'), ...E(409, 'ROOM_LOCKED'), ...E(422, 'INVALID_PAIR') } },
+  { method: 'post', path: '/v1/santa/rooms/:id/draw', tag: 'santa', summary: 'Qorbobo: the organiser draws (at least 3 members, every wish written, exclusions respected, nobody gifts self); again while drawn and before the reveal = a new round; each member is told privately', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.santaDrawn, errors: { ...idErr, ...E(403, 'NOT_ORGANIZER'), ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_ENOUGH_MEMBERS', 'WISHES_MISSING', 'DRAW_IMPOSSIBLE', 'ROOM_REVEALED') } },
+  { method: 'post', path: '/internal/santa/group-rooms', tag: 'internal', summary: 'Qorbobo: the bot\'s /santa in a group: the group\'s open room (made once, a second /santa answers the same room) and the caller as its member (bot, HMAC)', auth: 'hmac', body: SantaGroupBody, status: 200, response: Responses.santaGroup, errors: { ...E(404, 'GROUP_UNKNOWN', 'NOT_FOUND') } },
 ];
 
 const clean = (s: unknown) => { const { $schema: _drop, ...rest } = s as Record<string, unknown>; return rest; };

@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 56 |
+| screen | 58 |
 | sheet | 20 |
-| button | 212 |
+| button | 219 |
 | link | 9 |
-| input | 46 |
+| input | 52 |
 | switch | 9 |
 | tab | 1 |
-| text | 607 |
+| text | 622 |
 | image | 70 |
-| bot-command | 18 |
-| bot-response | 82 |
-| bot-button | 143 |
-| **total** | **1273** |
+| bot-command | 19 |
+| bot-response | 85 |
+| bot-button | 145 |
+| **total** | **1309** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -280,6 +280,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.privacy` | bot-command | services/bot/src/bot.ts | `privacy` |
 | `bot.cmd.qorbobo` | bot-command | services/bot/src/bot.ts | `qorbobo` |
 | `bot.cmd.sir` | bot-command | services/bot/src/bot.ts | `sirOpen` |
+| `bot.cmd.sovga` | bot-command | services/bot/src/bot.ts | `santaPrivate` |
 | `bot.cmd.start` | bot-command | services/bot/src/bot.ts | `startPitch` |
 | `bot.cmd.stop` | bot-command | services/bot/src/bot.ts | `stopDone` |
 | `bot.cmd.top` | bot-command | services/bot/src/bot.ts | `top` |
@@ -430,6 +431,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.qorbobo.button.start` | bot-button | services/bot/src/views.ts | `btnQorbobo` |
 | `bot.qorbobo.private` | bot-response | services/bot/src/views.ts | `qorboboPrivate` |
 | `bot.qorbobo.text` | bot-response | services/bot/src/views.ts | `qorbobo` |
+| `bot.santa.button.join` | bot-button | services/bot/src/views.ts | `btnSantaJoin` |
+| `bot.santa.button.open` | bot-button | services/bot/src/views.ts | `btnSantaOpen` |
+| `bot.santa.group` | bot-response | services/bot/src/views.ts | `santaGroup` |
+| `bot.santa.join` | bot-response | services/bot/src/views.ts | `santaJoin` |
+| `bot.santa.private` | bot-response | services/bot/src/views.ts | `santaPrivate` |
 | `bot.sir.button.open` | bot-button | services/bot/src/views.ts | `btnSir` |
 | `bot.sir.group` | bot-response | services/bot/src/views.ts | `sirGroup` |
 | `bot.sir.open` | bot-response | services/bot/src/views.ts | `sirOpen` |
@@ -992,6 +998,36 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `region.zone-list` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-panel` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-search-input` | input | apps/miniapp/src/screens/Region.tsx | uiSearch |
+| `santa.body` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.budget` | input | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.code` | input | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.create` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaCreate |
+| `santa.draw` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaRedraw |
+| `santa.empty` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaEmpty |
+| `santa.excl-a` | input | apps/miniapp/src/screens/Santa.tsx | uiSantaPickA |
+| `santa.excl-add` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaAddExcl |
+| `santa.excl-b` | input | apps/miniapp/src/screens/Santa.tsx | uiSantaPickB |
+| `santa.exclusions` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.join` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.join-button` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaJoin |
+| `santa.leave` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaLeave |
+| `santa.list.hint` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaHint |
+| `santa.list.screen` | screen | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.list.title` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaTitle |
+| `santa.members` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.new` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.pairs` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.room-open` | button | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.room.screen` | screen | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.room.title` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaTitle |
+| `santa.rooms` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.state` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.target` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.title` | input | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.wait` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaWait |
+| `santa.wish` | text | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.wish-save` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaSave |
+| `santa.wish-text` | input | apps/miniapp/src/screens/Santa.tsx | uiSantaWishPh |
 | `send.amount-input` | input | apps/miniapp/src/screens/Money.tsx | uiAmount |
 | `send.amount-input-hint` | text | apps/miniapp/src/screens/Money.tsx | uiSendLimit |
 | `send.amount-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiAmount |

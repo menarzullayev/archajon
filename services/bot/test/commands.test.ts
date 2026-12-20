@@ -73,7 +73,7 @@ describe('ARCHA.65 profile script', () => {
     const calls = plan();
     expect(calls).toHaveLength((LANGS.length + 1) * 5 + 1);
     const ruPrivate = calls.find((c) => c.method === 'setMyCommands' && c.params['language_code'] === 'ru' && (c.params['scope'] as { type: string }).type === 'all_private_chats')!;
-    expect((ruPrivate.params['commands'] as { command: string }[]).map((c) => c.command)).toEqual(['start', 'yolka', 'otkrytka', 'pisma', 'ochki', 'top', 'yazyk', 'help', 'paysupport']);
+    expect((ruPrivate.params['commands'] as { command: string }[]).map((c) => c.command)).toEqual(['start', 'yolka', 'otkrytka', 'pisma', 'ochki', 'top', 'yazyk', 'help', 'paysupport', 'podarok']);
     const skipped = plan(['ballar']).find((c) => c.method === 'setMyCommands' && c.params['language_code'] === 'en' && (c.params['scope'] as { type: string }).type === 'all_private_chats')!;
     expect((skipped.params['commands'] as { command: string }[]).map((c) => c.command)).not.toContain('points');
   });

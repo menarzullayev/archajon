@@ -22,6 +22,7 @@ import { registerPointsInternal } from './routes/points-internal.ts';
 import { registerGroupGameInternal } from './routes/group-game-internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
 import { registerGifts } from './routes/gifts.ts';
+import { registerSanta } from './routes/santa.ts';
 import { registerLooks } from './routes/looks.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
@@ -327,6 +328,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerPointsInternal(app, deps);
   registerGroupGameInternal(app, deps);
   registerGifts(app, deps);
+  registerSanta(app, deps);
   registerStatic(app, deps);
   registerLegal(app, deps);
   registerLanding(app, deps);

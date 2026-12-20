@@ -18,7 +18,7 @@ afterAll(async () => { await env.close(); });
 // A owns everything; B is the attacker; C is an ordinary friend of A who wrote a letter and a guess on A's tree.
 const MARK = { name: 'Alisher-Marker-A', title: 'Marker-Tree-A', letter: 'secret-letter-body-of-C', guess: 'Marker-Guess-C' };
 let a: string, b: string, c: string, staff: string;
-let giftId: string, jobId: string, treeId: string, letterId: number, guessId: number, exportId: string, actionId: number, inboxId: number;
+let santaId: string, giftId: string, jobId: string, treeId: string, letterId: number, guessId: number, exportId: string, actionId: number, inboxId: number;
 beforeEach(async () => {
   await reset(env);
   await env.admin`delete from core.group_members`;
@@ -26,6 +26,7 @@ beforeEach(async () => {
   a = await mkUser(env, 1, MARK.name, 'samarqand'); b = await mkUser(env, 2, 'Attacker-B', 'samarqand'); c = await mkUser(env, 3, 'Friend-C', 'samarqand'); staff = await mkUser(env, 9, 'Mod');
   await env.admin`insert into core.admin_users(user_id, role) values (9, 'moderator')`;
   treeId = await mkTree(env, a, CORRECT, MARK.title);
+  santaId = (await call(env, 'POST', '/v1/santa/rooms', { token: a, body: {} })).json.id as string;
   await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: c, body: guessBody([...CORRECT], MARK.guess) });
   guessId = (await env.admin`select id from core.guesses where guesser_id = 3`)[0]!.id as number;
   letterId = (await call(env, 'POST', `/v1/trees/${treeId}/letters`, { token: c, body: { body: MARK.letter } })).json.id;
@@ -88,6 +89,15 @@ const MATRIX: Record<string, Attempt> = {
     after: async () => expect((await env.admin`select count(*)::int as n from core.anon_secrets`)[0]!.n).toBe(0) },
   'get /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: async () => { await internalCall(env, 'POST', '/internal/groups/-1001/members', { userId: 1, title: 'A group', present: true }); return call(env, 'GET', '/v1/groups/-1001/secrets', { token: b }); } },
   'post /v1/me/notifications/:id/read': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/notifications/e${inboxId}/read`, { token: b }) },
+  // Qorbobo: a room is read and changed only by its members (and its organiser for the organiser's acts): a stranger gets 404 everywhere
+  'get /v1/santa/rooms/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/santa/rooms/${santaId}`, { token: b }) },
+  'post /v1/santa/rooms/:id/leave': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/santa/rooms/${santaId}/leave`, { token: b }) },
+  'put /v1/santa/rooms/:id/wish': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'PUT', `/v1/santa/rooms/${santaId}/wish`, { token: b, body: { wish: 'not my room' } }),
+    after: async () => expect(await env.admin`select 1 from core.santa_wishes`).toHaveLength(0) },
+  'put /v1/santa/rooms/:id/exclusions': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'PUT', `/v1/santa/rooms/${santaId}/exclusions`, { token: b, body: { pairs: [[1, 2]] } }),
+    after: async () => expect(await env.admin`select 1 from core.santa_exclusions`).toHaveLength(0) },
+  'post /v1/santa/rooms/:id/draw': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/santa/rooms/${santaId}/draw`, { token: b }),
+    after: async () => expect(await env.admin`select 1 from core.santa_draws`).toHaveLength(0) },
   'post /v1/me/gifts/:id/reply': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/gifts/${giftId}/reply`, { token: b, body: { text: 'not my gift' } }),
     after: async () => expect(await env.admin`select 1 from core.gift_replies`).toHaveLength(0) },
   'get /v1/trees/:treeId/avatars/:guessId': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/trees/${treeId}/avatars/999999`, { token: b }) },

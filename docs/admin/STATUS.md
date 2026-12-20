@@ -170,3 +170,4 @@ Pushlar (har daqiqada API'dan so'raladi, kursor `bot.user_state.data.adminCursor
 
 - 2026-12-19: entry bundle budget 256 -> 260 kB. The shared dictionary that every app bundles got 24 texts x 7 languages for the Mini App's tree ribbon, glass places, home buttons and notifications centre (owner decisions 11-23); measured 257.9 kB.
 - Bundle budget (decision 101, 2026-12-20): admin entry `index-*.js` 170 -> 171 kB gzip. Cause: the shared dictionary (bundled in every language here) got new Mini App topic-picker and question-step texts in 7 languages (uz alone measured 170.009 kB against 170.000). No admin code changed.
+- Bundle budget (Qorbobo, PR #226, 2026-12-21): admin entry `index-*.js` 171 -> 172 kB gzip. Cause: the shared package (bundled in every app) got the Qorbobo error codes and 38 Mini App texts in 7 languages; measured 171.593 kB against 171.000. No admin code changed.
