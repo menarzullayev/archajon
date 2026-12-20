@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 199 |
+| button | 198 |
 | link | 11 |
 | input | 44 |
 | switch | 8 |
 | tab | 1 |
-| text | 574 |
+| text | 577 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1225** |
+| **total** | **1227** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1213,7 +1213,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `wallet.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.title` | text | apps/miniapp/src/screens/Money.tsx | uiWalletTitle |
 | `workshop.apply-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookApply |
-| `workshop.back-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiBack |
 | `workshop.bundle` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.bundle-points-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookAll |
 | `workshop.bundle-stars-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookAll |
@@ -1230,6 +1229,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `workshop.panel` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.preview` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.pro-banner` | text | apps/miniapp/src/screens/Workshop.tsx |  |
+| `workshop.sample-hint` | text | apps/miniapp/src/screens/Workshop.tsx | uiLookSampleHint |
+| `workshop.sample-label` | text | apps/miniapp/src/screens/Workshop.tsx |  |
+| `workshop.sample-title` | text | apps/miniapp/src/screens/Workshop.tsx | uiLookSampleLabel |
 | `workshop.screen` | screen | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.stage` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.tabs` | text | apps/miniapp/src/screens/Workshop.tsx | uiWorkshopTitle |

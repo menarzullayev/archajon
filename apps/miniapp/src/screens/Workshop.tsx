@@ -1,7 +1,7 @@
 import '../styles/lazy.css';
 import {
-  ArrowLeft, Coins, Crown, Diamond, Lightning, LockSimple, Moon, Palette, Shapes, Snowflake, Sparkle, Star, MoonStars,
-  IconContext,
+  Bell, Coins, Crown, Diamond, Gift, Lightning, LockSimple, Moon, Palette, Shapes, Snowflake, Sparkle, Star, MoonStars,
+  IconContext, type IconWeight,
 } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { LOOKS, LOOK_ALL_ITEM, LOOK_CATEGORIES, type LookCategory, type LookSelection, type LookTier } from '@archajon/shared/looks';
@@ -10,13 +10,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure, errorView } from '../api/errors.ts';
-import { looksQuery } from '../api/hooks.ts';
+import { looksQuery, useMyTree } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import type { paths } from '../api/schema.ts';
 import { payInvoice, type PayResult } from '../flows/share.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { iconWeightOf, normalizeLook, normalizeTheme, useLook } from '../look/look.tsx';
+import { ICON_WEIGHTS, iconWeightOf, normalizeLook, normalizeTheme, useLook } from '../look/look.tsx';
 import { haptic } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Tree } from '../tree/Tree.tsx';
@@ -86,18 +86,39 @@ function StarGlyph({ id }: { id: string }) {
   return <Sparkle size={26} aria-hidden />;
 }
 
+/** A small tree silhouette over the theme's own background: the card shows what the tree looks like in that theme. */
+function MiniTree() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden className="absolute bottom-1 left-1/2 h-[62%] -translate-x-1/2">
+      <polygon points="20,4 30,18 10,18" fill="#1f8a72" />
+      <polygon points="20,12 33,28 7,28" fill="#17705e" />
+      <rect x="18" y="28" width="4" height="6" fill="#5b3b24" />
+      <circle cx="20" cy="2.5" r="1.8" fill="#fdbb41" />
+    </svg>
+  );
+}
+
+/** One preview per card: a theme or sky mini picture, the star glyph, four real icons drawn in the icon set's weight, or the other categories' star. */
 function Swatch({ category, id }: { category: LookCategory; id: string }) {
   if (category === 'theme') {
-    return <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-white/20" style={THEME_STYLE[id]}>{id === 'night' && <span className="h-2.5 w-2.5 rounded-full bg-accent shadow-[0_0_10px_#fdbb41]" />}</span>;
+    return <span aria-hidden className="relative block h-[72px] w-full overflow-hidden rounded-2xl border border-white/20" style={THEME_STYLE[id]}>{id !== 'light' && id !== 'glass' ? <MiniTree /> : null}</span>;
   }
   if (category === 'sky') {
-    return <span aria-hidden className="h-12 w-12 shrink-0 rounded-2xl border border-white/15" style={SKY_STYLE[id]} />;
+    return <span aria-hidden className="block h-[72px] w-full overflow-hidden rounded-2xl border border-white/15" style={SKY_STYLE[id]} />;
   }
   if (category === 'star') {
     return <span aria-hidden className={`grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/10 bg-[#04201f] ${id === 'neon' ? 'text-[#7cf7ff] drop-shadow-[0_0_6px_#7cf7ff]' : id === 'crystal' ? 'text-[#bff0ff]' : 'text-accent-text'}`}><StarGlyph id={id} /></span>;
   }
-  // icon sets are Phosphor weights (see look.tsx): one glyph rendered in the chosen weight
-  return <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-white/10 bg-surface-2 text-accent-text"><Star size={26} aria-hidden /></span>;
+  // icon sets: four real icons, each drawn in this set's Phosphor weight (the same mapping the tree uses, look.tsx)
+  const weight: IconWeight = ICON_WEIGHTS[id] ? (ICON_WEIGHTS[id] as IconWeight) : 'duotone';
+  return (
+    <span aria-hidden className="flex h-12 w-full items-center justify-around rounded-2xl border border-white/10 bg-surface-2 text-accent-text">
+      <Star size={22} weight={weight} aria-hidden />
+      <Snowflake size={22} weight={weight} aria-hidden />
+      <Gift size={22} weight={weight} aria-hidden />
+      <Bell size={22} weight={weight} aria-hidden />
+    </span>
+  );
 }
 
 /** Archa ustaxonasi (owner decisions 30, 31): the live 3D tree preview on top, the look catalogue and purchase actions below. */
@@ -108,6 +129,9 @@ export function Workshop() {
   const toast = useToast();
   const { look: applied, applyLook } = useLook();
   const q = useQuery({ ...looksQuery(api) });
+  const tree = useMyTree(true);
+  // a person without a tree sees the sample tree: it is labelled so nobody mistakes it for their own (owner decision 95)
+  const noTree = tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND';
   const [tab, setTab] = useState<LookCategory>('theme');
   const [preview, setPreview] = useState<LookSelection | null>(null);
   const [needPoints, setNeedPoints] = useState(false);
@@ -221,15 +245,17 @@ export function Workshop() {
             <Tree ornaments={samples} fill places={false} intro={0} sky={{ star: selection.star, sky: selection.sky }} />
           </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-edge pt-safe pb-2">
-            <button type="button" data-testid="workshop-back" data-name="workshop.back-button" aria-label={t('uiBack')} title={t('uiBack')} onClick={() => { haptic.select(); navigate(-1); }}
-              className="press glass-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink">
-              <ArrowLeft size={22} aria-hidden className="rtl:-scale-x-100" />
-            </button>
             <h1 data-name="workshop.title" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 leading-tight font-black text-snow [text-shadow:0_2px_10px_rgb(0_0_0/0.35)]">{t('uiWorkshopTitle')}</h1>
           </div>
+          {noTree ? (
+            <div data-testid="workshop-sample" data-name="workshop.sample-label" className="glass-chip pointer-events-none absolute inset-x-3 bottom-2 z-20 rounded-(--radius-base) px-3 py-2 text-center">
+              <p data-name="workshop.sample-title" className="m-0 text-[12px] font-black text-accent-text">{t('uiLookSampleLabel')}</p>
+              <p data-name="workshop.sample-hint" className="m-0 text-[12px] leading-tight font-semibold text-ink">{t('uiLookSampleHint')}</p>
+            </div>
+          ) : null}
         </section>
 
-        <section data-name="workshop.panel" className="workshop-panel relative z-10 flex min-h-0 flex-1 flex-col gap-2 px-edge pt-2 pb-safe">
+        <section data-name="workshop.panel" className="workshop-panel relative z-10 flex min-h-0 flex-1 flex-col justify-start gap-2 px-edge pt-2 pb-safe">
           {pro ? (
             <div data-testid="look-pro-banner" data-name="workshop.pro-banner" className="glass-chip flex shrink-0 items-center justify-center gap-2 rounded-(--radius-base) px-3 py-2 text-[13px] font-bold text-accent-text">
               <Crown size={18} aria-hidden />{t('uiLookProAll')}
@@ -256,7 +282,7 @@ export function Workshop() {
             ))}
           </div>
 
-          <div role="group" aria-label={tabLabel} data-testid={`look-cards-${tab}`} data-name="workshop.cards" className="flex min-h-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-1">
+          <div role="group" aria-label={tabLabel} data-testid={`look-cards-${tab}`} data-name="workshop.cards" className="flex shrink-0 gap-2 overflow-x-auto overflow-y-hidden pb-1">
             {LOOKS[tab].map((def) => {
               const item = itemOf(tab, def.id);
               const chosen = selection[tab] === def.id;
@@ -267,7 +293,7 @@ export function Workshop() {
               return (
                 <button key={def.id} type="button" aria-pressed={chosen} data-testid={`look-${tab}-${def.id}`} data-name={`workshop.${tab}-${def.id}-card`}
                   onClick={() => { haptic.select(); setPreview({ ...selection, [tab]: def.id }); }}
-                  className={`press relative flex w-[118px] shrink-0 flex-col items-center gap-1 rounded-(--radius-base) border p-2 text-center ${chosen ? 'border-accent bg-accent/10' : 'border-line bg-surface/80'}`}>
+                  className={`press relative flex w-[38%] min-w-[104px] max-w-[150px] shrink-0 flex-col items-center gap-1 rounded-(--radius-base) border p-2 text-center ${chosen ? 'border-accent bg-accent/10' : 'border-line bg-surface/80'}`}>
                   <Swatch category={tab} id={def.id} />
                   <span data-name={`workshop.${tab}-${def.id}-name`} className="line-clamp-2 min-h-8 w-full text-[12px] leading-tight font-bold">{t(nameOf(tab, def.id))}</span>
                   <span data-testid={`look-badge-${tab}-${def.id}`} data-name={`workshop.${tab}-${def.id}-badge`} className={`flex items-center justify-center gap-1 text-[10.5px] leading-tight font-bold ${item.tier === 'free' ? 'text-success' : item.owned ? 'text-accent-text' : 'text-ink'}`}>
