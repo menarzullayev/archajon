@@ -20,7 +20,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1180** |
+| **total** | **1182** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
