@@ -1,7 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { signIn } from './api/auth.ts';
 import { ApiFailure } from './api/errors.ts';
 import { api } from './api/index.ts';
+import { setRenewer } from './api/session.ts';
 import { syncTimezone } from './api/timezone.ts';
 import { useI18n } from './i18n/index.tsx';
 import type { TelegramLaunch } from './telegram/index.ts';
@@ -15,6 +17,16 @@ export function BootProvider({ launch, children }: { launch: TelegramLaunch; chi
   const [boot, setBoot] = useState<Boot>({ status: 'pending' });
   const [attempt, setAttempt] = useState(0);
   const { adopt } = useI18n();
+  const qc = useQueryClient();
+  // the same exchange renews an expiring or refused session, then every open screen loads again (owner decision 96)
+  useEffect(() => {
+    if (!launch.initData) return;
+    const initData = launch.initData;
+    setRenewer(async () => {
+      try { await signIn(api, initData, launch.startParam ?? undefined); void qc.invalidateQueries(); return true; } catch { return false; }
+    });
+    return () => setRenewer(null);
+  }, [launch, qc]);
   useEffect(() => {
     let live = true;
     if (!launch.initData) { setBoot({ status: 'no-telegram' }); return; }
