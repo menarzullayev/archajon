@@ -33,7 +33,7 @@ describe('entry and shape of every screen', () => {
     expect(h.tg.sent).toEqual([]);
     expect([e.chatId === e.chatId, e.messageId]).toEqual([true, 55]);
     expect(e.text).toContain('Balans: 12 ball');
-    expect(e.text).toContain("Taklif qilgan do'stlaring: 3 · ulardan ball: 3 ball");
+    expect(e.text).toContain("Taklif qilgan do'stlaring: 3 ta · Ulardan olgan balling: 3 ball");
     expect(e.text).toContain(t('uz', 'ptsProOff'));
     for (const p of POINT_PACKS) expect(e.text).toContain(`\n• ${p.points} ball — ${p.stars} ⭐`);   // decision 71: one pack per line
     expect(e.text).not.toContain('💡');   // the earning hint is only for an empty balance
@@ -54,7 +54,7 @@ describe('entry and shape of every screen', () => {
       await h.deliver(press(person(), 'pts:home'));
       const e = lastEdit();
       expect(e.text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
-      expect(all(e.buttons).find((b) => 'switchInline' in b)).toMatchObject({ style: 'success' });
+      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: '', style: 'success' })]);   // decision 72: first row
       await h.deliver(press(person(), 'pts:spend'));
       expect(lastEdit().text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
     } finally {

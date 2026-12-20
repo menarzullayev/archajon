@@ -56,7 +56,11 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
     const empty = h.balance === 0;
     return {
       text: fill(t(l, 'ptsHome'), { bal: pts(l, h.balance), n: h.referral.count, pts: pts(l, h.referral.points), pro, prices, earn: empty ? `\n\n${earnHint(l)}` : '' }),
-      buttons: [[b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')], [empty ? { ...invite(l), style: 'success' } : invite(l)], [back(l, 'pts:back')]],
+      buttons: [
+        // decision 72: at 0 points the green invite button is the first row, otherwise it stays above "back"
+        ...(empty ? [[{ ...invite(l), style: 'success' as const }]] : []),
+        [b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')],
+        ...(empty ? [] : [[invite(l)]]), [back(l, 'pts:back')]],
     };
   }
 
