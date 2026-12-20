@@ -4908,6 +4908,8 @@ export interface operations {
                             ownerName: string;
                             guessCount: number;
                             isMe: boolean;
+                            /** @description scope=friends only: the caller already answered this tree */
+                            answered?: boolean;
                         }[];
                     };
                 };
