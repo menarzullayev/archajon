@@ -272,7 +272,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
         </button>
         <Button key={hint} variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{t('uiHomeCreate')}</Button>
         <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
-          {([['time', 'uiPromiseTime'], ['free', 'uiPromiseFree'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
+          {([['time', 'uiPromiseTime'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
             <li key={k} className="inline-flex list-none items-center gap-1 whitespace-nowrap">
               <img src={emoji(img)} alt="" width={18} height={18} />{t(k)}
             </li>

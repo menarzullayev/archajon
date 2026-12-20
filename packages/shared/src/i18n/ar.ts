@@ -421,7 +421,6 @@ export const ar: Record<Key, string> = {
   uiUnitMinutes: 'دقيقة',
   uiUnitSeconds: 'ثانية',
   uiPromiseTime: 'دقيقة واحدة',
-  uiPromiseFree: 'مجاني',
   uiPromiseAnon: 'مجهول الهوية',
   uiIntroSkip: 'تخطي',
   uiScreenMode: 'ملء الشاشة',

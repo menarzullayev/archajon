@@ -424,7 +424,6 @@ export const ru: Record<Key, string> = {
   uiUnitMinutes: 'мин',
   uiUnitSeconds: 'сек',
   uiPromiseTime: '1 минута',
-  uiPromiseFree: 'Бесплатно',
   uiPromiseAnon: 'Анонимно',
   uiIntroSkip: 'Пропустить',
   uiScreenMode: 'Полный экран',

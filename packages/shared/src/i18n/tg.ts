@@ -423,7 +423,6 @@ export const tg: Record<Key, string> = {
   uiUnitMinutes: 'дақ',
   uiUnitSeconds: 'сония',
   uiPromiseTime: '1 дақиқа',
-  uiPromiseFree: 'Ройгон',
   uiPromiseAnon: 'Беном',
   uiIntroSkip: 'Гузаштан',
   uiScreenMode: 'Экрани пурра',
