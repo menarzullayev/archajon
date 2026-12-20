@@ -76,6 +76,7 @@ const MATRIX: Record<string, Attempt> = {
   'get /v1/jobs/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/jobs/${jobId}`, { token: b }) },
   'get /v1/jobs/:id/file': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/jobs/${jobId}/file`, { token: b }) },
   'get /v1/me/export/:id/download': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/me/export/${exportId}/download`, { token: b }) },
+  'post /v1/me/export/:id/send': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/export/${exportId}/send`, { token: b }) },
   'post /v1/moderation/:id/appeal': { ...forbidden('APPEAL_FORBIDDEN'), run: () => call(env, 'POST', `/v1/moderation/${actionId}/appeal`, { token: b, body: { body: 'I am not the person affected by this' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.moderation_appeals`)[0]!.n).toBe(0) },
   'post /v1/admin/appeals/:id/decision': { ...forbidden('NOT_MODERATOR'), run: () => call(env, 'POST', '/v1/admin/appeals/1/decision', { token: b, body: { accept: true } }) },

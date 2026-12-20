@@ -15,7 +15,7 @@ const ring = parseKeyRing(JSON.stringify({ current: 1, keys: { 1: randomBytes(32
 let env: Env;
 const oidc = new FakeOidc();
 const avatars = new FakeAvatars();
-beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc, avatars }); });
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc, avatars, documents: { send: async () => 'sent' } }); });
 afterAll(async () => { await env.close(); });
 
 const seen = new Set<string>();
@@ -146,6 +146,7 @@ describe('response contract', () => {
     await env.admin`update core.data_exports set status = 'ready', ready_at = now(), expires_at = now() + interval '6 days', asset_path = ${`exports/${ex.json.id}.json`}, bytes = 2 where id = ${ex.json.id}`;
     writeFileSync(join(media, 'exports', `${ex.json.id}.json`), '{}');
     await hit('get', '/v1/me/export/:id/download', { token: guest, path: { id: ex.json.id } });
+    await hit('post', '/v1/me/export/:id/send', { token: guest, path: { id: ex.json.id } });
 
     // bot -> api, then the group secrets that depend on it
     await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });

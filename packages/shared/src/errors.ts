@@ -83,6 +83,8 @@ export const ERRORS = {
   NOT_READY: e(409, 'errNotReady', 'api'),
   REGION_REQUIRED: e(409, 'errRegionRequired', 'api'),
   EXPORT_EXPIRED: e(410, 'errExpired', 'api'),
+  BOT_CHAT_UNAVAILABLE: e(409, 'uiExportSendBlocked', 'api'),   // decision 90: the bot cannot write to the person yet (no /start)
+  SEND_FAILED: e(502, 'uiErrorTitle', 'api'),
   NOT_CONFIGURED: e(503, 'errNotReady', 'api'),
   MAINTENANCE: e(503, 'errMaintenance', 'api'),
   PAYMENT_UNAVAILABLE: e(502, 'errPaymentUnavailable', 'api'),

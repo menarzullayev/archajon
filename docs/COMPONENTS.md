@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 193 |
+| button | 192 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 544 |
-| image | 71 |
+| text | 543 |
+| image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1182** |
+| **total** | **1179** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -521,7 +521,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.topic-pick` | text | apps/miniapp/src/screens/Create.tsx | uiTopicPick |
 | `create.topic-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
 | `create.topic-title` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
-| `data.delete-ask` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAccountAsk |
+| `data.delete-ask` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAskGrace |
 | `data.delete-button` | button | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
 | `data.delete-cancel-button` | button | apps/miniapp/src/screens/Account.tsx | uiCancel |
 | `data.delete-card` | text | apps/miniapp/src/screens/Account.tsx |  |
@@ -529,20 +529,18 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `data.delete-dialog` | sheet | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
 | `data.delete-dialog-cancel-button` | button | apps/miniapp/src/screens/Account.tsx | uiCancel |
 | `data.delete-dialog-confirm-button` | button | apps/miniapp/src/screens/Account.tsx | uiConfirmDeleteYes |
-| `data.delete-dialog-description` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAccountAsk |
+| `data.delete-dialog-description` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAskGrace |
 | `data.delete-dialog-title` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
 | `data.delete-pending` | text | apps/miniapp/src/screens/Account.tsx | uiDeletePending |
 | `data.delete-title` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
 | `data.export-button` | button | apps/miniapp/src/screens/Account.tsx | uiExportReq |
 | `data.export-card` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `data.export-download-button` | button | apps/miniapp/src/screens/Account.tsx | uiExportDownload |
-| `data.export-empty` | text | apps/miniapp/src/screens/Account.tsx | uiEmptyGeneric |
-| `data.export-empty-art` | image | apps/miniapp/src/screens/Account.tsx |  |
-| `data.export-empty-text` | text | apps/miniapp/src/screens/Account.tsx | uiEmptyGeneric |
+| `data.export-empty` | text | apps/miniapp/src/screens/Account.tsx | uiEmptyExport |
 | `data.export-hint` | text | apps/miniapp/src/screens/Account.tsx | uiExportHint |
 | `data.export-item` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `data.export-item-text` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `data.export-list` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `data.export-send-button` | button | apps/miniapp/src/screens/Account.tsx | uiExportSendButton |
 | `data.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `data.title` | text | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
 | `error.art` | image | apps/miniapp/src/ui/States.tsx |  |
@@ -884,7 +882,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.balance-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.blocked-row` | button | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
 | `profile.data-row` | button | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
-| `profile.delete-row` | button | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
 | `profile.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `profile.hero` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.language-row` | button | apps/miniapp/src/screens/Account.tsx | uiLanguage |

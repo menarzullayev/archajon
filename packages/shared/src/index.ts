@@ -20,3 +20,4 @@ export * from './uz-grammar.js';
 export * from './link-letter.js';
 export * from './time.js';
 export * from './features.js';
+export * from './deletion.js';

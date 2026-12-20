@@ -27,6 +27,8 @@ export interface Deps {
   botLanguage?: import('./admin/ports.ts').BotLanguage;
   /** Owner decision 32: Telegram profile photos of guessers. Absent = every avatar answers 404 (no photo). */
   avatars?: import('./avatars.ts').AvatarPort;
+  /** decision 90: the export file to the person's bot chat. Absent = POST .../send answers 503. */
+  documents?: import('./documents.ts').DocumentPort;
 }
 /** `gateOpen`: this caller has accepted the terms and declared an allowed age. False only on the few read-only routes the gate leaves open (GATE_OPEN_READ). */
 export type AppEnv = { Variables: { userId: number; gateOpen: boolean } };

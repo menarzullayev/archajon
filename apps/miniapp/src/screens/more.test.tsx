@@ -338,7 +338,7 @@ describe('region and data', () => {
     mount('/data');
     fireEvent.click(await screen.findByRole('button', { name: "Hisobni o'chirish" }));
     expect(calls.some((c) => c.method === 'POST' && c.path === '/v1/me/deletion')).toBe(false);
-    fireEvent.click(await screen.findByRole('button', { name: "Ha, o'chirish" }));
+    fireEvent.click(await screen.findByRole('button', { name: "O'chirish so'rovini yuborish" }));
     await screen.findByText(/O'chirish so'raldi/);
     fireEvent.click(screen.getByRole('button', { name: 'Bekor qilish' }));
     await screen.findByRole('button', { name: "Hisobni o'chirish" });
