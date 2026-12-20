@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, TreeEvergreen, Trash, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
+import { useBackButton } from '../telegram/useBackButton.ts';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
 import { API_BASE, BOT_USERNAME } from '../config.ts';
@@ -240,12 +241,29 @@ export function About() {
   );
 }
 
-/** Stitch 08: restrictions on my account and an appeal (GET /v1/me/moderation, POST /v1/moderation/{id}/appeal). */
+/** Stitch 08 + decision 87: the account status from GET /v1/me/moderation and the restriction flag of the session. Three states: appeal pending, restricted (with the appeal form), active. */
+type Restriction = { id: number; kind: string; reason: string; expiresAt: string | null; createdAt: string; appealStatus: string | null };
+
+function RestrictionFacts({ a }: { a: Restriction }) {
+  const { t } = useI18n();
+  return (
+    <dl data-name="blocked.action-facts" className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      <dt className="text-muted">{t('uiFactReason')}</dt><dd className="m-0 text-end font-semibold">{a.reason}</dd>
+      <dt className="text-muted">{t('uiFactStart')}</dt><dd className="m-0 text-end font-semibold">{new Date(a.createdAt).toLocaleDateString()}</dd>
+      <dt className="text-muted">{t('uiFactEnds')}</dt><dd className="m-0 text-end font-semibold">{a.expiresAt ? new Date(a.expiresAt).toLocaleDateString() : t('uiBlockPermanent')}</dd>
+      <dt className="text-muted">{t('uiFactAppealNo')}</dt><dd className="m-0 text-end font-semibold tabular-nums">#{a.id}</dd>
+      <dt className="text-muted">{t('uiFactStatus')}</dt><dd className="m-0 text-end font-semibold">{a.appealStatus ?? '—'}</dd>
+    </dl>
+  );
+}
+
 export function Blocked() {
   const { t } = useI18n();
   const { boot } = useBoot();
   const toast = useToast();
   const qc = useQueryClient();
+  const navigate = useNavigate();
+  useBackButton(() => navigate('/profile', { replace: true }));
   const q = useQuery({ ...moderationQuery(api), enabled: boot.status === 'ready' });
   const [text, setText] = useState('');
   const appeal = useMutation({
@@ -253,34 +271,47 @@ export function Blocked() {
     onSuccess: async () => { haptic.notify('success'); toast(t('uiAppealSent'), 'success'); setText(''); await qc.invalidateQueries({ queryKey: ['me', 'moderation'] }); },
     onError: (e) => toast(t(e instanceof ApiFailure && e.status === 409 ? 'uiAppealSent' : 'uiErrorTitle'), 'error'),
   });
+  const restricted = boot.status === 'ready' && boot.restricted === true;
   return (
     <Authed>
-      <Screen name="blocked" title={t('uiBlockedTitle')} hint={t('uiBlockedBody')}>
+      <Screen name="blocked" title={t('uiBlockedTitle')}>
         <Q q={q}>{(d) => {
-          if (d.actions.length === 0) return <EmptyState name="blocked.empty" text={t('uiNoRestrictions')} />;
-          const open = d.actions.find((a) => a.appealStatus === null);
+          const pending = d.actions.find((a) => a.appealStatus === 'open');
+          const ban = d.actions.find((a) => a.kind === 'ban') ?? d.actions[0];
+          const appealable = ban && ban.appealStatus === null ? ban : undefined;
+          if (pending) {
+            return (
+              <Card name="blocked.pending" className="flex flex-col gap-3">
+                <p data-name="blocked.pending-text" className="m-0 font-heading text-h4 font-bold">{t('uiHisobPending')}</p>
+                <RestrictionFacts a={pending} />
+              </Card>
+            );
+          }
+          if (restricted) {
+            return (
+              <>
+                <div aria-hidden data-name="blocked.lock-icon" className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name="lock" size={44} /></div>
+                <Card name="blocked.restricted" className="flex flex-col gap-3">
+                  <p data-name="blocked.restricted-text" className="m-0 font-heading text-h4 font-bold">{t('uiHisobRestricted')}</p>
+                  <p className="m-0 text-sm text-muted">{t('uiBlockedBody')}</p>
+                  {ban && <RestrictionFacts a={ban} />}
+                  <p data-name="blocked.limits" className="m-0 text-sm">{t('uiHisobLimits')}</p>
+                </Card>
+                {appealable && (
+                  <div data-name="blocked.appeal" className="flex flex-col gap-2">
+                    <label htmlFor="appeal" data-name="blocked.appeal-label" className="font-semibold">{t('uiAppealLabel')}</label>
+                    <textarea id="appeal" data-name="blocked.appeal-input" value={text} rows={5} maxLength={1000} onChange={(e) => setText(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
+                    <Button name="blocked.appeal-send-button" variant="accent" disabled={text.trim().length < 5 || appeal.isPending} onClick={() => appeal.mutate(appealable.id)}>{t('uiAppealSend')}</Button>
+                  </div>
+                )}
+                <Group name="blocked.legal-group"><LegalLinks /></Group>
+              </>
+            );
+          }
           return (
             <>
-              <div aria-hidden data-name="blocked.lock-icon" className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name="lock" size={44} /></div>
-              {d.actions.map((a) => (
-                <Card key={a.id} name="blocked.action-card" className="flex flex-col gap-3">
-                  <p data-name="blocked.action-kind" className="m-0 font-heading font-bold">{a.kind}</p>
-                  <dl data-name="blocked.action-facts" className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                    <dt className="text-muted">{t('uiFactReason')}</dt><dd className="m-0 text-end font-semibold">{a.reason}</dd>
-                    <dt className="text-muted">{t('uiFactEnds')}</dt><dd className="m-0 text-end font-semibold">{a.expiresAt ? new Date(a.expiresAt).toLocaleDateString() : t('uiBlockPermanent')}</dd>
-                    <dt className="text-muted">{t('uiFactAppealNo')}</dt><dd className="m-0 text-end font-semibold tabular-nums">#{a.id}</dd>
-                    <dt className="text-muted">{t('uiFactStatus')}</dt><dd className="m-0 text-end font-semibold">{a.appealStatus ?? '—'}</dd>
-                  </dl>
-                </Card>
-              ))}
-              {open && (
-                <div data-name="blocked.appeal" className="flex flex-col gap-2">
-                  <label htmlFor="appeal" data-name="blocked.appeal-label" className="font-semibold">{t('uiAppealLabel')}</label>
-                  <textarea id="appeal" data-name="blocked.appeal-input" value={text} rows={5} maxLength={1000} onChange={(e) => setText(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
-                  <Button name="blocked.appeal-send-button" variant="accent" disabled={text.trim().length < 5 || appeal.isPending} onClick={() => appeal.mutate(open.id)}>{t('uiAppealSend')}</Button>
-                </div>
-              )}
-              <Group name="blocked.legal-group"><LegalLinks /></Group>
+              <div aria-hidden data-name="blocked.lock-icon" className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-surface-2 text-accent-text"><ShieldCheck size={44} /></div>
+              <p data-name="blocked.active-text" className="m-0 text-center font-heading text-h4 font-bold">{t('uiHisobActive')}</p>
             </>
           );
         }}</Q>

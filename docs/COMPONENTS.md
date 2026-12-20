@@ -15,8 +15,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 540 |
-| image | 72 |
+| text | 541 |
+| image | 71 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
@@ -156,19 +156,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai.kinds` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiTitle |
-| `blocked.action-card` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.action-facts` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `blocked.action-kind` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `blocked.active-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobActive |
 | `blocked.appeal` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.appeal-input` | input | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.appeal-label` | text | apps/miniapp/src/screens/Account.tsx | uiAppealLabel |
 | `blocked.appeal-send-button` | button | apps/miniapp/src/screens/Account.tsx | uiAppealSend |
-| `blocked.empty` | text | apps/miniapp/src/screens/Account.tsx | uiNoRestrictions |
-| `blocked.empty-art` | image | apps/miniapp/src/screens/Account.tsx |  |
-| `blocked.empty-text` | text | apps/miniapp/src/screens/Account.tsx | uiNoRestrictions |
-| `blocked.hint` | text | apps/miniapp/src/screens/Account.tsx | uiBlockedBody |
 | `blocked.legal-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `blocked.limits` | text | apps/miniapp/src/screens/Account.tsx | uiHisobLimits |
 | `blocked.lock-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
+| `blocked.pending` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `blocked.pending-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobPending |
+| `blocked.restricted` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `blocked.restricted-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobRestricted |
 | `blocked.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.title` | text | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
 | `board.empty` | text | apps/miniapp/src/screens/Board.tsx | uiBoardEmpty |
