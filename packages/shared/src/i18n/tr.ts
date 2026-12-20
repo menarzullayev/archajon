@@ -698,7 +698,7 @@ export const tr: Record<Key, string> = {
   ptsProActive: "⭐ Stars aboneliğiniz etkin ve kendiliğinden yenilenir. Puanla uzatmanıza gerek yok.",
   ptsOwned: "Buna zaten sahipsiniz.",
   ptsError: "Şu anda açılamadı. Biraz sonra tekrar deneyin.",
-  ptsBuyTitle: "⭐ Puan satın al\n\nBir paket seç. Ödeme Telegram Stars ile. Ödeme başarıyla tamamlanınca puanlar bakiyene eklenir.",
+  ptsBuyTitle: "⭐ Puan satın al\n\nBir paket seç ve Telegram Stars ile öde. Ödeme başarıyla tamamlanınca puanlar bakiyene eklenir.\nTasarruf oranı 5 puanlık pakete göre hesaplanır.",
   btnPtsPack: "{points} puan — ⭐{stars}",
   btnPtsPackSave: "{p} · −{pct}%",
   ptsBestValue: "🔥 En avantajlı",

@@ -701,7 +701,7 @@ export const en: Record<Key, string> = {
   ptsProActive: "⭐ Your Stars subscription is active and renews by itself. No need to extend it with points.",
   ptsOwned: "You already have this.",
   ptsError: "Could not open this right now. Please try again in a moment.",
-  ptsBuyTitle: "⭐ Buy points\n\nChoose a pack. You pay with Telegram Stars. Once the payment goes through, the points are added to your balance.",
+  ptsBuyTitle: "⭐ Buy points\n\nChoose a pack and pay with Telegram Stars. Once the payment goes through, the points are added to your balance.\nSavings are measured against the 5-point pack.",
   btnPtsPack: "{points} points — ⭐{stars}",
   btnPtsPackSave: "{p} · −{pct}%",
   ptsBestValue: "🔥 Best value",

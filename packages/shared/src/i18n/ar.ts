@@ -698,7 +698,7 @@ export const ar: Record<Key, string> = {
   ptsProActive: "⭐ اشتراك Stars لديك فعّال ويتجدد تلقائيًا. لا حاجة لتمديده بالنقاط.",
   ptsOwned: "لديك هذا بالفعل.",
   ptsError: "تعذّر الفتح الآن. حاول مرة أخرى بعد قليل.",
-  ptsBuyTitle: "⭐ شراء النقاط\n\nاختر باقة. الدفع عبر Telegram Stars. بعد إتمام الدفع بنجاح تُضاف النقاط إلى رصيدك.",
+  ptsBuyTitle: "⭐ شراء النقاط\n\nاختر باقة وادفع عبر Telegram Stars. بعد إتمام الدفع بنجاح تُضاف النقاط إلى رصيدك.\nيُحسب التوفير مقارنةً بباقة 5 نقاط.",
   btnPtsPack: "{points} نقطة — ⭐{stars}",
   btnPtsPackSave: "{p} · −{pct}%",
   ptsBestValue: "🔥 الأوفر",
