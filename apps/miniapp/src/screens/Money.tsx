@@ -2,7 +2,7 @@ import '../styles/lazy.css';
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowCounterClockwise, ArrowDownLeft, ArrowUpRight, CheckCircle, ClockCounterClockwise, Crown, PaperPlaneTilt, Storefront, Ticket, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import { POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS, SEND_POINTS_DAILY_LIMIT } from '@archajon/shared/prices';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../ui/Radio.tsx';
 import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';

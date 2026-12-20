@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../../ui/Radio.tsx';
 import * as Switch from '@radix-ui/react-switch';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CaretRight, CheckCircle, EyeSlash, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
@@ -161,7 +161,10 @@ export function ScreenModeRow() {
   const LABEL = { tree: 'uiScreenModeTree', all: 'uiScreenModeAll', off: 'uiScreenModeOff' } as const;
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
-      <span id="screen-mode" data-name="settings.screen-mode-label" className="font-semibold">{t('uiScreenMode')}</span>
+      <div>
+        <span id="screen-mode" data-name="settings.screen-mode-label" className="block font-semibold">{t('uiScreenMode')}</span>
+        <p data-name="settings.screen-mode-hint" className="m-0 text-sm text-muted">{t('uiScreenModeHint')}</p>
+      </div>
       <Radio.Root value={mode} onValueChange={(v) => pick(v as ScreenMode)} aria-labelledby="screen-mode" data-name="settings.screen-mode-toggle" className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
         {(['tree', 'all', 'off'] as const).map((m) => (
           <Radio.Item key={m} value={m} data-name={`settings.screen-mode-${m}`} className="press min-h-12 rounded-full px-1 text-sm font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(LABEL[m])}</Radio.Item>

@@ -1,5 +1,5 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../ui/Radio.tsx';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -61,6 +61,8 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
   const zoneNow = zone ?? saved.timezone;
   const zoneMatches = useMemo(() => allZones().filter((z) => z.toLocaleLowerCase('en').includes(zoneQuery.trim().toLocaleLowerCase('en'))).slice(0, ZONE_LIST_MAX), [zoneQuery]);
   const regionNow = region ?? saved.region;
+  // Uzbekistan needs a region (or "Boshqa") before saving; other countries save the time zone alone (owner decision 86)
+  const canSave = country !== 'UZ' || regionNow !== null;
   const device = deviceTimezone() ?? '';
   const detectedUz = device === 'Asia/Tashkent' || device === 'Asia/Samarkand';
 
@@ -73,12 +75,12 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
       if (zone && zone !== saved.timezone) body.timezone = zone;
       if (Object.keys(body).length) await unwrap(api.PUT('/v1/me', { body }));
     },
-    onSuccess: async () => { haptic.notify('success'); toast(t('uiRegionSaved'), 'success'); await qc.invalidateQueries({ queryKey: ['me'] }); await qc.invalidateQueries({ queryKey: ['leaderboard'] }); navigate('/board', { replace: true }); },
+    onSuccess: async () => { haptic.notify('success'); toast(t('uiRegionSaved'), 'success'); await qc.invalidateQueries({ queryKey: ['me'] }); await qc.invalidateQueries({ queryKey: ['leaderboard'] }); navigate('/profile', { replace: true }); },
   });
   if (save.error) return <ErrorState error={save.error} onRetry={() => save.reset()} />;
 
   return (
-    <Screen name="region" title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button name="region.done-button" variant="accent" busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
+    <Screen name="region" title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button name="region.done-button" variant="accent" disabled={!canSave} busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
       <input type="search" data-name="region.search-input" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
         className="glass-chip min-h-(--size-input) w-full rounded-full px-5 text-lg outline-none focus-visible:border-accent" />
       <Radio.Root value={country} onValueChange={setCountry} aria-label={t('uiWhereFrom')} className="flex flex-col gap-2">
@@ -91,7 +93,20 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
         ))}
       </Radio.Root>
 
-      <div data-name="region.zone-panel" className="glass-panel flex items-center justify-between gap-3 px-4 py-3">
+      {country === 'UZ' ? (
+        <>
+          <p data-name="region.region-title" className="m-0 font-heading font-bold">{t('uiRegionTitle')}</p>
+          <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region | 'other')} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
+            {REGIONS.map((r) => <ChoiceRow key={r} name={`region.region-${r}`} value={r} glass>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
+            <ChoiceRow name="region.region-other" value="other" glass>{t('uiRegionOther')}</ChoiceRow>
+          </Radio.Root>
+        </>
+      ) : (
+        <p data-name="region.only-uz-note" className="m-0 text-sm text-muted">{t('uiRegionOnlyUz')}</p>
+      )}
+
+      {/* the time zone is a secondary row at the bottom: it follows the country and region (owner decision 86) */}
+      <div data-name="region.zone-panel" className="flex items-center justify-between gap-3 px-1 py-2">
         <p data-name="region.zone-line" className="m-0 text-sm text-muted">{t('uiTimezoneLine', { zone: zoneNow.replaceAll('_', ' ') })}</p>
         <button type="button" data-name="region.zone-change-button" onClick={() => setZoneOpen((o) => !o)} aria-expanded={zoneOpen} className="press min-h-12 px-2 font-semibold text-accent-text">{t('uiChange')}</button>
       </div>
@@ -106,18 +121,8 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
           </ul>
         </div>
       )}
-
-      {country === 'UZ' ? (
-        <>
-          <p data-name="region.region-title" className="m-0 font-heading font-bold">{t('uiRegionTitle')}</p>
-          <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region | 'other')} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
-            {REGIONS.map((r) => <ChoiceRow key={r} name={`region.region-${r}`} value={r} glass>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
-            <ChoiceRow name="region.region-other" value="other" glass>{t('uiRegionOther')}</ChoiceRow>
-          </Radio.Root>
-        </>
-      ) : (
-        <p data-name="region.only-uz-note" className="m-0 text-sm text-muted">{t('uiRegionOnlyUz')}</p>
-      )}
+      {/* room for the pinned "Tayyor" footer: the last row stays above it, safe area included */}
+      <div aria-hidden className="h-[calc(7rem+env(safe-area-inset-bottom,0px))] shrink-0" />
     </Screen>
   );
 }

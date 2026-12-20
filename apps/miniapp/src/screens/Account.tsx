@@ -1,6 +1,6 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CaretRight, Coins, Database, EnvelopeSimple, FileText, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, TreeEvergreen, Trash, Trophy } from '@phosphor-icons/react';
+import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, TreeEvergreen, Trash, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
@@ -59,12 +59,11 @@ export function Profile() {
           </section>
         )}</Q>
         <GlassGroup name="profile.preferences-group">
-          {/* SLOT language (P1): a language row fits here; today it is the Settings page */}
+          {/* the sound, music and theme rows live only in Settings (decision 85) */}
           <NavRow name="profile.language-row" icon={GlobeHemisphereWest} label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings')} />
           <NavRow name="profile.region-row" icon={MapPin} label={t('uiRegionTitle')} value={me.data?.region && regionKey(me.data.region) ? t(regionKey(me.data.region)!) : t('uiRegionPick')} onClick={() => navigate('/region')} />
-          <SoundRow />
-          {/* SLOT theme (P1): a theme row fits here; the dark/light segment is below */}
-          <ThemeRow />
+          {/* the sound, music and theme rows live only in Settings (decision 85) */}
+          <NavRow name="profile.settings-row" icon={Gear} label={t('uiSettingsTitle')} onClick={() => navigate('/settings')} />
         </GlassGroup>
         <GlassGroup name="profile.menu-group">
           <NavRow name="profile.wallet-row" icon={Storefront} label={t('uiWalletTitle')} onClick={() => navigate('/wallet')} />

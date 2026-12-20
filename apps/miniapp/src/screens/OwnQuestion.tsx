@@ -1,4 +1,4 @@
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../ui/Radio.tsx';
 import { useState } from 'react';
 import { ownOk } from '../flows/draft.ts';
 import { useI18n } from '../i18n/index.tsx';

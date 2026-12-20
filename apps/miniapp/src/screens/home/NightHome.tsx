@@ -122,7 +122,7 @@ function Countdown({ now }: { now: number }) {
   const parts = final ? [p.minutes, p.seconds] : [p.days, p.hours, p.minutes, p.seconds];
   return (
     <div role="timer" data-name="night-home.countdown-timer" aria-label={`${t('uiToNewYear')}: ${parts.map((n, i) => `${n} ${t(units[i]!)}`).join(' ')}`} className="flex w-full flex-col items-center gap-1.5">
-      <div aria-hidden dir="ltr" className="flex gap-2">
+      <div aria-hidden className="flex gap-2">
         {parts.map((n, i) => (
           <div key={units[i]} className={`flex flex-col items-center rounded-2xl border px-2 py-1.5 ${final ? 'min-w-20 border-accent/60 bg-accent/10' : 'min-w-15 border-white/15 bg-white/8'}`}>
             <span key={n} className={`tick font-heading leading-none font-black tabular-nums ${final ? 'text-3xl text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]' : 'text-xl'}`}>{String(n).padStart(2, '0')}</span>

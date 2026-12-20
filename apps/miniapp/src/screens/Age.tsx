@@ -1,5 +1,5 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../ui/Radio.tsx';
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useI18n } from '../i18n/index.tsx';
