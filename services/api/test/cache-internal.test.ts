@@ -74,7 +74,8 @@ const internal = (method: string, path: string, body?: unknown, o: { ts?: number
 describe('internal endpoints for the bot', () => {
   it('tree summaries need a valid signature inside the 30 s window; unknown and deleted trees are 404', async () => {
     await guessAs(guest);
-    expect((await internal('GET', '/internal/users/1/tree')).json).toEqual({ treeId, title: 'Mening archam', guessCount: 1, ownerId: 1, ownerName: null });
+    // decision 58: the own-tree summary also names the best guesser and the next level (the by-id route below does not)
+    expect((await internal('GET', '/internal/users/1/tree')).json).toEqual({ treeId, title: 'Mening archam', guessCount: 1, ownerId: 1, ownerName: null, top: { name: 'x', score: 10 }, next: { level: 'silver', left: 2 } });
     expect((await internal('GET', `/internal/trees/${treeId.toUpperCase()}`)).json.treeId).toBe(treeId);
     expect((await call(env, 'GET', '/internal/users/1/tree')).status).toBe(401);
     expect((await internal('GET', '/internal/users/1/tree', undefined, { key: 'wrong-key-wrong-key' })).status).toBe(401);

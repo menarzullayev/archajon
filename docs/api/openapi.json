@@ -1206,6 +1206,153 @@
         }
       }
     },
+    "/v1/me/draft-progress": {
+      "put": {
+        "tags": [
+          "profile"
+        ],
+        "summary": "Decision 56: the Mini App reports how many of the 10 questions of the unfinished tree are answered (0..10), so the bot's /start can say how many are left; ignored once the caller has a tree",
+        "operationId": "putV1MeDraftProgress",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "answered": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                },
+                "required": [
+                  "answered"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_JSON, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/looks": {
       "get": {
         "tags": [
@@ -16462,6 +16609,67 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "top": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "name": {
+                              "description": "The display name already shown on the tree; null when the guesser hid it",
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "score": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "name",
+                            "score"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Decision 58: the best guesser (best score, then the earliest); null without guesses"
+                    },
+                    "next": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "level": {
+                              "type": "string",
+                              "enum": [
+                                "silver",
+                                "gold",
+                                "diamond"
+                              ]
+                            },
+                            "left": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991
+                            }
+                          },
+                          "required": [
+                            "level",
+                            "left"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Decision 58: the next level and how many more friends it needs; null at the top level"
                     }
                   },
                   "required": [
@@ -16469,7 +16677,9 @@
                     "title",
                     "guessCount",
                     "ownerId",
-                    "ownerName"
+                    "ownerName",
+                    "top",
+                    "next"
                   ],
                   "additionalProperties": false
                 }
@@ -16873,6 +17083,19 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "draftAnswered": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Decision 56: questions answered of the unfinished tree (0..10), null when unknown or older than 30 days"
                     }
                   },
                   "required": [
@@ -16880,7 +17103,8 @@
                     "banned",
                     "language",
                     "notificationsOn",
-                    "timezone"
+                    "timezone",
+                    "draftAnswered"
                   ],
                   "additionalProperties": false
                 }

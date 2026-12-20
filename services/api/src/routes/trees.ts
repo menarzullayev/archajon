@@ -32,6 +32,8 @@ export const CreateTree = z
     return new Set(ids).size === ids.length;
   });
 
+/** Decision 56: how many of the 10 questions the person has answered so far in the tree they are creating (the one number the bot's /start needs). */
+export const DraftProgressBody = z.strictObject({ answered: z.number().int().min(0).max(QUESTIONS_PER_TREE) });
 export const VisibilityBody = z.strictObject({ visibility: z.enum(VISIBILITIES) });
 export const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
 
@@ -130,6 +132,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
         rows.push({ tree_id: tree.id, position: i + 1, question_id: questionId, correct_option: q.correct });
       }
       await tx`insert into core.tree_questions ${tx(rows)}`;
+      await tx`update core.users set draft_answered = null, draft_answered_at = null where id = ${uid}`;   // decision 56: the draft is a tree now
       await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
       return tree.id;
     });
@@ -138,6 +141,17 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     await trackSafe(sql, config.ANON_PEPPER, uid, 'tree_created', src ? { src } : {});
     await creditReferral(sql, ledger, uid);
     return c.json({ id }, 201);
+  });
+
+  // decision 56: the Mini App reports (debounced) how many questions of the draft are answered; the bot's /start says how many are left.
+  // A person who already has a tree has no draft: the number is not stored (and nothing is said about it).
+  app.put('/v1/me/draft-progress', async (c) => {
+    const uid = c.get('userId');
+    const b = await parseBody(c, DraftProgressBody);
+    await sql`
+      update core.users set draft_answered = ${b.answered}, draft_answered_at = now()
+      where id = ${uid} and deleted_at is null and not exists (select 1 from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null)`;
+    return c.json({ ok: true });
   });
 
   // Registered before /v1/trees/:id so "me" is not parsed as an id.

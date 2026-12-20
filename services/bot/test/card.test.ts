@@ -616,11 +616,16 @@ describe('share, failures and limits', () => {
     await say('/start');
     const kb = (h.tg.animations.at(-1) ?? h.tg.sent.at(-1))!.buttons;
     expect(label(kb, 'c:new')).toBe(T.menuCard);
+    // decision 60: the card shares a row with letters, card FIRST, right under the red group button; without the card feature its slot disappears (see the "plain" bot below)
+    const at = kb!.findIndex((r) => r.some((b) => 'callbackData' in b && b.callbackData === 'c:new'));
+    expect(kb![at - 1]).toEqual([{ text: t('en', 'btnMenuGroup'), callbackData: 'group', style: 'danger' }]);
+    expect(kb![at]).toEqual([{ text: T.menuCard, callbackData: 'c:new' }, { text: t('en', 'btnMenuLetters'), callbackData: 'lt:home' }]);
     await press('c:new');
     expect(ctg.of('sendText').at(-1)!.text).toBe(T.askName);
     const plain = setup({ lang: 'en' });
     await plain.deliver(msg('/start'));
     expect(JSON.stringify(plain.tg.sent.at(-1)!.buttons)).not.toContain('c:new');
+    expect(plain.tg.sent.at(-1)!.buttons!.map((r) => r.length)).toEqual([1, 1, 1, 2, 2]);   // decision 60: main / group / letters alone / points + news / how + language: tidy, no empty row
     await plain.deliver(msg('/karta'));
     expect(JSON.stringify(plain.tg.sent.at(-1)!.buttons)).toContain('startapp=card');   // the old behaviour: the Mini App
     await plain.sql.end();

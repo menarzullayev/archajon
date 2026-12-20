@@ -2,7 +2,7 @@ import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { reportBotError } from './error-report.js';
 import { DEFAULT_ZONE, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
-import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
+import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Key, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
@@ -42,7 +42,7 @@ export interface BotDeps {
   startAnimation?: string;
   /** Owner 2026-12-20: the per-language, per-day brand banners (bannerStore over START_BANNER_DIR); used before startAnimation. */
   banners?: BannerStore;
-  /** ARCHA.62: the points screens in the chat (home, spend, buy, send, marathon, rating, rules). Absent: "🎯 Ballarim" opens the Mini App wallet as before. */
+  /** ARCHA.62: the points screens in the chat (home, spend, buy, send, marathon, rating, rules). Absent: "⭐ Ballarim" opens the Mini App wallet as before. */
   points?: PointsPort;
   /** ARCHA.30 A2: the owner's admin commands and buttons. Absent: the admin tools do not exist in this bot. */
   admin?: { ownerId: number; port: AdminPort };
@@ -68,9 +68,19 @@ const START_SRC = /^src_([a-z0-9_]{1,32})$/;
 const STATUS_TIMEOUT_MS = 700;
 /** ARCHA.57 G4: the news channel (url button). */
 export const NEWS_URL = 'https://t.me/archajon_news';
-/** ARCHA.57 G2: the players count is shown only above this, and asked of the API at most this often. */
+/** ARCHA.57 G2 + decision 59: the players count is shown only from this (1 000 itself counts), and asked of the API at most every PLAYERS_CACHE_MS. */
 export const PLAYERS_MIN_SHOWN = 1000;
 export const PLAYERS_CACHE_MS = 10 * 60_000;
+/** Decision 59: the count rounded DOWN so it is never overstated: to hundreds below 10 000 ("1 200+"), thousands below 100 000 ("15 000+"), ten-thousands above; null below 1 000. */
+export function roundedPlayers(n: number): number | null {
+  if (!Number.isFinite(n) || n < PLAYERS_MIN_SHOWN) return null;
+  const step = n < 10_000 ? 100 : n < 100_000 ? 1_000 : 10_000;
+  return Math.floor(n / step) * step;
+}
+/** Decision 58: the text key of each level name (the Mini App's level words). */
+const LEVEL_KEY = { silver: 'uiLevelSilver', gold: 'uiLevelGold', diamond: 'uiLevelDiamond' } as const satisfies Record<string, Key>;
+/** Decision 56: a tree has this many questions (the Mini App's QUESTION_COUNT). */
+const QUESTIONS_PER_TREE = 10;
 /** ARCHA.57 G3: the countdown shows from 45 days out up to 30 Dec (hidden from 31 Dec 00:00); the zone of a person without a stored one is Tashkent. */
 export const COUNTDOWN_MAX_DAYS = 45;
 const DAY_MS = 86_400_000;
@@ -217,12 +227,15 @@ export function createBot(d: BotDeps): Bot {
     try { players = { n: await withTimeout(d.api.playersCount(), STATUS_TIMEOUT_MS), at: players.at }; } catch { /* keep the old value */ }
     return players.n;
   }
-  /** ARCHA.57 G4+G5: the same menu for everybody; `main` is the state button(s) from ARCHA.56. */
+  /**
+   * ARCHA.57 G4+G5 + decision 60: the same menu for everybody; `main` is the state button(s) from ARCHA.56 (the first one green).
+   * Rows: main / group (red) / card | letters / points | news / how | language. Without the card feature its slot disappears and letters stand alone in that row.
+   */
   const menu = (l: Lang, main: Button[][]): Button[][] => [
     ...main,
-    ...(d.card ? [[{ text: ct(l).menuCard, callbackData: 'c:new' }]] : []),
-    [{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }, d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }],
-    [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
+    [{ text: t(l, 'btnMenuGroup'), callbackData: 'group', style: 'danger' }],
+    [...(d.card ? [{ text: ct(l).menuCard, callbackData: 'c:new' }] : []), { text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }],
+    [d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
     [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
   ];
   /**
@@ -239,23 +252,35 @@ export function createBot(d: BotDeps): Bot {
     let main: Button[][] = [[{ ...open(ctx, t(l, 'btnMakeTree')), style: 'success' }]];
     // ARCHA.60: the state button under "how it works"
     let howMain: Button = open(ctx, t(l, 'btnMakeTree'));
-    let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>> = sample?.tree ? { treeId: 'sample', title: null, guessCount: sample.tree.guessCount } : null;
+    let tree: Awaited<ReturnType<ApiPort['getTreeByOwner']>> = sample?.tree ? { treeId: 'sample', title: null, ...sample.tree } : null;
     let treeKnown = !!uid || !!sample;
     if (uid) {
       try { tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS); } catch { treeKnown = false; }
     }
     const invite: Button = { text: t(l, 'btnInvite'), switchInline: '' };
     if (treeKnown && tree && tree.guessCount > 0) {
-      body = t(l, 'startHasFriends').replace('{n}', String(tree.guessCount));
-      main = [[open(ctx, t(l, 'btnOpenMyTree'))], [invite]];
+      // decision 58: "N baubles! Best friend: name (score/10). K more friends - and the tree becomes <level>."; the last sentence is dropped at the top level
+      const parts = [tn(l, 'startHasFriends', tree.guessCount).replace('{n}', String(tree.guessCount))];
+      if (tree.top) {
+        const who = greetingName(tree.top.name ?? undefined) ?? t(l, 'startAnonFriend');   // a hidden name stays hidden: "anonymous friend" in the person's language
+        parts.push(t(l, 'startBest').replace('{ball}', String(tree.top.score)).replace('{top}', () => who));
+      }
+      if (tree.next) parts.push(tn(l, 'startNextLevel', tree.next.left).replace('{n}', String(tree.next.left)).replace('{level}', t(l, LEVEL_KEY[tree.next.level])));
+      body = parts.join(' ');
+      main = [[{ ...open(ctx, t(l, 'btnOpenMyTree')), style: 'success' }], [invite]];
       howMain = { text: t(l, 'btnHowResults'), webApp: app() };
     } else if (treeKnown && tree) {
-      body = t(l, 'startTreeReady');
-      main = [[{ ...invite, style: 'primary' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }]];
+      body = t(l, 'startTreeReady');   // decision 57
+      main = [[{ ...invite, style: 'success' }], [{ text: t(l, 'btnOpenMyTree'), webApp: app() }]];
       howMain = { text: t(l, 'btnHowShare'), switchInline: '' };
     } else if (treeKnown && (uid || sample)) {
-      const st = sample ? { exists: sample.exists } : statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid!), STATUS_TIMEOUT_MS).then((s) => s, () => null);
-      if (st?.exists) { body = t(l, 'startContinue'); main = [[{ ...open(ctx, t(l, 'btnContinue')), style: 'success' }]]; howMain = open(ctx, t(l, 'btnContinue')); }
+      const st = sample ? { exists: sample.exists, draftAnswered: sample.draftAnswered } : statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid!), STATUS_TIMEOUT_MS).then((s) => s, () => null);
+      if (st?.exists) {
+        // decision 56: "K questions left" when the Mini App told how many are answered (0..9); unknown (or all 10 answered, only the name is missing) = the generic text
+        const left = typeof st.draftAnswered === 'number' && st.draftAnswered >= 0 && st.draftAnswered < QUESTIONS_PER_TREE ? QUESTIONS_PER_TREE - st.draftAnswered : null;
+        body = left === null ? t(l, 'startContinue') : tn(l, 'startContinueK', left).replace('{n}', String(left));
+        main = [[{ ...open(ctx, t(l, 'btnContinue')), style: 'success' }]]; howMain = open(ctx, t(l, 'btnContinue'));
+      }
     }
     const lines: string[] = [];
     const name = greetingName(ctx.from?.first_name);
@@ -263,7 +288,8 @@ export function createBot(d: BotDeps): Bot {
     lines.push(body);
     const extra: string[] = [];
     const n = sample ? sample.players : await playersCount();
-    if (n !== null && n > PLAYERS_MIN_SHOWN) extra.push(tn(l, 'startPlayers', n).replace('{n}', String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')));
+    const shown = n === null ? null : roundedPlayers(n);   // decision 59
+    if (shown !== null) extra.push(tn(l, 'startPlayers', shown).replace('{n}', `${String(shown).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}+`));
     const days = sample ? sample.days : daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
     if (days !== null) extra.push(tn(l, 'startCountdown', days).replace('{n}', String(days)));
     if (extra.length) lines.push('', ...extra);

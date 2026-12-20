@@ -45,7 +45,8 @@ export const uz = {
   startPitch: "Do'stlaring seni qanchalik yaxshi biladi?\n\n10 ta savolga javob ber va havolani do'stlaringga yubor. Har bir do'sting javob bersa, archangda uning ismi yozilgan shar paydo bo'ladi.",
   startTreeNamed: "🎁 Do'sting {name} archa yasadi! Uni qanchalik yaxshi bilasan?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
-  howText: "❓ Qanday ishlaydi\n\n1. 🎄 Archangni yarat: 10 ta savolga javob ber.\n2. 🔗 Archang havolasini Telegram, Story yoki guruhga yubor. Istalgan chatda @archajon_game deb yozsang, archang kartasi chiqadi.\n3. 🎯 Do'stlaring seni sinaydi: javoblaringni taxmin qilishadi (guruhda ham).\n4. 🏆 Ball to'pla va reytingda qatnash.\n5. 💌 Maktublar 1-yanvar 00:00 da ochiladi.\n\n🔒 Javoblaringni faqat do'stlaring taxmin qiladi; batafsil: /privacy\n/help: barcha buyruqlar",
+  // decisions 62, 63: six numbered steps, then the privacy line and the inline-mode tip (no /help line)
+  howText: "❓ Qanday ishlaydi\n\n1. 🎄 10 ta savolga javob ber — archang tayyor.\n2. 📤 Havolani do'stlarga, guruhga yoki Story'ga yubor.\n3. 🎯 Do'stlar javoblaringni topadi; har biri ismi yozilgan shar bo'lib archangga osiladi.\n4. 🏆 Eng ko'p topgan reytingda yuqorida.\n5. 🤫 Maktublar anonim, 1-yanvar 00:00 da ochiladi.\n6. 🎁 Tabrik kartasi va guruh o'yini ham bor.\n\n🔒 Javoblaring faqat do'stlaringga ko'rinadi — /privacy\n💡 Istalgan chatda @archajon_game deb yoz — archang kartasi chiqadi.",
   bannedShort: "Hisobing hozircha cheklangan. Qaror bilan rozi bo'lmasang, e'tiroz bildirishing mumkin.", btnAppeal: "📋 E'tiroz bildirish",
   stopDone: "✅ Barcha bildirishnomalar o'chirildi. Xohlagan payt qayta yoqishing mumkin.", btnResume: '🔔 Qayta yoqish',
   resumeDone: "🔔 Bildirishnomalar yoqildi: kuniga ko'pi bilan 3 ta, tunda (22:00-08:00) yuborilmaydi.",
@@ -640,9 +641,14 @@ export const uz = {
   uiOrnFound: "{n}/10 topdi",
   uiOrnFoundHint: "10 ta savoldan to'g'ri javoblar",
   // ARCHA.56: state-aware /start
-  startTreeReady: "🎄 Archang tayyor! Endi do'stlaringni taklif qil: ular seni qanchalik yaxshi bilishini sinab ko'rsin.",
-  startHasFriends: "🎄 Xush kelibsan! Archangga do'stlaringdan kelgan javoblar: {n}. Natijalarni ko'r va yana do'st taklif qil.",
+  // decisions 56-58: what /start says in each state. startContinue = the unfinished tree when the number of answered questions is unknown
+  startTreeReady: "🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor.",
+  startHasFriends: "🎄 Archangda {n} ta shar!",
+  startBest: "Seni eng yaxshi bilgan: {top} ({ball}/10).",
+  startNextLevel: "Yana {n} ta do'st — va archang {level} bo'ladi.",
+  startAnonFriend: "anonim do'st",
   startContinue: "🎄 Archang hali tayyor emas. 10 ta savolga javob berib, uni oxiriga yetkaz: do'stlaring kutyapti.",
+  startContinueK: "✍️ Archang deyarli tayyor: yana {n} ta savol qoldi. Tugatsang, do'stlaringga yubora olasan.",
   btnOpenMyTree: "🎄 Archamni ochish",
   btnContinue: "✍️ Davom ettirish",
   btnInvite: "👥 Do'st taklif qilish",
@@ -655,7 +661,7 @@ export const uz = {
   startPlayers: "👥 Allaqachon {n} kishi o'ynadi",
   startCountdown: "⏳ Yangi yilgacha {n} kun",
   btnMenuLetters: "💌 Maktublar",
-  btnMenuPoints: "🎯 Ballarim",
+  btnMenuPoints: "⭐ Ballarim",   // decision 61: 🎯 is kept for guessing
   btnMenuGroup: "🎅 Guruhda o'ynash",
   btnMenuNews: "📢 Yangiliklar",
   uiRegionOther: "Boshqa",
@@ -665,7 +671,7 @@ export const uz = {
   btnHowResults: "🏆 Natijalarni ko'rish",
   // ARCHA.62: points in the bot chat
   ptsUnit: "ball",
-  ptsHome: "🎯 Ballarim\n\nBalans: {bal}\n👥 Do'stlardan: {n} ta taklif, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Ballarim\n\nBalans: {bal}\n👥 Do'stlardan: {n} ta taklif, {pts}\n{pro}\n\n{prices}",
   ptsProOn: "⭐ Pro: {date} gacha",
   ptsProOff: "⭐ Pro: yoqilmagan",
   ptsPricesLabel: "💳 Ball paketlari (Stars):",

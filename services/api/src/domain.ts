@@ -35,6 +35,12 @@ export function levelFor(guessers: number): 'plain' | 'silver' | 'gold' | 'diamo
   return 'plain';
 }
 
+/** Decision 58: the next level above `guessers` and how many more friends it needs; null at the top level. */
+export function nextLevelFor(guessers: number): { level: 'silver' | 'gold' | 'diamond'; left: number } | null {
+  for (const level of ['silver', 'gold', 'diamond'] as const) if (guessers < LEVEL_THRESHOLDS[level]) return { level, left: LEVEL_THRESHOLDS[level] - guessers };
+  return null;
+}
+
 export const MAX_LIST_LIMIT = 50;
 export const MAX_ORNAMENTS_IN_TREE_VIEW = 100;
 

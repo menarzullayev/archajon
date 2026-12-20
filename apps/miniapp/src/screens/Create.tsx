@@ -10,6 +10,7 @@ import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { answer, back, clearDraft, editCurrent, loadDraft, NEW_TOPICS, next, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
@@ -76,6 +77,7 @@ export function Create() {
   // every step moves the focus to its title, as Screen does (screen readers hear the new step)
   useEffect(() => { heading.current?.focus(); }, [d.index, d.questions.length, editing]);
   const answered = d.answers.filter((a) => a != null).length;
+  useDraftProgress(d.questions.length > 0 ? answered : 0);   // decision 56
   const scene = (top: ReactNode, children: ReactNode) => (
     <><div aria-hidden className="top-scrim" /><NightScene testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner: name, places: false, stars: answered }} top={top}>{children}</NightScene></>
   );

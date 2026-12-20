@@ -15,15 +15,15 @@ const events = async (name?: string) => env.admin<{ name: string; user_hash: str
 describe('ARCHA.32: what the bot may ask about a person (GET /internal/users/:id/status)', () => {
   it('a person who never opened the Mini App has no account: the call does NOT create one', async () => {
     const r = await internalCall(env, 'GET', '/internal/users/777/status');
-    expect([r.status, r.json]).toEqual([200, { exists: false, banned: false, language: null, notificationsOn: true, timezone: null }]);
+    expect([r.status, r.json]).toEqual([200, { exists: false, banned: false, language: null, notificationsOn: true, timezone: null, draftAnswered: null }]);
     expect((await env.admin`select count(*)::int as n from core.users where id = 777`)[0]!.n).toBe(0);
   });
   it('reports ban, language and the notification switch of an existing person', async () => {
     await mkUser(env, 31);
-    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: false, language: 'uz', notificationsOn: true, timezone: 'Asia/Tashkent' });
+    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: false, language: 'uz', notificationsOn: true, timezone: 'Asia/Tashkent', draftAnswered: null });
     await env.admin`update core.users set banned_at = now(), language_code = 'ru' where id = 31`;
     await env.admin`insert into core.user_settings(user_id, notify_all) values (31, false)`;
-    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: true, language: 'ru', notificationsOn: false, timezone: 'Asia/Tashkent' });
+    expect((await internalCall(env, 'GET', '/internal/users/31/status')).json).toEqual({ exists: true, banned: true, language: 'ru', notificationsOn: false, timezone: 'Asia/Tashkent', draftAnswered: null });
   });
   it('a deleted account counts as not existing; an invalid id is 400', async () => {
     await mkUser(env, 32);

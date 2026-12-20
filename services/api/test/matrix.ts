@@ -29,6 +29,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/auth/oidc': { code: 'auth-code-0001', codeVerifier: 'v'.repeat(43), redirectUri: 'https://admin.example.org/', nonce: 'n'.repeat(16) },
   'put /v1/me': { region: 'samarqand' },
   'put /v1/me/look': { theme: 'night' },
+  'put /v1/me/draft-progress': { answered: 4 },
   'post /v1/looks/invoice': { item: 'look_theme_aurora' },
   'post /v1/looks/buy-with-points': { item: 'look_theme_aurora' },
   'put /v1/trees/:id/visibility': { visibility: 'unlisted' },

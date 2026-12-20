@@ -1,7 +1,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links, t, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
-import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName, newYearLeft } from '../src/bot.js';
+import { links, t, tn, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
+import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName, newYearLeft, roundedPlayers } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
 import { createNotifier, VALUE_KINDS, type NotificationsPort, type QueuedNotification } from '../src/notifier.js';
@@ -20,9 +20,11 @@ const callback = (from: typeof U, data: string, o: { id?: string; fromStart?: bo
   ({ update_id: uid(), callback_query: { id: o.id ?? `cb${uid()}`, from, chat_instance: 'x', data, message: msg('/start', { from }).message } });
 /** ARCHA.57: the first line greets by name; the full menu follows the state button(s). */
 const hello = (l: Lang, body: string, name = 'Ali') => `${t(l, 'startHello').replace('{name}', name)}\n\n${body}`;
+/** Decision 60: main / group (red) / [card |] letters / points | news / how | language (no card feature in these tests: letters stand alone) */
 const menu = (l: Lang, main: unknown[]) => [...main,
-  [{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }, { text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }],
-  [{ text: t(l, 'btnMenuGroup'), callbackData: 'group' }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
+  [{ text: t(l, 'btnMenuGroup'), callbackData: 'group', style: 'danger' }],
+  [{ text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }],
+  [{ text: t(l, 'btnMenuPoints'), webApp: miniApp('wallet') }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
   [{ text: t(l, 'btnHow'), callbackData: 'how' }, { text: t(l, 'btnLangMenu').replace('{lang}', LANG_NAMES[l]).replace('🌐', LANG_FLAGS[l]), callbackData: 'lang:menu' }]];
 const stateRow = async (id: number) => (await h.sql`select lang, step, data from bot.user_state where user_id = ${id}`)[0];
 
@@ -79,14 +81,14 @@ describe('ARCHA.32: the first /start message', () => {
     expect(last(anim).text).toBe(t('uz', 'startPitch'));
     expect(last(anim).buttons).toEqual([[{ text: t('uz', 'btnMakeTree'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);
   });
-  it('ARCHA.60: "how it works" rewrites the /start message in place (5 steps, no new message), with the state button and "Orqaga"', async () => {
+  it('ARCHA.60: "how it works" rewrites the /start message in place (6 steps, no new message), with the state button and "Orqaga"', async () => {
     const me = person();
     const before = h.tg.sent.length;
     await h.deliver(callback(me, 'how', { id: 'how1' }));
     expect(h.tg.sent.length).toBe(before);
     const e = h.tg.textEdits.at(-1)!;
     expect(e).toMatchObject({ chatId: me.id, text: t('uz', 'howText'), media: false });
-    expect(e.text.split('\n').filter((l) => /^[1-5]\. /.test(l))).toHaveLength(5);
+    expect(e.text.split('\n').filter((l) => /^[1-6]\. /.test(l))).toHaveLength(6);
     expect(e.text.length).toBeLessThanOrEqual(1024);
     expect(e.buttons).toEqual([[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnBack'), callbackData: 'how:back' }]]);
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'how1' });
@@ -107,7 +109,7 @@ describe('ARCHA.32: the first /start message', () => {
     expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnHowResults'), webApp: miniApp() }]);
     await h.deliver(callback(ans, 'how:back'));
     expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')), media: false });
-    expect(h.tg.textEdits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
+    expect(h.tg.textEdits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
   });
   it('ARCHA.60: a message that is too old to edit gets the steps as a new message instead', async () => {
     const me = person();
@@ -133,13 +135,27 @@ describe('ARCHA.32: the first /start message', () => {
     await h.deliver(msg('/help', { chat: 'group', from: me }));
     expect(last().buttons).toEqual([[{ text: t('uz', 'btnOpen'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);   // in a group there is no first message to edit; decision 55a: the reply still has a button (the link to the bot)
   });
-  it('ARCHA.60: the 5 steps fit a caption (<= 1024) in all 7 languages and name the inline mode, privacy and /help', () => {
+  it('decisions 62, 63: "how it works" is 6 numbered steps (the given emoji, in order) and a footer with /privacy and the inline mode; no /help line; fits a caption in all 7 languages', () => {
+    const icons = ['🎄', '📤', '🎯', '🏆', '🤫', '🎁'];
     for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
       const x = t(l, 'howText');
       expect(x.length, l).toBeLessThanOrEqual(1024);
-      expect(x.split('\n').filter((r) => /^[1-5]\. /.test(r)), l).toHaveLength(5);
-      expect(x, l).toContain('@archajon_game'); expect(x, l).toContain('/privacy'); expect(x, l).toContain('/help');
+      const steps = x.split('\n').filter((r) => /^\d\. /.test(r));
+      expect(steps.map((r) => r.slice(0, 5)), l).toEqual(icons.map((e, i) => `${i + 1}. ${e}`));
+      const lines = x.split('\n');
+      expect(lines.at(-2), l).toMatch(/^🔒 .*\/privacy$/);                           // decision 63: privacy line, then the inline-mode tip
+      expect(lines.at(-1), l).toMatch(/^💡 .*@archajon_game/);
+      expect(x, l).not.toContain('/help');
+      expect(x, l).not.toMatch(/\n\/\w+: /);                                          // no "/command: ..." line left
     }
+    // the Uzbek source of decisions 62-63, word for word
+    expect(t('uz', 'howText')).toBe([
+      '❓ Qanday ishlaydi', '',
+      '1. 🎄 10 ta savolga javob ber — archang tayyor.', '2. 📤 Havolani do\'stlarga, guruhga yoki Story\'ga yubor.',
+      '3. 🎯 Do\'stlar javoblaringni topadi; har biri ismi yozilgan shar bo\'lib archangga osiladi.', '4. 🏆 Eng ko\'p topgan reytingda yuqorida.',
+      '5. 🤫 Maktublar anonim, 1-yanvar 00:00 da ochiladi.', '6. 🎁 Tabrik kartasi va guruh o\'yini ham bor.', '',
+      '🔒 Javoblaring faqat do\'stlaringga ko\'rinadi — /privacy', '💡 Istalgan chatda @archajon_game deb yoz — archang kartasi chiqadi.',
+    ].join('\n'));
   });
 });
 
@@ -197,15 +213,79 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     const me = person();
     h.api.trees.set(me.id, tree(3));
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')));
-    expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'primary' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
+    expect(last().text).toBe(hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')));   // an API without `top` / `next` (older): only the count
+    expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
   });
-  it('a tree nobody answered yet: "invite friends" is the primary button, "open my tree" second', async () => {
+  it('decision 58: the tree with answers says the count, the best friend with the score and the friends left to the next level (real numbers)', async () => {
+    const me = person();
+    h.api.trees.set(me.id, { ...tree(7), top: { name: 'Jasur', score: 8 }, next: { level: 'gold', left: 3 } });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(hello('uz', "🎄 Archangda 7 ta shar! Seni eng yaxshi bilgan: Jasur (8/10). Yana 3 ta do'st — va archang Oltin bo'ladi."));
+    const two = person();
+    h.api.trees.set(two.id, { ...tree(1), top: { name: 'Dilnoza', score: 10 }, next: { level: 'silver', left: 2 } });
+    await h.deliver(msg('/start', { from: two }));
+    expect(last().text).toBe(hello('uz', "🎄 Archangda 1 ta shar! Seni eng yaxshi bilgan: Dilnoza (10/10). Yana 2 ta do'st — va archang Kumush bo'ladi."));
+    const near = person();
+    h.api.trees.set(near.id, { ...tree(24), top: { name: 'Ali', score: 6 }, next: { level: 'diamond', left: 1 } });
+    await h.deliver(msg('/start', { from: near }));
+    expect(last().text).toBe(hello('uz', "🎄 Archangda 24 ta shar! Seni eng yaxshi bilgan: Ali (6/10). Yana 1 ta do'st — va archang Olmos bo'ladi."));
+  });
+  it('decision 58: a hidden name is "anonim do\'st" in the person\'s language; at the top level the last sentence is dropped', async () => {
+    const me = person();
+    h.api.trees.set(me.id, { ...tree(30), top: { name: null, score: 9 }, next: null });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(hello('uz', "🎄 Archangda 30 ta shar! Seni eng yaxshi bilgan: anonim do'st (9/10)."));
+    expect(last().text).not.toContain('Yana');
+    for (const l of LANGS) {
+      await h.state!.setLang(me.id, l);
+      await h.deliver(msg('/start', { from: me }));
+      expect(last().text, l).toContain(t(l, 'startAnonFriend'));
+      expect(last().text, l).not.toMatch(/\{\w+\}/);
+    }
+    expect(new Set(LANGS.map((l) => t(l, 'startAnonFriend'))).size).toBe(7);   // really translated
+    await h.state!.setLang(me.id, 'uz');
+  });
+  it('decision 58: the guesser\'s name is plain text (no markup, no `$&` tricks, cut at 32) and a blank name falls back to the anonymous friend', async () => {
+    const me = person();
+    h.api.trees.set(me.id, { ...tree(2), top: { name: '$& <b>x</b> {ball}', score: 5 }, next: { level: 'silver', left: 1 } });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toContain('Seni eng yaxshi bilgan: $& <b>x</b> {ball} (5/10).');
+    expect(JSON.stringify(last())).not.toMatch(/parse_mode|entities/);
+    h.api.trees.set(me.id, { ...tree(2), top: { name: ' \n\t ', score: 5 }, next: null });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toContain("anonim do'st (5/10)");
+    h.api.trees.set(me.id, { ...tree(2), top: { name: 'W'.repeat(60), score: 5 }, next: null });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toContain(`${'W'.repeat(32)} (5/10)`);
+    expect(last().text).not.toContain('W'.repeat(33));
+  });
+  /** a new person (their own command budget) who speaks `l` */
+  const speaker = async (l: Lang) => { const p = person(); await h.state!.setLang(p.id, l); return p; };
+  it('decision 58 in Russian, English and Arabic: the noun follows the number (plural forms)', async () => {
+    const text = async (l: Lang, n: number, left: number) => {
+      const p = await speaker(l);
+      h.api.trees.set(p.id, { ...tree(n), top: { name: 'Ali', score: 7 }, next: { level: 'gold', left } });
+      await h.deliver(msg('/start', { from: p }));
+      return last().text;
+    };
+    for (const [l, n, want] of [
+      ['ru', 1, 'На твоей ёлке 1 шар! '], ['ru', 3, 'На твоей ёлке 3 шара! '], ['ru', 7, 'На твоей ёлке 7 шаров! '],
+      ['en', 1, 'Your tree has 1 bauble! '], ['en', 7, 'Your tree has 7 baubles! '],
+      ['ar', 1, 'على شجرتك كرة زينة واحدة! '], ['ar', 2, 'على شجرتك كرتا زينة! '], ['ar', 7, 'على شجرتك 7 كرات زينة! '], ['ar', 15, 'على شجرتك 15 كرة زينة! '],
+    ] as const) expect(await text(l, n, 2), `${l} ${n}`).toContain(want);
+    expect(await text('ru', 4, 1)).toContain('Ещё 1 друг — и твоя ёлка получит уровень «Золотая».');
+    expect(await text('ru', 4, 6)).toContain('Ещё 6 друзей — и твоя ёлка получит уровень «Золотая».');
+    expect(await text('en', 4, 1)).toContain('1 more friend — and your tree becomes Gold.');
+    expect(await text('en', 4, 6)).toContain('6 more friends — and your tree becomes Gold.');
+    expect(await text('ar', 4, 2)).toContain('بقي صديقان — وترتقي شجرتك إلى مستوى «ذهبي».');
+    expect(await text('ar', 4, 6)).toContain('بقي 6 أصدقاء — وترتقي شجرتك إلى مستوى «ذهبي».');
+  });
+  it('decision 57: a tree nobody answered yet says it is empty and asks for 3 close friends or a group; "invite friends" is the green button, "open my tree" second', async () => {
     const me = person();
     h.api.trees.set(me.id, tree(0));
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(hello('uz', t('uz', 'startTreeReady')));
-    expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'primary' }]);
+    expect(last().text).toBe(hello('uz', "🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor."));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'success' }]);
     expect(row(1)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp() }]);
   });
   it('opened the Mini App but has no tree: asked to finish it with "continue"; the status the ban gate read is reused, not asked twice', async () => {
@@ -213,9 +293,42 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true });
     const calls = h.api.statusCalls;
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));
+    expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));   // decision 56: the number is unknown -> the generic text
     expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'success' }]);
     expect(h.api.statusCalls - calls).toBe(1);
+  });
+  it('decision 56: with the answered count known, the text says how many questions are left (10 - answered), in every language', async () => {
+    const me = person();
+    for (const [answered, left] of [[0, 10], [1, 9], [6, 4], [9, 1]] as const) {
+      h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: answered });
+      await h.deliver(msg('/start', { from: me }));
+      expect(last().text, String(answered)).toBe(hello('uz', `✍️ Archang deyarli tayyor: yana ${left} ta savol qoldi. Tugatsang, do'stlaringga yubora olasan.`));
+      expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'success' }]);
+    }
+    const text = async (l: Lang, answered: number) => {
+      const p = await speaker(l);
+      h.api.status.set(p.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: answered });
+      await h.deliver(msg('/start', { from: p }));
+      return last().text;
+    };
+    for (const l of LANGS) {
+      const x = await text(l, 4);
+      expect(x, l).toContain('6');
+      expect(x, l).not.toMatch(/\{\w+\}/);
+      expect(x, l).not.toContain(t(l, 'startContinue'));
+    }
+    for (const [answered, want] of [[9, 'остался ещё 1 вопрос'], [8, 'осталось ещё 2 вопроса'], [5, 'осталось ещё 5 вопросов'], [0, 'осталось ещё 10 вопросов']] as const) expect(await text('ru', answered), String(answered)).toContain(want);
+    for (const [answered, want] of [[9, 'بقي سؤال واحد'], [8, 'بقي سؤالان'], [5, 'بقيت 5 أسئلة'], [0, 'بقيت 10 أسئلة']] as const) expect(await text('ar', answered), String(answered)).toContain(want);
+    expect(await text('en', 9)).toContain('1 more question to go');
+    expect(await text('en', 5)).toContain('5 more questions to go');
+  });
+  it('decision 56: an unknown count (null, or all 10 answered and only the name missing) falls back to the generic "not ready" text', async () => {
+    const me = person();
+    for (const draftAnswered of [null, 10, undefined]) {
+      h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered });
+      await h.deliver(msg('/start', { from: me }));
+      expect(last().text, String(draftAnswered)).toBe(hello('uz', t('uz', 'startContinue')));
+    }
   });
   it('the owner (no ban gate) is still recognised: the status is asked once by /start itself', async () => {
     const ownerId = uid();
@@ -692,6 +805,23 @@ describe('ARCHA.32: the HTTP port to the API', () => {
     expect(calls[0]!.headers['x-internal-signature']).toBe(signInternal(HMAC_KEY, calls[0]!.headers['x-internal-timestamp']!, calls[0]!.body));
     await expect(httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { nope: 1 } }))).recordSource(5, 'ig')).rejects.toThrow();
   });
+  it('decisions 56, 58: the own-tree summary carries the best guesser and the next level, the status carries the answered count; an old API without them still parses, garbage is refused', async () => {
+    const tree = { treeId: newTreeId(), title: 'T', guessCount: 4, ownerId: 5, ownerName: null, top: { name: null, score: 7 }, next: { level: 'gold', left: 6 } };
+    const status = { exists: true, banned: false, language: null, notificationsOn: true, timezone: null, draftAnswered: 6 };
+    const api = httpApi('http://api.test', HMAC_KEY, fake((u) => ({ json: u.endsWith('/tree') ? tree : status })));
+    expect(await api.getTreeByOwner(5)).toMatchObject({ top: { name: null, score: 7 }, next: { level: 'gold', left: 6 } });
+    expect((await api.userStatus(5)).draftAnswered).toBe(6);
+    const old = httpApi('http://api.test', HMAC_KEY, fake((u) => ({ json: u.endsWith('/tree') ? { treeId: tree.treeId, title: 'T', guessCount: 4, ownerId: 5 } : { exists: true, banned: false, language: null, notificationsOn: true } })));
+    expect((await old.getTreeByOwner(5))!.top).toBeUndefined();
+    expect((await old.userStatus(5)).draftAnswered).toBeUndefined();
+    const bad = (t: object, s: object) => httpApi('http://api.test', HMAC_KEY, fake((u) => ({ json: u.endsWith('/tree') ? { ...tree, ...t } : { ...status, ...s } })));
+    await expect(bad({ next: { level: 'platinum', left: 1 } }, {}).getTreeByOwner(5)).rejects.toThrow();
+    await expect(bad({ next: { level: 'gold', left: 0 } }, {}).getTreeByOwner(5)).rejects.toThrow();
+    await expect(bad({ top: { name: 7, score: 1 } }, {}).getTreeByOwner(5)).rejects.toThrow();
+    await expect(bad({}, { draftAnswered: 11 }).userStatus(5)).rejects.toThrow();
+    await expect(bad({}, { draftAnswered: -1 }).userStatus(5)).rejects.toThrow();
+    await expect(bad({}, { draftAnswered: 'six' }).userStatus(5)).rejects.toThrow();
+  });
   it('track posts the event and swallows every failure; userStatus with a garbage answer throws (the bot then fails open)', async () => {
     calls.length = 0;
     const ok = httpApi('http://api.test', HMAC_KEY, fake(() => ({ json: { tracked: true } })));
@@ -733,20 +863,49 @@ describe('ARCHA.57 G1: /start greets by name in every state', () => {
 });
 
 describe('ARCHA.57 G2: the real players count', () => {
-  it('shown only above 1 000 (1 000 itself and fewer: nothing), with a non-breaking space between thousands', async () => {
+  it('decision 59: shown from 1000 (999 and fewer: nothing), rounded DOWN, with a non-breaking space between thousands and a "+"', async () => {
     const api = new FakeApi(); const tg = new FakeTelegram();
     const mk = () => createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => SUMMER });
-    for (const n of [0, 999, 1000]) {
+    for (const n of [0, 1, 999]) {
       api.playersN = n;
       await mk().handleUpdate(msg('/start', { from: person() }) as never);
       expect(tg.sent.at(-1)!.text, String(n)).not.toContain('👥');
     }
-    api.playersN = 12345;
+    api.playersN = 12_345;
     await mk().handleUpdate(msg('/start', { from: person() }) as never);
-    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '12\u00a0345'));
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '12\u00a0000+'));   // decision 59: 12 345 is shown rounded down
     api.playersN = 1001;
     await mk().handleUpdate(msg('/start', { from: person() }) as never);
-    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '1\u00a0001'));
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startPlayers').replace('{n}', '1\u00a0000+'));   // 1 001 -> 1 000+
+  });
+  it('decision 59: the rounding table: [real number -> shown], hundreds below 10 000, thousands below 100 000, ten-thousands above, always rounded down', async () => {
+    const api = new FakeApi(); const tg = new FakeTelegram();
+    const mk = () => createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => SUMMER });
+    const nb = (s: string) => s.replace(/ /g, ' ');   // the thousands are separated by a non-breaking space
+    for (const [n, shown] of [
+      [1000, '1 000+'], [1199, '1 100+'], [1200, '1 200+'], [9999, '9 900+'],
+      [10_000, '10 000+'], [15_999, '15 000+'], [99_999, '99 000+'],
+      [100_000, '100 000+'], [123_456, '120 000+'], [999_999, '990 000+'], [1_234_567, '1 230 000+'],
+    ] as const) {
+      api.playersN = n;
+      await mk().handleUpdate(msg('/start', { from: person() }) as never);
+      expect(tg.sent.at(-1)!.text, String(n)).toContain(t('uz', 'startPlayers').replace('{n}', nb(shown)));
+    }
+  });
+  it('decision 59: roundedPlayers is the one rule (null below 1 000, floors to the step, never above the real number)', () => {
+    expect([0, 999, -5, Number.NaN].map(roundedPlayers)).toEqual([null, null, null, null]);
+    expect([1000, 1099, 1100, 9950, 10_000, 10_999, 99_999, 100_000, 109_999].map((n) => roundedPlayers(n))).toEqual([1000, 1000, 1100, 9900, 10_000, 10_000, 99_000, 100_000, 100_000]);
+    for (let n = 1000; n < 400_000; n += 137) { const r = roundedPlayers(n)!; expect(r).toBeLessThanOrEqual(n); expect(n - r).toBeLessThan(n < 10_000 ? 100 : n < 100_000 ? 1000 : 10_000); }
+  });
+  it('decision 59: the line reads right in every language (the rounded number with "+", the noun form for the rounded number)', async () => {
+    const api = new FakeApi(); const tg = new FakeTelegram();
+    api.playersN = 15_432;
+    for (const l of LANGS) {
+      const p = person();
+      const state = memoryState(); await state.setLang(p.id, l);
+      await createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state, now: () => SUMMER }).handleUpdate(msg('/start', { from: p }) as never);
+      expect(tg.sent.at(-1)!.text, l).toContain(tn(l, 'startPlayers', 15_000).replace('{n}', '15 000+'));
+    }
   });
   it('asked of the API at most once per 10 minutes by one bot, even for parallel /start; a failing API never shows a made-up number', async () => {
     const api = new FakeApi(); const tg = new FakeTelegram();
@@ -760,14 +919,14 @@ describe('ARCHA.57 G2: the real players count', () => {
     now += PLAYERS_CACHE_MS - 1000;
     await bot.handleUpdate(msg('/start', { from: person() }) as never);
     expect(api.playersCalls).toBe(1);
-    expect(tg.sent.at(-1)!.text).toContain('5\u00a0000');
+    expect(tg.sent.at(-1)!.text).toContain('5\u00a0000+');
     now += 2000;
     await bot.handleUpdate(msg('/start', { from: person() }) as never);
     expect(api.playersCalls).toBe(2);
-    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000');
+    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000+');
     api.playersFail = true; now += PLAYERS_CACHE_MS + 1;
     await bot.handleUpdate(msg('/start', { from: person() }) as never);
-    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000');   // the last real value, never a guess
+    expect(tg.sent.at(-1)!.text).toContain('6\u00a0000+');   // the last real value, never a guess
     const fresh = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => SUMMER });
     await fresh.handleUpdate(msg('/start', { from: person() }) as never);
     expect(tg.sent.at(-1)!.text).not.toContain('👥');         // no value known: no line at all
@@ -819,8 +978,58 @@ describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
     const me = person();
     await h.deliver(msg('/start', { from: me }));
     const rows = last().buttons!;
-    expect(rows.slice(-3)).toEqual(menu('uz', []));
+    expect(rows.slice(-4)).toEqual(menu('uz', []));
     expect(NEWS_URL).toBe('https://t.me/archajon_news');
+  });
+  it('decision 60: the same order and styles in every state (main green / group red / letters / points + news / how + language), the first main button is always the green one', async () => {
+    const states: [string, (id: number) => void][] = [
+      ['new', () => {}],
+      ['draft', (id) => { h.api.status.set(id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: 3 }); }],
+      ['empty tree', (id) => { h.api.trees.set(id, { treeId: newTreeId(), title: 'T', guessCount: 0 }); }],
+      ['with answers', (id) => { h.api.trees.set(id, { treeId: newTreeId(), title: 'T', guessCount: 5, top: { name: 'Ali', score: 7 }, next: { level: 'gold', left: 5 } }); }],
+    ];
+    for (const [name, arrange] of states) {
+      const p = person(); arrange(p.id);
+      await h.deliver(msg('/start', { from: p }));
+      const rows = last().buttons!;
+      const tail = rows.slice(-4);
+      expect(tail, name).toEqual(menu('uz', []));   // order, actions, labels and styles of the fixed part
+      expect(tail.map((r) => r.length), name).toEqual([1, 1, 2, 2]);
+      expect(rows[0]![0]!.style, name).toBe('success');
+      expect(rows.flat().filter((b) => b.style === 'success'), name).toHaveLength(1);
+      expect(rows.flat().filter((b) => b.style === 'danger').map((b) => b.text), name).toEqual([t('uz', 'btnMenuGroup')]);
+    }
+  });
+  it('decision 61: "⭐ Ballarim" (never 🎯) in every language; the group button is 🎅 everywhere except Arabic, which has 🎉', () => {
+    for (const l of LANGS) {
+      expect(t(l, 'btnMenuPoints'), l).toMatch(/^⭐ /);
+      expect(t(l, 'btnMenuPoints'), l).not.toContain('🎯');
+      expect(t(l, 'ptsHome'), l).toMatch(/^⭐ /);
+      expect(t(l, 'btnMenuGroup'), l).toMatch(l === 'ar' ? /^🎉 / : /^🎅 /);
+    }
+    expect(t('uz', 'btnMenuPoints')).toBe('⭐ Ballarim');
+    expect(t('ar', 'btnMenuGroup')).not.toContain('🎅');
+  });
+  it('decision 60 + 61 in the chat: the Arabic first message carries the 🎉 group button, the others 🎅', async () => {
+    for (const l of ['ar', 'ru'] as const) {
+      const p = person(); await h.state!.setLang(p.id, l);
+      await h.deliver(msg('/start', { from: p }));
+      const group = last().buttons!.flat().find((b) => 'callbackData' in b && b.callbackData === 'group')!;
+      expect(group.text.startsWith(l === 'ar' ? '🎉' : '🎅'), l).toBe(true);
+      expect(group.style).toBe('danger');
+    }
+  });
+  it('the longest /start text of EVERY state fits the 1 024-character animation caption in all 7 languages (decisions 56-59)', () => {
+    const name = 'W'.repeat(32);
+    const level = (l: Lang) => [t(l, 'uiLevelSilver'), t(l, 'uiLevelGold'), t(l, 'uiLevelDiamond')].sort((a, b) => b.length - a.length)[0]!;
+    for (const l of LANGS) {
+      const tail = [t(l, 'startPlayers').replace('{n}', '999 999+'), t(l, 'startCountdown').replace('{n}', '45')];
+      const answers = [tn(l, 'startHasFriends', 100).replace('{n}', '100'), t(l, 'startBest').replace('{ball}', '10').replace('{top}', name), tn(l, 'startNextLevel', 22).replace('{n}', '22').replace('{level}', level(l))].join(' ');
+      for (const body of [t(l, 'startPitch'), t(l, 'startContinue'), tn(l, 'startContinueK', 10).replace('{n}', '10'), t(l, 'startTreeReady'), answers, `${answers} ${t(l, 'startAnonFriend')}`]) {
+        const longest = [hello(l, body, name), '', ...tail].join('\n');
+        expect(longest.length, `${l}: ${body.slice(0, 30)}`).toBeLessThanOrEqual(1024);
+      }
+    }
   });
   it('"play in a group" explains /qorbobo and offers the add-to-group link; the button is answered', async () => {
     const me = person();
