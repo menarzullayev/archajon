@@ -20,7 +20,7 @@ test('Maktublar without a tree: a kind no-tree state (not an error), two ways to
   await openTab(page, 'letters');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Maktublar');
   await expect(page.locator('[data-name="letters.no-tree"]')).toBeVisible();
-  await expect(page.getByText("Archang bo'lsa, do'stlaring senga anonim maktub yoza oladi.")).toBeVisible();
+  await expect(page.getByText("Archangni yarat — do'stlaring senga anonim maktub qoldiradi, ular yangi yil yarim tunida ochiladi.")).toBeVisible();   // decision 97: the merged hint
   await expect(page.getByText('NOT_FOUND')).toHaveCount(0);
   await expect(page.getByText('Topilmadi')).toHaveCount(0);
   await expect(page.getByText('Nimadir xato ketdi')).toHaveCount(0);
