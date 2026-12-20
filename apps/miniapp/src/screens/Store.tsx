@@ -1,7 +1,8 @@
 import '../styles/lazy.css';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { CheckCircle, Crown, Sparkle } from '@phosphor-icons/react';
 import { POINT_PACKS, PRO_SUBSCRIPTION, REFUND_WINDOW_DAYS } from '@archajon/shared/prices';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { useBalance } from '../api/hooks.ts';
@@ -11,9 +12,8 @@ import { payInvoice, type PayResult } from '../flows/share.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
+import { BalanceHero } from '../ui/BalanceHero.tsx';
 import { Button } from '../ui/Button.tsx';
-import { Card } from '../ui/Card.tsx';
-import { Icon } from '../ui/icons.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -22,7 +22,12 @@ import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 const MSG: Record<PayResult, Key> = { paid: 'uiPaid', cancelled: 'uiPayCancelled', failed: 'uiPayFailed', pending: 'uiPayPending' };
 /** The pack the design marks as the most bought one (Stitch 43 "Mashhur"). */
 const POPULAR_POINTS = 10;
+/** The best value is the largest pack (it gives the most points per Star); it gets the gold frame and the full width. There is no "best value" label yet. */
+const BEST = POINT_PACKS.reduce((a, p) => (p.points > a.points ? p : a));
+/** Each pack comes in a little after the one above (capped, so a long list does not wait). */
+const rowIn = (i: number): CSSProperties => ({ animationDelay: `${Math.min(i, 6) * 60}ms` });
 type Tab = 'points' | 'pro';
+const tabClass = (on: boolean) => `press min-h-12 rounded-full px-5 font-heading text-sm font-bold ${on ? 'bg-accent text-accent-ink' : 'text-muted'}`;
 
 /** Points balance and Stars packs. The API asks the ledger for the invoice link; the ledger sets the price and credits the points. */
 export function Store() {
@@ -43,41 +48,48 @@ export function Store() {
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (balance.error) return <ErrorState error={balance.error} onRetry={() => void balance.refetch()} />;
   const current = balance.data!.balance;
-  const tabClass = (on: boolean) => `press min-h-12 flex-1 rounded-full px-5 text-sm font-semibold ${on ? 'bg-accent font-bold text-accent-ink' : 'bg-surface text-muted'}`;
   return (
     <>
       <Screen title={t('uiStoreTitle')}>
-        <Card tone="raised" className="flex items-center gap-3"><span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-accent text-accent-ink"><Icon name="star" /></span><p className="m-0 font-heading text-h3 font-bold">{t('uiBalance', { n: current })}</p></Card>
-        <div role="tablist" aria-label={t('uiStoreTabs')} className="flex gap-2">
+        <BalanceHero balance={current} />
+        <div role="tablist" aria-label={t('uiStoreTabs')} className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
           <button type="button" role="tab" aria-selected={tab === 'points'} className={tabClass(tab === 'points')} onClick={() => setTab('points')}>{t('uiTabPoints')}</button>
           <button type="button" role="tab" aria-selected={tab === 'pro'} className={tabClass(tab === 'pro')} onClick={() => setTab('pro')}>Pro</button>
         </div>
         {tab === 'points' ? (
           <ul className="m-0 grid grid-cols-2 gap-3 p-0">
-            {POINT_PACKS.map((p) => (
-              <li key={p.id} className="relative flex list-none flex-col items-center gap-3 rounded-(--radius-base) bg-surface p-4 text-center">
-                {p.points === POPULAR_POINTS && <span className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
-                <span aria-hidden className="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name="sparkles" /></span>
-                <span className="min-w-0 font-heading text-lg font-bold">{t('uiPackPoints', { n: p.points })}</span>
-                <Button variant="accent" trailing="star" className="!px-3" disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
-              </li>
-            ))}
+            {POINT_PACKS.map((p, i) => {
+              const best = p.id === BEST.id;
+              return (
+                <li key={p.id} className={`glass-panel page-in relative flex list-none flex-col items-center gap-3 p-4 text-center ${best ? 'col-span-2 pack-best' : ''}`} style={rowIn(i)}>
+                  {p.points === POPULAR_POINTS && <span className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
+                  <span aria-hidden className="gold-disc flex h-12 w-12 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
+                  <span className="min-w-0 font-heading text-2xl leading-tight font-black">{t('uiPackPoints', { n: p.points })}</span>
+                  <Button variant={best ? 'accent' : 'ghost'} trailing="star" className={best ? '!px-3' : 'glass-chip !px-3'} disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
+                </li>
+              );
+            })}
           </ul>
         ) : (
-          <Card tone="raised" className="flex flex-col gap-3">
-            <p className="m-0 flex items-center gap-2 font-heading text-h3 font-bold"><span aria-hidden className="text-accent-text"><Icon name="star" /></span>{t('uiProTitle')}</p>
-            <p className="m-0 font-semibold text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
-            <p className="m-0 flex items-start gap-2"><span aria-hidden className="mt-0.5 text-success"><Icon name="checkCircle" /></span>{t('uiProBody')}</p>
+          <section className="glass-panel flex flex-col items-center gap-4 p-5 text-center">
+            <span aria-hidden className="gold-disc flex h-16 w-16 items-center justify-center rounded-full text-accent-text"><Crown size={36} weight="duotone" /></span>
+            <p className="m-0 font-heading text-h3 font-bold">{t('uiProTitle')}</p>
+            <p className="m-0 font-heading text-xl font-black text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
+            <p className="glass-chip m-0 flex w-full items-start gap-3 rounded-(--radius-base) p-3 text-start"><span aria-hidden className="mt-0.5 shrink-0 text-success"><CheckCircle size={22} weight="duotone" /></span><span className="min-w-0">{t('uiProBody')}</span></p>
             <Button variant="accent" trailing="star" onClick={() => navigate('/pro')}>{t('uiProSubscribe')}</Button>
-          </Card>
+          </section>
         )}
       </Screen>
-      <Sheet open={pack !== null} onOpenChange={(o) => { if (!o) setPack(null); }} title={t('uiPurchaseTitle')} description={t('uiPurchaseNote')}>
+      <Sheet glass open={pack !== null} onOpenChange={(o) => { if (!o) setPack(null); }} title={t('uiPurchaseTitle')} description={t('uiPurchaseNote')}>
         {pack && (<>
-          <Card tone="outline" className="flex items-center justify-between gap-3"><span className="font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span><span className="text-accent-text">{pack.stars} ⭐</span></Card>
+          <div className="glass-panel flex items-center gap-3 p-4">
+            <span aria-hidden className="gold-disc flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
+            <span className="min-w-0 flex-1 font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span>
+            <span className="shrink-0 font-heading text-lg font-black text-accent-text">{pack.stars} ⭐</span>
+          </div>
           <dl className="m-0 flex flex-col gap-2 p-0 text-sm">
-            <div className="flex items-center justify-between gap-3"><dt className="text-muted">{t('uiBalanceNow')}</dt><dd className="m-0 font-semibold">{t('uiBalance', { n: current })}</dd></div>
-            <div className="flex items-center justify-between gap-3"><dt className="text-muted">{t('uiBalanceAfter')}</dt><dd className="m-0 font-semibold">{t('uiBalance', { n: current + pack.points })}</dd></div>
+            <div className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceNow')}</dt><dd className="m-0 font-semibold">{t('uiBalance', { n: current })}</dd></div>
+            <div className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceAfter')}</dt><dd className="m-0 font-heading font-black text-accent-text">{t('uiBalance', { n: current + pack.points })}</dd></div>
           </dl>
           <p className="m-0 text-sm text-muted">{t('uiPurchaseRefundNote', { d: REFUND_WINDOW_DAYS })}</p>
           <Button variant="accent" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(pack.id); }}>{t('uiPay')}: {t('uiPurchaseLine', { points: pack.points, stars: pack.stars })}</Button>
