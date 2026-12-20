@@ -611,7 +611,7 @@ export const uz = {
   uiTierStory: "📤 Story'ga ulash",
   uiSfxLabel: "Ovoz effektlari",
   uiHidePhotoTitle: "Rasmim boshqalarning archasida ko'rinmasin",
-  uiHidePhotoHint: "Yoqilsa, hamma archada rasmingiz o'rniga ismingizning bosh harfi ko'rinadi.",
+  uiHidePhotoHint: "Yoqilsa, hamma archada rasming o'rniga isming bosh harfi ko'rinadi.",
   uiMusicLabel: "Musiqa",
   uiInboxTitle: "Bildirishnomalar",
   uiTrackWinterNight: "Qishki kecha",
