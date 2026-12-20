@@ -42,7 +42,7 @@ export const tr: Record<Key, string> = {
   inlineShareTitle: "🎄 Ağacımı gönder", inlineShareText: "🎄 Benim ağacım: beni ne kadar iyi tanıyorsun? Soruları yanıtla:",
   inlineCreateTitle: "✨ Ağaç oluştur", inlineCreateText: "🎄 Archajon: arkadaşların seni ne kadar iyi tanıyor? Bir ağaç oluştur:",
   inlineCountTitle: '⏳ Yılbaşı sayacı ve fal', inlineCountDesc: 'Kaç gün kaldı + yılbaşı dileği', inlineCountText: '🎆 Yılbaşına: {d} gün {h} saat\n\n✨ Yılbaşı falı:\n{wish}',
-  startPitch: "Arkadaşlarınız sizi ne kadar iyi tanıyor?\n\n10 soruyu yanıtlayın ve bağlantıyı arkadaşlarınıza gönderin. Bir arkadaşınız yanıtladığında ağacınızda onun adının yazılı olduğu bir süs belirir.",
+  startPitch: "Arkadaşlarınız sizi ne kadar iyi tanıyor?\n\n10 soruyu yanıtlayın ve bağlantıyı arkadaşlarınıza gönderin. Arkadaşlarınız yanıtladığında ağacınızda onların adlarının yazılı olduğu süsler belirir.",
   startTreeNamed: "🎁 Arkadaşınız {name} bir yılbaşı ağacı hazırladı! Onu ne kadar iyi tanıyorsunuz?",
   btnMakeTree: "🎄 Ağacımı hazırla", btnHow: "❓ Nasıl çalışır", btnGuess: "🎯 Tahmin et",
   howText: "❓ Nasıl çalışır\n\n1. 🎄 10 soruyu cevapla — ağacın hazır.\n2. 📤 Bağlantıyı arkadaşlarına, gruba veya Hikâye'ye gönder.\n3. 🎯 Arkadaşların cevaplarını bulur; her biri adı yazılı bir süs topu olarak ağacına asılır.\n4. 🏆 En çok bilen sıralamada üstte.\n5. 🤫 Mektuplar anonimdir, 1 Ocak saat 00:00'da açılır.\n6. 🎁 Tebrik kartı ve grup oyunu da var.\n\n🔒 Cevaplarını yalnızca arkadaşların görür — /privacy\n💡 Herhangi bir sohbette @archajon_game yaz — ağaç kartın çıkar.",
