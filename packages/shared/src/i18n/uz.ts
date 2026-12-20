@@ -655,7 +655,7 @@ export const uz = {
   btnLangMenu: "🌐 Til: {lang}",
   menuButton: "Archam",
   menuButtonNew: "Archa yasash",
-  btnBack: "‹ Orqaga",
+  btnBack: "← Orqaga",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "Salom, {name}! 🎄",
   startPlayers: "👥 Allaqachon {n} kishi o'ynadi",

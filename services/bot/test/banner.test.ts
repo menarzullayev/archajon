@@ -5,7 +5,11 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { InputFile } from 'grammy';
 import { bannerStore } from '../src/banner.js';
 import { grammyTelegram } from '../src/http-ports.js';
+import { t } from '@archajon/shared/i18n';
 import { U, msg, setup, uid } from './helpers.js';
+
+const callback = (from: typeof U, data: string) =>
+  ({ update_id: uid(), callback_query: { id: `cb${uid()}`, from, chat_instance: 'x', data, message: msg('/start', { from }).message } });
 
 // Owner 2026-12-20: the /start brand banner, one file per language and day, uploaded once and then sent by file_id.
 const dir = () => {
@@ -51,6 +55,38 @@ describe('/start sends the day\'s banner', () => {
     expect(h.tg.sent.at(-1)!.chatId).toBe(c.id);   // text only
     h.tg.failAnimation = null;
     expect(bannerStore(d).pick('uz', 12)?.cached).toBe(false);
+  });
+});
+
+describe('a new language on the first message swaps the banner (owner 2026-12-20)', () => {
+  const d = dir();
+  const h = setup({ lang: null, banners: bannerStore(d), now: new Date('2026-12-20T07:00:00Z'), commandsPerMinute: 1000 });
+  afterAll(async () => { await h.sql.end(); });
+  const onBanner = (from: typeof U, data: string) => {
+    const u = callback(from, data);
+    const message = { ...u.callback_query.message, message_id: 90, caption: 'x', animation: { file_id: 'old' } } as Record<string, unknown>;
+    delete message['text'];
+    return { ...u, callback_query: { ...u.callback_query, message } };
+  };
+  it('picking Russian replaces the animation with the Russian banner and its caption; the upload\'s file_id is remembered', async () => {
+    const me = { ...U, id: uid() };
+    await h.deliver(onBanner(me, 'lang:ru:s'));
+    expect(h.tg.mediaEdits.at(-1)).toMatchObject({ chatId: me.id, messageId: 90, animation: `file:${join(d, 'banner-ru.mp4')}` });
+    expect(h.tg.mediaEdits.at(-1)!.caption).toContain(t('ru', 'startPitch'));
+    expect(bannerStore(d).pick('ru', 12)).toMatchObject({ animation: 'edited-1', cached: true });
+  });
+  it('a language without a banner only rewrites the caption; a text message is never turned into an animation', async () => {
+    const me = { ...U, id: uid() };
+    const n = h.tg.mediaEdits.length;
+    await h.deliver(onBanner(me, 'lang:ar:s'));
+    expect(h.tg.mediaEdits.length).toBe(n);
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ messageId: 90, media: true });
+    await h.deliver(callback({ ...U, id: uid() }, 'lang:ru:s'));
+    expect(h.tg.mediaEdits.length).toBe(n);
+  });
+  it('the language list heading is bold', async () => {
+    await h.deliver(onBanner({ ...U, id: uid() }, 'lang:menu'));
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: t('uz', 'lang'), bold: true });
   });
 });
 

@@ -196,10 +196,28 @@ export function createBot(d: BotDeps): Bot {
     return [all.slice(0, 2), all.slice(2, 4), all.slice(4, 6), all.slice(6), [onStart ? { text: t(l, 'btnBack'), callbackData: 'lang:back' } : { text: t(l, 'btnClose'), callbackData: 'lang:close' }]].filter((r) => r.length > 0);
   };
   /** ARCHA.58: rewrites the message a button was pressed on (its caption when it is the animation). false = it cannot be edited. */
-  const editHere = (ctx: Context, text: string, buttons: Button[][]): Promise<boolean> => {
+  const editHere = (ctx: Context, text: string, buttons: Button[][], opts?: { boldFirstLine?: boolean }): Promise<boolean> => {
     const m = ctx.callbackQuery?.message;
     if (!m) return Promise.resolve(false);
-    return d.tg.editMessage(m.chat.id, m.message_id, text, buttons, !('text' in m && typeof m.text === 'string'));
+    return d.tg.editMessage(m.chat.id, m.message_id, text, buttons, !('text' in m && typeof m.text === 'string'), opts);
+  };
+  /** Owner 2026-12-20: a new language on the first message swaps the banner too (its text is in that language); false = not editable. */
+  const editFirst = async (ctx: Context, l: Lang, v: { text: string; buttons: Button[][]; days: number | null }): Promise<boolean> => {
+    const m = ctx.callbackQuery?.message;
+    const banner = m && 'animation' in m && m.animation && d.tg.editAnimation ? d.banners?.pick(l, v.days) ?? null : null;
+    if (m && banner) {
+      try {
+        const r = await d.tg.editAnimation!(m.chat.id, m.message_id, banner.animation, v.text, v.buttons);
+        if (r !== false) {
+          if (!banner.cached && r) d.banners!.remember(banner.key, r);
+          return true;
+        }
+      } catch (e) {
+        if (e instanceof BlockedError) throw e;
+        if (banner.cached) d.banners!.forget(banner.key);   // a stale file_id: keep the old banner, only the caption changes
+      }
+    }
+    return editHere(ctx, v.text, v.buttons);
   };
   // ARCHA.63: the wishes box in the chat (status message, lists, writing a letter, opening early)
   const drafts = d.drafts ?? memoryDrafts();
@@ -461,7 +479,7 @@ export function createBot(d: BotDeps): Bot {
           if (m[2]) {
             // ARCHA.58: chosen on the first message: that same message is rewritten in the new language, no new one is sent
             const v = await startView(ctx, l);
-            if (!(await editHere(ctx, v.text, v.buttons))) {
+            if (!(await editFirst(ctx, l, v))) {
               // too old to edit: the first message again, and the old one keeps no language list
               await sendFirst(ctx, l);
               await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, []).catch(() => {});
@@ -477,7 +495,7 @@ export function createBot(d: BotDeps): Bot {
       } else if (cb.data === 'lang:menu' && cb.message) {
         // ARCHA.58: the text asks for a language (the animation stays); "Orqaga" brings the first message back
         const lg = langOf(ctx);
-        if (!(await editHere(ctx, t(lg, 'lang'), langList(lg, true)))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(lg, true));
+        if (!(await editHere(ctx, t(lg, 'lang'), langList(lg, true), { boldFirstLine: true }))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, langList(lg, true));
       } else if ((cb.data === 'lang:back' || cb.data === 'how:back' || cb.data === 'pts:back') && cb.message) {
         const v = await startView(ctx, langOf(ctx));
         if (!(await editHere(ctx, v.text, v.buttons))) await d.tg.editButtons(cb.message.chat.id, cb.message.message_id, v.buttons);

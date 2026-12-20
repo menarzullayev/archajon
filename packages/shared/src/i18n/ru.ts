@@ -653,7 +653,7 @@ export const ru: Record<Key, string> = {
   btnLangMenu: "🌐 Язык: {lang}",
   menuButton: "Моя ёлка",
   menuButtonNew: "Создать ёлку",
-  btnBack: "‹ Назад",
+  btnBack: "← Назад",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "Привет, {name}! 🎄",
   startPlayers: "👥 Уже сыграли {n} человек",

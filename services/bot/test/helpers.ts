@@ -45,10 +45,16 @@ export class FakeTelegram implements TelegramPort {
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
   edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
   async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); }
-  textEdits: { chatId: number; messageId: number; text: string; buttons: Button[][]; media: boolean }[] = [];
+  textEdits: { chatId: number; messageId: number; text: string; buttons: Button[][]; media: boolean; bold?: true }[] = [];
   /** false = every edit is refused (a message that is too old) */
   editable = true;
-  async editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean) { if (!this.editable) return false; this.textEdits.push({ chatId, messageId, text, buttons, media }); return true; }
+  async editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean, opts?: { boldFirstLine?: boolean }) { if (!this.editable) return false; this.textEdits.push({ chatId, messageId, text, buttons, media, ...(opts?.boldFirstLine ? { bold: true } : {}) }); return true; }
+  mediaEdits: { chatId: number; messageId: number; animation: string; caption: string; buttons: Button[][] }[] = [];
+  async editAnimation(chatId: number, messageId: number, animation: string, caption: string, buttons: Button[][]) {
+    if (!this.editable) return false as const;
+    this.mediaEdits.push({ chatId, messageId, animation, caption, buttons });
+    return animation.startsWith('file:') ? `edited-${this.mediaEdits.length}` : animation;
+  }
   deleted: { chatId: number; messageId: number }[] = [];
   async deleteMessage(chatId: number, messageId: number) { this.deleted.push({ chatId, messageId }); }
   menus: { chatId: number; text: string; url: string }[] = [];
