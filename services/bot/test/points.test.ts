@@ -55,7 +55,7 @@ describe('entry and shape of every screen', () => {
       await h.deliver(press(person(), 'pts:home'));
       const e = lastEdit();
       expect(e.text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
-      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: '', style: 'success' })]);   // decision 72: first row
+      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: 'invite', style: 'success' })]);   // decision 72: first row
       await h.deliver(press(person(), 'pts:spend'));
       expect(lastEdit().text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
     } finally {
@@ -89,7 +89,7 @@ describe('entry and shape of every screen', () => {
       pts.homeAnswer = { ...saved, balance: 0 };
       await h.deliver(press(person(), 'pts:spend'));
       e = lastEdit();
-      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: '', style: 'success' })]);
+      expect(e.buttons[0]).toEqual([expect.objectContaining({ switchInline: 'invite', style: 'success' })]);
       expect(all(e.buttons).filter((b) => 'switchInline' in b)).toHaveLength(1);
       expect(all(e.buttons).map((b) => b.text)).toEqual([t('uz', 'btnInvite'), ...order, t('uz', 'btnBack')]);
     } finally {
@@ -387,9 +387,9 @@ describe('send points to a friend: a gift link (decision 92 A)', () => {
     expect(await gift('WHATEVER')).toBe(t('uz', 'ptsError'));
     const claim = async (code: string) => { reset(); pts.refuse = code; await h.deliver(press(p, `pts:claim:${CODE}`)); return lastEdit().text; };
     expect(await claim('GIFT_NOT_FOUND')).toBe(t('uz', 'errNotFound'));
-    expect(await claim('GIFT_CLAIMED')).toBe(t('uz', 'errAlreadyDone'));
-    expect(await claim('GIFT_SELF')).toBe(t('uz', 'errInvalid'));
-    expect(await claim('GIFT_EXPIRED')).toBe(t('uz', 'errExpired'));
+    expect(await claim('GIFT_CLAIMED')).toBe(t('uz', 'ptsGiftTaken'));
+    expect(await claim('GIFT_SELF')).toBe(t('uz', 'ptsGiftOwn'));
+    expect(await claim('GIFT_EXPIRED')).toBe(t('uz', 'ptsGiftExpired'));
   });
 
   it('/start g_<code>: a friend sees what the link is worth and "Qabul qilish"; a link that is gone says so', async () => {

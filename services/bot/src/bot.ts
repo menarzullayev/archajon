@@ -281,7 +281,7 @@ export function createBot(d: BotDeps): Bot {
     if (uid) {
       try { tree = await withTimeout(d.api.getTreeByOwner(uid), STATUS_TIMEOUT_MS); } catch { treeKnown = false; }
     }
-    const invite: Button = { text: t(l, 'btnInvite'), switchInline: '' };
+    const invite: Button = { text: t(l, 'btnInvite'), switchInline: 'invite' };   // decision 102 A: the referral link, see the inline query below
     if (treeKnown && tree && tree.guessCount > 0) {
       // decision 58: "N baubles! Best friend: name (score/10). K more friends - and the tree becomes <level>."; the last sentence is dropped at the top level
       const parts = [tn(l, 'startHasFriends', tree.guessCount).replace('{n}', String(tree.guessCount))];
@@ -418,7 +418,8 @@ export function createBot(d: BotDeps): Bot {
     // No payload, a referral, or a malformed one: the first message (idempotent: pressing /start again sends the same message).
     const src = START_SRC.exec(arg)?.[1] ?? (START_REF.test(arg) ? 'ref' : undefined);
     // the first start of a person keeps its source (the API ignores later ones); analytics must never hold up the reply
-    if (uid && src && isPrivate(ctx)) void d.api.recordSource(uid, src).catch(() => {});
+    const inviter = START_REF.exec(arg)?.[1];
+    if (uid && src && isPrivate(ctx)) void d.api.recordSource(uid, src, inviter ? Number(inviter) : undefined).catch(() => {});
     if (uid) track(uid, 'start_pressed', { source: START_REF.test(arg) ? 'referral' : 'plain', ...(src ? { src } : {}) });
     if (!isPrivate(ctx)) return say(ctx, views.groupPitch(l, openFor(ctx)));
     return sendFirst(ctx, l);
@@ -491,7 +492,7 @@ export function createBot(d: BotDeps): Bot {
   });
 
   // ARCHA.62: the points screens come BEFORE the generic callback handler (it ends the chain)
-  const pointsUi = d.points ? registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app, botLink }) : undefined;
+  const pointsUi = d.points ? registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app, botLink, hasTree: async (uid) => Boolean(await withTimeout(d.api.getTreeByOwner(uid), 2000)) }) : undefined;
 
   // decision 81: the game's buttons (lobby, the four options of a round); the engine answers every press itself
   if (d.groupGame) {
@@ -636,6 +637,11 @@ export function createBot(d: BotDeps): Bot {
     if (d.card && q.query.trim() === 'card') {
       const draft = await d.card.store.get(q.from.id).catch(() => null);
       if (draft?.fileId) return void (await d.tg.answerInlineQuery(q.id, [{ id: 'card', title: ct(l).inlineTitle, description: ct(l).inlineDesc, text: '', photo: { fileId: draft.fileId, ...(draft.caption ? { caption: draft.caption } : {}) } }], 5));
+    }
+    if (q.query.trim() === 'invite') {
+      const url = `${botLink}?start=ref_${q.from.id}`;
+      return void (await d.tg.answerInlineQuery(q.id, [{ id: 'invite', title: t(l, 'inlineInviteTitle'), description: t(l, 'inlineInviteHow'), text: `${t(l, 'inlineInviteText')}\n${url}`,
+        buttons: [[{ text: t(l, 'btnCreate'), url: botLink, style: 'primary' as const }]] }], 5));
     }
     let tree = null;
     try {

@@ -68,7 +68,7 @@ export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
       return z.object({ amount: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }).parse(await call('POST', `/internal/users/${userId}/gifts/${code}/claim`, {}, 15000));
     },
     async giftInfo(code) {
-      return z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() }).parse(await call('GET', `/internal/gifts/${code}`));
+      return z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string(), fromUserId: z.number().int(), toUserId: z.number().int().nullable() }).parse(await call('GET', `/internal/gifts/${code}`));
     },
     async rating(userId, kind, page) { return Rating.parse(await call('GET', `/internal/users/${userId}/marathon?kind=${kind}&page=${page}`)); },
   };
@@ -170,8 +170,8 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     async setNotifications(userId, on) {
       return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/notifications`, { on }, 3000)).updated;
     },
-    async recordSource(userId, src) {
-      return z.object({ recorded: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/source`, { src }, 2000)).recorded;
+    async recordSource(userId, src, referrerId) {
+      return z.object({ recorded: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/source`, { src, ...(referrerId ? { referrerId } : {}) }, 2000)).recorded;
     },
     async playersCount() {
       return z.object({ players: z.number().int().nonnegative() }).parse(await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/stats/players`)).players;
@@ -190,7 +190,7 @@ function markup(rows: Button[][], rich: boolean, emoji: boolean) {
       const icon = rich && emoji ? splitLeadingEmoji(b.text) : null;
       return {
         text: icon ? icon.rest : b.text,
-        ...('url' in b ? { url: b.url } : 'webApp' in b ? { web_app: { url: b.webApp } } : 'callbackData' in b ? { callback_data: b.callbackData } : { switch_inline_query: b.switchInline }),
+        ...('url' in b ? { url: b.url } : 'webApp' in b ? { web_app: { url: b.webApp } } : 'callbackData' in b ? { callback_data: b.callbackData } : 'copyText' in b ? { copy_text: { text: b.copyText } } : { switch_inline_query: b.switchInline }),
         ...(rich && b.style ? { style: b.style } : {}),
         ...(icon ? { icon_custom_emoji_id: icon.id } : {}),
       };

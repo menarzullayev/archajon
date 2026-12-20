@@ -84,7 +84,7 @@ export const GiftClaimRequest = z.strictObject({ userId: z.number().int().positi
 export type GiftClaimRequest = z.infer<typeof GiftClaimRequest>;
 export const GiftClaimResponse = z.object({ amount: z.number().int().min(1), balance: z.number().int().min(0), duplicate: z.boolean() });
 export type GiftClaimResponse = z.infer<typeof GiftClaimResponse>;
-export const GiftInfoResponse = z.object({ amount: z.number().int().min(1), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() });
+export const GiftInfoResponse = z.object({ amount: z.number().int().min(1), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string(), fromUserId: z.number().int().positive(), toUserId: z.number().int().positive().nullable() });
 export type GiftInfoResponse = z.infer<typeof GiftInfoResponse>;
 export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
 /** Same request, naming the payment by its ledger id from GET /v1/payments/:userId (the Mini App never sees a charge id). */

@@ -19,6 +19,8 @@ export interface PointsCtx {
   app: (param?: string) => string;
   /** the bot's own link (https://t.me/<username>): gift links are opened there with /start g_<code> */
   botLink: string;
+  /** decision 102 B: whether the person already has a tree (the next step after a gift: the tree or its creation) */
+  hasTree?: (uid: number) => Promise<boolean>;
 }
 
 const SEND_AMOUNTS = [1, 5, 10, 25, 50] as const;
@@ -40,10 +42,10 @@ export type Screen = { text: string; buttons: Button[][] };
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
 
 /** Every points screen as a plain function of (language, person): the chat handlers below and the admin's /demo (decision 49, with a stub port) build them the same way. */
-export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) {
+export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink' | 'hasTree'>) {
   const pts = (l: Lang, n: number) => `${n} ${t(l, 'ptsUnit')}`;
   const back = (l: Lang, to: string): Button => ({ text: t(l, 'btnBack'), callbackData: to });
-  const invite = (l: Lang): Button => ({ text: t(l, 'btnInvite'), switchInline: '' });
+  const invite = (l: Lang): Button => ({ text: t(l, 'btnInvite'), switchInline: 'invite' });   // decision 102 A: the inline query "invite" answers with the person's own ref link
   const foot = (l: Lang, to: string): Button[][] => [[invite(l)], [back(l, to)]];
   const date = (iso: string) => iso.slice(0, 10);
   const retry = (l: Lang, data: string, to: string): Screen['buttons'] => [[{ text: t(l, 'btnPtsRetry'), callbackData: data }], ...foot(l, to)];
@@ -165,7 +167,8 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) 
     try {
       const r = await c.points.gift(uid, n, key);
       const link = `${c.botLink}?start=g_${r.code}`;
-      return { text: fill(t(l, 'ptsGiftMade'), { n: pts(l, n), link }), buttons: [[{ text: t(l, 'btnPtsGiftShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}`, style: 'success' }], ...next] };
+      const share = fill(t(l, 'ptsGiftShareText'), { n: pts(l, n) });
+      return { text: fill(t(l, 'ptsGiftMade'), { n: pts(l, n), link }), buttons: [[{ text: t(l, 'btnPtsGiftShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(share)}`, style: 'success' }], [{ text: t(l, 'btnPtsGiftCopy'), copyText: link }], ...next] };
     } catch (e) {
       if (!(e instanceof PointsError)) throw e;   // the retry screen repeats this same press, with the same key
       const bal = e.code === 'INSUFFICIENT_POINTS' ? await c.points.home(uid).then((h) => pts(l, h.balance), () => '—') : '';
@@ -178,12 +181,20 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) 
     }
   }
 
-  /** A friend opened a gift link: what it is worth, and "Qabul qilish". Only an open link can be claimed. */
-  async function giftOpen(l: Lang, code: string): Promise<Screen> {
+  /** decision 102 B: after a gift, the next step: the tree when the person has one, else making one (the Mini App opens on both). */
+  async function afterGift(l: Lang, uid: number): Promise<Button[][]> {
+    const tree = c.hasTree ? await c.hasTree(uid).catch(() => false) : false;
+    return [[{ text: t(l, tree ? 'btnGiftGoTree' : 'btnCreate'), webApp: c.app(), style: 'success' }], [{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
+  }
+
+  /** A friend opened a gift link: what it is worth, and "Qabul qilish". Only an open link can be claimed; the other states say why. */
+  async function giftOpen(l: Lang, code: string, uid: number): Promise<Screen> {
     const home: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
     try {
       const g = await c.points.giftInfo(code);
-      if (g.status !== 'open') return { text: t(l, g.status === 'claimed' ? 'errAlreadyDone' : 'errExpired'), buttons: home };
+      if (g.fromUserId === uid) return { text: t(l, 'ptsGiftOwn'), buttons: home };
+      if (g.status === 'expired') return { text: t(l, 'ptsGiftExpired'), buttons: home };
+      if (g.status === 'claimed') return g.toUserId === uid ? { text: t(l, 'ptsGiftMine'), buttons: await afterGift(l, uid) } : { text: t(l, 'ptsGiftTaken'), buttons: home };
       return { text: fill(t(l, 'ptsGiftOpen'), { n: pts(l, g.amount) }), buttons: [[{ text: t(l, 'btnPtsGiftClaim'), callbackData: `pts:claim:${code}`, style: 'success' }], ...home] };
     } catch (e) {
       const text = e instanceof PointsError && e.code === 'GIFT_NOT_FOUND' ? 'errNotFound' : e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError';
@@ -196,12 +207,16 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) 
     const home: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
     try {
       const r = await c.points.claimGift(uid, code);
-      return { text: fill(t(l, 'ptsGiftGot'), { n: pts(l, r.amount), bal: pts(l, r.balance) }), buttons: home };
+      return { text: fill(t(l, 'ptsGiftGot'), { n: pts(l, r.amount), bal: pts(l, r.balance) }), buttons: await afterGift(l, uid) };
     } catch (e) {
       if (!(e instanceof PointsError)) throw e;
-      const text = e.code === 'GIFT_CLAIMED' ? t(l, 'errAlreadyDone')
-        : e.code === 'GIFT_SELF' ? t(l, 'errInvalid')
-        : e.code === 'GIFT_EXPIRED' ? t(l, 'errExpired')
+      // already taken: by this person (a second tap or an old message) or by someone else
+      if (e.code === 'GIFT_CLAIMED') {
+        const g = await c.points.giftInfo(code).catch(() => null);
+        return g?.toUserId === uid ? { text: t(l, 'ptsGiftMine'), buttons: await afterGift(l, uid) } : { text: t(l, 'ptsGiftTaken'), buttons: home };
+      }
+      if (e.code === 'GIFT_SELF') return { text: t(l, 'ptsGiftOwn'), buttons: home };
+      const text = e.code === 'GIFT_EXPIRED' ? t(l, 'ptsGiftExpired')
         : e.code === 'GIFT_NOT_FOUND' ? t(l, 'errNotFound')
         : e.code === 'MAINTENANCE' ? t(l, 'errMaintenance')
         : e.code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
@@ -302,7 +317,7 @@ export function registerPoints(bot: Bot, c: PointsCtx): { openGift: (ctx: Contex
   return {
     openGift: async (ctx: Context, code: string) => {
       const l = c.langOf(ctx);
-      const s = await giftOpen(l, code);
+      const s = await giftOpen(l, code, ctx.from?.id ?? 0);
       await c.reply(ctx, s.text, s.buttons);
     },
   };

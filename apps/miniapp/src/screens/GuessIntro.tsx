@@ -4,7 +4,7 @@ import { BaubleAvatar } from '../ui/art.tsx';
 import { Chip } from '../ui/Chip.tsx';
 
 /** Stitch 10 / 24 (night redesign 2026-12-20): the owner in a frosted card, "10 questions / Free" chips, and the best guessers in gold (real ornaments, best first). */
-export function GuessIntroPanel({ owner, guessCount, ornaments }: { owner: string; guessCount: number; ornaments: { displayName: string; score: number }[] }) {
+export function GuessIntroPanel({ owner, title, guessCount, ornaments }: { owner: string; title?: string | null; guessCount: number; ornaments: { displayName: string; score: number }[] }) {
   const { t } = useI18n();
   const top = ornaments.slice(0, 3);
   return (
@@ -13,6 +13,7 @@ export function GuessIntroPanel({ owner, guessCount, ornaments }: { owner: strin
         <Chip name="guess-intro.questions-chip" icon="clock">{t('uiGuessTenQ')}</Chip>
         <Chip name="guess-intro.free-chip" icon="star">{t('uiGuessFree')}</Chip>
       </div>
+      {title && <p data-name="guess-intro.tree-title" className="m-0 text-center font-heading text-lg font-black">{title}</p>}
       <div data-name="guess-intro.owner-card" className="glass-panel flex items-center gap-3 p-4">
         <BaubleAvatar regName="guess-intro.owner-avatar" name={owner} size={44} />
         <div className="min-w-0 flex-1">

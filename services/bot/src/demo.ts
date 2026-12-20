@@ -96,6 +96,8 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'export-failed', kind: 'export_failed' },
   { id: 'refund-rejected', kind: 'refund_rejected' },
   { id: 'payment-refunded', kind: 'payment_refunded' },
+  { id: 'gift-claimed', kind: 'gift_claimed' },
+  { id: 'gift-refunded', kind: 'gift_refunded', payload: { amount: 5 } },
   { id: 'gift-received', kind: 'gift_received', payload: { treeId: TREE_ID, giftId: 'candy', orderId: TOKEN } },
   { id: 'gift-received-old-push', kind: 'gift_received', payload: { treeId: TREE_ID, giftId: 'candy' } },
   { id: 'gift-reply', kind: 'gift_reply', payload: { giftId: 'candy', body: 'Rahmat, juda yoqdi!' } },
@@ -123,7 +125,7 @@ export function demoPoints(balance: number, link: string): PointsPort {
     invoice: async (_u, packId) => ({ link, stars: POINT_PACKS.find((p) => p.id === packId)?.stars ?? 0, points: POINT_PACKS.find((p) => p.id === packId)?.points ?? 0 }),
     gift: async () => ({ code: 'DemoGift0001', expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), balance, duplicate: false }),
     claimGift: async () => ({ amount: 5, balance, duplicate: false }),
-    giftInfo: async () => ({ amount: 5, status: 'open' as const, expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString() }),
+    giftInfo: async () => ({ amount: 5, status: 'open' as const, expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), fromUserId: 1, toUserId: null }),
     rating: async (_u, kind, page) => ({ day: '2026-12-20', kind, page, pages: 3, total: 27, rows: kind === 'invites' ? [] : rows, me: kind === 'invites' ? null : { rank: 12, score: 29 } }),
   };
 }

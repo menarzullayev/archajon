@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 204 |
+| button | 205 |
 | link | 9 |
 | input | 44 |
 | switch | 9 |
 | tab | 1 |
-| text | 591 |
+| text | 592 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 143 |
-| **total** | **1247** |
+| **total** | **1249** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -499,7 +499,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.name-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.name-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
 | `create.name-title` | text | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
-| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiNext |
+| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiDone |
 | `create.own-button` | button | apps/miniapp/src/screens/Create.tsx | uiOwnQuestion |
 | `create.question-body` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.question-card` | text | apps/miniapp/src/screens/Create.tsx |  |
@@ -517,6 +517,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.title-input` | input | apps/miniapp/src/screens/Create.tsx | uiTitleLabel |
 | `create.title-input-hint` | text | apps/miniapp/src/screens/Create.tsx | uiTitleHint |
 | `create.title-input-label` | text | apps/miniapp/src/screens/Create.tsx | uiTitleLabel |
+| `create.title-suggest-button` | button | apps/miniapp/src/screens/Create.tsx | uiTitleSuggest |
 | `create.topic-button` | button | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-desc` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-image` | image | apps/miniapp/src/screens/Create.tsx |  |
@@ -638,6 +639,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-intro.top-other-icon` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.top-score` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.top-title` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessTop |
+| `guess-intro.tree-title` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-missing.art` | image | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-missing.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-missing.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiTreeNotFoundBody |
@@ -661,8 +663,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-question.body` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.card` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.dots` | text | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-question.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiNext |
-| `guess-question.next-button` | button | apps/miniapp/src/screens/Guess.tsx | uiNext |
+| `guess-question.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiBack |
+| `guess-question.next-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.option-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.options` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.owner-chip` | text | apps/miniapp/src/screens/Guess.tsx |  |

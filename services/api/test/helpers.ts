@@ -56,7 +56,7 @@ export class FakeLedger implements LedgerClient {
     return { balance: 7, duplicate: false };
   }
   gifts: { fromUserId?: number; userId?: number; code?: string; amount?: number; idempotencyKey?: string }[] = [];
-  giftAnswer: { amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string } = { amount: 5, status: 'open', expiresAt: '2027-01-08T00:00:00.000Z' };
+  giftAnswer: { amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string; fromUserId: number; toUserId: number | null } = { amount: 5, status: 'open', expiresAt: '2027-01-08T00:00:00.000Z', fromUserId: 1, toUserId: null };
   async createGift(req: { fromUserId: number; amount: number; idempotencyKey: string }) {
     this.gifts.push(req);
     if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);

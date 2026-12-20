@@ -115,6 +115,9 @@ export function Create() {
       <Scene name="create.name-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.name" text={t('uiCreateNameTitle')} />}>
         <section data-name="create.name-panel" className={PANEL}>
           <Field name="create.title-input" id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
+          {name && !d.title.trim() && (
+            <button type="button" data-name="create.title-suggest-button" onClick={() => update((x) => ({ ...x, title: [...t('uiTitleSuggest', { name })].slice(0, 32).join('') }))} className="glass-chip press min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-start font-bold">{t('uiTitleSuggest', { name })}</button>
+          )}
           <Button name="create.submit-button" variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
           <Button name="create.name-back-button" variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>
         </section>
@@ -153,8 +156,8 @@ export function Create() {
           </>
         )}
         {!editing && (
-          <div className="flex flex-col gap-2">
-            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button>
+          <div className="sticky bottom-0 z-20 flex flex-col gap-2 pt-2">
+            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => update(next)}>{d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
             <div className="flex gap-2">
               <Button name="create.own-button" variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
               {d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}

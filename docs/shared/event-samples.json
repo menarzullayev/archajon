@@ -13,5 +13,7 @@
   "refund.rejected.v1": { "valid": [{ "userId": 1001, "chargeId": "ch_1" }], "invalid": [{ "userId": 1001 }, { "chargeId": "ch_1" }] },
   "letter.unlock_paid.v1": { "valid": [{ "ownerId": 1001, "letterId": 55, "chargeId": "ch_1", "stars": 15 }, { "ownerId": 1001, "letterId": null, "chargeId": "ch_2", "stars": 39 }], "invalid": [{ "ownerId": 1001, "letterId": 0, "chargeId": "ch_1", "stars": 15 }, { "ownerId": 1001, "letterId": 5, "chargeId": "ch_1" }, { "letterId": 5, "chargeId": "ch_1", "stars": 15 }] },
   "gift.refunded.v1": { "valid": [{ "orderId": "7b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c33" }], "invalid": [{ "orderId": "nope" }, {}] },
-  "job.finished.v1": { "valid": [{ "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": true }, { "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": false }], "invalid": [{ "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": "yes" }, { "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001 }] }
+  "job.finished.v1": { "valid": [{ "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": true }, { "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": false }], "invalid": [{ "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001, "ok": "yes" }, { "jobId": "5b0a2d36-4a4f-4d5e-9e0a-7d8f0a5b1c22", "userId": 1001 }] },
+  "gift_link.claimed.v1": { "valid": [{ "code": "AbCdEf123456", "fromUserId": 1001, "amount": 5 }], "invalid": [{ "code": "AbCdEf123456", "fromUserId": 1001, "amount": 0 }, { "code": "AbCdEf123456" }] },
+  "gift_link.refunded.v1": { "valid": [{ "code": "AbCdEf123456", "fromUserId": 1001, "amount": 5 }], "invalid": [{ "code": "AbCdEf123456", "fromUserId": "x", "amount": 5 }, {}] }
 }

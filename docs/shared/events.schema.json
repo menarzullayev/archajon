@@ -390,5 +390,55 @@
       "ok"
     ],
     "additionalProperties": false
+  },
+  "gift_link.claimed.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "fromUserId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "code",
+      "fromUserId",
+      "amount"
+    ],
+    "additionalProperties": false
+  },
+  "gift_link.refunded.v1": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string"
+      },
+      "fromUserId": {
+        "type": "integer",
+        "minimum": -9007199254740991,
+        "maximum": 9007199254740991
+      },
+      "amount": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 9007199254740991
+      }
+    },
+    "required": [
+      "code",
+      "fromUserId",
+      "amount"
+    ],
+    "additionalProperties": false
   }
 }

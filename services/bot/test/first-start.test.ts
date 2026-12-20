@@ -109,7 +109,7 @@ describe('ARCHA.32: the first /start message', () => {
     expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnHowResults'), webApp: miniApp() }]);
     await h.deliver(callback(ans, 'how:back'));
     expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')), media: false });
-    expect(h.tg.textEdits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
+    expect(h.tg.textEdits.at(-1)!.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: 'invite' }]]));
   });
   it('ARCHA.60: a message that is too old to edit gets the steps as a new message instead', async () => {
     const me = person();
@@ -214,7 +214,7 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     h.api.trees.set(me.id, tree(3));
     await h.deliver(msg('/start', { from: me }));
     expect(last().text).toBe(hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')));   // an API without `top` / `next` (older): only the count
-    expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: '' }]]));
+    expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: 'invite' }]]));
   });
   it('decision 58: the tree with answers says the count, the best friend with the score and the friends left to the next level (real numbers)', async () => {
     const me = person();
@@ -285,7 +285,7 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     h.api.trees.set(me.id, tree(0));
     await h.deliver(msg('/start', { from: me }));
     expect(last().text).toBe(hello('uz', "🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor."));
-    expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'success' }]);
+    expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: 'invite', style: 'success' }]);
     expect(row(1)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp() }]);
   });
   it('decision 87: a saved draft (1+ answers) asks to finish it with "Davom ettirish · N/10"; the status the ban gate read is reused, not asked twice', async () => {
@@ -574,14 +574,14 @@ describe('ARCHA.32: deep link tree_<uuid> greets by the owner and goes straight 
       expect(h.api.events, payload).toEqual([{ userId: me.id, name: 'start_pressed', props: { source, ...(payload === 'ref_12345' ? { src: 'ref' } : {}) } }]);
     }
   });
-  it('marketing source: src_<code> is recorded once with the code only; ref_<id> as \'ref\' (the id is never kept); everything else records nothing', async () => {
+  it('marketing source: src_<code> is recorded once with the code only; ref_<id> as \'ref\' with the inviter\'s id (decision 102 A); everything else records nothing', async () => {
     const cases: [string, string | null][] = [['src_ig', 'ig'], ['src_yt_anna_01', 'yt_anna_01'], ['src_' + 'a'.repeat(32), 'a'.repeat(32)], ['ref_12345', 'ref'],
       ['src_', null], ['src_IG', null], ['src_a-b', null], ['src_' + 'a'.repeat(33), null], ['src_ig extra', null], ['', null], ['tree_nonsense', null]];
     for (const [payload, src] of cases) {
       const me = person();
       h.api.sources.length = 0; h.api.events.length = 0;
       await h.deliver(msg(`/start ${payload}`.trim(), { from: me }));
-      expect(h.api.sources, payload).toEqual(src ? [{ userId: me.id, src }] : []);
+      expect(h.api.sources, payload).toEqual(src ? [{ userId: me.id, src, ...(payload === 'ref_12345' ? { referrerId: 12345 } : {}) }] : []);
       expect(h.api.events[0]!.props, payload).toEqual(src ? { source: payload.startsWith('ref_') ? 'referral' : 'plain', src } : h.api.events[0]!.props);
       if (!src) expect(h.api.events[0]!.props, payload).not.toHaveProperty('src');
     }
@@ -769,7 +769,7 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
     expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
     expect(tg.sent).toHaveLength(4);
-    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'gift_reply', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);   // decision 53: the answer to a gift is a value push too
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_claimed', 'gift_received', 'gift_reply', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);   // decision 53: the answer to a gift is a value push too
   });
   it('owner 2026-12-20: a delivered guess_received turns the menu button into "My tree" in the person\'s language; other kinds leave it', async () => {
     const tg = new FakeTelegram();

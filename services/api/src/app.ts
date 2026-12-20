@@ -142,6 +142,11 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
         const [t] = await tx<{ owner_id: number }[]>`select owner_id from core.trees where id = ${treeMatch[1]!.toLowerCase()}::uuid`;
         if (t && t.owner_id !== user.id) referrerId = t.owner_id;
       }
+      // decision 102 A: the inviter of a first /start ref_<id> (the bot stored it in core.user_sources; that row only ever takes a valid inviter)
+      if (referrerId === null) {
+        const [s] = await tx<{ referrer_id: string }[]>`select s.referrer_id from core.user_sources s join core.users r on r.id = s.referrer_id and r.deleted_at is null where s.user_id = ${user.id} and s.referrer_id is not null`;
+        if (s && Number(s.referrer_id) !== user.id) referrerId = Number(s.referrer_id);
+      }
       // language_code is only set on insert (always uz: ARCHA.32, never Telegram's language) so a later PUT /v1/me or bot choice is not overwritten at the next login.
       const [row] = await tx<{ inserted: boolean; region: string | null; language_code: string; language_chosen: boolean; timezone: string; banned_at: Date | null }[]>`
         insert into core.users (id, username, first_name, language_code, is_premium, referrer_id)

@@ -16,6 +16,9 @@ export const EventSchemas = {
   'letter.unlock_paid.v1': z.object({ ownerId: z.number().int(), letterId: z.number().int().positive().nullable(), chargeId: z.string(), stars: z.number().int().positive(), link: z.boolean().optional() }),
   'gift.refunded.v1': z.object({ orderId: z.string().uuid() }),
   'job.finished.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), ok: z.boolean() }),
+  // decision 102 B: a gift link was taken / came back unclaimed: the worker tells the sender (the claimer is never named)
+  'gift_link.claimed.v1': z.object({ code: z.string(), fromUserId: z.number().int(), amount: z.number().int().min(1) }),
+  'gift_link.refunded.v1': z.object({ code: z.string(), fromUserId: z.number().int(), amount: z.number().int().min(1) }),
 } as const;
 export type EventTopic = keyof typeof EventSchemas;
 export type EventPayload<T extends EventTopic> = z.infer<(typeof EventSchemas)[T]>;

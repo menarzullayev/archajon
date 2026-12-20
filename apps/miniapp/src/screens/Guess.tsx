@@ -96,15 +96,16 @@ export function Guess() {
   if (step < 0) {
     return (
       <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />}>
-        <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
+        <GuessIntroPanel owner={owner} title={data.title} guessCount={data.guessCount} ornaments={data.ornaments} />
       </Screen>
     );
   }
   const questions = [...qz.questions].sort((a, b) => a.position - b.position);
+  const nextLabel = step === questions.length - 1 ? t('uiDone') : t('uiNext');   // the last question hands over to the name step
   if (step < questions.length) {
     const q = questions[step]!, picked = answers[step];
     return (
-      <Screen name="guess-question" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button name="guess-question.next-button" variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button name="guess-question.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
+      <Screen name="guess-question" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: nextLabel, disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button name="guess-question.next-button" variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{nextLabel}</Button>{step > 0 && <Button name="guess-question.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
         {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip name="guess-question.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
         <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
@@ -117,7 +118,7 @@ export function Guess() {
       <Screen name="guess-name" title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button name="guess-name.hang-button" variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button name="guess-name.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
         <div data-name="guess-name.panel" className="glass-panel flex flex-col gap-4 p-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="guess-name" data-name="guess-name.name-label" className="font-semibold">{t('uiYourName')}</label>
+            <label htmlFor="guess-name" data-name="guess-name.name-label" className="sr-only">{t('uiYourName')}</label>
             <input id="guess-name" data-name="guess-name.name-input" value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} className="glass-chip min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-lg font-bold text-ink disabled:opacity-60" />
           </div>
           <CheckRow name="guess-name.hide-check" id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>

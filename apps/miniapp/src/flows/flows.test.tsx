@@ -45,7 +45,7 @@ function mount(initial: string) {
 beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; h.launch.startParam = null; resetDeepLink(); h.pay.mockReset(); });
 afterEach(cleanup);
 const click = (name: string | RegExp, role = 'button') => fireEvent.click(screen.getByRole(role, { name }));
-const answerAndNext = async (n: number) => { await screen.findByRole('heading', { name: `Savol ${n} / 10` }); click('a', 'radio'); click('Keyingi'); };
+const answerAndNext = async (n: number) => { await screen.findByRole('heading', { name: `Savol ${n} / 10` }); click('a', 'radio'); click(n === 10 ? 'Tayyor' : 'Keyingi'); };
 
 describe('A2 create-tree flow', () => {
   it('picks a topic, loads 10 questions, resumes at the same question after a reload, then creates the tree', async () => {
@@ -89,7 +89,7 @@ describe('A3 guess flow (friend deep link)', () => {
   it('greets by owner, asks 10 questions in position order, hangs a bauble with the name hidden', async () => {
     h.handler = table();
     mount(`/g/${ID}`);
-    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });
+    await screen.findByRole('heading', { name: 'Anvar archasiga xush kelibsan!' });
     click('Boshlash');
     await screen.findByRole('heading', { name: 'Savol 1 / 10' });
     expect(screen.getByRole('heading', { name: 'Savol 1?' })).toBeTruthy(); // position 0 first although the API listed it last
@@ -104,7 +104,7 @@ describe('A3 guess flow (friend deep link)', () => {
   it('result: level chip, one review row per question marking the wrong ones, wish and gift actions', async () => {
     h.handler = table({ [`POST /v1/trees/${ID}/guess`]: () => json({ score: 9, correctAnswers: [0, 0, 0, 0, 0, 0, 0, 0, 0, 3], level: 'silver', guessCount: 3 }, 201) });
     mount(`/g/${ID}`);
-    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });
+    await screen.findByRole('heading', { name: 'Anvar archasiga xush kelibsan!' });
     click('Boshlash');
     for (let n = 1; n <= 10; n++) await answerAndNext(n);
     await screen.findByLabelText('Shar ustidagi isming');
@@ -413,7 +413,7 @@ describe('onboarding v2: the gate comes later', () => {
       [`POST /v1/trees/${ID}/guess`]: () => { sent += 1; return sent === 1 ? json({ error: 'CONSENT_REQUIRED' }, 403) : json({ score: 6, correctAnswers: [], level: 'plain', guessCount: 1 }, 201); },
     });
     mount(`/g/${ID}`);
-    await screen.findByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' });   // seen without the terms
+    await screen.findByRole('heading', { name: 'Anvar archasiga xush kelibsan!' });   // seen without the terms
     click('Boshlash');
     for (let n = 1; n <= 10; n++) await answerAndNext(n);
     await screen.findByLabelText('Shar ustidagi isming');

@@ -77,6 +77,13 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
     } else if (source === 'ledger' && e.topic === 'gift.refunded.v1') {
       const g = EventSchemas['gift.refunded.v1'].parse(e.payload);
       await q('core', 'select core.remove_gift($1)', [g.orderId]);
+    } else if (source === 'ledger' && e.topic === 'gift_link.claimed.v1') {
+      // decision 102 B: the sender learns that the gift was taken; the claimer is never named (one push per link)
+      const g = EventSchemas['gift_link.claimed.v1'].parse(e.payload);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, false)', [g.fromUserId, 'gift_claimed', '{}', `gift:claimed:${g.code}`]);
+    } else if (source === 'ledger' && e.topic === 'gift_link.refunded.v1') {
+      const g = EventSchemas['gift_link.refunded.v1'].parse(e.payload);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [g.fromUserId, 'gift_refunded', JSON.stringify({ amount: g.amount }), `gift:refunded:${g.code}`]);
     } else if (source === 'ledger' && e.topic === 'gift.paid.v1') {
       const g = EventSchemas['gift.paid.v1'].parse(e.payload);
       await q('core', 'select core.record_gift($1, $2, $3, $4, $5)', [g.orderId, g.treeId, g.senderId, g.giftId, g.stars]);

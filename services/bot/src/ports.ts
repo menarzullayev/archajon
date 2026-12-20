@@ -123,7 +123,7 @@ export interface ApiPort {
   /** /stop and turn-back-on; returns false when they have no account yet (the bot keeps its own copy of the switch). */
   setNotifications(userId: number, on: boolean): Promise<boolean>;
   /** The marketing source code of a first /start (src_<code>, or 'ref' for ref_<id>); the API keeps only the first one and creates no account. */
-  recordSource(userId: number, src: string): Promise<boolean>;
+  recordSource(userId: number, src: string, referrerId?: number): Promise<boolean>;
   /** ARCHA.57 G2: people who made a tree (real players); the bot caches it. */
   playersCount(): Promise<number>;
   /** One anonymised funnel event (props are checked by the API against packages/shared/src/funnel.ts). Never throws into the caller: failures are swallowed there. */
@@ -135,7 +135,9 @@ export type Button =
   | { text: string; url: string; style?: ButtonStyle }
   | { text: string; webApp: string; style?: ButtonStyle }
   | { text: string; callbackData: string; style?: ButtonStyle }
-  | { text: string; switchInline: string; style?: ButtonStyle };
+  | { text: string; switchInline: string; style?: ButtonStyle }
+  /** decision 102 B: copies the text to the clipboard on the person's tap (Telegram copy_text) */
+  | { text: string; copyText: string; style?: ButtonStyle };
 
 export interface InlineResult { id: string; title: string; description?: string; text: string; buttons?: Button[][]; /** ARCHA.61: a picture the bot already sent (its file_id) instead of a text */ photo?: { fileId: string; caption?: string } }
 
@@ -225,7 +227,7 @@ export interface PointsPort {
   /** the first other person to open a link gets its points. Refusals: GIFT_NOT_FOUND, GIFT_CLAIMED, GIFT_SELF, GIFT_EXPIRED. */
   claimGift(userId: number, code: string): Promise<{ amount: number; balance: number; duplicate: boolean }>;
   /** what a link is worth and whether it is still open (a link opened by a stranger is not shown to them in detail: only amount and status). */
-  giftInfo(code: string): Promise<{ amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string }>;
+  giftInfo(code: string): Promise<{ amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string; fromUserId: number; toUserId: number | null }>;
   rating(userId: number, kind: MarathonKind, page: number): Promise<RatingPage>;
 }
 
