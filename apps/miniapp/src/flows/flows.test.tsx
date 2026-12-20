@@ -189,6 +189,22 @@ describe('store (Stars)', () => {
 
 describe('home, profile and states', () => {
   const none = () => json({ error: 'NOT_FOUND' }, 404);
+  const me = (draftAnswered: number | null) => () => json({ id: 7, firstName: 'Dilnoza', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false, draftAnswered, invitedBy: null, hidePhoto: false, look: {} });
+  it('decision 83: no draft shows "Archamni yasash" and no progress', async () => {
+    h.handler = route({ 'GET /v1/trees/me': none, 'GET /v1/me': me(null) });
+    mount('/home');
+    await screen.findByRole('button', { name: 'Archamni yasash' });
+    expect(screen.queryByRole('button', { name: /Davom ettirish/ })).toBeNull();
+  });
+  it('decision 83: a saved draft shows "Davom ettirish · N/10" and opens the create flow at the saved step', async () => {
+    localStorage.setItem('archajon.draft', JSON.stringify({ topic: 'friends', questions: bank, answers: [1, 2, null, null, null, null, null, null, null, null], index: 2, title: '' }));
+    h.handler = route({ 'GET /v1/trees/me': none, 'GET /v1/me': me(3), 'GET /v1/questions': () => json({ questions: bank }) });
+    const router = mount('/home');
+    await screen.findByRole('button', { name: 'Davom ettirish · 3/10' });
+    click('Davom ettirish · 3/10');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/create'));
+    await screen.findByRole('heading', { name: 'Savol 3 / 10' });
+  });
   it('opens the guess flow once for a friend link, ignoring a garbage start param', async () => {
     h.handler = route({ 'GET /v1/trees/me': none });
     h.launch.startParam = 'ref_x';

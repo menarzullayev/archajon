@@ -245,9 +245,10 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   app.get('/v1/me', async (c) => {
     const uid = c.get('userId');
-    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; look: unknown; hide_photo: boolean; invited_by: { name: string | null; treeId: string | null } | null }[]>`
+    const [u] = await sql<{ id: number; first_name: string; username: string | null; region: string | null; language_code: string; timezone: string; has_tree: boolean; look: unknown; hide_photo: boolean; draft_answered: number | null; invited_by: { name: string | null; treeId: string | null } | null }[]>`
       select u.id, u.first_name, u.username, u.region, u.language_code, u.timezone, u.look, coalesce(own.hide_photo, false) as hide_photo,
              exists(select 1 from core.trees where owner_id = u.id and kind = 'personal' and deleted_at is null) as has_tree,
+             case when u.draft_answered_at > now() - interval '30 days' then u.draft_answered::int end as draft_answered,
              case when r.id is null then null else jsonb_build_object(
                'name', case when coalesce(us.show_name_publicly, true) and exists(
                  select 1 from core.trees it where it.owner_id = r.id and it.kind = 'personal' and it.deleted_at is null and it.visibility = 'link'
@@ -263,7 +264,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // tree workshop: the saved look resolved against what the ledger says the person owns; if the ledger is down the free looks still answer
     let owned: string[] = []; let pro = false;
     try { const e = await ledger.entitlements(uid); owned = e.items.map((i) => i.id); pro = e.pro.active; } catch { /* the profile stays available */ }
-    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, invitedBy: u.invited_by ?? null, hidePhoto: u.hide_photo, look: resolveLook(u.look, owned, pro) });
+    return c.json({ id: u.id, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, draftAnswered: u.draft_answered, invitedBy: u.invited_by ?? null, hidePhoto: u.hide_photo, look: resolveLook(u.look, owned, pro) });
   });
 
   // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window
