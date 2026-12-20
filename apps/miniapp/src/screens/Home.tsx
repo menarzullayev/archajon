@@ -96,34 +96,34 @@ export function Home() {
   }
   return (
     <>
-      <NightScene tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount n={data.ornaments.length} at="bottom-2" /></>} top={<>
-        <header className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
-          <BaubleAvatar name={data.ownerName} size={40} />
-          <p className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>
+      <NightScene name="home.screen" tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount name="home.places-count" n={data.ornaments.length} at="bottom-2" /></>} top={<>
+        <header data-name="home.header" className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
+          <BaubleAvatar regName="home.avatar" name={data.ownerName} size={40} />
+          <p data-name="home.hello" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>
         </header>
-        <h1 className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black text-snow">{data.title || t('uiHomeTree')}</h1>
+        <h1 data-name="home.title" className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black text-snow">{data.title || t('uiHomeTree')}</h1>
       </>}>
-      <section className="page-in glass-panel relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 p-4 text-center">
-        <div className="flex flex-wrap items-center justify-center gap-2"><Chip icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip icon="user">{t('uiHomeFriendsN', { n: data.ornaments.length })}</Chip><Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
-        <LevelProgress count={data.guessCount} />
+      <section data-name="home.panel" className="page-in glass-panel relative z-10 mx-edge mb-2 flex flex-col items-center gap-3 p-4 text-center">
+        <div className="flex flex-wrap items-center justify-center gap-2"><Chip name="home.baubles-chip" icon="star">{t('uiBaubles', { n: data.guessCount })}</Chip><Chip name="home.friends-chip" icon="user">{t('uiHomeFriendsN', { n: data.ornaments.length })}</Chip><Chip name="home.level-chip" icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(data.level)]) })}</Chip></div>
+        <LevelProgress name="home.level-progress" count={data.guessCount} />
         <div className="flex w-full gap-2">
-          <Tile icon="share" label={t('uiShareShort')} onClick={() => setSharing(true)} />
-          <Tile icon="podium" label={t('uiNavBoard')} onClick={() => navigate('/board')} />
-          <Tile icon="mail" label={t('uiNavLetters')} onClick={() => navigate('/letters')} />
+          <Tile name="home.share-tile" icon="share" label={t('uiShareShort')} onClick={() => setSharing(true)} />
+          <Tile name="home.board-tile" icon="podium" label={t('uiNavBoard')} onClick={() => navigate('/board')} />
+          <Tile name="home.letters-tile" icon="mail" label={t('uiNavLetters')} onClick={() => navigate('/letters')} />
         </div>
         <div className="flex w-full flex-col gap-3 text-start">
-          <div className="flex items-center gap-2"><Button variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
-          <button type="button" onClick={() => navigate('/tasks')} data-testid="home-tasks" className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface-2 px-4 py-2 text-start font-semibold">
+          <div className="flex items-center gap-2"><Button name="home.share-button" variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton name="home.tree-settings-button" icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
+          <button type="button" onClick={() => navigate('/tasks')} data-testid="home-tasks" data-name="home.tasks-button" className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface-2 px-4 py-2 text-start font-semibold">
             <Icon name="star" className="shrink-0 text-accent-text" /><span className="min-w-0 flex-1">{t('uiHomeTasks')}</span>
-            {daily.data?.gift.claimable && <Chip icon="bolt" tone="gold">{t('uiTaskGot', { n: daily.data.gift.points })}</Chip>}
+            {daily.data?.gift.claimable && <Chip name="home.task-gift-chip" icon="bolt" tone="gold">{t('uiTaskGot', { n: daily.data.gift.points })}</Chip>}
             <Icon name="arrowRight" className="shrink-0 text-muted" />
           </button>
           {friends.length === 0 ? <FirstShare treeId={data.id} ownerName={data.ownerName} onMore={() => setSharing(true)} /> : (
             <>
-              <h2 className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
-              <ul className="m-0 flex flex-wrap gap-2 p-0">{friends.map((o) => (
+              <h2 data-name="home.friends-title" className="mt-3 text-h4">{t('uiFriendsGuessed')}</h2>
+              <ul data-name="home.friends-list" className="m-0 flex flex-wrap gap-2 p-0">{friends.map((o) => (
                 <li key={o.slot} className="list-none">
-                  <button type="button" onClick={() => setOpen(o)} className="press inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" /><span className="min-w-0 truncate">{o.displayName} · {o.score}</span></button>
+                  <button type="button" data-name="home.friend-button" onClick={() => setOpen(o)} className="press inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-surface-2 px-4 text-sm font-semibold"><span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" /><span className="min-w-0 truncate">{o.displayName} · {o.score}</span></button>
                 </li>
               ))}</ul>
             </>
@@ -133,17 +133,17 @@ export function Home() {
       </section>
       </NightScene>
       {moment && <Suspense fallback={null}><TierMoment tier={moment.tier} treeId={data.id} ownerName={data.ownerName} title={data.title} onClose={() => setMoment(null)} /></Suspense>}
-      <Sheet open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
-      <Sheet open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
+      <Sheet name="home.share-sheet" open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={data.id} ownerName={data.ownerName} title={data.title} /></Sheet>
+      <Sheet name="home.friend-sheet" open={open !== null} onOpenChange={(o) => { if (!o) setOpen(null); }} title={open?.displayName ?? ''}>
         {open && (
           <>
-            <div className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
-              <BaubleAvatar name={open.displayName} slot={open.slot} size={56} />
+            <div data-name="home.friend-card" className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
+              <BaubleAvatar regName="home.friend-avatar" name={open.displayName} slot={open.slot} size={56} />
               <div className="min-w-0 flex-1">
-                <p className="m-0 font-heading text-h4 font-bold tabular-nums">{t('uiOrnFound', { n: open.score })}</p>
-                <p className="m-0 text-sm text-muted">{t('uiOrnFoundHint')}</p>
+                <p data-name="home.friend-score" className="m-0 font-heading text-h4 font-bold tabular-nums">{t('uiOrnFound', { n: open.score })}</p>
+                <p data-name="home.friend-hint" className="m-0 text-sm text-muted">{t('uiOrnFoundHint')}</p>
               </div>
-              <Ring percent={open.score * 10} />
+              <Ring name="home.friend-ring" percent={open.score * 10} />
             </div>
             {open.id !== undefined && <DeleteGuess key={open.id} id={open.id} name={open.displayName} onDeleted={(r) => { setRemoved((x) => [...x.filter((y) => y.id !== r.id), r]); setOpen(null); }} />}
           </>

@@ -85,12 +85,13 @@ export function Splash() {
       role="status"
       aria-live="polite"
       aria-label={t('uiLoading')}
+      data-name="splash.screen"
       onClick={() => setDone(true)}
       className="fixed inset-0 z-10 overflow-hidden px-edge text-center"
       style={{ background: NIGHT_BG }}
     >
       {(!loaded || skip) && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div aria-hidden data-name="splash.icon" className="pointer-events-none absolute inset-0 flex items-center justify-center">
           <div className="splash-mark">
             <span aria-hidden className="splash-halo" />
             <SplashIcon className="splash-icon relative h-32 w-32" />
@@ -99,7 +100,7 @@ export function Splash() {
       )}
       <div ref={hostRef} aria-hidden className="absolute inset-0" />
       {slow && boot.status === 'pending' && (
-        <p className="absolute right-0 bottom-5 left-0 m-0 text-sm text-muted">{t('uiLoading')}</p>
+        <p data-name="splash.loading-text" className="absolute right-0 bottom-5 left-0 m-0 text-sm text-muted">{t('uiLoading')}</p>
       )}
     </div>
   );

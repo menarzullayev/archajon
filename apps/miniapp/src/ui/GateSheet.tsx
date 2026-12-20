@@ -49,23 +49,23 @@ export function GateSheet({ open, onOpenChange, onDone }: { open: boolean; onOpe
   };
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiConsentTitle')} description={t('uiConsentNote')} footer={<Button variant="accent" className="disabled:!bg-surface disabled:border disabled:border-line" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button>}>
+    <Sheet name="gate.sheet" open={open} onOpenChange={onOpenChange} title={t('uiConsentTitle')} description={t('uiConsentNote')} footer={<Button name="gate.continue-button" variant="accent" className="disabled:!bg-surface disabled:border disabled:border-line" disabled={!ready || busy} onClick={() => void go()}>{t('uiContinue')}</Button>}>
       {needConsent && (
         <>
-          <LegalCheck id="gate-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
-          <LegalCheck id="gate-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
+          <LegalCheck name="gate.privacy-check" id="gate-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
+          <LegalCheck name="gate.terms-check" id="gate-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
         </>
       )}
       {needAge && (
         <>
-          <h3 className="m-0 mt-1 text-h4">{t('uiAgeTitle')}</h3>
+          <h3 data-name="gate.age-title" className="m-0 mt-1 text-h4">{t('uiAgeTitle')}</h3>
           <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="grid grid-cols-4 gap-2">
-            {BANDS.map(([v, k, short]) => <Radio.Item key={v} value={v} aria-label={t(k)} className="press flex min-h-12 items-center justify-center rounded-(--radius-base) border-2 border-transparent bg-surface px-1 text-base font-semibold data-[state=checked]:border-accent data-[state=checked]:bg-surface-2">{short}</Radio.Item>)}
+            {BANDS.map(([v, k, short]) => <Radio.Item key={v} value={v} data-name={`gate.age-${v}`} aria-label={t(k)} className="press flex min-h-12 items-center justify-center rounded-(--radius-base) border-2 border-transparent bg-surface px-1 text-base font-semibold data-[state=checked]:border-accent data-[state=checked]:bg-surface-2">{short}</Radio.Item>)}
           </Radio.Root>
-          <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
+          <p data-name="gate.age-lock-note" className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
         </>
       )}
-      <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
+      <p data-name="gate.no-subscription-note" className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
     </Sheet>
   );
 }

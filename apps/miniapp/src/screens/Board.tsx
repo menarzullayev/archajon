@@ -42,34 +42,34 @@ function Rows({ entries, category }: { entries: Entry[]; category: Category }) {
   const who = (e: Entry) => (e.isMe ? t('uiYou') : e.ownerName);
   const row = (e: Entry, i: number) => (
     <li key={e.treeId} className="page-in list-none" style={rowIn(i)}>
-      <button type="button" disabled={e.isMe} onClick={() => open(e)}
+      <button type="button" data-name="board.row-button" disabled={e.isMe} onClick={() => open(e)}
         className={`press glass-panel flex min-h-row w-full items-center gap-3 p-3 text-start ${e.isMe ? 'rank-me' : ''}`}>
-        <span className="w-7 shrink-0 text-center font-heading text-lg font-black text-muted">{e.rank}</span>
-        <BaubleAvatar name={e.ownerName} slot={e.rank} size={40} />
-        <span className="min-w-0 flex-1 truncate">{e.title} <span className="text-muted">· {who(e)}</span></span>
-        <span className="shrink-0 font-heading text-sm font-black text-accent-text">{score(e)}</span>
+        <span data-name="board.row-rank" className="w-7 shrink-0 text-center font-heading text-lg font-black text-muted">{e.rank}</span>
+        <BaubleAvatar regName="board.row-avatar" name={e.ownerName} slot={e.rank} size={40} />
+        <span data-name="board.row-title" className="min-w-0 flex-1 truncate">{e.title} <span className="text-muted">· {who(e)}</span></span>
+        <span data-name="board.row-score" className="shrink-0 font-heading text-sm font-black text-accent-text">{score(e)}</span>
       </button>
     </li>
   );
-  if (entries.length < 3) return <ol className="m-0 flex flex-col gap-2 p-0">{entries.map(row)}</ol>;
+  if (entries.length < 3) return <ol data-name="board.rows" className="m-0 flex flex-col gap-2 p-0">{entries.map(row)}</ol>;
   const [first, second, third] = entries as [Entry, Entry, Entry];
   // pos: 0 = first, 1 = second, 2 = third (the medal colour of the pedestal's top edge)
   const slot = (e: Entry, h: string, size: number, pos: number) => (
-    <li key={e.treeId} className="page-in flex min-w-0 flex-1 list-none flex-col items-center justify-end gap-2" style={rowIn(pos)}>
-      {pos === 0 && <Crown size={22} weight="duotone" aria-hidden className="text-accent-text" />}
-      <BaubleAvatar name={e.ownerName} slot={e.rank} size={size} />
-      <div className={`glass-panel flex w-full flex-col items-center justify-center gap-1 px-1 py-3 text-center ${h} ${e.isMe ? 'rank-me' : ''}`}
+    <li key={e.treeId} data-name="board.podium-item" className="page-in flex min-w-0 flex-1 list-none flex-col items-center justify-end gap-2" style={rowIn(pos)}>
+      {pos === 0 && <Crown data-name="board.podium-crown-icon" size={22} weight="duotone" aria-hidden className="text-accent-text" />}
+      <BaubleAvatar regName="board.podium-avatar" name={e.ownerName} slot={e.rank} size={size} />
+      <div data-name="board.podium-box" className={`glass-panel flex w-full flex-col items-center justify-center gap-1 px-1 py-3 text-center ${h} ${e.isMe ? 'rank-me' : ''}`}
         style={e.isMe ? undefined : { borderTopColor: MEDAL[pos], borderTopWidth: 3 }}>
-        <span className="font-heading text-2xl leading-none font-black">{e.rank}</span>
-        <span className="w-full truncate text-sm font-semibold">{who(e)}</span>
-        <span className="font-heading text-sm font-black text-accent-text">{score(e)}</span>
+        <span data-name="board.podium-rank" className="font-heading text-2xl leading-none font-black">{e.rank}</span>
+        <span data-name="board.podium-name" className="w-full truncate text-sm font-semibold">{who(e)}</span>
+        <span data-name="board.podium-score" className="font-heading text-sm font-black text-accent-text">{score(e)}</span>
       </div>
     </li>
   );
   return (
     <>
-      <ol className="m-0 mt-3 flex items-end gap-2 p-0">{slot(second, 'min-h-24', 52, 1)}{slot(first, 'min-h-32', 64, 0)}{slot(third, 'min-h-20', 52, 2)}</ol>
-      <ol start={4} className="m-0 flex flex-col gap-2 p-0">{entries.slice(3).map((e, i) => row(e, i + 3))}</ol>
+      <ol data-name="board.podium" className="m-0 mt-3 flex items-end gap-2 p-0">{slot(second, 'min-h-24', 52, 1)}{slot(first, 'min-h-32', 64, 0)}{slot(third, 'min-h-20', 52, 2)}</ol>
+      <ol data-name="board.rest" start={4} className="m-0 flex flex-col gap-2 p-0">{entries.slice(3).map((e, i) => row(e, i + 3))}</ol>
     </>
   );
 }
@@ -80,11 +80,11 @@ function MyRank({ me, category }: { me: NonNullable<Data['me']>; category: Categ
   const text = me.treeId === null ? t('uiRankNoTree') : !me.listed ? t('uiRankUnlisted') : me.rank === null ? t('uiRankNone')
     : `${t('uiRankOf', { rank: me.rank })} · ${category === 'gifts' ? t('uiGiftsN', { n: me.score }) : t('uiBaubles', { n: me.score })}`;
   return (
-    <section aria-label={t('uiYourRank')} className="glass-panel glass-panel-strong rank-me sticky bottom-16 z-10 flex items-center gap-3 p-3">
-      <BaubleAvatar name={me.title ?? t('uiYou')} slot={me.rank ?? 0} size={44} />
+    <section data-name="board.my-rank" aria-label={t('uiYourRank')} className="glass-panel glass-panel-strong rank-me sticky bottom-16 z-10 flex items-center gap-3 p-3">
+      <BaubleAvatar regName="board.my-rank-avatar" name={me.title ?? t('uiYou')} slot={me.rank ?? 0} size={44} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h2 className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
-        <p data-testid="my-rank" className="m-0 font-heading text-base font-black">{text}</p>
+        <h2 data-name="board.my-rank-title" className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
+        <p data-testid="my-rank" data-name="board.my-rank-text" className="m-0 font-heading text-base font-black">{text}</p>
       </div>
     </section>
   );
@@ -111,14 +111,14 @@ export function Board() {
   const pickedKey = regionPick ? regionKey(regionPick) : null;
   return (
     <>
-      <Screen title={t('uiLeaderboard')}>
+      <Screen name="board" title={t('uiLeaderboard')}>
         {!onMap && (
-          <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} className="glass-chip flex gap-1 rounded-full p-1">
-            {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
+          <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} data-name="board.periods" className="glass-chip flex gap-1 rounded-full p-1">
+            {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} data-name={`board.period-${v}`} className={TAB}>{t(k)}</Radio.Item>)}
           </Radio.Root>
         )}
-        <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} data-testid="board-tabs" className="-mx-4 flex flex-nowrap gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
-          {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} className={CHIP}>{t(k)}</Radio.Item>)}
+        <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} data-testid="board-tabs" data-name="board.tabs" className="-mx-4 flex flex-nowrap gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+          {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} data-name={`board.tab-${v}`} className={CHIP}>{t(k)}</Radio.Item>)}
         </Radio.Root>
         {onMap ? (
           <Suspense fallback={<Skeleton rows={3} />}>
@@ -127,20 +127,20 @@ export function Board() {
         ) : (
           <>
             <div className="flex items-center justify-between gap-2 text-sm text-muted">
-              <span data-testid="board-updated">{updated}</span>
-              <button type="button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
+              <span data-testid="board-updated" data-name="board.updated">{updated}</span>
+              <button type="button" data-name="board.how-button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
             </div>
-            {tab === 'region' && place === null && me.data && !me.data.region && <Button variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
-            {pickedKey && <h2 className="m-0 font-heading text-base font-black" data-testid="place-ranking">{t('uiPlaceRanking', { name: t(pickedKey) })}</h2>}
-            {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState text={t('uiBoardEmpty')} /> : (
+            {tab === 'region' && place === null && me.data && !me.data.region && <Button name="board.region-pick-button" variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
+            {pickedKey && <h2 className="m-0 font-heading text-base font-black" data-testid="place-ranking" data-name="board.place-title">{t('uiPlaceRanking', { name: t(pickedKey) })}</h2>}
+            {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState name="board.empty" text={t('uiBoardEmpty')} /> : (
               <Rows entries={board.data!.entries} category={category} />
             )}
             {board.data?.me && ownBoard && <MyRank me={board.data.me} category={category} />}
           </>
         )}
       </Screen>
-      <Sheet open={how} onOpenChange={setHow} title={t('uiBoardHow')}>
-        {(['uiBoardHowPoints', 'uiBoardHowGifts', 'uiBoardHowTies', 'uiBoardHowPeriods'] as const).map((k) => <p key={k} className="m-0">{t(k)}</p>)}
+      <Sheet name="board.how-sheet" open={how} onOpenChange={setHow} title={t('uiBoardHow')}>
+        {(['uiBoardHowPoints', 'uiBoardHowGifts', 'uiBoardHowTies', 'uiBoardHowPeriods'] as const).map((k) => <p key={k} data-name="board.how-line" className="m-0">{t(k)}</p>)}
       </Sheet>
     </>
   );

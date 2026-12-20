@@ -24,13 +24,13 @@ export function DeleteGuess({ id, name, onDeleted }: { id: number; name: string;
     onSuccess: async () => { haptic.notify('success'); await qc.invalidateQueries({ queryKey: ['trees'] }); onDeleted({ id, name }); },
     onError: () => haptic.notify('error'),
   });
-  if (!asking) return <Button variant="ghost" icon="close" onClick={() => setAsking(true)}>{t('uiGuessDelete')}</Button>;
+  if (!asking) return <Button name="owner-guess.delete-button" variant="ghost" icon="close" onClick={() => setAsking(true)}>{t('uiGuessDelete')}</Button>;
   return (
-    <div className="flex flex-col gap-2">
-      <p className="m-0">{t('uiGuessDeleteAsk', { name })}</p>
-      {del.error && <p role="alert" className="m-0 text-danger">{t(errorView(del.error).body)}</p>}
-      <Button variant="accent" busy={del.isPending} onClick={() => { if (!del.isPending) del.mutate(); }}>{t('uiConfirm')}</Button>
-      <Button variant="ghost" disabled={del.isPending} onClick={() => { del.reset(); setAsking(false); }}>{t('uiCancel')}</Button>
+    <div data-name="owner-guess.delete-ask" className="flex flex-col gap-2">
+      <p data-name="owner-guess.delete-text" className="m-0">{t('uiGuessDeleteAsk', { name })}</p>
+      {del.error && <p role="alert" data-name="owner-guess.delete-error" className="m-0 text-danger">{t(errorView(del.error).body)}</p>}
+      <Button name="owner-guess.delete-confirm-button" variant="accent" busy={del.isPending} onClick={() => { if (!del.isPending) del.mutate(); }}>{t('uiConfirm')}</Button>
+      <Button name="owner-guess.delete-cancel-button" variant="ghost" disabled={del.isPending} onClick={() => { del.reset(); setAsking(false); }}>{t('uiCancel')}</Button>
     </div>
   );
 }
@@ -47,12 +47,12 @@ export function RemovedGuesses({ items, onRestored }: { items: Removed[]; onRest
   });
   if (items.length === 0) return null;
   return (
-    <ul className="m-0 flex flex-col gap-2 p-0">
+    <ul data-name="owner-guess.removed-list" className="m-0 flex flex-col gap-2 p-0">
       {items.map((r) => (
         <li key={r.id} className="list-none">
-          <Card tone="outline" className="flex items-center justify-between gap-3 p-3">
-            <span className="min-w-0 flex-1 truncate">{t('uiGuessDeleted', { name: r.name })}</span>
-            <Button variant="text" busy={restore.isPending && restore.variables?.id === r.id} disabled={restore.isPending} onClick={() => restore.mutate(r)} className="!w-auto">{t('uiGuessRestore')}</Button>
+          <Card name="owner-guess.removed-card" tone="outline" className="flex items-center justify-between gap-3 p-3">
+            <span data-name="owner-guess.removed-text" className="min-w-0 flex-1 truncate">{t('uiGuessDeleted', { name: r.name })}</span>
+            <Button name="owner-guess.restore-button" variant="text" busy={restore.isPending && restore.variables?.id === r.id} disabled={restore.isPending} onClick={() => restore.mutate(r)} className="!w-auto">{t('uiGuessRestore')}</Button>
           </Card>
         </li>
       ))}

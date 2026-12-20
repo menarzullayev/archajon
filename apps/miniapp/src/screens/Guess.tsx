@@ -60,43 +60,42 @@ export function Guess() {
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
   if (id === null) return <ErrorState error={new ApiFailure(404, 'NOT_FOUND')} />;
   const missing = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'NOT_FOUND');
-  if (missing) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiTreeNotFound')} hint={t('uiTreeNotFoundBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
+  if (missing) return <Screen name="guess-missing" align="center" art={<ScenePine name="guess-missing.art" mood="sleep" className="mt-4 w-56" />} title={t('uiTreeNotFound')} hint={t('uiTreeNotFoundBody')} footer={<Button name="guess-missing.make-mine-button" variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
   const closed = [tree.error, quiz.error].some((e) => e instanceof ApiFailure && e.code === 'TREE_CLOSED');
-  if (closed) return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiGuessClosed')} hint={t('uiGuessClosedBody')} footer={<Button variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
-  if (submit.isPending) return <Screen align="center" art={<ScenePine className="mt-4 w-56" />} title={t('uiCalculating')} hint={t('uiCalcHint')}><Skeleton rows={1} /></Screen>;
+  if (closed) return <Screen name="guess-closed" align="center" art={<ScenePine name="guess-closed.art" mood="sleep" className="mt-4 w-56" />} title={t('uiGuessClosed')} hint={t('uiGuessClosedBody')} footer={<Button name="guess-closed.make-mine-button" variant="accent" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} />;
+  if (submit.isPending) return <Screen name="guess-calc" align="center" art={<ScenePine name="guess-calc.art" className="mt-4 w-56" />} title={t('uiCalculating')} hint={t('uiCalcHint')}><Skeleton rows={1} /></Screen>;
   const err = tree.error ?? quiz.error ?? (gateRefused ? null : submit.error);
   if (err) return <ErrorState error={err} onRetry={tree.error || quiz.error ? () => { void tree.refetch(); void quiz.refetch(); } : () => submit.reset()} />;
   const data = tree.data!, qz = quiz.data!;
   const owner = data.ownerName;
-  const makeMine = <Button variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>;
 
   if (submit.data) {
     return (
-      <Screen align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={makeMine}
-        art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/10</p></div>}>
+      <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>}
+        art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden data-name="guess-result.score" className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/10</p></div>}>
         <div className="flex flex-wrap items-center justify-center gap-2">
-          <Chip icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
-          {daily.data && daily.data.gift.streak > 0 && <Chip icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip>}
+          <Chip name="guess-result.level-chip" icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
+          {daily.data && daily.data.gift.streak > 0 && <Chip name="guess-result.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip>}
         </div>
-        {daily.data && <button type="button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="glass-chip press min-h-12 rounded-full px-4 text-sm font-bold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
+        {daily.data && <button type="button" data-name="guess-result.tasks-button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="glass-chip press min-h-12 rounded-full px-4 text-sm font-bold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
         <Tree ornaments={tree.data!.ornaments} ribbon={owner} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
         <GuessOfferCard />
         <div className="flex w-full flex-col gap-2">
-          <Button variant="ghost" icon="mail" className="glass-chip" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
-          <Button variant="ghost" icon="star" className="glass-chip" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
-          <Button variant="text" onClick={() => setReport(true)}>{t('uiReport')}</Button>
+          <Button name="guess-result.wish-button" variant="ghost" icon="mail" className="glass-chip" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
+          <Button name="guess-result.gift-button" variant="ghost" icon="star" className="glass-chip" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
+          <Button name="guess-result.report-button" variant="text" onClick={() => setReport(true)}>{t('uiReport')}</Button>
         </div>
-        <div className="glass-panel w-full p-4 text-start"><ShareSheet treeId={id} ownerName={owner} quiet /></div>
+        <div data-name="guess-result.share-panel" className="glass-panel w-full p-4 text-start"><ShareSheet treeId={id} ownerName={owner} quiet /></div>
         <GiftSheet treeId={id} open={gift} onOpenChange={setGift} />
         <ReportSheet treeId={id} open={report} onOpenChange={setReport} />
       </Screen>
     );
   }
-  if (qz.alreadyGuessed) return <Screen align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={makeMine} art={<Tree ornaments={data.ornaments} ribbon={owner} />} />;
+  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />} />;
   if (step < 0) {
     return (
-      <Screen align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />}>
+      <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />}>
         <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
       </Screen>
     );
@@ -105,8 +104,8 @@ export function Guess() {
   if (step < questions.length) {
     const q = questions[step]!, picked = answers[step];
     return (
-      <Screen step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
-        {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
+      <Screen name="guess-question" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: t('uiNext'), disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button name="guess-question.next-button" variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{t('uiNext')}</Button>{step > 0 && <Button name="guess-question.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
+        {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip name="guess-question.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
         <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
     );
@@ -115,13 +114,13 @@ export function Guess() {
   const body = guessBody(answers, shown, hide, t('uiAnonymous'));
   return (
     <>
-      <Screen title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
-        <div className="glass-panel flex flex-col gap-4 p-4">
+      <Screen name="guess-name" title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button name="guess-name.hang-button" variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button name="guess-name.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
+        <div data-name="guess-name.panel" className="glass-panel flex flex-col gap-4 p-4">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="guess-name" className="font-semibold">{t('uiYourName')}</label>
-            <input id="guess-name" value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} className="glass-chip min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-lg font-bold text-ink disabled:opacity-60" />
+            <label htmlFor="guess-name" data-name="guess-name.name-label" className="font-semibold">{t('uiYourName')}</label>
+            <input id="guess-name" data-name="guess-name.name-input" value={hide ? t('uiAnonymous') : shown} disabled={hide} maxLength={32} onChange={(e) => setName(e.target.value)} className="glass-chip min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-lg font-bold text-ink disabled:opacity-60" />
           </div>
-          <CheckRow id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>
+          <CheckRow name="guess-name.hide-check" id="hide-name" checked={hide} onChange={setHide}>{t('uiHideName')}</CheckRow>
         </div>
       </Screen>
       <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => { submit.reset(); if (body) submit.mutate(body); }} />
@@ -134,14 +133,14 @@ export function Guess() {
 function GuessQuestion({ n, total, label, chip, body, options, value, onPick }: { n: number; total: number; label: string; chip: string; body: string; options: readonly string[]; value: number | null | undefined; onPick: (i: number) => void }) {
   return (
     <div className="flex w-full flex-col gap-3">
-      <DotProgress value={n} max={total} label={label} />
-      <section className="glass-panel flex flex-col items-start gap-3 p-5">
-        {chip && <Chip>{chip}</Chip>}
-        <h2 className="m-0 font-heading text-2xl leading-snug font-black text-start">{body}</h2>
+      <DotProgress name="guess-question.dots" value={n} max={total} label={label} />
+      <section data-name="guess-question.card" className="glass-panel flex flex-col items-start gap-3 p-5">
+        {chip && <Chip name="guess-question.owner-chip">{chip}</Chip>}
+        <h2 data-name="guess-question.body" className="m-0 font-heading text-2xl leading-snug font-black text-start">{body}</h2>
       </section>
-      <Radio.Root key={`${n}:${body}`} value={value == null ? '' : String(value)} onValueChange={(v) => { haptic.select(); onPick(Number(v)); }} aria-label={body} className="flex flex-col gap-2.5">
+      <Radio.Root key={`${n}:${body}`} data-name="guess-question.options" value={value == null ? '' : String(value)} onValueChange={(v) => { haptic.select(); onPick(Number(v)); }} aria-label={body} className="flex flex-col gap-2.5">
         {options.map((o, i) => (
-          <Radio.Item key={i} value={String(i)} className="guess-option group press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) px-3 py-3 text-start text-lg font-bold">
+          <Radio.Item key={i} value={String(i)} data-name="guess-question.option-button" className="guess-option group press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) px-3 py-3 text-start text-lg font-bold">
             <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-heading text-base font-black text-primary-ink">{LETTERS[i] ?? i + 1}</span>
             <span className="min-w-0 flex-1">{o}</span>
             <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-line text-accent-ink group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent">

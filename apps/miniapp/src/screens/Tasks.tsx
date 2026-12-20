@@ -59,22 +59,22 @@ function GiftCard({ d, claim }: { d: Daily; claim: ReturnType<typeof useClaims>[
   const g = d.gift;
   const next = g.milestones.find((m) => m.days > g.streak);
   return (
-    <section className="glass-panel gift-glow page-in flex flex-col gap-3 p-4" data-testid="daily-gift">
+    <section data-name="tasks.gift-card" className="glass-panel gift-glow page-in flex flex-col gap-3 p-4" data-testid="daily-gift">
       <div className="flex items-center gap-3">
-        <span aria-hidden className="gold-disc flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-accent-text"><Gift size={32} weight="duotone" /></span>
+        <span aria-hidden data-name="tasks.gift-icon" className="gold-disc flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-accent-text"><Gift size={32} weight="duotone" /></span>
         <div className="min-w-0 flex-1">
-          <h2 className="m-0 text-h4">{t('uiDailyGift')}</h2>
-          <p className="m-0 text-muted">{t('uiDailyStreak', { n: g.streak })}</p>
+          <h2 data-name="tasks.gift-title" className="m-0 text-h4">{t('uiDailyGift')}</h2>
+          <p data-name="tasks.gift-streak" className="m-0 text-muted">{t('uiDailyStreak', { n: g.streak })}</p>
         </div>
-        <Chip icon="bolt" tone="gold">{t('uiTaskGot', { n: g.points })}</Chip>
+        <Chip name="tasks.gift-chip" icon="bolt" tone="gold">{t('uiTaskGot', { n: g.points })}</Chip>
       </div>
-      {next && !g.claimed && <p className="m-0 text-muted">{t('uiDailyNextBonus', { days: next.days, bonus: next.bonus })}</p>}
+      {next && !g.claimed && <p data-name="tasks.gift-next" className="m-0 text-muted">{t('uiDailyNextBonus', { days: next.days, bonus: next.bonus })}</p>}
       {g.needsTree ? (
-        <><p className="m-0 text-muted">{t('uiDailyNeedTree')}</p><Button variant="accent" trailing="arrowRight" onClick={() => navigate('/create')}>{t('uiDailyMake')}</Button></>
+        <><p data-name="tasks.gift-need-tree" className="m-0 text-muted">{t('uiDailyNeedTree')}</p><Button name="tasks.gift-make-button" variant="accent" trailing="arrowRight" onClick={() => navigate('/create')}>{t('uiDailyMake')}</Button></>
       ) : g.claimed ? (
-        <Button variant="ghost" icon="checkCircle" className="glass-chip" disabled>{t('uiDailyGiftDone')}</Button>
+        <Button name="tasks.gift-done-button" variant="ghost" icon="checkCircle" className="glass-chip" disabled>{t('uiDailyGiftDone')}</Button>
       ) : (
-        <Button variant="accent" icon="sparkles" disabled={!g.claimable || claim.pending} busy={claim.pending} onClick={claim.claim}>{t('uiDailyGiftClaim')}</Button>
+        <Button name="tasks.gift-claim-button" variant="accent" icon="sparkles" disabled={!g.claimable || claim.pending} busy={claim.pending} onClick={claim.claim}>{t('uiDailyGiftClaim')}</Button>
       )}
     </section>
   );
@@ -87,18 +87,18 @@ function TaskRow({ x, i, claim }: { x: Daily['tasks'][number]; i: number; claim:
   const claimed = x.state === 'claimed';
   return (
     <li className="page-in list-none" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }} data-testid={`task-${x.code}`} data-state={x.state}>
-      <div className="glass-panel flex flex-col gap-2 p-3">
+      <div data-name="tasks.task" className="glass-panel flex flex-col gap-2 p-3">
         <div className="flex items-start gap-3">
           <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${claimed ? 'bg-success/15 text-success' : 'gold-disc text-accent-text'}`}>
-            {claimed ? <CheckCircle size={22} weight="duotone" /> : <Clock size={22} weight="duotone" />}
+            {claimed ? <CheckCircle data-name="tasks.task-done-icon" size={22} weight="duotone" /> : <Clock data-name="tasks.task-open-icon" size={22} weight="duotone" />}
           </span>
-          <span className="min-w-0 flex-1 pt-1 font-semibold">{t(TASK_KEYS[x.code])}</span>
-          <span className="shrink-0 pt-1 font-heading font-bold text-muted tabular-nums">{x.progress}/{x.target}</span>
+          <span data-name="tasks.task-title" className="min-w-0 flex-1 pt-1 font-semibold">{t(TASK_KEYS[x.code])}</span>
+          <span data-name="tasks.task-progress" className="shrink-0 pt-1 font-heading font-bold text-muted tabular-nums">{x.progress}/{x.target}</span>
         </div>
-        <BarProgress value={x.progress} max={x.target} label={t(TASK_KEYS[x.code])} />
-        {x.state === 'claimable' && <Button variant="ghost" icon="bolt" className="glass-chip !text-accent-text" disabled={claim.pending} busy={busy} onClick={() => claim.claim(x.code)}>{t('uiTaskClaim', { n: x.points })}</Button>}
-        {claimed && <Chip icon="check" tone="success">{t('uiTaskClaimed')}</Chip>}
-        {x.state === 'open' && <span className="glass-chip self-start rounded-full px-3 py-1 font-heading text-sm font-bold text-accent-text">{t('uiTaskGot', { n: x.points })}</span>}
+        <BarProgress name="tasks.task-bar" value={x.progress} max={x.target} label={t(TASK_KEYS[x.code])} />
+        {x.state === 'claimable' && <Button name="tasks.task-claim-button" variant="ghost" icon="bolt" className="glass-chip !text-accent-text" disabled={claim.pending} busy={busy} onClick={() => claim.claim(x.code)}>{t('uiTaskClaim', { n: x.points })}</Button>}
+        {claimed && <Chip name="tasks.task-claimed-chip" icon="check" tone="success">{t('uiTaskClaimed')}</Chip>}
+        {x.state === 'open' && <span data-name="tasks.task-reward" className="glass-chip self-start rounded-full px-3 py-1 font-heading text-sm font-bold text-accent-text">{t('uiTaskGot', { n: x.points })}</span>}
       </div>
     </li>
   );
@@ -111,21 +111,21 @@ function Referrals() {
   const { t } = useI18n();
   const q = useQuery({ ...referralsQuery(api) });
   return (
-    <section className="flex w-full flex-col gap-2 text-start" aria-labelledby="ref-title" data-testid="referrals">
-      <h2 id="ref-title" className="mt-3 text-h4">{t('uiRefTitle')}</h2>
+    <section data-name="tasks.referrals" className="flex w-full flex-col gap-2 text-start" aria-labelledby="ref-title" data-testid="referrals">
+      <h2 id="ref-title" data-name="tasks.referrals-title" className="mt-3 text-h4">{t('uiRefTitle')}</h2>
       <Q q={q} rows={2}>{(r) => (
         <>
-          <ul className="m-0 grid grid-cols-3 gap-2 p-0">
+          <ul data-name="tasks.referral-counts" className="m-0 grid grid-cols-3 gap-2 p-0">
             {([['uiRefOpened', r.opened], ['uiRefJoined', r.joined], ['uiRefGuessed', r.guessed]] as const).map(([k, n]) => (
-              <li key={k} className="list-none"><div className="glass-panel flex h-full flex-col items-center gap-1 p-2 text-center"><span className="font-heading text-h3 font-black leading-none text-accent-text tabular-nums">{n}</span><span className="text-sm text-muted">{t(k)}</span></div></li>
+              <li key={k} className="list-none"><div data-name="tasks.referral-count" className="glass-panel flex h-full flex-col items-center gap-1 p-2 text-center"><span data-name="tasks.referral-count-number" className="font-heading text-h3 font-black leading-none text-accent-text tabular-nums">{n}</span><span data-name="tasks.referral-count-label" className="text-sm text-muted">{t(k)}</span></div></li>
             ))}
           </ul>
-          <div className="glass-panel flex flex-col gap-2 p-3">
-            <p className="m-0 font-semibold">{t('uiRefLevels')}</p>
-            <div className="flex flex-wrap gap-2">{LEVEL_ORDER.map((l) => <span key={l} className="glass-chip inline-flex min-h-8 items-center rounded-full px-3 text-sm font-semibold">{t(LEVEL_KEYS[l])}: {r.treeLevels[l]}</span>)}</div>
+          <div data-name="tasks.referral-levels" className="glass-panel flex flex-col gap-2 p-3">
+            <p data-name="tasks.referral-levels-title" className="m-0 font-semibold">{t('uiRefLevels')}</p>
+            <div className="flex flex-wrap gap-2">{LEVEL_ORDER.map((l) => <span key={l} data-name="tasks.referral-level-chip" className="glass-chip inline-flex min-h-8 items-center rounded-full px-3 text-sm font-semibold">{t(LEVEL_KEYS[l])}: {r.treeLevels[l]}</span>)}</div>
           </div>
-          <div className="glass-panel p-3">{r.rewards ? <p className="m-0">{t('uiRefRewards')}: <b className="font-heading font-black text-accent-text tabular-nums">{r.rewards.points}</b></p> : <p className="m-0 text-muted">{t('uiRefNoRewards')}</p>}</div>
-          <p className="m-0 text-sm text-muted">{t('uiRefNote')}</p>
+          <div data-name="tasks.referral-rewards" className="glass-panel p-3">{r.rewards ? <p data-name="tasks.referral-rewards-text" className="m-0">{t('uiRefRewards')}: <b data-name="tasks.referral-rewards-points" className="font-heading font-black text-accent-text tabular-nums">{r.rewards.points}</b></p> : <p data-name="tasks.referral-rewards-none" className="m-0 text-muted">{t('uiRefNoRewards')}</p>}</div>
+          <p data-name="tasks.referrals-note" className="m-0 text-sm text-muted">{t('uiRefNote')}</p>
         </>
       )}</Q>
     </section>
@@ -139,14 +139,14 @@ function Body() {
   const claims = useClaims();
   const [sharing, setSharing] = useState(false);
   return (
-    <Screen title={t('uiTasksTitle')} hint={t('uiTasksNote')}>
+    <Screen name="tasks" title={t('uiTasksTitle')} hint={t('uiTasksNote')}>
       <Q q={q} rows={4}>{(d) => (
         <>
           <GiftCard d={d} claim={claims.gift} />
-          <h2 className="mt-3 text-h4">{t('uiTasksToday')}</h2>
-          <ul className="m-0 flex w-full flex-col gap-2 p-0 text-start">{d.tasks.map((x, i) => <TaskRow key={x.code} x={x} i={i} claim={claims.task} />)}</ul>
-          {tree.data && <Button variant="ghost" icon="share" className="glass-chip" onClick={() => setSharing(true)}>{t('uiTasksInvite')}</Button>}
-          {tree.data && <Sheet open={sharing} onOpenChange={setSharing} title={t('uiTasksInvite')}><ShareSheet treeId={tree.data.id} ownerName={tree.data.ownerName} /></Sheet>}
+          <h2 data-name="tasks.today-title" className="mt-3 text-h4">{t('uiTasksToday')}</h2>
+          <ul data-name="tasks.list" className="m-0 flex w-full flex-col gap-2 p-0 text-start">{d.tasks.map((x, i) => <TaskRow key={x.code} x={x} i={i} claim={claims.task} />)}</ul>
+          {tree.data && <Button name="tasks.invite-button" variant="ghost" icon="share" className="glass-chip" onClick={() => setSharing(true)}>{t('uiTasksInvite')}</Button>}
+          {tree.data && <Sheet name="tasks.invite-sheet" open={sharing} onOpenChange={setSharing} title={t('uiTasksInvite')}><ShareSheet treeId={tree.data.id} ownerName={tree.data.ownerName} /></Sheet>}
         </>
       )}</Q>
       <Referrals />

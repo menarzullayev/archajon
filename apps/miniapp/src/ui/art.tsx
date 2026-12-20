@@ -4,9 +4,9 @@ import type { CSSProperties } from 'react';
 const BAUBLE_FILLS = ['var(--c-accent)', 'var(--c-coral)', 'var(--c-snow)', 'var(--c-mint)'] as const;
 const css = (o: Record<string, string | number>) => o as CSSProperties;
 
-export function Star({ className = '', size = 44 }: { className?: string; size?: number }) {
+export function Star({ className = '', size = 44, name }: { className?: string; size?: number; name?: string | undefined }) {
   return (
-    <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden className={className}>
+    <svg data-name={name} viewBox="0 0 48 48" width={size} height={size} aria-hidden className={className}>
       <path d="M24 3l5.600 12.600 13.700 1.400-10.300 9.200 3 13.500L24 32.700 12.300 39.700l3-13.500L5 17l13.700-1.400L24 3Z" fill="var(--c-accent)" stroke="var(--c-accent)" strokeWidth="3" strokeLinejoin="round" />
     </svg>
   );
@@ -32,12 +32,14 @@ export interface TreeArtProps {
   /** Play the grow-in / hang animations (always off when the user prefers reduced motion, by CSS). */
   animate?: boolean;
   className?: string;
+  /** decision 51: the registry name, rendered as data-name. */
+  name?: string | undefined;
 }
 
-export function TreeArt({ slots = [], names = {}, newest, placeholders = false, animate = true, className = '' }: TreeArtProps) {
+export function TreeArt({ slots = [], names = {}, newest, placeholders = false, animate = true, className = '', name }: TreeArtProps) {
   const a = animate ? 'grow-in' : '';
   return (
-    <svg viewBox="0 0 240 300" aria-hidden className={className}>
+    <svg data-name={name} viewBox="0 0 240 300" aria-hidden className={className}>
       <defs>
         <radialGradient id="tree-halo" cx="50%" cy="42%" r="55%"><stop offset="0" stopColor="var(--c-glow)" /><stop offset="1" stopColor="var(--c-glow)" stopOpacity="0" /></radialGradient>
       </defs>
@@ -69,10 +71,10 @@ export function TreeArt({ slots = [], names = {}, newest, placeholders = false, 
 }
 
 /** A named bauble avatar (initial on a gold ball with a cap), as in the ornament sheet. */
-export function BaubleAvatar({ name, size = 48, slot = 0 }: { name: string; size?: number; slot?: number }) {
+export function BaubleAvatar({ name, size = 48, slot = 0, regName }: { name: string; size?: number; slot?: number; regName?: string | undefined }) {
   const fill = BAUBLE_FILLS[Math.abs(slot) % BAUBLE_FILLS.length];
   return (
-    <span aria-hidden className="relative inline-flex shrink-0 items-center justify-center rounded-full font-heading font-bold text-accent-ink" style={{ width: size, height: size, background: fill, fontSize: size * 0.42 }}>
+    <span aria-hidden data-name={regName} className="relative inline-flex shrink-0 items-center justify-center rounded-full font-heading font-bold text-accent-ink" style={{ width: size, height: size, background: fill, fontSize: size * 0.42 }}>
       <span className="absolute -top-1.5 h-2 w-3.5 rounded-t-sm bg-mint" />
       {[...name.trim()][0]?.toUpperCase() ?? '?'}
     </span>
@@ -99,9 +101,9 @@ export function Confetti({ count = 36 }: { count?: number }) {
 }
 
 /** Snow-covered tree with a moon and a string of lights: empty states, offline, errors. */
-export function ScenePine({ className = '', mood = 'night' }: { className?: string; mood?: 'night' | 'sleep' }) {
+export function ScenePine({ className = '', mood = 'night', name }: { className?: string; mood?: 'night' | 'sleep'; name?: string | undefined }) {
   return (
-    <svg viewBox="0 0 220 180" aria-hidden className={className}>
+    <svg data-name={name} viewBox="0 0 220 180" aria-hidden className={className}>
       <rect x="0" y="0" width="220" height="180" rx="20" fill="var(--c-surface)" />
       <path d="M170 28a15 15 0 1 0 0 28 12 12 0 0 1 0-28Z" fill="var(--c-accent)" />
       <circle cx="46" cy="40" r="2.500" fill="var(--c-snow)" className="twinkle" /><circle cx="78" cy="22" r="2" fill="var(--c-accent)" className="twinkle" style={css({ '--i': 1 })} /><circle cx="30" cy="78" r="2" fill="var(--c-snow)" className="twinkle" style={css({ '--i': 2 })} />
@@ -116,9 +118,9 @@ export function ScenePine({ className = '', mood = 'night' }: { className?: stri
 }
 
 /** Trophy medal for the "top friend" result. */
-export function TrophyArt({ className = '' }: { className?: string }) {
+export function TrophyArt({ className = '', name }: { className?: string; name?: string | undefined }) {
   return (
-    <svg viewBox="0 0 120 120" aria-hidden className={className}>
+    <svg data-name={name} viewBox="0 0 120 120" aria-hidden className={className}>
       <circle cx="60" cy="60" r="56" fill="var(--c-glow)" />
       <circle cx="60" cy="60" r="44" fill="var(--c-primary)" stroke="var(--c-accent)" strokeWidth="4" />
       <path d="M44 38h32v22a16 16 0 0 1-32 0V38Zm0 4H34v4a10 10 0 0 0 10 10m32-14h10v4a10 10 0 0 1-10 10M60 76v8m-12 6h24" fill="none" stroke="var(--c-accent)" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
@@ -128,9 +130,9 @@ export function TrophyArt({ className = '' }: { className?: string }) {
 }
 
 /** The tiny tree used as the logo mark in the header. */
-export function LogoMark({ size = 28 }: { size?: number }) {
+export function LogoMark({ size = 28, name }: { size?: number; name?: string | undefined }) {
   return (
-    <svg viewBox="0 0 32 32" width={size} height={size} aria-hidden>
+    <svg data-name={name} viewBox="0 0 32 32" width={size} height={size} aria-hidden>
       <path d="M16 3 9 13h4l-5 8h5l-3 5h16l-3-5h5l-5-8h4L16 3Z" fill="var(--c-primary)" stroke="var(--c-accent)" strokeWidth="2" strokeLinejoin="round" />
       <circle cx="15" cy="12" r="1.500" fill="var(--c-accent)" /><circle cx="18" cy="19" r="1.500" fill="var(--c-coral)" />
     </svg>

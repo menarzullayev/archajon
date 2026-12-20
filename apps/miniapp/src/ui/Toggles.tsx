@@ -12,6 +12,7 @@ export function MuteToggle() {
   const { t } = useI18n();
   return (
     <Switch.Root
+      data-name="shell.mute-switch"
       checked={!muted}
       onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }}
       aria-label={t(muted ? 'uiSoundOff' : 'uiSoundOn')}

@@ -30,22 +30,23 @@ export function LetterView() {
         if (!l) return <Navigate to="/letters" replace state={deleting.current ? { deleted: id } : null} />;
         if (!l.opened || l.body === undefined) {
           return (
-            <Screen title={t('uiLetterLocked', { l: l.hintLetter ?? '?' })} hint={t('uiLetterOpensNY')}
-              footer={<Button variant="accent" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>}>
-              <section className="glass-panel flex justify-center p-6">
-                <span aria-hidden className="wax-seal h-24 w-24"><LockKey size={44} weight="duotone" /></span>
+            <Screen name="letter-locked" title={t('uiLetterLocked', { l: l.hintLetter ?? '?' })} hint={t('uiLetterOpensNY')}
+              footer={<Button name="letter-locked.unlock-button" variant="accent" disabled={unlock.isPending} onClick={() => unlock.mutate(l.id)}>{t('uiLetterUnlock', { n: POINT_COSTS.letter_unlock })}</Button>}>
+              <section data-name="letter-locked.panel" className="glass-panel flex justify-center p-6">
+                <span aria-hidden data-name="letter-locked.seal-icon" className="wax-seal h-24 w-24"><LockKey size={44} weight="duotone" /></span>
               </section>
             </Screen>
           );
         }
         return (
           <Screen
+            name="letter-view"
             title={t('uiLetterFrom', { name: l.authorName ?? '' })}
             hint={fmtDate(lang, l.createdAt, { dateStyle: 'long', timeStyle: 'short' })}
-            footer={<Button variant="ghost" className="glass-chip letter-chip" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
+            footer={<Button name="letter-view.delete-button" variant="ghost" className="glass-chip letter-chip" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
           >
-            <article className="glass-panel letter-paper">
-              <p className="m-0 text-lg leading-relaxed whitespace-pre-wrap break-words">{l.body}</p>
+            <article data-name="letter-view.paper" className="glass-panel letter-paper">
+              <p data-name="letter-view.body" className="m-0 text-lg leading-relaxed whitespace-pre-wrap break-words">{l.body}</p>
             </article>
           </Screen>
         );

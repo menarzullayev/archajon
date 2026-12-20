@@ -1,6 +1,6 @@
 import '../styles/lazy.css';
 import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useNavigate } from 'react-router';
 import { MagnifyingGlass, PencilSimpleLine, Shuffle } from '@phosphor-icons/react';
 import { api } from '../api/index.ts';
@@ -78,39 +78,32 @@ export function Create() {
   useEffect(() => { heading.current?.focus(); }, [d.index, d.questions.length, editing]);
   const answered = d.answers.filter((a) => a != null).length;
   useDraftProgress(d.questions.length > 0 ? answered : 0);   // decision 56
-  const scene = (top: ReactNode, children: ReactNode) => (
-    <><div aria-hidden className="top-scrim" /><NightScene testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner: name, places: false, stars: answered }} top={top}>{children}</NightScene></>
-  );
-  const title = (text: string, hint?: string) => (
-    <div className="relative z-10 px-edge pt-2 text-center">
-      <h1 ref={heading} tabIndex={-1} className="m-0 font-heading text-h2 leading-tight font-black text-snow outline-none">{text}</h1>
-      {hint && <p className="m-0 mt-1 text-sm font-bold text-snow/85">{hint}</p>}
-    </div>
-  );
 
   if (load.isPending) return <Skeleton rows={4} />;
   if (load.error) return <ErrorState error={load.error} onRetry={() => load.reset()} />;
 
   if (d.questions.length === 0) {
-    return scene(title(t('uiTopicTitle')), (
-      <section className={PANEL} data-testid="topic-list">
-        <p className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
-        <ul className="m-0 flex flex-col gap-2 p-0">
-          {TOPICS.map((tp) => (
-            <li key={tp} className="list-none">
-              <button type="button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 py-2 text-start">
-                <img src={emoji(tp)} alt="" width={44} height={44} className="shrink-0" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
-                  <span className="line-clamp-2 block text-sm text-muted">{sample(tp) ? `«${sample(tp)}»` : t(TOPIC_DESC[tp])}</span>
-                </span>
-                <Icon name="arrowRight" className="shrink-0 text-muted" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ));
+    return (
+      <Scene name="create.topic-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.topic" text={t('uiTopicTitle')} />}>
+        <section data-name="create.topic-panel" className={PANEL} data-testid="topic-list">
+          <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
+          <ul data-name="create.topic-list" className="m-0 flex flex-col gap-2 p-0">
+            {TOPICS.map((tp) => (
+              <li key={tp} className="list-none">
+                <button type="button" data-name="create.topic-button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 py-2 text-start">
+                  <img data-name="create.topic-image" src={emoji(tp)} alt="" width={44} height={44} className="shrink-0" />
+                  <span className="min-w-0 flex-1">
+                    <span data-name="create.topic-name" className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
+                    <span data-name="create.topic-desc" className="line-clamp-2 block text-sm text-muted">{sample(tp) ? `«${sample(tp)}»` : t(TOPIC_DESC[tp])}</span>
+                  </span>
+                  <Icon name="arrowRight" className="shrink-0 text-muted" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </Scene>
+    );
   }
 
   if (own && d.index < QUESTION_COUNT) {
@@ -120,61 +113,80 @@ export function Create() {
   if (d.index >= QUESTION_COUNT) {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
-    return scene(title(t('uiCreateNameTitle')), (
-      <section className={PANEL}>
-        <Field id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
-        <Button variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
-        <Button variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>
-      </section>
-    ));
+    return (
+      <Scene name="create.name-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.name" text={t('uiCreateNameTitle')} />}>
+        <section data-name="create.name-panel" className={PANEL}>
+          <Field name="create.title-input" id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
+          <Button name="create.submit-button" variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
+          <Button name="create.name-back-button" variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>
+        </section>
+      </Scene>
+    );
   }
 
   const q = d.questions[d.index]!;
   const picked = d.answers[d.index];
   const pool = d.pool ?? [];
-  return scene(title(t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT }), d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')), (
-    <section className={PANEL} data-testid="question-step">
-      {editing ? (
-        <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
-      ) : (
-        <>
-          <Question n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
-          <div className="grid grid-cols-2 gap-2">
-            <Tool label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
-            <Tool label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
-          </div>
-          {pool.length > 0 && (
-            <div className="flex flex-col gap-2">
-              <div className="flex items-center justify-between text-sm font-bold text-muted"><span>{t('uiQMore')}</span><button type="button" onClick={() => setBank(true)} className="press font-black text-accent-text" data-testid="q-bank-all">{t('uiQBankAll')}</button></div>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="q-strip">
-                {pool.slice(0, 8).map((x) => (
-                  <button key={x.id} type="button" onClick={() => { haptic.select(); update((y) => replaceCurrent(y, x)); }} className="press w-[72%] shrink-0 rounded-(--radius-base) border border-white/10 bg-white/6 p-3 text-start text-sm font-bold">
-                    <span className="line-clamp-2">{x.body}</span>
-                    <span className="mt-1 line-clamp-1 block text-xs font-semibold text-muted">{x.options.join(' · ')}</span>
-                  </button>
-                ))}
-              </div>
+  return (
+    <Scene name="create.question-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.question" text={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')} />}>
+      <section data-name="create.question-panel" className={PANEL} data-testid="question-step">
+        {editing ? (
+          <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
+        ) : (
+          <>
+            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => update((x) => answer(x, i))} />
+            <div className="grid grid-cols-2 gap-2">
+              <Tool name="create.shuffle-button" label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
+              <Tool name="create.edit-button" label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
             </div>
-          )}
-        </>
-      )}
-      {!editing && (
-        <div className="flex flex-col gap-2">
-          <Button variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button>
-          <div className="flex gap-2">
-            <Button variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
-            {d.index > 0 && <Button variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
+            {pool.length > 0 && (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center justify-between text-sm font-bold text-muted"><span data-name="create.more-label">{t('uiQMore')}</span><button type="button" data-name="create.bank-all-button" onClick={() => setBank(true)} className="press font-black text-accent-text" data-testid="q-bank-all">{t('uiQBankAll')}</button></div>
+                <div data-name="create.strip" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" data-testid="q-strip">
+                  {pool.slice(0, 8).map((x) => (
+                    <button key={x.id} type="button" data-name="create.strip-button" onClick={() => { haptic.select(); update((y) => replaceCurrent(y, x)); }} className="press w-[72%] shrink-0 rounded-(--radius-base) border border-white/10 bg-white/6 p-3 text-start text-sm font-bold">
+                      <span className="line-clamp-2">{x.body}</span>
+                      <span className="mt-1 line-clamp-1 block text-xs font-semibold text-muted">{x.options.join(' · ')}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        {!editing && (
+          <div className="flex flex-col gap-2">
+            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => update(next)}>{t('uiNext')}</Button>
+            <div className="flex gap-2">
+              <Button name="create.own-button" variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
+              {d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
+            </div>
           </div>
-        </div>
-      )}
-      <BankSheet open={bank} onOpenChange={setBank} pool={pool} onPick={(x) => { update((y) => replaceCurrent(y, x)); setBank(false); haptic.select(); }} />
-    </section>
-  ));
+        )}
+        <BankSheet open={bank} onOpenChange={setBank} pool={pool} onPick={(x) => { update((y) => replaceCurrent(y, x)); setBank(false); haptic.select(); }} />
+      </section>
+    </Scene>
+  );
 }
 
-function Tool({ label, onClick, disabled, testId, children }: { label: string; onClick: () => void; disabled?: boolean; testId?: string; children: ReactNode }) {
+/** The night scene around every step (decision 51: `name` is the registry name of the scene). */
+function Scene({ name, owner, stars, top, children }: { name: string; owner: string | null; stars: number; top: ReactNode; children: ReactNode }) {
+  return <><div aria-hidden className="top-scrim" /><NightScene name={name} testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner, places: false, stars }} top={top}>{children}</NightScene></>;
+}
+
+/** The step title (focused on every step) and its optional hint. */
+function StepTitle({ ref, name, text, hint }: { ref: Ref<HTMLHeadingElement>; name: string; text: string; hint?: string | undefined }) {
   return (
-    <button type="button" onClick={onClick} disabled={disabled} data-testid={testId} className="press flex min-h-16 flex-col items-center justify-center gap-1 rounded-(--radius-base) border border-white/10 bg-white/6 px-2 py-2 text-center text-sm font-bold leading-tight disabled:opacity-40">
+    <div className="relative z-10 px-edge pt-2 text-center">
+      <h1 ref={ref} data-name={`${name}-title`} tabIndex={-1} className="m-0 font-heading text-h2 leading-tight font-black text-snow outline-none">{text}</h1>
+      {hint && <p data-name={`${name}-hint`} className="m-0 mt-1 text-sm font-bold text-snow/85">{hint}</p>}
+    </div>
+  );
+}
+
+function Tool({ name, label, onClick, disabled, testId, children }: { name: string; label: string; onClick: () => void; disabled?: boolean; testId?: string; children: ReactNode }) {
+  return (
+    <button type="button" data-name={name} onClick={onClick} disabled={disabled} data-testid={testId} className="press flex min-h-16 flex-col items-center justify-center gap-1 rounded-(--radius-base) border border-white/10 bg-white/6 px-2 py-2 text-center text-sm font-bold leading-tight disabled:opacity-40">
       <span className="text-accent-text">{children}</span>{label}
     </button>
   );
@@ -187,14 +199,14 @@ function Editor({ q, onCancel, onSave }: { q: Q; onCancel: () => void; onSave: (
   const [opts, setOpts] = useState<string[]>([...q.options]);
   const ok = ownOk(body, opts);
   return (
-    <div className="flex flex-col gap-2" data-testid="q-editor">
-      <label htmlFor="q-body" className="flex justify-between text-sm font-bold text-muted"><span>{t('uiQEditBody')}</span><span className="tabular-nums">{[...body].length}/120</span></label>
-      <textarea id="q-body" value={body} maxLength={120} rows={3} onChange={(e) => setBody(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-accent/50 bg-black/25 p-3 font-heading text-lg font-black text-ink" />
+    <div data-name="create.editor" className="flex flex-col gap-2" data-testid="q-editor">
+      <label htmlFor="q-body" data-name="create.editor-body-label" className="flex justify-between text-sm font-bold text-muted"><span>{t('uiQEditBody')}</span><span className="tabular-nums">{[...body].length}/120</span></label>
+      <textarea id="q-body" data-name="create.editor-body-input" value={body} maxLength={120} rows={3} onChange={(e) => setBody(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-accent/50 bg-black/25 p-3 font-heading text-lg font-black text-ink" />
       {opts.map((o, i) => (
-        <input key={i} aria-label={t('uiQEditOption', { n: i + 1 })} value={o} maxLength={40} onChange={(e) => setOpts((x) => x.map((y, j) => (j === i ? e.target.value : y)))} className="min-h-12 w-full rounded-(--radius-base) border border-white/15 bg-black/25 px-3 font-bold text-ink" />
+        <input key={i} data-name="create.editor-option-input" aria-label={t('uiQEditOption', { n: i + 1 })} value={o} maxLength={40} onChange={(e) => setOpts((x) => x.map((y, j) => (j === i ? e.target.value : y)))} className="min-h-12 w-full rounded-(--radius-base) border border-white/15 bg-black/25 px-3 font-bold text-ink" />
       ))}
-      <Button variant="accent" disabled={!ok} onClick={() => onSave(body, opts)}>{t('uiQSave')}</Button>
-      <Button variant="text" onClick={onCancel}>{t('uiCancel')}</Button>
+      <Button name="create.editor-save-button" variant="accent" disabled={!ok} onClick={() => onSave(body, opts)}>{t('uiQSave')}</Button>
+      <Button name="create.editor-cancel-button" variant="text" onClick={onCancel}>{t('uiCancel')}</Button>
     </div>
   );
 }
@@ -205,16 +217,16 @@ function BankSheet({ open, onOpenChange, pool, onPick }: { open: boolean; onOpen
   const [find, setFind] = useState('');
   const shown = useMemo(() => pool.filter((x) => x.body.toLowerCase().includes(find.trim().toLowerCase())), [pool, find]);
   return (
-    <Sheet open={open} onOpenChange={(o) => { if (!o) setFind(''); onOpenChange(o); }} title={t('uiQBank')}>
-      <label className="flex min-h-12 items-center gap-2 rounded-(--radius-base) bg-surface px-3">
+    <Sheet name="create.bank-sheet" open={open} onOpenChange={(o) => { if (!o) setFind(''); onOpenChange(o); }} title={t('uiQBank')}>
+      <label data-name="create.bank-search" className="flex min-h-12 items-center gap-2 rounded-(--radius-base) bg-surface px-3">
         <MagnifyingGlass size={20} aria-hidden className="text-muted" />
-        <input value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('uiQSearch')} aria-label={t('uiQSearch')} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" />
+        <input data-name="create.bank-search-input" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t('uiQSearch')} aria-label={t('uiQSearch')} className="min-w-0 flex-1 bg-transparent font-semibold outline-none" />
       </label>
-      {shown.length === 0 ? <p className="m-0 text-center text-muted">{t('uiQNothing')}</p> : (
-        <ul className="m-0 flex flex-col gap-2 p-0" data-testid="q-bank-list">
+      {shown.length === 0 ? <p data-name="create.bank-empty" className="m-0 text-center text-muted">{t('uiQNothing')}</p> : (
+        <ul data-name="create.bank-list" className="m-0 flex flex-col gap-2 p-0" data-testid="q-bank-list">
           {shown.map((x) => (
             <li key={x.id} className="list-none">
-              <button type="button" onClick={() => onPick(x)} className="press w-full rounded-(--radius-base) bg-surface p-3 text-start">
+              <button type="button" data-name="create.bank-item-button" onClick={() => onPick(x)} className="press w-full rounded-(--radius-base) bg-surface p-3 text-start">
                 <span className="block font-bold">{x.body}</span>
                 <span className="mt-1 block text-xs text-muted">{x.options.join(' · ')}</span>
               </button>

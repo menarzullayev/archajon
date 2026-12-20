@@ -36,13 +36,13 @@ export function TierMoment({ tier, treeId, ownerName, title, onClose }: { tier: 
   };
   return (
     <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-5">
-      <section data-testid="tier-moment" role="dialog" aria-modal="false" aria-label={text}
+      <section data-testid="tier-moment" data-name="tier-moment.sheet" role="dialog" aria-modal="false" aria-label={text}
         className="tier-moment pointer-events-auto w-full max-w-sm border border-white/20 bg-bg/70 p-6 text-center text-ink shadow-sheet backdrop-blur-xl">
-        <p data-testid="tier-number" className="tier-moment-number m-0 font-heading leading-none font-black text-accent-text tabular-nums">{tier}</p>
-        <p data-testid="tier-text" className="m-0 mt-3 font-heading text-xl leading-snug font-black">{text}</p>
+        <p data-testid="tier-number" data-name="tier-moment.number" className="tier-moment-number m-0 font-heading leading-none font-black text-accent-text tabular-nums">{tier}</p>
+        <p data-testid="tier-text" data-name="tier-moment.text" className="m-0 mt-3 font-heading text-xl leading-snug font-black">{text}</p>
         <div className="mt-5 flex flex-col gap-2">
-          <Button variant="accent" icon="share" onClick={story}>{t('uiTierStory')}</Button>
-          <Button variant="ghost" onClick={onClose}>{t('uiClose')}</Button>
+          <Button name="tier-moment.story-button" variant="accent" icon="share" onClick={story}>{t('uiTierStory')}</Button>
+          <Button name="tier-moment.close-button" variant="ghost" onClick={onClose}>{t('uiClose')}</Button>
         </div>
       </section>
     </div>

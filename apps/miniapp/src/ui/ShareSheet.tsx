@@ -32,56 +32,56 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
   };
   const showQr = () => document.getElementById('share-qr')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
   return (
-    <section aria-label={t('uiShare')} className="flex flex-col gap-4">
-      <div className="flex items-center gap-3 rounded-(--radius-base) border border-line bg-surface p-3">
+    <section data-name="share.section" aria-label={t('uiShare')} className="flex flex-col gap-4">
+      <div data-name="share.preview-card" className="flex items-center gap-3 rounded-(--radius-base) border border-line bg-surface p-3">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-(--radius-base) bg-bg">
-          <Icon name="tree" size={32} className="text-accent" />
+          <Icon data-name="share.preview-icon" name="tree" size={32} className="text-accent" />
         </div>
         <div className="flex min-w-0 flex-col">
-          <p className="m-0 truncate font-heading text-base font-bold">{title || ownerName}</p>
-          <p className="m-0 truncate text-sm text-muted">{text}</p>
+          <p data-name="share.preview-title" className="m-0 truncate font-heading text-base font-bold">{title || ownerName}</p>
+          <p data-name="share.preview-text" className="m-0 truncate text-sm text-muted">{text}</p>
         </div>
       </div>
 
       <div className="grid grid-cols-3 gap-x-2 gap-y-4">
-        <Tile icon="share" label={t('uiShareTelegram')} onClick={sendChat} />
-        <Tile icon="story" label={t('uiShareStory')} disabled={!canShareStory()} onClick={() => shareToStory(link, text)} />
-        <Tile icon="link" label={t('uiCopyLink')} onClick={() => void copy()} />
-        <Tile glyph={<QrGlyph />} label={t('uiShareQr')} onClick={showQr} />
-        <Tile icon="globe" label={t('uiShareChannel')} onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }} />
-        <Tile icon="story" label={t('uiShareImage')} busy={busy} onClick={() => void makePicture()} />
+        <Tile name="share.telegram-tile" icon="share" label={t('uiShareTelegram')} onClick={sendChat} />
+        <Tile name="share.story-tile" icon="story" label={t('uiShareStory')} disabled={!canShareStory()} onClick={() => shareToStory(link, text)} />
+        <Tile name="share.link-tile" icon="link" label={t('uiCopyLink')} onClick={() => void copy()} />
+        <Tile name="share.qr-tile" glyph={<QrGlyph />} label={t('uiShareQr')} onClick={showQr} />
+        <Tile name="share.channel-tile" icon="globe" label={t('uiShareChannel')} onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }} />
+        <Tile name="share.image-tile" icon="story" label={t('uiShareImage')} busy={busy} onClick={() => void makePicture()} />
       </div>
 
       <div className="flex flex-col gap-2 rounded-(--radius-base) border border-line bg-surface p-3">
         <div className="flex items-center gap-2">
-          <input readOnly value={link} aria-label={t('uiCopyLink')} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
-          <Button variant="primary" icon="copy" className="!min-h-10 !w-auto !px-3 !text-sm" onClick={() => void copy()}>{t('uiCopyLink')}</Button>
+          <input data-name="share.link-input" readOnly value={link} aria-label={t('uiCopyLink')} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 bg-transparent text-sm outline-none" />
+          <Button name="share.copy-button" variant="primary" icon="copy" className="!min-h-10 !w-auto !px-3 !text-sm" onClick={() => void copy()}>{t('uiCopyLink')}</Button>
         </div>
       </div>
 
-      <figure id="share-qr" className="m-0 flex flex-col items-center gap-2">
-        <figcaption className="text-h4">{t('uiShareQr')}</figcaption>
+      <figure data-name="share.qr-block" id="share-qr" className="m-0 flex flex-col items-center gap-2">
+        <figcaption data-name="share.qr-title" className="text-h4">{t('uiShareQr')}</figcaption>
         <Suspense fallback={<div aria-hidden className="mx-auto h-44 w-44" />}><QrCode value={link} label={t('uiShareQrAlt')} /></Suspense>
       </figure>
 
       {picture && (
-        <figure className="m-0 flex flex-col items-center gap-2">
-          <img src={picture} alt={t('uiShareImage')} className="max-h-72 rounded-(--radius-base)" />
-          <figcaption className="text-sm text-muted">{t('uiShareImageReady')}</figcaption>
+        <figure data-name="share.picture-block" className="m-0 flex flex-col items-center gap-2">
+          <img data-name="share.picture-image" src={picture} alt={t('uiShareImage')} className="max-h-72 rounded-(--radius-base)" />
+          <figcaption data-name="share.picture-ready" className="text-sm text-muted">{t('uiShareImageReady')}</figcaption>
         </figure>
       )}
-      <p className="m-0 text-sm text-muted">{t('uiShareImageHint')}</p>
+      <p data-name="share.image-hint" className="m-0 text-sm text-muted">{t('uiShareImageHint')}</p>
 
       {quiet
-        ? <Button variant="ghost" icon="share" className="glass-chip" onClick={sendChat}>{t('uiShareSend')}</Button>
-        : <Button variant="accent" icon="share" onClick={sendChat}>{t('uiShareSend')}</Button>}
+        ? <Button name="share.send-button" variant="ghost" icon="share" className="glass-chip" onClick={sendChat}>{t('uiShareSend')}</Button>
+        : <Button name="share.send-button-gold" variant="accent" icon="share" onClick={sendChat}>{t('uiShareSend')}</Button>}
     </section>
   );
 }
 
-function Tile({ icon, glyph, label, onClick, disabled, busy }: { icon?: IconName; glyph?: ReactNode; label: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
+function Tile({ name, icon, glyph, label, onClick, disabled, busy }: { name: string; icon?: IconName; glyph?: ReactNode; label: string; onClick: () => void; disabled?: boolean; busy?: boolean }) {
   return (
-    <button type="button" aria-label={label} disabled={disabled || busy} onClick={onClick} className="press flex min-w-0 flex-col items-center gap-2 disabled:opacity-40">
+    <button type="button" data-name={name} aria-label={label} disabled={disabled || busy} onClick={onClick} className="press flex min-w-0 flex-col items-center gap-2 disabled:opacity-40">
       <span className="flex h-14 w-14 items-center justify-center rounded-full border border-line bg-surface text-accent">
         {busy ? <span aria-hidden className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" /> : glyph ?? (icon && <Icon name={icon} size={24} />)}
       </span>

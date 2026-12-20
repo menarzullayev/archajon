@@ -28,11 +28,11 @@ export function Consent() {
     navigate(more ?? next, { replace: true, state: { next } });
   };
   return (
-    <Authed><Screen art={<TreeArt animate={false} className="h-52 self-center" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button variant="accent" disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
-      <p className="m-0 rounded-(--radius-base) bg-surface p-4 text-sm text-muted">{t('uiConsentNote')}</p>
-      <LegalCheck id="consent-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
-      <LegalCheck id="consent-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
-      <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
+    <Authed><Screen name="consent" art={<TreeArt name="consent.art" animate={false} className="h-52 self-center" />} title={t('uiConsentTitle')} hint={t('uiConsentHint')} footer={<Button name="consent.continue-button" variant="accent" disabled={!(privacy && terms)} onClick={go}>{t('uiContinue')}</Button>}>
+      <p data-name="consent.note" className="m-0 rounded-(--radius-base) bg-surface p-4 text-sm text-muted">{t('uiConsentNote')}</p>
+      <LegalCheck name="consent.privacy-check" id="consent-privacy" label={t('uiConsentPrivacy')} kind="privacy" checked={privacy} onChange={setPrivacy} />
+      <LegalCheck name="consent.terms-check" id="consent-terms" label={t('uiConsentTerms')} kind="terms" checked={terms} onChange={setTerms} />
+      <p data-name="consent.no-subscription-note" className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="check" size={18} className="text-accent-text" />{t('uiConsentNoSub')}</p>
     </Screen></Authed>
   );
 }
