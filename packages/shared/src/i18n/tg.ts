@@ -156,6 +156,7 @@ export const tg: Record<Key, string> = {
   uiErrorTitle: 'Чизе нодуруст рафт',
   uiAuthFailed: 'Ворид шудан муяссар нашуд. Archajon-ро дар дохили Telegram кушоед.',
   uiLanguage: 'Забон',
+  uiLangChanged: 'Забон иваз шуд: {lang}',
   uiThemeToggle: 'Иваз кардани мавзӯъ',
   uiCreateTitle: 'Арчаи туро месозем',
   uiTopicTitle: "Дар кадом мавзӯъ арча месозем?",

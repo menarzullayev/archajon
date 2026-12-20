@@ -5,17 +5,19 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router';
 import { Bell, EnvelopeSimple, GearSix, Gift, GlobeHemisphereWest, Lightning, ListChecks, Megaphone, MusicNotes, MusicNotesMinus, SpeakerHigh, SpeakerSlash, Star, TreeEvergreen, Trophy, type Icon as Glyph } from '@phosphor-icons/react';
-import { LANG_NAMES, LANGS, type Key, type Lang } from '@archajon/shared/i18n/lazy';
+import { LANG_NAMES, LANGS, loadLang, type Key, type Lang } from '@archajon/shared/i18n/lazy';
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
 import { inboxQuery, useBalance, useDaily, useInbox } from '../api/hooks.ts';
 import { audio, sfx, useMuted, useSfxMuted, useTrack } from '../audio/index.tsx';
 import { TRACKS, type Track } from '../audio/audio.ts';
 import { useI18n } from '../i18n/index.tsx';
+import { translate } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
 import { BaubleAvatar } from './art.tsx';
 import { Button } from './Button.tsx';
 import { LangFlag } from './LangFlag.tsx';
+import { useToast } from './Toast.tsx';
 import { ChoiceRow } from './Option.tsx';
 import { Sheet } from './Sheet.tsx';
 
@@ -90,6 +92,7 @@ type Open = null | 'inbox' | 'music' | 'lang' | 'needTree' | 'firstTask';
 /** `hasTree` (decision 98): a person past the gate without a tree is told what the bell will show once they have one, with the button to make it. */
 export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { ready: boolean; name: string; photo: string | null; onCreate: () => void; hasTree?: boolean }) {
   const { t, lang, setLang } = useI18n();
+  const toast = useToast();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const sfxMuted = useSfxMuted();
@@ -166,8 +169,8 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
       </Sheet>
 
       <Sheet name="hud.lang-sheet" open={open === 'lang'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiLanguage')}>
-        <Radio.Root value={lang} onValueChange={(v) => { setLang(v as Lang); haptic.select(); if (ready) syncLang.mutate(v as Lang); setOpen(null); }} aria-label={t('uiLanguage')} className="grid grid-cols-2 gap-2">
-          {LANGS.map((l) => <ChoiceRow key={l} name={`hud.lang-${l}`} value={l} compact leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</ChoiceRow>)}
+        <Radio.Root value={lang} onValueChange={(v) => { setLang(v as Lang); haptic.select(); void loadLang(v as Lang).then(() => toast(translate(v as Lang, 'uiLangChanged', { lang: LANG_NAMES[v as Lang] }))).catch(() => undefined); /* the new dictionary may still be loading */ if (ready) syncLang.mutate(v as Lang); setOpen(null); }} aria-label={t('uiLanguage')} className="grid grid-cols-2 gap-2">
+          {LANGS.map((l) => <ChoiceRow key={l} name={`hud.lang-${l}`} value={l} compact leading={<LangFlag lang={l} />} className={l === LANGS[LANGS.length - 1] && LANGS.length % 2 === 1 ? 'col-span-2' : undefined}>{LANG_NAMES[l]}</ChoiceRow>)}
         </Radio.Root>
       </Sheet>
 

@@ -262,8 +262,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       return;
     }
     if (!ribbonEl) {
-      ribbonEl = document.createElement('div'); ribbonEl.className = 'orn-ribbon'; ribbonEl.dataset.testid = 'tree-ribbon';
-      ribbonEl.appendChild(document.createElement('span'));
+      ribbonEl = document.createElement('div'); ribbonEl.className = 'orn-ribbon'; ribbonEl.dataset.testid = 'tree-ribbon'; ribbonEl.dir = 'auto';
+      const ribbonText = document.createElement('span'); ribbonText.dir = 'auto'; ribbonEl.appendChild(ribbonText);
       ribbonObj = new CSS2DObject(ribbonEl); ribbonObj.position.set(0, H + 0.62 - 0.56, 0.4); scene.add(ribbonObj);
     }
     ribbonEl.firstElementChild!.textContent = text;
@@ -390,7 +390,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       const faceMat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false });
       const face = new THREE.Sprite(faceMat); face.scale.setScalar(0.0001); face.renderOrder = 2; face.visible = false; o.add(face);
       const anchor = document.createElement('div'); anchor.className = 'orn-label-anchor';
-      const el = document.createElement('div'); el.className = 'orn-label'; const b = document.createElement('b'); b.textContent = f.label; el.appendChild(b); anchor.appendChild(el);
+      const el = document.createElement('div'); el.className = 'orn-label'; const b = document.createElement('b'); b.dir = 'auto'; b.textContent = f.label; el.appendChild(b); anchor.appendChild(el);
       const lab = new CSS2DObject(anchor); lab.position.set(0, 0, 0); o.add(lab);
       // the first friends appear after the intro; a friend who arrives while the tree is open flies in from below (decision 16)
       const delay = first ? intro + 0.6 + i * 0.12 : 0;

@@ -156,6 +156,7 @@ export const kk: Record<Key, string> = {
   uiErrorTitle: 'Бірдеңе дұрыс болмады',
   uiAuthFailed: 'Кіру мүмкін болмады. Archajon-ды Telegram ішінде ашыңыз.',
   uiLanguage: 'Тіл',
+  uiLangChanged: 'Тіл өзгертілді: {lang}',
   uiThemeToggle: 'Тақырыпты ауыстыру',
   uiCreateTitle: 'Шыршаңды жасаймыз',
   uiTopicTitle: "Қай тақырыпта шырша жасаймыз?",

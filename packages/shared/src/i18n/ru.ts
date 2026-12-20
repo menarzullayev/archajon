@@ -160,6 +160,7 @@ export const ru: Record<Key, string> = {
   uiErrorTitle: 'Что-то пошло не так',
   uiAuthFailed: 'Не удалось войти. Открой Archajon внутри Telegram.',
   uiLanguage: 'Язык',
+  uiLangChanged: 'Язык изменён: {lang}',
   uiThemeToggle: 'Сменить тему',
   uiCreateTitle: 'Делаем твою ёлку',
   uiTopicTitle: "На какую тему сделаем ёлку?",

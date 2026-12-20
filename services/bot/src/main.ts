@@ -48,7 +48,9 @@ const bot = createBot({
 if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`, [[openButton('uz')]]) });
 else console.error('OWNER_CHAT_ID is not set: the bot error summary to the owner is OFF');
 installFatalHandlers('bot');
-const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
+const menuApi = httpApi(env.API_URL, env.INTERNAL_HMAC_KEY);
+const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton,
+  menuButton: async (userId, lang) => { const tree = await menuApi.getTreeByOwner(userId).catch(() => null); await tg.setMenuButton(userId, t(lang, tree ? 'menuButton' : 'menuButtonNew'), links.miniApp(env.PUBLIC_BASE_URL)); }, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
 const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
 groupGame.start();
