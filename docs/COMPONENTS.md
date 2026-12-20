@@ -18,9 +18,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | text | 535 |
 | image | 72 |
 | bot-command | 18 |
-| bot-response | 77 |
-| bot-button | 138 |
-| **total** | **1158** |
+| bot-response | 82 |
+| bot-button | 142 |
+| **total** | **1167** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -278,6 +278,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.demo.button.menu` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:menu` |
 | `bot.demo.button.section` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:` |
 | `bot.gift.button.cancel` | bot-button | services/bot/src/gifts.ts | `btnLtCancel` · cb `gr:x` |
+| `bot.group-game.button.begin` | bot-button | services/bot/src/group-game.ts | cb `gg:b:` |
+| `bot.group-game.button.join` | bot-button | services/bot/src/group-game.ts | cb `gg:j:` |
+| `bot.group-game.button.make-tree` | bot-button | services/bot/src/group-game.ts | `btnMakeTree` |
+| `bot.group-game.button.option` | bot-button | services/bot/src/group-game.ts | cb `gg:r:` |
+| `bot.group-game.ended` | bot-response | services/bot/src/group-game.ts |  |
+| `bot.group-game.final` | bot-response | services/bot/src/group-game.ts |  |
+| `bot.group-game.lobby` | bot-response | services/bot/src/group-game.ts |  |
+| `bot.group-game.result` | bot-response | services/bot/src/group-game.ts |  |
+| `bot.group-game.round` | bot-response | services/bot/src/group-game.ts |  |
 | `bot.help.button.back` | bot-button | services/bot/src/views.ts | `btnBack` · cb `how:helpback` |
 | `bot.help.button.how` | bot-button | services/bot/src/views.ts | `btnHow` · cb `how:help` |
 | `bot.help.text` | bot-response | services/bot/src/views.ts | `help` |

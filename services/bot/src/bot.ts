@@ -1,8 +1,8 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { reportBotError } from './error-report.js';
-import { DEFAULT_ZONE, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
-import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Key, type Lang } from './i18n.js';
+import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
+import { LANGS, LANG_FLAGS, LANG_NAMES, pickLang, t, type Key, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
@@ -20,6 +20,7 @@ import type { AdminPort } from './admin-port.js';
 import { cardPaidNotice, registerCard } from './card.js';
 import type { CardDeps } from './card-ports.js';
 import type { BannerStore } from './banner.js';
+import type { GroupGame } from './group-game.js';
 
 export interface BotDeps {
   token: string;
@@ -48,6 +49,8 @@ export interface BotDeps {
   admin?: { ownerId: number; port: AdminPort };
   /** ARCHA.61: the greeting card made inside the chat. Absent: /karta only opens the Mini App. */
   card?: CardDeps;
+  /** Owner decision 81: the group game "Kim yaxshi biladi". Absent: /qorbobo in a group only points to the bot (old behaviour; tests). */
+  groupGame?: GroupGame;
   /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
   commandsPerMinute?: number;
   /** Clock for the New Year countdown and the players cache. Only tests change it. */
@@ -346,9 +349,21 @@ export function createBot(d: BotDeps): Bot {
     });
   }
 
+  /** Decision 81: a group's /qorbobo (and the welcome `/start qorbobo` Telegram sends when the bot is added with ?startgroup=qorbobo) opens the lobby in the language of whoever asked. */
+  const openGame = async (ctx: Context) => {
+    const from = ctx.from!;
+    const lang = (await state.get(from.id).catch(() => ({ lang: null }))).lang ?? pickLang(from.language_code);
+    await d.groupGame!.open(ctx.chat!.id, { id: from.id, name: greetingName(from.first_name) ?? from.username ?? String(from.id) }, lang);
+  };
+  const inGroup = (ctx: Context) => !!d.groupGame && !!ctx.from && (ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup');
+
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
     const arg = String(ctx.match ?? '').trim();
+    if (arg === GROUP_GAME_PAYLOAD) {   // ?startgroup=qorbobo (in the group) and ?start=qorbobo (an old group message's button, in the bot chat)
+      if (inGroup(ctx)) return openGame(ctx);
+      if (isPrivate(ctx)) return say(ctx, views.qorbobo(l, botLink, true));
+    }
     const m = START_TREE.exec(arg);
     const sir = START_SIR.exec(arg);
     const uid = ctx.from?.id;
@@ -423,8 +438,8 @@ export function createBot(d: BotDeps): Bot {
   // ARCHA.63: in a private chat /maktub is the box itself; in a group it points to the Mini App as before
   bot.command('maktub', (ctx) => (isPrivate(ctx) ? lettersUi.open(ctx, false) : say(ctx, views.simple(langOf(ctx), openFor(ctx), 'maktub'))));
 
-  // The game itself lives in the api service; the bot only hands over to the bot chat.
-  bot.command('qorbobo', (ctx) => say(ctx, views.qorbobo(langOf(ctx), botLink, isPrivate(ctx))));
+  // Decision 81: in a group /qorbobo opens the game "Kim yaxshi biladi" (group-game.ts); in the bot chat it explains how to start it in a group.
+  bot.command('qorbobo', (ctx) => (inGroup(ctx) ? openGame(ctx) : say(ctx, views.qorbobo(langOf(ctx), botLink, isPrivate(ctx)))));
 
   bot.command('lang', (ctx) => reply(ctx, t(langOf(ctx), 'lang'), langList(langOf(ctx), false)));
   // ARCHA.60: the commands in groups; in a private chat the first button opens "how it works" in place
@@ -462,6 +477,17 @@ export function createBot(d: BotDeps): Bot {
 
   // ARCHA.62: the points screens come BEFORE the generic callback handler (it ends the chain)
   if (d.points) registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app });
+
+  // decision 81: the game's buttons (lobby, the four options of a round); the engine answers every press itself
+  if (d.groupGame) {
+    const game = d.groupGame;
+    bot.callbackQuery(/^gg:/, async (ctx) => {
+      const cb = ctx.callbackQuery;
+      const chatId = cb.message?.chat.id;
+      const from = { id: cb.from.id, name: greetingName(cb.from.first_name) ?? cb.from.username ?? String(cb.from.id) };
+      if (chatId === undefined || !(await game.press({ id: cb.id, data: cb.data, chatId, from }))) await d.tg.answerCallbackQuery(cb.id);
+    });
+  }
 
   bot.on('callback_query:data', async (ctx) => {
     const cb = ctx.callbackQuery;

@@ -9,7 +9,7 @@ import { initErrorDigest, installFatalHandlers } from '@archajon/shared/error-di
 import { t, type Lang } from './i18n.js';
 import type { Button } from './ports.js';
 import { loadEnv } from './config.js';
-import { grammyCardTelegram, grammyTelegram, httpApi, httpCardApi, httpLedger, httpPoints } from './http-ports.js';
+import { grammyCardTelegram, grammyTelegram, httpApi, httpCardApi, httpGroupGame, httpLedger, httpPoints } from './http-ports.js';
 import { pgCardStore } from './card-store.js';
 import { createAdminWatcher, pgCursor } from './admin.js';
 import { httpAdmin } from './admin-port.js';
@@ -20,6 +20,8 @@ import { createPayWorker, pgPayQueue } from './pay-queue.js';
 import { pgSupport } from './support.js';
 import { registerWebhook } from './webhook.js';
 import { bannerStore } from './banner.js';
+import { createGroupGame } from './group-game.js';
+import { pgGameStore } from './group-game-store.js';
 
 const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
@@ -33,8 +35,10 @@ const openButton = (l: Lang): Button => ({ text: t(l, 'btnOpen'), webApp: links.
 const state = pgState(sql);
 const payQueue = pgPayQueue(sql);
 const ledger = httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY);
+// decision 81: the group game; its state is in Postgres, its sweeper (30 s guesses, idle end, restart recovery) starts below
+const groupGame = createGroupGame({ store: pgGameStore(sql), api: httpGroupGame(env.API_URL, env.INTERNAL_HMAC_KEY), tg, botLink: `https://t.me/${env.BOT_USERNAME}`, log: (m) => console.log(`[group-game] ${m}`) });
 const bot = createBot({
-  state, payQueue, drafts: pgDrafts(sql), ...(env.CARD_CHAT === '1' ? { card: { api: httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY), tg: grammyCardTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' }), store: pgCardStore(sql), aiWish: env.CARD_AI_WISH === '1', ...(env.CARD_AI_PORTRAIT === '1' ? { portrait: { samples: portraitSamples() } } : {}) } } : {}), ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}), ...(env.START_BANNER_DIR ? { banners: bannerStore(env.START_BANNER_DIR) } : {}),
+  groupGame, state, payQueue, drafts: pgDrafts(sql), ...(env.CARD_CHAT === '1' ? { card: { api: httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY), tg: grammyCardTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' }), store: pgCardStore(sql), aiWish: env.CARD_AI_WISH === '1', ...(env.CARD_AI_PORTRAIT === '1' ? { portrait: { samples: portraitSamples() } } : {}) } } : {}), ...(env.START_ANIMATION ? { startAnimation: env.START_ANIMATION } : {}), ...(env.START_BANNER_DIR ? { banners: bannerStore(env.START_BANNER_DIR) } : {}),
   token: env.BOT_TOKEN, username: env.BOT_USERNAME, baseUrl: env.PUBLIC_BASE_URL, tg,
   ledger, api: httpApi(env.API_URL, env.INTERNAL_HMAC_KEY), points: httpPoints(env.API_URL, env.INTERNAL_HMAC_KEY),
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
@@ -47,6 +51,7 @@ installFatalHandlers('bot');
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
 const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
+groupGame.start();
 createPayWorker({
   queue: payQueue, ledger, log: (m) => console.log(`[payments] ${m}`),
   // the owner hears about a payment the ledger never took; with the charge id and user id (no token, no payload) they can replay it (docs/bot/STATUS.md)

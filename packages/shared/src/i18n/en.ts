@@ -11,7 +11,7 @@ export const en: Record<Key, string> = {
   video: '🎬 Video greeting',
   maktub: '💌 Letter box (opens at midnight on January 1)',
   qorbobo: '🎅 Santa game: continue in the bot.',
-  qorboboPrivate: '🎅 The Santa game is played in a group. Add the bot to a group and send /qorbobo there.',
+  qorboboPrivate: "🎅 Who knows best? — a group game\n\nIn a group the bot asks questions about your friends: that person secretly marks the true answer and the others guess. The best get Archajon points: 🥇 +5, 🥈 +3, 🥉 +1.\n\n1. 👥 Tap “Choose a group” and pick a group\n2. 🤖 The bot joins the group and opens the game itself\n3. 🙋 Everyone taps “Me too” (at least 3 players)\n4. ▶️ Tap “Start” and play 5 rounds!\n\nLater you can also open a game by sending /qorbobo in the group.",
   btnPickGroup: '👥 Choose a group',
   lang: '🌐 Choose a language:',
   langSet: 'Language changed.',

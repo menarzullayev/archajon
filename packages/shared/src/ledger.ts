@@ -5,7 +5,7 @@ import { LANGS } from './i18n/index.js';
 export const LEDGER_REASONS = [
   'referral', 'signup_bonus', 'purchase_pack', 'subscription_grant', 'spend_design', 'spend_video',
   'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon', 'promo_redeem', 'transfer_in', 'transfer_out', 'achievement', 'spend_letter_unlock', 'spend_ai_video',
-  'daily_gift', 'daily_task', 'spend_pro', 'marathon_invites', 'spend_look',
+  'daily_gift', 'daily_task', 'spend_pro', 'marathon_invites', 'spend_look', 'group_game',
 ] as const;
 
 export const ApplyEntryRequest = z.object({
@@ -79,9 +79,9 @@ export const RefundRequestByPaymentInput = z.strictObject({ userId: z.number().i
 export const RefundDecisionInput = z.strictObject({ decidedBy: z.number().int().positive(), decision: z.enum(['approve', 'reject']) });
 
 /** Reasons POST /v1/entries accepts. Everything else has its own endpoint (spend, paid, refund, referral, promo, transfer). */
-export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites'] as const;
+export const ENTRY_REASONS = ['admin_adjust', 'signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites', 'group_game'] as const;
 /** The first three are credits only; admin_adjust may go either way and is audited. */
-export const CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites'] as const;
+export const CREDIT_ONLY_ENTRY_REASONS = ['signup_bonus', 'daily_marathon', 'achievement', 'daily_gift', 'daily_task', 'marathon_invites', 'group_game'] as const;
 
 /** POST /v1/spend: the ledger prices the item itself; `idempotencyKey` is the caller's id of THIS purchase (e.g. job:<id>). */
 export const SpendRequest = z.strictObject({

@@ -38,7 +38,8 @@
             "daily_task",
             "spend_pro",
             "marathon_invites",
-            "spend_look"
+            "spend_look",
+            "group_game"
           ]
         },
         "ref": {
@@ -574,7 +575,8 @@
       "daily_task",
       "spend_pro",
       "marathon_invites",
-      "spend_look"
+      "spend_look",
+      "group_game"
     ],
     "ENTRY_REASONS": [
       "admin_adjust",
@@ -583,7 +585,8 @@
       "achievement",
       "daily_gift",
       "daily_task",
-      "marathon_invites"
+      "marathon_invites",
+      "group_game"
     ],
     "CREDIT_ONLY_ENTRY_REASONS": [
       "signup_bonus",
@@ -591,7 +594,8 @@
       "achievement",
       "daily_gift",
       "daily_task",
-      "marathon_invites"
+      "marathon_invites",
+      "group_game"
     ],
     "LEDGER_ERRORS": {
       "INSUFFICIENT_POINTS": "AJ001",

@@ -5,7 +5,7 @@ import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
 import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
-  BlockedError, GiftError, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
+  BlockedError, GiftError, type GameQuestion, type GroupGameApi, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
 } from './ports.js';
 
@@ -200,35 +200,42 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
   const emoji = opts.customEmoji === true;
   // `style` is newer than grammY's types; cast, and retry without style/custom emoji if Telegram rejects the request.
-  return {
-    async sendMessage(chatId, text, buttons, opts) {
-      const send = (rich: boolean) => {
-        const entities = rich ? entitiesOf(text, emoji) : [];
-        return api.sendMessage(chatId, text, {
-          ...(opts?.silent ? { disable_notification: true } : {}),
-          ...(entities.length ? { entities } : {}),
-          ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
-        });
-      };
-      try {
-        await send(true);
-      } catch (e) {
-        if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {
-          try {
-            await send(false);
-            return;
-          } catch (e2) {
-            mapError(e2);
-          }
+  const sendRaw = async (chatId: number, text: string, buttons?: Button[][], opts?: { silent?: boolean }): Promise<number> => {
+    const send = (rich: boolean) => {
+      const entities = rich ? entitiesOf(text, emoji) : [];
+      return api.sendMessage(chatId, text, {
+        ...(opts?.silent ? { disable_notification: true } : {}),
+        ...(entities.length ? { entities } : {}),
+        ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
+      });
+    };
+    try {
+      return (await send(true))?.message_id ?? 0;   // `?.`: the older test fakes of api.sendMessage answer nothing
+    } catch (e) {
+      if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(text, emoji).length > 0)) {
+        try {
+          return (await send(false))?.message_id ?? 0;
+        } catch (e2) {
+          mapError(e2);
         }
-        mapError(e);
       }
+      mapError(e);
+    }
+  };
+  return {
+    async sendMessage(chatId, text, buttons, opts) { await sendRaw(chatId, text, buttons, opts); },
+    sendMessageWithId: (chatId, text, buttons) => sendRaw(chatId, text, buttons),
+    async isChatAdmin(chatId, userId) {
+      try {
+        const m = await api.getChatMember(chatId, userId);
+        return m.status === 'creator' || m.status === 'administrator';
+      } catch { return false; }
     },
     async sendAnimation(chatId, animation, caption, buttons) {
       const send = (rich: boolean) => {
@@ -510,6 +517,21 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
     },
     async deleteMessage(chatId, messageId) {
       try { await api.deleteMessage(chatId, messageId); } catch (e) { if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e); }   // already gone (or older than 48 h): nothing to do
+    },
+  };
+}
+
+/** Decision 81: the group game's doors of the API (questions, points). The reward call has no retries here: the game's sweeper repeats it, and the key makes a repeat harmless. */
+export function httpGroupGame(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): GroupGameApi {
+  const Q = z.object({ questions: z.array(z.object({ body: z.string(), options: z.array(z.string()).length(4), own: z.boolean() })) });
+  return {
+    async questions(lang, userIds) {
+      const r = Q.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/group-game/questions`, { lang, userIds }, 8000));
+      if (r.questions.length !== userIds.length) throw new Error('group game: wrong number of questions');
+      return r.questions satisfies GameQuestion[];
+    },
+    async reward(gameId, userId, place) {
+      return z.object({ status: z.enum(['paid', 'duplicate', 'refused']), hasAccount: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/group-game/reward`, { gameId, userId, place }, 8000));
     },
   };
 }

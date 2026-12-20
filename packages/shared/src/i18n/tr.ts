@@ -11,7 +11,7 @@ export const tr: Record<Key, string> = {
   video: "🎬 Video tebrik",
   maktub: "💌 Mektup kutusu (1 Ocak gece yarısı açılır)",
   qorbobo: "🎅 Noel Baba oyunu: botta devam edin.",
-  qorboboPrivate: "🎅 Noel Baba oyunu grupta oynanır. Botu bir gruba ekleyin ve orada /qorbobo gönderin.",
+  qorboboPrivate: "🎅 Kim daha iyi biliyor? — grup oyunu\n\nBot grupta arkadaşların hakkında soru sorar: o kişi doğru cevabı gizlice işaretler, diğerleri bulur. En iyiler Archajon puanı kazanır: 🥇 +5, 🥈 +3, 🥉 +1.\n\n1. 👥 «Grup seç» düğmesine bas ve grubu seç\n2. 🤖 Bot gruba katılır ve oyunu kendisi açar\n3. 🙋 Gruptakiler «Ben de» düğmesine basar (en az 3 kişi)\n4. ▶️ «Başlat» düğmesine bas ve 5 tur oynayın!\n\nSonradan grupta /qorbobo yazarak da oyunu açabilirsin.",
   btnPickGroup: '👥 Grup seç',
   lang: "🌐 Dil seçin:",
   langSet: "Dil değiştirildi.",

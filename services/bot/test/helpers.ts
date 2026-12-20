@@ -44,11 +44,11 @@ export class FakeTelegram implements TelegramPort {
   async sendUserPicker(chatId: number, text: string, buttonText: string, requestId: number) { this.pickers.push({ chatId, text, buttonText, requestId }); }
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
   edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
-  async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); }
+  async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); const m = this.shown.get(`${chatId}:${messageId}`); if (m) m.buttons = buttons; }
   textEdits: { chatId: number; messageId: number; text: string; buttons: Button[][]; media: boolean; bold?: true }[] = [];
   /** false = every edit is refused (a message that is too old) */
   editable = true;
-  async editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean, opts?: { boldFirstLine?: boolean }) { if (!this.editable) return false; this.textEdits.push({ chatId, messageId, text, buttons, media, ...(opts?.boldFirstLine ? { bold: true } : {}) }); return true; }
+  async editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean, opts?: { boldFirstLine?: boolean }) { if (!this.editable) return false; this.textEdits.push({ chatId, messageId, text, buttons, media, ...(opts?.boldFirstLine ? { bold: true } : {}) }); if (this.shown.has(`${chatId}:${messageId}`)) this.shown.set(`${chatId}:${messageId}`, { text, buttons }); return true; }
   mediaEdits: { chatId: number; messageId: number; animation: string; caption: string; buttons: Button[][] }[] = [];
   async editAnimation(chatId: number, messageId: number, animation: string, caption: string, buttons: Button[][]) {
     if (!this.editable) return false as const;
@@ -62,6 +62,12 @@ export class FakeTelegram implements TelegramPort {
   async setMenuButton(chatId: number, text: string, url: string) { if (this.failMenu) throw new Error('menu refused'); this.menus.push({ chatId, text, url }); }
   async answerPreCheckoutQuery(id: string, ok: boolean, error?: string) { this.preCheckout.push({ id, ok, error }); }
   async answerInlineQuery(id: string, results: InlineResult[], cacheTime: number) { this.inline.push({ id, results, cacheTime }); }
+  /** decision 81: the group game edits the messages it sent; `shown` is what each message (chatId:messageId) says now */
+  nextMessageId = 1000;
+  shown = new Map<string, { text: string; buttons: Button[][] }>();
+  admins = new Set<number>();
+  async sendMessageWithId(chatId: number, text: string, buttons?: Button[][]) { await this.sendMessage(chatId, text, buttons); const id = ++this.nextMessageId; this.shown.set(`${chatId}:${id}`, { text, buttons: buttons ?? [] }); return id; }
+  async isChatAdmin(_chatId: number, userId: number) { return this.admins.has(userId); }
 }
 
 export class FakeLedger implements LedgerPort {
@@ -211,12 +217,12 @@ export function connect() {
 }
 
 /** Since ARCHA.32 everybody sees Uzbek until they choose a language. Most older tests were written against English, so `setup()` stores English for the default user U unless `lang: null` is given. */
-export function setup(o: { points?: PointsPort; support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; banners?: import('../src/banner.js').BannerStore; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps } = {}) {
+export function setup(o: { points?: PointsPort; support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; banners?: import('../src/banner.js').BannerStore; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps; groupGame?: (tg: FakeTelegram) => import('../src/group-game.js').GroupGame } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), ...(o.banners ? { banners: o.banners } : {}), state: o.memoryState ? memoryState() : pgState(sql), ...(o.memoryState ? {} : { drafts: pgDrafts(sql) }), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), ...(o.banners ? { banners: o.banners } : {}), state: o.memoryState ? memoryState() : pgState(sql), ...(o.memoryState ? {} : { drafts: pgDrafts(sql) }), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}), ...(o.groupGame ? { groupGame: o.groupGame(tg) } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, ...(o.payQueue ? { payQueue: o.payQueue } : {}) });
   // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
   // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.

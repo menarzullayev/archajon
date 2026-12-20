@@ -170,6 +170,10 @@ export interface TelegramPort {
   setMenuButton(chatId: number, text: string, url: string): Promise<void>;
   answerPreCheckoutQuery(id: string, ok: boolean, errorMessage?: string): Promise<void>;
   answerInlineQuery(id: string, results: InlineResult[], cacheTime: number): Promise<void>;
+  /** Decision 81: like sendMessage, but resolves to the id of the message sent (the group game edits its messages in place). */
+  sendMessageWithId?(chatId: number, text: string, buttons?: Button[][]): Promise<number>;
+  /** Decision 81: may this person press the group game's "Boshlash" (is a group admin or creator)? A failure answers false. */
+  isChatAdmin?(chatId: number, userId: number): Promise<boolean>;
 }
 
 /** The bot's own memory of a person (bot.user_state): the language they chose, the /stop switch, and the per-user command rate limit. */
@@ -218,4 +222,13 @@ export interface PointsPort {
   invoice(userId: number, packId: string): Promise<{ link: string; stars: number; points: number }>;
   transfer(userId: number, toUserId: number, amount: number, key: string): Promise<{ balance: number; duplicate: boolean }>;
   rating(userId: number, kind: MarathonKind, page: number): Promise<RatingPage>;
+}
+
+/** Decision 81: what the group game asks of the API (HMAC doors /internal/group-game/*). */
+export interface GameQuestion { body: string; options: string[]; own: boolean }
+export interface GroupGameApi {
+  /** One question per entry of `userIds` (the person each round is about), in the same order; the group's language, or the person's own tree questions. */
+  questions(lang: Lang, userIds: number[]): Promise<GameQuestion[]>;
+  /** Books the place's points (5/3/1) once per (game, person). `refused` = the ledger's daily limit or a banned person: final. `hasAccount` false = the person has not opened the bot yet. */
+  reward(gameId: string, userId: number, place: 1 | 2 | 3): Promise<{ status: 'paid' | 'duplicate' | 'refused'; hasAccount: boolean }>;
 }
