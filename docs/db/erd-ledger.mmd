@@ -212,6 +212,19 @@ erDiagram
     timestamptz created_at
     timestamptz refunded_at
   }
+  LEDGER_GIFT_LINKS {
+    bigserial id PK
+    text code UK
+    bigint from_user
+    bigint to_user
+    integer amount
+    text status
+    text key UK
+    date day
+    timestamptz expires_at
+    timestamptz created_at
+    timestamptz claimed_at
+  }
   LEDGER_ACCOUNTS ||--o{ LEDGER_ENTRIES : "user_id"
   LEDGER_PROMO_CODES ||--o{ LEDGER_PROMO_REDEMPTIONS : "code"
   LEDGER_STARS_PAYMENTS ||--o{ LEDGER_REFUND_REQUESTS : "charge_id"

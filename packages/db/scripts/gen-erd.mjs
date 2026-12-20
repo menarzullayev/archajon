@@ -52,6 +52,8 @@ for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
   for (const m of sql.matchAll(/alter table ([a-z_]+)\.([a-z_]+)\s+((?:add|alter|drop)\s[^;]*);/gi)) {
     const t = tables.get(key(m[1], m[2])); if (!t) continue;
     for (const act of splitTop(m[3])) {
+      const dm = /^drop column (?:if exists )?([a-z_][a-z0-9_]*)/i.exec(act.trim());
+      if (dm) { t.cols.delete(dm[1]); continue; }
       const am = /^add column (?:if not exists )?([a-z_][a-z0-9_]*)\s+([a-z_]+(?:\[\])?)([\s\S]*)$/i.exec(act.trim());
       if (!am) continue;
       const col = { name: am[1], type: simpleType(am[2]), pk: false, uk: false, fk: null };
