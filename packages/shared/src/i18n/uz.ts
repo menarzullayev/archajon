@@ -1,5 +1,6 @@
 /** Uzbek (Latin): the default language and the source of every key. */
 export const uz = {
+  shareCardTitle: "Mening archam", shareCardGuesses: "{n} ta do'st", shareCardCta: "Archajonda o'z archangni yarat",
   start: "🎄 Archajon: do'stlaring seni qanchalik yaxshi biladi? Archangni ochib, savollarga javob ber.",
   startTree: "🎁 Do'sting archa yasadi! Uni qanchalik yaxshi bilasan?",
   treeMissing: 'Bu archa topilmadi. O\'z archangni yaratib ko\'r!',

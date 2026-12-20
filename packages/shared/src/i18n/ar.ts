@@ -1,6 +1,7 @@
 import type { Key } from './uz.js';
 
 export const ar: Record<Key, string> = {
+  shareCardTitle: "شجرتي", shareCardGuesses: "{n} أصدقاء", shareCardCta: "اصنع شجرتك في Archajon",
   start: "🎄 Archajon: ما مدى معرفة أصدقائك بك؟ افتح شجرتك وأجب عن الأسئلة.",
   startTree: "🎁 صديقك صنع شجرة! ما مدى معرفتك به؟",
   treeMissing: "لم يتم العثور على هذه الشجرة. لنبدأ بشجرتك أنت.",

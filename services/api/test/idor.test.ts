@@ -43,7 +43,7 @@ beforeEach(async () => {
 });
 
 /** Operations that take an id and are open to ANY signed-in user on purpose: what they return must still be free of private data. */
-const PUBLIC_BY_DESIGN = new Set(['get /v1/trees/:id', 'get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments']);
+const PUBLIC_BY_DESIGN = new Set(['get /v1/trees/:id', 'get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments', 'get /v1/trees/:id/share-card/:kind', 'post /v1/trees/:id/share-card/:kind/shared']);
 /** Operations that never take a session, only the bot's HMAC: covered by the signature matrix in security.test.ts. */
 const HMAC_ONLY = new Set(OPS.filter((o) => o.auth === 'hmac').map(opKey));
 

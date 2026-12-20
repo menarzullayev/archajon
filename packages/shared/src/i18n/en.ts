@@ -1,6 +1,7 @@
 import type { Key } from './uz.js';
 
 export const en: Record<Key, string> = {
+  shareCardTitle: "My tree", shareCardGuesses: "{n} friends", shareCardCta: "Make your own tree in Archajon",
   start: '🎄 Archajon: how well do your friends know you? Open your tree and answer the questions.',
   startTree: '🎁 Your friend made a tree! How well do you know them?',
   treeMissing: "That tree wasn't found. Let's start with yours.",
