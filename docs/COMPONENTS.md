@@ -13,7 +13,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | button | 198 |
 | link | 11 |
 | input | 44 |
-| switch | 8 |
+| switch | 9 |
 | tab | 1 |
 | text | 577 |
 | image | 70 |
@@ -1009,6 +1009,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.push-letters-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushLettersTitle |
 | `settings.push-letters-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.push-letters-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-reminders-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushRemindHint |
+| `settings.push-reminders-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushRemindTitle |
+| `settings.push-reminders-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-reminders-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.screen-mode-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenModeHint |
 | `settings.screen-mode-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenMode |

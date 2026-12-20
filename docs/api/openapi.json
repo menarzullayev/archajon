@@ -14866,7 +14866,7 @@
         "tags": [
           "retention"
         ],
-        "summary": "Decision 98: the two push switches (friend answers, new letters); on by default; transactional pushes are never muted",
+        "summary": "Decisions 98 and 100: the three push switches (friend answers, new letters, reminders); on by default; transactional pushes are never muted",
         "operationId": "getV1MeNotificationPrefs",
         "security": [
           {
@@ -14886,11 +14886,15 @@
                     },
                     "letters": {
                       "type": "boolean"
+                    },
+                    "reminders": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "friendAnswers",
-                    "letters"
+                    "letters",
+                    "reminders"
                   ],
                   "additionalProperties": false
                 }
@@ -15015,6 +15019,18 @@
                   {
                     "type": "object",
                     "properties": {
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "reminders"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
                       "friendAnswers": {
                         "type": "boolean"
                       },
@@ -15025,6 +15041,58 @@
                     "required": [
                       "friendAnswers",
                       "letters"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "friendAnswers": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "friendAnswers",
+                      "reminders"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "letters": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "letters",
+                      "reminders"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "friendAnswers": {
+                        "type": "boolean"
+                      },
+                      "letters": {
+                        "type": "boolean"
+                      },
+                      "reminders": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "friendAnswers",
+                      "letters",
+                      "reminders"
                     ],
                     "additionalProperties": false
                   }
@@ -15046,11 +15114,15 @@
                     },
                     "letters": {
                       "type": "boolean"
+                    },
+                    "reminders": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
                     "friendAnswers",
-                    "letters"
+                    "letters",
+                    "reminders"
                   ],
                   "additionalProperties": false
                 }
