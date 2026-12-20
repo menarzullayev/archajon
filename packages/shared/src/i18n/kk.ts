@@ -610,7 +610,7 @@ export const kk: Record<Key, string> = {
   uiTierStory: "📤 Сториге бөлісу",
   uiSfxLabel: "Дыбыс эффектілері",
   uiHidePhotoTitle: "Фотомды басқалардың шыршасында көрсетпеу",
-  uiHidePhotoHint: "Қосылса, барлық шыршада фотоңыздың орнына атыңыздың бірінші әрпі көрінеді.",
+  uiHidePhotoHint: "Қосылса, барлық шыршада фотоңның орнына атыңның бірінші әрпі көрінеді.",
   uiMusicLabel: "Музыка",
   uiInboxTitle: "Хабарландырулар",
   uiTrackWinterNight: "Қысқы түн",

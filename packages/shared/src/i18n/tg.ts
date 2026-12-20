@@ -610,7 +610,7 @@ export const tg: Record<Key, string> = {
   uiTierStory: "📤 Ба ҳикоя нашр кардан",
   uiSfxLabel: "Эффектҳои садо",
   uiHidePhotoTitle: "Акси ман дар арчаҳои дигарон нишон дода нашавад",
-  uiHidePhotoHint: "Агар фаъол шавад, дар ҳамаи арчаҳо ба ҷои аксатон ҳарфи аввали номатон намоён мешавад.",
+  uiHidePhotoHint: "Агар фаъол шавад, дар ҳамаи арчаҳо ба ҷои аксат ҳарфи аввали номат намоён мешавад.",
   uiMusicLabel: "Мусиқӣ",
   uiInboxTitle: "Огоҳиномаҳо",
   uiTrackWinterNight: "Шаби зимистон",
