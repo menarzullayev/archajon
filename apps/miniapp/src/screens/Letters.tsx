@@ -85,6 +85,7 @@ function NoTree() {
       <Button name="letters.no-tree-create-button" variant="accent" onClick={() => navigate('/create')}>{t('btnMakeTree')}</Button>
       <Button name="letters.no-tree-link-button" variant="ghost" className="glass-chip" onClick={() => navigate('/letters/link/new')}>{t('uiLetterLinkWrite')}</Button>
       <p data-name="letters.no-tree-link-hint" className="m-0 text-center text-sm text-muted">{t('uiLetterLinkHint')}</p>
+      <Button name="letters.link-mine-entry" variant="ghost" className="glass-chip" onClick={() => navigate('/letters/link')}>{t('btnLkMineList')}</Button>
     </div>
   );
 }
@@ -105,8 +106,9 @@ export function Letters() {
   return (
     <Authed>
       <Screen name="letters" title={t('uiLettersTitle')} footer={tab === 'in' && !noTree ? <Button name="letters.write-button" variant="accent" icon="mail" onClick={() => navigate('/')}>{t('uiLetterWrite')}</Button> : undefined}>
-        <BoxHero hint={t('uiLettersHint')} count={count} />
+        {!noTree && <BoxHero hint={t('uiLettersHint')} count={count} />}
         {noTree ? <NoTree /> : (<>
+        <Button name="letters.link-mine-entry" variant="ghost" className="glass-chip" onClick={() => navigate('/letters/link')}>{t('btnLkMineList')}</Button>
         <div role="tablist" data-name="letters.tabs" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
           {(['in', 'out'] as const).map((k) => (
             <button key={k} type="button" role="tab" data-name={`letters.tab-${k}`} aria-selected={tab === k} onClick={() => setTab(k)} className={`press min-h-11 rounded-full font-heading text-sm font-bold ${tab === k ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(k === 'in' ? 'uiLetterTabIncoming' : 'uiLetterTabSent')}</button>
