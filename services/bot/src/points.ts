@@ -44,16 +44,19 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
   const foot = (l: Lang, to: string): Button[][] => [[invite(l)], [back(l, to)]];
   const date = (iso: string) => iso.slice(0, 10);
   const retry = (l: Lang, data: string, to: string): Screen['buttons'] => [[{ text: t(l, 'btnPtsRetry'), callbackData: data }], ...foot(l, to)];
+  const earnHint = (l: Lang) => fill(t(l, 'ptsEarnHint'), { ref: POINT_EARN.referral });
   const place = (l: Lang, me: { rank: number; score: number } | null) => (me ? fill(t(l, 'ptsMyPlace'), { rank: me.rank, score: me.score }) : t(l, 'ptsNoPlace'));
 
   async function home(l: Lang, uid: number): Promise<Screen> {
     const h = await c.points.home(uid);
-    const prices = `${t(l, 'ptsPricesLabel')}\n${POINT_PACKS.map((p) => `${p.points} — ⭐${p.stars}`).join(' · ')}`;
+    // decision 71: one pack per line; at 0 points the screen says how to earn them and the invite button is the green one
+    const prices = `${t(l, 'ptsPricesLabel')}\n${POINT_PACKS.map((p) => `• ${pts(l, p.points)} — ${p.stars} ⭐`).join('\n')}`;
     const pro = h.pro.active && h.pro.until ? fill(t(l, 'ptsProOn'), { date: date(h.pro.until) }) : t(l, 'ptsProOff');
     const b = (key: Key, data: string): Button => ({ text: t(l, key), callbackData: data });
+    const empty = h.balance === 0;
     return {
-      text: fill(t(l, 'ptsHome'), { bal: pts(l, h.balance), n: h.referral.count, pts: pts(l, h.referral.points), pro, prices }),
-      buttons: [[b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')], [invite(l)], [back(l, 'pts:back')]],
+      text: fill(t(l, 'ptsHome'), { bal: pts(l, h.balance), n: h.referral.count, pts: pts(l, h.referral.points), pro, prices, earn: empty ? `\n\n${earnHint(l)}` : '' }),
+      buttons: [[b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')], [empty ? { ...invite(l), style: 'success' } : invite(l)], [back(l, 'pts:back')]],
     };
   }
 
@@ -61,7 +64,9 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
     const h = await c.points.home(uid);
     const chat = Object.entries(CHAT_ITEMS).map(([code, i]): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, callbackData: `pts:ask:${code}` }]);
     const app = APP_ITEMS.map((i): Button[] => [{ text: `${t(l, i.name)} — ${pts(l, i.cost)}`, webApp: c.app('wallet') }]);
-    return { text: `${fill(t(l, 'ptsSpendTitle'), { bal: pts(l, h.balance) })}\n\n${t(l, 'ptsSpendHint')}`, buttons: [...chat, ...app, ...foot(l, 'pts:home')] };
+    // decision 71: with nothing to spend the list still shows the prices, and says how to earn points
+    const earn = h.balance === 0 ? `\n\n${earnHint(l)}` : '';
+    return { text: `${fill(t(l, 'ptsSpendTitle'), { bal: pts(l, h.balance) })}\n\n${t(l, 'ptsSpendHint')}${earn}`, buttons: [...chat, ...app, ...foot(l, 'pts:home')] };
   }
 
   async function ask(l: Lang, uid: number, code: string): Promise<Screen> {

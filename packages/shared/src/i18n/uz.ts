@@ -671,10 +671,11 @@ export const uz = {
   btnHowResults: "🏆 Natijalarni ko'rish",
   // ARCHA.62: points in the bot chat
   ptsUnit: "ball",
-  ptsHome: "⭐ Ballarim\n\nBalans: {bal}\n👥 Do'stlardan: {n} ta taklif, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Ballarim\n\nBalans: {bal}\n👥 Taklif qilgan do'stlaring: {n} · ulardan ball: {pts}\n{pro}{earn}\n\n{prices}",
   ptsProOn: "⭐ Pro: {date} gacha",
   ptsProOff: "⭐ Pro: yoqilmagan",
-  ptsPricesLabel: "💳 Ball paketlari (Stars):",
+  ptsEarnHint: "💡 Ball qanday olinadi: do'stingni taklif qil (har biri uchun +{ref}), kunlik marafonda g'olib bo'l yoki paket sotib ol.",
+  ptsPricesLabel: "💳 Ball paketlari (Telegram Stars):",
   btnPtsSpend: "🛍 Sarflash",
   btnPtsBuy: "⭐ Ball sotib olish",
   btnPtsSend: "🎁 Do'stga yuborish",

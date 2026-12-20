@@ -668,10 +668,11 @@ export const tg: Record<Key, string> = {
   btnHowResults: "🏆 Натиҷаҳоро дидан",
   // ARCHA.62: points in the bot chat
   ptsUnit: "хол",
-  ptsHome: "⭐ Холҳои ман\n\nБаланс: {bal}\n👥 Аз дӯстон: {n} даъват, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Холҳои ман\n\nБаланс: {bal}\n👥 Дӯстони даъваткардаат: {n} · хол аз онҳо: {pts}\n{pro}{earn}\n\n{prices}",
   ptsProOn: "⭐ Pro: то {date}",
   ptsProOff: "⭐ Pro: фаъол нест",
-  ptsPricesLabel: "💳 Бастаҳои хол (Stars):",
+  ptsEarnHint: "💡 Хол чӣ тавр гирифта мешавад: дӯстатро даъват кун (барои ҳар кадом +{ref}), дар марафони ҳаррӯза ғолиб шав ё баста харидорӣ кун.",
+  ptsPricesLabel: "💳 Бастаҳои хол (Telegram Stars):",
   btnPtsSpend: "🛍 Харҷ кардан",
   btnPtsBuy: "⭐ Харидани хол",
   btnPtsSend: "🎁 Ба дӯст фиристодан",

@@ -33,15 +33,33 @@ describe('entry and shape of every screen', () => {
     expect(h.tg.sent).toEqual([]);
     expect([e.chatId === e.chatId, e.messageId]).toEqual([true, 55]);
     expect(e.text).toContain('Balans: 12 ball');
-    expect(e.text).toContain("3 ta taklif, 3 ball");
+    expect(e.text).toContain("Taklif qilgan do'stlaring: 3 · ulardan ball: 3 ball");
     expect(e.text).toContain(t('uz', 'ptsProOff'));
-    for (const p of POINT_PACKS) expect(e.text).toContain(`${p.points} — ⭐${p.stars}`);
+    for (const p of POINT_PACKS) expect(e.text).toContain(`\n• ${p.points} ball — ${p.stars} ⭐`);   // decision 71: one pack per line
+    expect(e.text).not.toContain('💡');   // the earning hint is only for an empty balance
+    expect(all(e.buttons).find((b) => 'switchInline' in b)).not.toHaveProperty('style');
     expect(data(e.buttons)).toEqual(['pts:spend', 'pts:packs', 'pts:send', 'pts:mar', 'pts:rate:g:1', 'pts:rules', 'pts:back']);
     expect(all(e.buttons).some((b) => 'switchInline' in b)).toBe(true);
     pts.homeAnswer = { ...pts.homeAnswer, pro: { active: true, until: '2031-02-01T10:00:00.000Z' } };
     await h.deliver(press(person(), 'pts:home'));
     expect(lastEdit().text).toContain('2031-02-01');
     pts.homeAnswer = { ...pts.homeAnswer, pro: { active: false, until: null } };
+  });
+
+  it('decision 71: at 0 points home and the spend list say how to earn points, and the invite button is green', async () => {
+    reset();
+    const saved = pts.homeAnswer;
+    pts.homeAnswer = { ...saved, balance: 0 };
+    try {
+      await h.deliver(press(person(), 'pts:home'));
+      const e = lastEdit();
+      expect(e.text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
+      expect(all(e.buttons).find((b) => 'switchInline' in b)).toMatchObject({ style: 'success' });
+      await h.deliver(press(person(), 'pts:spend'));
+      expect(lastEdit().text).toContain(t('uz', 'ptsEarnHint').replace('{ref}', '1'));
+    } finally {
+      pts.homeAnswer = saved;
+    }
   });
 
   it('every inner screen has "← Orqaga" (home) and the invite button; the screens are short enough for a caption (1024)', async () => {
