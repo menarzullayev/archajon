@@ -79,8 +79,14 @@ describe('M2: /maktub is the status message', () => {
   it('no tree (or no account): the home of letters by link, no "make a tree first" gate', async () => {
     h.api.lettersStatus = status({ hasTree: false, state: 'none', treeId: null });
     await say('/maktub');
-    expect(last().text).toBe(T('lkHome', { left: T('ltLeft', { n: 20 }) }));
-    expect(last().buttons).toEqual([[{ text: T('btnLkNew'), callbackData: 'lk:new' }, { text: T('btnLkMine'), callbackData: 'lk:l:0' }], [{ text: T('btnBack'), callbackData: 'how:back' }]]);
+    expect(last().text).toBe("💌 Maktublar\n\nDo'stingga Yangi yil maktubi yoz: ismingni ko'rsatasan yoki anonim qoldirasan. Havolani do'stingga yuborasan — uni birinchi ochgan do'sting maktubni oladi (havola bir marta ishlaydi). Konvert 1-yanvar 00:00 da ochiladi.\n\n🎄 Archang bo'lsa, do'stlaring senga ham anonim maktub yoza oladi.\n\n✍️ Bugun yana 20 ta maktub yoza olasan.");
+    // decision 79: four rows in order; the Mini App button is the same kind as the other "make a tree" buttons
+    const rows = last().buttons!;
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toEqual([{ text: T('btnLkWrite'), callbackData: 'lk:new' }]);
+    expect(rows[1]).toEqual([{ text: T('btnLkMineList'), callbackData: 'lk:l:0' }]);
+    expect(rows[2]).toEqual([{ text: T('btnMakeTree'), webApp: expect.any(String), style: 'primary' }]);
+    expect(rows[3]).toEqual([{ text: T('btnBack'), callbackData: 'how:back' }]);
     h.api.lettersError = { code: 'NO_ACCOUNT', status: 404 };
     await say('/maktub');
     expect(last().text).toBe(T('lkHome', { left: T('ltLeft', { n: 20 }) }));

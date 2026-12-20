@@ -105,8 +105,12 @@ export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo
 }
 
 /** Letters by link (migration 0046): the home of a person WITHOUT a tree (the tree owners reach the same views from the box). */
-export function linkHomeView(l: Lang, remaining: number): View {
-  return { text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }), buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
+/** decision 79: write, my letters, the Mini App button to make a tree (the caller passes the open-button), back. */
+export function linkHomeView(l: Lang, remaining: number, create: Button): View {
+  return {
+    text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }),
+    buttons: [[{ text: t(l, 'btnLkWrite'), callbackData: 'lk:new' }], [{ text: t(l, 'btnLkMineList'), callbackData: 'lk:l:0' }], [create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]],
+  };
 }
 
 /** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_ROWS rows across both (pager.ts). */
@@ -209,9 +213,9 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     let v: View;
     try {
       const s = await d.api.status(uidOf(ctx));
-      v = s.hasTree ? homeView(l, s, d.now(), await zone(ctx)) : linkHomeView(l, s.limits.remaining);
+      v = s.hasTree ? homeView(l, s, d.now(), await zone(ctx)) : linkHomeView(l, s.limits.remaining, d.open(ctx, t(l, 'btnMakeTree')));
     } catch (e) {
-      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? linkHomeView(l, LETTER_LIMITS.daily) : { text: t(l, 'tempError'), buttons: [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
+      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? linkHomeView(l, LETTER_LIMITS.daily, d.open(ctx, t(l, 'btnMakeTree'))) :{ text: t(l, 'tempError'), buttons: [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
     }
     await show(ctx, v, edit);
   };

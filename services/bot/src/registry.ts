@@ -180,6 +180,8 @@ export const BOT_REGISTRY: Readonly<Record<string, BotRegistryEntry>> = {
   'bot.letters.button.privacy': btn(L, 'btnPrivacy'),
   'bot.link-letters.button.new': btn(L, 'btnLkNew', 'lk:new'),
   'bot.link-letters.button.mine': btn(L, 'btnLkMine', 'lk:l:'),
+  'bot.link-letters.button.write': btn(L, 'btnLkWrite', 'lk:new'),
+  'bot.link-letters.button.mine-list': btn(L, 'btnLkMineList', 'lk:l:'),
   'bot.link-letters.button.share': btn(L, 'btnLkShare'),
   'bot.link-letters.button.reply': btn(L, 'btnLkReply', 'lk:new'),
   'bot.link-letters.button.report': btn(L, 'btnLkReport', 'lk:r:'),
