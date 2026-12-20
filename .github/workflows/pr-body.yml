@@ -1,0 +1,22 @@
+name: pr body
+
+# Owner decision 52 (2026-12-20): a pull request describes itself with the template's sections
+# (.github/PULL_REQUEST_TEMPLATE.md). Separate workflow so editing the description re-runs only this check.
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-body:
+    name: pr body
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - name: every template section has text
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+        run: node .github/scripts/check-pr-body.mjs
