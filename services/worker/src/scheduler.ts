@@ -31,10 +31,17 @@ export interface HandlerCtx {
   ring?: KeyRing | undefined; botToken?: string | undefined; ownerChatId?: number | undefined; credit?: LedgerCredit | undefined; engine?: ScanOptions['engine']; fetch?: typeof fetch;
 }
 
+/** The leaderboard refresh's own statement limit (see its handler). */
+export const LEADERBOARD_REFRESH_TIMEOUT = '120s';
+
 /** schedule name -> the one SQL statement that does the work. Names must match the rows seeded by migration 0013. */
 export const HANDLERS: Record<string, Handler> = {
   'core.purge_expired': { schema: 'core', statement: 'select * from core.purge_expired()' },
-  'core.refresh_leaderboard': { schema: 'core', statement: 'select * from core.refresh_leaderboard()' },
+  // 2026-12-21: at 1M answers the full refresh takes ~20 s, longer than the core role's 15 s statement_timeout (0016), so it failed every
+  // run and the boards went stale. Only this statement gets a longer limit, inside its own transaction; the role default is unchanged.
+  'core.refresh_leaderboard': {
+    run: (c) => c.port.tx('core', async (q) => { await q(`set local statement_timeout = '${LEADERBOARD_REFRESH_TIMEOUT}'`); return q('select * from core.refresh_leaderboard()'); }),
+  },
   'exports.build': { run: (c) => buildExports(c) },
   'exports.expire': { run: (c) => expireExports(c) },
   'media.scan_letter_media': {
