@@ -16,7 +16,7 @@ const { BotMessagesRows } = await import('./parts.tsx');
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const puts: unknown[] = [];
-const prefs = { friendAnswers: true, letters: true };
+const prefs = { friendAnswers: true, letters: true, reminders: true };
 
 function serve() {
   h.handler = async (req) => {
@@ -37,7 +37,7 @@ function mount() {
   render(<QueryClientProvider client={qc}><I18nProvider><ToastProvider><BotMessagesRows /></ToastProvider></I18nProvider></QueryClientProvider>);
 }
 
-beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); puts.length = 0; prefs.friendAnswers = true; prefs.letters = true; serve(); });
+beforeEach(() => { localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); puts.length = 0; prefs.friendAnswers = true; prefs.letters = true; prefs.reminders = true; serve(); });
 afterEach(cleanup);
 
 describe('decision 98: Bot xabarlari switches', () => {
@@ -46,6 +46,7 @@ describe('decision 98: Bot xabarlari switches', () => {
     const friend = await screen.findByRole('switch', { name: "Do'stlar javobi" });
     await waitFor(() => expect(friend.getAttribute('aria-checked')).toBe('true'));
     expect(screen.getByRole('switch', { name: 'Yangi maktublar' }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'Eslatmalar' }).getAttribute('aria-checked')).toBe('true');
   });
 
   it('switching friend answers off sends only that switch, and the letters switch stays on', async () => {
@@ -64,5 +65,16 @@ describe('decision 98: Bot xabarlari switches', () => {
     await waitFor(() => expect(letters.getAttribute('aria-checked')).toBe('true'));
     fireEvent.click(letters);
     await waitFor(() => expect(puts).toEqual([{ letters: false }]));
+  });
+
+  it('decision 100: switching reminders off sends only that switch; the other two stay on', async () => {
+    mount();
+    const reminders = await screen.findByRole('switch', { name: 'Eslatmalar' });
+    await waitFor(() => expect(reminders.getAttribute('aria-checked')).toBe('true'));
+    fireEvent.click(reminders);
+    await waitFor(() => expect(puts).toEqual([{ reminders: false }]));
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Eslatmalar' }).getAttribute('aria-checked')).toBe('false'));
+    expect(screen.getByRole('switch', { name: "Do'stlar javobi" }).getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByRole('switch', { name: 'Yangi maktublar' }).getAttribute('aria-checked')).toBe('true');
   });
 });

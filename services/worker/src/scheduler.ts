@@ -76,6 +76,7 @@ export const HANDLERS: Record<string, Handler> = {
     },
   },
   'core.process_due_deletions': { schema: 'core', statement: 'select core.process_due_deletions(20)' },
+  'core.enqueue_archa_reminders': { schema: 'core', statement: 'select core.enqueue_archa_reminders(500)' },   // decision 100: at most one reminder a day, queued like any push
   'ledger.run_reconciliation': {
     run: async (c) => {
       const n = Number((await c.port.query('ledger', 'select ledger.run_reconciliation() as n'))[0]?.['n'] ?? 0);

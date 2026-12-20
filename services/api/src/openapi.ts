@@ -163,7 +163,7 @@ export const Responses = {
   cardState: z.object({ pro: z.boolean(), designs: z.array(z.string()), videoFree: z.boolean() }),
   cardUnlock: z.object({ link: z.string().url(), stars: z.number().int().positive() }),
   cardJob: z.object({ state: z.enum(['queued', 'running', 'done', 'failed', 'rejected']), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean() }),
-  notificationPrefs: z.object({ friendAnswers: z.boolean(), letters: z.boolean() }),
+  notificationPrefs: z.object({ friendAnswers: z.boolean(), letters: z.boolean(), reminders: z.boolean() }),
   jobsAvailability: z.object({ kinds: z.object({ poem: z.boolean(), ai_image: z.boolean(), ai_video: z.boolean(), greeting_video: z.boolean() }) }),
   jobAccepted: z.object({ jobId: z.string().uuid(), created: z.boolean(), charged: z.number().int() }),
   job: z.object({
@@ -340,7 +340,7 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/me/daily/tasks/claim', tag: 'retention', summary: 'Claim one of today\'s tasks once it is complete (progress is re-read on the server)', auth: 'session', body: TaskClaimBody, status: 201, response: Responses.taskClaimed,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(404, 'NOT_FOUND', 'FEATURE_OFF', 'TASK_NOT_TODAY'), ...E(409, 'ALREADY_CLAIMED', 'TASK_INCOMPLETE'), ...E(429, 'CLAIM_TOO_SOON', 'RATE_LIMITED') } },
   { method: 'get', path: '/v1/me/notifications', tag: 'retention', summary: 'Notifications centre: daily gift and finished tasks waiting, a friend guessed, a new letter, a new tier of places (25, 40), a better rank, app news. Newest first, at most 50 stored items', auth: 'session', status: 200, response: Responses.notifications },
-  { method: 'get', path: '/v1/me/notification-prefs', tag: 'retention', summary: 'Decision 98: the two push switches (friend answers, new letters); on by default; transactional pushes are never muted', auth: 'session', status: 200, response: Responses.notificationPrefs, errors: E(401, 'UNAUTHORIZED') },
+  { method: 'get', path: '/v1/me/notification-prefs', tag: 'retention', summary: 'Decisions 98 and 100: the three push switches (friend answers, new letters, reminders); on by default; transactional pushes are never muted', auth: 'session', status: 200, response: Responses.notificationPrefs, errors: E(401, 'UNAUTHORIZED') },
   { method: 'put', path: '/v1/me/notification-prefs', tag: 'retention', summary: 'Decision 98: change one or both push switches; the bot checks them again before it sends a queued push', auth: 'session', body: NotificationPrefs, status: 200, response: Responses.notificationPrefs, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
   { method: 'post', path: '/v1/me/notifications/read', tag: 'retention', summary: 'Mark everything up to now as read (the waiting rewards stay until claimed)', auth: 'session', status: 200, response: Responses.ok },
   { method: 'get', path: '/v1/me/referrals', tag: 'retention', summary: 'Referral numbers for the caller: opened, joined, guessed, tree levels of those who joined, ledger rewards. Counts only', auth: 'session', status: 200, response: Responses.referrals },

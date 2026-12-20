@@ -25,7 +25,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
   'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
-  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder',
 ];
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
@@ -60,6 +60,12 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'letters_opened': return { text: t(l, 'nLettersOpened').replace('{n}', String(Math.max(0, Math.trunc(Number(p['count']) || 0)))), buttons: open(t(l, 'btnOpenWishes'), 'letters') };
     case 'link_letter_claimed': return { text: t(l, 'nLkClaimed'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0', style: 'primary' }]] };
     case 'link_letter_opened': return { text: t(l, p['role'] === 'author' ? 'nLkOpenedAuthor' : 'nLkOpened'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0', style: 'primary' }]] };
+    // decision 100: one short reminder a day while the archa is not finished; a draft opens the Mini App (resume CTA), a tree opens its page (share)
+    case 'archa_reminder': {
+      const tree = typeof p['treeId'] === 'string' && ORDER_ID.test(p['treeId']) ? p['treeId'] : null;
+      if (p['draft'] === true || !tree) return { text: t(l, 'nRemindDraft'), buttons: open(t(l, 'btnRemindDraft')) };
+      return { text: t(l, 'nRemindTree'), buttons: open(t(l, 'btnRemindTree'), `tree_${tree}`) };
+    }
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;
   }
@@ -68,7 +74,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
 export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
-export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened'];
+export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened', 'archa_reminder'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */
 export const SILENT_KINDS: readonly string[] = ['letters_opened', 'link_letter_opened'];
 const PACE_MS = 40;

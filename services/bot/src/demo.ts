@@ -108,6 +108,8 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'link-letter-claimed', kind: 'link_letter_claimed' },
   { id: 'link-letter-opened-reader', kind: 'link_letter_opened', payload: { role: 'reader' } },
   { id: 'link-letter-opened-author', kind: 'link_letter_opened', payload: { role: 'author' } },
+  { id: 'archa-reminder-draft', kind: 'archa_reminder', payload: { draft: true } },
+  { id: 'archa-reminder-tree', kind: 'archa_reminder', payload: { draft: false, treeId: '00000000-0000-4000-8000-000000000000' } },
   { id: 'job-done', kind: 'job_done', payload: { ok: true } },
   { id: 'job-failed', kind: 'job_done', payload: { ok: false } },
 ];

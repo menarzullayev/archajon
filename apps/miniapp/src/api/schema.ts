@@ -1106,7 +1106,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Decision 98: the two push switches (friend answers, new letters); on by default; transactional pushes are never muted */
+        /** Decisions 98 and 100: the three push switches (friend answers, new letters, reminders); on by default; transactional pushes are never muted */
         get: operations["getV1MeNotificationPrefs"];
         /** Decision 98: change one or both push switches; the bot checks them again before it sends a queued push */
         put: operations["putV1MeNotificationPrefs"];
@@ -9198,6 +9198,7 @@ export interface operations {
                     "application/json": {
                         friendAnswers: boolean;
                         letters: boolean;
+                        reminders: boolean;
                     };
                 };
             };
@@ -9261,8 +9262,20 @@ export interface operations {
                 } | {
                     letters: boolean;
                 } | {
+                    reminders: boolean;
+                } | {
                     friendAnswers: boolean;
                     letters: boolean;
+                } | {
+                    friendAnswers: boolean;
+                    reminders: boolean;
+                } | {
+                    letters: boolean;
+                    reminders: boolean;
+                } | {
+                    friendAnswers: boolean;
+                    letters: boolean;
+                    reminders: boolean;
                 };
             };
         };
@@ -9276,6 +9289,7 @@ export interface operations {
                     "application/json": {
                         friendAnswers: boolean;
                         letters: boolean;
+                        reminders: boolean;
                     };
                 };
             };
