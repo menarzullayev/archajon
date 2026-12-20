@@ -71,13 +71,16 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
       const batch = await o.store.claim(size);
       for (const n of batch) {
         try {
-          const r = render(n, o.baseUrl, o.langOf ? await o.langOf(n.userId).catch(() => null) : null);
+          const lang = o.langOf ? await o.langOf(n.userId).catch(() => null) : null;
+          const r = render(n, o.baseUrl, lang);
           if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
           if (o.isOff && STOP_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
           const silent = SILENT_KINDS.includes(n.kind);
           await o.tg.sendMessage(n.userId, r.text, r.buttons, silent ? { silent: true } : undefined);
           await o.store.finish(n.id, 'sent');
           sent++;
+          // a friend answered, so the tree exists: the menu button turns from "Make a tree" into "My tree" (cosmetic, failures ignored)
+          if (n.kind === 'guess_received') void o.tg.setMenuButton(n.userId, t(lang ?? pickLang(String(n.payload['lang'] ?? 'uz')), 'menuButton'), links.miniApp(o.baseUrl)).catch(() => {});
           if (silent) await (o.pace ?? (() => sleep(PACE_MS + Math.random() * 10)))();
         } catch (e) {
           if (e instanceof BlockedError) { await o.store.finish(n.id, 'blocked', 'bot blocked by the user').catch(() => {}); continue; }   // 403: chat gone or bot blocked, never retried

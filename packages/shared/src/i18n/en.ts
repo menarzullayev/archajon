@@ -43,7 +43,7 @@ export const en: Record<Key, string> = {
   inlineCreateTitle: '✨ Create a tree', inlineCreateText: '🎄 Archajon: how well do your friends know you? Create a tree:',
   inlineCountTitle: '⏳ Countdown and fortune', inlineCountDesc: 'Days left + a New Year wish', inlineCountText: '🎆 Until New Year: {d} days {h} h\n\n✨ New Year fortune:\n{wish}',
   // ARCHA.32 first /start
-  startPitch: "🎄 Archajon — a New Year game!\n\n🤔 How well do your friends know you?\n\n✨ Answer 10 questions and your tree is ready.\n🎁 Friends guess your answers, and their names appear on your tree as baubles.\n🏆 Your top guessers climb the leaderboard.\n💌 Your letters will be revealed at midnight on January 1.\n\n🎄 Make your tree and put your friends to the test!\nTap the button below to start 👇",
+  startPitch: "How well do your friends know you?\n\nAnswer 10 questions and send the link to your friends. When a friend answers, a bauble with their name appears on your tree.",
   startTreeNamed: '🎁 Your friend {name} made a tree! How well do you know them?',
   btnMakeTree: '🎄 Make my tree', btnHow: '❓ How it works', btnGuess: '🎯 Make a guess',
   howText: "❓ How it works\n\n1. 🎄 Make your tree: answer 10 questions.\n2. 🔗 Share it with friends: in Telegram, in a Story or in a group. In any chat type @archajon_game: your tree card appears.\n3. 🎯 Friends test you: they try to guess your answers (in a group too).\n4. 🏆 Earn points and join the ranking.\n5. 💌 Letters open on 1 January at 00:00.\n\n🔒 Only your friends guess your answers; details: /privacy\n/help: all commands",
@@ -640,9 +640,10 @@ export const en: Record<Key, string> = {
   btnInvite: "👥 Invite friends",
   btnLangMenu: "🌐 Language: {lang}",
   menuButton: "My tree",
+  menuButtonNew: "Make a tree",
   btnBack: "‹ Back",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
-  startHello: "Hi, {name}!",
+  startHello: "Hi, {name}! 🎄",
   startPlayers: "👥 {n} people have already played",
   startCountdown: "⏳ {n} days until New Year",
   btnMenuLetters: "💌 Letters",

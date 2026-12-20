@@ -51,16 +51,17 @@ describe('ARCHA.32: the first /start message', () => {
     await h.deliver(msg('/start', { from: me }));
     const m = last();
     expect(m.text).toBe(hello('uz', t('uz', 'startPitch')));
-    // ARCHA.67-S2: title, question, 4 lines (10 questions, named baubles, top guessers, letters), call to action; the longest first
+    // owner 2026-12-20 (replaces ARCHA.67-S2): short pitch = the question, a blank line, one paragraph (10 questions, link, named baubles); the longest first
     // message (32-char name + pitch + players + countdown) must still fit Telegram's 1 024-character animation caption in every language
     for (const l of LANGS) {
       const pitch = t(l, 'startPitch');
-      expect(pitch.split('\n').filter((s) => /^(✨|🎁|🏆|💌) /u.test(s)), l).toHaveLength(4);
+      expect(pitch.split('\n'), l).toHaveLength(3);
+      expect(pitch.split('\n')[1], l).toBe('');
       const longest = [hello(l, pitch, 'W'.repeat(32)), '', t(l, 'startPlayers').replace('{n}', '999 999 999'), t(l, 'startCountdown').replace('{n}', '45')].join('\n');
       expect(longest.length, l).toBeLessThanOrEqual(1024);
     }
     // ARCHA.57: the primary button, then the same full menu for everybody; the 7 languages sit behind one button that names the current one
-    expect(m.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]));
+    expect(m.buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'success' }]]));
     expect(h.tg.animations.length).toBe(0);                                             // no animation configured: text only
   });
   it('pressing /start again sends exactly the same message and changes nothing stored (idempotent)', async () => {
@@ -148,7 +149,7 @@ describe('ARCHA.32: the animation (sendAnimation) when a file_id / URL is config
     const before = anim.tg.sent.length;
     await anim.deliver(msg('/start', { from: me }));
     expect(anim.tg.animations.at(-1)).toMatchObject({ chatId: me.id, animation: 'AgACAgIAAxkBAAIB-file-id', caption: hello('uz', t('uz', 'startPitch')) });
-    expect(anim.tg.animations.at(-1)!.buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'primary' });
+    expect(anim.tg.animations.at(-1)!.buttons![0]![0]).toMatchObject({ webApp: miniApp(), style: 'success' });
     expect(anim.tg.sent.length).toBe(before);
   });
   it('a failing animation (bad file_id, Telegram 400) falls back to the text-only message; a blocked user is not retried as text', async () => {
@@ -213,7 +214,7 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     const calls = h.api.statusCalls;
     await h.deliver(msg('/start', { from: me }));
     expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));
-    expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'primary' }]);
+    expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'success' }]);
     expect(h.api.statusCalls - calls).toBe(1);
   });
   it('the owner (no ban gate) is still recognised: the status is asked once by /start itself', async () => {
@@ -246,14 +247,18 @@ describe('ARCHA.56: /start depends on where the person is', () => {
   it('the menu button gets the localized name and opens the Mini App; a refused menu call does not stop the answer', async () => {
     const me = person();
     await h.deliver(msg('/start', { from: me }));
-    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('uz', 'menuButton'), url: miniApp() });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('uz', 'menuButtonNew'), url: miniApp() });
+    const owner = person();                                          // owner 2026-12-20: a person with a tree sees "My tree", not "Make a tree"
+    h.api.trees.set(owner.id, { treeId: newTreeId(), title: 'T', guessCount: 0 });
+    await h.deliver(msg('/start', { from: owner }));
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: owner.id, text: t('uz', 'menuButton'), url: miniApp() });
     h.tg.failMenu = true;
     const n = h.tg.sent.length;
     await h.deliver(msg('/start', { from: me }));
     expect(h.tg.sent.length).toBe(n + 1);
     h.tg.failMenu = false;
     await h.deliver(callback(me, 'lang:en'));                       // /lang: the menu follows the new language
-    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButton'), url: miniApp() });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButtonNew'), url: miniApp() });
   });
 });
 
@@ -276,7 +281,7 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     expect(flat[7]!.text).toBe(t('uz', 'btnBack'));
     await h.deliver(cbMsg(me, 'lang:back'));
     // back restores the original text and the whole bigger keyboard (ARCHA.57)
-    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startPitch')), buttons: menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'primary' }]]) });
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ text: hello('uz', t('uz', 'startPitch')), buttons: menu('uz', [[{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'success' }]]) });
   });
   it('ARCHA.58: picking a language rewrites that same message in it (no new message), updates the menu button; the animation caption is edited as a caption', async () => {
     const me = person();
@@ -284,7 +289,7 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     await h.deliver(cbMsg(me, 'lang:tr:s'));
     expect(h.tg.sent.length).toBe(before);
     expect(h.tg.textEdits.at(-1)).toMatchObject({ chatId: me.id, messageId: 77, text: hello('tr', t('tr', 'startPitch')), media: false });
-    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('tr', 'menuButton'), url: miniApp() });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('tr', 'menuButtonNew'), url: miniApp() });
     // an animation message has a caption, not a text
     const u = cbMsg(me, 'lang:ru:s');
     const message = { ...u.callback_query.message, message_id: 78 } as Record<string, unknown>;
@@ -314,7 +319,7 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     await h.deliver(cbMsg(me, 'lang:en'));
     expect(h.tg.sent.length).toBe(before);
     expect(h.tg.textEdits.at(-1)).toEqual({ chatId: me.id, messageId: 77, text: t('en', 'langSet'), buttons: [], media: false });
-    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButton'), url: miniApp() });
+    expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButtonNew'), url: miniApp() });
     expect((await stateRow(me.id))!.lang).toBe('en');
   });
 });
@@ -643,6 +648,13 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(tg.sent).toHaveLength(4);
     expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);
   });
+  it('owner 2026-12-20: a delivered guess_received turns the menu button into "My tree" in the person\'s language; other kinds leave it', async () => {
+    const tg = new FakeTelegram();
+    const s = store([mk(1, 'job_done'), mk(2, 'guess_received')]);
+    await createNotifier({ store: s.port, tg, baseUrl: BASE, langOf: async () => 'ru' }).drain();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(tg.menus).toEqual([{ chatId: 77, text: t('ru', 'menuButton'), url: miniApp() }]);
+  });
   it('without /stop (or without the check wired) everything is sent', async () => {
     for (const isOff of [async () => false, undefined]) {
       const tg = new FakeTelegram();
@@ -699,7 +711,7 @@ describe('ARCHA.57 G1: /start greets by name in every state', () => {
     h.api.trees.set(c.id, { treeId: newTreeId(), title: 'T', guessCount: 4 });
     for (const [p, n] of [[a, 'Dilnoza'], [b, 'Sardor'], [c, 'Jasur']] as const) {
       await h.deliver(msg('/start', { from: p }));
-      expect(last().text.split('\n')[0]).toBe(`Salom, ${n}!`);
+      expect(last().text.split('\n')[0]).toBe(`Salom, ${n}! 🎄`);
       expect(last().text.split('\n')[1]).toBe('');
     }
   });
@@ -712,7 +724,7 @@ describe('ARCHA.57 G1: /start greets by name in every state', () => {
   });
   it('markup in a name is never interpreted: no parse_mode, no entities in the sent message', async () => {
     await h.deliver(msg('/start', { from: person({ first_name: '<b>Ali</b> @admin https://x.test' }) }));
-    expect(last().text.split('\n')[0]).toBe('Salom, <b>Ali</b> @admin https://x.test!');
+    expect(last().text.split('\n')[0]).toBe('Salom, <b>Ali</b> @admin https://x.test! 🎄');
     expect(JSON.stringify(last())).not.toMatch(/parse_mode|entities/);
   });
   it('in all 7 languages the greeting has the name placeholder', () => {

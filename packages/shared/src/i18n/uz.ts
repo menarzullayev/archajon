@@ -42,7 +42,7 @@ export const uz = {
   inlineCreateTitle: '✨ Archa yaratish', inlineCreateText: "🎄 Archajon: do'stlaring seni qanchalik yaxshi biladi? Archangni yarat:",
   inlineCountTitle: '⏳ Yangi yilgacha sanoq va fol', inlineCountDesc: 'Necha kun qoldi + yangi yil tilagi', inlineCountText: '🎆 Yangi yilgacha: {d} kun {h} soat\n\n✨ Yangi yil foli:\n{wish}',
   // ARCHA.32 first /start
-  startPitch: "🎄 Archajon — Yangi yil o'yini!\n\n🤔 Do'stlaring seni qanchalik yaxshi biladi?\n\n✨ 10 ta savolga javob ber — archang tayyor bo'ladi.\n🎁 Do'stlaring javoblaringni taxmin qiladi — ismlari yozilgan sharlar archangga osiladi.\n🏆 Seni eng yaxshi bilgan do'stlar reytingda yuqoriga chiqadi.\n💌 Maktublar 1-yanvar yarim tunda ochiladi.\n\n🎄 Archangni yarat va do'stlaringni sinab ko'r!\nBoshlash uchun pastdagi tugmani bos 👇",
+  startPitch: "Do'stlaring seni qanchalik yaxshi biladi?\n\n10 ta savolga javob ber va havolani do'stlaringga yubor. Har bir do'sting javob bersa, archangda uning ismi yozilgan shar paydo bo'ladi.",
   startTreeNamed: "🎁 Do'sting {name} archa yasadi! Uni qanchalik yaxshi bilasan?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
   howText: "❓ Qanday ishlaydi\n\n1. 🎄 Archangni yarat: 10 ta savolga javob ber.\n2. 🔗 Archang havolasini Telegram, Story yoki guruhga yubor. Istalgan chatda @archajon_game deb yozsang, archang kartasi chiqadi.\n3. 🎯 Do'stlaring seni sinaydi: javoblaringni taxmin qilishadi (guruhda ham).\n4. 🏆 Ball to'pla va reytingda qatnash.\n5. 💌 Maktublar 1-yanvar 00:00 da ochiladi.\n\n🔒 Javoblaringni faqat do'stlaring taxmin qiladi; batafsil: /privacy\n/help: barcha buyruqlar",
@@ -640,9 +640,10 @@ export const uz = {
   btnInvite: "👥 Do'st taklif qilish",
   btnLangMenu: "🌐 Til: {lang}",
   menuButton: "Archam",
+  menuButtonNew: "Archa yasash",
   btnBack: "‹ Orqaga",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
-  startHello: "Salom, {name}!",
+  startHello: "Salom, {name}! 🎄",
   startPlayers: "👥 Allaqachon {n} kishi o'ynadi",
   startCountdown: "⏳ Yangi yilgacha {n} kun",
   btnMenuLetters: "💌 Maktublar",
