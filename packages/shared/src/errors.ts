@@ -22,6 +22,11 @@ export const ERRORS = {
   PROMO_REGION: e(403, 'errPromoUnavailable', 'ledger', 'api'),
   EARN_LIMIT: e(429, 'errDailyLimit', 'ledger', 'api'),
   TRANSFER_DAILY_LIMIT: e(429, 'errDailyLimit', 'ledger', 'api'),
+  // decision 92 A: gift links (AJ018-AJ021)
+  GIFT_NOT_FOUND: e(404, 'errNotFound', 'ledger', 'api'),
+  GIFT_CLAIMED: e(409, 'errAlreadyDone', 'ledger', 'api'),
+  GIFT_SELF: e(422, 'errInvalid', 'ledger', 'api'),
+  GIFT_EXPIRED: e(410, 'errExpired', 'ledger', 'api'),
   // ledger
   INTERNAL: e(500, 'errInternal', 'ledger'),
   BAD_REQUEST: e(400, 'errInvalid', 'ledger'),

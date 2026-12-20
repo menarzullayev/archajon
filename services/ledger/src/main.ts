@@ -13,5 +13,9 @@ const app = createApp({ sql, hmacKey: env.INTERNAL_HMAC_KEY, telegram: httpTeleg
 if (env.OWNER_CHAT_ID) initErrorDigest('ledger', { send: telegramOwnerAlert(env.BOT_TOKEN, env.OWNER_CHAT_ID) });
 else console.error('OWNER_CHAT_ID is not set: the ledger error summary to the owner is OFF');
 installFatalHandlers('ledger');
+// decision 92 A: unclaimed gift links give their points back to the sender (the sweeper, every 5 minutes; each link once)
+const sweepGifts = () => sql<{ n: number }[]>`select ledger.expire_gift_links(100) as n`.then((r) => { if (r[0]?.n) console.log(`gift links expired: ${r[0].n}`); }, (e) => console.error('gift sweep failed', e instanceof Error ? e.name : 'unknown'));
+void sweepGifts();
+setInterval(sweepGifts, 300_000).unref();
 serve({ fetch: app.fetch, port: env.PORT_LEDGER, hostname: '127.0.0.1' });
 console.log(`ledger listening on 127.0.0.1:${env.PORT_LEDGER}`);

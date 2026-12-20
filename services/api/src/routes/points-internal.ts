@@ -16,6 +16,12 @@ export const PointsSpendBody = z.strictObject({ itemId: z.enum(CHAT_SPEND_ITEMS)
 export const PointsInvoiceBody = z.strictObject({ packId: z.string().regex(/^pack_[0-9]{1,3}$/) });
 export const PointsTransferBody = z.strictObject({ toUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), key: z.string().min(8).max(32) });
 export const MarathonQuery = z.object({ kind: z.enum(['guesses', 'invites']), page: z.coerce.number().int().min(1).max(10).default(1) });
+export const GiftBody = z.strictObject({ amount: z.number().int().min(1).max(50), key: z.string().min(8).max(32) });
+const GIFT_CODE = /^[A-Za-z0-9_-]{12}$/;
+const GIFT_ERRORS: Record<string, [ApiError['status'], string]> = {
+  INSUFFICIENT_POINTS: [409, 'INSUFFICIENT_POINTS'], TRANSFER_DAILY_LIMIT: [429, 'TRANSFER_DAILY_LIMIT'], GIFT_NOT_FOUND: [404, 'GIFT_NOT_FOUND'],
+  GIFT_CLAIMED: [409, 'GIFT_CLAIMED'], GIFT_SELF: [422, 'GIFT_SELF'], GIFT_EXPIRED: [410, 'GIFT_EXPIRED'],
+};
 export const RATING_PAGE = 10;
 export const RATING_PAGES = 10;
 
@@ -93,6 +99,49 @@ export function registerPointsInternal(app: Hono<AppEnv>, deps: Deps): void {
       return c.json({ balance: r.balance, duplicate: r.duplicate });
     } catch (e) { if (e instanceof ApiError) throw e;
       if (e instanceof LedgerError) { const m = TRANSFER_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  // decision 92 A: a gift link for a friend: the points are held now, the link is forwarded by the person; the first other person to open it gets them
+  app.post('/internal/users/:id/gifts', async (c) => {
+    const uid = userId(c);
+    const b = await body(c, GiftBody);
+    await needFeature(deps, 'send_points');
+    try {
+      const r = await ledger.createGift({ fromUserId: uid, amount: b.amount, idempotencyKey: `gift:${uid}:${b.key}` });
+      return c.json({ code: r.code, expiresAt: r.expiresAt, balance: r.balance, duplicate: r.duplicate });
+    } catch (e) { if (e instanceof ApiError) throw e;
+      if (e instanceof LedgerError) { const m = GIFT_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  app.get('/internal/gifts/:code', async (c) => {
+    await guard(c);
+    const code = c.req.param('code');
+    if (!GIFT_CODE.test(code)) throw new ApiError(400, 'INVALID_ID');
+    try {
+      return c.json(await ledger.giftInfo(code));
+    } catch (e) { if (e instanceof ApiError) throw e;
+      if (e instanceof LedgerError) { const m = GIFT_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
+      throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
+    }
+  });
+
+  app.post('/internal/users/:id/gifts/:code/claim', async (c) => {
+    await guard(c);
+    const uid = userId(c);
+    const code = c.req.param('code');
+    if (!GIFT_CODE.test(code)) throw new ApiError(400, 'INVALID_ID');
+    await needFeature(deps, 'send_points');
+    const [me] = await sql<{ banned_at: Date | null }[]>`select banned_at from core.users where id = ${uid} and deleted_at is null`;
+    if (me?.banned_at) throw new ApiError(404, 'NOT_FOUND');
+    try {
+      const r = await ledger.claimGift(code, uid);
+      return c.json({ amount: r.amount, balance: r.balance, duplicate: r.duplicate });
+    } catch (e) { if (e instanceof ApiError) throw e;
+      if (e instanceof LedgerError) { const m = GIFT_ERRORS[e.code]; if (m) throw new ApiError(m[0], m[1]); }
       throw new ApiError(502, 'PAYMENT_UNAVAILABLE');
     }
   });

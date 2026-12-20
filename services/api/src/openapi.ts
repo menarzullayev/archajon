@@ -4,7 +4,7 @@ import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from './routes/internal.ts';
 import { CardJobBody, PackInvoiceBody, PortraitBody, SelfieBody, StatusQuery, UnlockBody, UnlockPointsBody } from './routes/card-internal.ts';
-import { MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
+import { GiftBody, MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
 import { GroupGameQuestionsBody, GroupGameRewardBody } from './routes/group-game-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
 import { GiftReplyBody, GiftReplyInternalBody } from './routes/gifts.ts';
@@ -46,7 +46,7 @@ export interface Op {
   /** extra failures: status -> error codes the client may see */
   errors?: Record<number, string[]>;
   /** names of path parameters with their type */
-  params?: Record<string, 'uuid' | 'integer'>;
+  params?: Record<string, 'uuid' | 'integer' | 'string'>;
 }
 
 const date = z.string();
@@ -394,6 +394,15 @@ export const OPS: Op[] = [
   { method: 'post', path: '/internal/users/:id/points/transfer', tag: 'internal', summary: 'ARCHA.62: a gift of points to the friend picked with Telegram\'s user picker, 50 a day, through the ledger (HMAC)', auth: 'hmac', params: { id: 'integer' }, body: PointsTransferBody, status: 200,
     response: z.object({ balance: z.number().int(), duplicate: z.boolean() }),
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(422, 'TRANSFER_SELF'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/gifts', tag: 'internal', summary: 'decision 92 A: a gift link for a friend; the points are held now, the first other person to claim gets them (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: GiftBody, status: 200,
+    response: z.object({ code: z.string(), expiresAt: z.string(), balance: z.number().int(), duplicate: z.boolean() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'post', path: '/internal/users/:id/gifts/:code/claim', tag: 'internal', summary: 'decision 92 A: the friend claims a gift link; one claim per link, never by its sender (bot, HMAC)', auth: 'hmac', params: { id: 'integer', code: 'string' }, status: 200,
+    response: z.object({ amount: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }),
+    errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND', 'GIFT_NOT_FOUND'), ...E(409, 'GIFT_CLAIMED'), ...E(410, 'GIFT_EXPIRED'), ...E(422, 'GIFT_SELF'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/internal/gifts/:code', tag: 'internal', summary: 'decision 92 A: what a gift link is worth and whether it is still open (bot, HMAC)', auth: 'hmac', params: { code: 'string' }, status: 200,
+    response: z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() }),
+    errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'GIFT_NOT_FOUND') } },
   { method: 'get', path: '/v1/me/gifts', tag: 'billing', summary: 'Decision 53: the gifts on the caller\'s own tree (newest first, at most 50) with the caller\'s reply to each; the sender is never in the answer', auth: 'session', status: 200, response: Responses.gifts },
   { method: 'post', path: '/v1/me/gifts/:id/reply', tag: 'billing', summary: 'Decision 53: the receiver answers a gift once, 1-200 characters, checked against the text blocklist; the sender gets a chat notification (kind gift_reply) and is never revealed to the receiver', auth: 'session', params: { id: 'uuid' }, body: GiftReplyBody, status: 201, response: Responses.giftReplied,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_REPLIED'), ...E(422, 'TEXT_BLOCKED'), ...E(429, 'RATE_LIMITED') } },
@@ -423,7 +432,7 @@ export function buildOpenApi(): Record<string, unknown> {
   for (const op of OPS) {
     const path = op.path.replace(/:(\w+)/g, '{$1}');
     const parameters: unknown[] = Object.entries(op.params ?? {}).map(([name, t]) => ({
-      name, in: 'path', required: true, schema: t === 'uuid' ? { type: 'string', format: 'uuid' } : { type: 'integer' },
+      name, in: 'path', required: true, schema: t === 'uuid' ? { type: 'string', format: 'uuid' } : t === 'string' ? { type: 'string' } : { type: 'integer' },
     }));
     if (op.query) {
       const q = js(op.query, 'input') as { properties?: Record<string, unknown>; required?: string[] };

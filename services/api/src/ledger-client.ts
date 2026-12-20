@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { z } from 'zod';
-import { ApplyEntryResponse, EntitlementsResponse, EntriesResponse, InvoiceResponse, PaymentsResponse, ReferralSummaryResponse, SpendResponse, type ApplyEntryRequest, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { ApplyEntryResponse, EntitlementsResponse, EntriesResponse, GiftClaimResponse, GiftCreateResponse, GiftInfoResponse, InvoiceResponse, PaymentsResponse, ReferralSummaryResponse, SpendResponse, type ApplyEntryRequest, type GiftCreateRequest, type InvoiceRequest, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 /** The ledger answered with an error code the caller may act on (UNKNOWN_ITEM, TOO_MANY_OPEN_INVOICES ...). */
 export class LedgerError extends Error {
@@ -28,6 +28,12 @@ export interface LedgerClient {
   redeemPromo(userId: number, code: string, country?: string): Promise<{ balance: number; duplicate: boolean }>;
   /** D6: points from one user to another, 50 a day per sender. */
   transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }): Promise<{ balance: number; duplicate: boolean }>;
+  /** decision 92 A: holds the points in a new gift link (same key = same link). Throws LedgerError (INSUFFICIENT_POINTS 409, TRANSFER_DAILY_LIMIT 429). */
+  createGift(req: GiftCreateRequest): Promise<GiftCreateResponse>;
+  /** decision 92 A: the first other person to claim gets the points. Throws LedgerError (GIFT_NOT_FOUND 404, GIFT_CLAIMED 409, GIFT_SELF 422, GIFT_EXPIRED 410). */
+  claimGift(code: string, userId: number): Promise<GiftClaimResponse>;
+  /** decision 92 A: what a link is worth and whether it is still open. Throws LedgerError (GIFT_NOT_FOUND 404). */
+  giftInfo(code: string): Promise<GiftInfoResponse>;
   /** D7: the user asks to have an unspent points pack refunded; an admin decides later. */
   requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string): Promise<{ id: number; status: 'requested' }>;
   /** One page of the person's paid, not yet refunded points packs, newest first (ids only, no charge ids). */
@@ -127,6 +133,18 @@ export class HttpLedgerClient implements LedgerClient {
   }
   transfer(req: { fromUserId: number; toUserId: number; amount: number; idempotencyKey: string }) {
     return this.post('/v1/transfers', req, z.object({ balance: z.number().int(), duplicate: z.boolean() }), 5_000);
+  }
+  createGift(req: GiftCreateRequest): Promise<GiftCreateResponse> { return this.post('/v1/gifts', req, GiftCreateResponse, 5_000); }
+  claimGift(code: string, userId: number): Promise<GiftClaimResponse> { return this.post(`/v1/gifts/${code}/claim`, { userId }, GiftClaimResponse, 5_000); }
+  async giftInfo(code: string): Promise<GiftInfoResponse> {
+    const timestamp = String(Math.floor(this.now() / 1000));
+    const res = await this.fetchImpl(`${this.baseUrl}/v1/gifts/${code}`, { headers: { 'X-Internal-Timestamp': timestamp, 'X-Internal-Signature': signInternal(this.hmacKey, timestamp, '') }, signal: AbortSignal.timeout(5_000) });
+    const json = (await res.json().catch(() => ({}))) as { error?: unknown };
+    if (!res.ok) {
+      if (res.status >= 400 && res.status < 500 && typeof json.error === 'string') throw new LedgerError(res.status, json.error);
+      throw new Error(`ledger responded ${res.status}`);
+    }
+    return GiftInfoResponse.parse(json);
   }
   requestRefund(userId: number, ref: { chargeId: string } | { paymentId: number }, reason?: string) {
     return this.post('/v1/refund-requests', { userId, ...('chargeId' in ref ? { telegramChargeId: ref.chargeId } : { paymentId: ref.paymentId }), ...(reason ? { reason } : {}) }, z.object({ id: z.number().int(), status: z.literal('requested') }), 5_000);

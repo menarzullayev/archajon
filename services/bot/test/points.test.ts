@@ -110,7 +110,7 @@ describe('entry and shape of every screen', () => {
     expect(lastEdit().text).toContain("• Pro: 60 ball evaziga 30 kun, bir martalik (o'zi uzaymaydi).");
     expect(lastEdit().text).toContain("• Do'stlaringga kuniga jami 50 ballgacha yuborishing mumkin.");
     // every language, not only the bot's (uz) chat: the screen is a plain function of the language
-    const { rules } = pointsScreens({ points: pts, app: () => 'x' });
+    const { rules } = pointsScreens({ points: pts, app: () => 'x', botLink: 'https://t.me/archajon_game' });
     for (const lang of LANGS) {
       const text = rules(lang).text;
       for (const prize of [50, 30, 15, 5]) expect(text, lang).toContain(`${prize} ${t(lang, 'ptsUnit')}`);
@@ -310,115 +310,103 @@ describe('buy points with Stars', () => {
   });
 });
 
-describe('send points to a friend', () => {
-  const shared = (from: typeof U, requestId: number, users: number[], messageId = 91) =>
-    ({ update_id: uid(), message: { message_id: messageId, date: 1, chat: { id: from.id, type: 'private', first_name: 'A' }, from, users_shared: { request_id: requestId, users: users.map((user_id) => ({ user_id })) } } });
-  const named = (from: typeof U, requestId: number, userId: number, first_name: string) =>
-    ({ update_id: uid(), message: { message_id: 92, date: 1, chat: { id: from.id, type: 'private', first_name: 'A' }, from, users_shared: { request_id: requestId, users: [{ user_id: userId, first_name }] } } });
-  const transfers = () => pts.calls.filter((c) => c.method === 'transfer');
-  const yesOf = () => data(h.tg.sent.at(-1)!.buttons!).find((d) => d.startsWith('pts:ok:'))!;
+describe('send points to a friend: a gift link (decision 92 A)', () => {
+  const CODE = 'AbCdEf123456';
+  const link = `https://t.me/${USERNAME}?start=g_${CODE}`;
+  const gifts = () => pts.calls.filter((c) => c.method === 'gift');
+  const claims = () => pts.calls.filter((c) => c.method === 'claimGift');
+  const yesOf = () => data(lastEdit().buttons).find((d) => d.startsWith('pts:gok:'))!;
   afterEach(() => { pts.homeAnswer = { ...pts.homeAnswer, balance: 12 }; });
 
-  it('amount buttons show their unit; a choice edits the screen and sends the friend picker whose request id IS the amount', async () => {
+  it('an amount press shows the confirm screen: no link yet, no friend picker, the amount in the words', async () => {
     reset();
     const p = person();
-    pts.homeAnswer = { ...pts.homeAnswer, balance: 100 };
+    await h.deliver(press(p, 'pts:amt:5'));
+    expect(gifts()).toHaveLength(0);
+    expect(h.tg.pickers).toHaveLength(0);
+    expect(lastEdit().text).toBe(t('uz', 'ptsSendConfirmGift').replace('{n}', '5 ball'));
+    expect(yesOf()).toMatch(/^pts:gok:5:[0-9a-f]{12}$/);
+    expect(data(lastEdit().buttons)).toContain('pts:send');
+  });
+
+  it('"Ha, yarat" holds the points and shows the link with a share button; a double tap is ONE link (same key)', async () => {
+    reset();
+    const p = person();
+    await h.deliver(press(p, 'pts:amt:5'));
+    const yes = yesOf();
+    await h.deliver(press(p, yes));
+    await h.deliver(press(p, yes));
+    expect(gifts()).toHaveLength(2);
+    expect(gifts().map((c) => c.args.slice(0, 2))).toEqual([[p.id, 5], [p.id, 5]]);
+    expect(new Set(gifts().map((c) => c.args[2])).size).toBe(1);
+    expect(pts.applied.size).toBe(1);
+    expect(lastEdit().text).toContain(link);
+    expect(all(lastEdit().buttons).find((b) => (b as { url?: string }).url?.startsWith('https://t.me/share/url?url='))).toBeDefined();
+  });
+
+  it('"Bekor qilish" on the confirm screen moves nothing', async () => {
+    reset();
+    const p = person();
+    await h.deliver(press(p, 'pts:amt:5'));
     await h.deliver(press(p, 'pts:send'));
-    expect(all(lastEdit().buttons).slice(0, 5).map((b) => b.text)).toEqual(['1 ball', '5 ball', '10 ball', '25 ball', '50 ball']);
-    expect(lastEdit().text).toContain(`${SEND_POINTS_DAILY_LIMIT} ballgacha`);
-    await h.deliver(press(p, 'pts:amt:10'));
-    expect(h.tg.pickers).toEqual([{ chatId: p.id, text: t('uz', 'ptsSendKb'), buttonText: t('uz', 'btnPtsPickFriend'), requestId: 10 }]);
-    expect(lastEdit().text).toContain('10 ball');
-    await h.deliver(press(p, 'pts:amt:7'));   // not one of the buttons
-    await h.deliver(press(p, 'pts:amt:999'));
-    expect(h.tg.pickers).toHaveLength(1);
-  });
-
-  it('amounts above the balance are not offered (balance 12: 1, 5, 10 only)', async () => {
-    reset();
-    await h.deliver(press(person(), 'pts:send'));
-    expect(data(lastEdit().buttons).filter((d) => d.startsWith('pts:amt:'))).toEqual(['pts:amt:1', 'pts:amt:5', 'pts:amt:10']);
-  });
-
-  it('zero balance: no amount buttons, the "no points" line and the earn hint; the green invite button is the first row', async () => {
-    reset();
-    pts.homeAnswer = { ...pts.homeAnswer, balance: 0 };
-    await h.deliver(press(person(), 'pts:send'));
-    const e = lastEdit();
-    expect(data(e.buttons).some((d) => d.startsWith('pts:amt:'))).toBe(false);
-    expect(e.text).toContain(t('uz', 'ptsSendNone'));
-    expect(e.text).toContain('💡');
-    expect(e.buttons[0]![0]).toMatchObject({ text: t('uz', 'btnInvite'), style: 'success' });
-    expect(data(e.buttons)).toEqual(['pts:home']);
-  });
-
-  it('the picked friend gets a confirm screen, not a transfer: the name (uz dative) and the amount, "Ha, yubor" and "Bekor qilish"', async () => {
-    reset();
-    const p = person();
-    await h.deliver(named(p, 5, 777, 'Ali'));
-    expect(transfers()).toHaveLength(0);
-    expect(h.tg.sent.at(-1)!.text).toBe('Aliga 5 ball yuborilsinmi?');
-    expect(data(h.tg.sent.at(-1)!.buttons!)).toEqual([yesOf(), 'pts:send']);
-    expect(yesOf()).toMatch(new RegExp(`^pts:ok:${p.id}:777:5:[0-9a-f]{12}$`));
-  });
-
-  it('without a name Telegram returns, the confirm uses the neutral words', async () => {
-    reset();
-    await h.deliver(shared(person(), 5, [777]));
-    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsSendConfirmAnon').replace('{n}', '5 ball'));
-    expect(transfers()).toHaveLength(0);
-  });
-
-  it('"Ha, yubor" moves the points with the key of that screen; a double tap is one transfer (same key, the ledger counts it once)', async () => {
-    reset();
-    const p = person();
-    await h.deliver(shared(p, 5, [777]));
-    const before = pts.applied.size;
-    await h.deliver(press(p, yesOf()));
-    await h.deliver(press(p, yesOf()));
-    expect(transfers()).toHaveLength(2);
-    expect(transfers().map((c) => c.args.slice(0, 3))).toEqual([[p.id, 777, 5], [p.id, 777, 5]]);
-    expect(new Set(transfers().map((c) => c.args[3])).size).toBe(1);
-    expect(pts.applied.size - before).toBe(1);
-    expect(lastEdit().text).toBe(t('uz', 'ptsSent').replace('{n}', '5 ball').replace('{bal}', '7 ball'));
-    expect(data(lastEdit().buttons)).toContain('pts:home');
-  });
-
-  it('"Bekor qilish" goes back to the send menu and moves nothing', async () => {
-    reset();
-    const p = person();
-    await h.deliver(shared(p, 5, [777]));
-    await h.deliver(press(p, 'pts:send'));
-    expect(transfers()).toHaveLength(0);
+    expect(gifts()).toHaveLength(0);
     expect(lastEdit().text).toContain(t('uz', 'ptsSendTitle').split('\n')[0]!);
   });
 
-  it('a foreign user pressing "Ha, yubor" on someone else\'s confirm screen moves nothing and edits nothing', async () => {
+  it('a press of "Ha, yarat" with a bad key or an amount off the buttons creates nothing and edits nothing', async () => {
     reset();
     const p = person();
-    await h.deliver(shared(p, 5, [777]));
+    await h.deliver(press(p, 'pts:amt:5'));
     const edits = h.tg.textEdits.length;
-    await h.deliver(press(person(), yesOf()));
-    expect(transfers()).toHaveLength(0);
+    await h.deliver(press(p, 'pts:gok:5:xyz'));
+    await h.deliver(press(p, 'pts:gok:7:0123456789ab'));
+    expect(gifts()).toHaveLength(0);
     expect(h.tg.textEdits).toHaveLength(edits);
   });
 
-  it('every refusal has its own words: daily limit, a friend who is not in Archajon, oneself, too few points, anything else', async () => {
-    const p = person();
-    const sayOf = async (code: string) => { reset(); pts.refuse = code; await h.deliver(shared(p, 5, [777])); await h.deliver(press(p, yesOf())); return lastEdit().text; };
-    expect(await sayOf('TRANSFER_DAILY_LIMIT')).toBe(t('uz', 'ptsSendLimit').replace('{limit}', `${SEND_POINTS_DAILY_LIMIT} ball`));
-    expect(await sayOf('NOT_FOUND')).toBe(t('uz', 'ptsSendNoUser'));
-    expect(await sayOf('TRANSFER_SELF')).toBe(t('uz', 'ptsSendSelf'));
-    expect(await sayOf('INSUFFICIENT_POINTS')).toBe(t('uz', 'ptsNoPoints').replace('{need}', '5 ball').replace('{bal}', '12 ball'));
-    expect(await sayOf('WHATEVER')).toBe(t('uz', 'ptsError'));
-  });
-
-  it('a shared-users message that is not from our picker (an amount out of range, nobody picked) moves nothing and asks nothing', async () => {
+  it('the friend claims with "Qabul qilish": the points are added, one press is one claim', async () => {
     reset();
     const p = person();
-    for (const [rid, users] of [[0, [1]], [51, [1]], [7, [1]], [5, []]] as const) await h.deliver(shared(p, rid, [...users]));
-    expect(transfers()).toHaveLength(0);
-    expect(h.tg.sent).toHaveLength(0);
+    await h.deliver(press(p, `pts:claim:${CODE}`));
+    expect(claims()).toHaveLength(1);
+    expect(claims()[0]!.args).toEqual([p.id, CODE]);
+    expect(lastEdit().text).toBe(t('uz', 'ptsGiftGot').replace('{n}', '5 ball').replace('{bal}', '12 ball'));
+  });
+
+  it('a claim with a malformed code is ignored (nothing reaches the ledger)', async () => {
+    reset();
+    await h.deliver(press(person(), 'pts:claim:short'));
+    expect(claims()).toHaveLength(0);
+  });
+
+  it('every gift refusal has its own words: over the daily limit, insufficient points, not found, already claimed, own link, expired, anything else', async () => {
+    const p = person();
+    const gift = async (code: string) => { reset(); pts.refuse = code; await h.deliver(press(p, 'pts:amt:5')); await h.deliver(press(p, yesOf())); return lastEdit().text; };
+    expect(await gift('TRANSFER_DAILY_LIMIT')).toBe(t('uz', 'ptsSendLimit').replace('{limit}', `${SEND_POINTS_DAILY_LIMIT} ball`));
+    expect(await gift('INSUFFICIENT_POINTS')).toBe(t('uz', 'ptsNoPoints').replace('{need}', '5 ball').replace('{bal}', '12 ball'));
+    expect(await gift('WHATEVER')).toBe(t('uz', 'ptsError'));
+    const claim = async (code: string) => { reset(); pts.refuse = code; await h.deliver(press(p, `pts:claim:${CODE}`)); return lastEdit().text; };
+    expect(await claim('GIFT_NOT_FOUND')).toBe(t('uz', 'ptsGiftMissing'));
+    expect(await claim('GIFT_CLAIMED')).toBe(t('uz', 'ptsGiftTaken'));
+    expect(await claim('GIFT_SELF')).toBe(t('uz', 'ptsGiftOwn'));
+    expect(await claim('GIFT_EXPIRED')).toBe(t('uz', 'ptsGiftExpired'));
+  });
+
+  it('/start g_<code>: a friend sees what the link is worth and "Qabul qilish"; a link that is gone says so', async () => {
+    reset();
+    const p = person();
+    await h.deliver(msg('/start g_AbCdEf123456', { from: p }));
+    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsGiftOpen').replace('{n}', '5 ball'));
+    expect(data(h.tg.sent.at(-1)!.buttons!)).toContain('pts:claim:AbCdEf123456');
+    pts.refuse = 'GIFT_NOT_FOUND';
+    await h.deliver(msg('/start g_AbCdEf123456', { from: p }));
+    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsGiftMissing'));
+  });
+  it('zero balance has no amount buttons, so no gift can be made from the menu', async () => {
+    reset();
+    pts.homeAnswer = { ...pts.homeAnswer, balance: 0 };
+    await h.deliver(press(person(), 'pts:send'));
+    expect(data(lastEdit().buttons).some((d) => d.startsWith('pts:amt:'))).toBe(false);
   });
 });
 
@@ -503,8 +491,12 @@ describe('the HTTP ports', () => {
     expect((await p.home(9)).balance).toBe(5);
     expect(seen[0]!.url).toBe('http://api.test/internal/users/9/points');
     expect(Object.keys(seen[0]!.init.headers as object).map((k) => k.toLowerCase())).toEqual(expect.arrayContaining(['x-internal-timestamp', 'x-internal-signature']));
-    await httpPoints('http://api.test', HMAC_KEY, ok({ balance: 4, duplicate: false })).transfer(9, 8, 5, 'k0123456789');
-    expect(JSON.parse(seen.at(-1)!.init.body as string)).toEqual({ toUserId: 8, amount: 5, key: 'k0123456789' });
+    await httpPoints('http://api.test', HMAC_KEY, ok({ code: 'AbCdEf123456', expiresAt: '2027-01-08T00:00:00.000Z', balance: 4, duplicate: false })).gift(9, 5, 'k0123456789');
+    expect(seen.at(-1)!.url).toBe('http://api.test/internal/users/9/gifts');
+    expect(JSON.parse(seen.at(-1)!.init.body as string)).toEqual({ amount: 5, key: 'k0123456789' });
+    await httpPoints('http://api.test', HMAC_KEY, ok({ amount: 5, balance: 12, duplicate: false })).claimGift(8, 'AbCdEf123456');
+    expect(seen.at(-1)!.url).toBe('http://api.test/internal/users/8/gifts/AbCdEf123456/claim');
+    await expect(httpPoints('http://api.test', HMAC_KEY, reply(409, { error: 'GIFT_CLAIMED' })).claimGift(8, 'AbCdEf123456')).rejects.toMatchObject({ name: 'PointsError', code: 'GIFT_CLAIMED' });
     await httpPoints('http://api.test', HMAC_KEY, ok({ day: 'd', kind: 'invites', page: 1, pages: 1, total: 0, rows: [], me: null })).rating(9, 'invites', 3);
     expect(seen.at(-1)!.url).toBe('http://api.test/internal/users/9/marathon?kind=invites&page=3');
     await expect(httpPoints('http://api.test', HMAC_KEY, ok({ balance: 'x' })).home(9)).rejects.toThrow();

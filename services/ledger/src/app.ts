@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
 import { routePath } from 'hono/route';
 import { recordError } from '@archajon/shared/error-digest';
@@ -6,7 +6,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
   ApplyEntryRequest, CREDIT_ONLY_ENTRY_REASONS, EntriesQuery, ENTRY_REASONS, EventSchemas, InvoiceRequest, LEDGER_ERRORS, POINT_EARN, PRO_SUBSCRIPTION,
-  PromoRedeemRequest, ACTION_PACKS, LOOK_PAID_ITEM_IDS, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestByPaymentInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, lookProductPrice, type EventTopic,
+  PromoRedeemRequest, ACTION_PACKS, LOOK_PAID_ITEM_IDS, POINT_COSTS, POINT_PACKS, PRICES_VERSION, REFUND_WINDOW_DAYS, RefundDecisionInput, RefundRequestByPaymentInput, RefundRequestInput, SpendRefundRequest, SpendRequest, TransferRequest, GiftCreateRequest, GiftClaimRequest, lookProductPrice, type EventTopic,
 } from '@archajon/shared';
 import { createInvoice, resolveInvoice } from './invoices.js';
 import { refundSpend, spend } from './spend.js';
@@ -20,6 +20,7 @@ export interface Deps {
 
 const REFERRAL_DAILY_CAP = 50;
 const HMAC_WINDOW_SECONDS = 30;
+const GIFT_CODE = /^[A-Za-z0-9_-]{12}$/;
 
 const PreCheckoutBody = z.object({
   userId: z.number().int().positive(),
@@ -111,6 +112,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (code === LEDGER_ERRORS.PROMO_REGION) return c.json({ error: 'PROMO_REGION' }, 403);
     if (code === LEDGER_ERRORS.TRANSFER_SELF) return c.json({ error: 'TRANSFER_SELF' }, 422);
     if (code === LEDGER_ERRORS.TRANSFER_DAILY_LIMIT) return c.json({ error: 'TRANSFER_DAILY_LIMIT' }, 429);
+    if (code === LEDGER_ERRORS.GIFT_NOT_FOUND) return c.json({ error: 'GIFT_NOT_FOUND' }, 404);
+    if (code === LEDGER_ERRORS.GIFT_CLAIMED) return c.json({ error: 'GIFT_CLAIMED' }, 409);
+    if (code === LEDGER_ERRORS.GIFT_SELF) return c.json({ error: 'GIFT_SELF' }, 422);
+    if (code === LEDGER_ERRORS.GIFT_EXPIRED) return c.json({ error: 'GIFT_EXPIRED' }, 410);
     // Decision 47: the mapped codes above are the expected outcomes; what reaches here is unexpected and goes to the owner's grouped digest (class and SQLSTATE and the route pattern only).
     recordError('ledger', e, routeLabel(c));
     // Log the error class and SQLSTATE only: messages may carry user data or connection details.
@@ -183,6 +188,39 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
       return x!;
     });
     return c.json({ balance: Number(r.balance), duplicate: r.duplicate });
+  });
+
+  // decision 92 A: a gift link. The points leave the sender now (held); the first other person to claim gets them; unclaimed ones come back by the sweeper.
+  app.post('/v1/gifts', async (c) => {
+    const b = body(c, GiftCreateRequest);
+    if (!b) return bad(c);
+    const [r] = await sql.begin(async (tx) => {
+      const out = await tx<{ gift_code: string; gift_expires_at: Date; gift_balance: string; gift_duplicate: boolean }[]>`select * from ledger.create_gift_link(${b.fromUserId}, ${b.amount}, ${b.idempotencyKey}, ${randomBytes(9).toString('base64url')})`;
+      if (!out[0]!.gift_duplicate) await emitPoints(tx, b.fromUserId, -b.amount, Number(out[0]!.gift_balance), 'gift_hold');
+      return out;
+    });
+    return c.json({ code: r!.gift_code, expiresAt: new Date(r!.gift_expires_at).toISOString(), balance: Number(r!.gift_balance), duplicate: r!.gift_duplicate });
+  });
+
+  app.get('/v1/gifts/:code', async (c) => {
+    const code = c.req.param('code');
+    if (!GIFT_CODE.test(code)) return c.json({ error: 'GIFT_NOT_FOUND' }, 404);
+    const [g] = await sql<{ amount: number; status: 'open' | 'claimed' | 'expired'; expires_at: Date }[]>`select amount, status, expires_at from ledger.gift_links where code = ${code}`;
+    if (!g) return c.json({ error: 'GIFT_NOT_FOUND' }, 404);
+    const status = g.status === 'open' && new Date(g.expires_at).getTime() <= Date.now() ? 'expired' : g.status;
+    return c.json({ amount: g.amount, status, expiresAt: new Date(g.expires_at).toISOString() });
+  });
+
+  app.post('/v1/gifts/:code/claim', async (c) => {
+    const code = c.req.param('code');
+    const b = body(c, GiftClaimRequest);
+    if (!b || !GIFT_CODE.test(code)) return bad(c);
+    const [r] = await sql.begin(async (tx) => {
+      const out = await tx<{ gift_amount: number; gift_balance: string; gift_duplicate: boolean }[]>`select * from ledger.claim_gift_link(${code}, ${b.userId})`;
+      if (!out[0]!.gift_duplicate) await emitPoints(tx, b.userId, out[0]!.gift_amount, Number(out[0]!.gift_balance), 'gift_claim');
+      return out;
+    });
+    return c.json({ amount: r!.gift_amount, balance: Number(r!.gift_balance), duplicate: r!.gift_duplicate });
   });
 
   // D6: transfers are in V1 with a 50 points/day limit per sender (enforced in the database). Fraud flags watch for funnels.

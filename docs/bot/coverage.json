@@ -2486,7 +2486,7 @@
           "status": "ok",
           "evidence": [
             "test:services/bot/test/points.test.ts::a made-up item code or a malformed key never reaches the ledger",
-            "test:services/bot/test/points.test.ts::a shared-users message that is not from our picker",
+            "test:services/bot/test/points.test.ts::a press of \"Ha, yarat\" with a bad key",
             "test:services/bot/test/points.test.ts::an unknown pack id shows the list again"
           ]
         },

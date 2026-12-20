@@ -220,7 +220,12 @@ export interface PointsPort {
   /** `key` identifies ONE press of a confirm button: a second press with the same key charges nothing more. */
   spend(userId: number, itemId: ChatSpendItem, key: string): Promise<{ charged: number; balance: number; duplicate: boolean; proUntil: string | null }>;
   invoice(userId: number, packId: string): Promise<{ link: string; stars: number; points: number }>;
-  transfer(userId: number, toUserId: number, amount: number, key: string): Promise<{ balance: number; duplicate: boolean }>;
+  /** decision 92 A: holds `amount` in a new gift link (the same key on the same confirm screen = the same link). Refusals: INSUFFICIENT_POINTS, TRANSFER_DAILY_LIMIT. */
+  gift(userId: number, amount: number, key: string): Promise<{ code: string; expiresAt: string; balance: number; duplicate: boolean }>;
+  /** the first other person to open a link gets its points. Refusals: GIFT_NOT_FOUND, GIFT_CLAIMED, GIFT_SELF, GIFT_EXPIRED. */
+  claimGift(userId: number, code: string): Promise<{ amount: number; balance: number; duplicate: boolean }>;
+  /** what a link is worth and whether it is still open (a link opened by a stranger is not shown to them in detail: only amount and status). */
+  giftInfo(code: string): Promise<{ amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string }>;
   rating(userId: number, kind: MarathonKind, page: number): Promise<RatingPage>;
 }
 

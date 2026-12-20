@@ -248,7 +248,7 @@ const TX_FILTER_KEY: Record<TxFilter, Key> = { all: 'uiTxFilterAll', in: 'uiTxFi
 
 const TX_REASON: Record<string, Key> = {
   purchase_pack: 'uiTxPurchase', subscription_grant: 'uiTxPro', referral: 'uiTxReferral', signup_bonus: 'uiTxSignup', daily_marathon: 'uiTxReward', achievement: 'uiTxReward',
-  promo_redeem: 'uiTxPromo', transfer_in: 'uiTxReceived', transfer_out: 'uiTxSent', refund: 'uiTxRefund', admin_adjust: 'uiTxAdmin', spend_letter_unlock: 'uiTxLetter',
+  promo_redeem: 'uiTxPromo', transfer_in: 'uiTxReceived', transfer_out: 'uiTxSent', gift_hold: 'uiTxSent', gift_claim: 'uiTxReceived', gift_refund: 'uiTxRefund', refund: 'uiTxRefund', admin_adjust: 'uiTxAdmin', spend_letter_unlock: 'uiTxLetter',
   spend_design: 'uiTxSpent', spend_video: 'uiTxSpent', spend_ai_image: 'uiTxSpent', spend_ai_video: 'uiTxSpent', spend_retry: 'uiTxSpent',
 };
 /** Only the last 6 characters of a Telegram charge id are shown: enough to recognise a receipt, not enough to quote it. */

@@ -6,6 +6,7 @@ export const LEDGER_REASONS = [
   'referral', 'signup_bonus', 'purchase_pack', 'subscription_grant', 'spend_design', 'spend_video',
   'spend_ai_image', 'spend_retry', 'refund', 'admin_adjust', 'daily_marathon', 'promo_redeem', 'transfer_in', 'transfer_out', 'achievement', 'spend_letter_unlock', 'spend_ai_video',
   'daily_gift', 'daily_task', 'spend_pro', 'marathon_invites', 'spend_look', 'group_game',
+  'gift_hold', 'gift_claim', 'gift_refund',
 ] as const;
 
 export const ApplyEntryRequest = z.object({
@@ -26,6 +27,7 @@ export type ApplyEntryResponse = z.infer<typeof ApplyEntryResponse>;
 
 export const LEDGER_ERRORS = {
   INSUFFICIENT_POINTS: 'AJ001', ZERO_DELTA: 'AJ002', EARN_LIMIT: 'AJ004', PROMO_INVALID: 'AJ006', PROMO_EXHAUSTED: 'AJ007', TRANSFER_SELF: 'AJ008', TRANSFER_DAILY_LIMIT: 'AJ009', PROMO_REGION: 'AJ012',
+  GIFT_NOT_FOUND: 'AJ018', GIFT_CLAIMED: 'AJ019', GIFT_SELF: 'AJ020', GIFT_EXPIRED: 'AJ021',
 } as const;
 
 /** Stars invoice payload we put into sendInvoice/createInvoiceLink; the ledger validates it again on pre_checkout_query. */
@@ -73,6 +75,17 @@ export const TransferRequest = z.strictObject({
   fromUserId: z.number().int().positive(), toUserId: z.number().int().positive(),
   amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100),
 });
+// decision 92 A: gift links. Points are held at creation, paid to the first other person who claims, returned to the sender when unclaimed (7 days).
+export const GiftCreateRequest = z.strictObject({ fromUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100) });
+export type GiftCreateRequest = z.infer<typeof GiftCreateRequest>;
+export const GiftCreateResponse = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{12}$/), expiresAt: z.string(), balance: z.number().int().min(0), duplicate: z.boolean() });
+export type GiftCreateResponse = z.infer<typeof GiftCreateResponse>;
+export const GiftClaimRequest = z.strictObject({ userId: z.number().int().positive() });
+export type GiftClaimRequest = z.infer<typeof GiftClaimRequest>;
+export const GiftClaimResponse = z.object({ amount: z.number().int().min(1), balance: z.number().int().min(0), duplicate: z.boolean() });
+export type GiftClaimResponse = z.infer<typeof GiftClaimResponse>;
+export const GiftInfoResponse = z.object({ amount: z.number().int().min(1), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() });
+export type GiftInfoResponse = z.infer<typeof GiftInfoResponse>;
 export const RefundRequestInput = z.strictObject({ userId: z.number().int().positive(), telegramChargeId: z.string().min(1).max(200), reason: z.string().max(500).optional() });
 /** Same request, naming the payment by its ledger id from GET /v1/payments/:userId (the Mini App never sees a charge id). */
 export const RefundRequestByPaymentInput = z.strictObject({ userId: z.number().int().positive(), paymentId: z.number().int().positive(), reason: z.string().max(500).optional() });

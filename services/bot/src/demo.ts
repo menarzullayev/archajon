@@ -121,7 +121,9 @@ export function demoPoints(balance: number, link: string): PointsPort {
     home: async () => ({ balance, referral: { count: 3, points: 3 }, pro: { active: false, until: null } }),
     spend: async () => ({ charged: 60, balance: Math.max(0, balance - 60), duplicate: false, proUntil: '2027-01-15T00:00:00.000Z' }),
     invoice: async (_u, packId) => ({ link, stars: POINT_PACKS.find((p) => p.id === packId)?.stars ?? 0, points: POINT_PACKS.find((p) => p.id === packId)?.points ?? 0 }),
-    transfer: async () => ({ balance, duplicate: false }),
+    gift: async () => ({ code: 'DemoGift0001', expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString(), balance, duplicate: false }),
+    claimGift: async () => ({ amount: 5, balance, duplicate: false }),
+    giftInfo: async () => ({ amount: 5, status: 'open' as const, expiresAt: new Date(Date.now() + 7 * 86_400_000).toISOString() }),
     rating: async (_u, kind, page) => ({ day: '2026-12-20', kind, page, pages: 3, total: 27, rows: kind === 'invites' ? [] : rows, me: kind === 'invites' ? null : { rank: 12, score: 29 } }),
   };
 }
@@ -139,8 +141,8 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
   const footer = open(T('btnOpen'));
   const start = (id: string, s: Partial<StartSample>): DemoState => ({ id, build: async () => d.startView(ctx, l, { tree: null, exists: false, players: null, days: null, ...s }) });
   const howOf = (id: string, s: Partial<StartSample>, back: 'how:back' | 'how:helpback' = 'how:back'): DemoState => ({ id, build: async () => views.how(l, (await d.startView(ctx, l, { tree: null, exists: false, players: null, days: null, ...s })).howMain, back) });
-  const pts = pointsScreens({ points: demoPoints(120, d.botLink), app: d.app });
-  const poor = pointsScreens({ points: demoPoints(10, d.botLink), app: d.app });
+  const pts = pointsScreens({ points: demoPoints(120, d.botLink), app: d.app, botLink: d.botLink });
+  const poor = pointsScreens({ points: demoPoints(10, d.botLink), app: d.app, botLink: d.botLink });
   const cardKb = cardKeyboards(d.aiWish);
   const c = ct(l);
   const premium = CARD_DESIGNS.find((x) => x.premium)?.id ?? 'gold';

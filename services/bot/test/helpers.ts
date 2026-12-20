@@ -202,13 +202,15 @@ export class FakePoints implements PointsPort {
   async home(userId: number) { return this.go('home', [userId], this.homeAnswer); }
   async spend(userId: number, item: ChatSpendItem, key: string) { return this.go('spend', [userId, item, key], this.spendAnswer); }
   async invoice(userId: number, packId: string) { return this.go('invoice', [userId, packId], { link: `https://t.me/$inv-${packId}`, stars: 82, points: 25 }); }
-  /** the ledger's key rule: a key already applied moves nothing again (decision 78: a double tap of "Ha, yubor" is one transfer) */
+  /** the ledger's key rule: a key already applied holds nothing again (decision 92 A: a double tap of "Ha, yarat" is one link) */
   applied = new Set<string>();
-  async transfer(userId: number, toUserId: number, amount: number, key: string) {
-    const r = this.go('transfer', [userId, toUserId, amount, key], { balance: 7, duplicate: this.applied.has(key) });
+  async gift(userId: number, amount: number, key: string) {
+    const r = this.go('gift', [userId, amount, key], { code: 'AbCdEf123456', expiresAt: '2027-01-08T00:00:00.000Z', balance: 7, duplicate: this.applied.has(key) });
     this.applied.add(key);
     return r;
   }
+  async claimGift(userId: number, code: string) { return this.go('claimGift', [userId, code], { amount: 5, balance: 12, duplicate: false }); }
+  async giftInfo(code: string) { return this.go('giftInfo', [code], { amount: 5, status: 'open' as const, expiresAt: '2027-01-08T00:00:00.000Z' }); }
   async rating(userId: number, kind: MarathonKind, page: number) { return this.go('rating', [userId, kind, page], { ...this.ratings[kind], page }); }
 }
 

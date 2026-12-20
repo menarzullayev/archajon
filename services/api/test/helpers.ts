@@ -55,6 +55,26 @@ export class FakeLedger implements LedgerClient {
     if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
     return { balance: 7, duplicate: false };
   }
+  gifts: { fromUserId?: number; userId?: number; code?: string; amount?: number; idempotencyKey?: string }[] = [];
+  giftAnswer: { amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string } = { amount: 5, status: 'open', expiresAt: '2027-01-08T00:00:00.000Z' };
+  async createGift(req: { fromUserId: number; amount: number; idempotencyKey: string }) {
+    this.gifts.push(req);
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { code: 'AbCdEf123456', expiresAt: '2027-01-08T00:00:00.000Z', balance: 7, duplicate: false };
+  }
+  async claimGift(code: string, userId: number) {
+    this.gifts.push({ code, userId });
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return { amount: 5, balance: 12, duplicate: false };
+  }
+  async giftInfo(code: string) {
+    this.gifts.push({ code });
+    if (this.spendError) throw new LedgerError(this.spendError.status, this.spendError.code);
+    if (this.fail) throw new Error('ledger down: secret-ish detail 12345');
+    return this.giftAnswer;
+  }
   credits: import('@archajon/shared').ApplyEntryRequest[] = [];
   creditFail = false;
   /** the ledger answers this refusal (e.g. EARN_LIMIT) to the next credit */
