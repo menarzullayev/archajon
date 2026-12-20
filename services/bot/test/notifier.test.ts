@@ -142,6 +142,11 @@ describe('render', () => {
     expect(render(n('job_done', { ok: false, lang: 'en' }), BASE)!.text).toContain('could not be completed');
     expect(render(n('moderation_appeal', { accepted: true, lang: 'ru' }), BASE)!.text).toContain('принята');
     expect(render(n('whatever', {}), BASE)).toBeNull();
+    // Moslik testi (B2): both notices open the test in the Mini App, in the reader's language, with the score
+    const joined = render(n('compat_joined', { id: 'abc', lang: 'ru' }), BASE)!;
+    expect(joined.text).toContain('присоединился');
+    expect((joined.buttons![0]![0] as { webApp?: string }).webApp).toContain('startapp=moslik_abc');
+    expect(render(n('compat_done', { id: 'abc', score: 67, lang: 'en' }), BASE)!.text).toContain('67%');
   });
   it('a refund notice exists in every language and carries only the plain open button (decision 55a)', () => {
     for (const lang of ['uz', 'ru', 'en']) expect(render(n('payment_refunded', { lang, kind: 'points_pack', stars: 19 }), BASE)!.buttons).toHaveLength(1);

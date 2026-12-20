@@ -30,6 +30,8 @@ const Letters = page(() => import('./screens/Letters.tsx').then((m) => ({ defaul
 const LinkLetterWrite = page(() => import('./screens/LinkLetter.tsx').then((m) => ({ default: m.LinkLetterWrite })));
 const LinkLetterMine = page(() => import('./screens/LinkLetter.tsx').then((m) => ({ default: m.LinkLetterMine })));
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
+const CompatList = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatList })));
+const CompatTest = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatTest })));
 const LetterView = page(() => import('./screens/letters/LetterView.tsx').then((m) => ({ default: m.LetterView })));
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
 const Tasks = page(() => import('./screens/Tasks.tsx').then((m) => ({ default: m.Tasks })));
@@ -63,6 +65,8 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/qorbobo', element: <SantaList /> },
       { path: '/qorbobo/:id', element: <SantaRoom /> },
       { path: '/letters', element: <Letters /> },
+      { path: '/compat', element: <CompatList /> },
+      { path: '/compat/:id', element: <CompatTest /> },
       { path: '/letters/link/new', element: <LinkLetterWrite /> },
       { path: '/letters/link', element: <LinkLetterMine /> },
       { path: '/letters/:id', element: <LetterView /> },

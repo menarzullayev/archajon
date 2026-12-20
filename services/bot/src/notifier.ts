@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import { links } from '@archajon/shared';
+import { compatUi, links } from '@archajon/shared';
 import { pickLang, t, type Lang } from './i18n.js';
 import { BlockedError, type Button, type TelegramPort } from './ports.js';
 
@@ -25,7 +25,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
   'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
-  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done',
 ];
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
@@ -47,6 +47,9 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'gift_claimed': return { text: t(l, 'nGiftClaimed'), buttons: open(t(l, 'btnOpen')) };
     case 'gift_refunded': return { text: t(l, 'nGiftRefunded').replace('{n}', `${Math.max(0, Math.trunc(Number(p['amount']) || 0))} ${t(l, 'ptsUnit')}`), buttons: open(t(l, 'btnOpen')) };
     case 'export_failed': return { text: t(l, 'nExportFailed'), buttons: open(t(l, 'btnYourData'), 'export') };
+    // Moslik testi (B2): the inviter learns the partner joined; both learn the score. The link opens the test in the Mini App.
+    case 'compat_joined': return { text: compatUi(l).joined, buttons: open(compatUi(l).btnOpen, `moslik_${String(p['id'])}`) };
+    case 'compat_done': return { text: compatUi(l).done.replace('{score}', String(Number(p['score']))), buttons: open(compatUi(l).btnOpen, `moslik_${String(p['id'])}`) };
     case 'gift_received': {   // decision 53: the order id lets the receiver answer from the chat; an older push has none (no such button). The sender is never part of it.
       const order = typeof p['orderId'] === 'string' && ORDER_ID.test(p['orderId']) ? p['orderId'] : null;
       return { text: t(l, 'nGiftReceived'), buttons: [...open(t(l, 'btnOpen')), ...(order ? [[{ text: t(l, 'btnGiftReply'), callbackData: `gr:${order}` }]] : [])] };

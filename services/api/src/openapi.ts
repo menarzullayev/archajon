@@ -93,6 +93,11 @@ export const Responses = {
   treeCreated: z.object({ id: treeId }),
   linkLetterCreated: z.object({ id: z.number().int(), code: z.string(), expiresAt: z.string(), remaining: z.number().int().nullable(), duplicate: z.boolean() }),
   linkLetters: z.object({ received: z.array(z.record(z.string(), z.unknown())), sent: z.array(z.record(z.string(), z.unknown())) }),
+  compatCreated: z.object({ id: z.string().uuid(), expiresAt: z.string() }),
+  compatList: z.object({ tests: z.array(z.record(z.string(), z.unknown())) }),
+  compatDetail: z.record(z.string(), z.unknown()),
+  compatJoined: z.object({ state: z.string() }),
+  compatAnswered: z.object({ finished: z.boolean() }),
   exportSent: z.object({ sent: z.literal(true) }),
   tree,
   treeEdited: z.object({ id: treeId, title: z.string() }),
@@ -244,6 +249,7 @@ export const Responses = {
 };
 
 const LinkLetterBody = z.object({ body: z.string().min(1).max(2000), anonymous: z.boolean() });
+const CompatAnswerDoc = z.object({ position: z.number().int().min(1).max(10), answer: z.number().int().min(0).max(3) });
 const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
 
@@ -351,6 +357,15 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/link-letters', tag: 'letters', summary: 'Write a letter by link (decision 97): text 10-500 characters, no links; the answer has the code of the link', auth: 'session', body: LinkLetterBody, status: 201, response: Responses.linkLetterCreated,
     errors: { ...E(400, 'INVALID_BODY'), ...E(422, 'TOO_SHORT', 'TOO_LONG', 'HAS_LINK', 'TEXT_BLOCKED'), ...E(429, 'LETTER_LIMIT_DAY', 'LINK_PENDING_LIMIT'), ...E(503, 'FEATURE_PAUSED') } },
   { method: 'get', path: '/v1/link-letters', tag: 'letters', summary: 'My letters by link: the ones I sent and the ones I received', auth: 'session', status: 200, response: Responses.linkLetters },
+  { method: 'post', path: '/v1/compat', tag: 'compat', summary: 'Moslik testi: open an invite (a test waiting for its partner); the partner opens the link', auth: 'session', status: 201, response: Responses.compatCreated,
+    errors: { ...E(409, 'TOO_MANY_OPEN'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'get', path: '/v1/compat', tag: 'compat', summary: 'My compatibility tests, newest first (20)', auth: 'session', status: 200, response: Responses.compatList },
+  { method: 'get', path: '/v1/compat/:id', tag: 'compat', summary: 'One test I am in: state, my answers, the partner\'s progress, and the result when done', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.compatDetail,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
+  { method: 'post', path: '/v1/compat/:id/join', tag: 'compat', summary: 'Join an invite as the second person', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.compatJoined,
+    errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'OWN_INVITE', 'ALREADY_JOINED'), ...E(410, 'EXPIRED') } },
+  { method: 'post', path: '/v1/compat/:id/answers', tag: 'compat', summary: 'Answer one of the ten questions about myself (0 = definitely A ... 3 = definitely B); each answer is final', auth: 'session', params: { id: 'uuid' }, body: CompatAnswerDoc, status: 200, response: Responses.compatAnswered,
+    errors: { ...idErr, ...E(400, 'INVALID_BODY'), ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_ANSWERING', 'ALREADY_ANSWERED'), ...E(410, 'EXPIRED') } },
   { method: 'post', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Post an anonymous secret in a group the bot confirmed the caller is in', auth: 'session', params: { chatId: 'integer' }, body: SecretBody, status: 201, response: Responses.secretCreated,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_MEMBER'), ...E(404, 'FEATURE_OFF'), ...E(429, 'RATE_LIMITED') } },
   { method: 'get', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Open secrets of a group (never the author)', auth: 'session', params: { chatId: 'integer' }, status: 200, response: Responses.secrets,
