@@ -4,6 +4,7 @@ import type { Lang } from './i18n/index.js';
 import type { CardDesign, CardKind, CardStyle } from './card.js';
 
 export interface CardTexts {
+  stepTitle: string; askFirst: string;
   askName: string; nameLong: string; nameChars: string; nameBlocked: string;
   askKind: string; askDesign: string; askStyle: string;
   rendering: string; renderFail: string; animating: string; animFail: string; tooMany: string; stale: string; noCard: string;
@@ -23,6 +24,7 @@ export interface CardTexts {
 
 const uz: CardTexts = {
   askName: "🎁 Tabrik kartasi\n\nKarta kimga? Ismini yoz (masalan: Aziza).", nameLong: "Ism uzun: 24 harfgacha yoz.", nameChars: "Ism faqat harflardan iborat bo'lsin (raqam, havola va belgilarsiz). Qaytadan yoz.", nameBlocked: "Bu ismni ishlatib bo'lmaydi. Boshqasini yoz.",
+  stepTitle: '🎁 Tabrik kartasi · {n}/3', askFirst: 'Ism yozilgan chiroyli Yangi yil kartasini tayyorlaymiz: ism → tilak → dizayn.\n\nKimga? Ismini yoz (masalan: Aziza).',
   askKind: "{name} senga kim bo'ladi?", askDesign: "Dizaynni tanla:", askStyle: "Yozuv uslubini tanla:",
   rendering: "⏳ Karta chizilmoqda...", renderFail: "Kartani chizib bo'lmadi. Birozdan keyin qayta urinib ko'r.", animating: "🎬 Animatsiya tayyorlanmoqda (10-40 soniya)...", animFail: "Animatsiya chiqmadi. Ball yechilmadi, qayta urinib ko'r.", tooMany: "Juda ko'p urinish. Birozdan keyin qayta urinib ko'r.", stale: "Bu tugma eskirgan. /karta", noCard: "Karta topilmadi. /karta",
   caption: "O'zing ham karta yasa: {link}",
@@ -44,6 +46,7 @@ const uz: CardTexts = {
 
 const ru: CardTexts = {
   askName: '🎁 Открытка\n\nДля кого открытка? Напиши имя (например: Азиза).', nameLong: 'Имя длинное: не больше 24 букв.', nameChars: 'Имя только из букв (без цифр, ссылок и знаков). Напиши ещё раз.', nameBlocked: 'Это имя использовать нельзя. Напиши другое.',
+  stepTitle: '🎁 Открытка · {n}/3', askFirst: 'Сделаем красивую новогоднюю открытку с именем: имя → пожелание → дизайн.\n\nДля кого? Напиши имя (например: Азиза).',
   askKind: 'Кем тебе приходится {name}?', askDesign: 'Выбери дизайн:', askStyle: 'Выбери стиль надписи:',
   rendering: '⏳ Рисуем открытку...', renderFail: 'Не удалось нарисовать открытку. Попробуй чуть позже.', animating: '🎬 Готовим анимацию (10-40 секунд)...', animFail: 'Анимация не получилась. Баллы не списаны, попробуй ещё раз.', tooMany: 'Слишком много попыток. Попробуй чуть позже.', stale: 'Эта кнопка устарела. /karta', noCard: 'Открытка не найдена. /karta',
   caption: 'Сделай и ты открытку: {link}',
@@ -65,6 +68,7 @@ const ru: CardTexts = {
 
 const en: CardTexts = {
   askName: '🎁 Greeting card\n\nWho is the card for? Write the name (for example: Aziza).', nameLong: 'The name is too long: up to 24 characters.', nameChars: 'The name must be letters only (no digits, links or symbols). Write it again.', nameBlocked: 'This name cannot be used. Write another one.',
+  stepTitle: '🎁 Greeting card · {n}/3', askFirst: 'We\'ll make a beautiful New Year card with a name: name → wish → design.\n\nWho is it for? Write the name (for example: Aziza).',
   askKind: 'Who is {name} to you?', askDesign: 'Choose a design:', askStyle: 'Choose the lettering style:',
   rendering: '⏳ Drawing your card...', renderFail: 'The card could not be drawn. Try again in a moment.', animating: '🎬 Preparing the animation (10-40 seconds)...', animFail: 'The animation failed. No points were taken, try again.', tooMany: 'Too many attempts. Try again in a moment.', stale: 'This button is out of date. /karta', noCard: 'Card not found. /karta',
   caption: 'Make your own card too: {link}',
@@ -86,6 +90,7 @@ const en: CardTexts = {
 
 const kk: CardTexts = {
   askName: '🎁 Құттықтау хаты\n\nХат кімге? Атын жазыңыз (мысалы: Азиза).', nameLong: 'Аты ұзын: 24 әріптен аспасын.', nameChars: 'Аты тек әріптерден тұруы керек (сандар, сілтемелер және арнайы таңбалар болмауы тиіс). Қайта жазыңыз.', nameBlocked: 'Бұл атты қолдануға болмайды. Басқасын жазыңыз.',
+  stepTitle: '🎁 Құттықтау хаты · {n}/3', askFirst: 'Аты жазылған әдемі Жаңа жыл хатын жасаймыз: ат → тілек → дизайн.\n\nКімге? Атын жазыңыз (мысалы: Азиза).',
   askKind: '{name} сізге кім болады?', askDesign: 'Дизайнды таңдаңыз:', askStyle: 'Жазу стилін таңдаңыз:',
   rendering: '⏳ Ашықхат жасалуда...', renderFail: 'Ашықхатты жасау мүмкін болмады. Сәлден кейін қайталап көріңіз.', animating: '🎬 Анимация дайындалуда (10-40 секунд)...', animFail: 'Анимация шықпады. Ұпай алынбады, қайта көріңіз.', tooMany: 'Тым көп әрекет. Сәлден кейін қайталаңыз.', stale: 'Бұл түйме ескірген. /karta', noCard: 'Ашықхат табылмады. /karta',
   caption: 'Өзіңіз де ашықхат жасаңыз: {link}',
@@ -107,6 +112,7 @@ const kk: CardTexts = {
 
 const tg: CardTexts = {
   askName: '🎁 Корти табрикӣ\n\nКорт барои кист? Номашро нависед (масалан: Азиза).', nameLong: 'Ном дароз аст: то 24 ҳарф нависед.', nameChars: 'Ном бояд танҳо аз ҳарфҳо иборат бошад (бе рақам, истинод ва аломатҳои махсус). Бори дигар нависед.', nameBlocked: 'Ин номро истифода бурдан мумкин нест. Дигареро нависед.',
+  stepTitle: '🎁 Корти табрикӣ · {n}/3', askFirst: 'Корти зебои соли нав бо ном месозем: ном → орзу → тарроҳӣ.\n\nБарои кист? Номашро нависед (масалан: Азиза).',
   askKind: '{name} барои шумо кист?', askDesign: 'Тарроҳиро интихоб кунед:', askStyle: 'Услуби хатро интихоб кунед:',
   rendering: '⏳ Корт кашида истодааст...', renderFail: 'Кортро кашидан муяссар нашуд. Баъдтар бори дигар кӯшиш кунед.', animating: '🎬 Аниматсия омода мешавад (10-40 сония)...', animFail: 'Аниматсия набаромад. Хол гирифта нашуд, бори дигар кӯшиш кунед.', tooMany: 'Кӯшишҳо бисёранд. Баъдтар бори дигар кӯшиш кунед.', stale: 'Ин тугма кӯҳна шудааст. /karta', noCard: 'Корт ёфт нашуд. /karta',
   caption: 'Шумо ҳам корт созед: {link}',
@@ -128,6 +134,7 @@ const tg: CardTexts = {
 
 const tr: CardTexts = {
   askName: '🎁 Tebrik kartı\n\nKart kimin için? Adını yazın (örneğin: Aziza).', nameLong: 'Ad uzun: en fazla 24 harf yazın.', nameChars: 'Ad yalnızca harflerden oluşsun (rakam, bağlantı ve işaret olmadan). Tekrar yazın.', nameBlocked: 'Bu ad kullanılamaz. Başka bir ad yazın.',
+  stepTitle: '🎁 Tebrik kartı · {n}/3', askFirst: 'Adı yazılmış güzel bir Yılbaşı kartı hazırlarız: ad → dilek → tasarım.\n\nKime? Adını yaz (örneğin: Aziza).',
   askKind: '{name} sizin neyiniz olur?', askDesign: 'Tasarımı seçin:', askStyle: 'Yazı stilini seçin:',
   rendering: '⏳ Kart çiziliyor...', renderFail: 'Kart çizilemedi. Biraz sonra tekrar deneyin.', animating: '🎬 Animasyon hazırlanıyor (10-40 saniye)...', animFail: 'Animasyon olmadı. Puan alınmadı, tekrar deneyin.', tooMany: 'Çok fazla deneme. Biraz sonra tekrar deneyin.', stale: 'Bu düğme eskimiş. /karta', noCard: 'Kart bulunamadı. /karta',
   caption: 'Siz de kart yapın: {link}',
@@ -149,6 +156,7 @@ const tr: CardTexts = {
 
 const ar: CardTexts = {
   askName: '🎁 بطاقة تهنئة\n\nلمن البطاقة؟ اكتب الاسم (مثال: Aziza).', nameLong: 'الاسم طويل: حتى 24 حرفًا.', nameChars: 'يجب أن يتكون الاسم من حروف فقط (بدون أرقام أو روابط أو رموز). اكتبه مرة أخرى.', nameBlocked: 'لا يمكن استخدام هذا الاسم. اكتب اسمًا آخر.',
+  stepTitle: '🎁 بطاقة تهنئة · {n}/3', askFirst: 'نجهّز بطاقة رأس سنة جميلة باسم: الاسم ← الأمنية ← التصميم.\n\nلمن؟ اكتب الاسم (مثال: Aziza).',
   askKind: 'ما صلة {name} بك؟', askDesign: 'اختر التصميم:', askStyle: 'اختر نمط الكتابة:',
   rendering: '⏳ جارٍ رسم البطاقة...', renderFail: 'تعذّر رسم البطاقة. حاول مرة أخرى بعد قليل.', animating: '🎬 جارٍ تجهيز الحركة (10-40 ثانية)...', animFail: 'فشلت الحركة. لم تُخصم نقاط، حاول مرة أخرى.', tooMany: 'محاولات كثيرة. حاول مرة أخرى بعد قليل.', stale: 'هذا الزر قديم. /karta', noCard: 'لم توجد البطاقة. /karta',
   caption: 'اصنع بطاقتك أنت أيضًا: {link}',
@@ -170,3 +178,5 @@ const ar: CardTexts = {
 
 export const CARD_TEXT: Record<Lang, CardTexts> = { uz, ru, en, kk, tg, tr, ar };
 export const ct = (lang: Lang): CardTexts => CARD_TEXT[lang];
+/** decision 80: the flow's heading with its step counter, then the step's own text. */
+export const cardStepText = (lang: Lang, n: 1 | 2 | 3, body: string): string => `${CARD_TEXT[lang].stepTitle.replace('{n}', String(n))}\n\n${body}`;

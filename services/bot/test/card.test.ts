@@ -1,6 +1,6 @@
 // ARCHA.61: the greeting card inside the chat. Fakes for the card API and Telegram's media calls; the rest is the real bot.
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, ct64, t, type CardDesign } from '@archajon/shared';
+import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, cardStepText, ct, ct64, t, type CardDesign } from '@archajon/shared';
 import { cardDay, cardPaidNotice } from '../src/card.js';
 import { memoryCardStore, pgCardStore } from '../src/card-store.js';
 import type { CardApi, CardDeps, CardJobStart, CardJobState, CardState, CardTelegram } from '../src/card-ports.js';
@@ -80,6 +80,7 @@ const h = setup({ card: deps, lang: 'en' });
 afterAll(() => h.sql.end());
 const T = ct('en');
 const T64 = ct64('en');
+const S1 = cardStepText('en', 1, T.askFirst);   // decision 80: the flow's first step, its heading with 1/3
 const flat = (b?: Button[][]) => (b ?? []).flat();
 const data = (b?: Button[][]) => flat(b).map((x) => ('callbackData' in x ? x.callbackData : undefined)).filter(Boolean) as string[];
 const label = (b: Button[][] | undefined, d: string) => flat(b).find((x) => 'callbackData' in x && x.callbackData === d)?.text;
@@ -113,7 +114,7 @@ async function make(name = 'Aziza', kind = 'mother', design = 'classic', style =
 describe('the flow: name -> who -> design -> lettering -> picture', () => {
   it('/karta asks for the name in a message with a cancel button; nothing is sent to the API yet', async () => {
     await say('/karta');
-    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.askName });
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: S1 });
     expect(data(ctg.last().buttons)).toEqual(['c:x']);
     expect(api.starts).toEqual([]);
     expect((await store.get(U.id))?.step).toBe('name');
@@ -122,13 +123,13 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
     await say('/karta'); const flow = ctg.last().id!;
     await say("G'ayrat");
     expect(ctg.of('delete').map((o) => o.id)).toContain(1);   // the user's own message (id 1 in the test updates)
-    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askKind.replace('{name}', "G'ayrat") });
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: cardStepText('en', 2, T.askKind.replace('{name}', "G'ayrat")) });
     expect(data(ctg.last().buttons)).toEqual([...CARD_KINDS.map((k) => `c:k:${k}`), 'c:x']);
   });
   it('every step edits the one message; the picture is a new message that replaces it (the wizard text is deleted)', async () => {
     await say('/karta'); const flow = ctg.last().id!;
     await say('Aziza'); await press('c:k:mother');
-    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askDesign });
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: cardStepText('en', 3, T.askDesign) });
     await press('c:d:night');
     expect(ctg.last()).toMatchObject({ op: 'editText', id: flow, text: T.askStyle });
     expect(data(ctg.last().buttons)).toEqual(['c:s:classic', 'c:s:script', 'c:s:bold', 'c:x']);
@@ -205,7 +206,7 @@ describe('the name is validated (plain text, length cap, no links)', () => {
     expect((await store.get(U.id))?.name).toBeUndefined();
     expect(h.tg.sent.at(-1)!.text).toBe(ct('en') && h.tg.sent.at(-1)!.text);
     await say('/karta');
-    expect(ctg.of('sendText').filter((o) => o.text === T.askName)).toHaveLength(2);
+    expect(ctg.of('sendText').filter((o) => o.text === S1)).toHaveLength(2);
   });
   it('the card flow closes a support intake that was open, so the next text is the name', async () => {
     const closed: number[] = [];
@@ -295,7 +296,7 @@ describe('premium designs (Stars, once)', () => {
     expect(api.starts).toEqual([]);
     expect((await store.get(U.id))?.design).toBeUndefined();
     await press('c:back');
-    expect(ctg.last().text).toBe(T.askDesign);
+    expect(ctg.last().text).toBe(cardStepText('en', 3, T.askDesign));
   });
   it('an owned premium design goes straight on to the lettering', async () => {
     api.st = { pro: false, designs: ['atlas'], videoFree: true };
@@ -313,7 +314,7 @@ describe('premium designs (Stars, once)', () => {
   it('if the API says it is already owned the list is shown again', async () => {
     api.unlockResult = { ok: false, error: 'OWNED' };
     await toDesigns(); await press('c:d:gold');
-    expect(ctg.last().text).toBe(T.askDesign);
+    expect(ctg.last().text).toBe(cardStepText('en', 3, T.askDesign));
   });
   it('an API that is down for the design state treats every premium design as locked (never gives one away)', async () => {
     api.stateFail = true; api.st = { pro: false, designs: ['gold'], videoFree: true };
@@ -462,7 +463,7 @@ describe('the animation: first free, then 2 points, Pro unlimited', () => {
   it('the "for a friend" button starts a new card flow from the beginning', async () => {
     await make(); await press('c:anim');
     await press('c:new');
-    expect(ctg.last()).toMatchObject({ op: 'sendText', text: T.askName });
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: S1 });
     expect(await store.get(U.id)).toMatchObject({ step: 'name' });
   });
   it('a paid one says so (the API reports the charge); Pro says unlimited', async () => {
@@ -611,17 +612,17 @@ describe('share, failures and limits', () => {
   });
   it('/start card (the group link) starts the flow; the /start menu has the card button; a bot without the card flow has neither', async () => {
     await say('/start card');
-    expect(ctg.last()).toMatchObject({ text: T.askName });
+    expect(ctg.last()).toMatchObject({ text: S1 });
     await store.set(U.id, null);
     await say('/start');
     const kb = (h.tg.animations.at(-1) ?? h.tg.sent.at(-1))!.buttons;
-    expect(label(kb, 'c:new')).toBe(T.menuCard);
+    expect(label(kb, 'c:new:s')).toBe(T.menuCard);
     // decision 60: the card shares a row with letters, card FIRST, right under the red group button; without the card feature its slot disappears (see the "plain" bot below)
-    const at = kb!.findIndex((r) => r.some((b) => 'callbackData' in b && b.callbackData === 'c:new'));
+    const at = kb!.findIndex((r) => r.some((b) => 'callbackData' in b && b.callbackData === 'c:new:s'));
     expect(kb![at - 1]).toEqual([{ text: t('en', 'btnMenuGroup'), callbackData: 'group', style: 'danger' }]);
-    expect(kb![at]).toEqual([{ text: T.menuCard, callbackData: 'c:new' }, { text: t('en', 'btnMenuLetters'), callbackData: 'lt:home' }]);
-    await press('c:new');
-    expect(ctg.of('sendText').at(-1)!.text).toBe(T.askName);
+    expect(kb![at]).toEqual([{ text: T.menuCard, callbackData: 'c:new:s' }, { text: t('en', 'btnMenuLetters'), callbackData: 'lt:home' }]);
+    await press('c:new:s');
+    expect(h.tg.textEdits.at(-1)!.text).toBe(S1);   // decision 80: the /start message itself became step 1
     const plain = setup({ lang: 'en' });
     await plain.deliver(msg('/start'));
     expect(JSON.stringify(plain.tg.sent.at(-1)!.buttons)).not.toContain('c:new');
@@ -634,8 +635,60 @@ describe('share, failures and limits', () => {
     const ru = { ...U, id: uid() };
     const h5 = setup({ card: deps, lang: 'ru' });
     await h5.deliver(msg('/karta', { from: ru }));
-    expect(ctg.last().text).toBe(ct('ru').askName);
+    expect(ctg.last().text).toBe(cardStepText('ru', 1, ct('ru').askFirst));
     await h5.sql.end();
+  });
+});
+
+describe('decision 80: the card starts on the /start message and counts its steps 1/3 2/3 3/3', () => {
+  it('the first step in Uzbek is the decision 80 text, with the 1/3 heading', () => {
+    expect(cardStepText('uz', 1, ct('uz').askFirst)).toBe("🎁 Tabrik kartasi · 1/3\n\nIsm yozilgan chiroyli Yangi yil kartasini tayyorlaymiz: ism → tilak → dizayn.\n\nKimga? Ismini yoz (masalan: Aziza).");
+    expect(cardStepText('uz', 2, 'x')).toBe('🎁 Tabrik kartasi · 2/3\n\nx');
+  });
+  /** a press on the /start message (its id 7; the typed texts of the person are message 1) */
+  const pressStart = (d: string) => h.deliver({ update_id: uid(), callback_query: { id: `cq${++n}`, from: U, chat_instance: 'x', data: d, message: { ...msg('x', { from: U }).message, message_id: 7 } } });
+  // the /start menu's card button is c:new:s (decision 80); the other c:new buttons ("for a friend") keep the new message
+  it('the card button of the /start menu rewrites that message into step 1; no new message is sent', async () => {
+    await say('/start');
+    const sent = h.tg.sent.length; const anims = h.tg.animations.length;
+    await pressStart('c:new:s');
+    expect(h.tg.textEdits.at(-1)).toMatchObject({ messageId: 7, text: S1 });
+    expect(data(h.tg.textEdits.at(-1)!.buttons)).toEqual(['c:x']);
+    expect(h.tg.sent.length).toBe(sent);
+    expect(h.tg.animations.length).toBe(anims);
+    expect(ctg.of('sendText')).toEqual([]);
+    expect(await store.get(U.id)).toMatchObject({ step: 'name', startMsg: true, msgId: 7 });
+  });
+  it('the steps are edited into that same message with their headings 2/3 and 3/3', async () => {
+    await say('/start'); await pressStart('c:new:s');
+    await say('Aziza');
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: 7, text: cardStepText('en', 2, T.askKind.replace('{name}', 'Aziza')) });
+    await pressStart('c:k:mother');
+    expect(ctg.last()).toMatchObject({ op: 'editText', id: 7, text: cardStepText('en', 3, T.askDesign) });
+    expect(ctg.of('delete').map((o) => o.id)).not.toContain(7);   // nothing removed: the same message all the way
+  });
+  it('❌ Bekor qilish on that message puts the /start view back on it, not a "cancelled" line', async () => {
+    await say('/start'); await pressStart('c:new:s');
+    await pressStart('c:x');
+    const back = h.tg.textEdits.at(-1)!;
+    expect(back.messageId).toBe(7);
+    expect(back.text).not.toBe(T.cancelled);
+    expect(data(back.buttons)).toContain('c:new:s');
+    expect(await store.get(U.id)).toBeNull();
+  });
+  it('a /start message that is too old to edit: the card starts as a new message, as before', async () => {
+    await say('/start');
+    h.tg.editable = false;
+    try { await pressStart('c:new:s'); } finally { h.tg.editable = true; }
+    expect(ctg.last()).toMatchObject({ op: 'sendText', text: S1 });
+    expect((await store.get(U.id))?.startMsg).toBeUndefined();
+  });
+  it('when the /start message cannot take step 2, the step is a new message and the /start message is removed', async () => {
+    await say('/start'); await pressStart('c:new:s');
+    ctg.gone.add(7);
+    await say('Aziza');
+    expect(ctg.of('delete').map((o) => o.id)).toContain(7);
+    expect(ctg.of('sendText').at(-1)).toMatchObject({ op: 'sendText', text: cardStepText('en', 2, T.askKind.replace('{name}', 'Aziza')) });
   });
 });
 
@@ -757,7 +810,7 @@ describe('ARCHA.64 K4: one purchase opens every premium design', () => {
     expect(api.pointsKeys).toHaveLength(1);
     expect(api.pointsKeys[0]).toMatch(/^[0-9a-f]{32}$/);
     expect(ctg.of('sendText').at(-1)!.text).toBe(T64.unlockedAll);
-    expect(ctg.of('editText').at(-1)!.text).toBe(T.askDesign);
+    expect(ctg.of('editText').at(-1)!.text).toBe(cardStepText('en', 3, T.askDesign));
   });
   it('too few points: the person is told how many are needed and gets the wallet button; the design stays locked', async () => {
     api.pointsResult = { ok: false, error: 'INSUFFICIENT_POINTS' };

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import {
-  ACTION_PACKS, DEFAULT_ZONE, CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, PORTRAIT_STYLES, POINT_COSTS, cardName, cardOwnWish, cardSignName, ct, ct64, nextWish,
+  ACTION_PACKS, DEFAULT_ZONE, CARD_AI_FREE_PER_DAY, CARD_DESIGNS, CARD_KINDS, CARD_START_LINK, CARD_STYLES, CARD_WISHES, PORTRAIT_STYLES, POINT_COSTS, cardName, cardOwnWish, cardSignName, cardStepText, ct, ct64, nextWish,
   type CardDesign, type CardKind, type CardStyle, type Lang, type PortraitStyle,
 } from '@archajon/shared';
 import type { CardDeps, CardDraft, CardState } from './card-ports.js';
@@ -30,6 +30,10 @@ export interface CardEnv {
   openButton(l: Lang): Button;
   /** the support intake is closed when the card flow starts, so the next text is a name and not a support message */
   cancelSupport?(userId: number): Promise<unknown>;
+  /** decision 80: rewrites the message a button was pressed on (the /start message when the flow starts from its button); false = it cannot be edited */
+  editHere?(ctx: Context, text: string, buttons: Button[][]): Promise<boolean>;
+  /** decision 80: the cancel of a flow that started on the /start message puts that /start view back */
+  backToStart?(ctx: Context): Promise<void>;
   now(): Date;
   rand(): number;
   sleep(ms: number): Promise<unknown>;
@@ -106,7 +110,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
   /** The message a choice screen (design list, unlock offer) lives on: the side message of a finished card, the flow's own message while it is being made. */
   const surface = (d: CardDraft): 'msgId' | 'promptId' => (d.promptId !== undefined ? 'promptId' : 'msgId');
 
-  async function begin(ctx: Context): Promise<void> {
+  async function begin(ctx: Context, fromStart = false): Promise<void> {
     const uid = ctx.from!.id; const chatId = ctx.chat!.id; const l = env.langOf(ctx);
     if (ctx.chat!.type !== 'private') {
       await tg.sendText(chatId, ct(l).privateOnly, [[{ text: ct(l).menuCard, url: `${env.botLink}?start=card` }]]);
@@ -116,7 +120,12 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const old = await store.get(uid);
     if (old?.promptId !== undefined) await quiet(tg.deleteMessage(chatId, old.promptId));
     const d: CardDraft = { step: 'name', wishIdx: 0, sign: cardSignName(ctx.from!.first_name) };   // K1: the sign-off is the sender's Telegram name until they change it
-    d.msgId = await tg.sendText(chatId, ct(l).askName, nameKb(l, !!deps.portrait));   // K7: the portrait entry is on the first screen, only when the image model has a key
+    const first = cardStepText(l, 1, ct(l).askFirst);
+    const kb = nameKb(l, !!deps.portrait);   // K7: the portrait entry is on the first screen, only when the image model has a key
+    // decision 80: from the /start menu's button the /start message itself becomes step 1; too old to edit: a new message
+    const startMsg = ctx.callbackQuery?.message;
+    if (fromStart && startMsg && env.editHere && (await env.editHere(ctx, first, kb))) { d.msgId = startMsg.message_id; d.startMsg = true; }
+    else d.msgId = await tg.sendText(chatId, first, kb);
     await store.set(uid, d);
   }
 
@@ -230,7 +239,8 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
 
   async function showDesigns(chatId: number, l: Lang, d: CardDraft, uid: number): Promise<void> {
     const st = await stateOf(uid);
-    await show(chatId, d, surface(d), ct(l).askDesign, designsKb(l, st.designs, d.promptId !== undefined ? 'c:xp' : 'c:x'));
+    const text = d.step === 'design' ? cardStepText(l, 3, ct(l).askDesign) : ct(l).askDesign;   // decision 80: the design is step 3 of the making
+    await show(chatId, d, surface(d), text, designsKb(l, st.designs, d.promptId !== undefined ? 'c:xp' : 'c:x'));
   }
 
   // ---- entry points ----
@@ -278,7 +288,9 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (d.step === 'name') {
       d.name = r.name;
       d.step = 'kind';
-      await show(chatId, d, 'msgId', c.askKind.replace('{name}', r.name), kindsKb(l));
+      const before = d.startMsg ? d.msgId : undefined;
+      await show(chatId, d, 'msgId', cardStepText(l, 2, c.askKind.replace('{name}', r.name)), kindsKb(l));
+      if (before !== undefined && d.msgId !== before) await quiet(tg.deleteMessage(chatId, before));   // the /start message could not take step 2: it is removed, not left with a live button
       await store.set(uid, d);
       return;
     }
@@ -325,7 +337,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const uid = ctx.from.id; const l = env.langOf(ctx); const c = ct(l);
     const chatId = cb.message?.chat.id;
     const [, op, arg] = cb.data.split(':') as [string, string, string | undefined];
-    if (op === 'new') { await env.answer(cb.id); if (cb.message && ctx.chat?.type === 'private') await begin(ctx); return; }
+    if (op === 'new') { await env.answer(cb.id); if (cb.message && ctx.chat?.type === 'private') await begin(ctx, arg === 's'); return; }   // c:new:s: the /start menu's button (decision 80)
     const d = await store.get(uid);
     if (!d || chatId === undefined) { await staleButton(ctx, l); return; }
 
@@ -335,6 +347,8 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         await store.set(uid, null);
         for (const id of d.albumIds ?? []) await quiet(tg.deleteMessage(chatId, id));
         if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
+        // decision 80: cancelled on the message that was the /start menu: that /start view comes back on it
+        if (d.startMsg && env.backToStart && cb.message?.message_id === d.msgId) { await env.backToStart(ctx); return; }
         if (d.msgId !== undefined) await quiet(tg.editText(chatId, d.msgId, c.cancelled, noteKb(l)));
         return;
       }

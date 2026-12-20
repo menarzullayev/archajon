@@ -237,6 +237,8 @@ export function createBot(d: BotDeps): Bot {
     answer: (id, text) => d.tg.answerCallbackQuery(id, text),
     walletButton: (l) => ({ text: ct(l).btnWallet, webApp: app('wallet') }),
     openButton: (l) => ({ text: t(l, 'btnOpen'), webApp: app() }),   // decision 55a
+    editHere: (ctx, text, buttons) => editHere(ctx, text, buttons),   // decision 80: the /start message becomes step 1 in place
+    backToStart: async (ctx) => { const v = await startView(ctx, langOf(ctx)); if (!(await editHere(ctx, v.text, v.buttons))) await say(ctx, v); },
     ...(d.support ? { cancelSupport: (id: number) => d.support!.cancel(id) } : {}),
   }) : null;
   async function playersCount(): Promise<number | null> {
@@ -252,7 +254,7 @@ export function createBot(d: BotDeps): Bot {
   const menu = (l: Lang, main: Button[][]): Button[][] => [
     ...main,
     [{ text: t(l, 'btnMenuGroup'), callbackData: 'group', style: 'danger' }],
-    [...(d.card ? [{ text: ct(l).menuCard, callbackData: 'c:new' }] : []), { text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }],
+    [...(d.card ? [{ text: ct(l).menuCard, callbackData: 'c:new:s' }] : []), { text: t(l, 'btnMenuLetters'), callbackData: 'lt:home' }],
     [d.points ? { text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' } : { text: t(l, 'btnMenuPoints'), webApp: app('wallet') }, { text: t(l, 'btnMenuNews'), url: NEWS_URL }],
     [{ text: t(l, 'btnHow'), callbackData: 'how' }, langMenuButton(l)],
   ];
