@@ -44,6 +44,19 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
   const foot = (l: Lang, to: string): Button[][] => [[invite(l)], [back(l, to)]];
   const date = (iso: string) => iso.slice(0, 10);
   const retry = (l: Lang, data: string, to: string): Screen['buttons'] => [[{ text: t(l, 'btnPtsRetry'), callbackData: data }], ...foot(l, to)];
+  // decision 73: each pack shows its saving per point against the smallest pack; the one with the biggest saving is marked and green
+  const packButtons = (l: Lang): Button[][] => {
+    const base = POINT_PACKS[0].stars / POINT_PACKS[0].points;
+    const pct = POINT_PACKS.map((p) => Math.round((1 - p.stars / p.points / base) * 100));
+    const best = pct.indexOf(Math.max(...pct));
+    return POINT_PACKS.map((p, i): Button[] => {
+      const pack = fill(t(l, 'btnPtsPack'), { points: p.points, stars: p.stars });
+      const text = pct[i]! > 0 ? fill(t(l, 'btnPtsPackSave'), { p: pack, pct: pct[i]! }) : pack;
+      return [i === best && pct[i]! > 0
+        ? { text: `${text} ${t(l, 'ptsBestValue')}`, callbackData: `pts:pack:${p.id}`, style: 'success' }
+        : { text, callbackData: `pts:pack:${p.id}` }];
+    });
+  };
   const earnHint = (l: Lang) => fill(t(l, 'ptsEarnHint'), { ref: POINT_EARN.referral });
   const place = (l: Lang, me: { rank: number; score: number } | null) => (me ? fill(t(l, 'ptsMyPlace'), { rank: me.rank, score: me.score }) : t(l, 'ptsNoPlace'));
 
@@ -106,7 +119,7 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
   function packs(l: Lang): Screen {
     return {
       text: t(l, 'ptsBuyTitle'),
-      buttons: [...POINT_PACKS.map((p): Button[] => [{ text: fill(t(l, 'btnPtsPack'), { points: p.points, stars: p.stars }), callbackData: `pts:pack:${p.id}` }]), ...foot(l, 'pts:home')],
+      buttons: [...packButtons(l), ...foot(l, 'pts:home')],
     };
   }
 

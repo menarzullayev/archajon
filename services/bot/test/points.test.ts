@@ -213,7 +213,12 @@ describe('buy points with Stars', () => {
   it('lists the five packs with their Stars price; a pack press asks for an invoice and shows a pay button with the link', async () => {
     reset();
     await h.deliver(press(person(), 'pts:packs'));
-    expect(all(lastEdit().buttons).slice(0, 5).map((b) => b.text)).toEqual(POINT_PACKS.map((p) => `${p.points} ball — ⭐${p.stars}`));
+    // decision 73: the saving per point against the 5-point pack, the biggest one marked and green
+    const packs = all(lastEdit().buttons).slice(0, 5);
+    expect(packs.map((b) => b.text)).toEqual(['5 ball — ⭐19', '10 ball — ⭐35 · −8%', '25 ball — ⭐82 · −14%', '50 ball — ⭐155 · −18%', '100 ball — ⭐292 · −23% 🔥 Eng tejamkor']);
+    expect(packs.map((b) => b.style)).toEqual([undefined, undefined, undefined, undefined, 'success']);
+    expect(POINT_PACKS.map((p) => p.stars)).toEqual([19, 35, 82, 155, 292]);   // the texts above follow these prices
+    expect(lastEdit().text).toBe(t('uz', 'ptsBuyTitle'));
     const p = person();
     await h.deliver(press(p, 'pts:pack:pack_25'));
     expect(pts.calls.find((c) => c.method === 'invoice')!.args).toEqual([p.id, 'pack_25']);
