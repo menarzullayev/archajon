@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 44 |
 | switch | 9 |
 | tab | 1 |
-| text | 577 |
+| text | 580 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1227** |
+| **total** | **1231** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
