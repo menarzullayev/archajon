@@ -118,6 +118,12 @@ describe('region and friends boards', () => {
     expect(small.json.me.rank).toBe(3);
   });
 
+  it('friends scope: answered tells the caller which friend trees they already answered (decision 106)', async () => {
+    const r = await board('C', 'scope=friends');
+    const by = Object.fromEntries(r.json.entries.map((e: { treeId: string; answered: boolean }) => [Object.keys(tree).find((k) => tree[k] === e.treeId), e.answered]));
+    expect(by).toMatchObject({ A: true, B: true, C: false });
+  });
+
   it('friends: an unlisted or closed friend tree is never ranked, whatever the period', async () => {
     await call(env, 'PUT', `/v1/trees/${tree.A}/visibility`, { token: tok.A!, body: { visibility: 'unlisted' } });
     await call(env, 'PUT', `/v1/trees/${tree.B}/visibility`, { token: tok.B!, body: { visibility: 'closed' } });
