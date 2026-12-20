@@ -240,7 +240,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
         on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
       if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
 
-      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${id} and deleted_at is null`;
+      // core.trees.guess_count is kept exact by the guesses triggers (migration 0064); the insert above already counted this answer
+      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
       const level = levelFor(n);
       await tx`update core.trees set level = ${level} where id = ${id}`;
       await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });
