@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 203 |
+| button | 204 |
 | link | 9 |
 | input | 44 |
 | switch | 9 |
 | tab | 1 |
-| text | 587 |
+| text | 591 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1241** |
+| **total** | **1246** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -823,8 +823,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.link-copy-button` | button | apps/miniapp/src/screens/LinkLetter.tsx | lkShareText |
 | `letters.link-counter` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkCounter |
 | `letters.link-empty` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkEmpty |
+| `letters.link-expiry` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkExpiry |
 | `letters.link-form` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-mine-button` | button | apps/miniapp/src/screens/LinkLetter.tsx | btnLkMineList |
+| `letters.link-mine-entry` | button | apps/miniapp/src/screens/Letters.tsx | btnLkMineList |
 | `letters.link-mine.screen` | screen | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-mine.title` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkMineTitle |
 | `letters.link-name` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
@@ -837,11 +839,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.link-received` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-received-item` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-sent` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
+| `letters.link-sent-expiry` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkRowExpiry |
 | `letters.link-sent-item` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
+| `letters.link-sent-state` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-share-button` | button | apps/miniapp/src/screens/LinkLetter.tsx | lkShareText |
 | `letters.link-submit-button` | button | apps/miniapp/src/screens/LinkLetter.tsx | uiLkSubmit |
-| `letters.link-text` | input | apps/miniapp/src/screens/LinkLetter.tsx |  |
+| `letters.link-text` | input | apps/miniapp/src/screens/LinkLetter.tsx | uiLkPlaceholder |
 | `letters.link-url` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
+| `letters.link-warn` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWarn |
 | `letters.link-write.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWriteHint |
 | `letters.link-write.screen` | screen | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-write.title` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWriteTitle |

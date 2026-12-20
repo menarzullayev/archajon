@@ -27,6 +27,8 @@ async function queue(sql: postgres.Sql, user: number, kind: string, transactiona
   const key = `k98-${++seq}`;
   const [r] = await sql<{ id: string }[]>`insert into core.notifications(user_id, kind, payload, dedupe_key, transactional, status, send_after)
     values (${user}, ${kind}, '{"lang":"uz"}'::jsonb, ${key}, ${transactional}, 'pending', now() - interval '1 second') returning id`;
+  // the 0011 quiet-hours trigger defers a non-transactional push that is inserted at night (Tashkent): the mute rule under test does not depend on the clock
+  await sql`update core.notifications set send_after = now() - interval '1 second' where id = ${r!.id}`;
   return Number(r!.id);
 }
 const claimedFor = async (sql: postgres.Sql) => (await sql<{ id: string; user_id: string; kind: string }[]>`select id, user_id, kind from core.notification_claim(100)`).map((r) => ({ id: Number(r.id), user: Number(r.user_id), kind: r.kind }));

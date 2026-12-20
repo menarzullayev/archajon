@@ -22,14 +22,15 @@ const { LinkLetterWrite, LinkLetterMine } = await import('./LinkLetter.tsx');
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const calls: { method: string; path: string; body: unknown }[] = [];
 let post: (body: unknown) => Response | Promise<Response>;
+let mine: unknown = { received: [], sent: [] };
 beforeEach(() => {
-  localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; h.opened.length = 0;
+  localStorage.clear(); localStorage.setItem('archajon.lang', 'uz'); calls.length = 0; h.opened.length = 0; mine = { received: [], sent: [] };
   post = () => json({ id: 7, code: 'AbCdEfGhIjKlMnOp', expiresAt: '2027-01-19T00:00:00Z', remaining: 4, duplicate: false }, 201);
   h.handler = async (req: Request) => {
     const path = new URL(req.url).pathname;
     calls.push({ method: req.method, path, body: req.method === 'GET' ? null : await req.clone().json().catch(() => null) });
     if (req.method === 'POST' && path === '/v1/link-letters') return post(undefined);
-    if (req.method === 'GET' && path === '/v1/link-letters') return json({ received: [], sent: [] });
+    if (req.method === 'GET' && path === '/v1/link-letters') return json(mine);
     if (req.method === 'GET' && path === '/v1/me/consents') return json({ required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: 'v', privacy: 'v', marketing: 'v' } });
     return json({ error: 'NOT_FOUND' }, 404);
   };
@@ -55,6 +56,7 @@ describe('write a letter by link (decision 97)', () => {
     mount('/letters/link/new');
     type(TEXT); submit();
     await screen.findByText('https://t.me/archajon_game?start=mk_AbCdEfGhIjKlMnOp');
+    expect(screen.getByText('Havola 30 kun amal qiladi (19.01.2027 gacha)')).toBeTruthy();   // the real expiry from the API
     expect(posts()).toEqual([expect.objectContaining({ body: { body: TEXT, anonymous: false } })]);
     fireEvent.click(document.querySelector('[data-name="letters.link-share-button"]')!);
     expect(h.opened).toEqual([expect.stringContaining('https://t.me/share/url?url=')]);
@@ -125,8 +127,19 @@ describe('write a letter by link (decision 97)', () => {
 });
 
 describe('my letters by link', () => {
-  it('shows nothing yet with the empty line, and my sent letters with their state', async () => {
+  it('shows nothing yet with the empty line', async () => {
     mount('/letters/link');
     expect(await screen.findByText('Hali havola maktublari yo\'q.')).toBeTruthy();
+  });
+
+  it('each sent letter shows one state and the expiry; the share button only while it is still claimable', async () => {
+    const row = (id: number, status: string) => ({ id, code: 'CODE' + id, body: 'Maktub ' + id, anonymous: false, createdAt: '2026-12-20T10:00:00Z', opensAt: '2027-01-01T00:00:00Z', expiresAt: '2027-01-19T00:00:00Z', status, canDelete: status === 'waiting' });
+    mine = { received: [], sent: [row(1, 'waiting'), row(2, 'sealed'), row(3, 'opened'), row(4, 'expired')] };
+    mount('/letters/link');
+    await screen.findByText('Maktub 1');
+    const states = [...document.querySelectorAll('[data-name="letters.link-sent-state"]')].map((n) => n.textContent);
+    expect(states).toEqual(['Hali hech kim ochmagan', 'Qabul qilindi', 'Qabul qilindi', 'Muddati tugadi']);
+    expect([...document.querySelectorAll('[data-name="letters.link-sent-expiry"]')].map((n) => n.textContent)).toEqual(Array(4).fill('19.01.2027 gacha'));
+    expect(document.querySelectorAll('[data-name="letters.link-copy-button"]').length).toBe(1);   // only the waiting one
   });
 });

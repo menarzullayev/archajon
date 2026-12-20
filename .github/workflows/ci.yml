@@ -43,6 +43,9 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # the production build refuses an empty VITE_BOT_USERNAME (apps/miniapp/build-guard.ts); CI builds only check the build, nothing is deployed
+    env:
+      VITE_BOT_USERNAME: archajon_test_bot
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,6 +74,9 @@ jobs:
     if: needs.changes.outputs.ui != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # the production build refuses an empty VITE_BOT_USERNAME (apps/miniapp/build-guard.ts); CI builds only check the build, nothing is deployed
+    env:
+      VITE_BOT_USERNAME: archajon_test_bot
     strategy:
       fail-fast: false
       matrix:
