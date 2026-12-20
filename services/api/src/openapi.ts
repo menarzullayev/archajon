@@ -10,6 +10,7 @@ import { InvoiceBody } from './routes/invoices.ts';
 import { GiftReplyBody, GiftReplyInternalBody } from './routes/gifts.ts';
 import { LookBody, LookItemBody } from './routes/looks.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
+import { PlaceBody } from './routes/ornaments.ts';
 import { LetterBody } from './routes/letters.ts';
 import { LettersOp } from './routes/internal.ts';
 import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
@@ -55,7 +56,7 @@ const treeId = z.string().uuid();
 const tree = z.object({
   id: treeId, title: z.string(), topic: z.string(), level: z.enum(['plain', 'silver', 'gold', 'diamond']), ownerName: z.string(), isOwner: z.boolean(),
   visibility: z.enum(VISIBILITIES).nullable(), acceptsGuesses: z.boolean(),
-  guessCount: z.number().int(), ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), photo: z.string().nullable().describe('Avatar path of a visible guesser, null when the name is hidden') })),
+  guessCount: z.number().int(), ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), photo: z.string().nullable().describe('Avatar path of a visible guesser, null when the name is hidden'), placement: z.object({ slot: z.number().int(), branch: z.number().int(), color: z.string() }).optional().describe('The ornament the guesser hung on the tree; absent when not placed') })),
 });
 const deleted = z.object({ deleted: z.boolean() });
 const restored = z.object({ restored: z.boolean() });
@@ -269,6 +270,9 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/trees/:id', tag: 'trees', summary: 'Public tree view', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.tree, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'patch', path: '/v1/trees/:id', tag: 'trees', summary: 'Rename the caller\'s tree', auth: 'session', params: { id: 'uuid' }, body: EditTree, status: 200, response: Responses.treeEdited,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
+  { method: 'put', path: '/v1/trees/:id/ornament', tag: 'guesses', summary: 'Hang your ornament on a free slot of a tree you answered (one per answer; palette colours only)', auth: 'session', params: { id: 'uuid' }, body: PlaceBody, status: 201, response: z.object({ treeId, slot: z.number().int(), branch: z.number().int(), color: z.string() }),
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_JSON', 'INVALID_BODY'), ...E(403, 'NOT_GUESSED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_PLACED', 'SLOT_TAKEN') } },
+  { method: 'delete', path: '/v1/trees/:id/ornament', tag: 'guesses', summary: 'Take your ornament down (your answer stays)', auth: 'session', params: { id: 'uuid' }, status: 200, response: z.object({ removed: z.boolean() }), errors: { ...idErr } },
   { method: 'put', path: '/v1/trees/:id/visibility', tag: 'trees', summary: 'Owner only: link (guessable and ranked), unlisted (guessable by link, never ranked) or closed (no new guesses; the owner can reopen)', auth: 'session', params: { id: 'uuid' }, body: VisibilityBody, status: 200, response: Responses.treeVisibility,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_JSON', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/trees/:id/quiz', tag: 'guesses', summary: 'The quiz of a tree (no correct answers)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.quiz, errors: { ...idErr, ...E(403, 'TREE_CLOSED'), ...E(404, 'NOT_FOUND') } },

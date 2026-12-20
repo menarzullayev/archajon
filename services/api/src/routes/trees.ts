@@ -57,10 +57,10 @@ interface TreeRow { id: string; title: string; topic: string; level: string; own
 /** Public tree view. Never contains correct answers or the owner's id. */
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
   // owner decision 54: a guesser who hid their photo (user_settings.hide_photo) has no photo for anybody, the tree's owner included
-  const ornaments = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; slot: number; hide_photo: boolean }[]>`
+  const ornaments = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; slot: number; hide_photo: boolean; placed_slot: number | null; placed_branch: number | null; placed_color: string | null }[]>`
     select g.id, g.display_name, g.name_hidden, g.score::int as score, (row_number() over (order by g.score desc, g.created_at, g.id) - 1)::int as slot,
-           coalesce(us.hide_photo, false) as hide_photo
-    from core.guesses g left join core.user_settings us on us.user_id = g.guesser_id
+           coalesce(us.hide_photo, false) as hide_photo, o.slot as placed_slot, o.branch as placed_branch, o.color as placed_color
+    from core.guesses g left join core.user_settings us on us.user_id = g.guesser_id left join core.tree_ornaments o on o.guess_id = g.id
     where g.tree_id = ${t.id} and g.deleted_at is null
     order by g.score desc, g.created_at, g.id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
   const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select count(*) as n from core.guesses where tree_id = ${t.id} and deleted_at is null`;
@@ -71,7 +71,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
     guessCount: n,
     // `id` (to delete or restore a guess) only for the tree's owner; nobody else learns guess ids
-    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden || o.hide_photo ? null : `/v1/trees/${t.id}/avatars/${o.id}` })),
+    ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden || o.hide_photo ? null : `/v1/trees/${t.id}/avatars/${o.id}`, ...(o.placed_slot === null ? {} : { placement: { slot: o.placed_slot, branch: o.placed_branch!, color: o.placed_color! } }) })),
   };
 }
 
@@ -171,6 +171,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     // ARCHA.51c: the first time a person opens someone else's tree is counted for the owner's referral numbers; never blocks the read
     // (not for a person who has not accepted the terms yet: nothing about them is recorded until they do)
     if (c.get('gateOpen')) await sql`select core.record_tree_open(${t.id}, ${c.get('userId')})`.catch(() => undefined);
+    // B4 item 1: views of a tree by others are counted in core.tree_stats; never blocks the read
+    if (t.owner_id !== c.get('userId')) await sql`select core.tree_record_view(${t.id})`.catch(() => undefined);
     return c.json(await treeView(sql, t, c.get('userId')));
   });
 
@@ -222,7 +224,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
 
     const out = await sql.begin(async (tx) => {
       // Row lock serialises guesses per tree so the level is computed from every committed guess.
-      const [t] = await tx<{ owner_id: number; visibility: string }[]>`select owner_id, visibility from core.trees where id = ${id} and deleted_at is null for update`;
+      const [t] = await tx<{ owner_id: number; visibility: string; level: string }[]>`select owner_id, visibility, level from core.trees where id = ${id} and deleted_at is null for update`;
       if (!t) throw new ApiError(404, 'NOT_FOUND');
       if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
       if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
@@ -244,7 +246,9 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
       const level = levelFor(n);
       await tx`update core.trees set level = ${level} where id = ${id}`;
-      await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });
+      // B4 item 1: the activity feed (guess, level_up) and the tree's guess counter
+      await tx`select core.tree_record_guess(${id}, ${uid}, ${score}, ${t.level}, ${level}, ${n})`;
+      await emit(tx, 'guess.submitted.v1',{ treeId: id, ownerId: t.owner_id, guesserId: uid, score });
       return { score, correctAnswers, level, guessCount: n, ownerId: t.owner_id };
     });
     await creditReferral(sql, ledger, uid, out.ownerId);
