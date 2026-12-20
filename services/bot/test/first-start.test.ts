@@ -148,13 +148,13 @@ describe('ARCHA.32: the first /start message', () => {
       expect(x, l).not.toContain('/help');
       expect(x, l).not.toMatch(/\n\/\w+: /);                                          // no "/command: ..." line left
     }
-    // the Uzbek source of decisions 62-63 and 69, word for word
+    // the Uzbek source of decisions 62-63, 69 and 70, word for word
     expect(t('uz', 'howText')).toBe([
       '❓ Qanday ishlaydi', '',
       '1. 🎄 10 ta savolga javob ber — archang tayyor.', '2. 📤 Havolangni do\'stlaringga, guruhlarga yoki Story\'ga yubor.',
-      '3. 🎯 Do\'stlaring javoblaringni taxmin qiladi — har biri ismi yozilgan shar bo\'lib archangga osiladi.', '4. 🏆 Seni eng yaxshi bilgan do\'stlaring reytingda yuqoriga chiqadi.',
-      '5. 💌 Maktublar anonim, 1-yanvar 00:00 da ochiladi.', '6. 🎁 Tabrik kartasi va guruh o\'yini ham bor.', '',
-      '🔒 Javoblaring faqat do\'stlaringga ko\'rinadi — /privacy', '💡 Istalgan chatda @archajon_game deb yozsang, archang kartasi chiqadi.',
+      '3. 🎯 Do\'stlaring javoblaringni taxmin qilishadi. Har birining ismi yozilgan shar archangda paydo bo\'ladi.', '4. 🏆 Seni eng yaxshi bilgan do\'stlaring reytingda yuqoriga chiqadi.',
+      '5. 💌 Maktublar anonim tarzda yuboriladi va 1-yanvar soat 00:00 da ochiladi.', '6. 🎁 Tabrik kartasi va guruh o\'yini ham bor.', '',
+      '🔒 Javoblaringni faqat do\'stlaring ko\'ra oladi — /privacy', '💡 Istalgan chatda @archajon_game deb yozsang, archang kartasi chiqadi.',
     ].join('\n'));
   });
 });
