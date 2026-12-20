@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t, LANGS, type Lang } from '@archajon/shared';
 import { createBot } from '../src/bot.js';
-import { DEMO_NOTES, DEMO_SECTIONS } from '../src/demo.js';
+import { DEMO_NOTES, DEMO_SECTIONS, DEMO_TREE } from '../src/demo.js';
 import { NOTIFICATION_KINDS, render } from '../src/notifier.js';
 import { memoryState } from '../src/state.js';
 import type { AdminPort } from '../src/admin-port.js';
@@ -126,12 +126,14 @@ describe('decision 49: the demo message is the real reply (same text, same butto
     expect(i, `${section}/${state} exists`).toBeGreaterThanOrEqual(0);
     return b.tg.sent[i + 1]!;
   };
-  it('the four first-message states equal what /start sends for that person', async () => {
+  it('the first-message states (decisions 56-58) equal what /start sends for that person', async () => {
     const cases: [string, (b: ReturnType<typeof boot>) => void][] = [
       ['new-person', () => {}],
       ['has-account-no-tree', (b) => { b.api.status.set(OWNER, { exists: true, banned: false, language: null, notificationsOn: true }); }],
+      ['has-account-draft', (b) => { b.api.status.set(OWNER, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: 6 }); }],
       ['tree-no-answers', (b) => { b.api.trees.set(OWNER, { treeId: 'tree-1', title: null, guessCount: 0 }); }],
-      ['tree-with-answers', (b) => { b.api.trees.set(OWNER, { treeId: 'tree-1', title: null, guessCount: 7 }); }],
+      ['tree-with-answers', (b) => { b.api.trees.set(OWNER, { treeId: 'tree-1', title: null, ...DEMO_TREE }); }],
+      ['tree-top-level-anonymous', (b) => { b.api.trees.set(OWNER, { treeId: 'tree-1', title: null, guessCount: 30, top: { name: null, score: 9 }, next: null }); }],
     ];
     for (const [state, arrange] of cases) {
       const real = boot(); arrange(real);

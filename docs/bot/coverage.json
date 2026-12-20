@@ -1512,7 +1512,9 @@
             "test:services/bot/test/first-start.test.ts::pressing /start again sends exactly the same message and changes nothing stored (idempotent)",
             "test:services/bot/test/first-start.test.ts::ARCHA.60: \"how it works\" rewrites the /start message in place",
             "test:services/bot/test/first-start.test.ts::a tree with answers: how many came in, \"open my tree\" first, then invite (inline share), how, language",
-            "test:services/bot/test/first-start.test.ts::a tree nobody answered yet: \"invite friends\" is the primary button, \"open my tree\" second",
+            "test:services/bot/test/first-start.test.ts::decision 57: a tree nobody answered yet says it is empty and asks for 3 close friends or a group",
+            "test:services/bot/test/first-start.test.ts::decision 58: the tree with answers says the count, the best friend with the score and the friends left to the next level (real numbers)",
+            "test:services/bot/test/first-start.test.ts::decision 56: with the answered count known, the text says how many questions are left",
             "test:services/bot/test/first-start.test.ts::opened the Mini App but has no tree: asked to finish it with \"continue\"; the status the ban gate read is reused, not asked twice",
             "test:services/bot/test/first-start.test.ts::the owner (no ban gate) is still recognised: the status is asked once by /start itself",
             "test:services/bot/test/first-start.test.ts::\"language\" turns the buttons into the 7 languages (current one ticked) and a back button; back restores the state buttons",
@@ -2169,7 +2171,7 @@
         "test": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::shown only above 1 000",
+            "test:services/bot/test/first-start.test.ts::decision 59: the rounding table",
             "test:services/bot/test/first-start.test.ts::asked of the API at most once per 10 minutes",
             "test:services/bot/test/first-start.test.ts::the zone decides the day",
             "test:services/bot/test/first-start.test.ts::letters and points are Mini App buttons"
@@ -2240,7 +2242,7 @@
         "i18n": {
           "status": "ok",
           "evidence": [
-            "test:services/bot/test/first-start.test.ts::ARCHA.60: the 5 steps fit a caption"
+            "test:services/bot/test/first-start.test.ts::decisions 62, 63: \"how it works\" is 6 numbered steps"
           ]
         },
         "test": {

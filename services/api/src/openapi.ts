@@ -19,7 +19,7 @@ import { JobBody, JobsQuery } from './routes/jobs.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
 import { TaskClaimBody } from './routes/daily.ts';
-import { CreateTree, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
+import { CreateTree, DraftProgressBody, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
 import { VISIBILITIES } from './domain.ts';
 import { DAILY_TASK_CODES, EntriesQuery, REGIONS } from '@archajon/shared';
 
@@ -132,7 +132,12 @@ export const Responses = {
   refundRequest: z.object({ id: z.number().int(), status: z.literal('requested') }),
   subscription: z.object({ cancelled: z.literal(true), validUntil: date }),
   treeSummary: z.object({ treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable() }),
-  userStatus: z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable() }),
+  treeSummaryOwn: z.object({
+    treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable(),
+    top: z.object({ name: z.string().nullable().describe('The display name already shown on the tree; null when the guesser hid it'), score: z.number().int() }).nullable().describe('Decision 58: the best guesser (best score, then the earliest); null without guesses'),
+    next: z.object({ level: z.enum(['silver', 'gold', 'diamond']), left: z.number().int() }).nullable().describe('Decision 58: the next level and how many more friends it needs; null at the top level'),
+  }),
+  userStatus: z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable(), draftAnswered: z.number().int().nullable().describe('Decision 56: questions answered of the unfinished tree (0..10), null when unknown or older than 30 days') }),
   updated: z.object({ updated: z.boolean() }),
   tracked: z.object({ tracked: z.boolean() }),
   sourceRecorded: z.object({ recorded: z.boolean() }),
@@ -227,6 +232,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/stats', tag: 'profile', summary: 'The numbers of the first screen: players (above 1 000) and days to New Year. Open before the terms are accepted; cached 5 minutes', auth: 'session', status: 200, response: Responses.stats },
   { method: 'get', path: '/v1/feed/recent', tag: 'profile', summary: 'Live feed of the first screen: new trees and friend-count milestones (5, 10, 15, 25, 40) from the last 48 h, newest first, at most 20. The first name only when the person is shown by name publicly, otherwise null; never ids, usernames or tree ids; cached 30 s; open before the terms are accepted', auth: 'session', status: 200, response: Responses.feedRecent },
   { method: 'put', path: '/v1/me', tag: 'profile', summary: 'Set region, language, the device time zone (IANA; moves the still closed wishes once) and/or hidePhoto (the Telegram photo is not shown on other people\'s trees)', auth: 'session', body: MeBody, status: 200, response: Responses.mePut, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_TIMEZONE'), ...E(429, 'TIMEZONE_LIMIT') } },
+  { method: 'put', path: '/v1/me/draft-progress', tag: 'profile', summary: 'Decision 56: the Mini App reports how many of the 10 questions of the unfinished tree are answered (0..10), so the bot\'s /start can say how many are left; ignored once the caller has a tree', auth: 'session', body: DraftProgressBody, status: 200, response: Responses.ok, errors: E(400, 'INVALID_JSON', 'INVALID_BODY') },
   { method: 'get', path: '/v1/looks', tag: 'looks', summary: 'Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro) and the caller\'s current selection', auth: 'session', status: 200, response: Responses.looks, errors: E(502, 'PAYMENT_UNAVAILABLE') },
   { method: 'put', path: '/v1/me/look', tag: 'looks', summary: 'Save the caller\'s look selection (only looks the caller owns; 403 NOT_OWNED otherwise)', auth: 'session', body: LookBody, status: 200, response: Responses.lookSaved,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(403, 'NOT_OWNED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
@@ -338,7 +344,7 @@ export const OPS: Op[] = [
   { method: 'post', path: '/internal/admin/actions', tag: 'internal', summary: 'The owner\'s bot runs an admin action (HMAC; the API reads the actor\'s role itself and lets only an owner through this door)', auth: 'hmac', body: InternalAdminBody, status: 200, response: Responses.adminResult,
     errors: { ...E(400, 'INVALID_BODY', 'REASON_REQUIRED'), ...E(401, 'UNAUTHORIZED'), ...E(403, 'FORBIDDEN', 'NOT_REPORTED'), ...E(404, 'UNKNOWN_ACTION', 'NOT_FOUND'), ...E(409, 'CONFIRM_INVALID', 'TARGET_IS_STAFF', 'LAST_OWNER', 'PRICES_VERSION_MISMATCH'), ...E(429, 'LIMIT_REACHED'), ...E(502, 'PAYMENT_UNAVAILABLE'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/internal/maintenance', tag: 'internal', summary: 'Is the maintenance switch (ui.maintenance) on? The bot asks before a Stars payment is let through (bot, HMAC)', auth: 'hmac', status: 200, response: z.object({ on: z.boolean() }), errors: { ...E(401, 'UNAUTHORIZED') } },
-  { method: 'get', path: '/internal/users/:id/tree', tag: 'internal', summary: 'Tree summary of a user (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
+  { method: 'get', path: '/internal/users/:id/tree', tag: 'internal', summary: 'Tree summary of a user (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.treeSummaryOwn, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/internal/trees/:id', tag: 'internal', summary: 'Tree summary by id (bot, HMAC)', auth: 'hmac', params: { id: 'uuid' }, status: 200, response: Responses.treeSummary, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },
   { method: 'post', path: '/internal/groups/:chatId/members', tag: 'internal', summary: 'The bot saw a person join or leave a group (HMAC)', auth: 'hmac', params: { chatId: 'integer' }, body: Member, status: 200, response: Responses.ok,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },

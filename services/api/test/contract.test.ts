@@ -58,6 +58,7 @@ describe('response contract', () => {
     await hit('get', '/v1/stats', { token: newbie });
     await hit('get', '/v1/feed/recent', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
+    await hit('put', '/v1/me/draft-progress', { token: guest, body: { answered: 4 } });   // decision 56
     await hit('get', '/v1/questions', { token: guest, query: '?limit=3' });
     await hit('get', '/v1/me/consents', { token: guest });
     await hit('post', '/v1/me/consents', { token: guest, body: { kind: 'terms', version: LEGAL_VERSION, granted: true } });

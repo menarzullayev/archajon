@@ -103,6 +103,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/me/draft-progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Decision 56: the Mini App reports how many of the 10 questions of the unfinished tree are answered (0..10), so the bot's /start can say how many are left; ignored once the caller has a tree */
+        put: operations["putV1MeDraftProgress"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/looks": {
         parameters: {
             query?: never;
@@ -2220,6 +2237,90 @@ export interface operations {
                             count?: number;
                             at: string;
                         }[];
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    putV1MeDraftProgress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    answered: number;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_JSON, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
                     };
                 };
             };
@@ -9887,6 +9988,18 @@ export interface operations {
                         guessCount: number;
                         ownerId: number;
                         ownerName: string | null;
+                        /** @description Decision 58: the best guesser (best score, then the earliest); null without guesses */
+                        top: {
+                            /** @description The display name already shown on the tree; null when the guesser hid it */
+                            name: string | null;
+                            score: number;
+                        } | null;
+                        /** @description Decision 58: the next level and how many more friends it needs; null at the top level */
+                        next: {
+                            /** @enum {string} */
+                            level: "silver" | "gold" | "diamond";
+                            left: number;
+                        } | null;
                     };
                 };
             };
@@ -10098,6 +10211,8 @@ export interface operations {
                         language: string | null;
                         notificationsOn: boolean;
                         timezone: string | null;
+                        /** @description Decision 56: questions answered of the unfinished tree (0..10), null when unknown or older than 30 days */
+                        draftAnswered: number | null;
                     };
                 };
             };

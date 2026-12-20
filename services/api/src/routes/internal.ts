@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { LANGS as BOT_LANGS } from '@archajon/shared';
+import { nextLevelFor } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
 import { track } from '../funnel.ts';
@@ -67,7 +68,10 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       select t.id, t.title, t.owner_id, (select count(*)::int from core.guesses g where g.tree_id = t.id and g.deleted_at is null) as n
       from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
-    return c.json(summary(t));
+    // decision 58: the best guesser (the same first slot the owner sees on the tree: best score, then the earliest) and the next level; a hidden name stays hidden (null)
+    const [top] = await sql<{ display_name: string; name_hidden: boolean; score: number }[]>`
+      select display_name, name_hidden, score::int as score from core.guesses where tree_id = ${t.id} and deleted_at is null order by score desc, created_at, id limit 1`;
+    return c.json({ ...summary(t), top: top ? { name: top.name_hidden ? null : top.display_name, score: top.score } : null, next: nextLevelFor(t.n) });
   });
 
   app.get('/internal/trees/:id', async (c) => {
@@ -98,11 +102,13 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.get('/internal/users/:id/status', async (c) => {
     await guard(c);
     const uid = userId(c);
-    const [u] = await sql<{ banned: boolean; language_code: string; notify_all: boolean | null; timezone: string }[]>`
-      select u.banned_at is not null as banned, u.language_code, us.notify_all, u.timezone
+    // decision 56: the answered-questions count of the unfinished tree, only while fresh (30 days)
+    const [u] = await sql<{ banned: boolean; language_code: string; notify_all: boolean | null; timezone: string; draft_answered: number | null }[]>`
+      select u.banned_at is not null as banned, u.language_code, us.notify_all, u.timezone,
+             case when u.draft_answered_at > now() - interval '30 days' then u.draft_answered::int end as draft_answered
       from core.users u left join core.user_settings us on us.user_id = u.id where u.id = ${uid} and u.deleted_at is null`;
-    if (!u) return c.json({ exists: false, banned: false, language: null, notificationsOn: true, timezone: null });
-    return c.json({ exists: true, banned: u.banned, language: u.language_code, notificationsOn: u.notify_all ?? true, timezone: u.timezone });
+    if (!u) return c.json({ exists: false, banned: false, language: null, notificationsOn: true, timezone: null, draftAnswered: null });
+    return c.json({ exists: true, banned: u.banned, language: u.language_code, notificationsOn: u.notify_all ?? true, timezone: u.timezone, draftAnswered: u.draft_answered });
   });
 
   // ARCHA.57 G2: real players = people with a personal tree (not deleted). The bot shows it only above 1 000 and caches it for 10 minutes.

@@ -35,6 +35,17 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiAchProgress: { zero: 'وصلت إلى {level}', one: 'بقيت كرة زينة واحدة للوصول إلى {level}', two: 'بقيت كرتا زينة للوصول إلى {level}', few: 'بقيت {n} كرات زينة للوصول إلى {level}', many: 'بقيت {n} كرة زينة للوصول إلى {level}', other: 'بقيت {n} كرة زينة للوصول إلى {level}' },
     uiFeedMilestone: { zero: '✨ {who}: لا أصدقاء', one: '✨ {who}: صديق واحد', two: '✨ {who}: صديقان', few: '✨ {who}: {n} أصدقاء', many: '✨ {who}: {n} صديقًا', other: '✨ {who}: {n} صديقًا' },
     uiFeedMilestoneFrom: { zero: '✨ {who}: لا أصدقاء · {region}', one: '✨ {who}: صديق واحد · {region}', two: '✨ {who}: صديقان · {region}', few: '✨ {who}: {n} أصدقاء · {region}', many: '✨ {who}: {n} صديقًا · {region}', other: '✨ {who}: {n} صديقًا · {region}' },
+    // decisions 56, 58: /start (k = questions or friends left, n = baubles)
+    startContinueK: {
+      zero: '✍️ شجرتك شبه جاهزة. أكملها وستتمكن من إرسالها إلى أصدقائك.', one: '✍️ شجرتك شبه جاهزة: بقي سؤال واحد. أكملها وستتمكن من إرسالها إلى أصدقائك.',
+      two: '✍️ شجرتك شبه جاهزة: بقي سؤالان. أكملها وستتمكن من إرسالها إلى أصدقائك.', few: '✍️ شجرتك شبه جاهزة: بقيت {n} أسئلة. أكملها وستتمكن من إرسالها إلى أصدقائك.',
+      many: '✍️ شجرتك شبه جاهزة: بقي {n} سؤالًا. أكملها وستتمكن من إرسالها إلى أصدقائك.', other: '✍️ شجرتك شبه جاهزة: بقي {n} سؤالًا. أكملها وستتمكن من إرسالها إلى أصدقائك.',
+    },
+    startHasFriends: { zero: '🎄 شجرتك بلا كرات زينة بعد!', one: '🎄 على شجرتك كرة زينة واحدة!', two: '🎄 على شجرتك كرتا زينة!', few: '🎄 على شجرتك {n} كرات زينة!', many: '🎄 على شجرتك {n} كرة زينة!', other: '🎄 على شجرتك {n} كرة زينة!' },
+    startNextLevel: {
+      zero: 'وترتقي شجرتك إلى مستوى «{level}».', one: 'بقي صديق واحد — وترتقي شجرتك إلى مستوى «{level}».', two: 'بقي صديقان — وترتقي شجرتك إلى مستوى «{level}».',
+      few: 'بقي {n} أصدقاء — وترتقي شجرتك إلى مستوى «{level}».', many: 'بقي {n} صديقًا — وترتقي شجرتك إلى مستوى «{level}».', other: 'بقي {n} صديقًا — وترتقي شجرتك إلى مستوى «{level}».',
+    },
   },
   en: {
     uiBaubles: { one: '{n} bauble' },
@@ -64,6 +75,9 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     ltOpenedAll: { one: '🔓 {n} letter opened!' },
     uiFeedMilestone: { one: '✨ {who}: {n} friend' },
     uiFeedMilestoneFrom: { one: '✨ {who}: {n} friend · {region}' },
+    startContinueK: { one: '✍️ Your tree is almost ready: {n} more question to go. Finish and you can send it to your friends.' },
+    startHasFriends: { one: '🎄 Your tree has {n} bauble!' },
+    startNextLevel: { one: '{n} more friend — and your tree becomes {level}.' },
   },
   ru: {
     uiGuessCount: { one: '{n} догадка', few: '{n} догадки' },
@@ -75,5 +89,8 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     startPlayers: { one: '👥 Уже сыграл {n} человек', few: '👥 Уже сыграли {n} человека' },
     uiFeedMilestone: { one: '✨ {who}: {n} друг', few: '✨ {who}: {n} друга' },
     uiFeedMilestoneFrom: { one: '✨ {who}: {n} друг · {region}', few: '✨ {who}: {n} друга · {region}' },
+    startContinueK: { one: '✍️ Ёлка почти готова: остался ещё {n} вопрос. Закончишь — и сможешь отправить её друзьям.', few: '✍️ Ёлка почти готова: осталось ещё {n} вопроса. Закончишь — и сможешь отправить её друзьям.' },
+    startHasFriends: { one: '🎄 На твоей ёлке {n} шар!', few: '🎄 На твоей ёлке {n} шара!' },
+    startNextLevel: { one: 'Ещё {n} друг — и твоя ёлка получит уровень «{level}».', few: 'Ещё {n} друга — и твоя ёлка получит уровень «{level}».' },
   },
 };

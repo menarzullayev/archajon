@@ -8,7 +8,7 @@ import { cardKeyboards, cardPaidNotice } from './card.js';
 import { t, type Key, type Lang } from './i18n.js';
 import { askView, gateViewOf, homeView, inboxView, linkHomeView, linkListView, noTreeView, previewView, sealedView, sentView, targetsView } from './letters.js';
 import { render, type QueuedNotification } from './notifier.js';
-import type { Button, InboxLetter, LettersStatus, LinkReceived, LinkSent, PointsPort, SentLetter } from './ports.js';
+import type { Button, InboxLetter, LettersStatus, LinkReceived, LinkSent, PointsPort, SentLetter, TreeSummary } from './ports.js';
 import { pointsScreens } from './points.js';
 import { views, type OpenFn, type View } from './views.js';
 
@@ -19,7 +19,10 @@ const TITLE: Record<DemoSectionId, Key> = {
 };
 
 /** A made-up state of the person for the first message (what the API would have said about them). */
-export interface StartSample { tree: { guessCount: number } | null; exists: boolean; players: number | null; days: number | null }
+export interface StartSample {
+  tree: Pick<TreeSummary, 'guessCount' | 'top' | 'next'> | null; exists: boolean;
+  /** decisions 56: questions answered of the unfinished tree */ draftAnswered?: number | null | undefined; players: number | null; days: number | null;
+}
 
 export interface DemoDeps {
   ownerId: number;
@@ -123,6 +126,9 @@ export function demoPoints(balance: number, link: string): PointsPort {
 
 const adminSay = (footer: Button, text: string, buttons?: Button[][]): View => ({ text, buttons: withFooter(buttons, footer) });
 
+/** The "tree with answers" sample of decision 58 (best friend, next level); the test builds the same tree on the fake API to prove demo = real. */
+export const DEMO_TREE: NonNullable<StartSample['tree']> = { guessCount: 7, top: { name: 'Jasur', score: 8 }, next: { level: 'gold', left: 3 } };
+
 /** Every section and its states for one person (`ctx`) in language `l`. The builders run only when the section is pressed. */
 export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
   const open = d.openIn(true);
@@ -145,8 +151,10 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
     start: [
       start('new-person', {}),
       start('has-account-no-tree', { exists: true }),
+      start('has-account-draft', { exists: true, draftAnswered: 6 }),
       start('tree-no-answers', { tree: { guessCount: 0 } }),
-      start('tree-with-answers', { tree: { guessCount: 7 } }),
+      start('tree-with-answers', { tree: DEMO_TREE }),
+      start('tree-top-level-anonymous', { tree: { guessCount: 30, top: { name: null, score: 9 }, next: null } }),
       start('players-and-countdown', { players: 12_480, days: 12 }),
       { id: 'friend-tree-link', build: () => views.treeLink(l, open, 'Ali', TREE_ID) },
       { id: 'friend-tree-link-no-name', build: () => views.treeLink(l, open, null, TREE_ID) },
@@ -156,7 +164,7 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
       { id: 'archa-command-no-tree', build: () => views.archa(l, open, false) },
     ],
     how: [
-      howOf('new-person', {}), howOf('has-account-no-tree', { exists: true }), howOf('tree-no-answers', { tree: { guessCount: 0 } }), howOf('tree-with-answers', { tree: { guessCount: 7 } }),
+      howOf('new-person', {}), howOf('has-account-no-tree', { exists: true }), howOf('tree-no-answers', { tree: { guessCount: 0 } }), howOf('tree-with-answers', { tree: DEMO_TREE }),
       { id: 'help-private', build: () => views.help(l, open, true) },
       howOf('opened-from-help', {}, 'how:helpback'),
       { id: 'privacy-private', build: () => views.privacy(l, d.baseUrl, d.app, true) },

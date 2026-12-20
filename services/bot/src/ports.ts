@@ -20,8 +20,17 @@ export interface LedgerPort {
   paid(i: PaidInput): Promise<{ duplicate: boolean; /** ARCHA.61: the premium card design this payment unlocked */ design?: string }>;
 }
 
-export interface TreeSummary { treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined }
-export interface UserStatus { exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean; /** IANA zone the device reported (ARCHA.45); absent from an old API */ timezone?: string | null | undefined }
+export interface TreeSummary {
+  treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined;
+  /** Decision 58 (own tree only): the best guesser; `name` null = hidden by the guesser ("anonymous friend"). Absent from an old API. */
+  top?: { name: string | null; score: number } | null | undefined;
+  /** Decision 58 (own tree only): the next level and the friends it still needs; null at the top level. */
+  next?: { level: 'silver' | 'gold' | 'diamond'; left: number } | null | undefined;
+}
+export interface UserStatus {
+  exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean; /** IANA zone the device reported (ARCHA.45); absent from an old API */ timezone?: string | null | undefined;
+  /** Decision 56: questions answered (0..10) of the tree being created; null/absent = unknown */ draftAnswered?: number | null | undefined;
+}
 
 /** ARCHA.63: what the API answers about a person's letters (POST /internal/users/:id/letters). Dates arrive as ISO strings. */
 export interface LettersStatus {
