@@ -19,8 +19,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | image | 72 |
 | bot-command | 18 |
 | bot-response | 74 |
-| bot-button | 134 |
-| **total** | **1151** |
+| bot-button | 136 |
+| **total** | **1153** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -323,12 +323,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.link-letters.button.delete` | bot-button | services/bot/src/letters.ts | `btnLtDelete` · cb `lk:d:` |
 | `bot.link-letters.button.delete-yes` | bot-button | services/bot/src/letters.ts | `btnLtDeleteYes` · cb `lk:dy:` |
 | `bot.link-letters.button.mine` | bot-button | services/bot/src/letters.ts | `btnLkMine` · cb `lk:l:` |
+| `bot.link-letters.button.mine-list` | bot-button | services/bot/src/letters.ts | `btnLkMineList` · cb `lk:l:` |
 | `bot.link-letters.button.new` | bot-button | services/bot/src/letters.ts | `btnLkNew` · cb `lk:new` |
 | `bot.link-letters.button.open-one` | bot-button | services/bot/src/letters.ts | `btnLtOpenOne` · cb `lk:o:` |
 | `bot.link-letters.button.reply` | bot-button | services/bot/src/letters.ts | `btnLkReply` · cb `lk:new` |
 | `bot.link-letters.button.report` | bot-button | services/bot/src/letters.ts | `btnLkReport` · cb `lk:r:` |
 | `bot.link-letters.button.share` | bot-button | services/bot/src/letters.ts | `btnLkShare` |
 | `bot.link-letters.button.with-name` | bot-button | services/bot/src/letters.ts | `btnLkName` · cb `lk:go:1` |
+| `bot.link-letters.button.write` | bot-button | services/bot/src/letters.ts | `btnLkWrite` · cb `lk:new` |
 | `bot.notify.admin-limit` | bot-response | services/bot/src/notifier.ts | `nAdminLimit` |
 | `bot.notify.appeal-accepted` | bot-response | services/bot/src/notifier.ts | `nAppealAccepted` |
 | `bot.notify.appeal-rejected` | bot-response | services/bot/src/notifier.ts | `nAppealRejected` |

@@ -180,7 +180,7 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
       { id: 'home-opening-day', build: () => homeView(l, lettersStatus('openingDay', 3, 0), d.now(), ZONE) },
       { id: 'home-opened', build: () => homeView(l, lettersStatus('opened', 3, 2), d.now(), ZONE) },
       { id: 'home-no-tree', build: () => noTreeView(l, open(T('btnCreate'))) },
-      { id: 'home-link-only', build: () => linkHomeView(l, 20) },
+      { id: 'home-link-only', build: () => linkHomeView(l, 20, open(T('btnMakeTree'))) },
       { id: 'inbox', build: () => inboxView(l, INBOX, ZONE, 0) },
       { id: 'inbox-empty', build: () => inboxView(l, [], ZONE, 0) },
       { id: 'sent', build: () => sentView(l, SENT, ZONE, 0) },
