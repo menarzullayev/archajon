@@ -2090,6 +2090,8 @@ export interface operations {
                 content: {
                     "application/json": {
                         id: number;
+                        /** @description Decision 101: when the account was created, ms since the epoch; a topic marked new shows its badge only to people who joined before it was added */
+                        createdAt: number;
                         firstName: string;
                         username: string | null;
                         region: string | null;
