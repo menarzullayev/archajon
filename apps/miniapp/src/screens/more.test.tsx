@@ -250,12 +250,13 @@ describe('tree settings', () => {
 
 describe('AI studio', () => {
   it('a poem job sends the language and one idempotency key, then opens the job', async () => {
-    h.handler = route({ 'POST /v1/jobs': () => json({ jobId: 'j1', created: true, charged: 0 }, 202), 'GET /v1/jobs/j1': () => json({ id: 'j1', kind: 'poem', state: 'done', createdAt: 'x', finishedAt: 'y', text: 'Archa yonadi', hasFile: false, refunded: false }) });
+    h.handler = route({ 'GET /v1/jobs/availability': () => json({ kinds: { poem: true, ai_image: true, ai_video: true, greeting_video: true } }), 'POST /v1/jobs': () => json({ jobId: 'j1', created: true, charged: 0 }, 202),'GET /v1/jobs/j1': () => json({ id: 'j1', kind: 'poem', state: 'done', createdAt: 'x', finishedAt: 'y', text: 'Archa yonadi', hasFile: false, refunded: false }) });
     const r = mount('/ai/new/poem');
     fireEvent.change(await screen.findByLabelText('Nima yaratamiz?'), { target: { value: 'archa haqida' } });
     fireEvent.click(screen.getByRole('button', { name: 'Yaratish' }));
     await waitFor(() => expect(r.state.location.pathname).toBe('/ai/job/j1'));
-    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ kind: 'poem', params: { prompt: 'archa haqida', language: 'uz' } });
+    // decision 94: the chips start preselected, so their tags follow the text (the text itself is unchanged)
+    expect(calls.find((c) => c.method === 'POST')!.body).toMatchObject({ kind: 'poem', params: { prompt: expect.stringMatching(/^archa haqida\n\(/), language: 'uz' } });
     expect((calls.find((c) => c.method === 'POST')!.body as { idempotencyKey: string }).idempotencyKey).toMatch(/^job-/);
     await screen.findByText('Archa yonadi');
     expect(JSON.parse(localStorage.getItem('archajon.jobs')!)).toEqual(['j1']);
@@ -266,7 +267,7 @@ describe('AI studio', () => {
     await screen.findByText("Yaratib bo'lmadi. Sarflangan ballar qaytarildi.");
   });
   it('not enough points: the API error becomes the shared text', async () => {
-    h.handler = route({ 'POST /v1/jobs': () => json({ error: 'INSUFFICIENT_POINTS' }, 409) });
+    h.handler = route({ 'GET /v1/jobs/availability': () => json({ kinds: { poem: true, ai_image: true, ai_video: true, greeting_video: true } }), 'POST /v1/jobs': () => json({ error: 'INSUFFICIENT_POINTS' }, 409) });
     mount('/ai/new/image');
     fireEvent.change(await screen.findByLabelText('Nima yaratamiz?'), { target: { value: 'archa' } });
     fireEvent.click(screen.getByRole('button', { name: 'Yaratish' }));

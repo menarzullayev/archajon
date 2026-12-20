@@ -32,19 +32,22 @@ type JobState = 'queued' | 'running' | 'done' | 'failed';
 interface Job { id: string; kind: Kind; state: JobState; createdAt: string; finishedAt: string | null; text: string | null; hasFile: boolean; refunded: boolean }
 type T = ReturnType<typeof useI18n>['t'];
 
-const KINDS: { kind: Kind; slug: string; label: Key; desc: Key; icon: IconName; cost: number }[] = [
-  { kind: 'poem', slug: 'poem', label: 'uiAiPoem', desc: 'uiAiPoemDesc', icon: 'mail', cost: 0 }, // the API charges nothing for a poem (JOB_ITEM.poem = null)
-  { kind: 'ai_image', slug: 'image', label: 'uiAiImage', desc: 'uiAiImageDesc', icon: 'sparkles', cost: POINT_COSTS.ai_image },
-  { kind: 'ai_video', slug: 'video', label: 'uiAiVideo', desc: 'uiAiVideoDesc', icon: 'story', cost: POINT_COSTS.ai_video },
+const KINDS: { kind: Kind; slug: string; label: Key; desc: Key; icon: IconName; cost: number; placeholder?: Key }[] = [
+  { kind: 'poem', slug: 'poem', label: 'uiAiPoem', desc: 'uiAiPoemDesc', icon: 'mail', cost: 0, placeholder: 'uiAiPlaceholderPoem' }, // the API charges nothing for a poem (JOB_ITEM.poem = null)
+  { kind: 'ai_image', slug: 'image', label: 'uiAiImage', desc: 'uiAiImageDesc', icon: 'sparkles', cost: POINT_COSTS.ai_image, placeholder: 'uiAiPlaceholderImage' },
+  { kind: 'ai_video', slug: 'video', label: 'uiAiVideo', desc: 'uiAiVideoDesc', icon: 'story', cost: POINT_COSTS.ai_video, placeholder: 'uiAiPlaceholderVideo' },
   { kind: 'greeting_video', slug: 'greeting', label: 'uiAiGreeting', desc: 'uiAiGreetingDesc', icon: 'star', cost: POINT_COSTS.video_greeting },
 ];
 const STATE_KEY: Record<JobState, Key> = { queued: 'uiJobQueued', running: 'uiJobRunning', done: 'uiJobDone', failed: 'uiJobFailed' };
 const WHO_KEY = { friend: 'uiAiWhoFriend', family: 'uiAiWhoFamily', colleague: 'uiAiWhoColleague', teacher: 'uiAiWhoTeacher' } as const;
 const TONE_KEY = { warm: 'uiAiToneWarm', fun: 'uiAiToneFun', formal: 'uiAiToneFormal' } as const;
 const STYLE_KEY = { festive: 'uiAiStyleFestive', cartoon: 'uiAiStyleCartoon', cinematic: 'uiAiStyleCinematic', magic: 'uiAiStyleMagic' } as const;
-const FILTER_KEY = { all: 'uiAiFilterAll', poem: 'uiAiPoem', image: 'uiAiImage', video: 'uiAiVideo' } as const;
-const FILTER_KINDS: Record<keyof typeof FILTER_KEY, Kind[]> = { all: ['poem', 'ai_image', 'ai_video', 'greeting_video'], poem: ['poem'], image: ['ai_image'], video: ['ai_video', 'greeting_video'] };
+const FILTER_KEY = { all: 'uiAiFilterAll', poem: 'uiAiPoem', image: 'uiAiImage', video: 'uiAiVideo', greeting: 'uiAiGreeting' } as const;
+const FILTER_KINDS: Record<keyof typeof FILTER_KEY, Kind[]> = { all: ['poem', 'ai_image', 'ai_video', 'greeting_video'], poem: ['poem'], image: ['ai_image'], video: ['ai_video'], greeting: ['greeting_video'] };
 type Who = keyof typeof WHO_KEY;
+
+/** Decision 94: which kinds the worker can serve now. Until the answer comes, nothing can be started. */
+const availability = () => ({ queryKey: ['jobs', 'availability'] as const, queryFn: () => unwrap(api.GET('/v1/jobs/availability')), retry: false, staleTime: 30_000 });
 
 const cost = (t: T, n: number) => (n === 0 ? t('uiAiFree') : t('uiAiCost', { n }));
 const options = <M extends Record<string, Key>>(m: M, t: T) => Object.entries(m).map(([value, key]) => ({ value, label: t(key) }));
@@ -76,25 +79,30 @@ function BalanceChip({ name }: { name: string }) {
 export function AiHub() {
   const { t } = useI18n();
   const navigate = useNavigate();
+  const avail = useQuery(availability());
   return (
     <Authed>
       <Back />
       <Screen name="ai" title={t('uiAiTitle')} hint={t('uiAiHint')}>
         <BalanceChip name="ai.balance-chip" />
         <ul data-name="ai.kinds" className="m-0 flex flex-col gap-3 p-0">
-          {KINDS.map((k) => (
+          {KINDS.map((k) => {
+            const on = avail.data?.kinds[k.kind] === true;
+            const soon = avail.data !== undefined && !on;
+            return (
             <li key={k.kind} className="list-none">
-              <button type="button" data-name={`ai.kind-${k.slug}-button`} onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex w-full flex-col gap-2 rounded-(--radius-base) bg-surface p-4 text-start">
+              <button type="button" data-name={`ai.kind-${k.slug}-button`} disabled={!on} onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex w-full flex-col gap-2 rounded-(--radius-base) bg-surface p-4 text-start disabled:opacity-60 disabled:active:scale-100">
                 <span className="flex items-center gap-3">
                   <span aria-hidden data-name={`ai.kind-${k.slug}-icon`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
                   <span data-name={`ai.kind-${k.slug}-title`} className="min-w-0 flex-1 truncate font-heading text-lg font-bold">{t(k.label)}</span>
-                  <Chip name={`ai.kind-${k.slug}-cost`} tone="gold">{cost(t, k.cost)}</Chip>
+                  {soon ? <Chip name={`ai.kind-${k.slug}-soon`}>{t('uiAiSoon')}</Chip> : <Chip name={`ai.kind-${k.slug}-cost`} tone="gold">{cost(t, k.cost)}</Chip>}
                 </span>
                 <span data-name={`ai.kind-${k.slug}-desc`} className="text-sm text-muted">{t(k.desc)}</span>
-                <span data-name={`ai.kind-${k.slug}-make`} className="self-end text-sm font-semibold text-accent-text">{t('uiAiMake')}</span>
+                {on && <span data-name={`ai.kind-${k.slug}-make`} className="self-end text-sm font-semibold text-accent-text">{t('uiAiMake')}</span>}
               </button>
             </li>
-          ))}
+            );
+          })}
         </ul>
         <Button name="ai.history-button" variant="ghost" icon="clock" onClick={() => navigate('/ai/history')}>{t('uiAiHistory')}</Button>
       </Screen>
@@ -110,8 +118,8 @@ export function AiNew() {
   const [prompt, setPrompt] = useState('');
   const [name, setName] = useState('');
   const [who, setWho] = useState<Who>('friend');
-  const [pickWho, setPickWho] = useState<'' | Who>('');
-  const [tone, setTone] = useState<'' | keyof typeof TONE_KEY>('');
+  const [pickWho, setPickWho] = useState<Who>('friend');
+  const [tone, setTone] = useState<keyof typeof TONE_KEY>('warm');
   const [style, setStyle] = useState<'' | keyof typeof STYLE_KEY>('');
   const [key] = useState(() => `job-${crypto.randomUUID()}`);
   const language = lang === 'ru' || lang === 'en' ? lang : 'uz';
@@ -132,26 +140,27 @@ export function AiNew() {
     mutationFn: () => unwrap(api.POST('/v1/jobs', { body: body! })),
     onSuccess: (r) => { haptic.notify('success'); rememberJob(r.jobId); navigate(`/ai/job/${r.jobId}`, { replace: true }); },
   });
+  const avail = useQuery(availability());
+  const open = avail.data?.kinds[k.kind] === true;
   if (make.error) return <ErrorState error={make.error} onRetry={() => make.reset()} />;
   return (
     <Authed>
       <Back to="/ai" />
-      <Screen name="ai-new" title={t(k.label)} hint={cost(t, k.cost)} footer={<Button name="ai-new.make-button" variant="accent" icon="sparkles" disabled={!body || make.isPending} onClick={() => make.mutate()}>{t('uiAiMake')}</Button>}>
+      <Screen name="ai-new" title={t(k.label)} hint={open ? cost(t, k.cost) : t('uiAiSoon')} footer={<Button name="ai-new.make-button" variant="accent" icon="sparkles" disabled={!open || !body || make.isPending} onClick={() => make.mutate()}>{t('uiAiMake')}</Button>}>
         {k.kind === 'greeting_video' ? (
           <>
             <Field name="ai-new.name-input" id="ai-name" label={t('uiAiName')} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
-            <h2 data-name="ai-new.who-title" className="text-h4">{t('uiAiWho')}</h2>
-            <Radio.Root data-name="ai-new.who-list" value={who} onValueChange={(v) => setWho(v as Who)} aria-label={t('uiAiWho')} className="flex flex-col gap-2">{options(WHO_KEY, t).map((o) => <ChoiceRow key={o.value} name={`ai-new.who-${o.value}`} value={o.value}>{o.label}</ChoiceRow>)}</Radio.Root>
+            <ChipGroup name="ai-new.who" label={t('uiAiWho')} options={options(WHO_KEY, t)} value={who} onChange={(v) => setWho(v as Who)} optional={false} />
           </>
         ) : (
           <>
             <label htmlFor="ai-prompt" data-name="ai-new.prompt-label" className="font-semibold">{t('uiAiPrompt')}</label>
-            <textarea id="ai-prompt" data-name="ai-new.prompt-input" value={prompt} rows={6} maxLength={500 - suffix.length} onChange={(e) => setPrompt(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
+            <textarea id="ai-prompt" data-name="ai-new.prompt-input" placeholder={k.placeholder ? t(k.placeholder) : undefined} value={prompt} rows={6} maxLength={500 - suffix.length} onChange={(e) => setPrompt(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
             <p data-name="ai-new.prompt-hint" className="m-0 text-sm text-muted">{t('uiAiPromptHint')}</p>
             {k.kind === 'poem' && (
               <>
-                <ChipGroup name="ai-new.pick-who" label={t('uiAiWho')} options={options(WHO_KEY, t)} value={pickWho} onChange={(v) => setPickWho(v as '' | Who)} />
-                <ChipGroup name="ai-new.tone" label={t('uiAiTone')} options={options(TONE_KEY, t)} value={tone} onChange={(v) => setTone(v as typeof tone)} />
+                <ChipGroup name="ai-new.pick-who" label={t('uiAiWho')} options={options(WHO_KEY, t)} value={pickWho} onChange={(v) => setPickWho(v as Who)} optional={false} />
+                <ChipGroup name="ai-new.tone" label={t('uiAiTone')} options={options(TONE_KEY, t)} value={tone} onChange={(v) => setTone(v as typeof tone)} optional={false} />
               </>
             )}
             {k.kind === 'ai_video' && <ChipGroup name="ai-new.style" label={t('uiAiStyle')} options={options(STYLE_KEY, t)} value={style} onChange={(v) => setStyle(v as typeof style)} />}
@@ -296,8 +305,8 @@ export function AiHistory() {
     <Authed>
       <Back to="/ai" />
       <Screen name="ai-history" title={t('uiAiHistory')}>
-        <ChipGroup name="ai-history.filter" label={t('uiAiHistory')} options={options(FILTER_KEY, t)} value={filter} optional={false} onChange={(v) => setFilter(v as typeof filter)} />
-        {list.isPending ? <Skeleton rows={3} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : jobs.length === 0 ? <EmptyState name="ai-history.empty" text={t('uiAiHistoryEmpty')} /> : (
+        <ChipGroup name="ai-history.filter" options={options(FILTER_KEY, t)} value={filter} optional={false} onChange={(v) => setFilter(v as typeof filter)} />
+        {list.isPending ? <Skeleton rows={3} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : jobs.length === 0 ? <EmptyState name="ai-history.empty" text={t('uiAiHistoryEmpty')}><Button name="ai-history.poem-button" variant="accent" onClick={() => navigate('/ai/new/poem')}>{t('uiAiPoemCreate')}</Button></EmptyState> : (
           <ul data-name="ai-history.list" className="m-0 flex flex-col gap-2 p-0">
             {jobs.map((j) => {
               const k = kindOf(j.kind);

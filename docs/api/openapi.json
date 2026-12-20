@@ -3110,7 +3110,7 @@
             }
           },
           "409": {
-            "description": "error codes: INSUFFICIENT_POINTS, JOB_KEY_REUSED",
+            "description": "error codes: INSUFFICIENT_POINTS, JOB_KEY_REUSED, KIND_UNAVAILABLE",
             "content": {
               "application/json": {
                 "schema": {
@@ -3317,6 +3317,134 @@
                       "type": "string"
                     }
                   }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "error codes: RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/jobs/availability": {
+      "get": {
+        "tags": [
+          "jobs"
+        ],
+        "summary": "Decision 94: which AI kinds the worker can serve now (poem, ai_image, ai_video, greeting_video); false = shown as coming soon and refused by POST /v1/jobs before any charge",
+        "operationId": "getV1JobsAvailability",
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kinds": {
+                      "type": "object",
+                      "properties": {
+                        "poem": {
+                          "type": "boolean"
+                        },
+                        "ai_image": {
+                          "type": "boolean"
+                        },
+                        "ai_video": {
+                          "type": "boolean"
+                        },
+                        "greeting_video": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "poem",
+                        "ai_image",
+                        "ai_video",
+                        "greeting_video"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "kinds"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }

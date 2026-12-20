@@ -13,6 +13,7 @@ import { startOutboxLoop } from './outbox-consumer.js';
 import { httpLedgerCredit, httpLedgerRefund } from './rewards.js';
 import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
+import { AI_KINDS, availability, reportAvailability } from './kind-availability.js';
 
 const env = loadEnv(process.env);
 const config = toConfig(env);
@@ -36,6 +37,9 @@ const ports: Ports = { llm, image, video, greeting: remotionGreeting({ browserEx
 
 void warmBundle().then(() => log('video bundle ready'), (e) => log(`video bundle failed (built again on the first card): ${e instanceof Error ? e.name : 'unknown'}`));
 const sql = postgres(config.databaseUrl, { max: config.concurrency + 2 });
+// decision 94: tell the API which AI kinds this worker can serve (from its keys); a kind without its key is shown as "Tez kunda" and is not charged
+const kinds = availability(env);
+void reportAvailability(sql, kinds).then(() => log(`AI kinds served: ${AI_KINDS.filter((k) => kinds[k]).join(', ') || 'none'}`), (e) => log(`AI kinds report failed: ${e instanceof Error ? e.name : 'unknown'}`));
 const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;
 const ring = env.FIELD_KEYS ? parseKeyRing(env.FIELD_KEYS) : undefined;
 // Decision 47: unexpected job failures reach the owner as one grouped summary per 15 minutes, through the same alertOwner path as the schedule alerts.

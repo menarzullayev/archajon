@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 
 /** A row of pill toggles (Stitch 58/61: Kimga, Ohang, Uslub). `optional` lets the same pill be tapped again to clear the choice. */
-export function ChipGroup({ name, label, options, value, onChange, optional = true }: { name: string; label: string; options: readonly { value: string; label: string }[]; value: string; onChange: (v: string) => void; optional?: boolean }) {
+export function ChipGroup({ name, label, options, value, onChange, optional = true }: { name: string; label?: string; options: readonly { value: string; label: string }[]; value: string; onChange: (v: string) => void; optional?: boolean }) {
   return (
-    <div role="group" aria-label={label} data-name={name} className="flex flex-col gap-2">
-      <p data-name={`${name}-label`} className="m-0 text-sm font-semibold text-muted">{label}</p>
+    <div role="group" aria-label={label ?? name} data-name={name} className="flex flex-col gap-2">
+      {label && <p data-name={`${name}-label`} className="m-0 text-sm font-semibold text-muted">{label}</p>}
       <div className="flex flex-wrap gap-2">
         {options.map((o) => {
           const on = value === o.value;

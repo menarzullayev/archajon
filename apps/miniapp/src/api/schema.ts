@@ -241,6 +241,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/jobs/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Decision 94: which AI kinds the worker can serve now (poem, ai_image, ai_video, greeting_video); false = shown as coming soon and refused by POST /v1/jobs before any charge */
+        get: operations["getV1JobsAvailability"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/jobs/{id}/file": {
         parameters: {
             query?: never;
@@ -3334,7 +3351,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: INSUFFICIENT_POINTS, JOB_KEY_REUSED */
+            /** @description error codes: INSUFFICIENT_POINTS, JOB_KEY_REUSED, KIND_UNAVAILABLE */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3369,6 +3386,77 @@ export interface operations {
             };
             /** @description error codes: PAYMENT_UNAVAILABLE */
             502: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    getV1JobsAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        kinds: {
+                            poem: boolean;
+                            ai_image: boolean;
+                            ai_video: boolean;
+                            greeting_video: boolean;
+                        };
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -10,9 +10,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 192 |
+| button | 194 |
 | link | 11 |
-| input | 42 |
+| input | 41 |
 | switch | 6 |
 | tab | 1 |
 | text | 546 |
@@ -20,7 +20,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1183** |
+| **total** | **1184** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -82,8 +82,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-history.empty` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistoryEmpty |
 | `ai-history.empty-art` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.empty-text` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistoryEmpty |
-| `ai-history.filter` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
-| `ai-history.filter-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
+| `ai-history.filter` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.filter-{value}` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.job-button` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.job-date` | text | apps/miniapp/src/screens/Ai.tsx |  |
@@ -92,6 +91,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-history.job-title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.list` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.load-more-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiLoadMore |
+| `ai-history.poem-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiPoemCreate |
 | `ai-history.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
 | `ai-job-done.download-button` | button | apps/miniapp/src/screens/Ai.tsx |  |
@@ -127,7 +127,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-job.report-sheet-close` | button | apps/miniapp/src/screens/Ai.tsx | uiClose |
 | `ai-job.report-sheet-title` | text | apps/miniapp/src/screens/Ai.tsx | uiReportTitle |
 | `ai-new.footer` | text | apps/miniapp/src/screens/Ai.tsx | uiAiMake |
-| `ai-new.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
+| `ai-new.hint` | text | apps/miniapp/src/screens/Ai.tsx | uiAiSoon |
 | `ai-new.make-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiMake |
 | `ai-new.name-input` | input | apps/miniapp/src/screens/Ai.tsx | uiAiName |
 | `ai-new.name-input-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiName |
@@ -145,9 +145,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-new.tone` | text | apps/miniapp/src/screens/Ai.tsx | uiAiTone |
 | `ai-new.tone-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiTone |
 | `ai-new.tone-{value}` | button | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai-new.who-list` | text | apps/miniapp/src/screens/Ai.tsx | uiAiWho |
-| `ai-new.who-title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiWho |
-| `ai-new.who-{value}` | input | apps/miniapp/src/screens/Ai.tsx |  |
+| `ai-new.who` | text | apps/miniapp/src/screens/Ai.tsx | uiAiWho |
+| `ai-new.who-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiWho |
+| `ai-new.who-{value}` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.balance-chip` | text | apps/miniapp/src/screens/Ai.tsx | uiBalance |
 | `ai.hint` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHint |
 | `ai.history-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
@@ -156,6 +156,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai.kind-{slug}-desc` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.kind-{slug}-icon` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.kind-{slug}-make` | text | apps/miniapp/src/screens/Ai.tsx | uiAiMake |
+| `ai.kind-{slug}-soon` | text | apps/miniapp/src/screens/Ai.tsx | uiAiSoon |
 | `ai.kind-{slug}-title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.kinds` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |

@@ -160,6 +160,7 @@ export const Responses = {
   cardState: z.object({ pro: z.boolean(), designs: z.array(z.string()), videoFree: z.boolean() }),
   cardUnlock: z.object({ link: z.string().url(), stars: z.number().int().positive() }),
   cardJob: z.object({ state: z.enum(['queued', 'running', 'done', 'failed', 'rejected']), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean() }),
+  jobsAvailability: z.object({ kinds: z.object({ poem: z.boolean(), ai_image: z.boolean(), ai_video: z.boolean(), greeting_video: z.boolean() }) }),
   jobAccepted: z.object({ jobId: z.string().uuid(), created: z.boolean(), charged: z.number().int() }),
   job: z.object({
     id: z.string().uuid(), kind: z.enum(['poem', 'ai_image', 'ai_video', 'greeting_video']), state: z.enum(['queued', 'running', 'done', 'failed']),
@@ -248,7 +249,8 @@ export const OPS: Op[] = [
   { method: 'put', path: '/v1/me/age', tag: 'consent', summary: 'Declare the age band once; under13 wipes the account (blocked=true) and the session dies; a different band later is refused', auth: 'session', body: AgeBody, status: 200, response: Responses.age,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(409, 'AGE_ALREADY_SET') } },
   { method: 'post', path: '/v1/jobs', tag: 'jobs', summary: 'Start an AI or video job: price from the ledger, idempotent on idempotencyKey (a retry returns the same job and never charges twice), 20 per hour', auth: 'session', body: JobBody, status: 202, response: Responses.jobAccepted,
-    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_JOB'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+    errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'BAD_JOB'), ...E(409, 'INSUFFICIENT_POINTS', 'JOB_KEY_REUSED', 'KIND_UNAVAILABLE'), ...E(429, 'RATE_LIMITED'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/jobs/availability', tag: 'jobs', summary: 'Decision 94: which AI kinds the worker can serve now (poem, ai_image, ai_video, greeting_video); false = shown as coming soon and refused by POST /v1/jobs before any charge', auth: 'session', status: 200, response: Responses.jobsAvailability, errors: E(401, 'UNAUTHORIZED') },
   { method: 'get', path: '/v1/jobs', tag: 'jobs', summary: 'The caller\'s own jobs, newest first, keyset pagination (cursor = nextCursor of the previous page)', auth: 'session', query: JobsQuery, status: 200, response: Responses.jobList, errors: E(400, 'INVALID_QUERY') },
   { method: 'get', path: '/v1/jobs/:id/file', tag: 'jobs', summary: 'Download the image or video of one of the caller\'s finished jobs (another person\'s job, a job without a file or a swept file answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200,
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(503, 'NOT_CONFIGURED') } },
