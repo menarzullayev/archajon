@@ -668,10 +668,11 @@ export const kk: Record<Key, string> = {
   btnHowResults: "🏆 Нәтижелерді көру",
   // ARCHA.62: points in the bot chat
   ptsUnit: "ұпай",
-  ptsHome: "⭐ Менің ұпайларым\n\nБаланс: {bal}\n👥 Достардан: {n} шақыру, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Менің ұпайларым\n\nБаланс: {bal}\n👥 Шақырған достарың: {n} · олардан ұпай: {pts}\n{pro}{earn}\n\n{prices}",
   ptsProOn: "⭐ Pro: {date} дейін",
   ptsProOff: "⭐ Pro: қосылмаған",
-  ptsPricesLabel: "💳 Ұпай пакеттері (Stars):",
+  ptsEarnHint: "💡 Ұпай қалай алынады: досыңды шақыр (әрқайсысы үшін +{ref}), күнделікті марафонда жең немесе пакет сатып ал.",
+  ptsPricesLabel: "💳 Ұпай пакеттері (Telegram Stars):",
   btnPtsSpend: "🛍 Жұмсау",
   btnPtsBuy: "⭐ Ұпай сатып алу",
   btnPtsSend: "🎁 Досқа жіберу",

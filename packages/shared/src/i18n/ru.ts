@@ -669,10 +669,11 @@ export const ru: Record<Key, string> = {
   btnHowResults: "🏆 Смотреть результаты",
   // ARCHA.62: points in the bot chat
   ptsUnit: "б.",
-  ptsHome: "⭐ Мои баллы\n\nБаланс: {bal}\n👥 От друзей: приглашений {n}, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Мои баллы\n\nБаланс: {bal}\n👥 Приглашённых друзей: {n} · баллов от них: {pts}\n{pro}{earn}\n\n{prices}",
   ptsProOn: "⭐ Pro: до {date}",
   ptsProOff: "⭐ Pro: не включён",
-  ptsPricesLabel: "💳 Пакеты баллов (Stars):",
+  ptsEarnHint: "💡 Как получить баллы: пригласи друга (+{ref} за каждого), побеждай в ежедневном марафоне или купи пакет.",
+  ptsPricesLabel: "💳 Пакеты баллов (Telegram Stars):",
   btnPtsSpend: "🛍 Потратить",
   btnPtsBuy: "⭐ Купить баллы",
   btnPtsSend: "🎁 Отправить другу",

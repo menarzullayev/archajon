@@ -666,10 +666,11 @@ export const tr: Record<Key, string> = {
   btnHowResults: "🏆 Sonuçları gör",
   // ARCHA.62: points in the bot chat
   ptsUnit: "puan",
-  ptsHome: "⭐ Puanlarım\n\nBakiye: {bal}\n👥 Arkadaşlardan: {n} davet, {pts}\n{pro}\n\n{prices}",
+  ptsHome: "⭐ Puanlarım\n\nBakiye: {bal}\n👥 Davet ettiğin arkadaşlar: {n} · onlardan puan: {pts}\n{pro}{earn}\n\n{prices}",
   ptsProOn: "⭐ Pro: {date} tarihine kadar",
   ptsProOff: "⭐ Pro: etkin değil",
-  ptsPricesLabel: "💳 Puan paketleri (Stars):",
+  ptsEarnHint: "💡 Puan nasıl kazanılır: bir arkadaşını davet et (her biri için +{ref}), günlük maratonu kazan ya da paket satın al.",
+  ptsPricesLabel: "💳 Puan paketleri (Telegram Stars):",
   btnPtsSpend: "🛍 Harca",
   btnPtsBuy: "⭐ Puan satın al",
   btnPtsSend: "🎁 Arkadaşa gönder",
