@@ -525,7 +525,7 @@ export const uz = {
   uiCategoryLabel: "Toifa",
   uiCatPoints: "Ballar",
   uiCatMap: "Xarita",
-  uiYouAreHere: "Siz shu yerdasiz",
+  uiYouAreHere: "Sen shu yerdasan",
   uiGlobeTrees: "{n} ta archa",
   uiGlobeShow: "Reytingni ko'rish",
   uiGlobeHint: "Nuqtani bosing: shahar reytingi ochiladi",
