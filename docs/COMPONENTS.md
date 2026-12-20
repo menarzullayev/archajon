@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 192 |
+| button | 194 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 543 |
-| image | 70 |
+| text | 545 |
+| image | 71 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1179** |
+| **total** | **1184** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -175,9 +175,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `blocked.restricted-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobRestricted |
 | `blocked.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.title` | text | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
-| `board.empty` | text | apps/miniapp/src/screens/Board.tsx | uiBoardEmpty |
+| `board.create-button` | button | apps/miniapp/src/screens/Board.tsx | uiHomeCreate |
+| `board.empty` | text | apps/miniapp/src/screens/Board.tsx | uiBoardNoResults |
 | `board.empty-art` | image | apps/miniapp/src/screens/Board.tsx |  |
-| `board.empty-text` | text | apps/miniapp/src/screens/Board.tsx | uiBoardEmpty |
+| `board.empty-text` | text | apps/miniapp/src/screens/Board.tsx | uiBoardNoResults |
 | `board.how-button` | button | apps/miniapp/src/screens/Board.tsx | uiBoardHow |
 | `board.how-line` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `board.how-sheet` | sheet | apps/miniapp/src/screens/Board.tsx | uiBoardHow |
@@ -187,6 +188,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `board.my-rank-avatar` | image | apps/miniapp/src/screens/Board.tsx | uiYou |
 | `board.my-rank-text` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `board.my-rank-title` | text | apps/miniapp/src/screens/Board.tsx | uiYourRank |
+| `board.no-region` | text | apps/miniapp/src/screens/Board.tsx | uiBoardPickRegion |
+| `board.no-region-art` | image | apps/miniapp/src/screens/Board.tsx |  |
+| `board.no-region-text` | text | apps/miniapp/src/screens/Board.tsx | uiBoardPickRegion |
 | `board.period-{v}` | input | apps/miniapp/src/screens/Board.tsx |  |
 | `board.periods` | text | apps/miniapp/src/screens/Board.tsx | uiPeriodLabel |
 | `board.place-title` | text | apps/miniapp/src/screens/Board.tsx | uiPlaceRanking |
@@ -578,9 +582,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `globe.card-name` | text | apps/miniapp/src/screens/BoardGlobe.tsx |  |
 | `globe.card-stats` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiGlobeTrees |
 | `globe.card-you-badge` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiYouAreHere |
-| `globe.empty` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiBoardEmpty |
+| `globe.create-button` | button | apps/miniapp/src/screens/Board.tsx | uiHomeCreate |
+| `globe.empty` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiBoardNoResults |
 | `globe.empty-art` | image | apps/miniapp/src/screens/BoardGlobe.tsx |  |
-| `globe.empty-text` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiBoardEmpty |
+| `globe.empty-text` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiBoardNoResults |
 | `globe.hint` | text | apps/miniapp/src/screens/BoardGlobe.tsx | uiGlobeHint |
 | `globe.list` | text | apps/miniapp/src/screens/BoardGlobe.tsx |  |
 | `globe.row-bar` | text | apps/miniapp/src/screens/BoardGlobe.tsx |  |

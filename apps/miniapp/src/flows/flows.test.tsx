@@ -260,7 +260,7 @@ describe('home, profile and states', () => {
     expect(screen.queryByTestId('my-rank')).toBeNull(); // an answer without `me` shows no panel
     h.handler = route({ 'GET /v1/leaderboard': () => json({ category: 'friends', period: 'today', computedAt: null, entries: [] }) });
     fireEvent.click(screen.getByRole('radio', { name: "Do'stlar" }));
-    await screen.findByText("Reyting hali bo'sh");
+    await screen.findByText("Hozircha reytingda natijalar yo'q.");
   });
 });
 

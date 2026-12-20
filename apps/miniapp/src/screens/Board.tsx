@@ -103,8 +103,11 @@ export function Board() {
   const onMap = tab === 'map';
   const category: Category = tab === 'map' ? 'points' : tab;
   const regionPick = tab === 'region' && place !== null ? place : undefined;
-  const board = useBoard(category, period, boot.status === 'ready' && !onMap, regionPick);
+  // the region tab without a chosen region asks for no ranking: the pick is shown instead (owner decision 96)
   const me = useMe(boot.status === 'ready' && tab === 'region');
+  const regionGate = tab === 'region' && place === null;
+  const noRegion = regionGate && !!me.data && !me.data.region;
+  const board = useBoard(category, period, boot.status === 'ready' && !onMap && !(regionGate && !me.data?.region), regionPick);
   const navigate = useNavigate();
   if (boot.status === 'error' || boot.status === 'no-telegram') return <BootError boot={boot} retry={retry} />;
   const updated = board.data ? (board.data.computedAt ? t('uiBoardUpdated', { time: new Date(board.data.computedAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' }) }) : t('uiBoardLive')) : '';
@@ -114,17 +117,15 @@ export function Board() {
   return (
     <>
       <Screen name="board" title={t('uiLeaderboard')}>
-        {!onMap && (
-          <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} data-name="board.periods" className="glass-chip flex gap-1 rounded-full p-1">
+        <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} data-name="board.periods" className="glass-chip flex gap-1 rounded-full p-1">
             {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} data-name={`board.period-${v}`} className={TAB}>{t(k)}</Radio.Item>)}
           </Radio.Root>
-        )}
         <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} data-testid="board-tabs" data-name="board.tabs" className="-mx-4 flex flex-nowrap gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} data-name={`board.tab-${v}`} className={CHIP}>{t(k)}</Radio.Item>)}
         </Radio.Root>
         {onMap ? (
           <Suspense fallback={<Skeleton rows={3} />}>
-            <BoardGlobe onPick={(r) => { setPlace(r); setTab('region'); }} />
+            <BoardGlobe onPick={(r) => { setPlace(r); setTab('region'); }} emptyAction={<Button name="globe.create-button" variant="accent" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>} />
           </Suspense>
         ) : (
           <>
@@ -132,12 +133,21 @@ export function Board() {
               <span data-testid="board-updated" data-name="board.updated">{updated}</span>
               <button type="button" data-name="board.how-button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
             </div>
-            {tab === 'region' && place === null && me.data && !me.data.region && <Button name="board.region-pick-button" variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
             {pickedKey && <h2 className="m-0 font-heading text-base font-black" data-testid="place-ranking" data-name="board.place-title">{t('uiPlaceRanking', { name: t(pickedKey) })}</h2>}
-            {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState name="board.empty" text={t('uiBoardEmpty')} /> : (
+            {noRegion ? (
+              <EmptyState name="board.no-region" text={t('uiBoardPickRegion')}>
+                <Button name="board.region-pick-button" variant="accent" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>
+              </EmptyState>
+            ) : regionGate && me.error ? <ErrorState error={me.error} onRetry={() => void me.refetch()} />
+              : regionGate && me.isPending ? <Skeleton rows={5} />
+              : board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? (
+              <EmptyState name="board.empty" text={t('uiBoardNoResults')}>
+                <Button name="board.create-button" variant="accent" onClick={() => navigate('/create')}>{t('uiHomeCreate')}</Button>
+              </EmptyState>
+            ) : (
               <Rows entries={board.data!.entries} category={category} />
             )}
-            {board.data?.me && ownBoard && <MyRank me={board.data.me} category={category} />}
+            {board.data?.me && ownBoard && board.data.entries.length > 0 && <MyRank me={board.data.me} category={category} />}
           </>
         )}
       </Screen>

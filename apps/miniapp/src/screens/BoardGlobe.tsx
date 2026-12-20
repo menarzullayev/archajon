@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePlaces } from '../api/hooks.ts';
 import { dotLevel } from '../board/places.ts';
 import type { GlobePlace, GlobeScene } from '../board/globeScene.ts';
@@ -128,7 +128,8 @@ function PlaceCard({ place, you, onShow }: { place: GlobePlace; you: Region | nu
 }
 
 /** The night globe tab of the leaderboard (owner decision 38): one dot per region, tap a dot (or a row) to pick its ranking. City level only. */
-export function BoardGlobe({ onPick }: { onPick: (r: Region) => void }) {
+/** `emptyAction`: the button under the empty state (the page passes its own navigation). */
+export function BoardGlobe({ onPick, emptyAction }: { onPick: (r: Region) => void; emptyAction?: ReactNode }) {
   const { t } = useI18n();
   const q = usePlaces(true);
   const [mode, setMode] = useState<'globe' | 'list'>(() => globeMode({ webgl: hasWebgl(), reduced: reducedMotion() }));
@@ -136,7 +137,7 @@ export function BoardGlobe({ onPick }: { onPick: (r: Region) => void }) {
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   if (!q.data) return <Skeleton rows={3} />;
   const { places, me } = q.data;
-  if (places.length === 0) return <EmptyState name="globe.empty" text={t('uiBoardEmpty')} />;
+  if (places.length === 0) return <EmptyState name="globe.empty" text={t('uiBoardNoResults')}>{emptyAction}</EmptyState>;
   const chosen = places.find((p) => p.region === picked) ?? null;
   return (
     <section data-testid="globe" data-name="globe.section" aria-label={t('uiGlobeLabel')} className="flex flex-col gap-3">
