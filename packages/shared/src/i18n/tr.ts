@@ -429,7 +429,7 @@ export const tr: Record<Key, string> = {
   uiScreenModeAll: 'Her yerde',
   uiScreenModeOff: 'Kapalı',
   uiThemeLabel: "Açık tema",
-  uiLangNote: "Soru dilleri: uz, ru, en. Diğer dillerde sorular Özbekçe gösterilir.",
+  uiLangNote: "Sorular seçilen uygulama dilinde gösterilir; 7 dilin tamamı desteklenir.",
   uiDataTitle: "Verilerim",
   uiExportReq: "Verilerimi dışa aktar",
   uiExportReady: "Hazır",

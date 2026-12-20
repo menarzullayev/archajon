@@ -432,7 +432,7 @@ export const ru: Record<Key, string> = {
   uiScreenModeAll: 'Везде',
   uiScreenModeOff: 'Выкл',
   uiThemeLabel: "Светлая тема",
-  uiLangNote: "Язык вопросов: uz, ru, en. В остальных языках вопросы на узбекском.",
+  uiLangNote: "Вопросы показываются на выбранном языке приложения; поддерживаются все 7 языков.",
   uiDataTitle: "Мои данные",
   uiExportReq: "Экспорт данных",
   uiExportReady: "Готово",

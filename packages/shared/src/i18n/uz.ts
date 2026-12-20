@@ -432,7 +432,7 @@ export const uz = {
   uiScreenModeAll: 'Hamma joyda',
   uiScreenModeOff: "O'chiq",
   uiThemeLabel: "Yorug' mavzu",
-  uiLangNote: "Savollar tili: uz, ru, en. Qolgan tillarda savollar o'zbekcha.",
+  uiLangNote: "Savollar tanlangan ilova tilida chiqadi; 7 ta til qo'llab-quvvatlanadi.",
   uiDataTitle: "Ma'lumotlarim",
   uiExportReq: "Ma'lumotlarni eksport qilish",
   uiExportReady: "Tayyor",

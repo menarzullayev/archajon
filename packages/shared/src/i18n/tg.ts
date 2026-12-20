@@ -431,7 +431,7 @@ export const tg: Record<Key, string> = {
   uiScreenModeAll: 'Дар ҳама ҷо',
   uiScreenModeOff: 'Хомӯш',
   uiThemeLabel: "Мавзӯи рӯшан",
-  uiLangNote: "Забони саволҳо: uz, ru, en. Дар дигар забонҳо саволҳо бо ӯзбекӣ.",
+  uiLangNote: "Саволҳо бо забони интихобшудаи барнома нишон дода мешаванд; ҳамаи 7 забон дастгирӣ мешаванд.",
   uiDataTitle: "Маълумоти ман",
   uiExportReq: "Содироти маълумот",
   uiExportReady: "Тайёр",

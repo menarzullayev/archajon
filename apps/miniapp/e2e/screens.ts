@@ -9,6 +9,9 @@ const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
 const LONG_TREE = { ...TREE, title: 'Новогодняя ёлка Александры Константиновны', ownerName: 'Александра', guessCount: 5,
   ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Александра-Константиновна', score: 10, slot: 1 }, { displayName: 'Jasur', score: 7, slot: 2 }, { displayName: 'Malika', score: 5, slot: 3 }, { displayName: 'Anonim', score: 3, slot: 4 }] };
 const OWNER_TREE = { ...LONG_TREE, ornaments: LONG_TREE.ornaments.map((o, i) => ({ id: 100 + i, ...o })) };
+/** The API never sends 5 friends with the plain level (levelFor(5) = silver): the achievements screen gets a consistent plain tree with 2 friends.
+ *  A silver tree would open the tier moment on the home screen first. */
+const ACH_TREE = { ...LONG_TREE, guessCount: 2 };
 const BOARD = { category: 'points', period: 'today', computedAt: '2026-12-15T10:05:00Z', me: { rank: 12, score: 3, treeId: TREE_ID.replace('1111', '2222'), title: 'Anvarning archasi', listed: true }, entries: [
   { rank: 1, treeId: TREE_ID, title: 'Новогодняя ёлка Александры Константиновны', level: 'plain', ownerName: 'Александра', guessCount: 12, isMe: false },
   { rank: 2, treeId: TREE_ID.replace('1111', '2222'), title: 'Anvarning archasi', level: 'plain', ownerName: 'Anvar', guessCount: 9, isMe: true },
@@ -54,10 +57,10 @@ const EXTRA: Record<string, { status?: number; json: unknown }> = {
 // the profile page is grouped rows now (Stitch 53): pick a row by its Uzbek label, in the order the tests used to count them
 const PROFILE_ROWS: Key[] = ['uiWalletTitle', 'uiAiTitle', 'uiAchTitle', 'uiRegionTitle', 'uiLanguage', 'uiDataTitle', 'uiHelpTitle', 'uiAboutTitle', 'uiBlockedTitle'];
 const rowLabel = async (p: Page, row: number) => DICTS[(await p.locator('html').getAttribute('lang')) as Lang][PROFILE_ROWS[row]!]; // the row text in the page's own language
-const profileRow = (row: number | null, ready: string) => async (p: Page) => {
+const profileRow = (row: number | null, ready: string, tree: typeof LONG_TREE = LONG_TREE) => async (p: Page) => {
   await onboarded(p);
   await p.addInitScript(() => localStorage.setItem('archajon.jobs', '["j1"]'));
-  await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } });
+  await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: tree } });
   await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor();
   await p.locator('nav a').nth(4).click();
   if (row !== null) {
@@ -100,7 +103,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'transactions', open: afterWallet(5, 'main ul li') },
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('heading', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiAiHistory, level: 1 }).waitFor(); await p.getByRole('listitem').first().waitFor(); } }, // the hub's cards are list items too: wait for the history title first
-  { name: 'achievements', open: profileRow(2, 'main ul li') },
+  { name: 'achievements', open: profileRow(2, 'main ul li', ACH_TREE) },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
   { name: 'workshop', night: true, open: async (p) => { await profileRow(4, '[role=radio]')(p); const lang = (await p.locator('html').getAttribute('lang')) as Lang; await p.locator('main').getByRole('button', { name: new RegExp(`^${DICTS[lang].uiWorkshopTitle}`) }).click(); await p.getByTestId('workshop-preview').waitFor(); } },
