@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 198 |
+| button | 199 |
 | link | 11 |
 | input | 44 |
 | switch | 8 |
 | tab | 1 |
-| text | 571 |
+| text | 574 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1221** |
+| **total** | **1225** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1099,6 +1099,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.gift-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyGift |
 | `tasks.hint` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksNote |
 | `tasks.invite-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
+| `tasks.invite-reward` | text | apps/miniapp/src/screens/Tasks.tsx | uiRefInviteReward |
 | `tasks.invite-sheet` | sheet | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
 | `tasks.invite-sheet-close` | button | apps/miniapp/src/screens/Tasks.tsx | uiClose |
 | `tasks.invite-sheet-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
@@ -1120,9 +1121,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.screen` | screen | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-bar` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.task-board-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskOpenBoard |
 | `tasks.task-claim-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskClaim |
 | `tasks.task-claimed-chip` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskClaimed |
 | `tasks.task-done-icon` | image | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.task-hint` | text | apps/miniapp/src/screens/Tasks.tsx |  |
+| `tasks.task-how` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-open-icon` | image | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-progress` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-reward` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskGot |

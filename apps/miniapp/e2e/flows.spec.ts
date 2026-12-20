@@ -194,8 +194,14 @@ test('tasks: Home shows the gift button, one tap opens the screen with gift, thr
   await expect(page.getByTestId('task-guess_1')).toHaveAttribute('data-state', 'claimable');
   await expect(page.getByTestId('task-friends_guessed_3')).toHaveAttribute('data-state', 'open');
   await expect(page.getByTestId('task-wish_1')).toHaveAttribute('data-state', 'claimed');
+  await expect(page.getByTestId('task-guess_1')).toContainText("1 ta do'stingning archasidagi savollarga javob ber");
+  await expect(page.getByTestId('task-guess_1')).toContainText('Qanday bajaraman?');
+  await expect(page.getByTestId('task-guess_1').getByRole('button', { name: 'Reytingni ochish' })).toBeVisible();
   const ref = page.getByTestId('referrals');
   await expect(ref).toContainText('12'); await expect(ref).toContainText('5'); await expect(ref).toContainText('Faqat sonlar');
+  await expect(ref).toContainText('Archangni yechganlar');
+  await expect(ref.getByRole('button', { name: "Do'stlarni taklif qilish" })).toBeVisible();
+  await expect(ref.locator('[data-name="tasks.invite-reward"]')).toContainText('1 ball');
 });
 
 test('gift: one claim sends one POST even on a double tap, shows the points and the claimed state', async ({ page }) => {
