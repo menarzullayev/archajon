@@ -88,6 +88,8 @@ export const Responses = {
   lookSpend: z.object({ charged: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }),
   questions: z.object({ questions: z.array(z.object({ id: z.number().int(), body: z.string(), options: z.array(z.string()) })) }),
   treeCreated: z.object({ id: treeId }),
+  linkLetterCreated: z.object({ id: z.number().int(), code: z.string(), expiresAt: z.string(), remaining: z.number().int().nullable(), duplicate: z.boolean() }),
+  linkLetters: z.object({ received: z.array(z.record(z.string(), z.unknown())), sent: z.array(z.record(z.string(), z.unknown())) }),
   exportSent: z.object({ sent: z.literal(true) }),
   tree,
   treeEdited: z.object({ id: treeId, title: z.string() }),
@@ -222,6 +224,7 @@ export const Responses = {
   ok,
 };
 
+const LinkLetterBody = z.object({ body: z.string().min(1).max(2000), anonymous: z.boolean() });
 const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
 
@@ -319,6 +322,9 @@ export const OPS: Op[] = [
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_READY'), ...E(410, 'EXPORT_EXPIRED'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'post', path: '/v1/me/export/:id/send', tag: 'account', summary: 'Send a ready export to the caller\'s bot chat as archajon-data.json (decision 90)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.exportSent,
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_READY', 'BOT_CHAT_UNAVAILABLE'), ...E(410, 'EXPORT_EXPIRED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'SEND_FAILED'), ...E(503, 'NOT_CONFIGURED') } },
+  { method: 'post', path: '/v1/link-letters', tag: 'letters', summary: 'Write a letter by link (decision 97): text 10-500 characters, no links; the answer has the code of the link', auth: 'session', body: LinkLetterBody, status: 201, response: Responses.linkLetterCreated,
+    errors: { ...E(400, 'INVALID_BODY'), ...E(422, 'TOO_SHORT', 'TOO_LONG', 'HAS_LINK', 'TEXT_BLOCKED'), ...E(429, 'LETTER_LIMIT_DAY', 'LINK_PENDING_LIMIT'), ...E(503, 'FEATURE_PAUSED') } },
+  { method: 'get', path: '/v1/link-letters', tag: 'letters', summary: 'My letters by link: the ones I sent and the ones I received', auth: 'session', status: 200, response: Responses.linkLetters },
   { method: 'post', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Post an anonymous secret in a group the bot confirmed the caller is in', auth: 'session', params: { chatId: 'integer' }, body: SecretBody, status: 201, response: Responses.secretCreated,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_MEMBER'), ...E(404, 'FEATURE_OFF'), ...E(429, 'RATE_LIMITED') } },
   { method: 'get', path: '/v1/groups/:chatId/secrets', tag: 'secrets', summary: 'Open secrets of a group (never the author)', auth: 'session', params: { chatId: 'integer' }, status: 200, response: Responses.secrets,
