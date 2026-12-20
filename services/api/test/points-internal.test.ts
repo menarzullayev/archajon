@@ -127,8 +127,21 @@ describe('GET /internal/users/:id/marathon (today, in the person\'s own cohort)'
   it('rejects a bad kind or page, an unknown person; needs the signature', async () => {
     await mkUser(env, 1);
     for (const q of ['', '?kind=all', '?kind=guesses&page=0', '?kind=guesses&page=11']) expect((await internalCall(env, 'GET', `/internal/users/1/marathon${q}`)).status, q).toBe(400);
-    expect((await internalCall(env, 'GET', '/internal/users/999/marathon?kind=guesses')).status).toBe(404);
     expect((await call(env, 'GET', '/internal/users/1/marathon?kind=guesses')).status).toBe(401);
+  });
+  it('a bot-only person (no core.users row yet) gets the Tashkent standings with me: null, not a 404', async () => {
+    const a = await mkUser(env, 1, 'Ali'); const ta = await mkTree(env, a);
+    await guessers(a, ta, 2, 100);
+    const r = await internalCall(env, 'GET', '/internal/users/999/marathon?kind=guesses');
+    expect(r.status).toBe(200);
+    expect(rows(r)).toEqual([[1, 'Ali', 2, false]]);
+    expect(r.json).toMatchObject({ kind: 'guesses', page: 1, pages: 1, total: 1, me: null });
+    expect((await internalCall(env, 'GET', '/internal/users/999/marathon?kind=invites')).json).toMatchObject({ kind: 'invites', rows: [], me: null });
+  });
+  it('a deleted person stays 404', async () => {
+    await mkUser(env, 3);
+    await env.admin`update core.users set deleted_at = now() where id = 3`;
+    expect((await internalCall(env, 'GET', '/internal/users/3/marathon?kind=guesses')).status).toBe(404);
   });
   it('the day is the person\'s local day: a guess made before the local midnight does not count today', async () => {
     const a = await mkUser(env, 1, 'Ali'); const ta = await mkTree(env, a);

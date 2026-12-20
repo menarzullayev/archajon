@@ -215,6 +215,7 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
         } else if (what === 'rules') s = rules(l);
         else s = await home(l, uid);
       } catch (e) {
+        console.error('points screen failed:', what || 'home', e instanceof PointsError ? e.code : e instanceof Error ? e.name : 'unknown');
         const to = what === 'ask' || what === 'buy' ? 'pts:spend' : what === 'pack' ? 'pts:packs' : what === 'amt' ? 'pts:send' : 'pts:home';
         s = { text: t(l, e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : e instanceof PointsError && e.code === 'FEATURE_PAUSED' ? 'errFeatureOff' : 'ptsError'), buttons: retry(l, cb.data, to) };
       }
