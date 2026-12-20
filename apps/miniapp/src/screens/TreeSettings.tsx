@@ -1,5 +1,4 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -13,15 +12,16 @@ import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
-import { ChoiceRow, Field } from '../ui/Option.tsx';
+import { Field } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { titleOk } from '../flows/draft.ts';
-import { ConfirmDialog, DangerButton } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, GlassChoice, GlassChoiceGroup } from './profile/parts.tsx';
 
 const VIS_KEYS: Record<Visibility, Key> = { link: 'uiVisLink', unlisted: 'uiVisUnlisted', closed: 'uiVisClosed' };
 
-/** Stitch 13 + 23: rename (PATCH), who can guess (visibility adapter), delete with confirmation (DELETE). */
+/** Stitch 13 + 23: rename (PATCH), who can guess (visibility adapter), delete with confirmation (DELETE).
+ *  Owner decision 36: the rename sits on a glass panel, Save is the one gold button, the picks are glass rows, delete is a red outline. */
 export function TreeSettings() {
   const { t } = useI18n();
   const navigate = useNavigate();
@@ -55,12 +55,14 @@ export function TreeSettings() {
           const shown = title ?? d.title;
           return (
             <>
-              <Field id="tree-title" label={t('uiRenameTree')} hint={t('uiTitleHint')} counter={`${[...shown].length}/32`} value={shown} maxLength={32} onChange={(e) => setTitle(e.target.value)} />
-              <Button variant="primary" disabled={!titleOk(shown) || shown.trim() === d.title || rename.isPending} onClick={() => rename.mutate(shown)}>{t('uiSave')}</Button>
+              <section className="glass-panel page-in flex flex-col p-4">
+                <Field id="tree-title" label={t('uiRenameTree')} hint={t('uiTitleHint')} counter={`${[...shown].length}/32`} value={shown} maxLength={32} onChange={(e) => setTitle(e.target.value)} />
+              </section>
+              <Button variant="accent" disabled={!titleOk(shown) || shown.trim() === d.title || rename.isPending} onClick={() => rename.mutate(shown)}>{t('uiSave')}</Button>
               <h2 className="mt-3 text-h4">{t('uiVisibility')}</h2>
-              <Radio.Root value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)} aria-label={t('uiVisibility')} className="flex flex-col gap-2">
-                {VISIBILITIES.map((v) => <ChoiceRow key={v} value={v}>{t(VIS_KEYS[v])}</ChoiceRow>)}
-              </Radio.Root>
+              <GlassChoiceGroup label={t('uiVisibility')} value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)}>
+                {VISIBILITIES.map((v) => <GlassChoice key={v} value={v}>{t(VIS_KEYS[v])}</GlassChoice>)}
+              </GlassChoiceGroup>
               <div className="mt-3"><DangerButton onClick={() => setAsk(true)}>{t('uiDeleteTree')}</DangerButton></div>
               <ConfirmDialog open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')} warn={t('uiDeleteTreeWarn', { n: d.guessCount })} onConfirm={() => remove.mutate()} busy={remove.isPending} />
             </>

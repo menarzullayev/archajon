@@ -73,3 +73,7 @@
 .reward-disc { background: radial-gradient(circle, color-mix(in oklab, var(--c-accent) 34%, transparent) 0%, transparent 70%); }
 /* an earned achievement tile: gold edge and glow */
 .glass-panel.achv-got { border-color: var(--c-accent); box-shadow: 0 0 22px var(--c-glow), var(--look-panel-shadow); }
+/* Account, tasks and tree settings (owner decision 36): the daily gift card glows gold; the destructive actions are a red outline on the glass, never gold.
+   Unlayered, so the glass shorthands and the look's borders cannot win over them. */
+.glass-panel.gift-glow { border-color: color-mix(in oklab, var(--c-accent) 55%, transparent); box-shadow: var(--look-panel-shadow), 0 0 28px var(--c-glow); }
+.glass-danger { background: color-mix(in oklab, var(--c-danger) 10%, transparent); border: 2px solid var(--c-danger); color: var(--c-danger); -webkit-backdrop-filter: blur(var(--look-chip-blur)); backdrop-filter: blur(var(--look-chip-blur)); }
