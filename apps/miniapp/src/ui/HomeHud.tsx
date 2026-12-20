@@ -1,5 +1,5 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from './Radio.tsx';
 import * as Switch from '@radix-ui/react-switch';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -35,7 +35,7 @@ function Round({ name, label, onClick, badge, children, testId }: { name: string
       className="press glass-chip relative grid h-11 w-11 place-items-center rounded-full text-ink">
       {children}
       <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
-      {badge ? <span aria-hidden className="absolute -top-1 -right-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
+      {badge ? <span aria-hidden className="absolute -top-1 -end-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge > 99 ? '99+' : badge}</span> : null}
     </button>
   );
 }
@@ -110,12 +110,12 @@ export function HomeHud({ ready, name, photo, onCreate }: { ready: boolean; name
 
   return (
     <>
-      <div data-testid="hud-left" className="pointer-events-auto absolute top-2 left-edge z-20 flex flex-col gap-2">
+      <div data-testid="hud-left" className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-2">
         <Round name="hud.sfx-button" label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => sfx.toggle()}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
         <Round name="hud.music-button" label={t('uiMusicLabel')} testId="hud-music" onClick={() => { audio.unlock(); setOpen('music'); }}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
         <Round name="hud.lang-button" label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
       </div>
-      <div data-testid="hud-right" className="pointer-events-auto absolute top-2 right-edge z-20 flex flex-col items-end gap-2">
+      <div data-testid="hud-right" className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-2">
         <div className="glass-chip flex h-11 items-center rounded-full p-1">
           <button type="button" aria-label={t('uiProfileHubTitle')} data-testid="hud-profile" data-name="hud.profile-button" onClick={() => { sfx.tap(); ready ? go('/profile') : setOpen('needTree'); }} className="press rounded-full">
             {photo && photoOk ? <img data-name="hud.profile-photo" src={photo} alt="" width={34} height={34} onError={() => setPhotoOk(false)} className="h-[34px] w-[34px] rounded-full object-cover" /> : <BaubleAvatar regName="hud.profile-avatar" name={name} size={34} />}

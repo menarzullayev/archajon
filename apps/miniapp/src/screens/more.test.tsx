@@ -280,7 +280,7 @@ describe('region and data', () => {
     const r = mount('/region');
     fireEvent.click(await screen.findByRole('radio', { name: 'Samarqand' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
-    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/profile'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: 'samarqand' });
   });
   it('ARCHA.57 G7: "Boshqa" clears the saved region (PUT region null); with no saved region it sends nothing', async () => {
@@ -288,8 +288,26 @@ describe('region and data', () => {
     const r = mount('/region');
     fireEvent.click(await screen.findByRole('radio', { name: 'Boshqa' }));
     fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
-    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/profile'));
     expect(calls.find((c) => c.method === 'PUT')!.body).toEqual({ region: null });
+  });
+  it('Tayyor stays disabled in Uzbekistan until a region or "Boshqa" is chosen (owner decision 86)', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
+    mount('/region');
+    expect((await screen.findByRole('button', { name: 'Tayyor' }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: 'Boshqa' }));
+    expect((screen.getByRole('button', { name: 'Tayyor' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+  it('the region list sits under the country list, the time zone row comes last, and the labels are short', async () => {
+    h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
+    mount('/region');
+    const country = await screen.findByRole('radio', { name: /zbekiston/ });
+    const first = screen.getByRole('radio', { name: 'Toshkent shahri' });
+    const zone = document.querySelector('[data-name="region.zone-panel"]')!;
+    expect(country.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(first.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'Namangan' })).toBeTruthy();
+    expect(screen.queryByText('Namangan viloyati')).toBeNull();
   });
   it('region: a foreign country hides the Uzbek region list and sends nothing', async () => {
     h.handler = route({ 'GET /v1/me': () => json({ id: 7, firstName: 'A', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false }) });
@@ -297,7 +315,7 @@ describe('region and data', () => {
     fireEvent.click(await screen.findByRole('radio', { name: /Qozog/ }));
     expect(screen.queryByRole('radio', { name: 'Samarqand' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Tayyor' }));
-    await waitFor(() => expect(r.state.location.pathname).toBe('/board'));
+    await waitFor(() => expect(r.state.location.pathname).toBe('/profile'));
     expect(calls.find((c) => c.method === 'PUT')).toBeUndefined();
   });
   it('account deletion is two steps (ask, confirm) and a pending one can be cancelled', async () => {

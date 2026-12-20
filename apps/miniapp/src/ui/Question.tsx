@@ -1,4 +1,4 @@
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from './Radio.tsx';
 import { haptic } from '../telegram/index.ts';
 import { Card } from './Card.tsx';
 import { Chip } from './Chip.tsx';

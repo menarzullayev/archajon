@@ -1,5 +1,5 @@
 import * as Checkbox from '@radix-ui/react-checkbox';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from './Radio.tsx';
 import type { ReactNode } from 'react';
 
 const LETTERS = 'ABCDEFGH';
@@ -33,7 +33,7 @@ export function Field({ id, label, hint, counter, name, ...p }: { id: string; la
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} data-name={name && `${name}-label`} className="font-semibold">{label}</label>
       <input id={id} aria-describedby={hint ? `${id}-hint` : undefined} {...p} data-name={name} className="min-h-(--size-input) w-full rounded-(--radius-base) border border-primary bg-surface px-4 text-lg outline-none focus-visible:border-accent disabled:opacity-60 aria-[invalid=true]:border-danger" />
-      {(hint || counter) && <div className="flex justify-between gap-3 text-sm text-muted">{hint && <span id={`${id}-hint`} data-name={name && `${name}-hint`}>{hint}</span>}{counter && <span aria-hidden className="ml-auto">{counter}</span>}</div>}
+      {(hint || counter) && <div className="flex justify-between gap-3 text-sm text-muted">{hint && <span id={`${id}-hint`} data-name={name && `${name}-hint`}>{hint}</span>}{counter && <span aria-hidden className="ms-auto">{counter}</span>}</div>}
     </div>
   );
 }

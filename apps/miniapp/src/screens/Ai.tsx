@@ -1,5 +1,5 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
+import { Radio } from '../ui/Radio.tsx';
 import { useInfiniteQuery, useMutation, useQuery } from '@tanstack/react-query';
 import { POINT_COSTS } from '@archajon/shared/prices';
 import { useEffect, useState } from 'react';

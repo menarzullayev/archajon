@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 189 |
+| button | 190 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 539 |
+| text | 540 |
 | image | 72 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1174** |
+| **total** | **1176** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -889,6 +889,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.preferences-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.region-row` | button | apps/miniapp/src/screens/Account.tsx | uiRegionTitle |
 | `profile.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
+| `profile.settings-row` | button | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |
 | `profile.subtitle` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.title` | text | apps/miniapp/src/screens/Account.tsx | uiProfileHubTitle |
 | `profile.wallet-row` | button | apps/miniapp/src/screens/Account.tsx | uiWalletTitle |
@@ -964,6 +965,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.native-button-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.privacy-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.screen-mode-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenModeHint |
 | `settings.screen-mode-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiScreenMode |
 | `settings.screen-mode-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen-mode-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
