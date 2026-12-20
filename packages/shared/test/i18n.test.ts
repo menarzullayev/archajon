@@ -27,8 +27,8 @@ describe('i18n: one source for the bot and the Mini App', () => {
   });
   it('ru, en, kk, tg, tr and ar are real translations, not a copy of uz (no fallback spread)', () => {
     for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
-      // uiTreeYou: 'Sen ({name})' is the same word in Turkish and Uzbek
-      const same = keys.filter((k) => k !== 'btnVideo' && k !== 'uiShareTelegram' && !(l === 'tr' && k === 'uiTreeYou') && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
+      // uiTreeYou: 'Sen ({name})' is the same word in Turkish and Uzbek; the Namangan place name is written the same in Uzbek, English and Turkish
+      const same = keys.filter((k) => k !== 'btnVideo' && k !== 'uiShareTelegram' && k !== 'uiRegion_namangan' && !(l === 'tr' && k === 'uiTreeYou') && t(l, k) === t('uz', k) && /\p{L}{4,}/u.test(t(l, k)));
       expect(same, l).toEqual([]);
     }
   });
