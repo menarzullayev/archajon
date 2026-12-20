@@ -29,6 +29,8 @@ Har topicning nomida versiya bor. Sxema o'zgarsa `docs/shared/events.schema.json
 | payment.refunded.v1 | ledger (`app.ts`) | worker |
 | refund.rejected.v1 | ledger (`app.ts`) | worker |
 | gift.refunded.v1 | db (0017) | worker |
+| gift_link.claimed.v1 | ledger (app.ts) | worker |
+| gift_link.refunded.v1 | db (0065) | worker |
 | letter.unlock_paid.v1 | ledger (`app.ts`, ARCHA.63) | worker (`core.unlock_letters_paid`) |
 | job.finished.v1 | worker (`runner.ts`) | worker |
 

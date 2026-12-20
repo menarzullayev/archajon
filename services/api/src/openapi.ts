@@ -404,7 +404,7 @@ export const OPS: Op[] = [
     response: z.object({ amount: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }),
     errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND', 'GIFT_NOT_FOUND'), ...E(409, 'GIFT_CLAIMED'), ...E(410, 'GIFT_EXPIRED'), ...E(422, 'GIFT_SELF'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
   { method: 'get', path: '/internal/gifts/:code', tag: 'internal', summary: 'decision 92 A: what a gift link is worth and whether it is still open (bot, HMAC)', auth: 'hmac', params: { code: 'string' }, status: 200,
-    response: z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() }),
+    response: z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string(), fromUserId: z.number().int(), toUserId: z.number().int().nullable() }),
     errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'GIFT_NOT_FOUND') } },
   { method: 'get', path: '/v1/me/gifts', tag: 'billing', summary: 'Decision 53: the gifts on the caller\'s own tree (newest first, at most 50) with the caller\'s reply to each; the sender is never in the answer', auth: 'session', status: 200, response: Responses.gifts },
   { method: 'post', path: '/v1/me/gifts/:id/reply', tag: 'billing', summary: 'Decision 53: the receiver answers a gift once, 1-200 characters, checked against the text blocklist; the sender gets a chat notification (kind gift_reply) and is never revealed to the receiver', auth: 'session', params: { id: 'uuid' }, body: GiftReplyBody, status: 201, response: Responses.giftReplied,

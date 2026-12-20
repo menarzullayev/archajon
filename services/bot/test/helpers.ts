@@ -121,9 +121,9 @@ export class FakeApi implements ApiPort {
   events: { userId: number; name: string; props: Record<string, unknown> }[] = [];
   async setLanguage(userId: number, lang: string) { this.languages.push({ userId, lang }); return this.status.has(userId); }
   async setNotifications(userId: number, on: boolean) { this.switches.push({ userId, on }); return this.status.has(userId); }
-  sources: { userId: number; src: string }[] = [];
+  sources: { userId: number; src: string; referrerId?: number }[] = [];
   failSource = false;
-  async recordSource(userId: number, src: string) { if (this.failSource) throw new Error('api down'); this.sources.push({ userId, src }); return true; }
+  async recordSource(userId: number, src: string, referrerId?: number) { if (this.failSource) throw new Error('api down'); this.sources.push({ userId, src, ...(referrerId !== undefined ? { referrerId } : {}) }); return true; }
   playersN = 0;
   playersCalls = 0;
   playersFail = false;
@@ -210,7 +210,9 @@ export class FakePoints implements PointsPort {
     return r;
   }
   async claimGift(userId: number, code: string) { return this.go('claimGift', [userId, code], { amount: 5, balance: 12, duplicate: false }); }
-  async giftInfo(code: string) { return this.go('giftInfo', [code], { amount: 5, status: 'open' as const, expiresAt: '2027-01-08T00:00:00.000Z' }); }
+  /** a test sets this to answer the friend's view (own, taken, expired); null = an open link from someone else */
+  giftAnswer: { amount: number; status: 'open' | 'claimed' | 'expired'; expiresAt: string; fromUserId: number; toUserId: number | null } | null = null;
+  async giftInfo(code: string) { return this.go('giftInfo', [code], this.giftAnswer ?? { amount: 5, status: 'open' as const, expiresAt: '2027-01-08T00:00:00.000Z', fromUserId: 1, toUserId: null }); }
   async rating(userId: number, kind: MarathonKind, page: number) { return this.go('rating', [userId, kind, page], { ...this.ratings[kind], page }); }
 }
 

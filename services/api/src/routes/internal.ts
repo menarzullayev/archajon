@@ -15,7 +15,7 @@ import { AGE_BANDS } from './consent.ts';
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
-export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE) });
+export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE), referrerId: z.number().int().positive().optional() });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
 const Id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 /** ARCHA.63: what the bot may ask about a person's letters (one door, one op per call; the person is named in the path, the HMAC says the bot is asking). */
@@ -147,7 +147,8 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   app.post('/internal/users/:id/source', async (c) => {
     const uid = userId(c);
     const b = await json(c, SourceBody);
-    const [r] = await sql<{ recorded: boolean }[]>`select core.record_source(${uid}, ${b.src}) as recorded`;
+    // decision 102 A: ref_<id> also carries the inviter (kept only with the first start, and only for a person without an account yet)
+    const [r] = await sql<{ recorded: boolean }[]>`select core.record_start(${uid}, ${b.src}, ${b.referrerId ?? null}) as recorded`;
     return c.json({ recorded: r!.recorded });
   });
 

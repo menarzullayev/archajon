@@ -18,7 +18,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   await page.getByTestId('topic-list').getByRole('button', { name: /^Do'stlar/ }).click();
   await expect(page.getByRole('heading', { name: 'Savol 1 / 10' })).toBeFocused(); // focus moves to the new screen's title
   await page.getByRole('radio', { name: 'b' }).click();
-  await page.getByRole('button', { name: 'Keyingi' }).click();
+  await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click();
   await expect(page.getByRole('heading', { name: 'Savol 2 / 10' })).toBeVisible();
 
   await page.reload(); // the Mini App is closed and reopened: the draft is still there
@@ -27,7 +27,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   for (let n = 2; n <= 10; n++) {
     await expect(page.getByRole('progressbar', { name: `Savol ${n} / 10` })).toBeVisible();
     await page.getByRole('radio', { name: 'c' }).click();
-    await page.getByRole('button', { name: 'Keyingi' }).click();
+    await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click();
   }
   await expect(page.getByRole('heading', { name: 'Archangga nom ber' })).toBeVisible(); // the name step (Stitch 13); the tree preview moved to the ready screen
   await expect(page.getByRole('button', { name: 'Archani yaratish' })).toBeDisabled();
@@ -67,12 +67,12 @@ test('guess flow from a friend deep link: greeting, questions, hidden name, resu
     [`POST /v1/trees/${TREE_ID}/guess`]: { status: 201, json: { score: 8, correctAnswers: [], level: 'plain', guessCount: 3 } },
   });
   await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
-  await expect(page.getByRole('heading', { name: 'Anvarning archasiga xush kelibsan!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Anvar archasiga xush kelibsan!' })).toBeVisible();
   await page.getByRole('button', { name: 'Boshlash' }).click();
   for (let n = 1; n <= 10; n++) {
     await expect(page.getByRole('heading', { name: `Savol ${n} / 10` })).toBeVisible();
     await page.getByRole('radio', { name: 'd' }).click();
-    await page.getByRole('button', { name: 'Keyingi' }).click();
+    await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click();
   }
   await expect(page.getByLabel('Shar ustidagi isming')).toHaveValue('Dilnoza');
   await page.getByRole('checkbox', { name: 'Ismimni yashirish' }).click();
@@ -287,7 +287,7 @@ test('guess result: the streak and today\'s task progress appear from the server
   });
   await page.goto(`/${launchHash(`tree_${TREE_ID}`)}`);
   await page.getByRole('button', { name: 'Boshlash' }).click();
-  for (let n = 1; n <= 10; n++) { await page.getByRole('radio', { name: 'd' }).click(); await page.getByRole('button', { name: 'Keyingi' }).click(); }
+  for (let n = 1; n <= 10; n++) { await page.getByRole('radio', { name: 'd' }).click(); await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click(); }
   await page.getByRole('button', { name: 'Sharimni osish' }).click();
   await expect(page.getByText('Ketma-ket kunlar: 2')).toBeVisible();
   await expect(page.getByTestId('result-tasks')).toContainText('Bugungi vazifalar: 2/3');

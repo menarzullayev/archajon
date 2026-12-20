@@ -205,10 +205,10 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
   app.get('/v1/gifts/:code', async (c) => {
     const code = c.req.param('code');
     if (!GIFT_CODE.test(code)) return c.json({ error: 'GIFT_NOT_FOUND' }, 404);
-    const [g] = await sql<{ amount: number; status: 'open' | 'claimed' | 'expired'; expires_at: Date }[]>`select amount, status, expires_at from ledger.gift_links where code = ${code}`;
+    const [g] = await sql<{ amount: number; status: 'open' | 'claimed' | 'expired'; expires_at: Date; from_user: number; to_user: number | null }[]>`select amount, status, expires_at, from_user, to_user from ledger.gift_links where code = ${code}`;
     if (!g) return c.json({ error: 'GIFT_NOT_FOUND' }, 404);
     const status = g.status === 'open' && new Date(g.expires_at).getTime() <= Date.now() ? 'expired' : g.status;
-    return c.json({ amount: g.amount, status, expiresAt: new Date(g.expires_at).toISOString() });
+    return c.json({ amount: g.amount, status, expiresAt: new Date(g.expires_at).toISOString(), fromUserId: Number(g.from_user), toUserId: g.to_user === null ? null : Number(g.to_user) });
   });
 
   app.post('/v1/gifts/:code/claim', async (c) => {
@@ -217,7 +217,12 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (!b || !GIFT_CODE.test(code)) return bad(c);
     const [r] = await sql.begin(async (tx) => {
       const out = await tx<{ gift_amount: number; gift_balance: string; gift_duplicate: boolean }[]>`select * from ledger.claim_gift_link(${code}, ${b.userId})`;
-      if (!out[0]!.gift_duplicate) await emitPoints(tx, b.userId, out[0]!.gift_amount, Number(out[0]!.gift_balance), 'gift_claim');
+      if (!out[0]!.gift_duplicate) {
+        await emitPoints(tx, b.userId, out[0]!.gift_amount, Number(out[0]!.gift_balance), 'gift_claim');
+        // decision 102 B: the sender is told that the gift was taken (no identity of the claimer)
+        const [from] = await tx<{ from_user: number }[]>`select from_user from ledger.gift_links where code = ${code}`;
+        await emit(tx, 'gift_link.claimed.v1', { code, fromUserId: Number(from!.from_user), amount: out[0]!.gift_amount });
+      }
       return out;
     });
     return c.json({ amount: r!.gift_amount, balance: Number(r!.gift_balance), duplicate: r!.gift_duplicate });

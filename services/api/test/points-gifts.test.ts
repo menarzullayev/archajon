@@ -71,7 +71,7 @@ describe('POST /internal/users/:id/gifts/:code/claim (the friend takes it)', () 
 describe('GET /internal/gifts/:code (what a link is worth)', () => {
   it('shows the amount, the status and the time; an unknown code is 404', async () => {
     const r = await internalCall(env, 'GET', `/internal/gifts/${CODE}`);
-    expect([r.status, r.json]).toEqual([200, { amount: 5, status: 'open', expiresAt: '2027-01-08T00:00:00.000Z' }]);
+    expect([r.status, r.json]).toEqual([200, { amount: 5, status: 'open', expiresAt: '2027-01-08T00:00:00.000Z', fromUserId: 1, toUserId: null }]);
     env.ledger.spendError = { status: 404, code: 'GIFT_NOT_FOUND' };
     expect((await internalCall(env, 'GET', `/internal/gifts/${CODE}`)).status).toBe(404);
   });

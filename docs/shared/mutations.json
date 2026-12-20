@@ -146,6 +146,18 @@
       "why": "the schema of gift.refunded.v1 was weakened or changed without a snapshot update / new version"
     },
     {
+      "id": "EV17-schema-weaken",
+      "cap": "EV17",
+      "file": "packages/shared/src/events.ts",
+      "find": "'gift_link.refunded.v1': z.object({ code: z.string(), fromUserId: z.number().int(), amount: z.number().int().min(1) })",
+      "replace": "'gift_link.refunded.v1': z.object({ code: z.string(), fromUserId: z.number().int(), amount: z.number().int() })",
+      "pkg": "packages/shared",
+      "tests": [
+        "test/events.test.ts"
+      ],
+      "why": "the schema of gift_link.refunded.v1 (the sender push amount) was weakened without a snapshot update"
+    },
+    {
       "id": "EV13-schema-weaken",
       "cap": "EV13",
       "file": "packages/shared/src/events.ts",

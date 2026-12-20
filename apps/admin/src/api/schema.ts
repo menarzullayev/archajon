@@ -11219,6 +11219,7 @@ export interface operations {
             content: {
                 "application/json": {
                     src: string;
+                    referrerId?: number;
                 };
             };
         };
@@ -13049,6 +13050,8 @@ export interface operations {
                         /** @enum {string} */
                         status: "open" | "claimed" | "expired";
                         expiresAt: string;
+                        fromUserId: number;
+                        toUserId: number | null;
                     };
                 };
             };

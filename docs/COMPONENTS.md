@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 211 |
+| button | 212 |
 | link | 9 |
 | input | 46 |
 | switch | 9 |
 | tab | 1 |
-| text | 606 |
+| text | 607 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 143 |
-| **total** | **1271** |
+| **total** | **1273** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -499,7 +499,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.name-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.name-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
 | `create.name-title` | text | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
-| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiNext |
+| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiDone |
 | `create.own-button` | button | apps/miniapp/src/screens/Create.tsx | uiOwnQuestion |
 | `create.question-body` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.question-card` | text | apps/miniapp/src/screens/Create.tsx |  |
@@ -517,6 +517,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.title-input` | input | apps/miniapp/src/screens/Create.tsx | uiTitleLabel |
 | `create.title-input-hint` | text | apps/miniapp/src/screens/Create.tsx | uiTitleHint |
 | `create.title-input-label` | text | apps/miniapp/src/screens/Create.tsx | uiTitleLabel |
+| `create.title-suggest-button` | button | apps/miniapp/src/screens/Create.tsx | uiTitleSuggest |
 | `create.topic-button` | button | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-desc` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-image` | image | apps/miniapp/src/screens/Create.tsx |  |
@@ -661,14 +662,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-question.body` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.card` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.dots` | text | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-question.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiNext |
-| `guess-question.next-button` | button | apps/miniapp/src/screens/Guess.tsx | uiNext |
+| `guess-question.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiBack |
+| `guess-question.next-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.option-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.options` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.owner-chip` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.streak-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiDailyStreak |
 | `guess-question.title` | text | apps/miniapp/src/screens/Guess.tsx | uiQuestionOf |
+| `guess-question.tree-title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-report.reason-button` | button | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.reasons` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |

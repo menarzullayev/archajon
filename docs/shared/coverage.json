@@ -1984,6 +1984,111 @@
       }
     },
     {
+      "id": "EV16",
+      "name": "Event gift_link.claimed.v1: schema, producer, consumer, test",
+      "moneyCritical": false,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/events.ts::'gift_link.refunded.v1':",
+            "grep:docs/shared/events.schema.json::\"gift_link.refunded.v1\""
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/src/app.ts::'gift_link.claimed.v1'"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/outbox-consumer.ts::e.topic === 'gift_link.claimed.v1'"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/ledger/test/gift-events.test.ts::gift_link.claimed.v1",
+            "grep:docs/shared/event-samples.json::\"gift_link.claimed.v1\""
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+            "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+          ]
+        },
+        "mutation": {
+          "status": "na",
+          "why": "no money moves in this event: the push text only"
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::| gift_link.claimed.v1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "EV17",
+      "name": "Event gift_link.refunded.v1: schema, producer, consumer, test",
+      "moneyCritical": true,
+      "cells": {
+        "schema": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/shared/src/events.ts::'gift_link.refunded.v1':",
+            "grep:docs/shared/events.schema.json::\"gift_link.refunded.v1\""
+          ]
+        },
+        "producer": {
+          "status": "ok",
+          "evidence": [
+            "grep:packages/db/migrations/0065_referral_start_gift_events.sql::'gift_link.refunded.v1'"
+          ]
+        },
+        "consumer": {
+          "status": "ok",
+          "evidence": [
+            "grep:services/worker/src/outbox-consumer.ts::e.topic === 'gift_link.refunded.v1'",
+            "test:packages/shared/test/event-wiring.test.ts::every topic has a consumer, unless it is on the NO_CONSUMER allow-list"
+          ]
+        },
+        "test": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/events.test.ts::every valid sample (an old payload as it was published) still parses with the current schema",
+            "grep:docs/shared/event-samples.json::\"gift_link.refunded.v1\"",
+            "grep:services/ledger/test/invoices.test.ts::gift.refunded",
+            "test:packages/shared/test/events.test.ts::code and snapshot are identical (run with SHARED_SNAPSHOT_UPDATE=1 after a reviewed, non-breaking change)"
+          ]
+        },
+        "negative": {
+          "status": "ok",
+          "evidence": [
+            "test:packages/shared/test/events.test.ts::every invalid sample is still rejected (negative test)",
+            "test:packages/shared/test/events.test.ts::no schema changed in a breaking way: a breaking change must be a NEW .vN topic"
+          ]
+        },
+        "mutation": {
+          "status": "ok",
+          "evidence": [
+            "mutation:EV17-schema-weaken"
+          ]
+        },
+        "docs": {
+          "status": "ok",
+          "evidence": [
+            "grep:docs/shared/STATUS.md::| gift_link.refunded.v1"
+          ]
+        }
+      }
+    },
+    {
       "id": "CD02",
       "name": "Tabrik kartasi ta'riflari (ARCHA.64): 12 dizayn (6 bepul + 6 premium), bitta paket egaligi (`ownedPremiumDesigns`), imzo ismi (`cardSignName`), o'z tilagi qoidasi (`cardOwnWish`: 200 belgi, havola/@ yo'q), ⭐12 / 3 ball, yangi matnlar (`CARD_TEXT64`, 7 tilda)",
       "cells": {

@@ -25,7 +25,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
   'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
-  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded',
 ];
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
@@ -43,6 +43,9 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'export_ready': return { text: t(l, 'nExportReady'), buttons: open(t(l, 'btnYourData'), 'export') };
     case 'refund_rejected': return { text: t(l, 'nRefundRejected'), buttons: open(t(l, 'btnOpen')) };
     case 'payment_refunded': return { text: t(l, 'nPaymentRefunded'), buttons: open(t(l, 'btnOpen')) };
+    // decision 102 B: the sender of a gift link is told it was taken (never by whom) or that it came back unclaimed
+    case 'gift_claimed': return { text: t(l, 'nGiftClaimed'), buttons: open(t(l, 'btnOpen')) };
+    case 'gift_refunded': return { text: t(l, 'nGiftRefunded').replace('{n}', `${Math.max(0, Math.trunc(Number(p['amount']) || 0))} ${t(l, 'ptsUnit')}`), buttons: open(t(l, 'btnOpen')) };
     case 'export_failed': return { text: t(l, 'nExportFailed'), buttons: open(t(l, 'btnYourData'), 'export') };
     case 'gift_received': {   // decision 53: the order id lets the receiver answer from the chat; an older push has none (no such button). The sender is never part of it.
       const order = typeof p['orderId'] === 'string' && ORDER_ID.test(p['orderId']) ? p['orderId'] : null;
@@ -72,7 +75,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
 }
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
-export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed'];
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed', 'gift_claimed'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
 export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened', 'archa_reminder'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */

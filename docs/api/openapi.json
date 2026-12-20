@@ -18683,6 +18683,11 @@
                   "src": {
                     "type": "string",
                     "pattern": "^[a-z0-9_]{1,32}$"
+                  },
+                  "referrerId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
                   }
                 },
                 "required": [
@@ -22525,12 +22530,31 @@
                     },
                     "expiresAt": {
                       "type": "string"
+                    },
+                    "fromUserId": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "toUserId": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
                     "amount",
                     "status",
-                    "expiresAt"
+                    "expiresAt",
+                    "fromUserId",
+                    "toUserId"
                   ],
                   "additionalProperties": false
                 }

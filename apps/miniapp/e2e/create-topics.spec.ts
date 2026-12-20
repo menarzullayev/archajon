@@ -77,7 +77,7 @@ test('question step: another question, a pick from the strip, the full bank with
   await expect(step.getByRole('heading', { name: 'Sevimli taoming qaysi?' })).toBeVisible();
   for (let i = 0; i < 10; i++) {
     if (i > 0) await page.getByRole('radio').first().click();
-    await page.getByRole('button', { name: 'Keyingi' }).click();
+    await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click();
   }
   await page.locator('#tree-title').fill('Archam');
   await page.getByRole('button', { name: 'Archani yaratish' }).click();
