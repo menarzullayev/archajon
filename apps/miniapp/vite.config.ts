@@ -17,6 +17,8 @@ export default defineConfig({
   // the API serves the built app under /app/ (services/api MINIAPP_DIST_DIR); deploy builds set VITE_BASE=/app/
   base: process.env.VITE_BASE ?? '/',
   define: { __APP_VERSION__: JSON.stringify(appVersion) },
-  build: { target: 'es2022' },
+  // emptyOutDir off: the chunks of the last builds stay for tabs opened before a deploy (scripts/keep-assets.mjs prunes them);
+  // the manifest lists what this build produced
+  build: { target: 'es2022', emptyOutDir: false, manifest: true },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], restoreMocks: true },
 });

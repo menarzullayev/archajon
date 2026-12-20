@@ -1,6 +1,6 @@
 // Bundle-size budget (gzip bytes) for the built Mini App: fails the build when a chunk grows past its limit.
 // Raise a limit only with a reason in docs/miniapp/STATUS.md. Run: node scripts/check-bundle.mjs (after `vite build`).
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
@@ -25,7 +25,10 @@ export function checkBudget(files, budgets = BUDGETS) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL('../dist/assets/', import.meta.url);
-  const files = readdirSync(dir).filter((n) => /\.(js|css)$/.test(n)).map((name) => ({ name, gzip: gzipSync(readFileSync(new URL(name, dir))).length }));
+  // the files of this build (keep-assets writes the list): older chunks kept for open tabs are not budgeted
+  const listPath = new URL('../dist/.build-assets.json', import.meta.url);
+  const only = existsSync(listPath) ? new Set(JSON.parse(readFileSync(listPath, 'utf8'))) : null;
+  const files = readdirSync(dir).filter((n) => /\.(js|css)$/.test(n) && (!only || only.has(n))).map((name) => ({ name, gzip: gzipSync(readFileSync(new URL(name, dir))).length }));
   for (const f of files) console.log(`${f.name}  ${(f.gzip / kB).toFixed(1)} kB gzip`);
   const problems = checkBudget(files);
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
