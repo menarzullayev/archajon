@@ -4,7 +4,9 @@ import { useGate } from '../api/hooks.ts';
 import { audio } from '../audio/index.tsx';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { applyFullscreen, isTreeScene, nativeBackAvailable, screenMode, wantsFullscreen } from '../telegram/index.ts';
+import { applyFullscreen, bindBackButton, isTreeScene, nativeBackAvailable, screenMode, wantsFullscreen } from '../telegram/index.ts';
+import { screenOwnsBack } from '../telegram/useBackButton.ts';
+import { backTarget } from '../routes.ts';
 import { IconButton } from './Button.tsx';
 import { Nav, TAB_ROUTES } from './Nav.tsx';
 import { GateWall, OfflineBanner } from './States.tsx';
@@ -29,6 +31,14 @@ export function Shell() {
   useEffect(() => { if (boot.status === 'ready') applyFullscreen(wantsFullscreen(screenMode(), pathname)); }, [pathname, boot.status]);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [back, setBack] = useState<string | null>(null);
+  const backTo = back ?? backTarget(pathname);
+  // decision 88: every inner screen has a Telegram BackButton that goes to its parent; a screen that binds its own back (Back, Create, ...) keeps it.
+  // Effects of the children run before the Shell's, so the screen's claim is already in place when this one looks.
+  useEffect(() => {
+    if (boot.status !== 'ready' || screenOwnsBack()) return undefined;
+    const target = backTarget(pathname);
+    return bindBackButton(target ? () => navigate(target, { replace: true }) : null);
+  }, [pathname, navigate, boot.status]);
   // a person who has not given the terms and an age yet sees one clean screen on the tabs that need them (Home has its own first screen)
   const gated = tab && pathname !== '/home' && boot.status === 'ready';
   const gate = useGate(gated);
@@ -44,7 +54,7 @@ export function Shell() {
         <OfflineBanner />
         {showBar && (
           <header data-name="shell.app-bar" className="flex min-h-14 items-center gap-2 px-edge py-2">
-            {back && !nativeBackAvailable() && <IconButton name="shell.back-button" icon="back" label={t('uiBack')} onClick={() => navigate(back, { replace: true })} className="shrink-0" />}
+            {backTo && !nativeBackAvailable() && <IconButton name="shell.back-button" icon="back" label={t('uiBack')} onClick={() => navigate(backTo, { replace: true })} className="shrink-0" />}
             <div ref={setSlot} className="flex min-w-0 flex-1 items-center" />
           </header>
         )}
