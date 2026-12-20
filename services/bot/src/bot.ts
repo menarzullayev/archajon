@@ -298,11 +298,14 @@ export function createBot(d: BotDeps): Bot {
       howMain = { text: t(l, 'btnHowShare'), switchInline: '' };
     } else if (treeKnown && (uid || sample)) {
       const st = sample ? { exists: sample.exists, draftAnswered: sample.draftAnswered } : statusSeen.get(ctx.update) ?? await withTimeout(d.api.userStatus(uid!), STATUS_TIMEOUT_MS).then((s) => s, () => null);
-      if (st?.exists) {
-        // decision 56: "K questions left" when the Mini App told how many are answered (0..9); unknown (or all 10 answered, only the name is missing) = the generic text
-        const left = typeof st.draftAnswered === 'number' && st.draftAnswered >= 0 && st.draftAnswered < QUESTIONS_PER_TREE ? QUESTIONS_PER_TREE - st.draftAnswered : null;
+      // decision 87 (the Mini App home uses the same rule): no saved answer = no draft = the "make my tree" view; 1+ saved answers = "Davom ettirish · N/10"
+      const answered = st?.exists && typeof st.draftAnswered === 'number' ? st.draftAnswered : 0;
+      if (answered >= 1) {
+        // decision 56: "K questions left" while fewer than 10 are answered; all 10 answered: only the name is missing = the generic text
+        const left = answered < QUESTIONS_PER_TREE ? QUESTIONS_PER_TREE - answered : null;
         body = left === null ? t(l, 'startContinue') : tn(l, 'startContinueK', left).replace('{n}', String(left));
-        main = [[{ ...open(ctx, t(l, 'btnContinue')), style: 'success' }]]; howMain = open(ctx, t(l, 'btnContinue'));
+        const label = t(l, 'btnContinueN').replace('{n}', String(answered));
+        main = [[{ ...open(ctx, label), style: 'success' }]]; howMain = open(ctx, label);
       }
     }
     const lines: string[] = [];

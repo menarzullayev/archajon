@@ -98,11 +98,11 @@ describe('ARCHA.32: the first /start message', () => {
   });
   it('ARCHA.60: the state button under "how it works" follows the state: continue / share (inline) / results; "Orqaga" restores the first message', async () => {
     const fin = person(), tr = person(), ans = person();
-    h.api.status.set(fin.id, { exists: true, banned: false, language: null, notificationsOn: true });
+    h.api.status.set(fin.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: 4 });
     h.api.trees.set(tr.id, { treeId: newTreeId(), title: 'T', guessCount: 0 });
     h.api.trees.set(ans.id, { treeId: newTreeId(), title: 'T', guessCount: 3 });
     await h.deliver(callback(fin, 'how'));
-    expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'primary' }]);
+    expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnContinueN').replace('{n}', '4'), webApp: miniApp(), style: 'primary' }]);
     await h.deliver(callback(tr, 'how'));
     expect(h.tg.textEdits.at(-1)!.buttons[0]).toEqual([{ text: t('uz', 'btnHowShare'), switchInline: '' }]);
     await h.deliver(callback(ans, 'how'));
@@ -288,22 +288,28 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     expect(row(0)).toEqual([{ text: t('uz', 'btnInvite'), switchInline: '', style: 'success' }]);
     expect(row(1)).toEqual([{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp() }]);
   });
-  it('opened the Mini App but has no tree: asked to finish it with "continue"; the status the ban gate read is reused, not asked twice', async () => {
+  it('decision 87: a saved draft (1+ answers) asks to finish it with "Davom ettirish · N/10"; the status the ban gate read is reused, not asked twice', async () => {
     const me = person();
-    h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true });
+    h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: 3 });
     const calls = h.api.statusCalls;
     await h.deliver(msg('/start', { from: me }));
-    expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));   // decision 56: the number is unknown -> the generic text
-    expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'success' }]);
+    expect(row(0)).toEqual([{ text: t('uz', 'btnContinueN').replace('{n}', '3'), webApp: miniApp(), style: 'success' }]);
     expect(h.api.statusCalls - calls).toBe(1);
+  });
+  it('decision 87: no saved answer and no known count = the "make my tree" view, never "continue"', async () => {
+    const me = person();
+    h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(hello('uz', t('uz', 'startPitch')));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnMakeTree'), webApp: miniApp(), style: 'success' }]);
   });
   it('decision 56: with the answered count known, the text says how many questions are left (10 - answered), in every language', async () => {
     const me = person();
-    for (const [answered, left] of [[0, 10], [1, 9], [6, 4], [9, 1]] as const) {
+    for (const [answered, left] of [[1, 9], [6, 4], [9, 1]] as const) {
       h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: answered });
       await h.deliver(msg('/start', { from: me }));
       expect(last().text, String(answered)).toBe(hello('uz', `✍️ Archang deyarli tayyor: yana ${left} ta savol qoldi. Tugatsang, do'stlaringga yubora olasan.`));
-      expect(row(0)).toEqual([{ text: t('uz', 'btnContinue'), webApp: miniApp(), style: 'success' }]);
+      expect(row(0)).toEqual([{ text: t('uz', 'btnContinueN').replace('{n}', String(answered)), webApp: miniApp(), style: 'success' }]);
     }
     const text = async (l: Lang, answered: number) => {
       const p = await speaker(l);
@@ -317,18 +323,22 @@ describe('ARCHA.56: /start depends on where the person is', () => {
       expect(x, l).not.toMatch(/\{\w+\}/);
       expect(x, l).not.toContain(t(l, 'startContinue'));
     }
-    for (const [answered, want] of [[9, 'остался ещё 1 вопрос'], [8, 'осталось ещё 2 вопроса'], [5, 'осталось ещё 5 вопросов'], [0, 'осталось ещё 10 вопросов']] as const) expect(await text('ru', answered), String(answered)).toContain(want);
-    for (const [answered, want] of [[9, 'بقي سؤال واحد'], [8, 'بقي سؤالان'], [5, 'بقيت 5 أسئلة'], [0, 'بقيت 10 أسئلة']] as const) expect(await text('ar', answered), String(answered)).toContain(want);
+    for (const [answered, want] of [[9, 'остался ещё 1 вопрос'], [8, 'осталось ещё 2 вопроса'], [5, 'осталось ещё 5 вопросов']] as const) expect(await text('ru', answered), String(answered)).toContain(want);
+    for (const [answered, want] of [[9, 'بقي سؤال واحد'], [8, 'بقي سؤالان'], [5, 'بقيت 5 أسئلة']] as const) expect(await text('ar', answered), String(answered)).toContain(want);
     expect(await text('en', 9)).toContain('1 more question to go');
     expect(await text('en', 5)).toContain('5 more questions to go');
   });
-  it('decision 56: an unknown count (null, or all 10 answered and only the name missing) falls back to the generic "not ready" text', async () => {
+  it('decision 56/87: an unknown count (null) is no draft = the pitch; all 10 answered (only the name missing) = the generic "not ready" text with "Davom ettirish · 10/10"', async () => {
     const me = person();
-    for (const draftAnswered of [null, 10, undefined]) {
+    for (const draftAnswered of [null, undefined]) {
       h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered });
       await h.deliver(msg('/start', { from: me }));
-      expect(last().text, String(draftAnswered)).toBe(hello('uz', t('uz', 'startContinue')));
+      expect(last().text, String(draftAnswered)).toBe(hello('uz', t('uz', 'startPitch')));
     }
+    h.api.status.set(me.id, { exists: true, banned: false, language: null, notificationsOn: true, draftAnswered: 10 });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(hello('uz', t('uz', 'startContinue')));
+    expect(row(0)).toEqual([{ text: t('uz', 'btnContinueN').replace('{n}', '10'), webApp: miniApp(), style: 'success' }]);
   });
   it('the owner (no ban gate) is still recognised: the status is asked once by /start itself', async () => {
     const ownerId = uid();
@@ -337,7 +347,7 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     const bot = createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(),
       admin: { ownerId, port: {} as never }, now: () => SUMMER });
     await bot.handleUpdate(msg('/start', { from: person({ id: ownerId }) }) as never);
-    expect(tg.sent.at(-1)!.text).toBe(hello('uz', t('uz', 'startContinue')));
+    expect(tg.sent.at(-1)!.text).toBe(hello('uz', t('uz', 'startPitch')));   // decision 87: no saved answer
     expect(api.statusCalls).toBe(1);
   });
   it('the API down or slower than 700 ms: the person gets the pitch, never an error or a wrong state', async () => {
