@@ -25,15 +25,15 @@ describe('Qorbobo notices', () => {
     for (const lang of LANGS) {
       const r = render(notice('santa_revealed', { roomId: ROOM }, lang), BASE, lang);
       expect(r?.text.length).toBeGreaterThan(10);
-      expect(r?.buttons?.[0]?.[0]?.webApp).toContain(`startapp=santa_${ROOM}`);
+      expect((r?.buttons?.[0]?.[0] as { webApp?: string } | undefined)?.webApp).toContain(`startapp=santa_${ROOM}`);
     }
   });
 
   it('a notice without a valid room id still opens the Mini App, with no room parameter (negative: nothing is injected)', () => {
     for (const payload of [{}, { roomId: 'not-a-uuid' }, { roomId: `${ROOM}'; drop table` }, { roomId: 12 }]) {
       const r = render(notice('santa_drawn', payload), BASE, 'uz');
-      expect(r?.buttons?.[0]?.[0]?.webApp).not.toContain('santa_');
-      expect(r?.buttons?.[0]?.[0]?.webApp).not.toContain('drop');
+      expect((r?.buttons?.[0]?.[0] as { webApp?: string } | undefined)?.webApp).not.toContain('santa_');
+      expect((r?.buttons?.[0]?.[0] as { webApp?: string } | undefined)?.webApp).not.toContain('drop');
     }
   });
 
