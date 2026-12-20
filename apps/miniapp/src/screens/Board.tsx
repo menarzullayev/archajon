@@ -24,7 +24,7 @@ const PERIODS: [Period, Key][] = [['today', 'uiPeriodToday'], ['week', 'uiPeriod
 const CATEGORIES: [Tab, Key][] = [['points', 'uiCatPoints'], ['gifts', 'uiCatGifts'], ['friends', 'uiScopeFriends'], ['region', 'uiScopeRegion'], ['map', 'uiCatMap']];
 // the period is one glass segmented control (Letters' pattern); the category is glass chips (owner decision 36)
 const TAB = 'press min-h-11 min-w-0 flex-1 truncate rounded-full px-2 font-heading text-sm font-bold text-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-ink';
-const CHIP = 'glass-chip press inline-flex min-h-11 items-center rounded-full px-4 font-heading text-sm font-bold text-muted';
+const CHIP = 'glass-chip press inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 font-heading text-sm font-bold text-muted';
 /** The podium's top edges: gold is the accent token; silver and bronze have no token. */
 const MEDAL = ['var(--c-accent)', '#cfd8dc', '#cd7f32'] as const;
 /** Rows come in one after another (capped, so a long board does not wait). */
@@ -117,7 +117,7 @@ export function Board() {
             {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
           </Radio.Root>
         )}
-        <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} className="flex flex-wrap gap-2">
+        <Radio.Root value={tab} onValueChange={(v) => { setTab(v as Tab); setPlace(null); }} aria-label={t('uiCategoryLabel')} data-testid="board-tabs" className="-mx-4 flex flex-nowrap gap-1 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
           {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} className={CHIP}>{t(k)}</Radio.Item>)}
         </Radio.Root>
         {onMap ? (

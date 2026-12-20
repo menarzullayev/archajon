@@ -40,3 +40,26 @@ export function latLonToVector(lat: number, lon: number): [number, number, numbe
 
 /** The Uzbekistan centre the globe opens on. */
 export const UZ_CENTRE: LatLon = { lat: 41.4, lon: 64.6 };
+
+export type Vec3 = readonly [number, number, number];
+/** How squarely a point `p` of the unit sphere faces a camera at `cam`: the cosine of the angle between the surface normal and the line to the camera.
+ *  Above 0 the point is on the visible side; the globe's horizon is 0. Used to hide the labels of far-side cities. */
+export function facing(p: Vec3, cam: Vec3): number {
+  const dx = cam[0] - p[0];
+  const dy = cam[1] - p[1];
+  const dz = cam[2] - p[2];
+  const len = Math.hypot(dx, dy, dz);
+  return len === 0 ? 0 : (p[0] * dx + p[1] * dy + p[2] * dz) / len;
+}
+
+/** The `n` regions with the most trees (never one without a tree), the ones that get a name label on the globe. Ties go by region code. */
+export function topByTrees<T extends { region: Region; trees: number }>(places: readonly T[], n: number): T[] {
+  return [...places].filter((p) => p.trees > 0).sort((a, b) => b.trees - a.trees || a.region.localeCompare(b.region)).slice(0, n);
+}
+
+/** Where a city's name sits next to its dot, chosen so the names of neighbours (Tashkent city and region, Fergana valley) do not run into each other. */
+export type Side = 'n' | 's' | 'e' | 'w';
+export const LABEL_SIDE: Record<Region, Side> = {
+  toshkent_sh: 'n', toshkent_v: 'e', samarqand: 's', buxoro: 'w', xorazm: 'w', navoiy: 'w', qashqadaryo: 'w',
+  surxondaryo: 's', jizzax: 'n', sirdaryo: 'n', fargona: 's', andijon: 'e', namangan: 'n', qoraqalpogiston: 'w',
+};

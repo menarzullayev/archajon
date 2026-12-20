@@ -57,6 +57,28 @@ describe('night globe: the list fallback', () => {
     expect(within(list).getByText('Siz shu yerdasiz').closest('button')!.textContent).toContain('42');
   });
 
+  it('writes "Siz shu yerdasiz" as its own chip, never glued to the city name', async () => {
+    mount();
+    const list = await screen.findByTestId('globe-list');
+    const chip = within(list).getByText('Siz shu yerdasiz');
+    const name = chip.previousElementSibling as HTMLElement;
+    expect(name.textContent).not.toContain('Siz shu yerdasiz');
+    expect(name.textContent!.length).toBeGreaterThan(3);
+    expect(chip.parentElement!.className).toContain('gap-2');
+    expect(chip.className).toContain('glass-chip');
+  });
+
+  it('numbers the rows 1, 2, 3 and gives each a bar relative to the biggest region', async () => {
+    mount();
+    const list = await screen.findByTestId('globe-list');
+    const rows = within(list).getAllByRole('button');
+    expect(rows.map((b) => b.querySelector('span')!.textContent)).toEqual(['1', '2', '3']);
+    const widths = rows.map((b) => parseFloat((b.querySelector('span[aria-hidden] > span') as HTMLElement).style.width));
+    expect(widths[0]).toBe(100);
+    expect(widths[1]).toBeGreaterThan(widths[2]!);
+    expect(widths[2]).toBeGreaterThanOrEqual(5);
+  });
+
   it('a tap opens the card of that region; its button hands the region to the ranking', async () => {
     const onPick = mount();
     const list = await screen.findByTestId('globe-list');

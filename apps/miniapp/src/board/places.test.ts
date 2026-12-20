@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { REGIONS } from '../regions.ts';
-import { PLACE_CITY, UZ_CENTRE, dotLevel, frontAngles, latLonToVector } from './places.ts';
+import { LABEL_SIDE, PLACE_CITY, UZ_CENTRE, dotLevel, facing, frontAngles, latLonToVector, topByTrees } from './places.ts';
 
 /** Rotation as the globe applies it: first about y (longitude), then about x (latitude), the order of `rotation.set(x, y, 0, 'XYZ')`. */
 function turn(v: [number, number, number], a: { x: number; y: number }): [number, number, number] {
@@ -41,6 +41,38 @@ describe('the city table (owner decision 38: city level, one dot per region)', (
     expect(x).toBeCloseTo(0, 10);
     expect(y).toBeCloseTo(0, 10);
     expect(z).toBeCloseTo(1, 10);
+  });
+});
+
+describe('which city names show (label culling)', () => {
+  it('facing is 1 at the middle of the visible side, 0 at the horizon and negative on the far side', () => {
+    const cam: [number, number, number] = [0, 0, 3];
+    expect(facing([0, 0, 1], cam)).toBeCloseTo(1, 10);
+    expect(facing([0, 0, -1], cam)).toBeCloseTo(-1, 10);
+    // the horizon of a camera at distance 3 is where the surface normal is perpendicular to the line of sight: z = 1/3
+    expect(facing([Math.sqrt(1 - 1 / 9), 0, 1 / 3], cam)).toBeCloseTo(0, 10);
+    expect(facing([1, 0, 0], cam)).toBeLessThan(0);
+  });
+
+  it('a city on the far side is culled, one on the near side is not (after the globe turns by 180 degrees)', () => {
+    const cam: [number, number, number] = [0, 0, 1.6];
+    const front = turn(latLonToVector(UZ_CENTRE.lat, UZ_CENTRE.lon), frontAngles(UZ_CENTRE));
+    expect(facing(front, cam)).toBeGreaterThan(0.9);
+    expect(facing([-front[0], -front[1], -front[2]], cam)).toBeLessThan(0);
+  });
+
+  it('every region has a label side, and Tashkent city and region do not share one', () => {
+    expect(Object.keys(LABEL_SIDE).sort()).toEqual([...REGIONS].sort());
+    expect(LABEL_SIDE.toshkent_sh).not.toBe(LABEL_SIDE.toshkent_v);
+  });
+
+  it('topByTrees picks the most trees first, drops regions without a tree and breaks ties by code', () => {
+    const p = (region: (typeof REGIONS)[number], trees: number) => ({ region, trees, score: 0 });
+    const list = [p('buxoro', 3), p('samarqand', 42), p('toshkent_sh', 120), p('xorazm', 0), p('andijon', 3), p('navoiy', 7)];
+    expect(topByTrees(list, 4).map((x) => x.region)).toEqual(['toshkent_sh', 'samarqand', 'navoiy', 'andijon']);
+    expect(topByTrees(list, 10).map((x) => x.region)).not.toContain('xorazm');
+    expect(topByTrees([], 5)).toEqual([]);
+    expect(list[0]!.region).toBe('buxoro');   // the input is not reordered
   });
 });
 
