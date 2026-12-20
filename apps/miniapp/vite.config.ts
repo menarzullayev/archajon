@@ -1,9 +1,14 @@
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+// decision 88: the About page shows the commit the build came from (short sha); the package version only when git is not there
+const sha = (() => { try { return execSync('git rev-parse --short HEAD', { cwd: fileURLToPath(new URL('.', import.meta.url)), stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } })();
+const appVersion = process.env.VITE_APP_VERSION || sha || version;   // e2e builds pin it, so the screenshots do not change with every commit
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
@@ -11,7 +16,7 @@ export default defineConfig({
   server: { proxy: { '/v1': process.env.VITE_API_URL ?? 'http://127.0.0.1:8030' } },
   // the API serves the built app under /app/ (services/api MINIAPP_DIST_DIR); deploy builds set VITE_BASE=/app/
   base: process.env.VITE_BASE ?? '/',
-  define: { __APP_VERSION__: JSON.stringify(version) },
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   build: { target: 'es2022' },
   test: { environment: 'jsdom', include: ['src/**/*.test.{ts,tsx}'], restoreMocks: true },
 });

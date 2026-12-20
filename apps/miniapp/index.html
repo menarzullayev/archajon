@@ -8,7 +8,8 @@
     <style>html,body{margin:0;min-height:100%;background:#011414}#root{min-height:100%}</style>
   </head>
   <body style="margin:0;background:#011414">
-    <div id="root"></div>
+    <!-- decision 88: the first paint is the branded splash, drawn before any script runs; React replaces #root when the app is ready -->
+    <div id="root"><div id="boot-splash" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(90% 55% at 50% 42%,#0f4a4a 0%,#042424 55%,#011414 100%)"><img src="./src/ui/splash-icon.svg" alt="" width="180" height="180" style="width:min(180px,50vw);height:auto"></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

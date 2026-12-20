@@ -10,7 +10,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 191 |
+| button | 193 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
@@ -20,7 +20,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1178** |
+| **total** | **1180** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -28,9 +28,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `about.card` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `about.contact-link` | link | apps/miniapp/src/screens/Account.tsx | uiAboutContact |
 | `about.copyright` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `about.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `about.hint` | text | apps/miniapp/src/screens/Account.tsx | uiAboutBody |
 | `about.links-group` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `about.logo-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
+| `about.logo` | image | apps/miniapp/src/screens/Account.tsx |  |
+| `about.news-row` | button | apps/miniapp/src/screens/Account.tsx | uiNewsChannel |
 | `about.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `about.title` | text | apps/miniapp/src/screens/Account.tsx | uiAboutTitle |
 | `about.version` | text | apps/miniapp/src/screens/Account.tsx | uiVersion |

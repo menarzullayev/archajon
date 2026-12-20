@@ -1,6 +1,6 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, TreeEvergreen, Trash, Trophy } from '@phosphor-icons/react';
+import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trash, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useBackButton } from '../telegram/useBackButton.ts';
@@ -12,6 +12,7 @@ import { api } from '../api/index.ts';
 import { getToken } from '../api/session.ts';
 import { useBoot } from '../boot.tsx';
 import { legalUrl, openLegal } from '../flows/legal.ts';
+import { openNewsChannel } from '../flows/news.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
 import { LangFlag } from '../ui/LangFlag.tsx';
@@ -22,6 +23,7 @@ import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
 import { Screen } from '../ui/Screen.tsx';
+import { SplashIcon } from '../ui/SplashIcon.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
@@ -220,19 +222,23 @@ function LegalLinks({ glass = false }: { glass?: boolean }) {
 }
 
 /** Stitch 56: logo, version, legal links and contact. */
+/** Ilova haqida (decision 88): the app's own logo, the brand line, the build's version, help, the legal pages and the news channel. */
 export function About() {
   const { t } = useI18n();
+  const navigate = useNavigate();
   return (
     <Authed>
       <Back />
-      <Screen name="about" title={t('uiAboutTitle')} hint={t('uiAboutBody')}>
+      <Screen name="about" title={t('uiAboutTitle')} hint={t('uiAboutBody', { tagline: t('uiTagline') })}>
         <section data-name="about.card" className="glass-panel page-in flex flex-col items-center gap-2 py-6 text-center">
-          <span aria-hidden data-name="about.logo-icon" className="gold-disc flex h-20 w-20 items-center justify-center rounded-full text-accent-text"><TreeEvergreen size={44} weight="duotone" /></span>
+          <span aria-hidden data-name="about.logo" className="flex h-24 w-24 items-center justify-center"><SplashIcon className="h-full w-full" /></span>
           <p data-name="about.app-name" className="m-0 font-heading text-h4 font-bold">Archajon</p>
           <p data-name="about.version" className="m-0 text-sm text-muted">{t('uiVersion', { v: __APP_VERSION__ })}</p>
         </section>
         <GlassGroup name="about.links-group">
+          <NavRow name="about.help-row" icon={Question} label={t('uiHelpTitle')} onClick={() => navigate('/help')} />
           <LegalLinks glass />
+          <NavRow name="about.news-row" icon={Megaphone} label={t('uiNewsChannel')} onClick={openNewsChannel} />
           {botUrl && <BotRow name="about.contact-link" label={t('uiAboutContact')} />}
         </GlassGroup>
         <p data-name="about.copyright" className="m-0 text-center text-sm text-muted">© {new Date().getFullYear()} Archajon</p>
