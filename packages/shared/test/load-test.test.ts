@@ -1,0 +1,21 @@
+import { describe, expect, it } from 'vitest';
+import { LOAD_TEST_MIN_USER_ID, isLoadTestUser } from '../src/index.js';
+
+describe('isLoadTestUser', () => {
+  it('matches the synthetic id range as a number and as digits', () => {
+    expect(isLoadTestUser(LOAD_TEST_MIN_USER_ID)).toBe(true);
+    expect(isLoadTestUser(LOAD_TEST_MIN_USER_ID + 123)).toBe(true);
+    expect(isLoadTestUser(String(LOAD_TEST_MIN_USER_ID + 5))).toBe(true);
+  });
+  it('never matches real Telegram ids, chats or junk', () => {
+    expect(isLoadTestUser(1808327630)).toBe(false);
+    expect(isLoadTestUser(LOAD_TEST_MIN_USER_ID - 1)).toBe(false);
+    expect(isLoadTestUser(-1001311523164)).toBe(false);   // a channel id
+    expect(isLoadTestUser('-1001311523164')).toBe(false);
+    expect(isLoadTestUser('@archajon_news')).toBe(false);
+    expect(isLoadTestUser('9000000000000abc')).toBe(false);
+    expect(isLoadTestUser(Number.NaN)).toBe(false);
+    expect(isLoadTestUser(undefined)).toBe(false);
+    expect(isLoadTestUser(null)).toBe(false);
+  });
+});

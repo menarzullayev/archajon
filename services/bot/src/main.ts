@@ -22,11 +22,13 @@ import { registerWebhook } from './webhook.js';
 import { bannerStore } from './banner.js';
 import { createGroupGame } from './group-game.js';
 import { pgGameStore } from './group-game-store.js';
+import { loadTestGuard } from './load-test-guard.js';
 
 const env = loadEnv(process.env);
 const sql = postgres(env.DATABASE_URL_BOT, { max: 5, onnotice: () => {} });
 // A bare Bot only provides bot.api for the Telegram port; createBot() builds the one that handles updates.
 const botApi = new Bot(env.BOT_TOKEN).api;
+botApi.config.use(loadTestGuard);   // synthetic load-test people never reach Telegram (owner, 2026-12-21)
 const tg = grammyTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' });
 /** The four sample pictures of the AI portrait styles (services/bot/assets/portrait/<style>.jpg), read once at start. */
 const portraitSamples = (): Record<PortraitStyle, Uint8Array> => Object.fromEntries(PORTRAIT_STYLES.map((k) => [k, new Uint8Array(readFileSync(new URL(`../assets/portrait/${k}.jpg`, import.meta.url)))])) as Record<PortraitStyle, Uint8Array>;
