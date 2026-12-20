@@ -1,4 +1,4 @@
--- 0062 decision 102 (A + B): referral on the first /start, and gift-link events for the sender's notifications.
+-- 0065 decision 102 (A + B): referral on the first /start, and gift-link events for the sender's notifications.
 -- A) /start ref_<id> used to keep only the marketing source 'ref' and never the inviter. The inviter is now stored with the person's
 --    FIRST start (core.user_sources.referrer_id), and /v1/auth copies it to core.users.referrer_id when it creates the account.
 --    Immutable: only a new row takes it (first start wins), never for a person who already has an account, never self, never a missing inviter.

@@ -639,7 +639,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-intro.top-other-icon` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.top-score` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.top-title` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessTop |
-| `guess-intro.tree-title` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-missing.art` | image | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-missing.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-missing.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiTreeNotFoundBody |
@@ -671,6 +670,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-question.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.streak-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiDailyStreak |
 | `guess-question.title` | text | apps/miniapp/src/screens/Guess.tsx | uiQuestionOf |
+| `guess-question.tree-title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-report.reason-button` | button | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.reasons` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |

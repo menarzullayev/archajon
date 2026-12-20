@@ -96,7 +96,7 @@ export function Guess() {
   if (step < 0) {
     return (
       <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />}>
-        <GuessIntroPanel owner={owner} title={data.title} guessCount={data.guessCount} ornaments={data.ornaments} />
+        <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
       </Screen>
     );
   }
@@ -107,7 +107,7 @@ export function Guess() {
     return (
       <Screen name="guess-question" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: nextLabel, disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button name="guess-question.next-button" variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{nextLabel}</Button>{step > 0 && <Button name="guess-question.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
         {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip name="guess-question.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
-        <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
+        <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} treeTitle={data.title} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
     );
   }
@@ -131,9 +131,10 @@ export function Guess() {
 
 /** The question step (night redesign 2026-12-20): gold dots, a frosted card with the question in large type, and frosted option rows.
  *  The picked row turns gold with a check. The options stay a Radix radio group (one pick, the footer's Next moves on). */
-function GuessQuestion({ n, total, label, chip, body, options, value, onPick }: { n: number; total: number; label: string; chip: string; body: string; options: readonly string[]; value: number | null | undefined; onPick: (i: number) => void }) {
+function GuessQuestion({ n, total, label, chip, treeTitle, body, options, value, onPick }: { n: number; total: number; label: string; chip: string; treeTitle?: string | null; body: string; options: readonly string[]; value: number | null | undefined; onPick: (i: number) => void }) {
   return (
     <div className="flex w-full flex-col gap-3">
+      {treeTitle && <p data-name="guess-question.tree-title" className="m-0 truncate text-center font-heading text-sm font-bold text-muted">{treeTitle}</p>}
       <DotProgress name="guess-question.dots" value={n} max={total} label={label} />
       <section data-name="guess-question.card" className="glass-panel flex flex-col items-start gap-3 p-5">
         {chip && <Chip name="guess-question.owner-chip">{chip}</Chip>}
