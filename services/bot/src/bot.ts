@@ -21,6 +21,7 @@ import { cardPaidNotice, registerCard } from './card.js';
 import type { CardDeps } from './card-ports.js';
 import type { BannerStore } from './banner.js';
 import type { GroupGame } from './group-game.js';
+import { loadTestGuard } from './load-test-guard.js';
 
 export interface BotDeps {
   token: string;
@@ -133,6 +134,8 @@ export function createBot(d: BotDeps): Bot {
       can_join_groups: true, can_read_all_group_messages: false, supports_inline_queries: true,
       can_connect_to_business: false, has_main_web_app: true, has_topics_enabled: false, allows_users_to_create_topics: false } as never,
   });
+  // replies made through ctx (this Bot's own api) never reach a synthetic person or group either (owner, 2026-12-21)
+  bot.api.config.use(loadTestGuard);
   const delays = d.payRetryDelaysMs ?? [500, 2000, 5000];
   const state = d.state ?? memoryState();
   const queue = d.payQueue ?? memoryPayQueue();

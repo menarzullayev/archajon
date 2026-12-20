@@ -1,6 +1,6 @@
 import { Bot } from 'grammy';
 import { describe, expect, it } from 'vitest';
-import { LOAD_TEST_MIN_USER_ID } from '@archajon/shared';
+import { LOAD_TEST_MAX_CHAT_ID, LOAD_TEST_MIN_USER_ID } from '@archajon/shared';
 import { loadTestGuard } from '../src/load-test-guard.js';
 import { rawCall } from '../src/http-ports.js';
 
@@ -21,12 +21,14 @@ describe('loadTestGuard', () => {
     await a.sendMessage(LOAD_TEST_MIN_USER_ID + 1, 'hi');
     await a.setChatMenuButton({ chat_id: LOAD_TEST_MIN_USER_ID, menu_button: { type: 'default' } });
     await a.getUserProfilePhotos(LOAD_TEST_MIN_USER_ID + 2);
+    await a.sendMessage(LOAD_TEST_MAX_CHAT_ID - 3, 'group hi');   // a synthetic group chat
     expect(sent).toEqual([]);
   });
   it('lets a real person and the owner through', async () => {
     sent.length = 0;
     await api().sendMessage(1808327630, 'hi');
-    expect(sent).toEqual(['sendMessage']);
+    await api().sendMessage(-1001311523164, 'real group');
+    expect(sent).toEqual(['sendMessage', 'sendMessage']);
   });
   it('rawCall never fetches for a synthetic person', async () => {
     let fetched = 0;
