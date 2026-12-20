@@ -1126,8 +1126,25 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mark everything up to now as read (the waiting rewards stay until claimed) */
+        /** Notifications: mark every visible item as read ("Hammasini o'qilgan deb belgilash"); the rewards stay pending until claimed */
         post: operations["postV1MeNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/notifications/{id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Notifications: mark one item read (id e<n> or n<n>). Another person's item or an unknown id is 404 and marks nothing */
+        post: operations["postV1MeNotificationsIdRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -9175,6 +9192,8 @@ export interface operations {
                             kind: "gift_ready" | "task_ready" | "friend_guessed" | "new_letter" | "tier_up" | "rank_up" | "news";
                             at: string;
                             read: boolean;
+                            /** @enum {string} */
+                            actionStatus: "none" | "pending" | "completed" | "expired";
                             name?: string;
                             score?: number;
                             /** Format: uuid */
@@ -9437,6 +9456,97 @@ export interface operations {
             };
             /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postV1MeNotificationsIdRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        ok: true;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_FOUND */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { pickLang } from '@archajon/shared/i18n';
 import { anonLabel } from '../domain.ts';
 import { dbCall } from '../db-errors.ts';
+import { ApiError } from '../errors.ts';
 import { parseBody, type AppEnv, type Deps } from '../http.ts';
 
 /** Decisions 98 and 100: the three push switches of "Bot xabarlari" (the settings the queue and the bot check; the transactional pushes are never muted). */
@@ -16,8 +17,11 @@ export const NotificationPrefs = z.union([
   z.strictObject({ friendAnswers: z.boolean(), letters: z.boolean(), reminders: z.boolean() }),
 ]);
 
-interface FeedItem { id: string; kind: string; at: string; value: number | null; name: string | null; hidden: boolean | null; score: number | null; treeId: string | null; read: boolean }
-interface Daily { gift?: { claimable?: boolean; points?: number }; tasks?: { state: string }[] }
+interface FeedItem { id: string; kind: string; at: string; value: number | null; name: string | null; hidden: boolean | null; score: number | null; treeId: string | null; read: boolean; actionStatus: string }
+interface Daily { day: string; gift: { claimable: boolean; points: number }; tasks: { state: string }[] }
+
+/** An item id from the feed: 'e<n>' (stored event) or 'n<n>' (app news). */
+const ItemId = z.string().regex(/^[en][0-9]{1,18}$/);
 
 /** The caller's rank on the all-time points board (null: no listed tree or no score yet). Same rule as GET /v1/leaderboard: 1 + trees with a higher score. */
 async function allTimeRank(sql: Deps['sql'], uid: number): Promise<number | null> {
@@ -37,6 +41,10 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/me/notifications', async (c) => {
     const uid = c.get('userId');
     await dbCall(async () => sql`select core.inbox_note_rank(${uid}, ${await allTimeRank(sql, uid)})`);
+    // today's rewards become stored items (pending while claimable) before the feed is read
+    const [d] = await dbCall(() => sql<{ s: Daily }[]>`select core.daily_state(${uid}) as s`);
+    const ready = (d?.s.tasks ?? []).filter((t) => t.state === 'claimable').length;
+    await dbCall(() => sql`select core.inbox_sync_rewards(${uid}, ${d!.s.day}::date, ${!!d!.s.gift.claimable}, ${ready > 0})`);
     const [f] = await dbCall(() => sql<{ s: { items: FeedItem[]; unread: number } }[]>`select core.inbox_feed(${uid}, 50) as s`);
     const feed = f!.s;
     const newsIds = feed.items.filter((i) => i.kind === 'news').map((i) => Number(i.id.slice(1)));
@@ -45,23 +53,29 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
     const news = newsIds.length ? new Map((await sql<{ id: string; title: Record<string, string>; link: string | null }[]>`select * from core.inbox_news(${newsIds})`).map((n) => [`n${n.id}`, n])) : new Map();
     const anon = feed.items.some((i) => i.hidden) ? await anonLabel(sql, uid) : '';
     const items = feed.items.flatMap((i): object[] => {
-      if (i.kind === 'news') { const n = news.get(i.id); return n ? [{ id: i.id, kind: i.kind, at: i.at, read: i.read, title: n.title[lang] ?? n.title.uz!, link: n.link }] : []; }
-      return [{ id: i.id, kind: i.kind, at: i.at, read: i.read, ...(i.kind === 'friend_guessed' ? { name: i.hidden ? anon : i.name, score: i.score } : {}),
+      const base = { id: i.id, kind: i.kind, at: i.at, read: i.read, actionStatus: i.actionStatus };
+      if (i.kind === 'news') { const n = news.get(i.id); return n ? [{ ...base, title: n.title[lang] ?? n.title.uz!, link: n.link }] : []; }
+      // a reward shows its amount from today's state: the gift's points, or how many tasks are ready
+      if (i.kind === 'gift_ready') return [{ ...base, value: d!.s.gift.points ?? 0 }];
+      if (i.kind === 'task_ready') return [{ ...base, value: ready }];
+      return [{ ...base, ...(i.kind === 'friend_guessed' ? { name: i.hidden ? anon : i.name, score: i.score } : {}),
         ...(i.treeId ? { treeId: i.treeId } : {}), ...(i.value !== null ? { value: i.value } : {}) }];
     });
-    // waiting rewards are always on top and always count as unread until claimed
-    const [d] = await sql<{ s: Daily }[]>`select core.daily_state(${uid}) as s`;
-    const ready = (d?.s.tasks ?? []).filter((t) => t.state === 'claimable').length;
-    const now = new Date().toISOString();
-    const waiting = [
-      ...(d?.s.gift?.claimable ? [{ id: 'gift', kind: 'gift_ready', at: now, read: false, value: d.s.gift.points ?? 0 }] : []),
-      ...(ready > 0 ? [{ id: 'tasks', kind: 'task_ready', at: now, read: false, value: ready }] : []),
-    ];
-    return c.json({ items: [...waiting, ...items], unread: feed.unread + waiting.length });
+    return c.json({ items, unread: feed.unread });
   });
 
+  // "Hammasini o'qilgan deb belgilash": every visible item
   app.post('/v1/me/notifications/read', async (c) => {
-    await dbCall(() => sql`select core.inbox_mark_read(${c.get('userId')})`);
+    await dbCall(() => sql`select core.inbox_mark_all(${c.get('userId')})`);
+    return c.json({ ok: true });
+  });
+
+  // one item, when the person taps it. Another person's item (or an unknown one) is 404 and marks nothing.
+  app.post('/v1/me/notifications/:id/read', async (c) => {
+    const id = ItemId.safeParse(c.req.param('id'));
+    if (!id.success) throw new ApiError(400, 'INVALID_ID');
+    const [r] = await dbCall(() => sql<{ ok: boolean }[]>`select core.inbox_mark_one(${c.get('userId')}, ${id.data}) as ok`);
+    if (!r?.ok) throw new ApiError(404, 'NOT_FOUND');
     return c.json({ ok: true });
   });
 

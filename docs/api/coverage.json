@@ -4267,14 +4267,15 @@
     },
     {
       "id": "AP52",
-      "name": "Bildirishnomalar markazi (egasi qarori 20, 2026-12-19): GET /v1/me/notifications (do'st yechdi, yangi maktub, 25/40 joy ochildi, reytingda ko'tarilish, ilova yangiliklari; kutayotgan kunlik sovg'a va vazifalar; yashirin ism yashirin qoladi; o'chirilgan taxmin ro'yxatdan chiqadi), POST /v1/me/notifications/read; migratsiya 0050",
+      "name": "Bildirishnomalar markazi (egasi qarori 20, 2026-12-19): GET /v1/me/notifications (do'st yechdi, yangi maktub, 25/40 joy ochildi, reytingda ko'tarilish, ilova yangiliklari; kutayotgan kunlik sovg'a va vazifalar; yashirin ism yashirin qoladi; o'chirilgan taxmin ro'yxatdan chiqadi), POST /v1/me/notifications/read (hammasi), POST /v1/me/notifications/:id/read (bitta element); kunlik sovg'a/vazifa elementlari bajarilish holati bilan; migratsiya 0050, 0063",
       "securityCritical": true,
       "cells": {
         "route": {
           "status": "ok",
           "evidence": [
             "grep:services/api/src/routes/inbox.ts::app.get('/v1/me/notifications'",
-            "grep:services/api/src/routes/inbox.ts::app.post('/v1/me/notifications/read'"
+            "grep:services/api/src/routes/inbox.ts::app.post('/v1/me/notifications/read'",
+            "grep:services/api/src/routes/inbox.ts::app.post('/v1/me/notifications/:id/read'"
           ]
         },
         "validation": {
@@ -4293,7 +4294,8 @@
         "errors": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/inbox.test.ts::a person without a tree and an empty ranking cache gets an empty list"
+            "test:services/api/test/inbox.test.ts::a person without a tree and an empty ranking cache gets an empty list",
+            "test:services/api/test/inbox.test.ts::marking is idempotent"
           ]
         },
         "effect": {
@@ -4301,7 +4303,8 @@
           "evidence": [
             "test:services/api/test/inbox.test.ts::a friend who guesses shows with name and score",
             "test:services/api/test/inbox.test.ts::a letter to the tree is announced without the author",
-            "test:services/api/test/inbox.test.ts::\"read\" marks everything up to now",
+            "test:services/api/test/inbox.test.ts::\"mark all\" marks every visible item",
+            "test:services/api/test/inbox.test.ts::tapping one item marks only that one",
             "test:services/api/test/inbox.test.ts::a better rank is told once",
             "test:services/api/test/inbox.test.ts::app news comes in the caller"
           ]
@@ -4318,7 +4321,8 @@
           "evidence": [
             "test:services/api/test/inbox.test.ts::a hidden name stays hidden",
             "test:services/api/test/inbox.test.ts::a guess the owner removed drops out",
-            "test:services/api/test/inbox.test.ts::a daily gift waiting to be claimed is on top",
+            "test:services/api/test/inbox.test.ts::a daily gift is a reward item",
+            "test:services/api/test/inbox.test.ts::a reward of an earlier day that was never claimed has expired",
             "test:services/api/test/inbox.test.ts::deleting the account erases"
           ]
         },

@@ -20,6 +20,7 @@ import { useToast } from './Toast.tsx';
 import { ChoiceRow } from './Option.tsx';
 import { Sheet } from './Sheet.tsx';
 import { MusicPanel } from './AudioControls.tsx';
+import { markAllRead, markItemRead, timeAgo } from './inboxModel.ts';
 
 // The buttons of the home screen (owner decisions 18-23, 2026-12-19): two columns over the top of the tree.
 // Left: sound effects, music (a tune picker), language (a quick sheet). Right: profile photo + points (profile / wallet), notifications,
@@ -28,13 +29,14 @@ import { MusicPanel } from './AudioControls.tsx';
 type Inbox = Awaited<ReturnType<ReturnType<typeof inboxQuery>['queryFn']>>;
 type Item = Inbox['items'][number];
 
-function Round({ name, label, onClick, badge, children, testId }: { name: string; label: string; onClick: () => void; badge?: number | undefined; children: ReactNode; testId?: string }) {
+function Round({ name, label, onClick, badge, dot, children, testId }: { name: string; label: string; onClick: () => void; badge?: number | undefined; dot?: boolean; children: ReactNode; testId?: string }) {
   return (
     // the name is real (screen-reader-only) text, not aria-label: axe's label-content-name-mismatch flagged the visible badge digit against an aria-label
     <button type="button" title={label} data-testid={testId} data-name={name} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
       className="press glass-chip relative grid h-11 w-11 place-items-center rounded-full text-ink">
       {children}
       <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
+      {dot ? <span data-name="hud.inbox-reward-dot" aria-hidden className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full bg-accent ring-2 ring-bg" /> : null}
       {badge ? <span aria-hidden className="absolute -top-1 -end-1 grid h-[18px] min-w-[18px] place-items-center rounded-full border-2 border-bg bg-danger px-1 text-[10.5px] leading-none font-black text-white">{badge >= 9 ? '9+' : badge}</span> : null}
     </button>
   );
@@ -57,15 +59,6 @@ function useCountUp(value: number): [number, boolean] {
     return () => cancelAnimationFrame(raf);
   }, [value]);
   return [shown, flash];
-}
-
-function ago(iso: string, lang: Lang): string {
-  const s = (Date.now() - new Date(iso).getTime()) / 1000;
-  const f = new Intl.RelativeTimeFormat(lang, { numeric: 'auto', style: 'short' });
-  if (s < 60) return f.format(0, 'second');
-  if (s < 3600) return f.format(-Math.round(s / 60), 'minute');
-  if (s < 86400) return f.format(-Math.round(s / 3600), 'hour');
-  return f.format(-Math.round(s / 86400), 'day');
 }
 
 const KIND: Record<Item['kind'], { icon: Glyph; to: string }> = {
@@ -101,13 +94,27 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
   const [open, setOpen] = useState<Open>(null);
   const [points, flash] = useCountUp(balance.data?.balance ?? 0);
   const [photoOk, setPhotoOk] = useState(!!photo);
-  const read = useMutation({ mutationFn: () => unwrap(api.POST('/v1/me/notifications/read')), onSuccess: () => qc.invalidateQueries({ queryKey: ['inbox'] }) });
+  // Decision 105: a tap marks that item at once (the server confirms); the sheet's "mark all" marks everything; closing the sheet marks nothing.
+  const inboxKey = ['inbox'] as const;
+  const settle = { onSettled: () => qc.invalidateQueries({ queryKey: inboxKey }) };
+  const markOne = useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/v1/me/notifications/{id}/read', { params: { path: { id } } })),
+    onMutate: async (id: string) => { await qc.cancelQueries({ queryKey: inboxKey }); const prev = qc.getQueryData<Inbox>(inboxKey); if (prev) qc.setQueryData<Inbox>(inboxKey, markItemRead(prev, id)); return { prev }; },
+    onError: (_e, _id, ctx) => { if (ctx?.prev) qc.setQueryData(inboxKey, ctx.prev); },
+    ...settle,
+  });
+  const markAll = useMutation({
+    mutationFn: () => unwrap(api.POST('/v1/me/notifications/read')),
+    onMutate: async () => { await qc.cancelQueries({ queryKey: inboxKey }); const prev = qc.getQueryData<Inbox>(inboxKey); if (prev) qc.setQueryData<Inbox>(inboxKey, markAllRead(prev)); return { prev }; },
+    onError: (_e, _v, ctx) => { if (ctx?.prev) qc.setQueryData(inboxKey, ctx.prev); },
+    ...settle,
+  });
   const syncLang = useMutation({ mutationFn: (languageCode: Lang) => unwrap(api.PUT('/v1/me', { body: { languageCode } })), onSuccess: () => qc.invalidateQueries({ queryKey: ['me'] }) });
   const tasksReady = ready ? (daily.data?.tasks.filter((x) => x.state === 'claimable').length ?? 0) + (daily.data?.gift.claimable ? 1 : 0) : 1;
   const unread = ready ? inbox.data?.unread ?? 0 : 0;
   const go = (to: string) => { setOpen(null); navigate(to); };
-  const close = (o: boolean) => { if (!o) { if (open === 'inbox' && ready && unread > 0) read.mutate(); setOpen(null); } };
   const items = inbox.data?.items ?? [];
+  const rewardWaiting = items.some((i) => i.actionStatus === 'pending');
 
   return (
     <>
@@ -126,12 +133,12 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
             <Lightning size={18} aria-hidden className="text-accent-text" />{points}
           </button>
         </div>
-        <Round name="hud.inbox-button" label={t('uiInboxTitle')} testId="hud-inbox" badge={unread} onClick={() => setOpen('inbox')}><G icon={Bell} /></Round>
+        <Round name="hud.inbox-button" label={t('uiInboxTitle')} testId="hud-inbox" badge={unread} dot={rewardWaiting} onClick={() => setOpen('inbox')}><G icon={Bell} /></Round>
         <Round name="hud.tasks-button" label={t('uiTasksTitle')} testId="hud-tasks" badge={tasksReady} onClick={() => (ready ? navigate('/tasks') : setOpen('firstTask'))}><G icon={ListChecks} /></Round>
         <Round name="hud.settings-button" label={t('uiSettingsTitle')} testId="hud-settings" onClick={() => navigate('/settings')}><G icon={GearSix} /></Round>
       </div>
 
-      <Sheet name="hud.inbox-sheet" open={open === 'inbox'} onOpenChange={close} title={t('uiInboxTitle')}>
+      <Sheet name="hud.inbox-sheet" open={open === 'inbox'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiInboxTitle')}>
         {items.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
             <Bell size={44} aria-hidden className="text-accent-text" />
@@ -139,18 +146,29 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
             {(!ready || !hasTree) && <Button name="hud.inbox-create-button" variant="accent" trailing="arrowRight" onClick={() => { setOpen(null); onCreate(); }}>{t('uiHomeCreate')}</Button>}
           </div>
         ) : (
-          <ul data-testid="inbox-list" data-name="hud.inbox-list" className="m-0 flex flex-col gap-2 p-0">
-            {items.map((i) => { const k = KIND[i.kind]; return (
-              <li key={i.id} className="list-none">
-                <button type="button" data-name="hud.inbox-item" onClick={() => go(i.kind === 'news' && i.link ? i.link : k.to)} className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface px-3 py-2 text-start">
-                  <k.icon size={26} aria-hidden className="shrink-0 text-accent-text" />
-                  <span className="min-w-0 flex-1 font-semibold">{itemText(i, t)}</span>
-                  <span className="shrink-0 text-xs text-muted">{ago(i.at, lang)}</span>
-                  {!i.read && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />}
-                </button>
-              </li>
-            ); })}
-          </ul>
+          <>
+            {unread > 0 && (
+              <button type="button" data-name="hud.inbox-mark-all" onClick={() => markAll.mutate()} className="press self-end font-semibold text-accent-text">{t('uiInboxMarkAll')}</button>
+            )}
+            <ul data-testid="inbox-list" data-name="hud.inbox-list" className="m-0 flex flex-col gap-2 p-0">
+              {items.map((i) => { const k = KIND[i.kind]; return (
+                <li key={i.id} className="list-none">
+                  <button type="button" data-name="hud.inbox-item" onClick={() => { if (!i.read) markOne.mutate(i.id); go(i.kind === 'news' && i.link ? i.link : k.to); }}
+                    className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface px-3 py-2 text-start">
+                    <k.icon size={26} aria-hidden className="shrink-0 text-accent-text" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold">{itemText(i, t)}</span>
+                      {i.actionStatus === 'pending' && <span data-name="hud.inbox-reward-action" className="mt-0.5 block text-sm font-bold text-accent-text">{t('uiInboxClaim', { n: i.value ?? 0 })}</span>}
+                      {i.actionStatus === 'completed' && <span className="mt-0.5 block text-sm text-muted">{t('uiInboxClaimed')}</span>}
+                      {i.actionStatus === 'expired' && <span className="mt-0.5 block text-sm text-muted">{t('uiInboxExpired')}</span>}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted">{timeAgo(i.at, Date.now(), t)}</span>
+                    {!i.read && <span aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full bg-danger" />}
+                  </button>
+                </li>
+              ); })}
+            </ul>
+          </>
         )}
       </Sheet>
 

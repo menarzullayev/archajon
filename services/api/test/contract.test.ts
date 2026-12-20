@@ -221,6 +221,8 @@ describe('response contract', () => {
     await env.admin`insert into core.app_news(title, link) values (${env.admin.json({ uz: 'Yangilik' })}, '/store')`;
     await hit('get', '/v1/me/notifications', { token: owner });
     await hit('post', '/v1/me/notifications/read', { token: owner });
+    const oneItem = (await call(env, 'GET', '/v1/me/notifications', { token: owner })).json.items[0].id;
+    await hit('post', '/v1/me/notifications/:id/read', { token: owner, path: { id: oneItem } });
 
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });
