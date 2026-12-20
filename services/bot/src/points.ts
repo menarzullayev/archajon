@@ -3,7 +3,7 @@
 // only asks the API (PointsPort) and shows the answer. Texts are in shared i18n (7 languages).
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
-import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack, uzDative } from '@archajon/shared';
+import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack } from '@archajon/shared';
 import { t, type Key, type Lang } from './i18n.js';
 import { pagerRow } from './pager.js';
 import { PointsError, type Button, type ChatSpendItem, type MarathonKind, type PointsPort, type TelegramPort } from './ports.js';
@@ -17,6 +17,8 @@ export interface PointsCtx {
   reply: (ctx: Context, text: string, buttons?: Button[][]) => Promise<void>;
   /** the Mini App link (optionally with a start parameter) */
   app: (param?: string) => string;
+  /** the bot's own link (https://t.me/<username>): gift links are opened there with /start g_<code> */
+  botLink: string;
 }
 
 const SEND_AMOUNTS = [1, 5, 10, 25, 50] as const;
@@ -38,7 +40,7 @@ export type Screen = { text: string; buttons: Button[][] };
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
 
 /** Every points screen as a plain function of (language, person): the chat handlers below and the admin's /demo (decision 49, with a stub port) build them the same way. */
-export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
+export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink'>) {
   const pts = (l: Lang, n: number) => `${n} ${t(l, 'ptsUnit')}`;
   const back = (l: Lang, to: string): Button => ({ text: t(l, 'btnBack'), callbackData: to });
   const invite = (l: Lang): Button => ({ text: t(l, 'btnInvite'), switchInline: '' });
@@ -151,23 +153,60 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
     };
   }
 
-  /** The one transfer behind a "Ha, yubor" press. The key is fixed on that confirm screen, so a double tap or a retry is the same transfer. */
-  async function sent(l: Lang, uid: number, to: number, n: number, key: string): Promise<Screen> {
-    const next: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }], [invite(l)]];
+  /** decision 92 A: the confirm screen of a gift. The key is fixed on this screen, so a double tap of "Ha" is ONE link. */
+  function giftConfirm(l: Lang, n: number): Screen {
+    const key = randomUUID().replaceAll('-', '').slice(0, 12);
+    return { text: fill(t(l, 'ptsSendConfirmGift'), { n: pts(l, n) }), buttons: [[{ text: t(l, 'btnPtsGiftYes'), callbackData: `pts:gok:${n}:${key}`, style: 'success' }], [{ text: t(l, 'btnPtsSendCancel'), callbackData: 'pts:send' }]] };
+  }
+
+  /** The link to forward: the bot's own link with the gift code. The first other person to open it gets the points. The key is fixed on the confirm screen. */
+  async function gift(l: Lang, uid: number, n: number, key: string): Promise<Screen> {
+    const next: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
     try {
-      const r = await c.points.transfer(uid, to, n, key);
-      return { text: fill(t(l, 'ptsSent'), { n: pts(l, n), bal: pts(l, r.balance) }), buttons: next };
+      const r = await c.points.gift(uid, n, key);
+      const link = `${c.botLink}?start=g_${r.code}`;
+      return { text: fill(t(l, 'ptsGiftMade'), { n: pts(l, n), link }), buttons: [[{ text: t(l, 'btnPtsGiftShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}`, style: 'success' }], ...next] };
     } catch (e) {
       if (!(e instanceof PointsError)) throw e;   // the retry screen repeats this same press, with the same key
       const bal = e.code === 'INSUFFICIENT_POINTS' ? await c.points.home(uid).then((h) => pts(l, h.balance), () => '—') : '';
       const text = e.code === 'INSUFFICIENT_POINTS' ? fill(t(l, 'ptsNoPoints'), { need: pts(l, n), bal })
         : e.code === 'TRANSFER_DAILY_LIMIT' ? fill(t(l, 'ptsSendLimit'), { limit: pts(l, SEND_POINTS_DAILY_LIMIT) })
-        : e.code === 'NOT_FOUND' ? t(l, 'ptsSendNoUser')
-        : e.code === 'TRANSFER_SELF' ? t(l, 'ptsSendSelf')
         : e.code === 'MAINTENANCE' ? t(l, 'errMaintenance')
         : e.code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
         : t(l, 'ptsError');
       return { text, buttons: next };
+    }
+  }
+
+  /** A friend opened a gift link: what it is worth, and "Qabul qilish". Only an open link can be claimed. */
+  async function giftOpen(l: Lang, code: string): Promise<Screen> {
+    const home: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
+    try {
+      const g = await c.points.giftInfo(code);
+      if (g.status !== 'open') return { text: t(l, g.status === 'claimed' ? 'errAlreadyDone' : 'errExpired'), buttons: home };
+      return { text: fill(t(l, 'ptsGiftOpen'), { n: pts(l, g.amount) }), buttons: [[{ text: t(l, 'btnPtsGiftClaim'), callbackData: `pts:claim:${code}`, style: 'success' }], ...home] };
+    } catch (e) {
+      const text = e instanceof PointsError && e.code === 'GIFT_NOT_FOUND' ? 'errNotFound' : e instanceof PointsError && e.code === 'MAINTENANCE' ? 'errMaintenance' : 'ptsError';
+      return { text: t(l, text), buttons: home };
+    }
+  }
+
+  /** Claims the link for this person (one per link: a second press is a duplicate, never a second payment). */
+  async function claim(l: Lang, uid: number, code: string): Promise<Screen> {
+    const home: Button[][] = [[{ text: t(l, 'btnMenuPoints'), callbackData: 'pts:home' }]];
+    try {
+      const r = await c.points.claimGift(uid, code);
+      return { text: fill(t(l, 'ptsGiftGot'), { n: pts(l, r.amount), bal: pts(l, r.balance) }), buttons: home };
+    } catch (e) {
+      if (!(e instanceof PointsError)) throw e;
+      const text = e.code === 'GIFT_CLAIMED' ? t(l, 'errAlreadyDone')
+        : e.code === 'GIFT_SELF' ? t(l, 'errInvalid')
+        : e.code === 'GIFT_EXPIRED' ? t(l, 'errExpired')
+        : e.code === 'GIFT_NOT_FOUND' ? t(l, 'errNotFound')
+        : e.code === 'MAINTENANCE' ? t(l, 'errMaintenance')
+        : e.code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff')
+        : t(l, 'ptsError');
+      return { text, buttons: home };
     }
   }
 
@@ -200,11 +239,11 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
     };
   }
 
-  return { pts, home, spendList, ask, buy, packs, pack, sendMenu, sent, marathon, rating, rules, retry, foot, invite };
+  return { pts, home, spendList, ask, buy, packs, pack, sendMenu, giftConfirm, gift, giftOpen, claim, marathon, rating, rules, retry, foot, invite };
 }
 
-export function registerPoints(bot: Bot, c: PointsCtx): void {
-  const { pts, home, spendList, ask, buy, packs, pack, sendMenu, sent, marathon, rating, rules, retry, foot, invite } = pointsScreens(c);
+export function registerPoints(bot: Bot, c: PointsCtx): { openGift: (ctx: Context, code: string) => Promise<void> } {
+  const { pts, home, spendList, ask, buy, packs, pack, sendMenu, giftConfirm, gift, giftOpen, claim, marathon, rating, rules, retry, foot, invite } = pointsScreens(c);
 
   // every press: draw the screen in place; an API that is slow or down turns the same message into a short retry screen (never a new message, never a raw error)
   bot.callbackQuery(/^pts:(?!back$)/, async (ctx) => {
@@ -225,17 +264,15 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
         else if (what === 'send') s = await sendMenu(l, uid);
         else if (what === 'amt') {
           const n = Number(a);
-          if (!(SEND_AMOUNTS as readonly number[]).includes(n)) s = await sendMenu(l, uid);
-          else {
-            s = { text: fill(t(l, 'ptsSendPick'), { n: pts(l, n) }), buttons: foot(l, 'pts:send') };
-            // the picker needs a message of its own (a reply keyboard cannot sit on an inline message); the amount travels in its request id
-            await c.tg.sendUserPicker(cb.from.id, t(l, 'ptsSendKb'), t(l, 'btnPtsPickFriend'), n);
-          }
-        } else if (what === 'ok') {
-          // decision 78: "Ha, yubor" moves the points, and only for the person who picked the friend (the ids travel in the button)
-          const [, , from, to, amt, key = ''] = cb.data.split(':');
-          if (Number(from) !== uid || !(SEND_AMOUNTS as readonly number[]).includes(Number(amt)) || !/^[0-9a-f]{12}$/.test(key)) return;
-          s = await sent(l, uid, Number(to), Number(amt), key);
+          s = (SEND_AMOUNTS as readonly number[]).includes(n) ? giftConfirm(l, n) : await sendMenu(l, uid);
+        } else if (what === 'gok') {
+          // decision 92 A: "Ha, yarat" holds the points in one new link; the key of that confirm screen makes a double tap one link
+          const n = Number(a);
+          if (!(SEND_AMOUNTS as readonly number[]).includes(n) || !/^[0-9a-f]{12}$/.test(b)) return;
+          s = await gift(l, uid, n, b);
+        } else if (what === 'claim') {
+          if (!/^[A-Za-z0-9_-]{12}$/.test(a)) return;
+          s = await claim(l, uid, a);
         } else if (what === 'mar') s = await marathon(l, uid);
         else if (what === 'rate') {
           const page = Number(b);
@@ -261,17 +298,12 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
     await c.reply(ctx, s.text, s.buttons);
   });
 
-  // the friend picked with Telegram's own picker: the request id IS the amount. decision 78: nothing moves yet, a confirm screen asks first
-  bot.on('message:users_shared', async (ctx) => {
-    const l = c.langOf(ctx);
-    const n = ctx.message.users_shared.request_id;
-    const friend = ctx.message.users_shared.users[0];
-    if (!ctx.from || !friend || !(SEND_AMOUNTS as readonly number[]).includes(n)) return;
-    // one key per confirm screen: pressing "Ha" twice on it is ONE transfer, a new pick is a new transfer
-    const key = randomUUID().replaceAll('-', '').slice(0, 12);
-    const text = friend.first_name
-      ? fill(t(l, 'ptsSendConfirm'), { name: l === 'uz' ? uzDative(friend.first_name) : friend.first_name, n: pts(l, n) })
-      : fill(t(l, 'ptsSendConfirmAnon'), { n: pts(l, n) });
-    await c.reply(ctx, text, [[{ text: t(l, 'btnPtsSendYes'), callbackData: `pts:ok:${ctx.from.id}:${friend.user_id}:${n}:${key}`, style: 'success' }], [{ text: t(l, 'btnPtsSendCancel'), callbackData: 'pts:send' }]]);
-  });
+  // decision 92 A: a gift link opened with /start g_<code> (bot.ts routes it here, in a private chat)
+  return {
+    openGift: async (ctx: Context, code: string) => {
+      const l = c.langOf(ctx);
+      const s = await giftOpen(l, code);
+      await c.reply(ctx, s.text, s.buttons);
+    },
+  };
 }

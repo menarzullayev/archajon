@@ -39,7 +39,10 @@
             "spend_pro",
             "marathon_invites",
             "spend_look",
-            "group_game"
+            "group_game",
+            "gift_hold",
+            "gift_claim",
+            "gift_refund"
           ]
         },
         "ref": {
@@ -576,7 +579,10 @@
       "spend_pro",
       "marathon_invites",
       "spend_look",
-      "group_game"
+      "group_game",
+      "gift_hold",
+      "gift_claim",
+      "gift_refund"
     ],
     "ENTRY_REASONS": [
       "admin_adjust",
@@ -605,7 +611,11 @@
       "PROMO_EXHAUSTED": "AJ007",
       "TRANSFER_SELF": "AJ008",
       "TRANSFER_DAILY_LIMIT": "AJ009",
-      "PROMO_REGION": "AJ012"
+      "PROMO_REGION": "AJ012",
+      "GIFT_NOT_FOUND": "AJ018",
+      "GIFT_CLAIMED": "AJ019",
+      "GIFT_SELF": "AJ020",
+      "GIFT_EXPIRED": "AJ021"
     }
   }
 }

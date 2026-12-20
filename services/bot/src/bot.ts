@@ -62,6 +62,7 @@ export interface BotDeps {
 const TreeId = z.string().uuid();
 const START_SIR = /^sir_(-?\d{1,20})$/;
 const START_LINK_LETTER = /^mk_([A-Za-z0-9_-]{16})$/;
+const START_GIFT = /^g_([A-Za-z0-9_-]{12})$/;   // decision 92 A: a points gift link, opened by a friend
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 /** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
 export const COMMANDS_PER_MINUTE = 10;
@@ -393,6 +394,11 @@ export function createBot(d: BotDeps): Bot {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
       return lettersUi.claim(ctx, mk[1]!);
     }
+    const gift = START_GIFT.exec(arg);
+    if (gift && isPrivate(ctx) && pointsUi) {   // decision 92 A: the friend sees what the link is worth and claims it (one per link)
+      if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
+      return pointsUi.openGift(ctx, gift[1]!);
+    }
     if (arg === 'card' && card && isPrivate(ctx)) return card.begin(ctx);   // ARCHA.61: the link of the group message "make the card in the bot"
     const treeId = m && TreeId.safeParse(m[1]).success ? m[1]! : null;
     if (treeId) {
@@ -485,7 +491,7 @@ export function createBot(d: BotDeps): Bot {
   });
 
   // ARCHA.62: the points screens come BEFORE the generic callback handler (it ends the chain)
-  if (d.points) registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app });
+  const pointsUi = d.points ? registerPoints(bot, { points: d.points, tg: d.tg, langOf, editHere, reply: (ctx, text, buttons) => reply(ctx, text, buttons), app, botLink }) : undefined;
 
   // decision 81: the game's buttons (lobby, the four options of a round); the engine answers every press itself
   if (d.groupGame) {

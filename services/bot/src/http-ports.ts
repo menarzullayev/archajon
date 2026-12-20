@@ -61,8 +61,14 @@ export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
     async invoice(userId, packId) {
       return z.object({ link: z.string().url(), stars: z.number().int(), points: z.number().int() }).parse(await call('POST', `/internal/users/${userId}/points/invoice`, { packId }, 10000));
     },
-    async transfer(userId, toUserId, amount, key) {
-      return z.object({ balance: z.number().int(), duplicate: z.boolean() }).parse(await call('POST', `/internal/users/${userId}/points/transfer`, { toUserId, amount, key }, 15000));
+    async gift(userId, amount, key) {
+      return z.object({ code: z.string(), expiresAt: z.string(), balance: z.number().int(), duplicate: z.boolean() }).parse(await call('POST', `/internal/users/${userId}/gifts`, { amount, key }, 15000));
+    },
+    async claimGift(userId, code) {
+      return z.object({ amount: z.number().int(), balance: z.number().int(), duplicate: z.boolean() }).parse(await call('POST', `/internal/users/${userId}/gifts/${code}/claim`, {}, 15000));
+    },
+    async giftInfo(code) {
+      return z.object({ amount: z.number().int(), status: z.enum(['open', 'claimed', 'expired']), expiresAt: z.string() }).parse(await call('GET', `/internal/gifts/${code}`));
     },
     async rating(userId, kind, page) { return Rating.parse(await call('GET', `/internal/users/${userId}/marathon?kind=${kind}&page=${page}`)); },
   };

@@ -19,8 +19,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
-| bot-button | 142 |
-| **total** | **1246** |
+| bot-button | 143 |
+| **total** | **1247** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -387,18 +387,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.points.button.back` | bot-button | services/bot/src/points.ts | `btnBack` · cb `pts:back` |
 | `bot.points.button.buy` | bot-button | services/bot/src/points.ts | `btnPtsBuy` · cb `pts:packs` |
 | `bot.points.button.full-rating` | bot-button | services/bot/src/points.ts | `btnPtsFullRating` |
+| `bot.points.button.gift-claim` | bot-button | services/bot/src/points.ts | `btnPtsGiftClaim` · cb `pts:claim:` |
+| `bot.points.button.gift-share` | bot-button | services/bot/src/points.ts | `btnPtsGiftShare` |
+| `bot.points.button.gift-yes` | bot-button | services/bot/src/points.ts | `btnPtsGiftYes` · cb `pts:gok:` |
 | `bot.points.button.invite` | bot-button | services/bot/src/points.ts | `btnInvite` |
 | `bot.points.button.marathon` | bot-button | services/bot/src/points.ts | `btnPtsMarathon` · cb `pts:marathon` |
 | `bot.points.button.open-my-tree` | bot-button | services/bot/src/points.ts | `btnOpenMyTree` |
 | `bot.points.button.pack` | bot-button | services/bot/src/points.ts | `btnPtsPack` · cb `pts:pack:` |
 | `bot.points.button.pay` | bot-button | services/bot/src/points.ts | `btnPtsPay` |
-| `bot.points.button.pick-friend` | bot-button | services/bot/src/points.ts | `btnPtsPickFriend` |
 | `bot.points.button.rating` | bot-button | services/bot/src/points.ts | `btnPtsRating` · cb `pts:rate:` |
 | `bot.points.button.retry` | bot-button | services/bot/src/points.ts | `btnPtsRetry` |
 | `bot.points.button.rules` | bot-button | services/bot/src/points.ts | `btnPtsRules` · cb `pts:rules` |
 | `bot.points.button.send` | bot-button | services/bot/src/points.ts | `btnPtsSend` · cb `pts:send` |
 | `bot.points.button.send-cancel` | bot-button | services/bot/src/points.ts | `btnPtsSendCancel` · cb `pts:send` |
-| `bot.points.button.send-yes` | bot-button | services/bot/src/points.ts | `btnPtsSendYes` · cb `pts:ok:` |
 | `bot.points.button.spend` | bot-button | services/bot/src/points.ts | `btnPtsSpend` · cb `pts:spend` |
 | `bot.points.button.tab-guess` | bot-button | services/bot/src/points.ts | `btnPtsTabGuess` · cb `pts:rate:g:` |
 | `bot.points.button.tab-invite` | bot-button | services/bot/src/points.ts | `btnPtsTabInvite` · cb `pts:rate:i:` |
@@ -406,6 +407,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.points.buy` | bot-response | services/bot/src/points.ts | `ptsBuyTitle` |
 | `bot.points.confirm` | bot-response | services/bot/src/points.ts | `ptsConfirm` |
 | `bot.points.error` | bot-response | services/bot/src/points.ts | `ptsError` |
+| `bot.points.gift-got` | bot-response | services/bot/src/points.ts | `ptsGiftGot` |
+| `bot.points.gift-made` | bot-response | services/bot/src/points.ts | `ptsGiftMade` |
+| `bot.points.gift-open` | bot-response | services/bot/src/points.ts | `ptsGiftOpen` |
 | `bot.points.home` | bot-response | services/bot/src/points.ts | `ptsHome` |
 | `bot.points.marathon` | bot-response | services/bot/src/points.ts | `ptsMarathon` |
 | `bot.points.no-points` | bot-response | services/bot/src/points.ts | `ptsNoPoints` |
@@ -415,11 +419,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.points.rating-empty` | bot-response | services/bot/src/points.ts | `ptsRatingEmpty` |
 | `bot.points.rules` | bot-response | services/bot/src/points.ts | `ptsRules` |
 | `bot.points.send` | bot-response | services/bot/src/points.ts | `ptsSendTitle` |
-| `bot.points.send-confirm` | bot-response | services/bot/src/points.ts | `ptsSendConfirm` |
-| `bot.points.send-confirm-anon` | bot-response | services/bot/src/points.ts | `ptsSendConfirmAnon` |
+| `bot.points.send-gift-confirm` | bot-response | services/bot/src/points.ts | `ptsSendConfirmGift` |
 | `bot.points.send-none` | bot-response | services/bot/src/points.ts | `ptsSendNone` |
-| `bot.points.send-pick` | bot-response | services/bot/src/points.ts | `ptsSendPick` |
-| `bot.points.sent` | bot-response | services/bot/src/points.ts | `ptsSent` |
 | `bot.points.spend` | bot-response | services/bot/src/points.ts | `ptsSpendTitle` |
 | `bot.privacy.button.delete` | bot-button | services/bot/src/views.ts | `btnDelete` |
 | `bot.privacy.button.export` | bot-button | services/bot/src/views.ts | `btnExport` |

@@ -70,6 +70,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /internal/users/:id/points/spend': { itemId: 'pro_30d', key: 'k0123456789' },
   'post /internal/users/:id/points/invoice': { packId: 'pack_5' },
   'post /internal/users/:id/points/transfer': { toUserId: 2, amount: 5, key: 'k0123456789' },
+  'post /internal/users/:id/gifts': { amount: 5, key: 'k0123456789' },
   'post /v1/admin/actions': { name: 'users.search', input: { q: 'x' } },
   'post /internal/admin/actions': { actor: 1, name: 'users.search', input: { q: 'x' } },
   'post /internal/funnel': { userId: 2, name: 'start_pressed', props: { source: 'plain' } },
