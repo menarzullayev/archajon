@@ -1,18 +1,19 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trash, Trophy } from '@phosphor-icons/react';
+import { CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trophy } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
-import { API_BASE, BOT_USERNAME } from '../config.ts';
+import { BOT_USERNAME } from '../config.ts';
+import { DELETION_GRACE_DAYS } from '@archajon/shared';
 import { deletionQuery, exportsQuery, moderationQuery, useBalance, useMe } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
-import { getToken } from '../api/session.ts';
 import { useBoot } from '../boot.tsx';
 import { legalUrl, openLegal } from '../flows/legal.ts';
 import { openNewsChannel } from '../flows/news.ts';
+import { formatDate, formatDateTime } from '../i18n/format.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { LANG_NAMES, LANGS, type Lang } from '../i18n/translate.ts';
 import { LangFlag } from '../ui/LangFlag.tsx';
@@ -77,7 +78,6 @@ export function Profile() {
           <NavRow name="profile.about-row" icon={Info} label={t('uiAboutTitle')} onClick={() => navigate('/about')} />
           <NavRow name="profile.blocked-row" icon={LockKey} label={t('uiBlockedTitle')} onClick={() => navigate('/blocked')} />
         </GlassGroup>
-        <NavRow name="profile.delete-row" icon={Trash} danger label={t('uiDeleteAccount')} onClick={() => navigate('/data')} />
       </Screen>
     </Authed>
   );
@@ -126,7 +126,7 @@ export function Settings() {
 
 /** Stitch 54: export my data (POST/GET /v1/me/export) and delete my account with a grace period (POST/GET/DELETE /v1/me/deletion). */
 export function DataScreen() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
   const [ask, setAsk] = useState(false);
@@ -135,14 +135,12 @@ export function DataScreen() {
   const start = useMutation({ mutationFn: () => unwrap(api.POST('/v1/me/export')), onSuccess: () => qc.invalidateQueries({ queryKey: ['me', 'export'] }), onError: () => toast(t('uiErrorTitle'), 'error') });
   const request = useMutation({ mutationFn: () => unwrap(api.POST('/v1/me/deletion')), onSuccess: async () => { setAsk(false); await qc.invalidateQueries({ queryKey: ['me', 'deletion'] }); }, onError: () => toast(t('uiErrorTitle'), 'error') });
   const cancel = useMutation({ mutationFn: () => unwrap(api.DELETE('/v1/me/deletion')), onSuccess: async () => { toast(t('uiDeleteCancelled'), 'success'); await qc.invalidateQueries({ queryKey: ['me', 'deletion'] }); }, onError: () => toast(t('uiErrorTitle'), 'error') });
-  const download = async (id: string) => {
-    try {
-      const r = await fetch(`${API_BASE || window.location.origin}/v1/me/export/${id}/download`, { headers: { authorization: `Bearer ${getToken() ?? ''}` } });
-      if (!r.ok) throw new Error('download');
-      const url = URL.createObjectURL(await r.blob());
-      const a = document.createElement('a'); a.href = url; a.download = 'archajon-data.json'; a.click(); URL.revokeObjectURL(url);
-    } catch { toast(t('uiExportFailed'), 'error'); }
-  };
+  // decision 90: the file goes to the person's bot chat (the API sends it); the Mini App only asks for it
+  const send = useMutation({
+    mutationFn: (id: string) => unwrap(api.POST('/v1/me/export/{id}/send', { params: { path: { id } } })),
+    onSuccess: () => { haptic.notify('success'); toast(t('uiExportSent'), 'success'); },
+    onError: (e) => toast(t(e instanceof ApiFailure && e.status === 409 ? 'uiExportSendBlocked' : 'uiErrorTitle'), 'error'),
+  });
   const pending = del.data?.graceUntil ? { graceUntil: del.data.graceUntil } : null;
   const daysLeft = pending ? Math.max(0, Math.ceil((new Date(pending.graceUntil).getTime() - Date.now()) / 86_400_000)) : 0;
   return (
@@ -153,9 +151,12 @@ export function DataScreen() {
           <section data-name="data.export-card" className="glass-panel page-in flex flex-col gap-3 p-4">
             <p data-name="data.export-hint" className="m-0 text-sm text-muted">{t('uiExportHint')}</p>
             <Button name="data.export-button" variant="accent" icon="copy" disabled={start.isPending} onClick={() => start.mutate()}>{t('uiExportReq')}</Button>
-            {d.exports.length === 0 ? <EmptyState name="data.export-empty" text={t('uiEmptyGeneric')} /> : (
+            {d.exports.length === 0 ? <p data-name="data.export-empty" className="m-0 text-sm text-muted">{t('uiEmptyExport')}</p> : (
               <ul data-name="data.export-list" className="m-0 flex flex-col gap-2 p-0">{d.exports.map((e) => (
-                <li key={e.id} data-name="data.export-item" className="glass-chip flex list-none items-center justify-between gap-3 rounded-(--radius-base) p-3"><span data-name="data.export-item-text" className="min-w-0 truncate text-sm">{new Date(e.requestedAt).toLocaleString()} · {e.status === 'ready' ? t('uiExportReady') : t('uiExportPending')}</span>{e.status === 'ready' && <Button name="data.export-download-button" variant="ghost" className="glass-chip !w-auto !min-h-12 !px-4 !text-sm" onClick={() => void download(e.id)}>{t('uiExportDownload')}</Button>}</li>
+                <li key={e.id} data-name="data.export-item" className="glass-chip flex list-none flex-col gap-2 rounded-(--radius-base) p-3">
+                  <span data-name="data.export-item-text" className="min-w-0 text-sm">{formatDateTime(e.requestedAt, lang)} · archajon-data.json · {e.status === 'ready' ? t('uiExportReady') : t('uiExportPending')}</span>
+                  {e.status === 'ready' && <Button name="data.export-send-button" variant="ghost" className="glass-chip !min-h-12 !text-sm" disabled={send.isPending} onClick={() => send.mutate(e.id)}>{t('uiExportSendButton')}</Button>}
+                </li>
               ))}</ul>
             )}
           </section>
@@ -164,18 +165,18 @@ export function DataScreen() {
           <p data-name="data.delete-title" className="m-0 font-heading font-bold text-danger">{t('uiDeleteAccount')}</p>
           {pending ? (
             <>
-              <p data-name="data.delete-pending" className="m-0">{t('uiDeletePending', { date: new Date(pending.graceUntil).toLocaleDateString() })}</p>
+              <p data-name="data.delete-pending" className="m-0">{t('uiDeletePending', { date: formatDate(pending.graceUntil, lang) })}</p>
               <p data-name="data.delete-days" className="m-0 font-semibold tabular-nums">{t('uiDaysLeft', { n: daysLeft })}</p>
               <Button name="data.delete-cancel-button" variant="ghost" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('uiCancel')}</Button>
             </>
           ) : (
             <>
-              <p data-name="data.delete-ask" className="m-0 text-sm text-muted">{t('uiDeleteAccountAsk')}</p>
+              <p data-name="data.delete-ask" className="m-0 text-sm text-muted">{t('uiDeleteAskGrace', { days: DELETION_GRACE_DAYS })}</p>
               <DangerButton name="data.delete-button" onClick={() => setAsk(true)}>{t('uiDeleteAccount')}</DangerButton>
             </>
           )}
         </section>
-        <ConfirmDialog name="data.delete-dialog" open={ask} onOpenChange={setAsk} title={t('uiDeleteAccount')} description={t('uiDeleteAccountAsk')} onConfirm={() => request.mutate()} busy={request.isPending} />
+        <ConfirmDialog name="data.delete-dialog" open={ask} onOpenChange={setAsk} title={t('uiDeleteAccount')} description={t('uiDeleteAskGrace', { days: DELETION_GRACE_DAYS })} confirmLabel={t('uiDeleteSendButton')} onConfirm={() => request.mutate()} busy={request.isPending} />
       </Screen>
     </Authed>
   );
@@ -261,8 +262,8 @@ function RestrictionFacts({ a }: { a: Restriction }) {
   return (
     <dl data-name="blocked.action-facts" className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
       <dt className="text-muted">{t('uiFactReason')}</dt><dd className="m-0 text-end font-semibold">{a.reason}</dd>
-      <dt className="text-muted">{t('uiFactStart')}</dt><dd className="m-0 text-end font-semibold">{new Date(a.createdAt).toLocaleDateString()}</dd>
-      <dt className="text-muted">{t('uiFactEnds')}</dt><dd className="m-0 text-end font-semibold">{a.expiresAt ? new Date(a.expiresAt).toLocaleDateString() : t('uiBlockPermanent')}</dd>
+      <dt className="text-muted">{t('uiFactStart')}</dt><dd className="m-0 text-end font-semibold">{formatDate(a.createdAt, lang)}</dd>
+      <dt className="text-muted">{t('uiFactEnds')}</dt><dd className="m-0 text-end font-semibold">{a.expiresAt ? formatDate(a.expiresAt, lang) : t('uiBlockPermanent')}</dd>
       <dt className="text-muted">{t('uiFactAppealNo')}</dt><dd className="m-0 text-end font-semibold tabular-nums">#{a.id}</dd>
       <dt className="text-muted">{t('uiFactStatus')}</dt><dd className="m-0 text-end font-semibold">{a.appealStatus ?? '—'}</dd>
     </dl>
@@ -270,7 +271,7 @@ function RestrictionFacts({ a }: { a: Restriction }) {
 }
 
 export function Blocked() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const { boot } = useBoot();
   const toast = useToast();
   const qc = useQueryClient();

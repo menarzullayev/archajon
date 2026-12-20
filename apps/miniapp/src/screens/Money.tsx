@@ -10,6 +10,7 @@ import { ApiFailure, errorView } from '../api/errors.ts';
 import { balanceQuery, entitlementsQuery } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { payInvoice, type PayResult } from '../flows/share.ts';
+import { formatDate, formatDateTime } from '../i18n/format.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
@@ -140,7 +141,7 @@ export function SendPoints() {
 
 /** Stitch 50: the person picks one of their own paid, not yet refunded packs (GET /v1/me/payments) and asks for it back (POST /v1/me/refund-requests by payment id; no charge id is typed or shown). */
 export function Refund() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const toast = useToast();
   const q = useQuery({ queryKey: ['me', 'payments'], queryFn: () => unwrap(api.GET('/v1/me/payments', { params: { query: { limit: 20 } } })) });
   const [paymentId, setPaymentId] = useState<string | null>(null);
@@ -163,7 +164,7 @@ export function Refund() {
               // the frosted pick row of the guess options: the picked one turns gold (lazy.css .guess-option)
               <Radio.Item key={p.id} value={String(p.id)} data-name="refund.payment-button" className="guess-option press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) px-4 py-3 text-start">
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-semibold">{p.points === null ? `${p.stars} ⭐` : t('uiPurchaseLine', { points: p.points, stars: p.stars })} · {new Date(p.createdAt).toLocaleDateString()}</span>
+                  <span className="font-semibold">{p.points === null ? `${p.stars} ⭐` : t('uiPurchaseLine', { points: p.points, stars: p.stars })} · {formatDateTime(p.createdAt, lang)}</span>
                   {p.requested && <span data-name="refund.payment-asked" className="text-sm text-muted">{t('uiRefundAsked')}</span>}
                 </span>
                 <Radio.Indicator aria-hidden className="shrink-0 text-accent-text"><CheckCircle size={24} weight="duotone" /></Radio.Indicator>
@@ -180,7 +181,7 @@ export function Refund() {
 
 /** Stitch 45: Pro subscription (Stars invoice for item `pro`, cancel with DELETE /v1/me/subscription). */
 export function Pro() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const toast = useToast();
   const qc = useQueryClient();
   const q = useQuery({ ...entitlementsQuery(api) });
@@ -191,7 +192,7 @@ export function Pro() {
   });
   const cancel = useMutation({
     mutationFn: () => unwrap(api.DELETE('/v1/me/subscription')),
-    onSuccess: async (r) => { toast(t('uiProCancelled', { date: new Date(r.validUntil).toLocaleDateString() }), 'success'); await qc.invalidateQueries({ queryKey: ['me', 'entitlements'] }); },
+    onSuccess: async (r) => { toast(t('uiProCancelled', { date: formatDate(r.validUntil, lang) }), 'success'); await qc.invalidateQueries({ queryKey: ['me', 'entitlements'] }); },
     onError: () => toast(t('uiErrorTitle'), 'error'),
   });
   return (
@@ -264,7 +265,7 @@ export function Transactions() {
   const rows = q.data?.pages.flatMap((p) => p.transactions) ?? [];
   // filters the loaded rows by direction: delta > 0 is money in, delta < 0 is money out
   const shown = rows.filter((r) => filter === 'all' || (filter === 'in' ? r.delta > 0 : r.delta < 0));
-  const when = (iso: string) => new Date(iso).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }); // device time zone
+  const when = (iso: string) => formatDateTime(iso, lang); // device time zone, 24-hour clock (decision 90)
   if (q.isPending) return <Authed><Back to="/wallet" /><Screen name="transactions-loading" title={t('uiTxHistory')}><Skeleton rows={5} /></Screen></Authed>;
   if (q.error && rows.length === 0) return <Authed><Back to="/wallet" /><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Authed>;
   return (

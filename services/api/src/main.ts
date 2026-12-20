@@ -9,6 +9,7 @@ import { alertOwners } from './admin/alerts.ts';
 import { HttpLedgerClient } from './ledger-client.ts';
 import { telegramOidcPort } from './oidc.ts';
 import { telegramAvatarPort } from './avatars.ts';
+import { telegramDocumentPort } from './documents.ts';
 import { pgSecrets } from './secrets.ts';
 
 const config = loadConfig();
@@ -18,7 +19,7 @@ const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_
   ...(config.TG_OIDC_CLIENT_ID && config.TG_OIDC_CLIENT_SECRET ? { oidc: telegramOidcPort({ clientId: config.TG_OIDC_CLIENT_ID, clientSecret: config.TG_OIDC_CLIENT_SECRET }) } : {}),
   admin: { ledger: httpLedgerAdmin(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), bot: httpBotAdmin(config.BOT_URL, config.INTERNAL_HMAC_KEY) },
   botLanguage: httpBotLanguage(config.BOT_URL, config.INTERNAL_HMAC_KEY),
-  avatars: telegramAvatarPort(config.BOT_TOKEN) });
+  avatars: telegramAvatarPort(config.BOT_TOKEN), documents: telegramDocumentPort(config.BOT_TOKEN) });
 
 // Decision 47: unexpected errors reach the owner as one grouped summary per 15 minutes, through the admin_alert notification the bot delivers.
 // The dedupe key is the 15-minute slot, so a crash loop cannot queue more than one summary per slot even though every restart starts with an empty window.

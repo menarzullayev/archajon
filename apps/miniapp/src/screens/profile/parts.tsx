@@ -216,7 +216,7 @@ function SolidDangerButton({ name, onClick, disabled, children }: { name: string
 }
 
 /** Centered confirm dialog for destructive actions: "Cancel" and a coral confirm. `warn` is announced as an alert. */
-export function ConfirmDialog({ name, open, onOpenChange, title, description, warn, onConfirm, busy = false }: { name: string; open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; warn?: string; onConfirm: () => void; busy?: boolean }) {
+export function ConfirmDialog({ name, open, onOpenChange, title, description, warn, confirmLabel, onConfirm, busy = false }: { name: string; open: boolean; onOpenChange: (o: boolean) => void; title: string; description: string; warn?: string; confirmLabel?: string; onConfirm: () => void; busy?: boolean }) {
   const { t } = useI18n();
   // decision 51: `name` is the dialog (`account-delete.dialog`); the parts are `<name>-title`, `-description`, `-warning`, `-cancel-button`, `-confirm-button`
   return (
@@ -229,7 +229,7 @@ export function ConfirmDialog({ name, open, onOpenChange, title, description, wa
           {warn && <p role="alert" data-name={`${name}-warning`} className="m-0 rounded-(--radius-base) border border-danger p-3 font-semibold text-danger">{warn}</p>}
           <div className="flex flex-col gap-2">
             <Dialog.Close data-name={`${name}-cancel-button`} className="press min-h-button rounded-(--radius-base) border border-primary font-heading text-base font-bold text-ink">{t('uiCancel')}</Dialog.Close>
-            <SolidDangerButton name={`${name}-confirm-button`} disabled={busy} onClick={onConfirm}>{t('uiConfirmDeleteYes')}</SolidDangerButton>
+            <SolidDangerButton name={`${name}-confirm-button`} disabled={busy} onClick={onConfirm}>{confirmLabel ?? t('uiConfirmDeleteYes')}</SolidDangerButton>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
