@@ -100,6 +100,7 @@ export const ERRORS = {
   AGE_ALREADY_SET: e(409, 'errAlreadyDone', 'api'),
   CONSENT_VERSION_STALE: e(409, 'errConflict', 'api'),
   JOB_KEY_REUSED: e(409, 'errConflict', 'api', 'db'),
+  KIND_UNAVAILABLE: e(409, 'errKindUnavailable', 'api'),
   // ARCHA.63 letters in the chat
   NOT_OWN_TREE: e(403, 'errForbidden', 'api'),
   BLOCKED: e(403, 'errLetterBlocked', 'api'),

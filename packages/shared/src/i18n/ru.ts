@@ -75,6 +75,7 @@ export const ru: Record<Key, string> = {
   errNotFound: 'Не найдено.',
   errInvalid: 'Некорректный запрос. Попробуй ещё раз.',
   errConflict: 'Сейчас это действие невозможно.',
+  errKindUnavailable: "Этот вид пока недоступен: скоро.",
   errAlreadyDone: 'Это уже выполнено.',
   errRefundAlreadyRequested: "Запрос на возврат по этому платежу уже отправлен.",
   errRateLimited: 'Слишком часто. Попробуй чуть позже.',

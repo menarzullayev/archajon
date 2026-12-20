@@ -75,6 +75,7 @@ export const en: Record<Key, string> = {
   errNotFound: 'Not found.',
   errInvalid: 'Invalid request. Please try again.',
   errConflict: 'This cannot be done right now.',
+  errKindUnavailable: "This kind is not available yet: coming soon.",
   errAlreadyDone: 'This has already been done.',
   errRefundAlreadyRequested: "A refund request for this payment has already been sent.",
   errRateLimited: 'Too many attempts. Please try again later.',

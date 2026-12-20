@@ -77,6 +77,7 @@ export const kk: Record<Key, string> = {
   errNotFound: 'Табылмады.',
   errInvalid: 'Сұрау дұрыс емес. Қайталап көріңіз.',
   errConflict: 'Бұл әрекетті қазір орындау мүмкін емес.',
+  errKindUnavailable: "Бұл түр әзірге қолжетімді емес: жақында.",
   errAlreadyDone: 'Бұл бұрын орындалған.',
   errRefundAlreadyRequested: "Бұл төлем бойынша қайтару сұрауы бұрын жіберілген.",
   errRateLimited: 'Тым жиі. Сәл кейінірек қайталап көріңіз.',

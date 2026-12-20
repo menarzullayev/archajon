@@ -72,6 +72,7 @@ export const ar: Record<Key, string> = {
   errNotFound: "غير موجود.",
   errInvalid: "طلب غير صالح. يرجى المحاولة مرة أخرى.",
   errConflict: "لا يمكن تنفيذ هذا الآن.",
+  errKindUnavailable: "هذا النوع غير متاح بعد: قريبًا.",
   errAlreadyDone: "تم تنفيذ هذا مسبقًا.",
   errRefundAlreadyRequested: "تم إرسال طلب استرداد المبلغ لهذه العملية مسبقًا.",
   errRateLimited: "محاولات كثيرة. يرجى المحاولة لاحقًا.",

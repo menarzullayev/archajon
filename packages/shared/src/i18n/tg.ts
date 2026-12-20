@@ -77,6 +77,7 @@ export const tg: Record<Key, string> = {
   errNotFound: 'Ёфт нашуд.',
   errInvalid: 'Дархост нодуруст аст. Бори дигар кӯшиш кунед.',
   errConflict: 'Ин амалро ҳозир иҷро кардан мумкин нест.',
+  errKindUnavailable: "Ин навъ ҳоло дастрас нест: ба зудӣ.",
   errAlreadyDone: 'Ин аллакай иҷро шудааст.',
   errRefundAlreadyRequested: "Дархости бозгардонӣ барои ин пардохт аллакай фиристода шудааст.",
   errRateLimited: 'Хеле зуд-зуд. Каме баъдтар кӯшиш кунед.',

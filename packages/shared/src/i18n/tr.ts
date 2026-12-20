@@ -72,6 +72,7 @@ export const tr: Record<Key, string> = {
   errNotFound: "Bulunamadı.",
   errInvalid: "Geçersiz istek. Lütfen tekrar deneyin.",
   errConflict: "Bu işlem şu anda yapılamaz.",
+  errKindUnavailable: "Bu tür şimdilik kullanılamıyor: yakında.",
   errAlreadyDone: "Bu işlem zaten yapıldı.",
   errRefundAlreadyRequested: "Bu ödeme için iade talebi zaten gönderildi.",
   errRateLimited: "Çok fazla deneme. Lütfen daha sonra tekrar deneyin.",

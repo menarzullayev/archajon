@@ -75,6 +75,7 @@ export const uz = {
   errNotFound: 'Topilmadi.',
   errInvalid: 'So\'rov noto\'g\'ri. Qayta urinib ko\'r.',
   errConflict: 'Hozir bu amalni bajarib bo\'lmaydi.',
+  errKindUnavailable: "Bu tur hozircha ishlamaydi: tez kunda.",
   errAlreadyDone: 'Bu allaqachon bajarilgan.',
   errRefundAlreadyRequested: "Bu to'lov uchun qaytarish so'rovi allaqachon yuborilgan.",
   errRateLimited: 'So\'rovlar juda tez-tez yuborilyapti. Birozdan keyin urinib ko\'r.',
