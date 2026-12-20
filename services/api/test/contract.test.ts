@@ -67,6 +67,8 @@ describe('response contract', () => {
     await hit('get', '/v1/jobs/:id', { token: guest, path: { id: job.json.jobId } });
     await hit('get', '/v1/jobs', { token: guest });
     await hit('get', '/v1/jobs/availability', { token: guest });
+    await hit('get', '/v1/me/notification-prefs', { token: guest });
+    await hit('put', '/v1/me/notification-prefs', { token: guest, body: { friendAnswers: true } });
     env.ledger.entriesRows = [{ id: 5, delta: 5, balanceAfter: 5, reason: 'purchase_pack', chargeId: 'ch-1', createdAt: '2026-12-15T10:00:00.000Z' }];
     await hit('get', '/v1/me/transactions', { token: guest });
     env.ledger.paymentsRows = [{ id: 3, stars: 19, points: 5, requested: false, createdAt: '2026-12-15T10:00:00.000Z' }];

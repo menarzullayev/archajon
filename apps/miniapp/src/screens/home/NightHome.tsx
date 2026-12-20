@@ -259,7 +259,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
         <OneLine name="night-home.title" className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
       </>}
       band={<>
-        <HomeHud ready={ready} name={name ?? ''} photo={own.photo} onCreate={onCreate} />
+        <HomeHud ready={ready} name={name ?? ''} photo={own.photo} onCreate={onCreate} hasTree={false} />
         {name && shown && hint === 0 && <p aria-live="polite" data-name="night-home.greeting" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
         {shown && !hintOn && <PlacesCount name="night-home.places-count" n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
         {hintOn && <p key={hint} role="status" data-name="night-home.place-hint" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}

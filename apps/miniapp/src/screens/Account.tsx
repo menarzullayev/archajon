@@ -30,7 +30,7 @@ import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
 import { useOwnAvatar } from '../ui/ownAvatar.ts';
-import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, BotMessagesRows, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -119,6 +119,11 @@ export function Settings() {
         {/* privacy (owner decision 54) */}
         <GlassGroup name="settings.privacy-group">
           <HidePhotoRow />
+        </GlassGroup>
+        {/* decision 98: which bot messages reach the person (the in-app bell is not affected) */}
+        <h2 data-name="settings.bot-messages-title" className="mt-2 text-h4">{t('uiBotMessagesTitle')}</h2>
+        <GlassGroup name="settings.bot-messages-group">
+          <BotMessagesRows />
         </GlassGroup>
       </Screen>
     </Authed>
