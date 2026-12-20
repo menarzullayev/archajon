@@ -45,7 +45,7 @@ export const tr: Record<Key, string> = {
   startPitch: "Arkadaşlarınız sizi ne kadar iyi tanıyor?\n\n10 soruyu yanıtlayın ve bağlantıyı arkadaşlarınıza gönderin. Arkadaşlarınız yanıtladığında ağacınızda onların adlarının yazılı olduğu süsler belirir.",
   startTreeNamed: "🎁 Arkadaşınız {name} bir yılbaşı ağacı hazırladı! Onu ne kadar iyi tanıyorsunuz?",
   btnMakeTree: "🎄 Ağacımı hazırla", btnHow: "❓ Nasıl çalışır", btnGuess: "🎯 Tahmin et",
-  howText: "❓ Nasıl çalışır\n\n1. 🎄 10 soruyu cevapla — ağacın hazır.\n2. 📤 Bağlantıyı arkadaşlarına, gruba veya Hikâye'ye gönder.\n3. 🎯 Arkadaşların cevaplarını bulur; her biri adı yazılı bir süs topu olarak ağacına asılır.\n4. 🏆 En çok bilen sıralamada üstte.\n5. 🤫 Mektuplar anonimdir, 1 Ocak saat 00:00'da açılır.\n6. 🎁 Tebrik kartı ve grup oyunu da var.\n\n🔒 Cevaplarını yalnızca arkadaşların görür — /privacy\n💡 Herhangi bir sohbette @archajon_game yaz — ağaç kartın çıkar.",
+  howText: "❓ Nasıl çalışır\n\n1. 🎄 10 soruyu cevapla — ağacın hazır.\n2. 📤 Bağlantını arkadaşlarına, gruplara veya Hikâye'ye gönder.\n3. 🎯 Arkadaşların cevaplarını tahmin eder — her biri adı yazılı bir süs topu olarak ağacına asılır.\n4. 🏆 Seni en iyi tanıyan arkadaşların sıralamada yükselir.\n5. 💌 Mektuplar anonimdir, 1 Ocak saat 00:00'da açılır.\n6. 🎁 Tebrik kartı ve grup oyunu da var.\n\n🔒 Cevaplarını yalnızca arkadaşların görür — /privacy\n💡 Herhangi bir sohbette @archajon_game yazarsan ağaç kartın çıkar.",
   bannedShort: "Hesabınız şimdilik kısıtlandı. Karara katılmıyorsanız itiraz edebilirsiniz.", btnAppeal: "📋 İtiraz et",
   stopDone: "✅ Tüm bildirimler kapatıldı. İstediğiniz zaman tekrar açabilirsiniz.", btnResume: "🔔 Tekrar aç",
   resumeDone: "🔔 Bildirimler açıldı: günde en fazla 3 tane, geceleri (22:00-08:00) gönderilmez.",
