@@ -47,11 +47,15 @@ export function Wallet() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const q = useQuery({ ...balanceQuery(api) });
+  const ent = useQuery({ ...entitlementsQuery(api) });
   return (
     <Authed>
       <Back />
       <Screen name="wallet" title={t('uiWalletTitle')}>
-        <Q q={q}>{(b) => <BalanceHero name="wallet.balance" balance={b.balance} />}</Q>
+        <Q q={q}>{(b) => (<>
+          <BalanceHero name="wallet.balance" balance={b.balance} />
+          {b.balance === 0 && <button type="button" data-name="wallet.earn-link" onClick={() => navigate('/store')} className="press self-start font-semibold text-accent-text">{t('uiWalletEarnLink')}</button>}
+        </>)}</Q>
         <ul data-name="wallet.links" className="m-0 grid grid-cols-2 gap-3 p-0">
           {LINKS.map(([to, Glyph, k], i) => {
             const wide = WIDE.has(to);
@@ -62,7 +66,7 @@ export function Wallet() {
                   {/* Button wraps its children in one block: the icon and the label sit in their own flex box (a row when wide, a column in a tile) */}
                   <span className={`flex min-w-0 items-center gap-3 ${wide ? '' : 'flex-col'}`}>
                     <span aria-hidden className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${gold ? 'bg-accent-ink/15' : 'gold-disc text-accent-text'}`}><Glyph size={24} weight="duotone" /></span>
-                    <span className="min-w-0">{t(k)}</span>
+                    <span className="min-w-0">{to === '/pro' ? t(ent.data?.pro.active ? 'uiProManage' : 'uiProBuy') : t(k)}</span>
                   </span>
                 </Button>
               </li>
@@ -84,7 +88,7 @@ export function Promo() {
   const apply = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/promo', { body: { code: code.trim() } })),
     onSuccess: async (r) => { haptic.notify(r.duplicate ? 'warning' : 'success'); setResult({ ok: !r.duplicate, text: t(r.duplicate ? 'uiPromoDup' : 'uiPromoDone', { n: r.balance }) }); setCode(''); await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
-    onError: () => { haptic.notify('error'); setResult(null); },
+    onError: (e) => { haptic.notify('error'); setResult(e instanceof ApiFailure && e.code === 'PROMO_INVALID' ? { ok: false, text: t('uiPromoInvalid') } : null); },
   });
   return (
     <Authed>
@@ -94,7 +98,7 @@ export function Promo() {
           <GoldIcon name="promo.icon" icon={Ticket} />
           <div className="flex w-full flex-col"><Field name="promo.code-input" id="promo" label={t('uiPromoLabel')} value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" onChange={(e) => { setCode(e.target.value); setResult(null); }} /></div>
         </section>
-        {apply.error && <ErrorLine name="promo.error" e={apply.error} />}
+        {apply.error && !result && <ErrorLine name="promo.error" e={apply.error} />}
         {result && <p role="status" data-name="promo.result" className={`glass-panel m-0 flex items-center gap-2 p-3 font-semibold ${result.ok ? 'text-success' : 'text-muted'}`}><span aria-hidden><Icon name={result.ok ? 'checkCircle' : 'alert'} /></span>{result.text}</p>}
       </Screen>
     </Authed>
@@ -145,6 +149,7 @@ export function Refund() {
   const toast = useToast();
   const q = useQuery({ queryKey: ['me', 'payments'], queryFn: () => unwrap(api.GET('/v1/me/payments', { params: { query: { limit: 20 } } })) });
   const [paymentId, setPaymentId] = useState<string | null>(null);
+  const none = q.data !== undefined && q.data.payments.length === 0;
   const [reason, setReason] = useState('');
   const send = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/refund-requests', { body: { paymentId: Number(paymentId), ...(reason.trim() ? { reason: reason.trim() } : {}) } })),
@@ -156,8 +161,8 @@ export function Refund() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen name="refund" title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={<Button name="refund.send-button" variant="accent" disabled={paymentId === null || send.isSuccess} busy={send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
-        <Q q={q}>{(r) => r.payments.length === 0 ? <section data-name="refund.empty" className="glass-panel p-4"><p data-name="refund.empty-text" className="m-0 text-muted">{t('uiRefundNone')}</p></section> : (
+      <Screen name="refund" title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={none ? undefined : <Button name="refund.send-button" variant="accent" disabled={paymentId === null || send.isSuccess} busy={send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
+        <Q q={q}>{(r) => r.payments.length === 0 ? <section data-name="refund.empty" className="glass-panel p-4"><p data-name="refund.empty-text" className="m-0 text-muted">{t('uiRefundNoneNow')}</p></section> : (
           <Radio.Root value={paymentId ?? ''} onValueChange={setPaymentId} aria-label={t('uiRefundPick')} data-name="refund.payments" className="flex flex-col gap-2">
             <h2 data-name="refund.pick-title" className="text-h4">{t('uiRefundPick')}</h2>
             {r.payments.map((p) => (
@@ -172,7 +177,7 @@ export function Refund() {
             ))}
           </Radio.Root>
         )}</Q>
-        <section data-name="refund.reason-panel" className="glass-panel p-4"><Field name="refund.reason-input" id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onFocus={reveal} onChange={(e) => setReason(e.target.value)} /></section>
+        {!none && <section data-name="refund.reason-panel" className="glass-panel p-4"><Field name="refund.reason-input" id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onFocus={reveal} onChange={(e) => setReason(e.target.value)} /></section>}
         {send.error && <ErrorLine name="refund.error" e={send.error} />}
       </Screen>
     </Authed>
@@ -277,7 +282,7 @@ export function Transactions() {
             {TX_FILTERS.map((f) => <button key={f} type="button" data-name={`transactions.filter-${f}`} aria-pressed={filter === f} onClick={() => setFilter(f)} className={`press min-h-12 rounded-full px-2 font-heading text-sm font-bold ${filter === f ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(TX_FILTER_KEY[f])}</button>)}
           </div>
         )}
-        {rows.length === 0 ? <GlassEmpty name="transactions.empty" text={t('uiTxEmpty')} /> : shown.length === 0 ? <GlassEmpty name="transactions.filter-empty" text={t('uiTxFilterEmpty')} /> : (
+        {rows.length === 0 ? <GlassEmpty name="transactions.empty" text={t('uiTxEmpty')} hint={t('uiTxEmptyHint')} /> : shown.length === 0 ? <GlassEmpty name="transactions.filter-empty" text={t('uiTxFilterEmpty')} /> : (
           <ul data-name="transactions.list" className="m-0 flex flex-col gap-2 p-0">
             {shown.map((r, i) => {
               const stars = packStars(r.reason, r.delta);
@@ -311,11 +316,12 @@ export function Transactions() {
 }
 
 /** An empty history or filter: a glass card with the clock and the existing line. */
-function GlassEmpty({ text, name }: { text: string; name: string }) {
+function GlassEmpty({ text, name, hint }: { text: string; name: string; hint?: string }) {
   return (
     <section data-name={name} className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
       <ClockCounterClockwise data-name={`${name}-icon`} size={40} weight="duotone" aria-hidden className="text-accent-text" />
       <p data-name={`${name}-text`} className="m-0 text-muted">{text}</p>
+      {hint && <p data-name={`${name}-hint`} className="m-0 text-center text-sm text-muted">{hint}</p>}
     </section>
   );
 }

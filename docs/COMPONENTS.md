@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 194 |
-| link | 10 |
+| button | 192 |
+| link | 11 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 545 |
-| image | 71 |
+| text | 546 |
+| image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1184** |
+| **total** | **1183** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -911,7 +911,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `promo.title` | text | apps/miniapp/src/screens/Money.tsx | uiPromoTitle |
 | `qr-code.image` | image | apps/miniapp/src/ui/QrCode.tsx |  |
 | `refund.empty` | text | apps/miniapp/src/screens/Money.tsx |  |
-| `refund.empty-text` | text | apps/miniapp/src/screens/Money.tsx | uiRefundNone |
+| `refund.empty-text` | text | apps/miniapp/src/screens/Money.tsx | uiRefundNoneNow |
 | `refund.error` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.footer` | text | apps/miniapp/src/screens/Money.tsx | uiSend |
 | `refund.hint` | text | apps/miniapp/src/screens/Money.tsx | uiRefundHint |
@@ -1023,6 +1023,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.balance` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.balance-amount` | text | apps/miniapp/src/screens/Store.tsx | uiBalance |
 | `store.balance-coin` | image | apps/miniapp/src/screens/Store.tsx |  |
+| `store.earn` | text | apps/miniapp/src/screens/Store.tsx |  |
+| `store.earn-invite` | text | apps/miniapp/src/screens/Store.tsx | uiEarnInvite |
+| `store.earn-invite-button` | button | apps/miniapp/src/screens/Store.tsx | uiEarnShareText |
+| `store.earn-marathon` | text | apps/miniapp/src/screens/Store.tsx | uiEarnMarathon |
+| `store.earn-title` | text | apps/miniapp/src/screens/Store.tsx | uiEarnTitle |
 | `store.pack` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
 | `store.pack-best-badge` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
 | `store.pack-buy-button` | button | apps/miniapp/src/screens/Store.tsx | uiBuy |
@@ -1030,13 +1035,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.pack-points` | text | apps/miniapp/src/screens/Store.tsx | uiPackPoints |
 | `store.pack-saving` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.packs` | text | apps/miniapp/src/screens/Store.tsx |  |
+| `store.packs-note` | text | apps/miniapp/src/screens/Store.tsx | uiPacksNote |
 | `store.pay-button` | button | apps/miniapp/src/screens/Store.tsx | uiPay |
-| `store.pro-body` | text | apps/miniapp/src/screens/Store.tsx |  |
-| `store.pro-card` | text | apps/miniapp/src/screens/Store.tsx |  |
-| `store.pro-icon` | image | apps/miniapp/src/screens/Store.tsx |  |
-| `store.pro-price` | text | apps/miniapp/src/screens/Store.tsx | uiProPrice |
-| `store.pro-subscribe-button` | button | apps/miniapp/src/screens/Store.tsx | uiProSubscribe |
-| `store.pro-title` | text | apps/miniapp/src/screens/Store.tsx | uiProTitle |
 | `store.purchase-balance-after` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.purchase-balance-now` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.purchase-card` | text | apps/miniapp/src/screens/Store.tsx |  |
@@ -1048,9 +1048,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.purchase-sheet-title` | text | apps/miniapp/src/screens/Store.tsx | uiPurchaseTitle |
 | `store.purchase-stars` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.screen` | screen | apps/miniapp/src/screens/Store.tsx |  |
-| `store.tab-points` | button | apps/miniapp/src/screens/Store.tsx | uiTabPoints |
-| `store.tab-pro` | button | apps/miniapp/src/screens/Store.tsx |  |
-| `store.tabs` | text | apps/miniapp/src/screens/Store.tsx | uiStoreTabs |
 | `store.title` | text | apps/miniapp/src/screens/Store.tsx | uiStoreTitle |
 | `tasks.gift-card` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.gift-chip` | text | apps/miniapp/src/screens/Tasks.tsx | uiTaskGot |
@@ -1102,6 +1099,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `transactions-loading.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions-loading.title` | text | apps/miniapp/src/screens/Money.tsx | uiTxHistory |
 | `transactions.empty` | text | apps/miniapp/src/screens/Money.tsx | uiTxEmpty |
+| `transactions.empty-hint` | text | apps/miniapp/src/screens/Money.tsx | uiTxEmptyHint |
 | `transactions.empty-icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.empty-text` | text | apps/miniapp/src/screens/Money.tsx | uiTxEmpty |
 | `transactions.error` | text | apps/miniapp/src/screens/Money.tsx |  |
@@ -1167,6 +1165,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `wallet.balance` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.balance-amount` | text | apps/miniapp/src/screens/Money.tsx | uiBalance |
 | `wallet.balance-coin` | image | apps/miniapp/src/screens/Money.tsx |  |
+| `wallet.earn-link` | link | apps/miniapp/src/screens/Money.tsx | uiWalletEarnLink |
 | `wallet.link-{1}` | button | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.links` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |

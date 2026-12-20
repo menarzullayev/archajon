@@ -185,7 +185,7 @@ describe('money forms', () => {
   it('W1-4 refund: nothing refundable shows an empty note; a failing list shows the retry state', async () => {
     h.handler = route({ 'GET /v1/me/payments': () => json({ payments: [], nextCursor: null }) });
     mount('/refund');
-    await screen.findByText("Qaytarishga to'lov yo'q");
+    await screen.findByText("Hozircha qaytariladigan xariding yo'q.");
     cleanup();
     h.handler = route({});
     mount('/refund');
