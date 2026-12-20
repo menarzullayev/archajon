@@ -18,9 +18,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | text | 535 |
 | image | 72 |
 | bot-command | 18 |
-| bot-response | 74 |
-| bot-button | 134 |
-| **total** | **1151** |
+| bot-response | 77 |
+| bot-button | 136 |
+| **total** | **1156** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -377,6 +377,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.points.button.retry` | bot-button | services/bot/src/points.ts | `btnPtsRetry` |
 | `bot.points.button.rules` | bot-button | services/bot/src/points.ts | `btnPtsRules` · cb `pts:rules` |
 | `bot.points.button.send` | bot-button | services/bot/src/points.ts | `btnPtsSend` · cb `pts:send` |
+| `bot.points.button.send-cancel` | bot-button | services/bot/src/points.ts | `btnPtsSendCancel` · cb `pts:send` |
+| `bot.points.button.send-yes` | bot-button | services/bot/src/points.ts | `btnPtsSendYes` · cb `pts:ok:` |
 | `bot.points.button.spend` | bot-button | services/bot/src/points.ts | `btnPtsSpend` · cb `pts:spend` |
 | `bot.points.button.tab-guess` | bot-button | services/bot/src/points.ts | `btnPtsTabGuess` · cb `pts:rate:g:` |
 | `bot.points.button.tab-invite` | bot-button | services/bot/src/points.ts | `btnPtsTabInvite` · cb `pts:rate:i:` |
@@ -393,6 +395,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.points.rating-empty` | bot-response | services/bot/src/points.ts | `ptsRatingEmpty` |
 | `bot.points.rules` | bot-response | services/bot/src/points.ts | `ptsRules` |
 | `bot.points.send` | bot-response | services/bot/src/points.ts | `ptsSendTitle` |
+| `bot.points.send-confirm` | bot-response | services/bot/src/points.ts | `ptsSendConfirm` |
+| `bot.points.send-confirm-anon` | bot-response | services/bot/src/points.ts | `ptsSendConfirmAnon` |
+| `bot.points.send-none` | bot-response | services/bot/src/points.ts | `ptsSendNone` |
 | `bot.points.send-pick` | bot-response | services/bot/src/points.ts | `ptsSendPick` |
 | `bot.points.sent` | bot-response | services/bot/src/points.ts | `ptsSent` |
 | `bot.points.spend` | bot-response | services/bot/src/points.ts | `ptsSpendTitle` |
