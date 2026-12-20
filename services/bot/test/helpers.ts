@@ -196,7 +196,13 @@ export class FakePoints implements PointsPort {
   async home(userId: number) { return this.go('home', [userId], this.homeAnswer); }
   async spend(userId: number, item: ChatSpendItem, key: string) { return this.go('spend', [userId, item, key], this.spendAnswer); }
   async invoice(userId: number, packId: string) { return this.go('invoice', [userId, packId], { link: `https://t.me/$inv-${packId}`, stars: 82, points: 25 }); }
-  async transfer(userId: number, toUserId: number, amount: number, key: string) { return this.go('transfer', [userId, toUserId, amount, key], { balance: 7, duplicate: false }); }
+  /** the ledger's key rule: a key already applied moves nothing again (decision 78: a double tap of "Ha, yubor" is one transfer) */
+  applied = new Set<string>();
+  async transfer(userId: number, toUserId: number, amount: number, key: string) {
+    const r = this.go('transfer', [userId, toUserId, amount, key], { balance: 7, duplicate: this.applied.has(key) });
+    this.applied.add(key);
+    return r;
+  }
   async rating(userId: number, kind: MarathonKind, page: number) { return this.go('rating', [userId, kind, page], { ...this.ratings[kind], page }); }
 }
 

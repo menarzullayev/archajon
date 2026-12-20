@@ -323,7 +323,7 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
     },
     async sendUserPicker(chatId, text, buttonText, requestId) {
       try {
-        await api.sendMessage(chatId, text, { reply_markup: { keyboard: [[{ text: buttonText, request_users: { request_id: requestId, user_is_bot: false, max_quantity: 1 } }]], resize_keyboard: true, one_time_keyboard: true } });
+        await api.sendMessage(chatId, text, { reply_markup: { keyboard: [[{ text: buttonText, request_users: { request_id: requestId, user_is_bot: false, max_quantity: 1, request_name: true } }]], resize_keyboard: true, one_time_keyboard: true } });
       } catch (e) {
         mapError(e);
       }

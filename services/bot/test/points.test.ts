@@ -1,5 +1,5 @@
 // ARCHA.62: the points screens in the bot chat. Every screen edits the message the button was pressed on; money is asked of the (faked) API.
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it } from 'vitest';
 import { LANGS, POINT_COSTS, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, links, t, type Lang } from '@archajon/shared';
 import { createBot } from '../src/bot.js';
 import { pointsScreens } from '../src/points.js';
@@ -311,12 +311,21 @@ describe('buy points with Stars', () => {
 });
 
 describe('send points to a friend', () => {
-  it('amount buttons 1/5/10/25/50; a choice edits the screen and sends the friend picker whose request id IS the amount', async () => {
+  const shared = (from: typeof U, requestId: number, users: number[], messageId = 91) =>
+    ({ update_id: uid(), message: { message_id: messageId, date: 1, chat: { id: from.id, type: 'private', first_name: 'A' }, from, users_shared: { request_id: requestId, users: users.map((user_id) => ({ user_id })) } } });
+  const named = (from: typeof U, requestId: number, userId: number, first_name: string) =>
+    ({ update_id: uid(), message: { message_id: 92, date: 1, chat: { id: from.id, type: 'private', first_name: 'A' }, from, users_shared: { request_id: requestId, users: [{ user_id: userId, first_name }] } } });
+  const transfers = () => pts.calls.filter((c) => c.method === 'transfer');
+  const yesOf = () => data(h.tg.sent.at(-1)!.buttons!).find((d) => d.startsWith('pts:ok:'))!;
+  afterEach(() => { pts.homeAnswer = { ...pts.homeAnswer, balance: 12 }; });
+
+  it('amount buttons show their unit; a choice edits the screen and sends the friend picker whose request id IS the amount', async () => {
     reset();
     const p = person();
+    pts.homeAnswer = { ...pts.homeAnswer, balance: 100 };
     await h.deliver(press(p, 'pts:send'));
-    expect(all(lastEdit().buttons).slice(0, 5).map((b) => b.text)).toEqual(['1', '5', '10', '25', '50']);
-    expect(lastEdit().text).toContain(`${SEND_POINTS_DAILY_LIMIT} ball`);
+    expect(all(lastEdit().buttons).slice(0, 5).map((b) => b.text)).toEqual(['1 ball', '5 ball', '10 ball', '25 ball', '50 ball']);
+    expect(lastEdit().text).toContain(`${SEND_POINTS_DAILY_LIMIT} ballgacha`);
     await h.deliver(press(p, 'pts:amt:10'));
     expect(h.tg.pickers).toEqual([{ chatId: p.id, text: t('uz', 'ptsSendKb'), buttonText: t('uz', 'btnPtsPickFriend'), requestId: 10 }]);
     expect(lastEdit().text).toContain('10 ball');
@@ -325,24 +334,78 @@ describe('send points to a friend', () => {
     expect(h.tg.pickers).toHaveLength(1);
   });
 
-  const shared = (from: typeof U, requestId: number, users: number[], messageId = 91) =>
-    ({ update_id: uid(), message: { message_id: messageId, date: 1, chat: { id: from.id, type: 'private', first_name: 'A' }, from, users_shared: { request_id: requestId, users: users.map((user_id) => ({ user_id })) } } });
+  it('amounts above the balance are not offered (balance 12: 1, 5, 10 only)', async () => {
+    reset();
+    await h.deliver(press(person(), 'pts:send'));
+    expect(data(lastEdit().buttons).filter((d) => d.startsWith('pts:amt:'))).toEqual(['pts:amt:1', 'pts:amt:5', 'pts:amt:10']);
+  });
 
-  it('the picked friend gets the points through the ledger with a key from the update; the answer carries "Ballarim" and the invite button', async () => {
+  it('zero balance: no amount buttons, the "no points" line and the earn hint; the green invite button is the first row', async () => {
+    reset();
+    pts.homeAnswer = { ...pts.homeAnswer, balance: 0 };
+    await h.deliver(press(person(), 'pts:send'));
+    const e = lastEdit();
+    expect(data(e.buttons).some((d) => d.startsWith('pts:amt:'))).toBe(false);
+    expect(e.text).toContain(t('uz', 'ptsSendNone'));
+    expect(e.text).toContain('💡');
+    expect(e.buttons[0]![0]).toMatchObject({ text: t('uz', 'btnInvite'), style: 'success' });
+    expect(data(e.buttons)).toEqual(['pts:home']);
+  });
+
+  it('the picked friend gets a confirm screen, not a transfer: the name (uz dative) and the amount, "Ha, yubor" and "Bekor qilish"', async () => {
+    reset();
+    const p = person();
+    await h.deliver(named(p, 5, 777, 'Ali'));
+    expect(transfers()).toHaveLength(0);
+    expect(h.tg.sent.at(-1)!.text).toBe('Aliga 5 ball yuborilsinmi?');
+    expect(data(h.tg.sent.at(-1)!.buttons!)).toEqual([yesOf(), 'pts:send']);
+    expect(yesOf()).toMatch(new RegExp(`^pts:ok:${p.id}:777:5:[0-9a-f]{12}$`));
+  });
+
+  it('without a name Telegram returns, the confirm uses the neutral words', async () => {
+    reset();
+    await h.deliver(shared(person(), 5, [777]));
+    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsSendConfirmAnon').replace('{n}', '5 ball'));
+    expect(transfers()).toHaveLength(0);
+  });
+
+  it('"Ha, yubor" moves the points with the key of that screen; a double tap is one transfer (same key, the ledger counts it once)', async () => {
     reset();
     const p = person();
     await h.deliver(shared(p, 5, [777]));
-    const c = pts.calls.find((x) => x.method === 'transfer')!;
-    expect(c.args.slice(0, 3)).toEqual([p.id, 777, 5]);
-    expect(String(c.args[3])).toMatch(/^s91-\d+$/);
-    expect(String(c.args[3]).length).toBeGreaterThanOrEqual(8);
-    expect(h.tg.sent.at(-1)!.text).toBe(t('uz', 'ptsSent').replace('{n}', '5 ball').replace('{bal}', '7 ball'));
-    expect(data(h.tg.sent.at(-1)!.buttons!)).toContain('pts:home');
+    const before = pts.applied.size;
+    await h.deliver(press(p, yesOf()));
+    await h.deliver(press(p, yesOf()));
+    expect(transfers()).toHaveLength(2);
+    expect(transfers().map((c) => c.args.slice(0, 3))).toEqual([[p.id, 777, 5], [p.id, 777, 5]]);
+    expect(new Set(transfers().map((c) => c.args[3])).size).toBe(1);
+    expect(pts.applied.size - before).toBe(1);
+    expect(lastEdit().text).toBe(t('uz', 'ptsSent').replace('{n}', '5 ball').replace('{bal}', '7 ball'));
+    expect(data(lastEdit().buttons)).toContain('pts:home');
+  });
+
+  it('"Bekor qilish" goes back to the send menu and moves nothing', async () => {
+    reset();
+    const p = person();
+    await h.deliver(shared(p, 5, [777]));
+    await h.deliver(press(p, 'pts:send'));
+    expect(transfers()).toHaveLength(0);
+    expect(lastEdit().text).toContain(t('uz', 'ptsSendTitle').split('\n')[0]!);
+  });
+
+  it('a foreign user pressing "Ha, yubor" on someone else\'s confirm screen moves nothing and edits nothing', async () => {
+    reset();
+    const p = person();
+    await h.deliver(shared(p, 5, [777]));
+    const edits = h.tg.textEdits.length;
+    await h.deliver(press(person(), yesOf()));
+    expect(transfers()).toHaveLength(0);
+    expect(h.tg.textEdits).toHaveLength(edits);
   });
 
   it('every refusal has its own words: daily limit, a friend who is not in Archajon, oneself, too few points, anything else', async () => {
     const p = person();
-    const sayOf = async (code: string) => { reset(); pts.refuse = code; await h.deliver(shared(p, 5, [777])); return h.tg.sent.at(-1)!.text; };
+    const sayOf = async (code: string) => { reset(); pts.refuse = code; await h.deliver(shared(p, 5, [777])); await h.deliver(press(p, yesOf())); return lastEdit().text; };
     expect(await sayOf('TRANSFER_DAILY_LIMIT')).toBe(t('uz', 'ptsSendLimit').replace('{limit}', `${SEND_POINTS_DAILY_LIMIT} ball`));
     expect(await sayOf('NOT_FOUND')).toBe(t('uz', 'ptsSendNoUser'));
     expect(await sayOf('TRANSFER_SELF')).toBe(t('uz', 'ptsSendSelf'));
@@ -350,11 +413,12 @@ describe('send points to a friend', () => {
     expect(await sayOf('WHATEVER')).toBe(t('uz', 'ptsError'));
   });
 
-  it('a shared-users message that is not from our picker (an amount out of range, nobody picked) moves nothing', async () => {
+  it('a shared-users message that is not from our picker (an amount out of range, nobody picked) moves nothing and asks nothing', async () => {
     reset();
     const p = person();
     for (const [rid, users] of [[0, [1]], [51, [1]], [7, [1]], [5, []]] as const) await h.deliver(shared(p, rid, [...users]));
-    expect(pts.calls.some((c) => c.method === 'transfer')).toBe(false);
+    expect(transfers()).toHaveLength(0);
+    expect(h.tg.sent).toHaveLength(0);
   });
 });
 
@@ -452,6 +516,6 @@ describe('the HTTP ports', () => {
     const calls: unknown[][] = [];
     const tgp = grammyTelegram({ sendMessage: async (...a: unknown[]) => { calls.push(a); return {}; } } as never);
     await tgp.sendUserPicker(1, 'pick', 'Pick', 25);
-    expect(calls[0]).toEqual([1, 'pick', { reply_markup: { keyboard: [[{ text: 'Pick', request_users: { request_id: 25, user_is_bot: false, max_quantity: 1 } }]], resize_keyboard: true, one_time_keyboard: true } }]);
+    expect(calls[0]).toEqual([1, 'pick', { reply_markup: { keyboard: [[{ text: 'Pick', request_users: { request_id: 25, user_is_bot: false, max_quantity: 1, request_name: true } }]], resize_keyboard: true, one_time_keyboard: true } }]);
   });
 });
