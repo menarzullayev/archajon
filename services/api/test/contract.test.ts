@@ -225,6 +225,11 @@ describe('response contract', () => {
     await hit('post', '/internal/funnel', { internal: true, body: { userId: 2, name: 'start_pressed', props: { source: 'plain' } } });
     await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'a secret to keep' } });
     await hit('get', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' } });
+    await hit('get', '/v1/groups/:chatId/members', { token: guest, path: { chatId: '-1001' } });
+    const kbGuesser = await mkUser(env, 9_000_000_400_001, 'Guesser');
+    await internalCall(env, 'POST', '/internal/groups/-1001/members', { userId: 9_000_000_400_001, title: 'Friends', present: true });
+    const kbSecret = await hit('post', '/v1/groups/:chatId/secrets', { token: guest, path: { chatId: '-1001' }, body: { body: 'one more secret to guess' } });
+    await hit('post', '/v1/groups/:chatId/secrets/:id/guess', { token: kbGuesser, path: { chatId: '-1001', id: kbSecret.json.id }, body: { guessedUserId: 2 } });
 
     // money (the ledger is a fake here; its own tests live in services/ledger)
     await hit('post', '/v1/invoices', { token: guest, body: { itemId: 'pack_5' } });

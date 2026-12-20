@@ -5,6 +5,7 @@ import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../ap
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { parseCompatParam } from '../flows/compat.ts';
+import { parseGroupParam } from '../flows/secrets.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button, IconButton } from '../ui/Button.tsx';
@@ -50,7 +51,9 @@ export function Home() {
   const friendTree = parseTreeParam(launch.startParam);
   // Moslik testi (B2): an invite link opens the test itself; nothing is drawn here first
   const compatTest = parseCompatParam(launch.startParam);
-  const compatPath = compatTest ? `/compat/${compatTest}` : launch.startParam === 'moslik' ? '/compat' : null;
+  // Kim bu? (B2): `g_<chatId>` from the bot's group button opens that group's secrets
+  const groupChat = parseGroupParam(launch.startParam);
+  const compatPath = compatTest ? `/compat/${compatTest}` : launch.startParam === 'moslik' ? '/compat' : groupChat ? `/groups/${groupChat}/secrets` : null;
   useEffect(() => { if (compatPath) navigate(compatPath, { replace: true }); }, [compatPath, navigate]);
   const daily = useDaily(ready && gateOpen && !tree.error);
   const balance = useBalance(ready && gateOpen && !tree.error);
