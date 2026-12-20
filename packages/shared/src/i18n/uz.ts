@@ -42,7 +42,7 @@ export const uz = {
   inlineCreateTitle: '✨ Archa yaratish', inlineCreateText: "🎄 Archajon: do'stlaring seni qanchalik yaxshi biladi? Archangni yarat:",
   inlineCountTitle: '⏳ Yangi yilgacha sanoq va fol', inlineCountDesc: 'Necha kun qoldi + yangi yil tilagi', inlineCountText: '🎆 Yangi yilgacha: {d} kun {h} soat\n\n✨ Yangi yil foli:\n{wish}',
   // ARCHA.32 first /start
-  startPitch: "Do'stlaring seni qanchalik yaxshi biladi?\n\n10 ta savolga javob ber va havolani do'stlaringga yubor. Har bir do'sting javob bersa, archangda uning ismi yozilgan shar paydo bo'ladi.",
+  startPitch: "Do'stlaring seni qanchalik yaxshi biladi?\n\n10 ta savolga javob ber va havolani do'stlaringga yubor. Do'stlaring javob bergach, ularning ismi yozilgan sharlar archangda paydo bo'ladi.",
   startTreeNamed: "🎁 Do'sting {name} archa yasadi! Uni qanchalik yaxshi bilasan?",
   btnMakeTree: '🎄 Archamni yasash', btnHow: '❓ Qanday ishlaydi', btnGuess: '🎯 Taxmin qilish',
   // decisions 62, 63: six numbered steps, then the privacy line and the inline-mode tip (no /help line)
