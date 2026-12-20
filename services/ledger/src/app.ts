@@ -1,5 +1,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { Hono, type Context } from 'hono';
+import { routePath } from 'hono/route';
+import { recordError } from '@archajon/shared/error-digest';
 import type { Sql, TransactionSql } from 'postgres';
 import { z } from 'zod';
 import {
@@ -71,6 +73,11 @@ async function emitPoints(q: TransactionSql, userId: number, delta: number, bala
   await emit(q, 'points.changed.v1', { userId, delta, balance, reason });
 }
 
+/** "POST /v1/spend": the route PATTERN of the handler (or middleware) that failed, never the real path (decision 47). */
+export function routeLabel(c: Context<any>): string {
+  try { return `${c.req.method} ${routePath(c) || 'unmatched'}`; } catch { return `${c.req.method} unmatched`; }
+}
+
 function pgCode(e: unknown): string | undefined {
   return typeof e === 'object' && e !== null && 'code' in e ? String((e as { code: unknown }).code) : undefined;
 }
@@ -104,6 +111,8 @@ export function createApp({ sql, hmacKey, telegram }: Deps) {
     if (code === LEDGER_ERRORS.PROMO_REGION) return c.json({ error: 'PROMO_REGION' }, 403);
     if (code === LEDGER_ERRORS.TRANSFER_SELF) return c.json({ error: 'TRANSFER_SELF' }, 422);
     if (code === LEDGER_ERRORS.TRANSFER_DAILY_LIMIT) return c.json({ error: 'TRANSFER_DAILY_LIMIT' }, 429);
+    // Decision 47: the mapped codes above are the expected outcomes; what reaches here is unexpected and goes to the owner's grouped digest (class and SQLSTATE and the route pattern only).
+    recordError('ledger', e, routeLabel(c));
     // Log the error class and SQLSTATE only: messages may carry user data or connection details.
     console.error('ledger internal error', e instanceof Error ? e.name : 'unknown', code ?? '');
     return c.json({ error: 'INTERNAL' }, 500);

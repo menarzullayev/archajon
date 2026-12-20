@@ -38,7 +38,8 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'gift_received': return { text: t(l, 'nGiftReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
-    case 'admin_alert': return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
+    case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest)
+      return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? '') };
     case 'letter_received': {   // ARCHA.63 M3: one push per letter; the body and the author never travel in it, only the first letter of the hint
       const hint = typeof p['hint'] === 'string' ? [...p['hint']].slice(0, 1).join('') : '';
       return { text: hint ? t(l, 'nLetterReceived').replace('{hint}', hint) : t(l, 'nLetterReceivedHidden'), buttons: [[{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0', style: 'primary' }]] };

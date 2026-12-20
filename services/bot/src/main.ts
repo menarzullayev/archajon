@@ -5,6 +5,7 @@ import postgres from 'postgres';
 import { createApp } from './app.js';
 import { createBot } from './bot.js';
 import { PORTRAIT_STYLES, parseKeyRing, type PortraitStyle } from '@archajon/shared';
+import { initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
 import { loadEnv } from './config.js';
 import { grammyCardTelegram, grammyTelegram, httpApi, httpCardApi, httpLedger, httpPoints } from './http-ports.js';
 import { pgCardStore } from './card-store.js';
@@ -35,6 +36,10 @@ const bot = createBot({
   ...(env.FIELD_KEYS ? { support: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}),
   ...(env.OWNER_CHAT_ID ? { admin: { ownerId: env.OWNER_CHAT_ID, port: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID) } } : {}),
 });
+// Decision 47: unexpected errors reach the owner as one grouped summary per 15 minutes (the same chat the other owner alerts go to).
+if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`) });
+else console.error('OWNER_CHAT_ID is not set: the bot error summary to the owner is OFF');
+installFatalHandlers('bot');
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
 const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();

@@ -1,5 +1,6 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
+import { reportBotError } from './error-report.js';
 import { DEFAULT_ZONE, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, t, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
@@ -566,6 +567,7 @@ export function createBot(d: BotDeps): Bot {
     if (err.error instanceof BlockedError) return;
     // Class name only: messages from fetch/grammY can embed the bot token URL.
     console.error('bot handler error:', err.error instanceof Error ? err.error.name : 'unknown');
+    reportBotError(err);   // decision 47: the owner's grouped error summary (class and update type only)
   });
   return bot;
 }
