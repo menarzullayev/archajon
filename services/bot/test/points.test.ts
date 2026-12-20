@@ -290,16 +290,20 @@ describe('marathon and rating (today, both marathons)', () => {
     expect(lastEdit().text).toContain(t('uz', 'ptsNoPlace'));
   });
 
-  it('paging: ◀ page/pages ▶ only where they lead somewhere; a bad page falls back to 1', async () => {
+  it('paging: (decision 55c) "◀ Oldingi · n/m · Keyingi ▶" only where the arrows lead somewhere; the middle one only answers; a bad page falls back to 1', async () => {
     reset();
     pts.ratings.guesses = { ...pts.ratings.guesses, pages: 3, total: 25 };
+    const prev = `◀ ${t('uz', 'btnPgPrev')}`, next = `${t('uz', 'btnPgNext')} ▶`;
+    const nav = (n: number) => all(lastEdit().buttons).filter((b) => [prev, `${n}/3`, next].includes(b.text));
     await h.deliver(press(person(), 'pts:rate:g:1'));
-    expect(all(lastEdit().buttons).filter((b) => ['◀', '1/3', '▶'].includes(b.text)).map((b) => b.text)).toEqual(['1/3', '▶']);
+    expect(nav(1).map((b) => b.text)).toEqual(['1/3', next]);
+    expect(data([nav(1)])).toEqual(['pg:noop', 'pts:rate:g:2']);
     await h.deliver(press(person(), 'pts:rate:g:2'));
-    expect(all(lastEdit().buttons).filter((b) => ['◀', '2/3', '▶'].includes(b.text)).map((b) => b.text)).toEqual(['◀', '2/3', '▶']);
+    expect(nav(2).map((b) => b.text)).toEqual([prev, '2/3', next]);
+    expect(data([nav(2)])).toEqual(['pts:rate:g:1', 'pg:noop', 'pts:rate:g:3']);
     expect(pts.calls.filter((c) => c.method === 'rating').at(-1)!.args.slice(1)).toEqual(['guesses', 2]);
     await h.deliver(press(person(), 'pts:rate:g:3'));
-    expect(all(lastEdit().buttons).filter((b) => ['◀', '3/3', '▶'].includes(b.text)).map((b) => b.text)).toEqual(['◀', '3/3']);
+    expect(nav(3).map((b) => b.text)).toEqual([prev, '3/3']);
     for (const bad of ['pts:rate:g:0', 'pts:rate:g:11', 'pts:rate:g:x']) { await h.deliver(press(person(), bad)); expect(pts.calls.filter((c) => c.method === 'rating').at(-1)!.args[2], bad).toBe(1); }
     pts.ratings.guesses = { ...pts.ratings.guesses, pages: 1, total: 2 };
   });
@@ -321,7 +325,7 @@ describe('the rules screen and the fallback', () => {
     const before = tg.callbacks.length;
     await bot.handleUpdate(press(person(), 'pts:home') as never);
     expect(tg.callbacks.length).toBe(before + 1);
-    expect(tg.textEdits).toEqual([]);
+    expect(tg.textEdits.map((e) => e.text)).toEqual([t('uz', 'uiStaleButton')]);   // nobody serves it: the old message becomes the "expired" line (decision 55b)
   });
 
   it('"pts:back" from the home screen brings the /start message back, in place', async () => {

@@ -217,6 +217,26 @@ describe('ARCHA.30 A2: commands ask the API, and anything that changes something
       ['extras.broadcast', { text: 'Happy new year' }, true], ['finance.points_adjust', { userId: 5, amount: -3 }, true], ['extras.prices_apply', { pricesVersion: expect.stringMatching(/^\d{4}-\d{2}-\d{2}\.\d+$/) }, true],
     ]);
   });
+  it('decision 55c: the open-ticket list shows 10 a page; "next" and "previous" rewrite the list in place, the middle button only answers', async () => {
+    const b = boot();
+    b.admin.results.set('support.tickets_list', { tickets: Array.from({ length: 23 }, (_, i) => ({ id: i + 1, topic: 'payment', userId: 9, messages: 1, chargeId: null })) });
+    const first = await b.say('/support');
+    expect(first!.text.split('\n')).toHaveLength(10);
+    const nav = (rows: Array<Array<{ text: string; callbackData?: string }>> | undefined) => (rows ?? []).flat().filter((x) => x.callbackData?.startsWith('adm:sp:') || x.callbackData === 'pg:noop');
+    expect(nav(first!.buttons as never).map((x) => x.callbackData)).toEqual(['pg:noop', 'adm:sp:1']);
+    expect(first!.buttons!.flat().length).toBeGreaterThanOrEqual(3);   // the page row and the Mini App footer
+    await b.press('adm:sp:1');
+    const mid = b.tg.textEdits.at(-1)!;
+    expect(mid.text.split('\n')).toHaveLength(10);
+    expect(mid.text).toContain('#11 ');
+    expect(nav(mid.buttons as never).map((x) => x.callbackData)).toEqual(['adm:sp:0', 'pg:noop', 'adm:sp:2']);
+    await b.press('adm:sp:2');
+    const last = b.tg.textEdits.at(-1)!;
+    expect(last.text.split('\n')).toHaveLength(3);
+    expect(nav(last.buttons as never).map((x) => x.callbackData)).toEqual(['adm:sp:1', 'pg:noop']);
+    await b.press('adm:sp:1', b.stranger);   // somebody else's press changes nothing
+    expect(b.tg.textEdits).toHaveLength(2);
+  });
   it('/support <id> reads the thread with a reason and prints it', async () => {
     const b = boot();
     b.admin.results.set('support.ticket_show', { id: 3, topic: 'payment', userId: 9, thread: [{ author: 'user', body: 'my payment is missing' }, { author: 'staff', body: 'checking' }] });
@@ -313,6 +333,16 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
     expect(early.admin.summaryCalls).toBe(1);   // once a day
     await at('2026-12-16T05:00:00Z').pass();
     expect(early.admin.summaryCalls).toBe(2);
+  });
+  it('decision 55a: with a footer every push has a button (the failed-schedule push, the summary and the daily report have none of their own)', async () => {
+    const x = mk(new Date('2026-12-15T05:00:00Z'));
+    await x.w.pass();
+    await sql`update bot.user_state set data = jsonb_set(data, '{adminCursor,summaryDay}', '"2026-12-14"') where user_id = ${ownerId}`;
+    x.admin.poll = { refunds: [], flags: [], contentReports: [], failedSchedules: [{ key: 'a.b@x', name: 'a.b', lastError: 'boom' }] };
+    const w = createAdminWatcher({ ownerId, admin: x.admin, send: (c, tx, b) => x.tg.sendMessage(c, tx, b), store: x.store, now: () => new Date('2026-12-15T05:00:00Z'), summaryHourUtc: 4, footer: (l) => ({ text: t(l, 'btnOpen'), webApp: 'https://example.test/app/' }) });
+    await w.pass();
+    expect(x.tg.sent.length).toBeGreaterThanOrEqual(3);
+    for (const m of x.tg.sent) expect((m.buttons ?? []).flat().length, m.text.slice(0, 40)).toBeGreaterThanOrEqual(1);
   });
   it('W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown', async () => {
     const x = mk(new Date('2026-12-15T05:00:00Z'));

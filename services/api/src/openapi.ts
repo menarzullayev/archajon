@@ -6,6 +6,7 @@ import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from 
 import { CardJobBody, PackInvoiceBody, PortraitBody, SelfieBody, StatusQuery, UnlockBody, UnlockPointsBody } from './routes/card-internal.ts';
 import { MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
 import { InvoiceBody } from './routes/invoices.ts';
+import { GiftReplyBody, GiftReplyInternalBody } from './routes/gifts.ts';
 import { LookBody, LookItemBody } from './routes/looks.ts';
 import { BoardQuery, OrnamentsQuery } from './routes/leaderboard.ts';
 import { LetterBody } from './routes/letters.ts';
@@ -207,6 +208,9 @@ export const Responses = {
     })),
     unread: z.number().int(),
   }),
+  /** decision 53: the gifts on the caller's tree and the caller's reply to each; the sender is never part of it */
+  gifts: z.object({ gifts: z.array(z.object({ id: z.string().uuid(), giftId: z.string(), createdAt: date, reply: z.object({ text: z.string(), createdAt: date }).nullable() })) }),
+  giftReplied: z.object({ id: z.string().uuid(), text: z.string(), createdAt: date }),
   ok,
 };
 
@@ -364,6 +368,11 @@ export const OPS: Op[] = [
   { method: 'post', path: '/internal/users/:id/points/transfer', tag: 'internal', summary: 'ARCHA.62: a gift of points to the friend picked with Telegram\'s user picker, 50 a day, through the ledger (HMAC)', auth: 'hmac', params: { id: 'integer' }, body: PointsTransferBody, status: 200,
     response: z.object({ balance: z.number().int(), duplicate: z.boolean() }),
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(409, 'INSUFFICIENT_POINTS'), ...E(422, 'TRANSFER_SELF'), ...E(429, 'TRANSFER_DAILY_LIMIT'), ...E(502, 'PAYMENT_UNAVAILABLE') } },
+  { method: 'get', path: '/v1/me/gifts', tag: 'billing', summary: 'Decision 53: the gifts on the caller\'s own tree (newest first, at most 50) with the caller\'s reply to each; the sender is never in the answer', auth: 'session', status: 200, response: Responses.gifts },
+  { method: 'post', path: '/v1/me/gifts/:id/reply', tag: 'billing', summary: 'Decision 53: the receiver answers a gift once, 1-200 characters, checked against the text blocklist; the sender gets a chat notification (kind gift_reply) and is never revealed to the receiver', auth: 'session', params: { id: 'uuid' }, body: GiftReplyBody, status: 201, response: Responses.giftReplied,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_REPLIED'), ...E(422, 'TEXT_BLOCKED'), ...E(429, 'RATE_LIMITED') } },
+  { method: 'post', path: '/internal/users/:id/gifts/reply', tag: 'internal', summary: 'Decision 53: the same reply written in the chat ("Javob yozish"); the person comes from the signed path (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, body: GiftReplyInternalBody, status: 201, response: Responses.giftReplied,
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_REPLIED'), ...E(422, 'TEXT_BLOCKED'), ...E(429, 'RATE_LIMITED') } },
   { method: 'get', path: '/internal/users/:id/marathon', tag: 'internal', summary: 'ARCHA.62 B7: today\'s standings of one daily marathon (kind guesses | invites) in the person\'s cohort: a page of 10 (10 pages) and the person\'s own place (HMAC)', auth: 'hmac', params: { id: 'integer' }, query: MarathonQuery, status: 200,
     response: z.object({ day: z.string(), kind: z.enum(['guesses', 'invites']), page: z.number().int(), pages: z.number().int(), total: z.number().int(), rows: z.array(z.object({ rank: z.number().int(), name: z.string(), score: z.number().int(), mine: z.boolean() })), me: z.object({ rank: z.number().int(), score: z.number().int() }).nullable() }),
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(401, 'UNAUTHORIZED'), ...E(404, 'NOT_FOUND') } },

@@ -9,7 +9,7 @@ import { pgDrafts } from '../src/drafts.js';
 import { signedHeaders } from '../src/hmac.js';
 import type { SupportPort } from '../src/support.js';
 import {
-  BlockedError, LettersError, type ApiPort, type Button, type InboxLetter, type InlineResult, type LetterTarget, type LettersApi, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
+  BlockedError, GiftError, LettersError, type ApiPort, type Button, type GiftsApi, type InboxLetter, type InlineResult, type LetterTarget, type LettersApi, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type LedgerPort, type PaidInput, type PayQueuePort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary, type UserStatus,
   PointsError, type ChatSpendItem, type MarathonKind, type PointsHome, type PointsPort, type RatingPage,
 } from '../src/ports.js';
@@ -154,6 +154,16 @@ export class FakeApi implements ApiPort {
     gate: async (u, profile) => this.lc('gate', u, [profile], this.gateState),
     consent: async (u, profile) => { this.lc('consent', u, [profile], undefined); this.gateState = { ...this.gateState, consented: true }; },
     age: async (u, band, profile) => { const r = this.lc('age', u, [band, profile], band === 'under13' ? ('blocked' as const) : ('ok' as const)); if (r === 'ok') this.gateState = { ...this.gateState, band, ageOk: true }; return r; },
+  };
+  /** decision 53: every reply the chat sent to the gifts door; `giftError` makes the next one refuse with that API word */
+  giftReplies: { userId: number; giftId: string; text: string }[] = [];
+  giftError: { code: string; status?: number } | null = null;
+  gifts: GiftsApi = {
+    reply: async (userId, giftId, text) => {
+      if (this.fail) throw new Error('api down');
+      if (this.giftError) { const e = this.giftError; this.giftError = null; throw new GiftError(e.status ?? 409, e.code); }
+      this.giftReplies.push({ userId, giftId, text });
+    },
   };
   gateState: { consented: boolean; band: string | null; ageOk: boolean } = { consented: true, band: '18plus', ageOk: true };
   linkReceived: LinkReceived[] = [];

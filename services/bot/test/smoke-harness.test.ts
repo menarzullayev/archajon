@@ -41,6 +41,12 @@ describe('smoke scenarios against a fake Bot API server', () => {
       expect(await sc.run(ctx())).toBeUndefined();   // the animation scenario is not skipped here: a note would mean NOT TESTED
       expect(seen.length).toBeGreaterThan(0);
       for (const s of seen) if (s.method === 'sendMessage' || s.method === 'sendAnimation') expect(s.body['chat_id']).toBe(CHAT);
+      // decision 55a: no private-chat message without a button, no exceptions (what reaches the Bot API, whatever the scenario checks)
+      for (const s of seen) {
+        if (!['sendMessage', 'sendAnimation', 'editMessageText', 'editMessageCaption'].includes(s.method)) continue;
+        const kb = (s.body['reply_markup'] as { inline_keyboard?: unknown[][] } | undefined)?.inline_keyboard ?? [];
+        expect(kb.flat().length, `${sc.name}: ${s.method} "${String(s.body['text'] ?? s.body['caption'] ?? '').slice(0, 60)}" has no button`).toBeGreaterThanOrEqual(1);
+      }
     });
   }
   it('the animation reaches the server as sendAnimation with a web_app button', () => {

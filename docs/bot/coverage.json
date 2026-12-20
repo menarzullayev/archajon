@@ -614,7 +614,7 @@
           "status": "ok",
           "evidence": [
             "test:services/bot/test/i18n.test.ts::every notification kind renders in every language",
-            "test:services/bot/test/notifier.test.ts::a refund notice exists in every language and carries no button"
+            "test:services/bot/test/notifier.test.ts::a refund notice exists in every language and carries only the plain open button (decision 55a)"
           ]
         },
         "test": {

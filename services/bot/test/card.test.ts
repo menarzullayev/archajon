@@ -1,6 +1,6 @@
 // ARCHA.61: the greeting card inside the chat. Fakes for the card API and Telegram's media calls; the rest is the real bot.
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
-import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, ct64, type CardDesign } from '@archajon/shared';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { CARD_DESIGNS, CARD_KINDS, CARD_WISHES, CARD_START_LINK, ct, ct64, t, type CardDesign } from '@archajon/shared';
 import { cardDay, cardPaidNotice } from '../src/card.js';
 import { memoryCardStore, pgCardStore } from '../src/card-store.js';
 import type { CardApi, CardDeps, CardJobStart, CardJobState, CardState, CardTelegram } from '../src/card-ports.js';
@@ -87,6 +87,8 @@ let n = 0;
 const press = (d: string, from = U) => h.deliver({ update_id: uid(), callback_query: { id: `cq${++n}`, from, chat_instance: 'x', data: d, message: msg('x', { from }).message } });
 const say = (text: string, from = U) => h.deliver(msg(text, { from }));
 const toast = () => h.tg.callbacks.at(-1)?.text;
+/** decision 55b: a button that cannot be served rewrites its message into "this button expired" + one Open button */
+const staleLine = () => { const o = ctg.last(); return o?.op === 'editText' && o.text === t('en', 'uiStaleButton') && flat(o.buttons).length === 1 && 'webApp' in flat(o.buttons)[0]!; };
 const today = () => cardDay(new Date('2026-06-01T12:00:00Z'));
 const wishOf = (i: number) => (api.starts.at(i)!.job.params as { wish: string }).wish;
 
@@ -96,6 +98,12 @@ beforeEach(async () => {
   h.tg.sent.length = 0; h.tg.callbacks.length = 0; h.tg.inline.length = 0;
   await store.set(U.id, null); await store.setMarkOff(U.id, false);
   while (await store.aiFreeLeft(U.id, today(), 3) < 3) await store.giveBackAiFree(U.id, today());
+});
+// decision 55a over the whole card flow: whatever a test made the bot send or rewrite in the chat, every text, picture and video has at least one button (an album cannot carry one)
+afterEach(() => {
+  const bare = ctg.ops.filter((o) => ['sendText', 'editText', 'sendPhoto', 'sendVideo', 'editPhoto'].includes(o.op) && flat(o.buttons).length === 0);
+  expect(bare.map((o) => `${o.op}: ${o.text ?? ''}`.slice(0, 80)), 'card messages without a button').toEqual([]);
+  expect(h.tg.sent.filter((s) => flat(s.buttons).length === 0).map((s) => s.text.slice(0, 80)), 'chat messages without a button').toEqual([]);
 });
 /** the whole wizard up to the finished picture */
 async function make(name = 'Aziza', kind = 'mother', design = 'classic', style = 'script') {
@@ -149,17 +157,17 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
     expect(ctg.last()).toMatchObject({ op: 'editText', text: T.cancelled });
     expect(await store.get(U.id)).toBeNull();
     await press('c:k:mother');
-    expect(toast()).toBe(T.stale);
+    expect(staleLine()).toBe(true);
   });
   it('a button of a flow that is gone is answered "stale" and does nothing', async () => {
-    await press('c:other'); expect(toast()).toBe(T.stale);
-    await press('c:zzz'); expect(toast()).toBe(T.stale);
-    expect(ctg.ops).toEqual([]);
+    await press('c:other'); expect(staleLine()).toBe(true);
+    await press('c:zzz'); expect(staleLine()).toBe(true);
+    expect(ctg.ops.every((o) => o.op === 'editText' && o.text === t('en', 'uiStaleButton'))).toBe(true);   // nothing but the two "expired" lines
     expect(api.starts).toEqual([]);
   });
   it('buttons that do not belong to the current step are refused: a style before a design, a kind after the kind', async () => {
     await say('/karta'); await say('Aziza');
-    await press('c:s:bold'); expect(toast()).toBe(T.stale);
+    await press('c:s:bold'); expect(staleLine()).toBe(true);
     await press('c:k:mother'); await press('c:k:father');
     expect((await store.get(U.id))?.kind).toBe('mother');
     expect(api.starts).toEqual([]);
@@ -167,9 +175,9 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
   it('an unknown kind, design or style in a button is ignored', async () => {
     await say('/karta'); await say('Aziza'); await press('c:k:boss');
     expect((await store.get(U.id))?.step).toBe('kind');
-    await press('c:k:mother'); await press('c:d:comic'); expect(toast()).toBe(T.stale);
+    await press('c:k:mother'); await press('c:d:comic'); expect(staleLine()).toBe(true);
     expect((await store.get(U.id))?.design).toBeUndefined();
-    await press('c:d:classic'); await press('c:s:comic'); expect(toast()).toBe(T.stale);
+    await press('c:d:classic'); await press('c:s:comic'); expect(staleLine()).toBe(true);
     expect(api.starts).toEqual([]);
   });
 });
@@ -418,7 +426,7 @@ describe('the AI wish: 3 free a day, then 1 point; hidden when there is no key',
     const before = api.starts.length;
     await go('c:ai');
     expect(api.starts.length).toBe(before);
-    expect(h4.tg.callbacks.at(-1)!.text).toBe(T.stale);
+    expect(staleLine()).toBe(true);
     await h4.sql.end();
   });
   it('the day counter is per day and per person, never above the limit', async () => {
@@ -501,7 +509,7 @@ describe('the viral mark: on by default, a Pro choice to switch off', () => {
     expect(data(ctg.of('sendPhoto')[0]!.buttons)).not.toContain('c:mark');
     const before = api.starts.length;
     await press('c:mark');
-    expect(toast()).toBe(T.stale);
+    expect(staleLine()).toBe(true);
     expect(api.starts.length).toBe(before);
     expect(await store.markOff(U.id)).toBe(false);
   });
@@ -853,7 +861,7 @@ describe('ARCHA.64 K3: the sample before a paid animation', () => {
   });
   it('the full-video button is only for a finished card', async () => {
     await say('/karta'); await press('c:vfull');
-    expect(toast()).toBe(T.stale);
+    expect(staleLine()).toBe(true);
     expect(api.starts).toEqual([]);
   });
 });
@@ -876,7 +884,7 @@ describe('ARCHA.64 K7: the AI portrait (hidden without an image-model key)', () 
     expect(data(ctg.last().buttons)).toEqual(['c:pt', 'c:x']);
     expect(label(ctg.last().buttons, 'c:pt')).toBe(T64.btnPortrait);
     await press('c:pt');
-    expect(toast()).toBe(T.stale);   // no key: a hand-made button does nothing
+    expect(staleLine()).toBe(true);   // no key: a hand-made button does nothing
   });
   it('the button shows the four sample pictures as an album and the style buttons with the price; no free sample, nothing is asked of the API yet', async () => {
     await tell('/karta'); await go('c:pt');
@@ -948,7 +956,7 @@ describe('ARCHA.64 K7: the AI portrait (hidden without an image-model key)', () 
     api.jobAnswer = { state: 'done', text: null, hasFile: true };
     await store.set(U.id, { step: 'ptconsent', wishIdx: 0, ptStyle: 'anime' });   // a draft that has not reached the payment step (no selfie yet)
     await go('c:ptgo');
-    expect(toasts()).toBe(T.stale);
+    expect(staleLine()).toBe(true);
     expect(api.portraits).toHaveLength(2);   // the two real presses above only
   });
   it('"I\'ll write it": the words are asked, a link or @username is refused, a good text goes on to the consent and then to the job', async () => {

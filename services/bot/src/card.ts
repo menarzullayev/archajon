@@ -5,6 +5,7 @@ import {
   type CardDesign, type CardKind, type CardStyle, type Lang, type PortraitStyle,
 } from '@archajon/shared';
 import type { CardDeps, CardDraft, CardState } from './card-ports.js';
+import { t as tr } from './i18n.js';
 import type { Button } from './ports.js';
 
 /** ARCHA.61: the greeting card made inside the bot chat: name -> who -> design -> lettering -> picture; then another wish, an AI wish, a new name, another design, an animation, sending it on. */
@@ -25,6 +26,8 @@ export interface CardEnv {
   botLink: string;
   /** the Mini App wallet, for a person with too few points */
   walletButton(l: Lang): Button;
+  /** "Ochish": the Mini App button every note of the flow carries (decision 55a: no bot message without a button) */
+  openButton(l: Lang): Button;
   /** the support intake is closed when the card flow starts, so the next text is a name and not a support message */
   cancelSupport?(userId: number): Promise<unknown>;
   now(): Date;
@@ -42,13 +45,8 @@ export function cardPaidNotice(l: Lang, design: string): { text: string; buttons
   return { text: c.unlocked.replace('{design}', c.designs[design as CardDesign]), buttons: [[{ text: c.btnContinue, callbackData: 'c:cont', style: 'primary' }]] };
 }
 
-export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Promise<void> } {
-  const { deps } = env;
-  const { api, tg, store } = deps;
-  const to = { ...TIMEOUTS, ...deps.timeouts };
-  const poll = deps.pollMs ?? 800;
-  const busy = new Set<number>();
-
+/** The card flow's keyboards as plain functions: the chat flow below and the admin's /demo (decision 49) build them the same way. */
+export function cardKeyboards(aiWish: boolean) {
   const cancelBtn = (l: Lang, data = 'c:x'): Button[] => [{ text: ct(l).btnCancel, callbackData: data }];
   const kindsKb = (l: Lang): Button[][] => {
     const b = CARD_KINDS.map((k): Button => ({ text: ct(l).kinds[k], callbackData: `c:k:${k}` }));
@@ -66,7 +64,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const c = ct(l);
     const rows: Button[][] = [
       [{ text: c.btnShare, switchInline: 'card', style: 'primary' }],
-      deps.aiWish ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish, callbackData: 'c:ai' }] : [{ text: c.btnOtherWish, callbackData: 'c:other' }],
+      aiWish ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish, callbackData: 'c:ai' }] : [{ text: c.btnOtherWish, callbackData: 'c:other' }],
       [{ text: ct64(l).btnOwnWish, callbackData: 'c:ow' }, { text: ct64(l).btnEdit, callbackData: 'c:edit' }],
       [{ text: c.btnDesign, callbackData: 'c:design' }, { text: ct64(l).btnFont, callbackData: 'c:font' }],
       [{ text: c.btnAnimate, callbackData: 'c:anim' }],
@@ -74,6 +72,27 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (st.pro) rows.push([{ text: markOff ? c.markOff : c.markOn, callbackData: 'c:mark' }]);   // only Pro may switch the mark off
     return rows;
   };
+  /** The first question (the name): the portrait entry (only when the image model has a key) and "Bekor qilish". */
+  const nameKb = (l: Lang, portrait: boolean): Button[][] => (portrait ? [[{ text: ct64(l).btnPortrait, callbackData: 'c:pt' }], cancelBtn(l)] : [cancelBtn(l)]);
+  return { cancelBtn, nameKb, kindsKb, designsKb, stylesKb, resultKb };
+}
+
+export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Promise<void> } {
+  const { deps } = env;
+  const { api, tg, store } = deps;
+  const to = { ...TIMEOUTS, ...deps.timeouts };
+  const poll = deps.pollMs ?? 800;
+  const busy = new Set<number>();
+  const { cancelBtn, nameKb, kindsKb, designsKb, stylesKb, resultKb } = cardKeyboards(!!deps.aiWish);
+
+  /** decision 55a: a note, a progress line or a refusal of the flow still carries one button (the Mini App) */
+  const noteKb = (l: Lang): Button[][] => [[env.openButton(l)]];
+  /** decision 55b: a press that cannot be served (the draft is gone, the step has moved on): the old message becomes one short line + "Ochish"; a photo cannot be rewritten, then only the toast says it */
+  async function staleButton(ctx: Context, l: Lang): Promise<void> {
+    const cb = ctx.callbackQuery!;
+    const edited = cb.message ? await quiet(tg.editText(cb.message.chat.id, cb.message.message_id, tr(l, 'uiStaleButton'), noteKb(l))) : null;
+    await env.answer(cb.id, edited ? undefined : ct(l).stale);
+  }
 
   const complete = (d: CardDraft): d is CardDraft & Required<Pick<CardDraft, 'name' | 'kind' | 'design' | 'style'>> => !!(d.name && d.kind && d.design && d.style);
   const stateOf = (uid: number): Promise<CardState> => api.state(uid).catch(() => NO_STATE);
@@ -97,7 +116,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const old = await store.get(uid);
     if (old?.promptId !== undefined) await quiet(tg.deleteMessage(chatId, old.promptId));
     const d: CardDraft = { step: 'name', wishIdx: 0, sign: cardSignName(ctx.from!.first_name) };   // K1: the sign-off is the sender's Telegram name until they change it
-    d.msgId = await tg.sendText(chatId, ct(l).askName, deps.portrait ? [[{ text: ct64(l).btnPortrait, callbackData: 'c:pt' }], cancelBtn(l)] : [cancelBtn(l)]);   // K7: the portrait entry is on the first screen, only when the image model has a key
+    d.msgId = await tg.sendText(chatId, ct(l).askName, nameKb(l, !!deps.portrait));   // K7: the portrait entry is on the first screen, only when the image model has a key
     await store.set(uid, d);
   }
 
@@ -130,7 +149,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const markOff = st.pro && await store.markOff(uid).catch(() => false);
     const caption = markOff ? undefined : c.caption.replace('{link}', CARD_START_LINK);
     const first = d.step !== 'ready';
-    if (first) await show(chatId, d, 'msgId', c.rendering, []);
+    if (first) await show(chatId, d, 'msgId', c.rendering, noteKb(l));
     const fail = async () => {
       if (first) await show(chatId, d, 'msgId', c.renderFail, [[{ text: c.btnRetry, callbackData: 'c:go', style: 'primary' }], cancelBtn(l)]);
       else await tg.sendText(chatId, c.renderFail, [[{ text: c.btnRetry, callbackData: 'c:go' }]]);
@@ -183,10 +202,10 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       return;
     }
     await env.answer(cbId, st.pro ? c.videoPro : started.charged === 0 ? c.videoFree : c.videoPaid);
-    const note = await tg.sendText(chatId, c.animating);
+    const note = await tg.sendText(chatId, c.animating, noteKb(l));
     const done = await wait(uid, started.jobId, to.video);
     const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
-    if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, [])); return; }   // the worker gives the points (or the free one) back
+    if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, noteKb(l))); return; }   // the worker gives the points (or the free one) back
     await tg.sendVideo(chatId, bytes, markOff ? undefined : c.caption.replace('{link}', CARD_START_LINK), [[{ text: c.btnAnimate, callbackData: 'c:anim' }]]);
     await quiet(tg.deleteMessage(chatId, note));
     if (!st.pro && started.charged === 0) {   // decision 40: after the free video, invite making one for a friend
@@ -223,10 +242,10 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (ctx.chat.type !== 'private' || text.startsWith('/')) return next();
     const uid = ctx.from.id; const chatId = ctx.chat.id; const l = env.langOf(ctx); const c = ct(l);
     const d = await store.get(uid);
-    if (d && d.step === 'ptphoto') { await tg.sendText(chatId, ct64(l).ptPhotoNeed); return; }   // the selfie is a photo: a text here is not one (nothing is said to be accepted)
+    if (d && d.step === 'ptphoto') { await tg.sendText(chatId, ct64(l).ptPhotoNeed, noteKb(l)); return; }   // the selfie is a photo: a text here is not one (nothing is said to be accepted)
     if (d && d.step === 'ptcustom') {   // K7: "I'll write it": the person's own words for the style (200 characters, no link, no @)
       const w = cardOwnWish(text);
-      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).ptCustomAsk); return; }
+      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).ptCustomAsk, noteKb(l)); return; }
       await quiet(tg.deleteMessage(chatId, ctx.message.message_id));
       d.ptPrompt = w.wish; d.step = 'ptconsent';
       await show(chatId, d, 'msgId', ct64(l).ptConsent, [[{ text: ct64(l).btnConsent, callbackData: 'c:ptok', style: 'primary' }], cancelBtn(l)]);
@@ -236,7 +255,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (!d || (d.step !== 'name' && d.step !== 'rename' && d.step !== 'sign' && d.step !== 'ownwish')) return next();
     if (d.step === 'ownwish') {   // K2: the person's own wish: free, plain text, no link and no @username
       const w = cardOwnWish(text);
-      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).askOwnWish); return; }
+      if (!w.ok) { await tg.sendText(chatId, w.reason === 'long' ? ct64(l).ownWishLong : w.reason === 'link' ? ct64(l).ownWishLink : ct64(l).askOwnWish, noteKb(l)); return; }
       await quiet(tg.deleteMessage(chatId, ctx.message.message_id));
       const before = { wish: d.wish, wishIdx: d.wishIdx };
       d.wish = w.wish; d.wishIdx = -1; d.step = 'ready';
@@ -247,14 +266,14 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           if (before.wish !== undefined) d.wish = before.wish; else delete d.wish;
           d.wishIdx = before.wishIdx;
           await store.set(uid, d);
-          await tg.sendText(chatId, ct64(l).ownWishBlocked);
+          await tg.sendText(chatId, ct64(l).ownWishBlocked, noteKb(l));
         });
         return ok;
       });
       return;
     }
     const r = cardName(text);
-    if (!r.ok) { await tg.sendText(chatId, r.reason === 'long' ? c.nameLong : c.nameChars); return; }
+    if (!r.ok) { await tg.sendText(chatId, r.reason === 'long' ? c.nameLong : c.nameChars, noteKb(l)); return; }
     await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the typed name is not left in the chat
     if (d.step === 'name') {
       d.name = r.name;
@@ -288,7 +307,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       const pick = [...sizes].reverse().find((s) => (s.file_size ?? 0) <= 2_500_000) ?? sizes[0]!;   // the biggest one the API will take
       const bytes = await tg.downloadPhoto(pick.file_id).catch(() => null);
       const up = bytes ? await api.uploadSelfie(uid, bytes).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const })) : null;
-      if (!up?.ok) { await tg.sendText(chatId, t.ptPhotoFail); return; }
+      if (!up?.ok) { await tg.sendText(chatId, t.ptPhotoFail, noteKb(l)); return; }
       await quiet(tg.deleteMessage(chatId, ctx.message.message_id));   // the selfie is not left in the chat either
       d.ptRef = up.ref; d.step = 'ptpay';
       const pack = await api.packInvoice(uid, 'portrait', l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
@@ -308,7 +327,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const [, op, arg] = cb.data.split(':') as [string, string, string | undefined];
     if (op === 'new') { await env.answer(cb.id); if (cb.message && ctx.chat?.type === 'private') await begin(ctx); return; }
     const d = await store.get(uid);
-    if (!d || chatId === undefined) { await env.answer(cb.id, c.stale); return; }
+    if (!d || chatId === undefined) { await staleButton(ctx, l); return; }
 
     switch (op) {
       case 'x': {   // cancel the card being made
@@ -316,7 +335,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         await store.set(uid, null);
         for (const id of d.albumIds ?? []) await quiet(tg.deleteMessage(chatId, id));
         if (d.fontId !== undefined) await quiet(tg.deleteMessage(chatId, d.fontId));
-        if (d.msgId !== undefined) await quiet(tg.editText(chatId, d.msgId, c.cancelled, []));
+        if (d.msgId !== undefined) await quiet(tg.editText(chatId, d.msgId, c.cancelled, noteKb(l)));
         return;
       }
       case 'xp': {   // close a side question (new name, sign-off, own wish, design list, lettering) and keep the finished card
@@ -328,7 +347,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'pt': {   // K7: the AI portrait: the four sample pictures, then the style buttons
-        if (!deps.portrait || d.step !== 'name') { await env.answer(cb.id, c.stale); return; }
+        if (!deps.portrait || d.step !== 'name') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         const t = ct64(l);
         const labels = { cartoon: t.ptCartoon, anime: t.ptAnime, oil: t.ptOil, festive: t.ptFestive };
@@ -340,7 +359,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'pts': {   // the style: a sample style goes on to the consent line, "I'll write it" asks for the words first
-        if (!deps.portrait || d.step !== 'ptstyle' || !((PORTRAIT_STYLES as readonly string[]).includes(arg ?? '') || arg === 'custom')) { await env.answer(cb.id, c.stale); return; }
+        if (!deps.portrait || d.step !== 'ptstyle' || !((PORTRAIT_STYLES as readonly string[]).includes(arg ?? '') || arg === 'custom')) { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.ptStyle = arg as PortraitStyle | 'custom';
         for (const id of d.albumIds ?? []) await quiet(tg.deleteMessage(chatId, id));
@@ -351,7 +370,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'ptok': {   // the consent line is answered: only now the selfie is asked for
-        if (d.step !== 'ptconsent') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ptconsent') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.step = 'ptphoto';
         await show(chatId, d, 'msgId', ct64(l).ptPhotoAsk, [cancelBtn(l)]);
@@ -359,7 +378,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'ptgo': {   // the portrait: 6 points through the API/ledger (Stars come as the same 6 points through the pack), the result is sent when the worker is done
-        if (!deps.portrait || d.step !== 'ptpay' || !d.ptRef || !d.ptStyle) { await env.answer(cb.id, c.stale); return; }
+        if (!deps.portrait || d.step !== 'ptpay' || !d.ptRef || !d.ptStyle) { await staleButton(ctx, l); return; }
         await exclusive(ctx, async () => {
           const t = ct64(l);
           const started = await api.startPortrait(uid, { style: d.ptStyle!, ...(d.ptPrompt ? { prompt: d.ptPrompt } : {}), ref: d.ptRef!, language: l, key: newKey() }).catch(() => null);
@@ -370,13 +389,13 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
             return;
           }
           await env.answer(cb.id, t.ptDrawing);
-          const note = await tg.sendText(chatId, t.ptDrawing);
+          const note = await tg.sendText(chatId, t.ptDrawing, noteKb(l));
           const done = await wait(uid, started.jobId, to.portrait ?? TIMEOUTS.portrait);
           const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
-          if (!bytes) { await quiet(tg.editText(chatId, note, t.ptFail, [])); return; }   // the worker gives the points back
+          if (!bytes) { await quiet(tg.editText(chatId, note, t.ptFail, noteKb(l))); return; }   // the worker gives the points back
           const st = await stateOf(uid);
           const markOff = st.pro && await store.markOff(uid).catch(() => false);
-          await tg.sendPhoto(chatId, bytes, `${t.ptDone}${markOff ? '' : `\n${c.caption.replace('{link}', CARD_START_LINK)}`}`, []);
+          await tg.sendPhoto(chatId, bytes, `${t.ptDone}${markOff ? '' : `\n${c.caption.replace('{link}', CARD_START_LINK)}`}`, [[{ text: c.btnForFriend, callbackData: 'c:new' }]]);   // the portrait is the end of the flow: the one button starts a card for somebody else
           await quiet(tg.deleteMessage(chatId, note));
           await store.set(uid, null);   // the flow is over: the selfie reference is forgotten (the file is deleted by the janitor)
         }, false);
@@ -392,13 +411,13 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       }
       case 'd': {   // a design: free ones go on, a premium one needs the Stars unlock first
         const design = CARD_DESIGNS.find((x) => x.id === arg);
-        if (!design || (d.step !== 'design' && d.step !== 'ready')) { await env.answer(cb.id, c.stale); return; }
+        if (!design || (d.step !== 'design' && d.step !== 'ready')) { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         if (design.premium) {
           const st = await stateOf(uid);
           if (!st.designs.includes(design.id)) {
             const inv = await api.unlock(uid, design.id, l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
-            if (!inv.ok) { if (inv.error === 'UNAVAILABLE') await tg.sendText(chatId, c.unlockFail); else await showDesigns(chatId, l, d, uid); await store.set(uid, d); return; }
+            if (!inv.ok) { if (inv.error === 'UNAVAILABLE') await tg.sendText(chatId, c.unlockFail, noteKb(l)); else await showDesigns(chatId, l, d, uid); await store.set(uid, d); return; }
             const t = ct64(l);
             await show(chatId, d, surface(d), t.unlockAskAll.replace('{design}', c.designs[design.id]).replace('{n}', String(CARD_DESIGNS.filter((x) => x.premium).length)), [
               [{ text: t.btnUnlockPoints.replace('{points}', String(POINT_COSTS.all_card_designs)), callbackData: 'c:up' }],
@@ -422,9 +441,9 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         await env.answer(cb.id);
         const t = ct64(l);
         const r = await api.unlockPoints(uid, newKey()).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
-        if (r.ok || r.error === 'OWNED') { await showDesigns(chatId, l, d, uid); await tg.sendText(chatId, t.unlockedAll); }
+        if (r.ok || r.error === 'OWNED') { await showDesigns(chatId, l, d, uid); await tg.sendText(chatId, t.unlockedAll, noteKb(l)); }
         else if (r.error === 'INSUFFICIENT_POINTS') await tg.sendText(chatId, t.unlockNoPoints.replace('{points}', String(POINT_COSTS.all_card_designs)), [[env.walletButton(l)]]);
-        else await tg.sendText(chatId, t.unlockPointsFail);
+        else await tg.sendText(chatId, t.unlockPointsFail, noteKb(l));
         await store.set(uid, d);
         return;
       }
@@ -436,13 +455,13 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       }
       case 'cont': {   // after paying for a design: the design list again, the new one now open
         await env.answer(cb.id);
-        if (d.step === 'ready' && d.promptId === undefined) { d.promptId = await tg.sendText(chatId, c.askDesign, []); }
+        if (d.step === 'ready' && d.promptId === undefined) { d.promptId = await tg.sendText(chatId, c.askDesign, noteKb(l)); }   // replaced by the design list at once
         await showDesigns(chatId, l, d, uid);
         await store.set(uid, d);
         return;
       }
       case 's': {   // the lettering: the picture is next (while making the card, or from "🔤 Shrift" of a finished one)
-        if ((d.step !== 'style' && d.step !== 'ready') || !CARD_STYLES.includes(arg as CardStyle)) { await env.answer(cb.id, c.stale); return; }
+        if ((d.step !== 'style' && d.step !== 'ready') || !CARD_STYLES.includes(arg as CardStyle)) { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.style = arg as CardStyle;
         if (d.fontId !== undefined) { await quiet(tg.deleteMessage(chatId, d.fontId)); delete d.fontId; }
@@ -456,7 +475,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'other': {   // the next ready-made wish, in place
-        if (d.step !== 'ready' || !d.kind) { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready' || !d.kind) { await staleButton(ctx, l); return; }
         await env.answer(cb.id, c.rendering);
         const n = nextWish(l, d.kind, d.wishIdx);
         d.wishIdx = n.index;
@@ -464,7 +483,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'font': {   // K6: the three lettering styles written with the name, on the chosen design
-        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready' || !complete(d)) { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
         if (d.fontId !== undefined) { await quiet(tg.deleteMessage(chatId, d.fontId)); delete d.fontId; }
@@ -473,7 +492,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'edit': {   // K1: what to change: the recipient's name or the sign-off
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
         d.promptId = await tg.sendText(chatId, ct64(l).editAsk, [[{ text: ct64(l).btnEditName, callbackData: 'c:rename' }, { text: ct64(l).btnEditSign, callbackData: 'c:sign' }], cancelBtn(l, 'c:xp')]);
@@ -481,7 +500,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'sign': {   // the sign-off: another name, none, or the Telegram name again
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         const t = ct64(l);
         const line = signLine(d, l);
@@ -490,7 +509,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'signo': {
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.step = 'sign';
         await show(chatId, d, 'promptId', ct64(l).signPrompt, [cancelBtn(l, 'c:xp')]);
@@ -499,7 +518,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       }
       case 'sign0':
       case 'signm': {
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.sign = op === 'sign0' ? null : cardSignName(ctx.from.first_name);
         if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
@@ -507,7 +526,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'ow': {   // K2: the person's own wish, free
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         d.step = 'ownwish';
         await show(chatId, d, 'promptId', ct64(l).askOwnWish, [cancelBtn(l, 'c:xp')]);
@@ -515,7 +534,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'rename': {
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
         d.step = 'rename';
@@ -524,24 +543,24 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'design': {
-        if (d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready') { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
         if (d.promptId !== undefined) await quiet(tg.deleteMessage(chatId, d.promptId));
-        d.promptId = await tg.sendText(chatId, c.askDesign, []);
+        d.promptId = await tg.sendText(chatId, c.askDesign, noteKb(l));   // replaced by the design list at once
         await showDesigns(chatId, l, d, uid);
         await store.set(uid, d);
         return;
       }
       case 'mark': {   // Pro only: leave the "@archajon_game" mark and the link off
         const st = await stateOf(uid);
-        if (!st.pro || d.step !== 'ready') { await env.answer(cb.id, c.stale); return; }
+        if (!st.pro || d.step !== 'ready') { await staleButton(ctx, l); return; }
         await store.setMarkOff(uid, !(await store.markOff(uid)));
         await env.answer(cb.id, c.markChanged);
         await exclusive(ctx, async () => { await render(uid, chatId, l, d); });
         return;
       }
       case 'ai': {
-        if (!deps.aiWish || d.step !== 'ready' || !d.kind) { await env.answer(cb.id, c.stale); return; }
+        if (!deps.aiWish || d.step !== 'ready' || !d.kind) { await staleButton(ctx, l); return; }
         await exclusive(ctx, async () => {
           const day = cardDay(env.now());
           const free = await store.takeAiFree(uid, day, CARD_AI_FREE_PER_DAY);
@@ -559,7 +578,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           const done = await wait(uid, started.jobId, to.wish, { key, lang: l });
           if (done?.state !== 'done' || !done.text) {
             await give();
-            await tg.sendText(chatId, done?.state === 'rejected' ? c.aiRejected : c.aiFailed);   // the point is given back (by the worker for a failure, by the API for a rejection)
+            await tg.sendText(chatId, done?.state === 'rejected' ? c.aiRejected : c.aiFailed, noteKb(l));   // the point is given back (by the worker for a failure, by the API for a rejection)
             return;
           }
           d.wish = done.text; d.wishIdx = -1;
@@ -568,7 +587,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'anim': {   // Pro and the first animation: the full video at once; everybody else sees a cheap watermarked sample first (K3)
-        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready' || !complete(d)) { await staleButton(ctx, l); return; }
         await exclusive(ctx, async () => {
           const st = await stateOf(uid);
           if (st.pro || st.videoFree) { await fullVideo(ctx, uid, chatId, l, d, st); return; }
@@ -577,10 +596,10 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
           const started = await api.startJob(uid, { kind: 'card_preview', params: { name: d.name!, recipientKind: d.kind!, language: l, design: d.design!, style: d.style!, wish, mark: true, signature: signLine(d, l) }, key: newKey() }).catch(() => null);
           if (!started?.ok) { await env.answer(cb.id, started && started.error === 'RATE_LIMITED' ? c.tooMany : t.sampleFail); return; }
           await env.answer(cb.id, t.sampling);
-          const note = await tg.sendText(chatId, t.sampling);
+          const note = await tg.sendText(chatId, t.sampling, noteKb(l));
           const done = await wait(uid, started.jobId, to.video);
           const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
-          if (!bytes) { await quiet(tg.editText(chatId, note, t.sampleFail, [])); return; }
+          if (!bytes) { await quiet(tg.editText(chatId, note, t.sampleFail, noteKb(l))); return; }
           const pts = String(POINT_COSTS.card_video);
           const pack = await api.packInvoice(uid, 'video', l).catch(() => ({ ok: false as const, error: 'UNAVAILABLE' as const }));
           const rows: Button[][] = [[{ text: t.btnVideoPoints.replace('{points}', pts), callbackData: 'c:vfull', style: 'primary' }]];
@@ -595,7 +614,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       case 'vfull': {   // the full animation after the sample: 2 points (Stars arrive as the same 2 points through the pack)
-        if (d.step !== 'ready' || !complete(d)) { await env.answer(cb.id, c.stale); return; }
+        if (d.step !== 'ready' || !complete(d)) { await staleButton(ctx, l); return; }
         await exclusive(ctx, async () => {
           if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; await store.set(uid, d); }
           await fullVideo(ctx, uid, chatId, l, d, await stateOf(uid));
@@ -603,7 +622,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
         return;
       }
       default:
-        await env.answer(cb.id, c.stale);
+        await staleButton(ctx, l);
     }
   });
 

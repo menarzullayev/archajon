@@ -131,7 +131,7 @@ describe('ARCHA.32: the first /start message', () => {
     await h.deliver(callback(me, 'how:helpback'));
     expect(h.tg.textEdits.at(-1)).toMatchObject({ text: t('uz', 'help'), buttons: [[{ text: t('uz', 'btnHow'), callbackData: 'how:help' }]] });
     await h.deliver(msg('/help', { chat: 'group', from: me }));
-    expect(last().buttons).toBeUndefined();                      // in a group there is no first message to edit
+    expect(last().buttons).toEqual([[{ text: t('uz', 'btnOpen'), url: `https://t.me/${USERNAME}`, style: 'primary' }]]);   // in a group there is no first message to edit; decision 55a: the reply still has a button (the link to the bot)
   });
   it('ARCHA.60: the 5 steps fit a caption (<= 1024) in all 7 languages and name the inline mode, privacy and /help', () => {
     for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
@@ -318,7 +318,7 @@ describe('ARCHA.56: the language button opens the list in place', () => {
     const before = h.tg.sent.length;
     await h.deliver(cbMsg(me, 'lang:en'));
     expect(h.tg.sent.length).toBe(before);
-    expect(h.tg.textEdits.at(-1)).toEqual({ chatId: me.id, messageId: 77, text: t('en', 'langSet'), buttons: [], media: false });
+    expect(h.tg.textEdits.at(-1)).toEqual({ chatId: me.id, messageId: 77, text: t('en', 'langSet'), buttons: [[{ text: t('en', 'btnOpen'), webApp: miniApp(), style: 'primary' }]], media: false });   // decision 55a: no message without a button
     expect(h.tg.menus.at(-1)).toEqual({ chatId: me.id, text: t('en', 'menuButtonNew'), url: miniApp() });
     expect((await stateRow(me.id))!.lang).toBe('en');
   });
@@ -646,7 +646,7 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
     expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
     expect(tg.sent).toHaveLength(4);
-    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_received', 'gift_reply', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);   // decision 53: the answer to a gift is a value push too
   });
   it('owner 2026-12-20: a delivered guess_received turns the menu button into "My tree" in the person\'s language; other kinds leave it', async () => {
     const tg = new FakeTelegram();

@@ -1,8 +1,9 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { t, POINT_COSTS, LETTER_UNLOCK_STARS, LANGS, type Lang } from '@archajon/shared';
 import { memoryDrafts, pgDrafts } from '../src/drafts.js';
 import { httpApi } from '../src/http-ports.js';
-import { PAGE_SIZE, countdown, dateIn, homeView, inboxView, sentView, whenIn } from '../src/letters.js';
+import { PAGE_ROWS } from '../src/pager.js';
+import { countdown, dateIn, homeView, inboxView, sentView, whenIn } from '../src/letters.js';
 import { render } from '../src/notifier.js';
 import type { InboxLetter, LettersStatus, SentLetter } from '../src/ports.js';
 import { BASE, U, connect, msg, setup, uid } from './helpers.js';
@@ -27,6 +28,11 @@ const closed = (id: number, o: Partial<Extract<InboxLetter, { opened: false }>> 
 const opened = (id: number, o: Partial<Extract<InboxLetter, { opened: true }>> = {}): InboxLetter => ({ id, opened: true, body: `body ${id}`, authorName: 'Zafar', hintLetter: 'Z', createdAt: '2026-12-20T10:00:00.000Z', self: false, blocked: false, ...o });
 const sentL = (id: number, o: Partial<SentLetter> = {}): SentLetter => ({ id, treeId: 'tree-x', recipientName: 'Madina', self: false, body: `my letter ${id}`, createdAt: '2026-12-20T10:00:00.000Z', opensAt: OPENS, status: 'sealed', openedByOwner: false, canDelete: true, ...o });
 
+// decision 55a over every test of this file: nothing the bot sent or rewrote in the chat is without a button
+afterEach(() => {
+  expect(h.tg.sent.filter((s) => (s.buttons ?? []).flat().length === 0).map((s) => s.text.slice(0, 60)), 'messages without a button').toEqual([]);
+  expect(h.tg.textEdits.filter((s) => s.buttons.flat().length === 0).map((s) => s.text.slice(0, 60)), 'edits without a button').toEqual([]);
+});
 beforeEach(async () => {
   h.tg.sent.length = 0; h.tg.textEdits.length = 0; h.tg.callbacks.length = 0;
   Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersTargets: [], lettersError: null, lettersCalls: [], invoiceFail: false, fail: false });
@@ -123,13 +129,14 @@ describe('M1: the incoming list', () => {
     expect(flat).toEqual(expect.arrayContaining(['lt:o:2:0', 'lt:b:2:1:0', 'lt:b:3:0:0', 'lt:b:1:1:0', 'lt:oa:0', 'lt:home']));
     expect(flat).not.toContain('lt:o:1:0');   // an opened letter cannot be opened again
   });
-  it('empty box; a letter to oneself has no buttons and shows "to myself"; pages of 5', async () => {
+  it('empty box; a letter to oneself has no buttons and shows "to myself"; pages of 10 (decision 55c)', async () => {
     await press('lt:in:0');
     expect(lastEdit().text).toContain(T('ltInboxEmpty'));
-    h.api.lettersInbox = Array.from({ length: PAGE_SIZE + 2 }, (_, i) => closed(i + 1));
+    h.api.lettersInbox = Array.from({ length: PAGE_ROWS + 2 }, (_, i) => closed(i + 1));
     h.api.lettersInbox.push(closed(99, { self: true, opensAt: '2027-12-31T19:00:00.000Z' }));
     await press('lt:in:0');
-    expect(lastEdit().text).toContain(`🔒 №${PAGE_SIZE + 3} · ${T('ltSelfName')} · 2028-01-01`);
+    expect(lastEdit().text).toContain(`🔒 №${PAGE_ROWS + 3} · ${T('ltSelfName')} · 2028-01-01`);
+    expect(lastEdit().text).not.toContain('№3 ');   // 13 letters: №13..№4 on the first page, №3..№1 on the second
     expect(JSON.stringify(lastEdit().buttons)).toContain('lt:in:1');   // next page
     expect(JSON.stringify(lastEdit().buttons)).not.toContain('lt:o:99');
     await press('lt:in:1');
@@ -235,11 +242,11 @@ describe('M6: the sent list', () => {
     expect(h.api.lettersCalls.find((c) => c.op === 'remove')).toMatchObject({ args: [1] });
     expect(toast()).toBe(T('ltDeleted'));
   });
-  it('pages of 5 with the oldest at the end', async () => {
-    h.api.lettersSent = Array.from({ length: 7 }, (_, i) => sentL(100 - i));
+  it('pages of 10 with the oldest at the end (decision 55c)', async () => {
+    h.api.lettersSent = Array.from({ length: 12 }, (_, i) => sentL(100 - i));
     await press('lt:s:1');
     expect(lastEdit().text).toContain('№2 → ');
-    expect(lastEdit().text).not.toContain('№7 → ');
+    expect(lastEdit().text).not.toContain('№3 → ');   // №12..№3 are on the first page
     expect(JSON.stringify(lastEdit().buttons)).toContain('lt:s:0');
   });
 });
@@ -299,12 +306,14 @@ describe('M1/M4: writing a letter in the chat', () => {
     expect(last().text).toContain('💌');
     expect((await pgDrafts(h.sql).get(me.id))?.text).toBe('💌'.repeat(500));
   });
-  it('seal with no text, or after the draft expired, only says so', async () => {
+  it('seal with no text, or after the draft expired: the old message becomes "this button expired" + the Mini App button (decision 55b)', async () => {
     await press('lt:seal');
-    expect(lastEdit().text).toBe(T('ltExpired'));
+    expect(lastEdit().text).toBe(T('uiStaleButton'));
+    expect(lastEdit().buttons.flat().map((b) => ('webApp' in b ? 'webApp' : '?'))).toEqual(['webApp']);
+    expect(h.tg.callbacks.at(-1)).toBeDefined();   // and the press is answered
     await press('lt:w:tree-a');
     await press('lt:seal');   // chose, but wrote nothing
-    expect(lastEdit().text).toBe(T('ltExpired'));
+    expect(lastEdit().text).toBe(T('uiStaleButton'));
     expect(h.api.lettersCalls.some((c) => c.op === 'write')).toBe(false);
   });
   it('cancelling (button or /cancel) drops the draft', async () => {

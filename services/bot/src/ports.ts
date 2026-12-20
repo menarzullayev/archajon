@@ -75,6 +75,15 @@ export interface LettersApi {
   age(userId: number, band: 'under13' | '13_15' | '16_17' | '18plus', profile: LinkProfile): Promise<'ok' | 'same' | 'locked' | 'blocked'>;
 }
 
+/** Decision 53: a refusal of a gift reply; `code` is the API's error word (ALREADY_REPLIED, NOT_FOUND, TEXT_BLOCKED, RATE_LIMITED ...). */
+export class GiftError extends Error {
+  constructor(readonly status: number, readonly code: string) { super(code); this.name = 'GiftError'; }
+}
+export interface GiftsApi {
+  /** The receiver's one reply to a gift (1-200 characters); throws GiftError. The sender is told by the API (notification kind gift_reply). */
+  reply(userId: number, giftId: string, text: string): Promise<void>;
+}
+
 /** The letter being written in the chat: who it goes to ('self' or a tree id) and, once sent, its text. Lives 30 minutes (bot.user_state). */
 export interface DraftPort {
   begin(userId: number, target: string, name: string): Promise<void>;
@@ -88,6 +97,8 @@ export interface DraftPort {
 export interface ApiPort {
   /** ARCHA.63: the chat's letters. */
   letters: LettersApi;
+  /** Decision 53: the reply to a gift written in the chat. */
+  gifts: GiftsApi;
   /** Is the maintenance switch on (payments paused)? Asked before a Stars payment is let through. */
   maintenance(): Promise<boolean>;
   /** The caller's own tree, or null when the user has none. */

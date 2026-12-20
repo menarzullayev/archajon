@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -117,6 +117,13 @@ describe('response contract', () => {
     await hit('delete', '/v1/letters/:id', { token: guest, path: { id: String(w3.json.id) } });
     await hit('post', '/v1/letters/:id/restore', { token: guest, path: { id: String(w3.json.id) } });
     await hit('post', '/v1/letters/unlock-all', { token: owner });
+
+    // decision 53: the answer to a gift (one in the app, one through the bot)
+    const gifts = [randomUUID(), randomUUID()];
+    for (const g of gifts) await env.admin`select core.record_gift(${g}::uuid, ${treeId}::uuid, 3, 'candy', 15)`;
+    await hit('get', '/v1/me/gifts', { token: owner });
+    await hit('post', '/v1/me/gifts/:id/reply', { token: owner, path: { id: gifts[0]! }, body: { text: 'Rahmat!' } });
+    await hit('post', '/internal/users/:id/gifts/reply', { internal: true, path: { id: '1' }, body: { giftId: gifts[1], text: 'Rahmat, juda yoqdi!' } });
 
     // reports and moderation
     await hit('post', '/v1/reports', { token: owner, body: { targetKind: 'letter', targetId: String(w1.json.id), reason: 'abuse', details: 'rude' } });

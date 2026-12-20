@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -18,7 +18,7 @@ afterAll(async () => { await env.close(); });
 // A owns everything; B is the attacker; C is an ordinary friend of A who wrote a letter and a guess on A's tree.
 const MARK = { name: 'Alisher-Marker-A', title: 'Marker-Tree-A', letter: 'secret-letter-body-of-C', guess: 'Marker-Guess-C' };
 let a: string, b: string, c: string, staff: string;
-let jobId: string, treeId: string, letterId: number, guessId: number, exportId: string, actionId: number;
+let giftId: string, jobId: string, treeId: string, letterId: number, guessId: number, exportId: string, actionId: number;
 beforeEach(async () => {
   await reset(env);
   await env.admin`delete from core.group_members`;
@@ -30,6 +30,8 @@ beforeEach(async () => {
   guessId = (await env.admin`select id from core.guesses where guesser_id = 3`)[0]!.id as number;
   letterId = (await call(env, 'POST', `/v1/trees/${treeId}/letters`, { token: c, body: { body: MARK.letter } })).json.id;
   await env.admin`update core.letters set opens_at = now() - interval '1 day' where id = ${letterId}`;
+  giftId = randomUUID();
+  await env.admin`select core.record_gift(${giftId}::uuid, ${treeId}::uuid, 3, 'candy', 15)`;
   const [e] = await env.admin`insert into core.data_exports(user_id) values (1) returning id`;
   exportId = e!.id as string;
   writeFileSync(join(media, 'exports', `${exportId}.json`), JSON.stringify({ userId: 1, marker: MARK.name }));
@@ -80,6 +82,8 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: () => call(env, 'POST', '/v1/groups/-1001/secrets', { token: b, body: { body: 'let me in please' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.anon_secrets`)[0]!.n).toBe(0) },
   'get /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: async () => { await internalCall(env, 'POST', '/internal/groups/-1001/members', { userId: 1, title: 'A group', present: true }); return call(env, 'GET', '/v1/groups/-1001/secrets', { token: b }); } },
+  'post /v1/me/gifts/:id/reply': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/gifts/${giftId}/reply`, { token: b, body: { text: 'not my gift' } }),
+    after: async () => expect(await env.admin`select 1 from core.gift_replies`).toHaveLength(0) },
   'get /v1/trees/:treeId/avatars/:guessId': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/trees/${treeId}/avatars/999999`, { token: b }) },
 };
 

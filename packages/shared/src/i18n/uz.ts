@@ -741,8 +741,9 @@ export const uz = {
   btnLtUnblock: "✅ №{k}",
   btnLtDelete: "🗑 №{k}",
   btnLtDeleteYes: "🗑 Ha, o'chirish",
-  btnLtNext: "Keyingi ›",
-  btnLtPrev: "‹ Oldingi",
+  btnPgNext: "Keyingi",   // decision 55c: only the words of the list's navigation row (pager.ts adds the arrows)
+  btnPgPrev: "Oldingi",
+  uiStaleButton: "Bu tugma eskirdi.",   // decision 55b: the old message is rewritten into this one line plus an Open button
   ltNoTree: "📬 Maktublar qutisi\n\nMaktublar archangga keladi. Avval o'z archangni yarat.",
   ltHead: "📬 Maktublar qutisi",
   ltStateNone: "Hozircha maktub yo'q. Havolangni do'stlarga yubor: ular senga maxfiy maktub yozadi.",
@@ -883,5 +884,18 @@ export const uz = {
   uiLookIconsMaterial: "Material uslubi",
   uiLookIconsFluent: "Fluent uslubi",
   uiLookIconsPhosphor: "Fosfor uslubi",
+  // decision 53: answering a gift
+  nGiftReply: "📩 Sovg'angga javob keldi:\n«{text}»", btnGiftReply: '✍️ Javob yozish',
+  giftReplyAsk: "✍️ Sovg'aga javobingni bitta xabarda yoz (200 belgigacha). U sovg'a yuborgan kishiga boradi. Bekor qilish: /cancel",
+  giftReplyTooLong: "Javob juda uzun: 200 belgigacha bo'lishi kerak. Qisqaroq yoz.",
+  giftReplySent: '✅ Javobing yuborildi.',
+  giftReplyAlready: "Bu sovg'aga javob allaqachon yuborilgan.",
+  giftReplyGone: "Bu sovg'a topilmadi (qaytarilgan bo'lishi mumkin).",
+  giftReplyBlocked: "Bu matnni yuborib bo'lmaydi. Boshqacha yozib ko'r.",
+  // decision 49: the admin's /demo
+  demoMenu: "📋 Demo. Bo'limni tanla: botning shu bo'limdagi hamma javoblari ketma-ket, haqiqiy tugmalari bilan yuboriladi. Hech narsa o'zgarmaydi, boshqa hech kimga xabar ketmaydi.",
+  demoBack: '‹ Demo menyusi',
+  demoSecStart: '🚀 Boshlash', demoSecHow: '❓ Qanday ishlaydi', demoSecLang: '🌐 Til', demoSecLetters: '💌 Maktublar', demoSecPoints: '🎯 Ballar',
+  demoSecGroup: '👥 Guruh', demoSecCard: '🎁 Karta', demoSecNotify: '🔔 Bildirishnomalar', demoSecAdmin: '📋 Admin', demoSecErrors: '⚠️ Xatolar va chekka holatlar',
 };
 export type Key = keyof typeof uz;

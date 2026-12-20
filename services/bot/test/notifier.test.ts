@@ -134,14 +134,17 @@ describe('render', () => {
   });
   const n = (kind: string, payload: Record<string, unknown>): QueuedNotification => ({ id: 1, userId: 1, kind, payload });
   it('relief decisions have no appeal button; restrictive ones link to the decision; failed jobs say so', () => {
-    expect(render(n('moderation_action', { kind: 'unban', lang: 'en' }), BASE)!.buttons).toBeUndefined();
+    // decision 55a: a relief has no decision link, only the plain "open the tree" button (no push is without a button)
+    const relief = render(n('moderation_action', { kind: 'unban', lang: 'en' }), BASE)!.buttons!;
+    expect(relief).toHaveLength(1);
+    expect(JSON.stringify(relief)).not.toContain('decision_');
     expect(render(n('moderation_action', { kind: 'warn', actionId: 3, lang: 'en' }), BASE)!.buttons).toHaveLength(1);
     expect(render(n('job_done', { ok: false, lang: 'en' }), BASE)!.text).toContain('could not be completed');
     expect(render(n('moderation_appeal', { accepted: true, lang: 'ru' }), BASE)!.text).toContain('принята');
     expect(render(n('whatever', {}), BASE)).toBeNull();
   });
-  it('a refund notice exists in every language and carries no button', () => {
-    for (const lang of ['uz', 'ru', 'en']) expect(render(n('payment_refunded', { lang, kind: 'points_pack', stars: 19 }), BASE)!.buttons).toBeUndefined();
+  it('a refund notice exists in every language and carries only the plain open button (decision 55a)', () => {
+    for (const lang of ['uz', 'ru', 'en']) expect(render(n('payment_refunded', { lang, kind: 'points_pack', stars: 19 }), BASE)!.buttons).toHaveLength(1);
     expect(render(n('payment_refunded', { lang: 'ru' }), BASE)!.text).toContain('возвращён');
   });
   it('a declined refund notice exists in every language', () => {

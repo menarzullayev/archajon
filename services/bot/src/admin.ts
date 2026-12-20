@@ -3,6 +3,7 @@ import type { Sql } from 'postgres';
 import { PRICES_VERSION } from '@archajon/shared';
 import { AdminCallError, type AdminPort, type AdminResult } from './admin-port.js';
 import { t, type Key, type Lang } from './i18n.js';
+import { paginate, pagerRow } from './pager.js';
 import type { Button } from './ports.js';
 
 /** ARCHA.30 A2: the owner's tools in the bot. Everything that matters (role, matrix, reason, confirmation, limits, audit) is decided by the API; this file is only the keyboard. */
@@ -12,20 +13,36 @@ export interface AdminDeps {
   send: (chatId: number, text: string, buttons?: Button[][]) => Promise<void>;
   answer: (callbackId: string, text?: string) => Promise<void>;
   langOf: (ctx: Context) => Lang;
+  /** decision 55a: the button an owner message without buttons of its own gets (absent: none, as in older tests) */
+  footer?: (ctx: Context) => Button;
+  /** rewrites the message a button was pressed on (a page button of the support list); false = it cannot be edited */
+  edit?: (ctx: Context, text: string, buttons: Button[][]) => Promise<boolean>;
 }
 
 const BUTTON_REASON = 'owner decision via bot';
 const MAX_ITEMS = 5;
 /** W1-6: the owner's chat never shows the full payment id (first 8 + last 4); the whole value stays in the admin panel. */
 export const shortRef = (id: string): string => (id.length > 12 ? `${id.slice(0, 8)}…${id.slice(-4)}` : `…${id.slice(-4)}`);
-const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
+export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(v[k] ?? ''));
 const clip = (s: string, n: number) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
-const kv = (o: unknown): string => (o && typeof o === 'object' ? Object.entries(o as Record<string, unknown>).map(([k, v]) => `${k}: ${clip(typeof v === 'string' ? v : JSON.stringify(v), 200)}`).join('\n') : String(o));
+/** Decision 55a: an owner message with no buttons of its own gets one ("open the Mini App"). */
+export const withFooter = (buttons: Button[][] | undefined, footer: Button): Button[][] => (buttons && buttons.length ? buttons : [[footer]]);
+export const kv = (o: unknown): string => (o && typeof o === 'object' ? Object.entries(o as Record<string, unknown>).map(([k, v]) => `${k}: ${clip(typeof v === 'string' ? v : JSON.stringify(v), 200)}`).join('\n') : String(o));
 const REF = /^(?:@([A-Za-z0-9_]{3,32})|(\d{1,16}))$/;
+
+/** The owner's decision buttons, by language only: the commands, the pushes below and the admin's /demo (decision 49) build them the same way. */
+export const adminButtons = {
+  refund: (l: Lang, id: number): Button[][] => [[{ text: t(l, 'btnAdminApprove'), callbackData: `adm:ra:${id}` }, { text: t(l, 'btnAdminReject'), callbackData: `adm:rr:${id}` }]],
+  flag: (l: Lang, id: number): Button[][] => [[{ text: t(l, 'btnAdminFlagYes'), callbackData: `adm:fc:${id}` }, { text: t(l, 'btnAdminFlagNo'), callbackData: `adm:fd:${id}` }]],
+  report: (l: Lang, id: number): Button[][] => [[{ text: t(l, 'btnAdminFixed'), callbackData: `adm:cf:${id}` }, { text: t(l, 'btnAdminDismiss'), callbackData: `adm:cd:${id}` }]],
+  appeal: (l: Lang, id: number): Button[][] => [[{ text: t(l, 'btnAdminApprove'), callbackData: `adm:aa:${id}` }, { text: t(l, 'btnAdminReject'), callbackData: `adm:ar:${id}` }]],
+  confirm: (l: Lang, token: string): Button[][] => [[{ text: t(l, 'btnAdminOk'), callbackData: `adm:ok:${token}`, style: 'primary' }, { text: t(l, 'btnAdminNo'), callbackData: `adm:no:${token}` }]],
+  show: (l: Lang, id: number): Button[][] => [[{ text: t(l, 'btnAdminShow'), callbackData: `adm:us:${id}` }]],
+};
 
 export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
   const isOwner = (ctx: Context) => ctx.chat?.type === 'private' && ctx.from?.id === d.ownerId;
-  const say = (ctx: Context, text: string, buttons?: Button[][]) => d.send(ctx.chat!.id, clip(text, 3900), buttons);
+  const say = (ctx: Context, text: string, buttons?: Button[][]) => d.send(ctx.chat!.id, clip(text, 3900), d.footer ? withFooter(buttons, d.footer(ctx)) : buttons);
   const L = (ctx: Context) => d.langOf(ctx);
   const tx = (ctx: Context, key: Key, v: Record<string, string | number> = {}) => fill(t(L(ctx), key), v);
   const fail = (ctx: Context, e: unknown) => say(ctx, tx(ctx, 'adminFailed', { code: e instanceof AdminCallError ? e.code : 'UNAVAILABLE' }));
@@ -42,8 +59,7 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
     try {
       const r = await d.admin.call({ name, input, reason, prepare: true });
       if (r.status === 'pending') {
-        return say(ctx, tx(ctx, 'adminConfirm', { risk: r.risk, action: r.action, preview: kv(r.preview) }),
-          [[{ text: t(L(ctx), 'btnAdminOk'), callbackData: `adm:ok:${r.token}`, style: 'primary' }, { text: t(L(ctx), 'btnAdminNo'), callbackData: `adm:no:${r.token}` }]]);
+        return say(ctx, tx(ctx, 'adminConfirm', { risk: r.risk, action: r.action, preview: kv(r.preview) }), adminButtons.confirm(L(ctx), r.token));
       }
       return say(ctx, done(ctx, name, r));
     } catch (e) { return fail(ctx, e); }
@@ -73,7 +89,7 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
     if (requests.length === 0) return say(ctx, tx(ctx, 'adminNone'));
     for (const r of requests.slice(0, MAX_ITEMS)) await say(ctx, tx(ctx, 'adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.telegramChargeId), reason: r.reason ?? '' }), refundButtons(ctx, r.id));
   };
-  const refundButtons = (ctx: Context, id: number): Button[][] => [[{ text: t(L(ctx), 'btnAdminApprove'), callbackData: `adm:ra:${id}` }, { text: t(L(ctx), 'btnAdminReject'), callbackData: `adm:rr:${id}` }]];
+  const refundButtons = (ctx: Context, id: number): Button[][] => adminButtons.refund(L(ctx), id);
   admins(['refunds'], showRefunds);
 
   const showFlags = async (ctx: Context) => {
@@ -81,14 +97,14 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
     if (flags.length === 0) return say(ctx, tx(ctx, 'adminNone'));
     for (const f of flags.slice(0, MAX_ITEMS)) await say(ctx, tx(ctx, 'adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), flagButtons(ctx, f.id));
   };
-  const flagButtons = (ctx: Context, id: number): Button[][] => [[{ text: t(L(ctx), 'btnAdminFlagYes'), callbackData: `adm:fc:${id}` }, { text: t(L(ctx), 'btnAdminFlagNo'), callbackData: `adm:fd:${id}` }]];
+  const flagButtons = (ctx: Context, id: number): Button[][] => adminButtons.flag(L(ctx), id);
   admins(['flags'], showFlags);
 
   admins(['user'], async (ctx) => {
     const id = await resolveUser(ctx, args(ctx)[0]);
     if (!id) return usage(ctx, '/user <id|@username>');
     const card = await read(ctx, 'users.card', { userId: id });
-    return say(ctx, kv(card), [[{ text: t(L(ctx), 'btnAdminShow'), callbackData: `adm:us:${id}` }]]);
+    return say(ctx, kv(card), adminButtons.show(L(ctx), id));
   });
   admins(['ban'], async (ctx) => {
     const [ref, hours] = args(ctx); const reason = rest(ctx, 2);
@@ -110,23 +126,31 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
       await say(ctx, tx(ctx, 'adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), reportButtons(ctx, r.id));
     }
   };
-  const reportButtons = (ctx: Context, id: number): Button[][] => [[{ text: t(L(ctx), 'btnAdminFixed'), callbackData: `adm:cf:${id}` }, { text: t(L(ctx), 'btnAdminDismiss'), callbackData: `adm:cd:${id}` }]];
+  const reportButtons = (ctx: Context, id: number): Button[][] => adminButtons.report(L(ctx), id);
   admins(['reports'], showReports);
 
   admins(['appeals'], async (ctx) => {
     const { appeals } = await read(ctx, 'moderation.appeals_list', { status: 'open' });
     if (appeals.length === 0) return say(ctx, tx(ctx, 'adminNone'));
     for (const a of appeals.slice(0, MAX_ITEMS)) {
-      await say(ctx, `#${a.id} ${a.actionKind}: ${a.actionReason}\n${a.body}`, [[{ text: t(L(ctx), 'btnAdminApprove'), callbackData: `adm:aa:${a.id}` }, { text: t(L(ctx), 'btnAdminReject'), callbackData: `adm:ar:${a.id}` }]]);
+      await say(ctx, `#${a.id} ${a.actionKind}: ${a.actionReason}\n${a.body}`, adminButtons.appeal(L(ctx), a.id));
     }
   });
 
+  /** The open tickets, 10 a page with "◀ Oldingi · 2/5 · Keyingi ▶" (decision 55c); a page button rewrites the list in place. */
+  const supportPage = async (ctx: Context, page: number, edit: boolean) => {
+    const { tickets } = await read(ctx, 'support.tickets_list', { status: 'open' });
+    if (tickets.length === 0) return say(ctx, tx(ctx, 'adminNone'));
+    const p = paginate(tickets as unknown[], page);
+    const text = clip(p.items.map((k: any) => `#${k.id} ${k.topic} user ${k.userId} (${k.messages}) ${k.chargeId ?? ''}`.trim()).join('\n'), 3900);
+    const nav = pagerRow(L(ctx), p.page, p.pages, (n) => `adm:sp:${n}`);
+    const buttons: Button[][] = [...(nav.length ? [nav] : []), ...(d.footer ? [[d.footer(ctx)]] : [])];
+    if (edit && d.edit && (await d.edit(ctx, text, buttons))) return;
+    return d.send(ctx.chat!.id, text, buttons.length ? buttons : undefined);
+  };
   admins(['support'], async (ctx) => {
     const [id] = args(ctx);
-    if (!id) {
-      const { tickets } = await read(ctx, 'support.tickets_list', { status: 'open' });
-      return say(ctx, tickets.length === 0 ? tx(ctx, 'adminNone') : tickets.slice(0, 20).map((k: any) => `#${k.id} ${k.topic} user ${k.userId} (${k.messages}) ${k.chargeId ?? ''}`.trim()).join('\n'));
-    }
+    if (!id) return supportPage(ctx, 0, false);
     if (!/^\d{1,10}$/.test(id)) return usage(ctx, '/support [ticketId]');
     // reading the text is a "show": the API demands a reason and writes the view log before the text leaves
     const r = await d.admin.call({ name: 'support.ticket_show', input: { ticketId: Number(id) }, reason: 'owner reading via bot' });
@@ -192,7 +216,9 @@ export function registerAdminCommands(bot: Bot, d: AdminDeps): void {
     const data = ctx.callbackQuery.data;
     try {
       if (!isOwner(ctx)) return;   // a forwarded or stale button in any other chat does nothing (the finally answers it)
-      const m = /^adm:(ok|no|ra|rr|fc|fd|cf|cd|aa|ar|us):([0-9a-f-]{1,36})$/.exec(data);
+      const sp = /^adm:sp:(\d{1,4})$/.exec(data);
+      if (sp) { try { await supportPage(ctx, Number(sp[1]), true); } catch (e) { await fail(ctx, e); } return; }
+      const m =/^adm:(ok|no|ra|rr|fc|fd|cf|cd|aa|ar|us):([0-9a-f-]{1,36})$/.exec(data);
       if (!m) return;
       const [, op, arg] = m as unknown as [string, string, string];
       if (op === 'ok') {
@@ -258,8 +284,9 @@ export function formatDailyReport(lang: Lang, day: string, r: any, pq: PayQueueH
   return `${head}\n${lines.join('\n')}`;
 }
 
-export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send: AdminDeps['send']; store: CursorStore; payQueue?: () => Promise<PayQueueHealth>; lang?: Lang; summaryHourUtc?: number; now?: () => Date; log?: (m: string) => void }) {
-  const lang = o.lang ?? 'uz'; const now = o.now ?? (() => new Date()); const hour = o.summaryHourUtc ?? 4;   // 04:00 UTC = 09:00 in Tashkent
+export function createAdminWatcher(o0: { ownerId: number; admin: AdminPort; send: AdminDeps['send']; store: CursorStore; payQueue?: () => Promise<PayQueueHealth>; lang?: Lang; summaryHourUtc?: number; now?: () => Date; log?: (m: string) => void; /** decision 55a: the button under a push that has none of its own */ footer?: (l: Lang) => Button }) {
+  const lang = o0.lang ?? 'uz';
+  const o = { ...o0, send: ((chatId, text, buttons) => o0.send(chatId, text, o0.footer ? withFooter(buttons, o0.footer(lang)) : buttons)) as AdminDeps['send'] }; const now = o.now ?? (() => new Date()); const hour = o.summaryHourUtc ?? 4;   // 04:00 UTC = 09:00 in Tashkent
   const T = (k: Key, v: Record<string, string | number> = {}) => fill(t(lang, k), v);
   async function pass(): Promise<{ pushed: number }> {
     const cur = await o.store.load();
@@ -273,9 +300,9 @@ export function createAdminWatcher(o: { ownerId: number; admin: AdminPort; send:
     let pushed = 0;
     // the very first pass only records where things stand: an existing backlog is not dumped into the chat
     if (cur) {
-      for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.chargeId), reason: r.reason ?? '' }), [[{ text: t(lang, 'btnAdminApprove'), callbackData: `adm:ra:${r.id}` }, { text: t(lang, 'btnAdminReject'), callbackData: `adm:rr:${r.id}` }]]); pushed++; }
-      for (const f of poll.flags) { await o.send(o.ownerId, T('adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), [[{ text: t(lang, 'btnAdminFlagYes'), callbackData: `adm:fc:${f.id}` }, { text: t(lang, 'btnAdminFlagNo'), callbackData: `adm:fd:${f.id}` }]]); pushed++; }
-      for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), [[{ text: t(lang, 'btnAdminFixed'), callbackData: `adm:cf:${r.id}` }, { text: t(lang, 'btnAdminDismiss'), callbackData: `adm:cd:${r.id}` }]]); pushed++; }
+      for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.chargeId), reason: r.reason ?? '' }), adminButtons.refund(lang, r.id)); pushed++; }
+      for (const f of poll.flags) { await o.send(o.ownerId, T('adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), adminButtons.flag(lang, f.id)); pushed++; }
+      for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), adminButtons.report(lang, r.id)); pushed++; }
       for (const s of poll.failedSchedules) { await o.send(o.ownerId, T('adminPushSchedule', { name: s.name, error: s.lastError ?? '' })); pushed++; }
     }
     const today = now().toISOString().slice(0, 10);

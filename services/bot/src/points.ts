@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack } from '@archajon/shared';
 import { t, type Key, type Lang } from './i18n.js';
+import { pagerRow } from './pager.js';
 import { PointsError, type Button, type ChatSpendItem, type MarathonKind, type PointsPort, type TelegramPort } from './ports.js';
 
 export interface PointsCtx {
@@ -32,10 +33,11 @@ const APP_ITEMS: { name: Key; cost: number }[] = [
   { name: 'ptsItemAiVideo', cost: POINT_COSTS.ai_video },
 ];
 
-type Screen = { text: string; buttons: Button[][] };
+export type Screen = { text: string; buttons: Button[][] };
 const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
 
-export function registerPoints(bot: Bot, c: PointsCtx): void {
+/** Every points screen as a plain function of (language, person): the chat handlers below and the admin's /demo (decision 49, with a stub port) build them the same way. */
+export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app'>) {
   const pts = (l: Lang, n: number) => `${n} ${t(l, 'ptsUnit')}`;
   const back = (l: Lang, to: string): Button => ({ text: t(l, 'btnBack'), callbackData: to });
   const invite = (l: Lang): Button => ({ text: t(l, 'btnInvite'), switchInline: '' });
@@ -127,13 +129,10 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
     const tab = (k: MarathonKind, key: Key): Button => ({ text: (k === kind ? '✓ ' : '') + t(l, key), callbackData: `pts:rate:${k === 'guesses' ? 'g' : 'i'}:1` });
     const code = kind === 'guesses' ? 'g' : 'i';
     const lines = r.rows.length ? r.rows.map((x) => `${x.rank}. ${x.name} — ${x.score}${x.mine ? ' 👈' : ''}`) : [t(l, 'ptsRatingEmpty')];
-    const nav: Button[] = [];
-    if (r.page > 1) nav.push({ text: '◀', callbackData: `pts:rate:${code}:${r.page - 1}` });
-    nav.push({ text: `${r.page}/${r.pages}`, callbackData: 'pts:noop' });
-    if (r.page < r.pages) nav.push({ text: '▶', callbackData: `pts:rate:${code}:${r.page + 1}` });
+    const nav = pagerRow(l, r.page - 1, r.pages, (p) => `pts:rate:${code}:${p + 1}`);   // the API counts pages from 1, the pager from 0; 10 rows a page (decision 55c)
     return {
       text: [fill(t(l, 'ptsRatingTitle'), { tab: t(l, kind === 'guesses' ? 'btnPtsTabGuess' : 'btnPtsTabInvite') }), '', ...lines, '', fill(t(l, 'ptsRatingMine'), { place: place(l, r.me) })].join('\n'),
-      buttons: [[tab('guesses', 'btnPtsTabGuess'), tab('invites', 'btnPtsTabInvite')], nav, [{ text: t(l, 'btnPtsFullRating'), webApp: c.app('top') }], ...foot(l, 'pts:home')],
+      buttons: [[tab('guesses', 'btnPtsTabGuess'), tab('invites', 'btnPtsTabInvite')], ...(nav.length ? [nav] : []), [{ text: t(l, 'btnPtsFullRating'), webApp: c.app('top') }], ...foot(l, 'pts:home')],
     };
   }
 
@@ -144,6 +143,12 @@ export function registerPoints(bot: Bot, c: PointsCtx): void {
       buttons: foot(l, 'pts:home'),
     };
   }
+
+  return { pts, home, spendList, ask, buy, packs, pack, sendMenu, marathon, rating, rules, retry, foot, invite };
+}
+
+export function registerPoints(bot: Bot, c: PointsCtx): void {
+  const { pts, home, spendList, ask, buy, packs, pack, sendMenu, marathon, rating, rules, retry, foot, invite } = pointsScreens(c);
 
   // every press: draw the screen in place; an API that is slow or down turns the same message into a short retry screen (never a new message, never a raw error)
   bot.callbackQuery(/^pts:(?!back$)/, async (ctx) => {

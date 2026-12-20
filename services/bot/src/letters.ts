@@ -1,13 +1,13 @@
 import type { Bot, Context } from 'grammy';
 import { DEFAULT_ZONE, countdown, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
+import { paginate, pagerRow } from './pager.js';
 import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type LinkProfile, type LinkReceived, type LinkSent, type SentLetter, type TelegramPort } from './ports.js';
 
 /** ARCHA.63: the wishes box in the chat. All the views live here; bot.ts only wires `registerLetters` and the entry points. */
 export const LETTER_MAX_CHARS = 500;
-/** Letters shown on one page of a list (a page stays far below Telegram's 4096 characters). */
-export const PAGE_SIZE = 5;
 const PREVIEW_CHARS = 60;
+const chunk = <T>(a: T[], n: number): T[][] => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, (i + 1) * n));
 
 /** The date helpers live in @archajon/shared (one source); re-exported for the bot's tests and views. */
 export { countdown, dateIn, whenIn };
@@ -43,10 +43,12 @@ const homeButtons = (l: Lang, back = true): Button[][] => [
   [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }],
   ...(back ? [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] : []),
 ];
-const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }];
+export const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }];
+/** The step that waits for a text keeps a way out under every message it sends (decision 55a). */
+const cancelRow = (l: Lang): Button[][] => [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]];
 
 export function homeView(l: Lang, s: LettersStatus, now: Date, zone: string | null): View {
-  if (!s.hasTree) return { text: t(l, 'ltNoTree'), buttons: [] };   // bot.ts adds the Mini App button (it knows the link)
+  if (!s.hasTree) return { text: t(l, 'ltNoTree'), buttons: [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };   // the handlers show noTreeView (with the Mini App button) instead
   const lines = [t(l, 'ltHead'), ''];
   lines.push(s.state === 'none' ? t(l, 'ltStateNone') : s.state === 'waiting' ? fill(tn(l, 'ltStateWaiting', s.total), { n: s.total }) : s.state === 'openingDay' ? fill(tn(l, 'ltStateOpening', s.total), { n: s.total }) : fill(tn(l, 'ltStateOpened', s.total), { n: s.total, o: s.opened }));
   if ((s.state === 'none' || s.state === 'waiting') && s.opensAt) {
@@ -59,23 +61,17 @@ export function homeView(l: Lang, s: LettersStatus, now: Date, zone: string | nu
   return { text: lines.join('\n'), buttons: homeButtons(l) };
 }
 
-const pageOf = <T>(all: T[], page: number): { items: T[]; page: number; pages: number } => {
-  const pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE));
-  const p = Math.min(Math.max(0, page), pages - 1);
-  return { items: all.slice(p * PAGE_SIZE, (p + 1) * PAGE_SIZE), page: p, pages };
-};
-const pager = (l: Lang, key: 'in' | 's', page: number, pages: number): Button[] => [
-  ...(page > 0 ? [{ text: t(l, 'btnLtPrev'), callbackData: `lt:${key}:${page - 1}` }] : []),
-  ...(page < pages - 1 ? [{ text: t(l, 'btnLtNext'), callbackData: `lt:${key}:${page + 1}` }] : []),
-];
+/** What an item of a list adds to the message text, for the page budget (see pager.ts). */
+const LINE_OVERHEAD = 120;
+const pager = (l: Lang, key: 'in' | 's', page: number, pages: number): Button[] => pagerRow(l, page, pages, (p) => `lt:${key}:${p}`);
 
 export function inboxView(l: Lang, all: InboxLetter[], zone: string | null, pageNo: number): View {
   const n = all.length;
   if (n === 0) return { text: `${fill(tn(l, 'ltInboxHead', 0), { n: 0 })}\n\n${t(l, 'ltInboxEmpty')}`, buttons: [backHome(l)] };
   // numbered in the order they were written (№1 = the oldest), newest first on screen
   const numbered = all.map((x, i) => ({ x, k: i + 1 })).reverse();
-  const { items, page, pages } = pageOf(numbered, pageNo);
-  const lines = [fill(tn(l, 'ltInboxHead', n), { n }) + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
+  const { items, page, pages } = paginate(numbered, pageNo, ({ x }) => LINE_OVERHEAD + (x.opened ? x.body.length : 0));
+  const lines = [fill(tn(l, 'ltInboxHead', n), { n }), ''];
   const rows: Button[][] = [];
   for (const { x, k } of items) {
     const mark = x.blocked ? ' 🚫' : '';
@@ -96,8 +92,8 @@ export function inboxView(l: Lang, all: InboxLetter[], zone: string | null, page
 
 export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo: number): View {
   if (all.length === 0) return { text: `${fill(t(l, 'ltSentHead'), { n: 0 })}\n\n${t(l, 'ltSentEmpty')}`, buttons: [backHome(l)] };
-  const { items, page, pages } = pageOf(all.map((x, i) => ({ x, k: all.length - i })), pageNo);   // newest first: the newest has the highest number
-  const lines = [fill(t(l, 'ltSentHead'), { n: all.length }) + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
+  const { items, page, pages } = paginate(all.map((x, i) => ({ x, k: all.length - i })), pageNo, () => LINE_OVERHEAD + PREVIEW_CHARS);   // newest first: the newest has the highest number
+  const lines = [fill(t(l, 'ltSentHead'), { n: all.length }), ''];
   const dels: Button[] = [];
   for (const { x, k } of items) {
     const status = x.status === 'opened' ? t(l, x.openedByOwner ? 'ltStOwner' : 'ltStOpened') : fill(t(l, 'ltStSealed'), { date: dateIn(x.opensAt, zone) });
@@ -105,7 +101,7 @@ export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo
     if (x.canDelete) dels.push({ text: fill(t(l, 'btnLtDelete'), { k }), callbackData: `lt:d:${x.id}:${page}` });
   }
   const pg = pager(l, 's', page, pages);
-  return { text: lines.join('\n').trimEnd(), buttons: [...(dels.length ? [dels] : []), ...(pg.length ? [pg] : []), backHome(l)] };
+  return { text: lines.join('\n').trimEnd(), buttons: [...chunk(dels, 5), ...(pg.length ? [pg] : []), backHome(l)] };
 }
 
 /** Letters by link (migration 0046): the home of a person WITHOUT a tree (the tree owners reach the same views from the box). */
@@ -113,15 +109,20 @@ export function linkHomeView(l: Lang, remaining: number): View {
   return { text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }), buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
 }
 
-/** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_SIZE of each. */
+/** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_ROWS rows across both (pager.ts). */
 export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: LinkSent[] }, zone: string | null, pageNo: number, botLink: string): View {
   const { received, sent } = data;
   if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
-  const rcv = pageOf(received.map((x, i) => ({ x, k: i + 1 })).reverse(), pageNo);
-  const snt = pageOf(sent.map((x, i) => ({ x, k: sent.length - i })), pageNo);
-  const pages = Math.max(rcv.pages, snt.pages);
-  const page = Math.min(Math.max(0, pageNo), pages - 1);
-  const lines = [t(l, 'lkListHead') + (pages > 1 ? `  ${page + 1}/${pages}` : ''), ''];
+  // one list, one page counter: what came to me first (newest first), then what I wrote (newest first); 10 rows a page across both
+  type Entry = { dir: 'in'; x: LinkReceived; k: number } | { dir: 'out'; x: LinkSent; k: number };
+  const entries: Entry[] = [
+    ...received.map((x, i): Entry => ({ dir: 'in', x, k: i + 1 })).reverse(),
+    ...sent.map((x, i): Entry => ({ dir: 'out', x, k: sent.length - i })),
+  ];
+  const { items, page, pages } = paginate(entries, pageNo, (e) => LINE_OVERHEAD + (e.dir === 'in' && e.x.opened ? e.x.body.length : PREVIEW_CHARS));
+  const rcv = { items: items.filter((e): e is Extract<Entry, { dir: 'in' }> => e.dir === 'in') };
+  const snt = { items: items.filter((e): e is Extract<Entry, { dir: 'out' }> => e.dir === 'out') };
+  const lines = [t(l, 'lkListHead'), ''];
   const rows: Button[][] = [];
   if (rcv.items.length) lines.push(fill(t(l, 'lkRecvHead'), { n: received.length }), '');
   for (const { x, k } of rcv.items) {
@@ -143,8 +144,46 @@ export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: Li
     lines.push('');
     if (x.canDelete) dels.push({ text: fill(t(l, 'btnLtDelete'), { k }), callbackData: `lk:d:${x.id}:${page}` });
   }
-  const nav: Button[] = [...(page > 0 ? [{ text: t(l, 'btnLtPrev'), callbackData: `lk:l:${page - 1}` }] : []), ...(page < pages - 1 ? [{ text: t(l, 'btnLtNext'), callbackData: `lk:l:${page + 1}` }] : [])];
-  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...(dels.length ? [dels] : []), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], backHome(l)] };
+  const nav = pagerRow(l, page, pages, (p) => `lk:l:${p}`);
+  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...chunk(dels, 5), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], backHome(l)] };
+}
+
+/** "Who do you want to write to?": the friends who guessed (10 a page), then "to myself" and back. */
+export function targetsView(l: Lang, targets: { treeId: string; name: string | null }[], pageNo: number): View {
+  const { items, page, pages } = paginate(targets, pageNo);
+  const rows: Button[][] = items.map((x) => [{ text: x.name ?? t(l, 'ltAnon'), callbackData: `lt:w:${x.treeId}` }]);
+  const nav = pagerRow(l, page, pages, (p) => `lt:wp:${p}`);
+  return { text: `${t(l, 'ltWhoHead')}${targets.length ? '' : `\n\n${t(l, 'ltWhoEmpty')}`}`, buttons: [...rows, ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLtSelf'), callbackData: 'lt:w:self' }], backHome(l)] };
+}
+/** "Make a tree first": the person has no tree yet, so the box is closed; the button opens the Mini App. */
+export function noTreeView(l: Lang, create: Button): View {
+  return { text: t(l, 'ltNoTree'), buttons: [[create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
+}
+/** The chat copy of the Mini App gate (terms + privacy, then an age band), shown before a link letter is written or taken. `arg`: 'n' (new letter) or 'c:<code>' (the link being opened). null = nothing is missing. */
+export function gateViewOf(l: Lang, g: { consented: boolean; band: string | null; ageOk: boolean }, arg: string, baseUrl: string): View | null {
+  if (g.band !== null && !g.ageOk) return { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [[{ text: t(l, 'btnPrivacy'), url: `${baseUrl}/privacy/${l}` }]] };   // decision 55a: no screen without a button
+  if (!g.consented) {
+    return { text: t(l, 'gtConsent'), buttons: [[{ text: t(l, 'btnTerms'), url: `${baseUrl}/terms/${l}` }, { text: t(l, 'btnPrivacy'), url: `${baseUrl}/privacy/${l}` }], [{ text: t(l, 'btnConsentOk'), callbackData: `gt:ok:${arg}` }]] };
+  }
+  if (g.band === null) {
+    const b = (k: 'uiAgeU13' | 'uiAge13' | 'uiAge16' | 'uiAge18', band: string): Button => ({ text: t(l, k), callbackData: `gt:a:${band}:${arg}` });
+    return { text: `${t(l, 'uiAgeTitle')}\n${t(l, 'uiAgeHint')}`, buttons: [[b('uiAgeU13', 'under13')], [b('uiAge13', '13_15'), b('uiAge16', '16_17')], [b('uiAge18', '18plus')]] };
+  }
+  return null;
+}
+/** "Write to <name>" (or to yourself): the step that waits for the text of the letter. */
+export function askView(l: Lang, o: { self: boolean; name: string; left: number; selfOpens: string | Date; zone: string | null }): View {
+  const left = fill(tn(l, 'ltLeft', o.left), { n: o.left });
+  const text = o.self ? fill(t(l, 'ltAskSelf'), { date: dateIn(o.selfOpens, o.zone), left }) : fill(t(l, 'ltAsk'), { name: o.name, nameGa: l === 'uz' ? uzDative(o.name) : o.name, left });
+  return { text, buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] };
+}
+/** The typed letter, shown back with "Muhrlash" / "Bekor qilish". */
+export function previewView(l: Lang, text: string, name: string): View {
+  return { text: fill(t(l, 'ltPreview'), { text: clip(text, LETTER_MAX_CHARS), name, nameGa: l === 'uz' ? uzDative(name) : name }), buttons: [[{ text: t(l, 'btnLtSeal'), callbackData: 'lt:seal' }, { text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] };
+}
+/** The letter is sealed: when it opens and how many are left today. */
+export function sealedView(l: Lang, opensAt: string | Date, zone: string | null, remaining: number): View {
+  return { text: `${fill(t(l, 'ltSealed'), { date: dateIn(opensAt, zone) })}\n\n${fill(tn(l, 'ltLeft', remaining), { n: remaining })}`, buttons: [[{ text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }], backHome(l)] };
 }
 
 /** The numbers of letters in the inbox, as the lists show them (№1 = the oldest). */
@@ -160,7 +199,9 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     if (edit && ctx.callbackQuery?.message && (await d.editHere(ctx, v.text, v.buttons))) return;
     await d.reply(ctx, v.text, v.buttons);
   };
-  const noTree = (ctx: Context, l: Lang): View => ({ text: t(l, 'ltNoTree'), buttons: [[d.open(ctx, t(l, 'btnCreate'))], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] });
+  const noTree = (ctx: Context, l: Lang): View => noTreeView(l, d.open(ctx, t(l, 'btnCreate')));
+  /** decision 55b: a button that cannot be served (the draft is gone, the letter is not there any more): the old message becomes one short line and "Ochish" */
+  const stale = (ctx: Context, l: Lang) => show(ctx, { text: t(l, 'uiStaleButton'), buttons: [[d.open(ctx, t(l, 'btnOpen'))]] });
 
   /** The status message: /maktub, the menu button and "Orqaga" from the lists. */
   const home = async (ctx: Context, edit: boolean) => {
@@ -170,7 +211,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       const s = await d.api.status(uidOf(ctx));
       v = s.hasTree ? homeView(l, s, d.now(), await zone(ctx)) : linkHomeView(l, s.limits.remaining);
     } catch (e) {
-      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? linkHomeView(l, LETTER_LIMITS.daily) : { text: t(l, 'tempError'), buttons: [] };
+      v = e instanceof LettersError && e.code === 'NO_ACCOUNT' ? linkHomeView(l, LETTER_LIMITS.daily) : { text: t(l, 'tempError'), buttons: [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] };
     }
     await show(ctx, v, edit);
   };
@@ -180,18 +221,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     return code === 'MAINTENANCE' ? t(l, 'errMaintenance') : code === 'FEATURE_PAUSED' ? t(l, 'errFeatureOff') : code === 'LINK_TAKEN' ? t(l, 'errLinkTaken') : code === 'OWN_LINK' ? t(l, 'errOwnLink') : code === 'LINK_EXPIRED' ? t(l, 'errExpired') : code === 'LINK_NOT_FOUND' ? t(l, 'errNotFound')
       : code === 'BLOCKED' ? t(l, 'errLetterBlocked') : code === 'LINK_PENDING_LIMIT' ? t(l, 'errLinkPending') : code === 'INSUFFICIENT_POINTS' ? t(l, 'ltNoPoints') : t(l, 'tempError');
   };
-  /** The chat copy of the Mini App gate (terms + privacy, then an age band), shown before a link letter is written or taken. `arg`: 'n' (new letter) or 'c:<code>' (the link being opened). */
-  const gateView = (l: Lang, g: { consented: boolean; band: string | null; ageOk: boolean }, arg: string): View | null => {
-    if (g.band !== null && !g.ageOk) return { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [] };
-    if (!g.consented) {
-      return { text: t(l, 'gtConsent'), buttons: [[{ text: t(l, 'btnTerms'), url: `${d.baseUrl}/terms/${l}` }, { text: t(l, 'btnPrivacy'), url: `${d.baseUrl}/privacy/${l}` }], [{ text: t(l, 'btnConsentOk'), callbackData: `gt:ok:${arg}` }]] };
-    }
-    if (g.band === null) {
-      const b = (k: 'uiAgeU13' | 'uiAge13' | 'uiAge16' | 'uiAge18', band: string): Button => ({ text: t(l, k), callbackData: `gt:a:${band}:${arg}` });
-      return { text: `${t(l, 'uiAgeTitle')}\n${t(l, 'uiAgeHint')}`, buttons: [[b('uiAgeU13', 'under13')], [b('uiAge13', '13_15'), b('uiAge16', '16_17')], [b('uiAge18', '18plus')]] };
-    }
-    return null;
-  };
+  const gateView = (l: Lang, g: { consented: boolean; band: string | null; ageOk: boolean }, arg: string): View | null => gateViewOf(l, g, arg, d.baseUrl);
   const GATE_CODES = ['CONSENT_REQUIRED', 'AGE_REQUIRED', 'AGE_RESTRICTED'];
   /** The first step of the gate for this person, or null when nothing is missing. */
   const gateFor = async (ctx: Context, arg: string): Promise<View | null> => gateView(d.langOf(ctx), await d.api.gate(uidOf(ctx), profileOf(ctx)), arg);
@@ -229,6 +259,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           const all = await d.api.inbox(uid);
           const id = Number(a); const page = Number(b) || 0;
           const k = numberOf(all, id);
+          if (!k) { await stale(ctx, l); break; }   // the letter is not in the box any more
           const rows: Button[][] = [[{ text: fill(t(l, 'btnLtOpenPts'), { n: POINT_COSTS.letter_unlock }), callbackData: `lt:op:${id}:${page}` }]];
           const inv = await d.api.invoice(uid, id).catch(() => null);
           if (inv) rows.push([{ text: fill(t(l, 'btnLtOpenStars'), { n: inv.stars }), url: inv.link }]);
@@ -252,18 +283,18 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         case 'b': { await d.api.block(uid, Number(a), b === '1'); toast = await inbox(ctx, Number(c) || 0, t(l, b === '1' ? 'ltBlockedDone' : 'ltUnblockedDone')); break; }
         case 'd': {
           const all = await d.api.sent(uid);
+          if (!all.some((x) => x.id === Number(a))) { await stale(ctx, l); break; }
           const k = all.length - all.findIndex((x) => x.id === Number(a));
           await show(ctx, { text: fill(t(l, 'ltDeleteAsk'), { k }), buttons: [[{ text: t(l, 'btnLtDeleteYes'), callbackData: `lt:dy:${a}:${b}` }, { text: t(l, 'btnLtCancel'), callbackData: `lt:s:${b}` }]] });
           break;
         }
         case 'dy': { await d.api.remove(uid, Number(a)); toast = await sent(ctx, Number(b) || 0, t(l, 'ltDeleted')); break; }
+        case 'wp':   // a page of the "who to write to" list
         case 'w': {   // who do we write to / the chosen recipient
-          if (a === undefined) {
+          if (a === undefined || op === 'wp') {
             const [{ targets }, s] = await Promise.all([d.api.targets(uid), d.api.status(uid)]);
             if (!s.hasTree) { await show(ctx, noTree(ctx, l)); break; }
-            const rows: Button[][] = targets.map((x) => [{ text: x.name ?? t(l, 'ltAnon'), callbackData: `lt:w:${x.treeId}` }]);
-            rows.push([{ text: t(l, 'btnLtSelf'), callbackData: 'lt:w:self' }], backHome(l));
-            await show(ctx, { text: `${t(l, 'ltWhoHead')}${targets.length ? '' : `\n\n${t(l, 'ltWhoEmpty')}`}`, buttons: rows });
+            await show(ctx, targetsView(l, targets, op === 'wp' ? Number(a) || 0 : 0));
             break;
           }
           const s = await d.api.status(uid);
@@ -272,22 +303,21 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           let name = t(l, 'ltSelfName');
           if (!self) name = (await d.api.targets(uid)).targets.find((x) => x.treeId === a)?.name ?? t(l, 'ltAnon');
           await d.drafts.begin(uid, self ? 'self' : a!, name);
-          const left = fill(tn(l, 'ltLeft', s.limits.remaining), { n: s.limits.remaining });
-          const text = self ? fill(t(l, 'ltAskSelf'), { date: dateIn(s.selfOpensAt ?? d.now(), await zone(ctx)), left }) : fill(t(l, 'ltAsk'), { name, nameGa: l === 'uz' ? uzDative(name) : name, left });
-          await show(ctx, { text, buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]] });
+          await show(ctx, askView(l, { self, name, left: s.limits.remaining, selfOpens: s.selfOpensAt ?? d.now(), zone: await zone(ctx) }));
           break;
         }
         case 'x': { await d.drafts.clear(uid); await show(ctx, { text: t(l, 'ltCancelled'), buttons: [backHome(l)] }); break; }
         case 'seal': {
           const dr = await d.drafts.get(uid);
-          if (!dr?.text) { await show(ctx, { text: t(l, 'ltExpired'), buttons: [backHome(l)] }); break; }
+          if (!dr?.text) { await stale(ctx, l); break; }
           await seal(ctx, l, uid, dr as { target: string; name: string; text: string });
           break;
         }
         default: break;
       }
     } catch (e) {
-      toast = failText(l, e);
+      if (e instanceof LettersError && e.code === 'NOT_FOUND') await stale(ctx, l).catch(() => {});   // the letter is gone: the old message says so (decision 55b)
+      else toast = failText(l, e);
     } finally {
       await d.tg.answerCallbackQuery(ctx.callbackQuery.id, toast);
     }
@@ -314,7 +344,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         }
         case 'go': {   // a = 1: with my name, 0: anonymous
           const dr = await d.drafts.get(uid);
-          if (dr?.target !== 'link' || !dr.text) { await show(ctx, { text: t(l, 'ltExpired'), buttons: [backHome(l)] }); break; }
+          if (dr?.target !== 'link' || !dr.text) { await stale(ctx, l); break; }
           try {
             const r = await d.api.linkCreate(uid, dr.text, a !== '1', profileOf(ctx));
             await d.drafts.clear(uid);
@@ -338,6 +368,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         case 'l': toast = await linkList(ctx, Number(a) || 0); break;
         case 'o': {
           const k = (await d.api.linkList(uid)).received.findIndex((x) => x.id === Number(a)) + 1;
+          if (!k) { await stale(ctx, l); break; }
           const rows: Button[][] = [[{ text: fill(t(l, 'btnLtOpenPts'), { n: POINT_COSTS.letter_unlock }), callbackData: `lk:op:${a}:${b}` }]];
           const inv = await d.api.linkInvoice(uid, Number(a)).catch(() => null);   // no invoice (Telegram or ledger hiccup): the points button still works
           if (inv) rows.push([{ text: fill(t(l, 'btnLtOpenStars'), { n: inv.stars }), url: inv.link }]);
@@ -351,14 +382,16 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         case 'd': {
           const sent = (await d.api.linkList(uid)).sent;
           const i = sent.findIndex((x) => x.id === Number(a));
-          await show(ctx, { text: fill(t(l, 'ltDeleteAsk'), { k: i < 0 ? Number(a) : sent.length - i }), buttons: [[{ text: t(l, 'btnLtDeleteYes'), callbackData: `lk:dy:${a}:${b}` }, { text: t(l, 'btnLtCancel'), callbackData: `lk:l:${b}` }]] });
+          if (i < 0) { await stale(ctx, l); break; }
+          await show(ctx, { text: fill(t(l, 'ltDeleteAsk'), { k: sent.length - i }), buttons: [[{ text: t(l, 'btnLtDeleteYes'), callbackData: `lk:dy:${a}:${b}` }, { text: t(l, 'btnLtCancel'), callbackData: `lk:l:${b}` }]] });
           break;
         }
         case 'dy': { await d.api.linkDelete(uid, Number(a)); toast = await linkList(ctx, Number(b) || 0, t(l, 'ltDeleted')); break; }
         default: break;
       }
     } catch (e) {
-      toast = linkErr(l, e);
+      if (e instanceof LettersError && e.code === 'NOT_FOUND') await stale(ctx, l).catch(() => {});
+      else toast = linkErr(l, e);
     } finally {
       await d.tg.answerCallbackQuery(ctx.callbackQuery.id, toast);
     }
@@ -379,7 +412,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         const gv = await gateFor(ctx, `c:${code}`).catch(() => null);
         if (gv) { await d.reply(ctx, gv.text, gv.buttons); return; }
       }
-      await d.reply(ctx, linkErr(l, e));
+      await d.reply(ctx, linkErr(l, e), [[d.open(ctx, t(l, 'btnOpen'))]]);   // decision 55a
     }
   };
 
@@ -396,13 +429,13 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       if (op === 'ok') await d.api.consent(uid, profileOf(ctx));
       else if (op === 'a' && (band === 'under13' || band === '13_15' || band === '16_17' || band === '18plus')) {
         if ((await d.api.age(uid, band, profileOf(ctx))) === 'blocked') {
-          await show(ctx, { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [] });
+          await show(ctx, { text: `${t(l, 'uiUnder13Title')}\n\n${t(l, 'uiUnder13Body')}`, buttons: [[{ text: t(l, 'btnPrivacy'), url: `${d.baseUrl}/privacy/${l}` }]] });   // decision 55a
           return;
         }
       } else return;
       const next = await gateFor(ctx, arg);
       if (next) { await show(ctx, next); return; }
-      if (arg.startsWith('c:')) { await show(ctx, { text: t(l, 'gtDone'), buttons: [] }); await claim(ctx, arg.slice(2)); }
+      if (arg.startsWith('c:')) { await show(ctx, { text: t(l, 'gtDone'), buttons: [[{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }]] }); await claim(ctx, arg.slice(2)); }
       else await show(ctx, { text: t(l, 'gtDone'), buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }]] });
     } catch {
       toast = t(l, 'tempError');
@@ -422,7 +455,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       }
       const r = await d.api.write(uid, treeId, dr.text, dr.target === 'self');
       await d.drafts.clear(uid);
-      await show(ctx, { text: `${fill(t(l, 'ltSealed'), { date: dateIn(r.opensAt, z) })}\n\n${fill(tn(l, 'ltLeft', r.remaining), { n: r.remaining })}`, buttons: [[{ text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }], backHome(l)] });
+      await show(ctx, sealedView(l, r.opensAt, z, r.remaining));
     } catch (e) {
       const code = e instanceof LettersError ? e.code : '';
       if (code === 'LETTER_LIMIT_DAY' || code === 'LETTER_LIMIT_TREE' || code === 'BLOCKED') {
@@ -448,13 +481,14 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     const text = ctx.message.text.trim();
     if (dr.target === 'link') {   // letter by link: the text is checked here for a friendly answer; the API checks again
       const problem = linkLetterProblem(text);
-      if (problem) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'));
+      if (problem) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'), cancelRow(l));
       await d.drafts.setText(ctx.from.id, text);
       return d.reply(ctx, fill(t(l, 'lkPickName'), { text: clip(text, LETTER_MAX_CHARS) }), [[{ text: t(l, 'btnLkName'), callbackData: 'lk:go:1' }, { text: t(l, 'btnLkAnon'), callbackData: 'lk:go:0' }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
     }
-    if ([...text].length > LETTER_MAX_CHARS) return d.reply(ctx, t(l, 'ltTooLong'));
+    if ([...text].length > LETTER_MAX_CHARS) return d.reply(ctx, t(l, 'ltTooLong'), cancelRow(l));
     await d.drafts.setText(ctx.from.id, text);
-    await d.reply(ctx, fill(t(l, 'ltPreview'), { text: clip(text, LETTER_MAX_CHARS), name: dr.name, nameGa: l === 'uz' ? uzDative(dr.name) : dr.name }), [[{ text: t(l, 'btnLtSeal'), callbackData: 'lt:seal' }, { text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
+    const pv = previewView(l, text, dr.name);
+    await d.reply(ctx, pv.text, pv.buttons);
   });
 
   return { open: home, claim };

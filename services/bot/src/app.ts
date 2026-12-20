@@ -7,6 +7,7 @@ import { reportBotError } from './error-report.js';
 import { safeEqual, verifyInternal } from './hmac.js';
 import { registerSupportAdmin } from './admin-internal.js';
 import { registerLanguageSync } from './language-internal.js';
+import type { Lang } from './i18n.js';
 import { BlockedError, type Button, type PayQueuePort, type StatePort, type TelegramPort } from './ports.js';
 import type { SupportStaff } from './support.js';
 
@@ -22,6 +23,8 @@ export interface AppDeps {
   state?: StatePort;
   /** Shown on /health: how many payments wait for the ledger and how many gave up. */
   payQueue?: PayQueuePort;
+  /** decision 55a: the "Ochish" Mini App button under the messages this app sends on its own (the API's /internal/notify with no buttons, a staff reply to a ticket) */
+  openButton?: (lang: Lang) => Button;
 }
 
 const MAX_BODY = 1_000_000;
@@ -88,7 +91,8 @@ export function createApp(d: AppDeps) {
     } catch {
       return c.json({ error: 'BAD_REQUEST' }, 400);
     }
-    const buttons: Button[][] | undefined = parsed.buttons?.map((b) => [{ text: b.text, url: b.url }]);
+    let buttons: Button[][] | undefined = parsed.buttons?.map((b) => [{ text: b.text, url: b.url }]);
+    if (!buttons?.length && d.openButton) buttons = [[d.openButton((await d.state?.get(parsed.userId).catch(() => null))?.lang ?? 'uz')]];   // decision 55a: a message from the bot always has a button
     try {
       await d.tg.sendMessage(parsed.userId, parsed.text, buttons);
       return c.json({ sent: true });
@@ -101,7 +105,7 @@ export function createApp(d: AppDeps) {
   });
 
   if (d.state) registerLanguageSync(app, { state: d.state, hmacKey: d.hmacKey });
-  if (d.supportStaff && d.state) registerSupportAdmin(app, { support: d.supportStaff, tg: d.tg, state: d.state, hmacKey: d.hmacKey });
+  if (d.supportStaff && d.state) registerSupportAdmin(app, { support: d.supportStaff, tg: d.tg, state: d.state, hmacKey: d.hmacKey, ...(d.openButton ? { open: d.openButton } : {}) });
 
   return Object.assign(app, { drain: async () => { while (pending.size) await Promise.all([...pending]); } });
 }

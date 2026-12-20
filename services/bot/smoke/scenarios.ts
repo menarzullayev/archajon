@@ -118,4 +118,33 @@ export const SCENARIOS: Scenario[] = [
       check(hasButton(c, (b) => 'webApp' in b && b.webApp.includes(`startapp=tree_${TREE_ID}`)), 'guess button opens the tree');
     },
   },
+  // decision 55a: appended (the harness test indexes SCENARIOS[0] and [1]); test/smoke-harness.test.ts checks every message ANY scenario sends
+  {
+    name: 'every command in the private chat answers with at least one button, also a made-up one and a plain text',
+    async run(ctx) {
+      const h = harness(ctx);
+      // ten commands at most: the 11th in a minute is ignored on purpose (the command limit)
+      for (const text of ['/help', '/karta', '/archa', '/qorbobo', '/sir', '/privacy', '/stop', '/lang', '/maktub', '/zzz', 'salom']) {
+        const before = h.calls.length;
+        await h.send(message(ctx.chatId, text));
+        const sent = h.calls.slice(before).filter((x) => x.method === 'sendMessage' || x.method === 'sendAnimation');
+        if (text.startsWith('/')) check(sent.length > 0, `${text} is answered`);   // a plain text with no step waiting for it is left alone (nothing sent, nothing to check)
+        for (const c of sent) check(hasButton(c, () => true), `${text}: the reply has a button`);
+      }
+    },
+  },
+  {
+    name: 'a button nobody serves rewrites its message into one short line with the Open button, and a list\'s middle button only answers',
+    async run(ctx) {
+      const h = harness(ctx);
+      await h.send(callback(ctx.chatId, 'old:button:from:a:past:build'));
+      const e = h.calls.find((x) => x.method === 'editMessageText');
+      check(e?.text === t('uz', 'uiStaleButton'), 'the old message says the button expired');
+      check(hasButton(e, (b) => 'webApp' in b), 'and carries the Mini App button');
+      check(h.calls.some((x) => x.method === 'answerCallbackQuery'), 'the press is answered');
+      const before = h.calls.length;
+      await h.send(callback(ctx.chatId, 'pg:noop'));
+      check(!h.calls.slice(before).some((x) => x.method !== 'answerCallbackQuery'), 'the page number button changes nothing');
+    },
+  },
 ];

@@ -20,6 +20,7 @@ import { registerInternal } from './routes/internal.ts';
 import { registerCardInternal } from './routes/card-internal.ts';
 import { registerPointsInternal } from './routes/points-internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
+import { registerGifts } from './routes/gifts.ts';
 import { registerLooks } from './routes/looks.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
@@ -311,6 +312,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerInternal(app, deps);
   registerCardInternal(app, deps);
   registerPointsInternal(app, deps);
+  registerGifts(app, deps);
   registerStatic(app, deps);
   registerLegal(app, deps);
   registerLanding(app, deps);

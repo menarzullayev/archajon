@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { t, type Lang } from '@archajon/shared';
 import { linkListView } from '../src/letters.js';
 import { render } from '../src/notifier.js';
@@ -21,6 +21,10 @@ const CODE = 'AbCdEfGhIjKlMnOp';
 const OPENS = '2026-12-31T19:00:00.000Z';
 const TEXT = "Yangi yilingiz muborak bo'lsin!";
 
+afterEach(() => {   // decision 55a: nothing sent or rewritten here is without a button
+  expect(h.tg.sent.filter((s) => (s.buttons ?? []).flat().length === 0).map((s) => s.text.slice(0, 60))).toEqual([]);
+  expect(h.tg.textEdits.filter((s) => s.buttons.flat().length === 0).map((s) => s.text.slice(0, 60))).toEqual([]);
+});
 beforeEach(async () => {
   h.tg.sent.length = 0; h.tg.textEdits.length = 0; h.tg.callbacks.length = 0;
   Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersCalls: [], lettersError: null, linkReceived: [], linkSent: [], fail: false, gateState: { consented: true, band: '18plus', ageOk: true } });
@@ -40,7 +44,7 @@ describe('writing', () => {
     expect(lastEdit().text).toBe(T('lkReady', { link, left: T('ltLeft', { n: 19 }) }));
     expect(JSON.stringify(lastEdit().buttons)).toContain(encodeURIComponent(link));
     await press('lk:go:1');   // the draft is gone: nothing is sent twice
-    expect(lastEdit().text).toBe(T('ltExpired'));
+    expect(lastEdit().text).toBe(T('uiStaleButton'));   // decision 55b
     expect(calls('linkCreate')).toHaveLength(1);
   });
   it('with the name: anonymous=false is sent', async () => {
@@ -132,10 +136,12 @@ describe('the lists', () => {
     expect(v.text).toContain(T('lkStExpired'));
     expect(v.text).not.toContain('mening maktubim 2');
   });
-  it('pages: more than 5 of either kind get a next button', () => {
-    const v = linkListView(lang, { received: Array.from({ length: 7 }, (_, i) => rcv(i + 1)), sent: [] }, null, 0, 'https://t.me/b');
+  it('pages: more than 10 rows (received and sent together) get a next button (decision 55c)', () => {
+    const v = linkListView(lang, { received: Array.from({ length: 12 }, (_, i) => rcv(i + 1)), sent: [] }, null, 0, 'https://t.me/b');
     expect(JSON.stringify(v.buttons)).toContain('lk:l:1');
-    expect(linkListView(lang, { received: Array.from({ length: 7 }, (_, i) => rcv(i + 1)), sent: [] }, null, 1, 'https://t.me/b').text).toContain('№2');
+    const second = linkListView(lang, { received: Array.from({ length: 12 }, (_, i) => rcv(i + 1)), sent: [] }, null, 1, 'https://t.me/b').text;
+    expect(second).toContain('№2');
+    expect(second).not.toContain('№3 ');
   });
   it('open early asks first, then charges; block / unblock / report / delete go to the API and refresh the list', async () => {
     h.api.linkReceived = [rcv(9)]; h.api.linkSent = [snt(5)];

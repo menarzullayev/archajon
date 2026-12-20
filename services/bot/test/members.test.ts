@@ -31,7 +31,10 @@ describe('/sir (membership confirmation)', () => {
     h.api.fail = true;
     await h.deliver(msg('/sir', { chat: 'group' }));
     expect(h.tg.sent.at(-1)!.text).not.toContain('confirmed');
-    expect(h.tg.sent.at(-1)!.buttons).toBeUndefined();
+    // decision 55a: every reply has a button, but never the "open the group's secrets" one (the person is not confirmed)
+    const btns = h.tg.sent.at(-1)!.buttons!.flat();
+    expect(btns.length).toBeGreaterThanOrEqual(1);
+    expect(btns.every((b) => !('url' in b) || !b.url.includes('start=sir_'))).toBe(true);
   });
   it('/start sir_<chat> in private opens the Mini App on that group; a malformed payload is a plain start', async () => {
     await h.deliver(msg('/start sir_-1001'));

@@ -4,8 +4,10 @@ import { Bot } from 'grammy';
 import postgres from 'postgres';
 import { createApp } from './app.js';
 import { createBot } from './bot.js';
-import { PORTRAIT_STYLES, parseKeyRing, type PortraitStyle } from '@archajon/shared';
+import { PORTRAIT_STYLES, links, parseKeyRing, type PortraitStyle } from '@archajon/shared';
 import { initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
+import { t, type Lang } from './i18n.js';
+import type { Button } from './ports.js';
 import { loadEnv } from './config.js';
 import { grammyCardTelegram, grammyTelegram, httpApi, httpCardApi, httpLedger, httpPoints } from './http-ports.js';
 import { pgCardStore } from './card-store.js';
@@ -26,6 +28,8 @@ const botApi = new Bot(env.BOT_TOKEN).api;
 const tg = grammyTelegram(botApi, { customEmoji: env.CUSTOM_EMOJI === '1' });
 /** The four sample pictures of the AI portrait styles (services/bot/assets/portrait/<style>.jpg), read once at start. */
 const portraitSamples = (): Record<PortraitStyle, Uint8Array> => Object.fromEntries(PORTRAIT_STYLES.map((k) => [k, new Uint8Array(readFileSync(new URL(`../assets/portrait/${k}.jpg`, import.meta.url)))])) as Record<PortraitStyle, Uint8Array>;
+/** decision 55a: the one button under the owner's pushes that have none of their own */
+const openButton = (l: Lang): Button => ({ text: t(l, 'btnOpen'), webApp: links.miniApp(env.PUBLIC_BASE_URL) });
 const state = pgState(sql);
 const payQueue = pgPayQueue(sql);
 const ledger = httpLedger(env.LEDGER_URL, env.INTERNAL_HMAC_KEY);
@@ -37,19 +41,19 @@ const bot = createBot({
   ...(env.OWNER_CHAT_ID ? { admin: { ownerId: env.OWNER_CHAT_ID, port: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID) } } : {}),
 });
 // Decision 47: unexpected errors reach the owner as one grouped summary per 15 minutes (the same chat the other owner alerts go to).
-if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`) });
+if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`, [[openButton('uz')]]) });
 else console.error('OWNER_CHAT_ID is not set: the bot error summary to the owner is OFF');
 installFatalHandlers('bot');
-const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
+const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
 const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
 createPayWorker({
   queue: payQueue, ledger, log: (m) => console.log(`[payments] ${m}`),
   // the owner hears about a payment the ledger never took; with the charge id and user id (no token, no payload) they can replay it (docs/bot/STATUS.md)
-  ...(env.OWNER_CHAT_ID ? { alert: (i) => tg.sendMessage(env.OWNER_CHAT_ID!, `Payment not credited after ${i.attempts} attempts: user ${i.userId}, charge ${i.key.slice(5)}. See docs/bot/STATUS.md (payment queue).`) } : {}),
+  ...(env.OWNER_CHAT_ID ? { alert: (i) => tg.sendMessage(env.OWNER_CHAT_ID!, `Payment not credited after ${i.attempts} attempts: user ${i.userId}, charge ${i.key.slice(5)}. See docs/bot/STATUS.md (payment queue).`, [[openButton('uz')]]) } : {}),
 }).start();
 if (env.OWNER_CHAT_ID) {
-  createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), payQueue: () => payQueue.stats(), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
+  createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), footer: openButton, payQueue: () => payQueue.stats(), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
 }
 if (env.SET_WEBHOOK_ON_START === '1') {
   // class name only: errors from fetch/grammY can embed the token URL
