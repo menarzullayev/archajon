@@ -37,6 +37,7 @@ import { registerStatic } from './routes/static.ts';
 import { registerModeration } from './routes/moderation.ts';
 import { registerLeaderboard } from './routes/leaderboard.ts';
 import { registerLetters } from './routes/letters.ts';
+import { registerLinkLetters } from './routes/link-letters.ts';
 import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
@@ -297,6 +298,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerTrees(app, deps);
   registerAvatars(app, deps);
   registerLetters(app, deps);
+  registerLinkLetters(app, deps);
   registerLeaderboard(app, deps);
   registerContent(app, deps);
   registerContentReports(app, deps);

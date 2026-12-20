@@ -1,9 +1,9 @@
-import { openLink } from '@telegram-apps/sdk';
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { ApiFailure, errorView } from '../api/errors.ts';
 import type { Boot } from '../boot.tsx';
 import { BOT_USERNAME } from '../config.ts';
+import { openTelegramUrl } from '../flows/bot.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { ScenePine } from './art.tsx';
 import { Button } from './Button.tsx';
@@ -46,11 +46,10 @@ export function GateWall({ onRetry }: { onRetry?: (() => void) | undefined }) {
   );
 }
 
-/** Opens the bot's chat (the support line, and the link-letter flow that lives there). */
+/** Opens the bot's chat (the support line): a t.me link, so it opens in Telegram (decision 97). */
 export function openBotChat(): void {
   if (!BOT_USERNAME) return;
-  try { if (openLink.isAvailable()) { openLink(`https://t.me/${BOT_USERNAME}`); return; } } catch { /* fall through */ }
-  window.open(`https://t.me/${BOT_USERNAME}`, '_blank', 'noopener');
+  openTelegramUrl(`https://t.me/${BOT_USERNAME}`);
 }
 
 /** A problem inside a screen that keeps its own title: one human line and a retry, no code (decision 84). */

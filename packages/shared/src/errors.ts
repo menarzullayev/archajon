@@ -117,6 +117,9 @@ export const ERRORS = {
   LINK_TAKEN: e(409, 'errLinkTaken', 'api'),
   OWN_LINK: e(409, 'errOwnLink', 'api'),
   LINK_PENDING_LIMIT: e(429, 'errLinkPending', 'api'),
+  TOO_SHORT: e(422, 'lkTooShort', 'api'),   // decision 97: a link letter's text rules (the bot says the same words)
+  TOO_LONG: e(422, 'lkTooLong', 'api'),
+  HAS_LINK: e(422, 'lkHasLink', 'api'),
   LETTER_TEXT_INVALID: e(422, 'errInvalid', 'api'),
   LETTER_TARGET_REQUIRED: e(422, 'errInvalid', 'ledger'),
   // ARCHA.35 tree privacy and web login

@@ -27,6 +27,8 @@ const Wallet = Money('Wallet'), Promo = Money('Promo'), SendPoints = Money('Send
 const Ai = (n: 'AiHub' | 'AiNew' | 'AiJob' | 'AiHistory') => page(() => import('./screens/Ai.tsx').then((m) => ({ default: m[n] })));
 const AiHub = Ai('AiHub'), AiNew = Ai('AiNew'), AiJob = Ai('AiJob'), AiHistory = Ai('AiHistory');
 const Letters = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.Letters })));
+const LinkLetterWrite = page(() => import('./screens/LinkLetter.tsx').then((m) => ({ default: m.LinkLetterWrite })));
+const LinkLetterMine = page(() => import('./screens/LinkLetter.tsx').then((m) => ({ default: m.LinkLetterMine })));
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
 const LetterView = page(() => import('./screens/letters/LetterView.tsx').then((m) => ({ default: m.LetterView })));
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
@@ -57,6 +59,8 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/tree/settings', element: <TreeSettings /> },
       { path: '/workshop', element: <Workshop /> },
       { path: '/letters', element: <Letters /> },
+      { path: '/letters/link/new', element: <LinkLetterWrite /> },
+      { path: '/letters/link', element: <LinkLetterMine /> },
       { path: '/letters/:id', element: <LetterView /> },
       { path: '/letter/new/:treeId', element: <WriteLetter /> },
       { path: '/profile', element: <Profile /> },

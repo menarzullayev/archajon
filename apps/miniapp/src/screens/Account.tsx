@@ -12,6 +12,7 @@ import { deletionQuery, exportsQuery, moderationQuery, useBalance, useMe } from 
 import { api } from '../api/index.ts';
 import { useBoot } from '../boot.tsx';
 import { legalUrl, openLegal } from '../flows/legal.ts';
+import { openTelegramUrl } from '../flows/bot.ts';
 import { openNewsChannel } from '../flows/news.ts';
 import { formatDate, formatDateTime } from '../i18n/format.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -185,7 +186,7 @@ export function DataScreen() {
 /** A row that opens the support bot in Telegram. */
 function BotRow({ label, name }: { label: string; name: string }) {
   return (
-    <a href={botUrl} target="_blank" rel="noreferrer" data-name={name} className={GLASS_ROW}>
+    <a href={botUrl} target="_blank" rel="noreferrer" data-name={name} className={GLASS_ROW} onClick={(e) => { e.preventDefault(); if (botUrl) openTelegramUrl(botUrl); }}>
       <RowIcon icon={EnvelopeSimple} />
       <span className="min-w-0 flex-1">{label}</span>
       <CaretRight aria-hidden size={20} className="shrink-0 text-muted rtl:-scale-x-100" />
@@ -199,7 +200,7 @@ export function Help() {
   return (
     <Authed>
       <Back />
-      <Screen name="help" title={t('uiHelpTitle')} hint={t('uiHelpBody')} footer={botUrl ? <a href={botUrl} target="_blank" rel="noreferrer" data-name="help.open-bot-link" className="press inline-flex min-h-button w-full items-center justify-center rounded-(--radius-base) bg-accent px-5 font-heading text-base font-bold text-accent-ink">{t('uiHelpOpenBot')}</a> : undefined}>
+      <Screen name="help" title={t('uiHelpTitle')} hint={t('uiHelpBody')} footer={botUrl ? <a href={botUrl} target="_blank" rel="noreferrer" data-name="help.open-bot-link" onClick={(e) => { e.preventDefault(); if (botUrl) openTelegramUrl(botUrl); }} className="press inline-flex min-h-button w-full items-center justify-center rounded-(--radius-base) bg-accent px-5 font-heading text-base font-bold text-accent-ink">{t('uiHelpOpenBot')}</a> : undefined}>
         {botUrl && (
           <GlassGroup name="help.group">
             <BotRow name="help.paysupport-link" label={t('uiHelpPaySupport')} />

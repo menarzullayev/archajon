@@ -148,6 +148,8 @@ describe('response contract', () => {
     writeFileSync(join(media, 'exports', `${ex.json.id}.json`), '{}');
     await hit('get', '/v1/me/export/:id/download', { token: guest, path: { id: ex.json.id } });
     await hit('post', '/v1/me/export/:id/send', { token: guest, path: { id: ex.json.id } });
+    await hit('post', '/v1/link-letters', { token: guest, body: { body: 'Yangi yilingiz muborak bo\'lsin, do\'stim!', anonymous: true } });
+    await hit('get', '/v1/link-letters', { token: guest });
 
     // bot -> api, then the group secrets that depend on it
     await hit('post', '/internal/groups/:chatId/members', { internal: true, path: { chatId: '-1001' }, body: { userId: 2, title: 'Friends', present: true } });

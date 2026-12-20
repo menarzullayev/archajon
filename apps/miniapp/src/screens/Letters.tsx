@@ -14,7 +14,7 @@ import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Screen } from '../ui/Screen.tsx';
-import { ErrorState, InlineError, openBotChat } from '../ui/States.tsx';
+import { ErrorState, InlineError } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { fmtDate, useLetterActions, type Letter } from './letters/letters.ts';
 
@@ -81,10 +81,10 @@ function NoTree() {
   const navigate = useNavigate();
   return (
     <div data-name="letters.no-tree" className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
-      <EnvelopeSimpleOpen aria-hidden size={52} weight="duotone" className="text-accent-text" />
       <p data-name="letters.no-tree-text" className="m-0 text-muted">{t('uiLettersNoTree')}</p>
       <Button name="letters.no-tree-create-button" variant="accent" onClick={() => navigate('/create')}>{t('btnMakeTree')}</Button>
-      <Button name="letters.no-tree-link-button" variant="ghost" className="glass-chip" onClick={openBotChat}>{t('uiLetterLinkWrite')}</Button>
+      <Button name="letters.no-tree-link-button" variant="ghost" className="glass-chip" onClick={() => navigate('/letters/link/new')}>{t('uiLetterLinkWrite')}</Button>
+      <p data-name="letters.no-tree-link-hint" className="m-0 text-center text-sm text-muted">{t('uiLetterLinkHint')}</p>
     </div>
   );
 }
