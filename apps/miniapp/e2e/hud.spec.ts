@@ -6,10 +6,10 @@ import { FEED, chooseLook } from './screens.ts';
 // the profile + points pill, and the same buttons for a new person (their sheets lead to "make my tree").
 const OWNED = { ...AUTH, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/me/daily': { json: DAILY } };
 const INBOX = { json: { unread: 3, items: [
-  { id: 'tasks', kind: 'task_ready', at: new Date().toISOString(), read: false, value: 1 },
-  { id: 'e2', kind: 'friend_guessed', at: new Date(Date.now() - 120_000).toISOString(), read: false, name: 'Dilnoza', score: 9, treeId: TREE.id },
-  { id: 'e1', kind: 'new_letter', at: new Date(Date.now() - 3_600_000).toISOString(), read: false, treeId: TREE.id },
-  { id: 'n1', kind: 'news', at: new Date(Date.now() - 86_400_000).toISOString(), read: true, title: 'Yangi mavzular', link: '/store' },
+  { id: 'tasks', kind: 'task_ready', at: new Date().toISOString(), read: false, value: 1, actionStatus: 'pending' },
+  { id: 'e2', kind: 'friend_guessed', at: new Date(Date.now() - 120_000).toISOString(), read: false, actionStatus: 'none', name: 'Dilnoza', score: 9, treeId: TREE.id },
+  { id: 'e1', kind: 'new_letter', at: new Date(Date.now() - 3_600_000).toISOString(), read: false, actionStatus: 'none', treeId: TREE.id },
+  { id: 'n1', kind: 'news', at: new Date(Date.now() - 86_400_000).toISOString(), read: true, actionStatus: 'none', title: 'Yangi mavzular', link: '/store' },
 ] } };
 const CLOSED = { json: { required: { terms: 'v', privacy: 'v', marketing: 'v' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
 const columns = async (page: Page) => {
@@ -20,18 +20,25 @@ const columns = async (page: Page) => {
 test('own tree: two columns, points pill, notifications with a badge that opens the list and marks it read', async ({ page }) => {
   await chooseLook(page, 'dark', 'uz');
   await onboarded(page);
-  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': INBOX, 'POST /v1/me/notifications/read': { json: { ok: true } } });
+  const seen = await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': INBOX, 'POST /v1/me/notifications/read': { json: { ok: true } }, 'POST /v1/me/notifications/e2/read': { json: { ok: true } } });
   await page.goto(`/${launchHash()}`);
   await columns(page);
   await expect(page.getByTestId('hud-wallet')).toContainText('15');
   await expect(page.getByTestId('hud-inbox')).toHaveAccessibleName(/\(3\)/);
   await page.getByTestId('hud-inbox').click();
   const list = page.getByTestId('inbox-list');
-  await expect(list).toContainText('Dilnoza archangni yechdi: 9/10');
+  await expect(list).toContainText("Dilnoza archangdagi savollardan 9/10 ball to'pladi");
   await expect(list).toContainText('Archangga yangi maktub keldi');
   await expect(list).toContainText('Yangi mavzular');
+  // decision 105: closing the sheet marks nothing; tapping one item marks that item only
   await page.keyboard.press('Escape');
-  await expect.poll(() => seen.posts.map((p) => p.path)).toContain('/v1/me/notifications/read');
+  await page.waitForTimeout(300);
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/read');
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/e2/read');
+  await page.getByTestId('hud-inbox').click();
+  await page.getByRole('button', { name: /Dilnoza/ }).click();
+  await expect.poll(() => seen.posts.map((p) => p.path)).toContain('/v1/me/notifications/e2/read');
+  expect(seen.posts.map((p) => p.path)).not.toContain('/v1/me/notifications/read');
   await page.screenshot({ path: test.info().outputPath('own-tree-hud.png') });
 });
 

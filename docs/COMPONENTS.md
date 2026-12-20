@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 205 |
+| button | 206 |
 | link | 9 |
 | input | 46 |
 | switch | 9 |
 | tab | 1 |
-| text | 593 |
+| text | 595 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 143 |
-| **total** | **1252** |
+| **total** | **1255** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -755,6 +755,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `hud.inbox-empty` | text | apps/miniapp/src/ui/HomeHud.tsx |  |
 | `hud.inbox-item` | button | apps/miniapp/src/ui/HomeHud.tsx |  |
 | `hud.inbox-list` | text | apps/miniapp/src/ui/HomeHud.tsx |  |
+| `hud.inbox-mark-all` | button | apps/miniapp/src/ui/HomeHud.tsx | uiInboxMarkAll |
+| `hud.inbox-reward-action` | text | apps/miniapp/src/ui/HomeHud.tsx | uiInboxClaim |
+| `hud.inbox-reward-dot` | text | apps/miniapp/src/ui/HomeHud.tsx |  |
 | `hud.inbox-sheet` | sheet | apps/miniapp/src/ui/HomeHud.tsx | uiInboxTitle |
 | `hud.inbox-sheet-close` | button | apps/miniapp/src/ui/HomeHud.tsx | uiClose |
 | `hud.inbox-sheet-title` | text | apps/miniapp/src/ui/HomeHud.tsx | uiInboxTitle |
