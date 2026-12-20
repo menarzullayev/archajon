@@ -89,6 +89,8 @@ describe('response contract', () => {
     await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
     await hit('put', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId }, body: { slot: 1, branch: 1, color: '#e53935' } });
     await hit('delete', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId } });
+    await hit('get', '/v1/trees/:id/share-card/:kind', { token: guest, path: { id: treeId, kind: 'story' } });
+    await hit('post', '/v1/trees/:id/share-card/:kind/shared', { token: guest, path: { id: treeId, kind: 'story' } });
     await hit('get', '/v1/trees/:id/ornaments', { token: guest, path: { id: treeId } });
     for (const scope of ['day', 'region', 'friends']) await hit('get', '/v1/leaderboard', { token: guest, query: `?scope=${scope}` });
     for (const category of ['points', 'gifts', 'region', 'friends']) for (const period of ['today', 'week', 'all']) await hit('get', '/v1/leaderboard', { token: guest, query: `?category=${category}&period=${period}` });

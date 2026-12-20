@@ -3,6 +3,7 @@ import type { Key } from './uz.js';
 // Kazakh (Cyrillic). Full parity with uz/ru/en: no fallback spread. Kazakh nouns stay singular after numerals, so "{n} шар" needs no plural forms.
 // AI-written: a native speaker still has to read it (packages/content/REVIEW.md, "Open items for the native editor").
 export const kk: Record<Key, string> = {
+  shareCardTitle: "Менің шыршам", shareCardGuesses: "{n} дос", shareCardCta: "Archajon-да өз шыршаңды жаса",
   errTreeClosed: 'Бұл шырша қазір жаңа болжамдарды қабылдамайды.',
   errOidcUnavailable: 'Веб-кіру қазір қолжетімсіз. Сәлден кейін қайталап көріңіз.',
   uiAnonName: 'Белгісіз',

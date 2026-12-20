@@ -1,6 +1,7 @@
 import type { Key } from './uz.js';
 
 export const ru: Record<Key, string> = {
+  shareCardTitle: "Моя ёлка", shareCardGuesses: "{n} друзей", shareCardCta: "Создай свою ёлку в Archajon",
   start: '🎄 Archajon: как хорошо тебя знают друзья? Открой ёлку и ответь на вопросы.',
   startTree: '🎁 Твой друг создал ёлку! Как хорошо ты его знаешь?',
   treeMissing: 'Эта ёлка не найдена. Начнём с твоей.',

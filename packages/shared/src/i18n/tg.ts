@@ -3,6 +3,7 @@ import type { Key } from './uz.js';
 // Tajik (Cyrillic). Full parity with uz/ru/en: no fallback spread. Tajik nouns stay singular after numerals, so "{n} тӯб" needs no plural forms.
 // AI-written: a native speaker still has to read it (packages/content/REVIEW.md, "Open items for the native editor").
 export const tg: Record<Key, string> = {
+  shareCardTitle: "Арчаи ман", shareCardGuesses: "{n} дӯст", shareCardCta: "Арчаи худро дар Archajon созед",
   errTreeClosed: 'Ин арча ҳоло тахминҳои навро қабул намекунад.',
   errOidcUnavailable: 'Воридшавӣ тавассути веб ҳоло дастнорас аст. Баъдтар дубора кӯшиш кунед.',
   uiAnonName: 'Номаълум',
