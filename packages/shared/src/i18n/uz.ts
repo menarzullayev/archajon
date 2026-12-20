@@ -725,7 +725,7 @@ export const uz = {
   ptsRatingMine: "Mening o'rnim: {place}",
   ptsRatingEmpty: "Bugun hali hech kim yo'q. Birinchi bo'l!",
   btnPtsFullRating: "📊 To'liq reyting",
-  ptsRules: "📖 Ball qoidalari\n\n• Do'sting havolang orqali kelib, o'z archasini yaratsa yoki sening archangga taxmin qilsa: +{ref} (har do'st uchun bir marta).\n• Marafon har kuni: eng ko'p taxmin va eng ko'p taklif. Sovrinlar: {p1} / {p2} / {p3} / {p4}.\n• Ball Telegram Stars bilan sotib olinadi.\n• Pro: {pro} = {days} kun, bir martalik.\n• Do'stga yuborish: kuniga {limit} gacha.",
+  ptsRules: "📖 Ball qoidalari\n\n⭐ Ball olish\n• Do'sting havolang orqali kelib, archasini yaratsa yoki archangga taxmin qilsa — +{ref} (har bir do'st uchun bir marta).\n• Kunlik marafon: eng ko'p taxmin va eng ko'p taklif. Har birida: 1-o'rin {p1}, 2–3-o'rin {p2}, 4–10-o'rin {p3}, 11–100-o'rin {p4}.\n• Ballarni Telegram Stars orqali sotib olishing mumkin.\n\n🛍 Ball sarflash\n• Pro: {pro} evaziga {days} kun, bir martalik (o'zi uzaymaydi).\n• Do'stlaringga kuniga jami {limit}gacha yuborishing mumkin.",
   errLetterLimitDay: "Bugungi maktub limiti tugadi. Ertaga yana yozishing mumkin.",
   errLetterLimitTree: "Bu archaga bugun yetarlicha maktub yozding. Ertaga davom et.",
   errLetterBlocked: "Bu foydalanuvchiga maktub yozib bo'lmaydi.",

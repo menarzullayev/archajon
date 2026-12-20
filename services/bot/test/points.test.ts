@@ -2,6 +2,7 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { LANGS, POINT_COSTS, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, links, t, type Lang } from '@archajon/shared';
 import { createBot } from '../src/bot.js';
+import { pointsScreens } from '../src/points.js';
 import { grammyTelegram, httpPoints } from '../src/http-ports.js';
 import { PointsError, type Button } from '../src/ports.js';
 import { memoryState } from '../src/state.js';
@@ -93,6 +94,28 @@ describe('entry and shape of every screen', () => {
       expect(all(e.buttons).map((b) => b.text)).toEqual([t('uz', 'btnInvite'), ...order, t('uz', 'btnBack')]);
     } finally {
       pts.homeAnswer = saved;
+    }
+  });
+
+  it('decision 77: the rules screen is grouped, has the exact uz text with the current prizes, every language has the four prizes and no leftover placeholder, and fits a caption', async () => {
+    reset();
+    await h.deliver(press(person(), 'pts:rules'));
+    // the uz template from shared i18n with the current constants filled in
+    const uz = t('uz', 'ptsRules').replace('{ref}', '1 ball').replace('{p1}', '50 ball').replace('{p2}', '30 ball').replace('{p3}', '15 ball').replace('{p4}', '5 ball')
+      .replace('{pro}', '60 ball').replace('{days}', '30').replace('{limit}', '50 ball');
+    expect(lastEdit().text).toBe(uz);
+    expect(uz.split('\n')).toEqual(['📖 Ball qoidalari', '', expect.stringContaining('Ball olish'), expect.any(String), expect.any(String), expect.any(String), '', expect.stringContaining('Ball sarflash'), expect.any(String), expect.any(String)]);
+    expect(lastEdit().text).toContain("• Do'sting havolang orqali kelib, archasini yaratsa yoki archangga taxmin qilsa — +1 ball (har bir do'st uchun bir marta).");
+    expect(lastEdit().text).toContain("1-o'rin 50 ball, 2–3-o'rin 30 ball, 4–10-o'rin 15 ball, 11–100-o'rin 5 ball.");
+    expect(lastEdit().text).toContain("• Pro: 60 ball evaziga 30 kun, bir martalik (o'zi uzaymaydi).");
+    expect(lastEdit().text).toContain("• Do'stlaringga kuniga jami 50 ballgacha yuborishing mumkin.");
+    // every language, not only the bot's (uz) chat: the screen is a plain function of the language
+    const { rules } = pointsScreens({ points: pts, app: () => 'x' });
+    for (const lang of LANGS) {
+      const text = rules(lang).text;
+      for (const prize of [50, 30, 15, 5]) expect(text, lang).toContain(`${prize} ${t(lang, 'ptsUnit')}`);
+      expect(text, lang).not.toContain('{');
+      expect(text.length, lang).toBeLessThan(1024);
     }
   });
 

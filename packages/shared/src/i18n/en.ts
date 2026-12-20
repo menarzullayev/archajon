@@ -723,7 +723,7 @@ export const en: Record<Key, string> = {
   ptsRatingMine: "My place: {place}",
   ptsRatingEmpty: "Nobody is on the list yet today. Be the first!",
   btnPtsFullRating: "📊 Full ranking",
-  ptsRules: "📖 Points rules\n\n• A friend comes through your link and creates their own tree or guesses on yours: +{ref} (once per friend).\n• A marathon every day: most guesses and most invites. Prizes: {p1} / {p2} / {p3} / {p4}.\n• Points are bought with Telegram Stars.\n• Pro: {pro} = {days} days, one-off.\n• Sending to a friend: up to {limit} a day.",
+  ptsRules: "📖 Points rules\n\n⭐ Earning points\n• A friend comes through your link and creates their own tree or guesses yours — +{ref} (once per friend).\n• Daily marathon: most guesses and most invites. Prizes: 1st place {p1}, 2nd–3rd {p2}, 4th–10th {p3}, 11th–100th {p4}.\n• Points can be bought with Telegram Stars.\n\n🛍 Spending points\n• Pro: {pro} for {days} days, one-off (it does not extend itself).\n• You can send friends up to {limit} a day in total.",
   errLetterLimitDay: "You have reached today's letter limit. Try again tomorrow.",
   errLetterLimitTree: "You have written enough letters to this tree today. Continue tomorrow.",
   errLetterBlocked: "You cannot write letters to this user.",

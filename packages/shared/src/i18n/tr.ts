@@ -720,7 +720,7 @@ export const tr: Record<Key, string> = {
   ptsRatingMine: "Sıralamadaki yeriniz: {place}",
   ptsRatingEmpty: "Bugün henüz kimse yok. İlk siz olun!",
   btnPtsFullRating: "📊 Tam sıralama",
-  ptsRules: "📖 Puan kuralları\n\n• Bir arkadaş bağlantınızla gelip kendi ağacını oluşturursa veya sizinkini tahmin ederse: +{ref} (her arkadaş için bir kez).\n• Her gün maraton: en çok tahmin ve en çok davet. Ödüller: {p1} / {p2} / {p3} / {p4}.\n• Puan Telegram Stars ile satın alınır.\n• Pro: {pro} = {days} gün, tek seferlik.\n• Arkadaşa gönderme: günde {limit} kadar.",
+  ptsRules: "📖 Puan kuralları\n\n⭐ Puan kazanma\n• Bir arkadaş bağlantın üzerinden gelip kendi archasını oluşturursa ya da seninkini tahmin ederse — +{ref} (her arkadaş için bir kez).\n• Günlük maraton: en çok tahmin ve en çok davet. Ödüller: 1. sıra {p1}, 2–3. sıra {p2}, 4–10. sıra {p3}, 11–100. sıra {p4}.\n• Puanları Telegram Stars ile satın alabilirsin.\n\n🛍 Puan harcama\n• Pro: {pro} karşılığında {days} gün, tek seferlik (kendiliğinden uzamaz).\n• Arkadaşlarına günde toplam {limit} kadar gönderebilirsin.",
   errLetterLimitDay: "Bugünkü mektup sınırına ulaştınız. Yarın tekrar yazabilirsiniz.",
   errLetterLimitTree: "Bu ağaca bugün yeterince mektup yazdınız. Yarın devam edin.",
   errLetterBlocked: "Bu kullanıcıya mektup yazamazsınız.",
