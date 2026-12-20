@@ -206,7 +206,7 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 :focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
 .pt-safe { padding-top: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); }
 /* a scrolled page slides under Telegram's own buttons in full screen: a night band behind them keeps the text readable (0 px outside Telegram) */
-.top-scrim { position: fixed; inset-inline: 0; top: 0; z-index: 30; pointer-events: none; height: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); background: linear-gradient(#011414 62%, rgb(1 20 20 / 0)); }
+.top-scrim { position: fixed; inset-inline: 0; top: 0; z-index: 30; pointer-events: none; height: calc(env(safe-area-inset-top, 0px) + var(--tg-viewport-safe-area-inset-top, 0px) + var(--tg-viewport-content-safe-area-inset-top, 0px)); background: linear-gradient(rgb(1 20 20 / 0.5), rgb(1 20 20 / 0) 75%); }   /* decision 101: a soft fade into the sky, no hard band */
 .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tg-viewport-safe-area-inset-bottom, 0px)); }
 }
 

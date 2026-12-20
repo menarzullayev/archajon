@@ -1,5 +1,6 @@
 import '../styles/lazy.css';
-import { useMutation, useQueries, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { TOPIC_EXAMPLE } from '@archajon/shared/topic-examples';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useNavigate } from 'react-router';
 import { MagnifyingGlass, PencilSimpleLine, Shuffle } from '@phosphor-icons/react';
@@ -9,12 +10,12 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, editCurrent, loadDraft, NEW_TOPICS, next, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { answer, back, clearDraft, editCurrent, isNewTopic, loadDraft, next, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
-import { Icon } from '../ui/icons.tsx';
 import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -30,8 +31,6 @@ const TOPIC_DESC: Record<Topic, Key> = {
   friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
   followers: 'uiTopicDescFollowers', students: 'uiTopicDescStudents', neighbours: 'uiTopicDescNeighbours', mixed: 'uiTopicDescMixed', own: 'uiTopicDescOwn',
 };
-/** mixed and own have no bank of their own: they draw from every topic. */
-const BANKED: readonly Topic[] = TOPICS.filter((x) => x !== 'mixed' && x !== 'own');
 const POOL = 50;   // the API's list limit: ten questions + forty for "another question" and the bank
 const emoji = (topic: Topic) => `${import.meta.env.BASE_URL}emoji/topic-${topic}.webp`;
 const PANEL = 'glass-panel glass-panel-strong relative z-10 mx-edge mb-2 flex flex-col gap-3 p-4';
@@ -52,12 +51,7 @@ export function Create() {
   useEffect(() => { setEditing(d.topic === 'own' && !!d.questions[d.index] && !d.questions[d.index]!.own); }, [d.index, d.topic]);   // "own": the editor opens on every question
   useBackButton(() => { if (own) setOwn(false); else if (editing) setEditing(false); else if (d.questions.length && d.index > 0) update(back); else if (d.questions.length) update((x) => ({ ...x, questions: [], answers: [], pool: [], topic: null, index: 0 })); else navigate('/home', { replace: true }); });
 
-  // a sample question of every banked topic, in the person's language (the row shows it, owner decision 26); questions in all 7 languages
-  const samples = useQueries({ queries: BANKED.map((topic) => ({
-    queryKey: ['questions', 'sample', topic, lang] as const, staleTime: Infinity, retry: false, enabled: d.questions.length === 0,
-    queryFn: () => unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: 1 } } })).then((r) => r.questions[0]?.body ?? null),
-  })) });
-  const sample = (topic: Topic): string | null => { const i = BANKED.indexOf(topic); return i < 0 ? null : samples[i]?.data ?? null; };
+  const me = useMe(d.questions.length === 0);   // the join date decides who sees the "Yangi" badge (decision 101)
 
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
@@ -87,19 +81,23 @@ export function Create() {
       <Scene name="create.topic-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.topic" text={t('uiTopicTitle')} />}>
         <section data-name="create.topic-panel" className={PANEL} data-testid="topic-list">
           <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
-          <ul data-name="create.topic-list" className="m-0 flex flex-col gap-2 p-0">
-            {TOPICS.map((tp) => (
-              <li key={tp} className="list-none">
-                <button type="button" data-name="create.topic-button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 px-3 py-2 text-start">
-                  <img data-name="create.topic-image" src={emoji(tp)} alt="" width={44} height={44} className="shrink-0" />
-                  <span className="min-w-0 flex-1">
-                    <span data-name="create.topic-name" className="flex items-center gap-2 font-heading text-base font-black">{t(TOPIC_KEYS[tp])}{NEW_TOPICS.includes(tp) && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-2 text-[11px] text-accent-ink">{t('uiNewBadge')}</span>}</span>
-                    <span data-name="create.topic-desc" className="line-clamp-2 block text-sm text-muted">{sample(tp) ? `«${sample(tp)}»` : t(TOPIC_DESC[tp])}</span>
-                  </span>
-                  <Icon name="arrowRight" className="shrink-0 text-muted" />
-                </button>
-              </li>
-            ))}
+          <ul data-name="create.topic-list" className="m-0 grid grid-cols-2 gap-2 p-0">
+            {TOPICS.map((tp) => {
+              const example = TOPIC_EXAMPLE[lang]?.[tp];   // a real question of this topic in this language (checked in CI)
+              const isNew = isNewTopic(tp, me.data?.createdAt, Date.now());
+              return (
+                <li key={tp} className="list-none">
+                  <button type="button" data-name="create.topic-button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex h-full min-h-32 w-full flex-col items-start gap-1.5 rounded-(--radius-base) border border-white/10 bg-white/6 p-2.5 text-start">
+                    <span className="flex w-full items-center justify-between gap-1">
+                      <img data-name="create.topic-image" src={emoji(tp)} alt="" width={36} height={36} className="shrink-0" />
+                      {isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
+                    </span>
+                    <span data-name="create.topic-name" className="font-heading text-sm leading-tight font-black">{t(TOPIC_KEYS[tp])}</span>
+                    <span data-name="create.topic-desc" className="line-clamp-2 block text-xs leading-snug text-muted">{example ? `«${example}»` : t(TOPIC_DESC[tp])}</span>
+                  </button>
+                </li>
+              );
+            })}
           </ul>
         </section>
       </Scene>

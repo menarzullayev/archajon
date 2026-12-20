@@ -2,8 +2,16 @@ import { store } from '../state/storage.ts';
 
 /** Owner decision 25 (2026-12-19): followers, students, neighbours have banks of their own; mixed takes every topic; own: the person writes them. */
 export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own'] as const;
-/** Topics that are new in this release (the "Yangi" badge). */
-export const NEW_TOPICS: readonly Topic[] = ['followers', 'students', 'neighbours', 'mixed', 'own'];
+/** Topics added in this release, with the day they were added (UTC). They get the "Yangi" badge (decision 101). */
+export const NEW_TOPICS: Readonly<Partial<Record<Topic, string>>> = { followers: '2026-12-19', students: '2026-12-19', neighbours: '2026-12-19', mixed: '2026-12-19', own: '2026-12-19' };
+const NEW_TOPIC_DAYS = 14;
+/** The badge: only to people who joined before the topic was added, and only for 14 days after it. A new user never sees it. */
+export function isNewTopic(topic: Topic, joinedMs: number | undefined, nowMs: number): boolean {
+  const added = NEW_TOPICS[topic];
+  if (!added || joinedMs === undefined) return false;
+  const addedMs = Date.parse(`${added}T00:00:00Z`);
+  return joinedMs < addedMs && nowMs >= addedMs && nowMs - addedMs < NEW_TOPIC_DAYS * 86_400_000;
+}
 export type Topic = (typeof TOPICS)[number];
 export const QUESTION_COUNT = 10;
 /** `own`: written by the user (id 0); the API stores it with the tree. */
