@@ -362,6 +362,24 @@ export interface paths {
         patch: operations["patchV1TreesId"];
         trace?: never;
     };
+    "/v1/trees/{id}/ornament": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hang your ornament on a free slot of a tree you answered (one per answer; palette colours only) */
+        put: operations["putV1TreesIdOrnament"];
+        post?: never;
+        /** Take your ornament down (your answer stays) */
+        delete: operations["deleteV1TreesIdOrnament"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/trees/{id}/visibility": {
         parameters: {
             query?: never;
@@ -4001,6 +4019,12 @@ export interface operations {
                             slot: number;
                             /** @description Avatar path of a visible guesser, null when the name is hidden */
                             photo: string | null;
+                            /** @description The ornament the guesser hung on the tree; absent when not placed */
+                            placement?: {
+                                slot: number;
+                                branch: number;
+                                color: string;
+                            };
                         }[];
                     };
                 };
@@ -4100,6 +4124,12 @@ export interface operations {
                             slot: number;
                             /** @description Avatar path of a visible guesser, null when the name is hidden */
                             photo: string | null;
+                            /** @description The ornament the guesser hung on the tree; absent when not placed */
+                            placement?: {
+                                slot: number;
+                                branch: number;
+                                color: string;
+                            };
                         }[];
                     };
                 };
@@ -4327,6 +4357,199 @@ export interface operations {
             };
             /** @description error codes: NOT_FOUND */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    putV1TreesIdOrnament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    slot: number;
+                    branch: number;
+                    /** @enum {string} */
+                    color: "#e53935" | "#d81b60" | "#8e24aa" | "#1e88e5" | "#00897b" | "#43a047" | "#fdd835" | "#ff7043";
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        treeId: string;
+                        slot: number;
+                        branch: number;
+                        color: string;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID, INVALID_JSON, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED, NOT_GUESSED */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: NOT_FOUND */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: ALREADY_PLACED, SLOT_TAKEN */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: RATE_LIMITED */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    deleteV1TreesIdOrnament: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        removed: boolean;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: BANNED / CONSENT_REQUIRED / AGE_REQUIRED / AGE_RESTRICTED */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

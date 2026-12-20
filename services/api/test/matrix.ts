@@ -35,6 +35,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /internal/group-game/reward': { gameId: '0b6f1c1e-3f0e-4c58-9a57-2a0d7c1e9f10', userId: 1, place: 1 },
   'post /v1/looks/invoice': { item: 'look_theme_aurora' },
   'post /v1/looks/buy-with-points': { item: 'look_theme_aurora' },
+  'put /v1/trees/:id/ornament': { slot: 1, branch: 1, color: '#e53935' },
   'put /v1/trees/:id/visibility': { visibility: 'unlisted' },
   'post /v1/trees': { title: 'Archa', topic: 'friends', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 1, correct: i % 4 })) },
   'patch /v1/trees/:id': { title: 'New title' },

@@ -53,6 +53,9 @@ const forbidden = (error: string) => ({ status: 403, error });
 const MATRIX: Record<string, Attempt> = {
   'patch /v1/trees/:id': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PATCH', `/v1/trees/${treeId}`, { token: b, body: { title: 'hijacked' } }),
     after: async () => expect((await env.admin`select title from core.trees where id = ${treeId}`)[0]!.title).toBe(MARK.title) },
+  'put /v1/trees/:id/ornament': { ...forbidden('NOT_GUESSED'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/ornament`, { token: b, body: { slot: 1, branch: 1, color: '#e53935' } }) },
+  'delete /v1/trees/:id/ornament': { status: 200, run: async () => { await env.admin`insert into core.tree_ornaments(tree_id, guess_id, slot, branch, color) values (${treeId}, ${guessId}, 30, 1, '#e53935') on conflict do nothing`; return call(env, 'DELETE', `/v1/trees/${treeId}/ornament`, { token: b }); },
+    after: async () => { expect((await env.admin`select count(*)::int as n from core.tree_ornaments where guess_id = ${guessId}`)[0]!.n).toBe(1); await env.admin`delete from core.tree_ornaments where guess_id = ${guessId}`; } },
   'put /v1/trees/:id/visibility': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/visibility`, { token: b, body: { visibility: 'closed' } }),
     after: async () => expect((await env.admin`select visibility from core.trees where id = ${treeId}`)[0]!.visibility).toBe('link') },
   'delete /v1/trees/:id': { ...forbidden('FORBIDDEN'), run: () => call(env, 'DELETE', `/v1/trees/${treeId}`, { token: b }),

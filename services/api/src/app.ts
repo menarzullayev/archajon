@@ -41,6 +41,7 @@ import { registerLinkLetters } from './routes/link-letters.ts';
 import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
+import { registerOrnaments } from './routes/ornaments.ts';
 import { registerAvatars } from './routes/avatars.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -301,6 +302,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   registerFeed(app, deps);
   registerTrees(app, deps);
+  registerOrnaments(app, deps);
   registerAvatars(app, deps);
   registerLetters(app, deps);
   registerLinkLetters(app, deps);
