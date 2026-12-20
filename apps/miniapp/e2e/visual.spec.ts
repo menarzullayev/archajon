@@ -116,7 +116,7 @@ for (const [theme, lang] of LOOKS) {
 test('settings language list: seven native names, choosing Arabic sets lang=ar dir=rtl', async ({ page }) => {
   await chooseLook(page, 'dark', 'uz');
   await SCREENS.find((s) => s.name === 'settings')!.open(page);
-  await expect(page.getByRole('radio').filter({ hasNotText: /Qorong'i|Yorug'/ })).toHaveText(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية'].map((n) => new RegExp(n)));
+  await expect(page.locator('[data-name="settings.language-list"] [role="radio"]')).toHaveText(["O'zbekcha", 'Русский', 'English', 'Қазақша', 'Тоҷикӣ', 'Türkçe', 'العربية'].map((n) => new RegExp(n)));
   await page.getByRole('radio', { name: 'العربية' }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');

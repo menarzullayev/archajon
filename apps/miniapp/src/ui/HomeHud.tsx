@@ -9,8 +9,7 @@ import { LANG_NAMES, LANGS, loadLang, type Key, type Lang } from '@archajon/shar
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
 import { inboxQuery, useBalance, useDaily, useInbox } from '../api/hooks.ts';
-import { audio, sfx, useMuted, useSfxMuted, useTrack } from '../audio/index.tsx';
-import { TRACKS, type Track } from '../audio/audio.ts';
+import { audio, sfx, useMuted, useSfxMuted } from '../audio/index.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { translate } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
@@ -20,6 +19,8 @@ import { LangFlag } from './LangFlag.tsx';
 import { useToast } from './Toast.tsx';
 import { ChoiceRow } from './Option.tsx';
 import { Sheet } from './Sheet.tsx';
+import { MusicPanel } from './AudioControls.tsx';
+import { useToast } from './Toast.tsx';
 
 // The buttons of the home screen (owner decisions 18-23, 2026-12-19): two columns over the top of the tree.
 // Left: sound effects, music (a tune picker), language (a quick sheet). Right: profile photo + points (profile / wallet), notifications,
@@ -27,8 +28,6 @@ import { Sheet } from './Sheet.tsx';
 
 type Inbox = Awaited<ReturnType<ReturnType<typeof inboxQuery>['queryFn']>>;
 type Item = Inbox['items'][number];
-
-const TRACK_KEYS: Record<Track, Key> = { 'winter-night': 'uiTrackWinterNight', bells: 'uiTrackBells', 'music-box': 'uiTrackMusicBox', festive: 'uiTrackFestive' };
 
 function Round({ name, label, onClick, badge, children, testId }: { name: string; label: string; onClick: () => void; badge?: number | undefined; children: ReactNode; testId?: string }) {
   return (
@@ -97,7 +96,7 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
   const qc = useQueryClient();
   const sfxMuted = useSfxMuted();
   const musicMuted = useMuted();
-  const track = useTrack();
+  const toast = useToast();
   const balance = useBalance(ready);
   const daily = useDaily(ready);
   const inbox = useInbox(ready);
@@ -115,8 +114,8 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
   return (
     <>
       <div data-testid="hud-left" className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-2">
-        <Round name="hud.sfx-button" label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => sfx.toggle()}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
-        <Round name="hud.music-button" label={t('uiMusicLabel')} testId="hud-music" onClick={() => { audio.unlock(); setOpen('music'); }}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
+        <Round name="hud.sfx-button" label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => { sfx.toggle(); toast(t(sfx.isMuted() ? 'uiSfxOff' : 'uiSfxOn')); }}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
+        <Round name="hud.music-button" label={t('uiMusicLabel')} testId="hud-music" onClick={() => setOpen('music')}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
         <Round name="hud.lang-button" label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
       </div>
       <div data-testid="hud-right" className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-2">
@@ -161,11 +160,9 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
         <div className="flex min-h-14 items-center gap-3 rounded-(--radius-base) bg-surface px-4">
           <MusicNotes size={24} aria-hidden className="text-accent-text" />
           <label htmlFor="hud-music-on" data-name="hud.music-label" className="min-w-0 flex-1 font-semibold">{t('uiMusicLabel')}</label>
-          <Switch.Root id="hud-music-on" data-name="hud.music-switch" checked={!musicMuted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+          <Switch.Root id="hud-music-on" data-name="hud.music-switch" checked={!musicMuted} onCheckedChange={() => { audio.toggle(); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
         </div>
-        <Radio.Root value={musicMuted ? '' : track} onValueChange={(v) => { audio.unlock(); audio.setTrack(v as Track); haptic.select(); }} aria-label={t('uiMusicLabel')} className="flex flex-col gap-2">
-          {TRACKS.map((k) => <ChoiceRow key={k} name={`hud.track-${k}`} value={k} compact leading={<MusicNotes size={22} aria-hidden className="text-accent-text" />}>{t(TRACK_KEYS[k])}</ChoiceRow>)}
-        </Radio.Root>
+        <MusicPanel prefix="hud" />
       </Sheet>
 
       <Sheet name="hud.lang-sheet" open={open === 'lang'} onOpenChange={(o) => { if (!o) setOpen(null); }} title={t('uiLanguage')}>

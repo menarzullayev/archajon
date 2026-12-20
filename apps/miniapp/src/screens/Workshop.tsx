@@ -18,6 +18,7 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { ICON_WEIGHTS, iconWeightOf, normalizeLook, normalizeTheme, useLook } from '../look/look.tsx';
 import { haptic } from '../telegram/index.ts';
+import { sfx } from '../audio/sfx.ts';
 import { useBackButton } from '../telegram/useBackButton.ts';
 import { Tree } from '../tree/Tree.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -213,6 +214,7 @@ export function Workshop() {
     onSuccess: async (r) => {
       toast(t(PAY_MSG[r]), r === 'paid' ? 'success' : 'error');
       haptic.notify(r === 'paid' ? 'success' : 'warning');
+      if (r === 'paid') sfx.purchase();
       if (r !== 'paid' && r !== 'pending') return;
       const fresh = await q.refetch();
       if (r !== 'paid' || !fresh.data) return;

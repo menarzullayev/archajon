@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 56 |
 | sheet | 20 |
-| button | 204 |
+| button | 205 |
 | link | 9 |
-| input | 44 |
+| input | 46 |
 | switch | 9 |
 | tab | 1 |
-| text | 591 |
+| text | 593 |
 | image | 70 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 143 |
-| **total** | **1247** |
+| **total** | **1252** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -780,7 +780,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `hud.settings-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiSettingsTitle |
 | `hud.sfx-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiSfxLabel |
 | `hud.tasks-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiTasksTitle |
-| `hud.track-{k}` | input | apps/miniapp/src/ui/HomeHud.tsx |  |
 | `hud.wallet-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiWalletTitle |
 | `lang-flag.{lang}-image` | image | apps/miniapp/src/ui/LangFlag.tsx |  |
 | `legal.{kind}-link` | link | apps/miniapp/src/screens/Account.tsx |  |
@@ -1067,6 +1066,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `shell.inline-error-retry` | button | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `shell.inline-error-text` | text | apps/miniapp/src/ui/States.tsx |  |
 | `shell.loading-skeleton` | text | apps/miniapp/src/ui/States.tsx | uiLoading |
+| `shell.music-chip` | button | apps/miniapp/src/ui/AudioControls.tsx | uiMusicEnable |
 | `shell.mute-switch` | switch | apps/miniapp/src/ui/Toggles.tsx |  |
 | `shell.offline-banner` | text | apps/miniapp/src/ui/States.tsx |  |
 | `shell.tab-bar` | text | apps/miniapp/src/ui/Nav.tsx | uiNavLabel |
@@ -1271,3 +1271,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `write-letter.screen` | screen | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.send-button` | button | apps/miniapp/src/screens/Letters.tsx | uiSend |
 | `write-letter.title` | text | apps/miniapp/src/screens/Letters.tsx | uiWriteWish |
+| `{prefix}.music-error` | text | apps/miniapp/src/ui/AudioControls.tsx | uiMusicError |
+| `{prefix}.music-status` | text | apps/miniapp/src/ui/AudioControls.tsx | uiMusicPlaying |
+| `{prefix}.music-volume` | input | apps/miniapp/src/ui/AudioControls.tsx | uiMusicVolume |
+| `{prefix}.sfx-volume` | input | apps/miniapp/src/ui/AudioControls.tsx | uiSfxVolume |
+| `{prefix}.track-{k}` | input | apps/miniapp/src/ui/AudioControls.tsx |  |

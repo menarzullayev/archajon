@@ -12,6 +12,7 @@ import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { POINT_EARN } from '@archajon/shared/prices';
 import { haptic } from '../telegram/index.ts';
+import { sfx } from '../audio/sfx.ts';
 import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Chip } from '../ui/Chip.tsx';
@@ -45,13 +46,13 @@ function useClaims() {
   const lock = useRef(false);
   const gift = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/daily/gift')),
-    onSuccess: async (r) => { haptic.notify('success'); toast(t(r.paid ? 'uiDailyGot' : 'uiDailyPending', { n: r.points, streak: r.streak }), 'success'); await done(); },
+    onSuccess: async (r) => { haptic.notify('success'); sfx.claim(); toast(t(r.paid ? 'uiDailyGot' : 'uiDailyPending', { n: r.points, streak: r.streak }), 'success'); await done(); },
     onError: fail,
     onSettled: () => { lock.current = false; },
   });
   const task = useMutation({
     mutationFn: (code: TaskCode) => unwrap(api.POST('/v1/me/daily/tasks/claim', { body: { code } })),
-    onSuccess: async (r) => { haptic.notify('success'); toast(t(r.paid ? 'uiTaskGot' : 'uiDailyPending', { n: r.points }), 'success'); await done(); },
+    onSuccess: async (r) => { haptic.notify('success'); sfx.task(); toast(t(r.paid ? 'uiTaskGot' : 'uiDailyPending', { n: r.points }), 'success'); await done(); },
     onError: fail,
     onSettled: () => { lock.current = false; },
   });

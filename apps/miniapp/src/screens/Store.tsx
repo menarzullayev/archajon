@@ -12,6 +12,7 @@ import { payInvoice, shareToChat, type PayResult } from '../flows/share.ts';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { haptic } from '../telegram/index.ts';
+import { sfx } from '../audio/sfx.ts';
 import { BalanceHero } from '../ui/BalanceHero.tsx';
 import { Button } from '../ui/Button.tsx';
 import { useToast } from '../ui/Toast.tsx';
@@ -37,7 +38,7 @@ export function Store() {
   const buy = useMutation({
     mutationFn: async (itemId: string) => payInvoice((await unwrap(api.POST('/v1/invoices', { body: { itemId } }))).link),
     onError: () => toast(t('uiPayFailed'), 'error'),
-    onSuccess: async (r) => { setPack(null); toast(t(MSG[r]), r === 'paid' ? 'success' : 'error'); haptic.notify(r === 'paid' ? 'success' : 'warning'); if (r === 'paid' || r === 'pending') await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
+    onSuccess: async (r) => { setPack(null); if (r === 'paid') sfx.purchase(); toast(t(MSG[r]), r === 'paid' ? 'success' : 'error'); haptic.notify(r === 'paid' ? 'success' : 'warning'); if (r === 'paid' || r === 'pending') await qc.invalidateQueries({ queryKey: ['me', 'balance'] }); },
   });
   if (boot.status === 'pending' || (boot.status === 'ready' && balance.isPending)) return <Skeleton />;
   if (boot.status !== 'ready') return <BootError boot={boot} retry={retry} />;
