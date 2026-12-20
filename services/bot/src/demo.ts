@@ -2,7 +2,7 @@
 // "▫️ <Section> · <state>"), built through the SAME functions the real handlers use, with their real buttons. Nothing is written anywhere: the points screens run on a
 // stub port, the notifications are only rendered, and every message goes to the admin's own chat.
 import type { Bot, Context } from 'grammy';
-import { CARD_DESIGNS, CARD_START_LINK, POINT_PACKS, ct, ct64 } from '@archajon/shared';
+import { CARD_DESIGNS, POINT_PACKS, ct, ct64 } from '@archajon/shared';
 import { adminButtons, fill, formatDailyReport, kv, withFooter } from './admin.js';
 import { cardKeyboards, cardPaidNotice } from './card.js';
 import { t, type Key, type Lang } from './i18n.js';
@@ -235,8 +235,8 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
       { id: 'ask-kind', build: () => ({ text: c.askKind.replace('{name}', 'Ali'), buttons: cardKb.kindsKb(l) }) },
       { id: 'ask-design', build: () => ({ text: c.askDesign, buttons: cardKb.designsKb(l, [premium], 'c:x') }) },
       { id: 'ask-style', build: () => ({ text: c.askStyle, buttons: cardKb.stylesKb(l) }) },
-      { id: 'result', build: () => ({ text: c.caption.replace('{link}', CARD_START_LINK), buttons: cardKb.resultKb(l, { pro: false, designs: [], videoFree: true }, false) }) },
-      { id: 'result-pro', build: () => ({ text: c.caption.replace('{link}', CARD_START_LINK), buttons: cardKb.resultKb(l, { pro: true, designs: [], videoFree: false }, false) }) },
+      { id: 'result', build: () => ({ text: c.caption, buttons: cardKb.resultKb(l) }) },
+      { id: 'result-pro', build: () => ({ text: c.caption, buttons: cardKb.resultKb(l) }) },
       { id: 'design-paid', build: () => cardPaidNotice(l, premium) ?? { text: '', buttons: [] } },
       { id: 'all-designs-paid', build: () => cardPaidNotice(l, 'all') ?? { text: '', buttons: [] } },
       { id: 'edit-ask', build: () => ({ text: ct64(l).editAsk, buttons: [[{ text: ct64(l).btnEditName, callbackData: 'c:rename' }, { text: ct64(l).btnEditSign, callbackData: 'c:sign' }], cardKb.cancelBtn(l, 'c:xp')] }) },

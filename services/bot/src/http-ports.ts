@@ -3,7 +3,7 @@ import type { InlineKeyboardMarkup } from 'grammy/types';
 import { z } from 'zod';
 import { customEmojiEntities, splitLeadingEmoji } from './emoji.js';
 import { signedHeaders } from './hmac.js';
-import type { CardApi, CardJobStart, CardTelegram } from './card-ports.js';
+import type { CaptionLink, CardApi, CardJobStart, CardTelegram } from './card-ports.js';
 import {
   BlockedError, GiftError, type GameQuestion, type GroupGameApi, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
@@ -449,7 +449,7 @@ export function httpCardApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch =
   };
 }
 
-type CardApiSubset = Pick<Api, 'sendMessage' | 'editMessageText' | 'sendPhoto' | 'editMessageMedia' | 'sendVideo' | 'deleteMessage' | 'sendMediaGroup' | 'getFile' | 'token'>;
+type CardApiSubset = Pick<Api, 'sendMessage' | 'editMessageText' | 'sendPhoto' | 'editMessageMedia' | 'editMessageReplyMarkup' | 'sendVideo' | 'deleteMessage' | 'sendMediaGroup' | 'getFile' | 'token'>;
 const photoId = (m: { photo?: Array<{ file_id: string }> }): string => m.photo?.at(-1)?.file_id ?? '';
 
 /** The card flow's Telegram calls. A rejected rich keyboard (colour, custom emoji) is retried plain, like everywhere else; "message not found" and "not modified" are answers, not errors. */
@@ -467,6 +467,8 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
   };
   const gone = (e: unknown) => e instanceof GrammyError && e.error_code === 400 && /not found|can't be edited|MESSAGE_ID_INVALID|message to edit/i.test(e.description);
   const kb = (buttons: Button[][] | undefined, r: boolean) => (buttons ? { reply_markup: markup(buttons, r, emoji) as InlineKeyboardMarkup } : {});
+  // decision 82: the caption's end is a text link (its offsets are UTF-16, as Telegram counts them)
+  const linked = (caption: string | undefined, link: CaptionLink | undefined) => (caption && link && caption.endsWith(link.text) ? { caption_entities: [{ type: 'text_link' as const, offset: caption.length - link.text.length, length: link.text.length, url: link.url }] } : {});
   return {
     async sendText(chatId, text, buttons) {
       const m = await rich(buttons, text, (r) => api.sendMessage(chatId, text, { ...(r && entitiesOf(text, emoji).length ? { entities: entitiesOf(text, emoji) } : {}), ...kb(buttons, r) }));
@@ -482,13 +484,24 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
         throw e;
       }
     },
-    async sendPhoto(chatId, bytes, caption, buttons) {
-      const m = await rich(buttons, caption, (r) => api.sendPhoto(chatId, new InputFile(bytes, 'card.png'), { ...(caption ? { caption } : {}), ...kb(buttons, r) }));
+    async sendPhoto(chatId, bytes, caption, buttons, link) {
+      const m = await rich(buttons, caption, (r) => api.sendPhoto(chatId, new InputFile(bytes, 'card.png'), { ...(caption ? { caption } : {}), ...linked(caption, link), ...kb(buttons, r) }));
       return { messageId: m.message_id, fileId: photoId(m) };
     },
-    async editPhoto(chatId, messageId, bytes, caption, buttons) {
+    async sendPhotoById(chatId, fileId, caption, buttons) {
+      const m = await rich(buttons, caption, (r) => api.sendPhoto(chatId, fileId, { ...(caption ? { caption } : {}), ...kb(buttons, r) }));
+      return m.message_id;
+    },
+    async editButtons(chatId, messageId, buttons) {
       try {
-        const m = await rich(buttons, caption, (r) => api.editMessageMedia(chatId, messageId, { type: 'photo', media: new InputFile(bytes, 'card.png'), ...(caption ? { caption } : {}) }, kb(buttons, r)));
+        await rich(buttons, undefined, (r) => api.editMessageReplyMarkup(chatId, messageId, kb(buttons, r)));
+      } catch (e) {
+        if (!(e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description))) throw e;
+      }
+    },
+    async editPhoto(chatId, messageId, bytes, caption, buttons, link) {
+      try {
+        const m = await rich(buttons, caption, (r) => api.editMessageMedia(chatId, messageId, { type: 'photo', media: new InputFile(bytes, 'card.png'), ...(caption ? { caption } : {}), ...linked(caption, link) }, kb(buttons, r)));
         return { fileId: typeof m === 'object' ? photoId(m) : '' };
       } catch (e) {
         if (e instanceof GrammyError && e.error_code === 400 && /not modified/i.test(e.description)) return { fileId: '' };   // the same picture again: the old one stays
@@ -496,8 +509,8 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
         throw e;
       }
     },
-    async sendVideo(chatId, bytes, caption, buttons) {
-      const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
+    async sendVideo(chatId, bytes, caption, buttons, link) {
+      const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), ...linked(caption, link), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
       return m.message_id;
     },
     async sendAlbum(chatId, items) {

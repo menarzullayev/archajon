@@ -17,6 +17,8 @@ export interface GreetingPort {
 export interface CardRequest { name: string; recipientKind: string; language: string; design: string; style: string; wish: string; mark: boolean; signature?: string | null | undefined; outPath: string }
 /** The collage of the three lettering styles on one design, with the recipient's name (ARCHA.64 K6). */
 export interface CardFontsRequest { name: string; design: string; language: string; outPath: string }
+/** decision 82: the 12 designs as numbered thumbnails (the premium ones with their Stars price). */
+export interface CardDesignsRequest { designs: Array<{ id: string; premium: boolean }>; stars: number; outPath: string }
 /** ARCHA.61: the chat card, drawn on the server. */
 export interface CardPort {
   /** A PNG of the finished card. */
@@ -27,6 +29,8 @@ export interface CardPort {
   preview(req: CardRequest): Promise<{ frames: number; fps: number }>;
   /** A PNG with the three lettering styles written with the name. */
   fonts(req: CardFontsRequest): Promise<void>;
+  /** A PNG of the 12 designs with their numbers (no words: one picture for every language). */
+  designs(req: CardDesignsRequest): Promise<void>;
 }
 export interface Ports {
   llm: LlmPort;

@@ -44,6 +44,7 @@ export interface CardApi {
   startJob(userId: number, job:
     | { kind: 'card_image' | 'card_video' | 'card_preview'; params: { name: string; recipientKind: CardKind; language: string; design: CardDesign; style: CardStyle; wish: string; mark: boolean; signature: string | null }; key: string }
     | { kind: 'card_fonts'; params: { name: string; design: CardDesign; language: string }; key: string }
+    | { kind: 'card_designs'; params: Record<string, never>; key: string }
     | { kind: 'card_wish'; params: { recipientKind: CardKind; language: string }; key: string; free: boolean }): Promise<CardJobStart>;
   /** ARCHA.64 K3: the Stars invoice link of the small points pack for the full animation (8 Stars -> 2 points). */
   packInvoice(userId: number, pack: 'video' | 'portrait', lang: string): Promise<{ ok: true; link: string; stars: number } | { ok: false; error: 'UNAVAILABLE' }>;
@@ -57,15 +58,23 @@ export interface CardApi {
   file(userId: number, jobId: string): Promise<Uint8Array>;
 }
 
+/** decision 82: a caption whose end (the `text`) is a link to `url`. */
+export type CaptionLink = { text: string; url: string };
+
 /** The Telegram calls of the card flow: media and in-place edits. 403 -> BlockedError. */
 export interface CardTelegram {
   sendText(chatId: number, text: string, buttons?: Button[][]): Promise<number>;
   /** false when the message is gone or cannot be edited (the caller then sends a new one) */
   editText(chatId: number, messageId: number, text: string, buttons?: Button[][]): Promise<boolean>;
-  sendPhoto(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<{ messageId: number; fileId: string }>;
+  /** `link`: the end of the caption is a text link to that URL (decision 82) */
+  sendPhoto(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<{ messageId: number; fileId: string }>;
+  /** decision 82: a picture the bot already has on Telegram, by its file_id */
+  sendPhotoById(chatId: number, fileId: string, caption: string | undefined, buttons?: Button[][]): Promise<number>;
+  /** decision 82: only the keyboard of a message the bot sent changes */
+  editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;
   /** replaces the picture of a message the bot sent; null when that message is gone */
-  editPhoto(chatId: number, messageId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<{ fileId: string } | null>;
-  sendVideo(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][]): Promise<number>;
+  editPhoto(chatId: number, messageId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<{ fileId: string } | null>;
+  sendVideo(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<number>;
   deleteMessage(chatId: number, messageId: number): Promise<void>;
   /** ARCHA.64 K7: the sample pictures of the portrait styles, as one album (ids of its messages). */
   sendAlbum(chatId: number, items: Array<{ bytes: Uint8Array; caption?: string }>): Promise<number[]>;

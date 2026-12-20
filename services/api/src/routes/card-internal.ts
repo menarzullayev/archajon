@@ -29,6 +29,8 @@ export const CardJobBody = z.discriminatedUnion('kind', [
   /** ARCHA.64 K3: the free sample (3.5 s, watermarked) of the animation a person is about to buy */
   z.strictObject({ kind: z.literal('card_preview'), params: z.strictObject(Look), idempotencyKey: Key }),
   z.strictObject({ kind: z.literal('card_fonts'), params: z.strictObject({ name: Name, design: Look.design, language: Look.language }), idempotencyKey: Key }),
+  /** decision 82: the 12-design preview sheet: no params, free */
+  z.strictObject({ kind: z.literal('card_designs'), params: z.strictObject({}), idempotencyKey: Key }),
   /** `free`: the bot says this is one of the 3 free AI wishes of the day (the counter is the bot's); otherwise 1 point is charged. */
   z.strictObject({ kind: z.literal('card_wish'), params: z.strictObject({ recipientKind: Look.recipientKind, language: Look.language }), idempotencyKey: Key, free: z.boolean() }),
 ]);
@@ -168,7 +170,7 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     let b: z.infer<typeof CardJobBody>;
     try { b = CardJobBody.parse(JSON.parse(raw)); } catch { throw new ApiError(400, 'INVALID_BODY'); }
 
-    if (b.kind !== 'card_wish') {
+    if (b.kind !== 'card_wish' && b.kind !== 'card_designs') {
       // the name, the wish and the sign-off go through the same text blocklist as everything else people write
       const texts = b.kind === 'card_fonts' ? [b.params.name] : [b.params.name, b.params.wish, ...(b.params.signature ? [b.params.signature] : [])];
       for (const t of texts) {
@@ -177,13 +179,13 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
       }
     }
     const e = await entitlements(uid);
-    if (b.kind !== 'card_wish' && isPremiumDesign(b.params.design) && !ownedPremiumDesigns(e.items.map((i) => i.id)).includes(b.params.design)) throw new ApiError(403, 'DESIGN_LOCKED');
+    if (b.kind !== 'card_wish' && b.kind !== 'card_designs' && isPremiumDesign(b.params.design) && !ownedPremiumDesigns(e.items.map((i) => i.id)).includes(b.params.design)) throw new ApiError(403, 'DESIGN_LOCKED');
 
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`${b.kind === 'card_image' ? 'cj' : b.kind === 'card_fonts' ? 'cf' : 'cx'}:${uid}`}, 3600, ${b.kind === 'card_image' ? CARD_IMAGES_PER_HOUR : b.kind === 'card_fonts' ? CARD_FONTS_PER_HOUR : CARD_COSTLY_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
 
     // what it costs: a picture nothing; an animation 2 points (the first free, Pro unlimited: both decided by the ledger / here); an AI wish 1 point unless it is one of the free ones
-    const item = b.kind === 'card_image' || b.kind === 'card_fonts' || b.kind === 'card_preview' ? null : b.kind === 'card_video' ? (e.pro.active ? null : 'card_video') : b.free ? null : 'card_ai_wish';
+    const item = b.kind === 'card_image' || b.kind === 'card_fonts' || b.kind === 'card_preview' || b.kind === 'card_designs' ? null : b.kind === 'card_video' ? (e.pro.active ? null : 'card_video') : b.free ? null : 'card_ai_wish';
     return c.json(await startJob(deps, uid, b.kind, b.params, b.idempotencyKey, item), 202);
   });
 

@@ -126,6 +126,17 @@ describe('card handlers', () => {
     expect(calls.card).toMatchObject([['fonts', { name: 'Aziza', design: 'neon', language: 'tr' }]]);
     expect(readdirSync(join(dir, 'out')).filter((f) => f.endsWith('.tmp'))).toEqual([]);
   });
+  it('card_designs: a PNG named by the job id, drawn from the 12 designs with the Stars price; no params', async () => {
+    const { id, job, calls } = await run('card_designs', {});
+    expect(job.state).toBe('done');
+    expect(job.result).toMatchObject({ file: `out/${id}.png`, bytes: 3 });
+    expect(COST_MICRO_USD.card_designs).toBeGreaterThan(0);
+    const req = (calls.card[0] as unknown as [string, { designs: Array<{ id: string; premium: boolean }>; stars: number }])[1];
+    expect(req.designs).toHaveLength(12);
+    expect(req.designs.filter((d) => d.premium).map((d) => d.id)).toEqual(['gold', 'atlas', 'diamond', 'neon', 'aurora', 'suzani'].filter((id) => req.designs.some((d) => d.id === id && d.premium)));
+    expect(req.stars).toBe(12);
+    expect(() => parseParams('card_designs', { name: 'Aziza' })).toThrow(/invalid params/);
+  });
   it('card_wish: asks the language model for ONE wish for the kind (not a poem), stores the cleaned text', async () => {
     const ports = fakePorts();
     ports.ports.llm = { generate: async (r) => { ports.calls.llm.push(r); return { text: '  "Yangi yil muborak, aziz do\'stim!"\n' }; } };

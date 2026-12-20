@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AbsoluteFill, Audio, Img, continueRender, delayRender, interpolate, random, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
-import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, PREVIEW_WORD, STYLE_LABELS, TEXTS, type CardFontsProps, type CardProps, type CardStyle } from './brand.js';
+import { BRAND, CARD_LAYOUT, CARD_MARK, CARD_SHEET, PREVIEW_WORD, STYLE_LABELS, TEXTS, type CardDesignsProps, type CardFontsProps, type CardProps, type CardStyle } from './brand.js';
 
 // ---- fonts: subsets of Noto (Latin, Cyrillic, Arabic) and the brand fonts live in public/fonts; the stacks fall back script by script ----
 const FACES: Array<[string, string, string]> = [
@@ -96,6 +96,24 @@ export const CardFonts = (p: CardFontsProps) => {
           <div key={st} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
             <div style={{ color: BRAND.gold, fontFamily: WISH_FONT[st], fontSize: 32, fontWeight: 700 }}>{i + 1}. {labels[st]}</div>
             <div style={{ whiteSpace: 'nowrap', fontFamily: NAME_FONT[st].family, fontWeight: NAME_FONT[st].weight, fontSize: Math.min(100, nameSize(p.name, lay.width, st)), lineHeight: 1.25, color: BRAND.snow, textShadow: `0 0 28px ${BRAND.tealGlow}` }}>{p.name}</div>
+          </div>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** decision 82: the 12 designs as numbered thumbnails on one sheet; a premium one carries its Stars price. */
+export const CardDesigns = (p: CardDesignsProps) => {
+  useFonts();
+  return (
+    <AbsoluteFill style={{ background: BRAND.bg }}>
+      <div style={{ position: 'absolute', left: 50, top: 50, right: 50, bottom: 50, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gridTemplateRows: 'repeat(3, 1fr)', gap: 20 }}>
+        {p.designs.map((d, i) => (
+          <div key={d.id} style={{ position: 'relative', overflow: 'hidden', borderRadius: 18, boxShadow: `0 0 18px ${BRAND.tealGlow}` }}>
+            <Img src={staticFile(`designs/${d.id}.jpg`)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }} />
+            <div style={{ position: 'absolute', left: 12, top: 12, width: 64, height: 64, borderRadius: 32, background: BRAND.gold, color: '#1a1a1a', fontSize: 40, fontWeight: 700, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{i + 1}</div>
+            {d.premium ? <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: '10px 0', textAlign: 'center', background: 'rgba(0,0,0,0.62)', color: BRAND.gold, fontSize: 38, fontWeight: 700 }}>⭐ {p.stars}</div> : null}
           </div>
         ))}
       </div>

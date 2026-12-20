@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CARD_WISH_MAX } from '@archajon/shared';
+import { CARD_DESIGN_STARS, CARD_DESIGNS, CARD_WISH_MAX } from '@archajon/shared';
 import { PermanentError, parseParams, resolveInside, type JobKind } from './params.js';
 import type { Ports } from './ports.js';
 
@@ -96,6 +96,17 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
         return { result: { file: o.rel, bytes: (await stat(o.final)).size, frames, videoFps: fps, renderMs: ms() } };
       } finally {
         await rm(tmp, { force: true });
+      }
+    }
+    case 'card_designs': {
+      parseParams('card_designs', job.params);
+      const o = outPaths(mediaDir, job.id, 'png');
+      try {
+        await ports.card.designs({ designs: CARD_DESIGNS.map((d) => ({ id: d.id, premium: d.premium })), stars: CARD_DESIGN_STARS, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };
+      } finally {
+        await rm(o.tmp, { force: true });
       }
     }
     case 'card_fonts': {
