@@ -41,7 +41,7 @@ begin
     select t.amount from ledger.points_transfers t where t.from_user = p_from and t.day = (now() at time zone 'UTC')::date
     union all
     select g.amount from ledger.gift_links g where g.from_user = p_from and g.day = (now() at time zone 'UTC')::date) s;
-  if v_sent + p_amount > 50 then raise exception 'AJ_TRANSFER_DAILY_LIMIT' using errcode = 'AJ009'; end if;
+  if (v_sent + p_amount) > 50 then raise exception 'AJ_TRANSFER_DAILY_LIMIT' using errcode = 'AJ009'; end if;
   insert into ledger.accounts(user_id) values (least(p_from, p_to)), (greatest(p_from, p_to)) on conflict do nothing;
   perform 1 from ledger.accounts where user_id in (p_from, p_to) order by user_id for update;
   select e.balance, e.duplicate into v_bal, v_dup from ledger.apply_entry(p_from, -p_amount, 'transfer_out', p_to::text, p_key || ':out') e;
@@ -69,7 +69,7 @@ begin
     select t.amount from ledger.points_transfers t where t.from_user = p_from and t.day = (now() at time zone 'UTC')::date
     union all
     select g.amount from ledger.gift_links g where g.from_user = p_from and g.day = (now() at time zone 'UTC')::date) s;
-  if v_sent + p_amount > 50 then raise exception 'AJ_TRANSFER_DAILY_LIMIT' using errcode = 'AJ009'; end if;
+  if (v_sent + p_amount) > 50 then raise exception 'AJ_TRANSFER_DAILY_LIMIT' using errcode = 'AJ009'; end if;
   insert into ledger.accounts(user_id) values (p_from) on conflict do nothing;
   select e.balance into v_bal from ledger.apply_entry(p_from, -p_amount, 'gift_hold', p_code, p_key || ':hold') e;
   insert into ledger.gift_links(code, from_user, amount, key, expires_at) values (p_code, p_from, p_amount, p_key, v_exp);

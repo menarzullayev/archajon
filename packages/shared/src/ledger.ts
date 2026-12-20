@@ -76,7 +76,7 @@ export const TransferRequest = z.strictObject({
   amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100),
 });
 // decision 92 A: gift links. Points are held at creation, paid to the first other person who claims, returned to the sender when unclaimed (7 days).
-export const GiftCreateRequest = z.strictObject({ fromUserId: z.number().int().positive(), amount: z.number().int().min(1).max(50), idempotencyKey: z.string().min(8).max(100) });
+export const GiftCreateRequest = z.strictObject({ fromUserId: z.number().int().positive(), amount: z.number().int().positive().max(50), idempotencyKey: z.string().min(8).max(100) });
 export type GiftCreateRequest = z.infer<typeof GiftCreateRequest>;
 export const GiftCreateResponse = z.object({ code: z.string().regex(/^[A-Za-z0-9_-]{12}$/), expiresAt: z.string(), balance: z.number().int().min(0), duplicate: z.boolean() });
 export type GiftCreateResponse = z.infer<typeof GiftCreateResponse>;
