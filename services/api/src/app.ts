@@ -32,6 +32,7 @@ import { registerDaily } from './routes/daily.ts';
 import { registerInbox } from './routes/inbox.ts';
 import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
+import { registerSocial } from './routes/social.ts';
 import { registerJobs } from './routes/jobs.ts';
 import { registerLanding } from './routes/landing.ts';
 import { registerLegal } from './routes/legal.ts';
@@ -319,6 +320,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerLeaderboard(app, deps);
   registerContent(app, deps);
   registerContentReports(app, deps);
+  registerSocial(app, deps);
   registerAccount(app, deps);
   registerModeration(app, deps);
   registerSecrets(app, deps);

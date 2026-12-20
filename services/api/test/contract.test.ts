@@ -40,7 +40,7 @@ describe('response contract', () => {
     await reset(env);
     await env.admin`delete from core.group_members`;
     await seedQuestions(env, 30);
-    const owner = await mkUser(env, 1, 'Owner', 'samarqand'); const guest = await mkUser(env, 2, 'Guest', 'samarqand'); await mkUser(env, 3, 'Third');
+    const owner = await mkUser(env, 1, 'Owner', 'samarqand'); const guest = await mkUser(env, 2, 'Guest', 'samarqand'); const third = await mkUser(env, 3, 'Third');
     const staff = await mkUser(env, 9, 'Mod');
     await env.admin`insert into core.admin_users(user_id, role) values (9, 'moderator')`;
 
@@ -260,6 +260,38 @@ describe('response contract', () => {
     await hit('post', '/v1/me/notifications/read', { token: owner });
     const oneItem = (await call(env, 'GET', '/v1/me/notifications', { token: owner })).json.items[0].id;
     await hit('post', '/v1/me/notifications/:id/read', { token: owner, path: { id: oneItem } });
+
+    // B3 social graph (owner=1, guest=2, third=3): requests, friends, blocks, invite links, team roles
+    await hit('post', '/v1/me/friend-requests', { token: owner, body: { userId: 2 } });
+    await hit('post', '/v1/me/friend-requests/:userId/accept', { token: guest, path: { userId: '1' } });
+    await hit('get', '/v1/me/friends', { token: owner });
+    await hit('post', '/v1/me/friend-requests', { token: owner, body: { userId: 3 } });
+    await hit('post', '/v1/me/friend-requests/:userId/decline', { token: third, path: { userId: '1' } });
+    await hit('post', '/v1/me/friend-requests', { token: guest, body: { userId: 3 } });
+    await hit('delete', '/v1/me/friend-requests/:userId', { token: guest, path: { userId: '3' } });
+    await hit('post', '/v1/me/blocks', { token: owner, body: { userId: 3 } });
+    await hit('get', '/v1/me/blocks', { token: owner });
+    await hit('delete', '/v1/me/blocks/:userId', { token: owner, path: { userId: '3' } });
+    await hit('delete', '/v1/me/friends/:userId', { token: owner, path: { userId: '2' } });
+    const linkA = await hit('post', '/v1/me/invite-links', { token: owner, body: { source: 'story' } });
+    const linkB = await hit('post', '/v1/me/invite-links', { token: owner, body: { source: 'qr', expiresInDays: 7 } });
+    await hit('get', '/v1/me/invite-links', { token: owner });
+    await hit('get', '/v1/invite', { token: guest, query: `?code=${linkA.json.code}` });
+    await hit('post', '/v1/invite/accept', { token: guest, body: { code: linkA.json.code } });
+    await hit('post', '/v1/me/invite-links/revoke', { token: owner, body: { code: linkB.json.code } });
+    const team = await hit('post', '/v1/teams', { token: owner, body: { title: 'Sinf' } });
+    const teamPath = { id: team.json.id };
+    await hit('get', '/v1/me/teams', { token: owner });
+    await hit('get', '/v1/teams/:id', { token: owner, path: teamPath });
+    const tinv = await hit('post', '/v1/teams/:id/invites', { token: owner, path: teamPath, body: {} });
+    await hit('get', '/v1/teams/:id/invites', { token: owner, path: teamPath });
+    await hit('post', '/v1/team-invites/join', { token: guest, body: { code: tinv.json.code } });
+    await hit('patch', '/v1/teams/:id/members/:userId', { token: owner, path: { ...teamPath, userId: '2' }, body: { role: 'admin' } });
+    await hit('post', '/v1/team-invites/join', { token: third, body: { code: tinv.json.code } });
+    await hit('delete', '/v1/teams/:id/members/:userId', { token: owner, path: { ...teamPath, userId: '3' } });
+    await hit('get', '/v1/teams/:id/leaderboard', { token: owner, path: teamPath });
+    await hit('post', '/v1/teams/:id/leave', { token: guest, path: teamPath });
+    await hit('delete', '/v1/teams/:id', { token: owner, path: teamPath });
 
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });

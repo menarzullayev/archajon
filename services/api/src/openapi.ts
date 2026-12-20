@@ -18,6 +18,7 @@ import { Action, Appeal, Decision, ListQuery } from './routes/moderation.ts';
 import { ReportBody } from './routes/content.ts';
 import { AgeBody, ConsentBody } from './routes/consent.ts';
 import { ContentReportBody } from './routes/content-reports.ts';
+import { SOCIAL_OPS } from './routes/social.ts';
 import { JobBody, JobsQuery } from './routes/jobs.ts';
 import { NotificationPrefs } from './routes/inbox.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
@@ -261,6 +262,7 @@ const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
 
 export const OPS: Op[] = [
+  ...SOCIAL_OPS,
   { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
   { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'AGE_RESTRICTED'), ...E(429, 'RATE_LIMITED') } },
