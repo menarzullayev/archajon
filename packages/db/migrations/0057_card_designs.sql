@@ -1,7 +1,7 @@
--- 0046 decision 82: the 12-design preview sheet of the card flow. Job kind card_designs (no params: the designs and their Stars price are the shared constants), free (no ledger item), a picture nothing.
--- The kind check and jobs.enqueue are rewritten as in 0045, with card_designs added; nothing else changes.
+-- 0057 decision 82: the 12-design preview sheet of the card flow. Job kind card_designs (no params: the designs and the Stars price are shared constants), free, a picture nothing.
+-- Based on the current definitions (0045_card_ai_portrait.sql is the last one that defines jobs.enqueue and jobs_kind_check; 0046..0056 do not touch them); only card_designs is added.
 
-alter table jobs.jobs drop constraint jobs_kind_check;
+alter table jobs.jobs drop constraint if exists jobs_kind_check;
 alter table jobs.jobs add constraint jobs_kind_check check (kind in ('ai_image','ai_video','greeting_video','poem','card_image','card_video','card_wish','card_fonts','card_preview','card_portrait','card_designs'));
 
 create or replace function jobs.enqueue(p_user bigint, p_kind text, p_params jsonb, p_idempotency_key text, p_spend_key text default null, p_id uuid default gen_random_uuid())
