@@ -20,7 +20,6 @@ import { useToast } from './Toast.tsx';
 import { ChoiceRow } from './Option.tsx';
 import { Sheet } from './Sheet.tsx';
 import { MusicPanel } from './AudioControls.tsx';
-import { useToast } from './Toast.tsx';
 
 // The buttons of the home screen (owner decisions 18-23, 2026-12-19): two columns over the top of the tree.
 // Left: sound effects, music (a tune picker), language (a quick sheet). Right: profile photo + points (profile / wallet), notifications,
@@ -96,7 +95,6 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
   const qc = useQueryClient();
   const sfxMuted = useSfxMuted();
   const musicMuted = useMuted();
-  const toast = useToast();
   const balance = useBalance(ready);
   const daily = useDaily(ready);
   const inbox = useInbox(ready);
