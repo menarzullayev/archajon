@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { formatDate } from '../i18n/format.ts';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -58,7 +59,7 @@ describe('decision 87: account status (Hisob holati)', () => {
     expect(await screen.findByText("Hisobingga cheklov qo'yilgan")).toBeTruthy();
     expect(screen.getByText('Spam yuborish')).toBeTruthy();
     expect(screen.getByText('Muddatsiz')).toBeTruthy();
-    expect(screen.getByText(new Date('2026-12-10T10:00:00Z').toLocaleDateString())).toBeTruthy();
+    expect(screen.getByText(formatDate('2026-12-10T10:00:00Z', 'uz'))).toBeTruthy();   // decision 90: the app language and the day first
     expect(screen.getByText("Hozir faqat apellyatsiya yuborish va shaxsiy ma'lumotlaringni yuklab olish mumkin.")).toBeTruthy();
     const send = screen.getByRole('button', { name: 'Apellyatsiya yuborish' }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);

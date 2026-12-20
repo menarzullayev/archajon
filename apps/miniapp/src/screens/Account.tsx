@@ -258,7 +258,7 @@ export function About() {
 type Restriction = { id: number; kind: string; reason: string; expiresAt: string | null; createdAt: string; appealStatus: string | null };
 
 function RestrictionFacts({ a }: { a: Restriction }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <dl data-name="blocked.action-facts" className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
       <dt className="text-muted">{t('uiFactReason')}</dt><dd className="m-0 text-end font-semibold">{a.reason}</dd>
