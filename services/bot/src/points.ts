@@ -1,5 +1,5 @@
 // ARCHA.62: the points screens in the chat. Every screen EDITS the message the button was pressed on (a caption when it is the first message's
-// animation), so the chat never fills up; "‹ Orqaga" goes one level up, the home screen goes back to /start. Money is the ledger's: the bot
+// animation), so the chat never fills up; "← Orqaga" goes one level up, the home screen goes back to /start. Money is the ledger's: the bot
 // only asks the API (PointsPort) and shows the answer. Texts are in shared i18n (7 languages).
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';

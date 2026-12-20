@@ -200,7 +200,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'deleteMessage' | 'setChatMenuButton'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -272,9 +272,11 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
         mapError(e);
       }
     },
-    async editMessage(chatId, messageId, text, buttons, media) {
+    async editMessage(chatId, messageId, text, buttons, media, opts) {
+      // owner 2026-12-20: a heading line (the language list's "Tilni tanla") is bold
+      const bold = opts?.boldFirstLine ? [{ type: 'bold' as const, offset: 0, length: text.split('\n')[0]!.length }] : [];
       const edit = (rich: boolean) => {
-        const entities = rich ? entitiesOf(text, emoji) : [];
+        const entities = [...bold, ...(rich ? entitiesOf(text, emoji) : [])];
         const reply_markup = markup(buttons, rich, emoji) as InlineKeyboardMarkup;
         return media
           ? api.editMessageCaption(chatId, messageId, { caption: text, ...(entities.length ? { caption_entities: entities } : {}), reply_markup })
@@ -291,6 +293,25 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
           try { await edit(false); return true; } catch (e2) { if (notModified(e2)) return true; if (!(e2 instanceof GrammyError && e2.error_code === 400)) mapError(e2); }
         }
         return false;   // 400: message too old, not found or not editable
+      }
+    },
+    async editAnimation(chatId, messageId, animation, caption, buttons) {
+      const edit = (rich: boolean) => {
+        const entities = rich ? entitiesOf(caption, emoji) : [];
+        return api.editMessageMedia(chatId, messageId, {
+          type: 'animation', media: animation.startsWith('file:') ? new InputFile(animation.slice(5)) : animation,
+          caption, ...(entities.length ? { caption_entities: entities } : {}),
+        }, { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup });
+      };
+      const fileOf = (m: unknown) => (typeof m === 'object' && m !== null && 'animation' in m ? (m as { animation?: { file_id?: string } }).animation?.file_id : undefined);
+      try {
+        return fileOf(await edit(true));
+      } catch (e) {
+        if (!(e instanceof GrammyError && e.error_code === 400)) mapError(e);
+        if (hasRich(buttons, emoji) || entitiesOf(caption, emoji).length > 0) {
+          try { return fileOf(await edit(false)); } catch (e2) { if (!(e2 instanceof GrammyError && e2.error_code === 400)) mapError(e2); }
+        }
+        return false;
       }
     },
     async deleteMessage(chatId, messageId) {

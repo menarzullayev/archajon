@@ -158,7 +158,10 @@ export interface TelegramPort {
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;
   /** ARCHA.58: replaces the text (or, for a media message, the caption) and the buttons of a message the bot sent. false = Telegram refuses (too old, not found): the caller sends a new message. */
-  editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean): Promise<boolean>;
+  editMessage(chatId: number, messageId: number, text: string, buttons: Button[][], media: boolean, opts?: { boldFirstLine?: boolean }): Promise<boolean>;
+  /** Owner 2026-12-20: replaces the animation of the first message (the language's banner) with its caption and buttons.
+   *  Resolves to the new file_id when known; false = Telegram refuses (too old, not found). */
+  editAnimation?(chatId: number, messageId: number, animation: string, caption: string, buttons: Button[][]): Promise<string | void | false>;
   /** ARCHA.58: removes a message the bot sent (the /lang menu's "Yopish"); a message that is already gone is not an error. */
   deleteMessage(chatId: number, messageId: number): Promise<void>;
   /** ARCHA.62 B2: a one-time reply keyboard whose only button is Telegram's own friend picker; the answer arrives as a `users_shared` message carrying `requestId`. */

@@ -652,7 +652,7 @@ export const kk: Record<Key, string> = {
   btnLangMenu: "🌐 Тіл: {lang}",
   menuButton: "Шыршам",
   menuButtonNew: "Шырша жасау",
-  btnBack: "‹ Артқа",
+  btnBack: "← Артқа",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "Сәлем, {name}! 🎄",
   startPlayers: "👥 Қазірдің өзінде {n} адам ойнады",

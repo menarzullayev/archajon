@@ -652,7 +652,7 @@ export const tg: Record<Key, string> = {
   btnLangMenu: "🌐 Забон: {lang}",
   menuButton: "Арчаи ман",
   menuButtonNew: "Арча сохтан",
-  btnBack: "‹ Бозгашт",
+  btnBack: "← Бозгашт",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "Салом, {name}! 🎄",
   startPlayers: "👥 Аллакай {n} нафар бозӣ кард",

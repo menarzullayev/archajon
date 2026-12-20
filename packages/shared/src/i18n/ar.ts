@@ -650,7 +650,7 @@ export const ar: Record<Key, string> = {
   btnLangMenu: "🌐 اللغة: {lang}",
   menuButton: "شجرتي",
   menuButtonNew: "اصنع شجرة",
-  btnBack: "‹ رجوع",
+  btnBack: "→ رجوع",
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "مرحبًا، {name}! 🎄",
   startPlayers: "👥 لعب {n} شخصًا بالفعل",

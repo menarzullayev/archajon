@@ -44,7 +44,7 @@ describe('entry and shape of every screen', () => {
     pts.homeAnswer = { ...pts.homeAnswer, pro: { active: false, until: null } };
   });
 
-  it('every inner screen has "‹ Orqaga" (home) and the invite button; the screens are short enough for a caption (1024)', async () => {
+  it('every inner screen has "← Orqaga" (home) and the invite button; the screens are short enough for a caption (1024)', async () => {
     reset();
     for (const d of ['pts:spend', 'pts:packs', 'pts:send', 'pts:mar', 'pts:rate:g:1', 'pts:rate:i:1', 'pts:rules']) {
       await h.deliver(press(person(), d));
