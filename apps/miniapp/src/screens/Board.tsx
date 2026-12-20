@@ -1,6 +1,7 @@
 import '../styles/lazy.css';
 import * as Radio from '@radix-ui/react-radio-group';
-import { useState } from 'react';
+import { Crown } from '@phosphor-icons/react';
+import { useState, type CSSProperties } from 'react';
 import { useBoard, type Category, type Period } from '../api/hooks.ts';
 import { useNavigate } from 'react-router';
 import { useMe } from '../api/hooks.ts';
@@ -15,45 +16,54 @@ import { BootError, EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
 
 const PERIODS: [Period, Key][] = [['today', 'uiPeriodToday'], ['week', 'uiPeriodWeek'], ['all', 'uiPeriodAll']];
 const CATEGORIES: [Category, Key][] = [['points', 'uiCatPoints'], ['gifts', 'uiCatGifts'], ['friends', 'uiScopeFriends'], ['region', 'uiScopeRegion']];
-const TAB = 'press min-h-12 min-w-0 flex-1 truncate rounded-full px-2 text-sm font-bold text-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-ink';
+// the period is one glass segmented control (Letters' pattern); the category is glass chips (owner decision 36)
+const TAB = 'press min-h-11 min-w-0 flex-1 truncate rounded-full px-2 font-heading text-sm font-bold text-muted data-[state=checked]:bg-accent data-[state=checked]:text-accent-ink';
+const CHIP = 'glass-chip press inline-flex min-h-11 items-center rounded-full px-4 font-heading text-sm font-bold text-muted';
+/** The podium's top edges: gold is the accent token; silver and bronze have no token. */
+const MEDAL = ['var(--c-accent)', '#cfd8dc', '#cd7f32'] as const;
+/** Rows come in one after another (capped, so a long board does not wait). */
+const rowIn = (i: number): CSSProperties => ({ animationDelay: `${Math.min(i, 6) * 60}ms` });
 
 type Data = NonNullable<ReturnType<typeof useBoard>['data']>;
 type Entry = Data['entries'][number];
 
-/** Top three on a podium (2-1-3, as in Stitch 32), the rest as rows. Fewer than three: rows only. */
+/** Top three on a podium (2-1-3, as in Stitch 32), the rest as glass rows. Fewer than three: rows only. */
 function Rows({ entries, category }: { entries: Entry[]; category: Category }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const score = (e: Entry) => (category === 'gifts' ? t('uiGiftsN', { n: e.guessCount }) : t('uiBaubles', { n: e.guessCount }));
   const open = (e: Entry) => { if (!e.isMe) navigate(`/g/${e.treeId}`); };
   const who = (e: Entry) => (e.isMe ? t('uiYou') : e.ownerName);
-  const row = (e: Entry) => (
-    <li key={e.treeId} className="list-none">
+  const row = (e: Entry, i: number) => (
+    <li key={e.treeId} className="page-in list-none" style={rowIn(i)}>
       <button type="button" disabled={e.isMe} onClick={() => open(e)}
-        className={`flex min-h-row w-full items-center gap-3 rounded-(--radius-base) p-3 text-start ${e.isMe ? 'border-2 border-accent bg-surface-2' : 'press bg-surface'}`}>
-        <span className="w-6 shrink-0 text-center font-heading text-base font-bold text-muted">{e.rank}</span>
+        className={`press glass-panel flex min-h-row w-full items-center gap-3 p-3 text-start ${e.isMe ? 'rank-me' : ''}`}>
+        <span className="w-7 shrink-0 text-center font-heading text-lg font-black text-muted">{e.rank}</span>
         <BaubleAvatar name={e.ownerName} slot={e.rank} size={40} />
         <span className="min-w-0 flex-1 truncate">{e.title} <span className="text-muted">· {who(e)}</span></span>
-        <span className="shrink-0 font-heading text-sm font-bold text-accent-text">{score(e)}</span>
+        <span className="shrink-0 font-heading text-sm font-black text-accent-text">{score(e)}</span>
       </button>
     </li>
   );
   if (entries.length < 3) return <ol className="m-0 flex flex-col gap-2 p-0">{entries.map(row)}</ol>;
   const [first, second, third] = entries as [Entry, Entry, Entry];
-  const slot = (e: Entry, h: string, size: number) => (
-    <li key={e.treeId} className="flex min-w-0 flex-1 list-none flex-col items-center justify-end gap-2">
+  // pos: 0 = first, 1 = second, 2 = third (the medal colour of the pedestal's top edge)
+  const slot = (e: Entry, h: string, size: number, pos: number) => (
+    <li key={e.treeId} className="page-in flex min-w-0 flex-1 list-none flex-col items-center justify-end gap-2" style={rowIn(pos)}>
+      {pos === 0 && <Crown size={22} weight="duotone" aria-hidden className="text-accent-text" />}
       <BaubleAvatar name={e.ownerName} slot={e.rank} size={size} />
-      <div className={`flex w-full flex-col items-center justify-center gap-1 rounded-(--radius-base) px-1 text-center ${h} ${e.isMe ? 'border-2 border-accent bg-surface-2' : 'bg-surface'}`}>
-        <span className="font-heading text-lg font-bold text-accent-text">{e.rank}</span>
+      <div className={`glass-panel flex w-full flex-col items-center justify-center gap-1 px-1 py-3 text-center ${h} ${e.isMe ? 'rank-me' : ''}`}
+        style={e.isMe ? undefined : { borderTopColor: MEDAL[pos], borderTopWidth: 3 }}>
+        <span className="font-heading text-2xl leading-none font-black">{e.rank}</span>
         <span className="w-full truncate text-sm font-semibold">{who(e)}</span>
-        <span className="text-sm font-bold text-accent-text">{score(e)}</span>
+        <span className="font-heading text-sm font-black text-accent-text">{score(e)}</span>
       </div>
     </li>
   );
   return (
     <>
-      <ol className="m-0 mt-3 flex items-end gap-2 p-0">{slot(second, 'min-h-24', 52)}{slot(first, 'min-h-32', 64)}{slot(third, 'min-h-20', 52)}</ol>
-      <ol start={4} className="m-0 flex flex-col gap-2 p-0">{entries.slice(3).map(row)}</ol>
+      <ol className="m-0 mt-3 flex items-end gap-2 p-0">{slot(second, 'min-h-24', 52, 1)}{slot(first, 'min-h-32', 64, 0)}{slot(third, 'min-h-20', 52, 2)}</ol>
+      <ol start={4} className="m-0 flex flex-col gap-2 p-0">{entries.slice(3).map((e, i) => row(e, i + 3))}</ol>
     </>
   );
 }
@@ -64,11 +74,11 @@ function MyRank({ me, category }: { me: NonNullable<Data['me']>; category: Categ
   const text = me.treeId === null ? t('uiRankNoTree') : !me.listed ? t('uiRankUnlisted') : me.rank === null ? t('uiRankNone')
     : `${t('uiRankOf', { rank: me.rank })} · ${category === 'gifts' ? t('uiGiftsN', { n: me.score }) : t('uiBaubles', { n: me.score })}`;
   return (
-    <section aria-label={t('uiYourRank')} className="sticky bottom-16 z-10 flex items-center gap-3 rounded-(--radius-base) border-2 border-accent bg-surface-2 p-3 shadow-sheet">
+    <section aria-label={t('uiYourRank')} className="glass-panel glass-panel-strong rank-me sticky bottom-16 z-10 flex items-center gap-3 p-3">
       <BaubleAvatar name={me.title ?? t('uiYou')} slot={me.rank ?? 0} size={44} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <h2 className="m-0 text-sm font-semibold text-muted">{t('uiYourRank')}</h2>
-        <p data-testid="my-rank" className="m-0 font-heading text-base font-bold">{text}</p>
+        <p data-testid="my-rank" className="m-0 font-heading text-base font-black">{text}</p>
       </div>
     </section>
   );
@@ -88,17 +98,17 @@ export function Board() {
   return (
     <>
       <Screen title={t('uiLeaderboard')}>
-        <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} className="flex gap-1 rounded-full bg-surface p-1">
+        <Radio.Root value={period} onValueChange={(v) => setPeriod(v as Period)} aria-label={t('uiPeriodLabel')} className="glass-chip flex gap-1 rounded-full p-1">
           {PERIODS.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
         </Radio.Root>
-        <Radio.Root value={category} onValueChange={(v) => setCategory(v as Category)} aria-label={t('uiCategoryLabel')} className="flex gap-1 rounded-full bg-surface p-1">
-          {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} className={TAB}>{t(k)}</Radio.Item>)}
+        <Radio.Root value={category} onValueChange={(v) => setCategory(v as Category)} aria-label={t('uiCategoryLabel')} className="flex flex-wrap gap-2">
+          {CATEGORIES.map(([v, k]) => <Radio.Item key={v} value={v} className={CHIP}>{t(k)}</Radio.Item>)}
         </Radio.Root>
         <div className="flex items-center justify-between gap-2 text-sm text-muted">
           <span data-testid="board-updated">{updated}</span>
           <button type="button" onClick={() => setHow(true)} className="press min-h-12 px-2 font-semibold text-accent-text underline">{t('uiBoardHow')}</button>
         </div>
-        {category === 'region' && me.data && !me.data.region && <Button variant="ghost" icon="globe" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
+        {category === 'region' && me.data && !me.data.region && <Button variant="ghost" icon="globe" className="glass-chip" onClick={() => navigate('/region')}>{t('uiRegionPickCta')}</Button>}
         {board.isPending ? <Skeleton rows={5} /> : board.error ? <ErrorState error={board.error} onRetry={() => void board.refetch()} /> : board.data!.entries.length === 0 ? <EmptyState text={t('uiBoardEmpty')} /> : (
           <Rows entries={board.data!.entries} category={category} />
         )}

@@ -59,3 +59,17 @@
 .gold-disc { background: radial-gradient(circle, color-mix(in oklab, var(--c-accent) 34%, transparent) 0%, transparent 70%); }
 .glass-panel.pack-best { border-color: var(--c-accent); box-shadow: var(--look-panel-shadow), 0 0 24px var(--c-glow); }
 .glass-sheet { background: var(--look-panel-bg-strong); border: var(--look-panel-border); -webkit-backdrop-filter: blur(var(--look-panel-blur)); backdrop-filter: blur(var(--look-panel-blur)); }
+/* Leaderboard, achievements and region picker (owner decision 36, Tungi sehr). Unlayered like the glass classes in index.css:
+   a layered utility (border-2, border-accent, bg-accent) would lose to a glass border or background. */
+.night-cover { background: var(--look-sky-bg); }
+/* a glass row that can be picked: 2 px border always (no jump), gold when checked (Radix item) or pressed (aria-pressed) */
+.glass-panel.glass-pick { border: 2px solid transparent; }
+.glass-panel.glass-pick[data-state='checked'], .glass-panel.glass-pick[aria-pressed='true'], .glass-panel.rank-me { border-color: var(--c-accent); box-shadow: 0 0 22px var(--c-glow), var(--look-panel-shadow); }
+/* the caller's own row: gold, 2 px (the board's row in the list and the pinned rank) */
+.glass-panel.rank-me { border-width: 2px; border-style: solid; }
+/* a glass chip that is chosen turns gold (segmented filters and the zone list) */
+.glass-chip[data-state='checked'], .glass-chip[aria-pressed='true'] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-accent-contrast); box-shadow: 0 0 18px var(--c-glow); }
+/* a gold glow under an icon: the earned badge and the trophy hero */
+.reward-disc { background: radial-gradient(circle, color-mix(in oklab, var(--c-accent) 34%, transparent) 0%, transparent 70%); }
+/* an earned achievement tile: gold edge and glow */
+.glass-panel.achv-got { border-color: var(--c-accent); box-shadow: 0 0 22px var(--c-glow), var(--look-panel-shadow); }

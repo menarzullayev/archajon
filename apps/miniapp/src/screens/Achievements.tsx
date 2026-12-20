@@ -1,5 +1,6 @@
 import '../styles/lazy.css';
-import { useState } from 'react';
+import { Diamond, LockKey, Star, TreeEvergreen, Trophy, type Icon as PhosphorIcon } from '@phosphor-icons/react';
+import { useState, type CSSProperties } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { useMyTree } from '../api/hooks.ts';
 import { ApiFailure } from '../api/errors.ts';
@@ -8,30 +9,33 @@ import { store } from '../state/storage.ts';
 import { TrophyArt } from '../ui/art.tsx';
 import { Authed, Back } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
-import { Card } from '../ui/Card.tsx';
-import { Icon, type IconName } from '../ui/icons.tsx';
+import { Icon } from '../ui/icons.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
 
 const LEVELS: Level[] = ['plain', 'silver', 'gold', 'diamond'];
-const ICON: Record<Level, IconName> = { plain: 'tree', silver: 'star', gold: 'trophy', diamond: 'sparkles' };
+// one Phosphor duotone icon per level (decision 36): the tree, the star, the trophy, the diamond
+const ICON: Record<Level, PhosphorIcon> = { plain: TreeEvergreen, silver: Star, gold: Trophy, diamond: Diamond };
 /** The last level the user saw celebrated; a higher level shows the celebration once. */
 const SEEN_KEY = 'archajon.level-seen';
+/** Each tile comes in a little after the one above (capped, so the grid does not wait). */
+const rowIn = (i: number): CSSProperties => ({ animationDelay: `${Math.min(i, 6) * 60}ms` });
 
-/** One achievement tile: unlocked tiles show the level icon, locked ones show friends so far out of the threshold. */
-function Tile({ l, current, n }: { l: Level; current: Level; n: number }) {
+/** One achievement tile: an earned level glows gold with its icon; a locked one is dimmed behind a lock and shows friends so far out of the threshold. */
+function Tile({ l, current, n, index }: { l: Level; current: Level; n: number; index: number }) {
   const { t } = useI18n();
   const got = LEVELS.indexOf(l) <= LEVELS.indexOf(current);
+  const Glyph = got ? ICON[l] : LockKey;
   return (
-    <li className="list-none">
-      <Card tone={got ? 'raised' : 'outline'} className="flex h-full flex-col items-center gap-2 p-3 text-center">
-        <span className={`grid h-14 w-14 place-items-center rounded-full border-2 ${got ? 'border-accent text-accent-text' : 'border-line text-muted'}`}>
-          <Icon name={got ? ICON[l] : 'lock'} size={28} />
+    <li className="page-in list-none" style={rowIn(index)}>
+      <div className={`glass-panel flex h-full flex-col items-center gap-2 p-3 text-center ${got ? 'achv-got' : ''}`}>
+        <span className={`grid h-16 w-16 place-items-center rounded-full ${got ? 'reward-disc border-2 border-accent text-accent-text' : 'border border-line text-muted'}`}>
+          <Glyph size={got ? 34 : 26} weight="duotone" aria-hidden className={got ? undefined : 'opacity-70'} />
         </span>
         <span className="font-heading font-bold">{t(LEVEL_KEYS[l])}</span>
-        <span className="text-sm text-muted">{got ? t('uiAchUnlocked') : `${n}/${LEVEL_AT[l as Exclude<Level, 'plain'>]}`}</span>
-      </Card>
+        <span className={`text-sm ${got ? 'font-bold text-accent-text' : 'text-muted'}`}>{got ? t('uiAchUnlocked') : `${n}/${LEVEL_AT[l as Exclude<Level, 'plain'>]}`}</span>
+      </div>
     </li>
   );
 }
@@ -40,7 +44,7 @@ function Tile({ l, current, n }: { l: Level; current: Level; n: number }) {
 function LevelCelebration({ level, n, onClose }: { level: Level; n: number; onClose: () => void }) {
   const { t } = useI18n();
   return (
-    <section role="dialog" aria-modal="true" aria-label={t('uiAchCongrats')} className="fixed inset-0 z-50 flex flex-col items-center gap-5 overflow-y-auto bg-surface p-6 text-center text-ink">
+    <section role="dialog" aria-modal="true" aria-label={t('uiAchCongrats')} className="night-cover fixed inset-0 z-50 flex flex-col items-center gap-5 overflow-y-auto p-6 text-center text-ink">
       <div className="flex w-full justify-end">
         <button type="button" onClick={onClose} aria-label={t('uiClose')} className="press grid min-h-12 min-w-12 place-items-center">
           <Icon name="close" />
@@ -48,10 +52,10 @@ function LevelCelebration({ level, n, onClose }: { level: Level; n: number; onCl
       </div>
       <TrophyArt className="h-40 w-40" />
       <p className="m-0 text-sm font-bold uppercase tracking-wide text-accent-text">{t('uiAchCongrats')}</p>
-      <h2 className="m-0 font-heading text-3xl font-bold">{t('uiAchNewLevel', { level: t(LEVEL_KEYS[level]) })}</h2>
+      <h2 className="m-0 font-heading text-3xl font-black">{t('uiAchNewLevel', { level: t(LEVEL_KEYS[level]) })}</h2>
       <p className="m-0 text-muted">{t('uiAchCelebrateBody', { n })}</p>
-      <Card className="w-full"><LevelProgress count={n} /></Card>
-      <Button onClick={onClose}>{t('uiContinue')}</Button>
+      <section className="glass-panel w-full p-4"><LevelProgress count={n} /></section>
+      <Button variant="accent" onClick={onClose}>{t('uiContinue')}</Button>
     </section>
   );
 }
@@ -67,11 +71,13 @@ function Body() {
   const d = tree.data!, level = asLevel(d.level), n = d.guessCount;
   const fresh = level !== 'plain' && LEVELS.indexOf(level) > LEVELS.indexOf(asLevel(store.get(SEEN_KEY) ?? 'plain'));
   if (fresh && !dismissed) return <LevelCelebration level={level} n={n} onClose={() => { store.set(SEEN_KEY, level); setDismissed(true); }} />;
+  const earned = LEVELS.indexOf(level) + 1;
   return (
-    <Screen align="center" title={t('uiAchTitle')} art={<TrophyArt className="mt-2 h-28 w-28" />} hint={t('uiLevelNow', { level: t(LEVEL_KEYS[level]) })}>
-      <LevelProgress count={n} />
+    <Screen align="center" title={t('uiAchTitle')} art={<span aria-hidden className="reward-disc grid h-24 w-24 place-items-center rounded-full text-accent-text"><Trophy size={46} weight="duotone" /></span>} hint={t('uiLevelNow', { level: t(LEVEL_KEYS[level]) })}>
+      <p className="m-0 font-heading text-3xl leading-none font-black text-accent-text"><span className="ltr-iso" data-testid="achievements-count">{earned}/{LEVELS.length}</span></p>
+      <section className="glass-panel w-full p-4"><LevelProgress count={n} /></section>
       <ul className="m-0 grid w-full grid-cols-2 gap-3 p-0">
-        {LEVELS.map((l) => <Tile key={l} l={l} current={level} n={n} />)}
+        {LEVELS.map((l, i) => <Tile key={l} l={l} current={level} n={n} index={i} />)}
       </ul>
     </Screen>
   );
