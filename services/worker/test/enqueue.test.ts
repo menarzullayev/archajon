@@ -63,7 +63,7 @@ describe('jobs.enqueue: the door the API uses', () => {
     // ARCHA.61: the chat card (all 7 languages, 7 kinds, 12 designs, 3 lettering styles)
     ['card_image', CARD], ['card_video', { ...CARD, design: 'atlas', style: 'bold', language: 'ar', recipientKind: 'beloved', mark: false }], ['card_image', { ...CARD, wish: 'w'.repeat(300), name: 'n'.repeat(32) }],
     ['card_image', { ...CARD, design: 'suzani', signature: 'Hurmat bilan, Ali' }], ['card_video', { ...CARD, design: 'neon', signature: null }], ['card_image', { ...CARD, signature: 'x'.repeat(63) }],
-    ['card_fonts', { name: 'Aziza', design: 'diamond', language: 'ar' }], ['card_preview', { ...CARD, design: 'neon', signature: 'Hurmat bilan, Ali' }], ['card_preview', CARD],
+    ['card_fonts', { name: 'Aziza', design: 'diamond', language: 'ar' }], ['card_designs', {}], ['card_preview', { ...CARD, design: 'neon', signature: 'Hurmat bilan, Ali' }], ['card_preview', CARD],
     ['card_portrait', { prompt: 'a portrait', inputPath: 'sf-1-a.jpg' }], ['card_portrait', { prompt: 'x'.repeat(500), inputPath: 'a'.repeat(260) }],
     ['card_wish', { recipientKind: 'family', language: 'tr' }], ['card_wish', { recipientKind: 'colleague', language: 'ar' }],
   ] as const;
@@ -79,7 +79,7 @@ describe('jobs.enqueue: the door the API uses', () => {
     ['card_image', { ...CARD, name: '' }], ['card_image', { ...CARD, name: 'n'.repeat(33) }], ['card_image', { ...CARD, wish: '' }], ['card_image', { ...CARD, wish: 'w'.repeat(301) }],
     ['card_image', { ...CARD, mark: 'yes' }], ['card_image', { ...CARD, mark: undefined }], ['card_video', { ...CARD, extra: 1 }], ['card_video', { name: 'Ali' }],
     ['card_image', { ...CARD, signature: '' }], ['card_image', { ...CARD, signature: 'x'.repeat(64) }], ['card_image', { ...CARD, signature: 5 }],
-    ['card_fonts', { name: 'Aziza', design: 'comic', language: 'uz' }], ['card_fonts', { name: '', design: 'neon', language: 'uz' }], ['card_fonts', { name: 'Aziza', design: 'neon', language: 'fr' }],
+    ['card_designs', { name: 'Aziza' }], ['card_fonts', { name: 'Aziza', design: 'comic', language: 'uz' }], ['card_fonts', { name: '', design: 'neon', language: 'uz' }], ['card_fonts', { name: 'Aziza', design: 'neon', language: 'fr' }],
     ['card_fonts', { name: 'Aziza', design: 'neon', language: 'uz', style: 'bold' }], ['card_fonts', { name: 'Aziza', design: 'neon', language: 'uz', wish: 'x' }], ['card_fonts', { name: 'Aziza', language: 'uz' }],
     ['card_preview', { ...CARD, design: 'comic' }], ['card_preview', { ...CARD, extra: 1 }], ['card_preview', { name: 'Ali' }], ['card_preview', { ...CARD, mark: 'yes' }],
     ['card_portrait', { prompt: 'a portrait' }], ['card_portrait', { inputPath: 'a.jpg' }], ['card_portrait', { prompt: '', inputPath: 'a.jpg' }], ['card_portrait', { prompt: 'x'.repeat(501), inputPath: 'a.jpg' }],
@@ -95,7 +95,7 @@ describe('jobs.enqueue: the door the API uses', () => {
       expect(await sqlState(enq(uid(), kind, params)), JSON.stringify([kind, params]).slice(0, 80)).toBe('AJ020');
       expect(() => parseParams(kind as JobKind, params), JSON.stringify([kind, params]).slice(0, 80)).toThrow('invalid params');
     }
-    expect(Object.keys(ParamSchemas).sort()).toEqual(['ai_image', 'ai_video', 'card_fonts', 'card_image', 'card_portrait', 'card_preview', 'card_video', 'card_wish', 'greeting_video', 'poem']);
+    expect(Object.keys(ParamSchemas).sort()).toEqual(['ai_image', 'ai_video', 'card_designs', 'card_fonts', 'card_image', 'card_portrait', 'card_preview', 'card_video', 'card_wish', 'greeting_video', 'poem']);
   });
   it('structural refusals: unknown kind, bad user, bad key, params that are not an object, oversized params', async () => {
     const ok = { prompt: 'x', language: 'uz' };

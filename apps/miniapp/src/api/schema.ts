@@ -11156,6 +11156,11 @@ export interface operations {
                     idempotencyKey: string;
                 } | {
                     /** @constant */
+                    kind: "card_designs";
+                    params: Record<string, never>;
+                    idempotencyKey: string;
+                } | {
+                    /** @constant */
                     kind: "card_wish";
                     params: {
                         /** @enum {string} */

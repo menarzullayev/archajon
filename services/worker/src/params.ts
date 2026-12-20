@@ -36,6 +36,8 @@ export const ParamSchemas = {
   /** ARCHA.64 K7: the AI portrait: the same params and the same provider as ai_image, a kind of its own so that the chat bot (not a push) tells the person */
   card_portrait: z.strictObject({ prompt: Prompt, inputPath: InputPath }),
   card_fonts: z.strictObject({ name: Name, design: z.enum(CARD_DESIGN_IDS), language: Language }),
+  /** decision 82: the 12-design preview sheet; no params (the designs and their prices are the constants of the shared package) */
+  card_designs: z.strictObject({}),
 } as const;
 
 export type JobKind = keyof typeof ParamSchemas;

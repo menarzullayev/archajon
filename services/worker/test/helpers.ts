@@ -37,6 +37,7 @@ export function fakePorts(o: { fail?: string; llmDelayMs?: number } = {}): { por
       still: async (r) => { calls.card.push(['still', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
       preview: async (r) => { calls.card.push(['preview', r]); needsVideoExt(r.outPath); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 105, fps: 30 }; },
       fonts: async (r) => { calls.card.push(['fonts', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
+      designs: async (r) => { calls.card.push(['designs', r]); writeFileSync(r.outPath, 'PNG'); maybeFail(); },
       video: async (r) => { calls.card.push(['video', r]); needsVideoExt(r.outPath); writeFileSync(r.outPath, 'MP4'); maybeFail(); return { frames: 180, fps: 30 }; },
     },
   };

@@ -63,6 +63,10 @@ export const PREVIEW_WORD: Record<GreetingProps['language'], string> = { uz: 'NA
 export const CARD_PREVIEW = { id: 'CardPreview', width: 360, height: 540, fps: 30, durationInFrames: 105 } as const;
 export const CARD_FONTS = { id: 'CardFonts', width: 1024, height: 1536, fps: 30, durationInFrames: 1 } as const;
 export const CARD_FONTS_DEFAULTS: CardFontsProps = { name: 'Aziza', design: 'classic', language: 'uz' };
+/** decision 82: the preview sheet of the 12 designs: numbered thumbnails, premium ones with their Stars price (the same for every language: no words in it). */
+export type CardDesignsProps = { designs: Array<{ id: string; premium: boolean }>; stars: number };
+export const CARD_DESIGNS_SHEET = { id: 'CardDesigns', width: 1200, height: 1400, fps: 30, durationInFrames: 1 } as const;
+export const CARD_DESIGNS_DEFAULTS: CardDesignsProps = { designs: [{ id: 'classic', premium: false }, { id: 'gold', premium: true }], stars: 12 };
 /** The names under the three samples of the collage (the same words as the style buttons of the bot). */
 export const STYLE_LABELS: Record<GreetingProps['language'], Record<CardStyle, string>> = {
   uz: { classic: 'Klassik', script: "Qo'lyozma", bold: 'Oddiy' }, ru: { classic: 'Классика', script: 'Рукопись', bold: 'Простой' }, en: { classic: 'Classic', script: 'Handwriting', bold: 'Plain' },
