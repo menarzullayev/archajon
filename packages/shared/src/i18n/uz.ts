@@ -19,7 +19,7 @@ export const uz = {
   nPaymentRefunded: "↩️ To'loving qaytarildi (Telegram Stars). Savoling bo'lsa, /paysupport ga yoz.",
   nModRestrict: "⚠️ Moderator qarori senga nisbatan qo'llandi. Rozi bo'lmasang, e'tiroz bildirishing mumkin.", nModRelief: '✅ Oldingi qaror bekor qilindi.',
   nAppealAccepted: "✅ E'tirozing qabul qilindi. Qaror bekor qilindi.", nAppealRejected: "E'tirozing ko'rib chiqildi, ammo qaror o'z kuchida qoldi.",
-  nExportReady: "📦 Ma'lumotlaring tayyor. Yuklab olish havolasi 7 kun amal qiladi.", nExportFailed: "❌ Ma'lumotlarni tayyorlab bo'lmadi. Keyinroq qayta so'ra.",
+  nExportReady: "📦 Ma'lumotlaring tayyor. Faylni olish uchun Ma'lumotlarim'ga kir va «Botga yuborish»ni bos.", nExportFailed: "❌ Ma'lumotlarni tayyorlab bo'lmadi. Keyinroq qayta so'ra.",
   nLettersOpened: "🎄 Yangi yil bilan! Maktublar qutisi ochildi. Maktublar soni: {n}.", btnOpenWishes: "🎁 Maktublarni ochish",
   nGiftReceived: "🎁 Archangga sovg'a keldi!", nGuessReceived: "🎯 Kimdir archangga taxmin qildi. Natijani ko'r.",
   nJobDone: '✨ Buyurtmang tayyor.', nJobFailed: "❌ Buyurtmani bajarib bo'lmadi. Ballaring qaytariladi.", btnDecision: "📋 Qarorni ko'rish", btnYourData: "📦 Ma'lumotlarim",

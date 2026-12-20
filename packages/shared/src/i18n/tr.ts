@@ -20,7 +20,7 @@ export const tr: Record<Key, string> = {
   nPaymentRefunded: "↩️ Ödemeniz iade edildi (Telegram Yıldızı). Sorularınız için: /paysupport.",
   nModRestrict: "⚠️ Bir moderatör kararı sizi ilgilendiriyor. Katılmıyorsanız itiraz edebilirsiniz.", nModRelief: "✅ Önceki karar geri alındı.",
   nAppealAccepted: "✅ İtirazınız kabul edildi: karar geri alındı.", nAppealRejected: "İtirazınız incelendi: karar geçerliliğini koruyor.",
-  nExportReady: "📦 Verileriniz hazır. İndirme bağlantısı 7 gün geçerlidir.", nExportFailed: "❌ Verileriniz hazırlanamadı. Lütfen daha sonra tekrar isteyin.",
+  nExportReady: "📦 Verileriniz hazır. Dosyayı almak için Verilerim'e girin ve «Bota gönder» düğmesine basın.", nExportFailed: "❌ Verileriniz hazırlanamadı. Lütfen daha sonra tekrar isteyin.",
   nLettersOpened: "🎄 Yeni yılınız kutlu olsun! Mektup kutunuz açıldı. Mektup sayısı: {n}.", btnOpenWishes: "🎁 Mektupları aç",
   nGiftReceived: "🎁 Ağacınıza bir hediye geldi!", nGuessReceived: "🎯 Biri sizin testinizi çözdü. Sonucu görün.",
   nJobDone: "✨ Siparişiniz hazır.", nJobFailed: "❌ Sipariş tamamlanamadı. Puanlarınız iade edilecek.", btnDecision: "📋 Kararı gör", btnYourData: "📦 Verilerim",

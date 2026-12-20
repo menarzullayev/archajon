@@ -20,7 +20,7 @@ export const en: Record<Key, string> = {
   nPaymentRefunded: '↩️ Your payment was refunded (Telegram Stars). Questions: /paysupport.',
   nModRestrict: '⚠️ A moderator decision concerns you. If you disagree, you can appeal it.', nModRelief: '✅ The earlier decision was reversed.',
   nAppealAccepted: '✅ Your appeal was accepted: the decision was reversed.', nAppealRejected: 'Your appeal was reviewed: the decision stands.',
-  nExportReady: '📦 Your data is ready. The download link works for 7 days.', nExportFailed: '❌ We could not prepare your data. Please request it again later.',
+  nExportReady: '📦 Your data is ready. To get the file, open My data and tap “Send to the bot”.', nExportFailed: '❌ We could not prepare your data. Please request it again later.',
   nLettersOpened: "🎄 Happy New Year! Your letter box is open. Letters: {n}.", btnOpenWishes: "🎁 Open the letters",
   nGiftReceived: '🎁 Your tree received a gift!', nGuessReceived: '🎯 Someone took your quiz. See the result.',
   nJobDone: '✨ Your order is ready.', nJobFailed: '❌ The order could not be completed. Your points will be returned.', btnDecision: '📋 View the decision', btnYourData: '📦 My data',
