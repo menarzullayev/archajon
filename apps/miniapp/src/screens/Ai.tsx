@@ -24,6 +24,7 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { ChipGroup, IndeterminateBar, useElapsed } from './ai/parts.tsx';
+import { fmtDate } from './letters/letters.ts';
 
 type Kind = 'poem' | 'ai_image' | 'ai_video' | 'greeting_video';
 type JobState = 'queued' | 'running' | 'done' | 'failed';
@@ -306,7 +307,7 @@ export function AiHistory() {
                     <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold">{t(k.label)}</span>
-                      <span className="block text-sm text-muted">{new Date(j.createdAt).toLocaleDateString(lang, { day: 'numeric', month: 'short' })}</span>
+                      <span className="block text-sm text-muted">{fmtDate(lang, j.createdAt)}</span>
                     </span>
                     <Chip>{t(STATE_KEY[j.state])}</Chip>
                   </button>
