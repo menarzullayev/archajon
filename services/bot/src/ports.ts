@@ -131,8 +131,9 @@ export class BlockedError extends Error {
 export interface TelegramPort {
   /** `silent`: Bot API disable_notification (no sound or vibration on the phone). */
   sendMessage(chatId: number, text: string, buttons?: Button[][], opts?: { silent?: boolean }): Promise<void>;
-  /** ARCHA.32 first message: an animation (file_id or https URL) with the text as caption. */
-  sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<void>;
+  /** ARCHA.32 first message: an animation (file_id, https URL or `file:<local path>`, uploaded) with the text as caption.
+   *  Resolves to Telegram's file_id of the sent animation when the transport knows it. */
+  sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<string | void>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;

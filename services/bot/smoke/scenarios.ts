@@ -35,7 +35,7 @@ function harness(ctx: SmokeCtx, o: { animation?: string | undefined } = {}) {
   const tg: TelegramPort = {
     ...ctx.tg,
     sendMessage: wrap('sendMessage', (_c: number, text: string, buttons?: Button[][]) => ({ method: 'sendMessage', text, buttons }), (c, x, b) => ctx.tg.sendMessage(c, x, b)),
-    sendAnimation: wrap('sendAnimation', (_c: number, animation: string, text: string, buttons?: Button[][]) => ({ method: 'sendAnimation', animation, text, buttons }), (c, a, x, b) => ctx.tg.sendAnimation(c, a, x, b)),
+    sendAnimation: wrap('sendAnimation', (_c: number, animation: string, text: string, buttons?: Button[][]) => ({ method: 'sendAnimation', animation, text, buttons }), (c, a, x, b) => ctx.tg.sendAnimation(c, a, x, b).then(() => undefined)),
     // ARCHA.58: an edit is recorded as 'editMessageText' (also for a caption); a refusal (too old) is an answer, not a failure
     editMessage: async (c: number, m: number, text: string, buttons: Button[][], media: boolean) => { calls.push({ method: 'editMessageText', text, buttons }); return ctx.tg.editMessage(c, m, text, buttons, media); },
     answerCallbackQuery: wrap('answerCallbackQuery', (_id: string, text?: string) => ({ method: 'answerCallbackQuery', ...(text ? { text } : {}) }), (id, x) => ctx.tg.answerCallbackQuery(id, x)),

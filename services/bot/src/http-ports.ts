@@ -221,19 +221,18 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
     async sendAnimation(chatId, animation, caption, buttons) {
       const send = (rich: boolean) => {
         const entities = rich ? entitiesOf(caption, emoji) : [];
-        return api.sendAnimation(chatId, animation, {
+        return api.sendAnimation(chatId, animation.startsWith('file:') ? new InputFile(animation.slice(5)) : animation, {
           caption,
           ...(entities.length ? { caption_entities: entities } : {}),
           ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
         });
       };
       try {
-        await send(true);
+        return (await send(true)).animation?.file_id;
       } catch (e) {
         if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(caption, emoji).length > 0)) {
           try {
-            await send(false);
-            return;
+            return (await send(false)).animation?.file_id;
           } catch (e2) {
             mapError(e2);
           }

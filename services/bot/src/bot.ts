@@ -14,6 +14,7 @@ import { aliasCommands } from './commands.js';
 import type { AdminPort } from './admin-port.js';
 import { cardPaidNotice, registerCard } from './card.js';
 import type { CardDeps } from './card-ports.js';
+import type { BannerStore } from './banner.js';
 
 export interface BotDeps {
   token: string;
@@ -34,6 +35,8 @@ export interface BotDeps {
   drafts?: DraftPort;
   /** ARCHA.32: Telegram file_id or https URL of the first-message animation. Absent: text only. */
   startAnimation?: string;
+  /** Owner 2026-12-20: the per-language, per-day brand banners (bannerStore over START_BANNER_DIR); used before startAnimation. */
+  banners?: BannerStore;
   /** ARCHA.62: the points screens in the chat (home, spend, buy, send, marathon, rating, rules). Absent: "🎯 Ballarim" opens the Mini App wallet as before. */
   points?: PointsPort;
   /** ARCHA.30 A2: the owner's admin commands and buttons. Absent: the admin tools do not exist in this bot. */
@@ -213,7 +216,7 @@ export function createBot(d: BotDeps): Bot {
    * ARCHA.57: the text opens with "Salom, <name>!", may end with the players count (> 1 000) and the days to New Year; the menu is the same for everybody.
    * The API is asked at most twice (700 ms each); if it is slow or down the person simply gets the pitch, never an error.
    */
-  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][]; howMain: Button; hasTree: boolean }> {
+  async function startView(ctx: Context, l: Lang): Promise<{ text: string; buttons: Button[][]; howMain: Button; hasTree: boolean; days: number | null }> {
     const uid = ctx.from?.id;
     let body = t(l, 'startPitch');
     // owner 2026-12-20: the button that starts the game is green (success), alone in the first row
@@ -248,19 +251,24 @@ export function createBot(d: BotDeps): Bot {
     const days = daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
     if (days !== null) extra.push(tn(l, 'startCountdown', days).replace('{n}', String(days)));
     if (extra.length) lines.push('', ...extra);
-    return { text: lines.join('\n'), buttons: menu(l, main), howMain, hasTree: !!tree };
+    return { text: lines.join('\n'), buttons: menu(l, main), howMain, hasTree: !!tree, days };
   }
   /** The first message (private chat): the state-aware text and buttons, as the animation's caption when one is configured. */
   async function sendFirst(ctx: Context, l: Lang) {
-    const { text, buttons, hasTree } = await startView(ctx, l);
+    const { text, buttons, hasTree, days } = await startView(ctx, l);
     const chatId = ctx.chat!.id;
     // the menu button left of the composer: "Make a tree" until the person has one, then "My tree", in their language; cosmetic, so a failure is ignored
     void d.tg.setMenuButton(chatId, t(l, hasTree ? 'menuButton' : 'menuButtonNew'), app()).catch(() => {});
-    if (d.startAnimation) {
+    const banner = d.banners?.pick(l, days) ?? null;
+    const animation = banner?.animation ?? d.startAnimation;
+    if (animation) {
       try {
-        return await d.tg.sendAnimation(chatId, d.startAnimation, text, buttons);
+        const fileId = await d.tg.sendAnimation(chatId, animation, text, buttons);
+        if (banner && !banner.cached && fileId) d.banners!.remember(banner.key, fileId);   // later sends reuse the upload
+        return;
       } catch (e) {
         if (e instanceof BlockedError) throw e;
+        if (banner?.cached) d.banners!.forget(banner.key);   // a stale file_id: the next send uploads the file again
         // the animation is a nice-to-have: any other failure falls back to the text-only message
       }
     }
