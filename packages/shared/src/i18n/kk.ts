@@ -430,7 +430,7 @@ export const kk: Record<Key, string> = {
   uiScreenModeAll: 'Барлық жерде',
   uiScreenModeOff: 'Өшірулі',
   uiThemeLabel: "Жарық тақырып",
-  uiLangNote: "Сұрақтар тілі: uz, ru, en. Қалғанында сұрақтар өзбекше.",
+  uiLangNote: "Сұрақтар таңдалған қолданба тілінде көрсетіледі; барлық 7 тіл қолдау табады.",
   uiDataTitle: "Деректерім",
   uiExportReq: "Деректерді экспорттау",
   uiExportReady: "Дайын",

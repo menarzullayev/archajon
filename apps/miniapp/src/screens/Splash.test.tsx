@@ -112,7 +112,8 @@ describe('Splash (owner decision 45)', () => {
     expect(router.state.location.pathname).toBe('/'); // boot done, animation still playing
     act(() => { loader.resolveDone?.(); });
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
-    expect(loader.disposeCalls).toBe(1);
+    // the router's pathname changes before React unmounts Splash, and the unmount cleanup (dispose) runs later still: wait for it
+    await waitFor(() => expect(loader.disposeCalls).toBe(1));
   });
 
   it('a tap anywhere skips the rest of the animation once boot is done (and disposes it)', async () => {
@@ -122,7 +123,7 @@ describe('Splash (owner decision 45)', () => {
     expect(router.state.location.pathname).toBe('/');
     fireEvent.click(screen.getByRole('status'));
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
-    expect(loader.disposeCalls).toBe(1);
+    await waitFor(() => expect(loader.disposeCalls).toBe(1));
   });
 
   it('a tap while boot is still pending navigates as soon as boot finishes', async () => {

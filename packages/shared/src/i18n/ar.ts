@@ -428,7 +428,7 @@ export const ar: Record<Key, string> = {
   uiScreenModeAll: 'في كل مكان',
   uiScreenModeOff: 'متوقف',
   uiThemeLabel: "المظهر الفاتح",
-  uiLangNote: "لغات الأسئلة: uz, ru, en. اللغات الأخرى تعرض الأسئلة بالأوزبكية.",
+  uiLangNote: "تُعرض الأسئلة بلغة التطبيق التي تختارها، وتُدعم اللغات السبع جميعها.",
   uiDataTitle: "بياناتي",
   uiExportReq: "تصدير بياناتي",
   uiExportReady: "جاهز",

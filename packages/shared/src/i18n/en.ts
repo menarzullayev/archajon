@@ -431,7 +431,7 @@ export const en: Record<Key, string> = {
   uiScreenModeAll: 'Everywhere',
   uiScreenModeOff: 'Off',
   uiThemeLabel: "Light theme",
-  uiLangNote: "Question languages: uz, ru, en. Other languages show Uzbek questions.",
+  uiLangNote: "Questions are shown in the app language you choose; all 7 languages are supported.",
   uiDataTitle: "My data",
   uiExportReq: "Export my data",
   uiExportReady: "Ready",

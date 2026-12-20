@@ -27,6 +27,8 @@ function Tile({ l, current, n, index }: { l: Level; current: Level; n: number; i
   const { t } = useI18n();
   const got = LEVELS.indexOf(l) <= LEVELS.indexOf(current);
   const Glyph = got ? ICON[l] : LockKey;
+  // a locked tile never shows more friends than its goal, even when the level lags the count (the screen said "5/3")
+  const goal = LEVEL_AT[l as Exclude<Level, 'plain'>];
   return (
     <li className="page-in list-none" style={rowIn(index)}>
       <div className={`glass-panel flex h-full flex-col items-center gap-2 p-3 text-center ${got ? 'achv-got' : ''}`}>
@@ -34,7 +36,7 @@ function Tile({ l, current, n, index }: { l: Level; current: Level; n: number; i
           <Glyph size={got ? 34 : 26} weight="duotone" aria-hidden className={got ? undefined : 'opacity-70'} />
         </span>
         <span className="font-heading font-bold">{t(LEVEL_KEYS[l])}</span>
-        <span className={`text-sm ${got ? 'font-bold text-accent-text' : 'text-muted'}`}>{got ? t('uiAchUnlocked') : `${n}/${LEVEL_AT[l as Exclude<Level, 'plain'>]}`}</span>
+        <span className={`text-sm ${got ? 'font-bold text-accent-text' : 'text-muted'}`}>{got ? t('uiAchUnlocked') : `${Math.min(n, goal)}/${goal}`}</span>
       </div>
     </li>
   );
