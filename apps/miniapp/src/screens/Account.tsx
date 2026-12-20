@@ -1,6 +1,6 @@
 import '../styles/lazy.css';
-import * as Radio from '@radix-ui/react-radio-group';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { CaretRight, Coins, Database, EnvelopeSimple, FileText, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, TreeEvergreen, Trash, Trophy } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
@@ -20,12 +20,11 @@ import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Card } from '../ui/Card.tsx';
 import { Icon } from '../ui/icons.tsx';
-import { ChoiceRow } from '../ui/Option.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
-import { ConfirmDialog, DangerButton, Group, NativeButtonRow, NavRow, ROW, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -38,37 +37,43 @@ export function Profile() {
   return (
     <Authed>
       <Screen title={t('uiProfileHubTitle')}>
+        {/* the hero (owner decision 36): the person's initial avatar, the name, and the points as a big gold number in a gold-lit chip */}
         <Q q={me}>{(m) => (
-          <header className="flex items-center gap-3">
-            <BaubleAvatar name={m.firstName} slot={m.id} size={56} />
-            <div className="min-w-0 flex-1">
-              <p className="m-0 truncate font-heading text-h4 font-bold">{m.firstName}</p>
-              <p className="m-0 truncate text-sm text-muted">{[m.username && `@${m.username}`, m.region && regionKey(m.region) && t(regionKey(m.region)!)].filter(Boolean).join(' · ') || t('uiYourId', { id: m.id })}</p>
-            </div>
+          <section className="glass-panel page-in flex flex-col gap-4 p-4">
+            <header className="flex items-center gap-3">
+              <BaubleAvatar name={m.firstName} slot={m.id} size={56} />
+              <div className="min-w-0 flex-1">
+                <p className="m-0 truncate font-heading text-h4 font-bold">{m.firstName}</p>
+                <p className="m-0 truncate text-sm text-muted">{[m.username && `@${m.username}`, m.region && regionKey(m.region) && t(regionKey(m.region)!)].filter(Boolean).join(' · ') || t('uiYourId', { id: m.id })}</p>
+              </div>
+            </header>
             {/* Stitch 53 level chip ("Kumush daraja") is not shown: the API has no level field yet. */}
-            <Q q={balance}>{(b) => <span className="shrink-0 rounded-full bg-surface px-3 py-2 font-heading font-bold tabular-nums">{t('uiAiCost', { n: b.balance })}</span>}</Q>
-          </header>
+            <Q q={balance}>{(b) => (
+              <div className="glass-chip flex items-center gap-3 rounded-(--radius-base) px-4 py-3">
+                <span aria-hidden className="gold-disc flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-accent-text"><Coins size={28} weight="duotone" /></span>
+                <p className="m-0 min-w-0 font-heading text-3xl leading-none font-black text-accent-text tabular-nums">{t('uiAiCost', { n: b.balance })}</p>
+              </div>
+            )}</Q>
+          </section>
         )}</Q>
-        <Group>
+        <GlassGroup>
           {/* SLOT language (P1): a language row fits here; today it is the Settings page */}
-          <NavRow icon="globe" label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings')} />
-          <NavRow icon="globe" label={t('uiRegionTitle')} onClick={() => navigate('/region')} />
+          <NavRow icon={GlobeHemisphereWest} label={t('uiLanguage')} value={LANG_NAMES[lang]} onClick={() => navigate('/settings')} />
+          <NavRow icon={MapPin} label={t('uiRegionTitle')} onClick={() => navigate('/region')} />
           <SoundRow />
           {/* SLOT theme (P1): a theme row fits here; the dark/light segment is below */}
           <ThemeRow />
-        </Group>
-        <Group>
-          <NavRow icon="store" label={t('uiWalletTitle')} onClick={() => navigate('/wallet')} />
-          <NavRow icon="sparkles" label={t('uiAiTitle')} onClick={() => navigate('/ai')} />
-          <NavRow icon="trophy" label={t('uiAchTitle')} onClick={() => navigate('/achievements')} />
-          <NavRow icon="copy" label={t('uiDataTitle')} onClick={() => navigate('/data')} />
-          <NavRow icon="mail" label={t('uiHelpTitle')} onClick={() => navigate('/help')} />
-          <NavRow icon="link" label={t('uiAboutTitle')} onClick={() => navigate('/about')} />
-          <NavRow icon="lock" label={t('uiBlockedTitle')} onClick={() => navigate('/blocked')} />
-        </Group>
-        <Group>
-          <NavRow icon="alert" danger label={t('uiDeleteAccount')} onClick={() => navigate('/data')} />
-        </Group>
+        </GlassGroup>
+        <GlassGroup>
+          <NavRow icon={Storefront} label={t('uiWalletTitle')} onClick={() => navigate('/wallet')} />
+          <NavRow icon={Sparkle} label={t('uiAiTitle')} onClick={() => navigate('/ai')} />
+          <NavRow icon={Trophy} label={t('uiAchTitle')} onClick={() => navigate('/achievements')} />
+          <NavRow icon={Database} label={t('uiDataTitle')} onClick={() => navigate('/data')} />
+          <NavRow icon={Question} label={t('uiHelpTitle')} onClick={() => navigate('/help')} />
+          <NavRow icon={Info} label={t('uiAboutTitle')} onClick={() => navigate('/about')} />
+          <NavRow icon={LockKey} label={t('uiBlockedTitle')} onClick={() => navigate('/blocked')} />
+        </GlassGroup>
+        <NavRow icon={Trash} danger label={t('uiDeleteAccount')} onClick={() => navigate('/data')} />
       </Screen>
     </Authed>
   );
@@ -85,18 +90,21 @@ export function Settings() {
     <Authed>
       <Back />
       <Screen title={t('uiSettingsTitle')}>
-        <h2 className="text-h4">{t('uiLanguage')}</h2>
-        <Radio.Root value={lang} onValueChange={(v) => pick(v as Lang)} aria-label={t('uiLanguage')} className="flex flex-col gap-2">
-          {LANGS.map((l) => <ChoiceRow key={l} value={l} leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</ChoiceRow>)}
-        </Radio.Root>
-        <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
-        <Group>
-          <NavRow icon="palette" label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} />
-          <SoundRow />
+        {/* the appearance first, the workshop row (the Archa's look) highlighted; then the language; then the sound (owner decision 36) */}
+        <GlassGroup>
+          <NavRow icon={Palette} highlight label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} />
           <NativeButtonRow />
           <ScreenModeRow />
           <ThemeRow />
-        </Group>
+        </GlassGroup>
+        <h2 className="text-h4">{t('uiLanguage')}</h2>
+        <GlassChoiceGroup label={t('uiLanguage')} value={lang} onValueChange={(v) => pick(v as Lang)}>
+          {LANGS.map((l) => <GlassChoice key={l} value={l} leading={<LangFlag lang={l} />}>{LANG_NAMES[l]}</GlassChoice>)}
+        </GlassChoiceGroup>
+        <p className="m-0 text-sm text-muted">{t('uiLangNote')}</p>
+        <GlassGroup>
+          <SoundRow />
+        </GlassGroup>
       </Screen>
     </Authed>
   );
@@ -128,17 +136,17 @@ export function DataScreen() {
       <Back />
       <Screen title={t('uiDataTitle')}>
         <Q q={exp} rows={2}>{(d) => (
-          <Card className="flex flex-col gap-3">
+          <section className="glass-panel page-in flex flex-col gap-3 p-4">
             <p className="m-0 text-sm text-muted">{t('uiExportHint')}</p>
             <Button variant="accent" icon="copy" disabled={start.isPending} onClick={() => start.mutate()}>{t('uiExportReq')}</Button>
             {d.exports.length === 0 ? <EmptyState text={t('uiEmptyGeneric')} /> : (
               <ul className="m-0 flex flex-col gap-2 p-0">{d.exports.map((e) => (
-                <li key={e.id} className="flex list-none items-center justify-between gap-3 rounded-(--radius-base) bg-surface-2 p-3"><span className="min-w-0 truncate text-sm">{new Date(e.requestedAt).toLocaleString()} · {e.status === 'ready' ? t('uiExportReady') : t('uiExportPending')}</span>{e.status === 'ready' && <Button variant="ghost" className="!w-auto !min-h-12 !px-4 !text-sm" onClick={() => void download(e.id)}>{t('uiExportDownload')}</Button>}</li>
+                <li key={e.id} className="glass-chip flex list-none items-center justify-between gap-3 rounded-(--radius-base) p-3"><span className="min-w-0 truncate text-sm">{new Date(e.requestedAt).toLocaleString()} · {e.status === 'ready' ? t('uiExportReady') : t('uiExportPending')}</span>{e.status === 'ready' && <Button variant="ghost" className="glass-chip !w-auto !min-h-12 !px-4 !text-sm" onClick={() => void download(e.id)}>{t('uiExportDownload')}</Button>}</li>
               ))}</ul>
             )}
-          </Card>
+          </section>
         )}</Q>
-        <Card className="flex flex-col gap-3">
+        <section className="glass-panel page-in flex flex-col gap-3 p-4">
           <p className="m-0 font-heading font-bold text-danger">{t('uiDeleteAccount')}</p>
           {pending ? (
             <>
@@ -152,7 +160,7 @@ export function DataScreen() {
               <DangerButton onClick={() => setAsk(true)}>{t('uiDeleteAccount')}</DangerButton>
             </>
           )}
-        </Card>
+        </section>
         <ConfirmDialog open={ask} onOpenChange={setAsk} title={t('uiDeleteAccount')} description={t('uiDeleteAccountAsk')} onConfirm={() => request.mutate()} busy={request.isPending} />
       </Screen>
     </Authed>
@@ -162,10 +170,10 @@ export function DataScreen() {
 /** A row that opens the support bot in Telegram. */
 function BotRow({ label }: { label: string }) {
   return (
-    <a href={botUrl} target="_blank" rel="noreferrer" className={ROW}>
-      <Icon name="mail" className="text-accent-text" />
+    <a href={botUrl} target="_blank" rel="noreferrer" className={GLASS_ROW}>
+      <RowIcon icon={EnvelopeSimple} />
       <span className="min-w-0 flex-1">{label}</span>
-      <Icon name="arrowRight" size={20} className="text-muted" />
+      <CaretRight aria-hidden size={20} className="shrink-0 text-muted rtl:-scale-x-100" />
     </a>
   );
 }
@@ -178,25 +186,27 @@ export function Help() {
       <Back />
       <Screen title={t('uiHelpTitle')} hint={t('uiHelpBody')} footer={botUrl ? <a href={botUrl} target="_blank" rel="noreferrer" className="press inline-flex min-h-button w-full items-center justify-center rounded-(--radius-base) bg-accent px-5 font-heading text-base font-bold text-accent-ink">{t('uiHelpOpenBot')}</a> : undefined}>
         {botUrl && (
-          <Group>
+          <GlassGroup>
             <BotRow label={t('uiHelpPaySupport')} />
             <BotRow label={t('uiHelpTranslation')} />
-          </Group>
+          </GlassGroup>
         )}
       </Screen>
     </Authed>
   );
 }
 
-/** The published privacy policy and terms of use in the person's language: opened with Telegram's openLink (an absolute URL on the API origin). */
-function LegalLinks() {
+/** The published privacy policy and terms of use in the person's language: opened with Telegram's openLink (an absolute URL on the API origin).
+ *  `glass`: the About page's glass rows; the Blocked page keeps its plain rows. */
+function LegalLinks({ glass = false }: { glass?: boolean }) {
   const { t, lang } = useI18n();
   return (
     <>
-      {([['privacy', 'uiLegalPrivacy'], ['terms', 'uiLegalTerms']] as const).map(([kind, k]) => (
-        <a key={kind} href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className={ROW}>
-          <Icon name="link" className="text-accent-text" />
+      {([['privacy', 'uiLegalPrivacy', ShieldCheck], ['terms', 'uiLegalTerms', FileText]] as const).map(([kind, k, Glyph]) => (
+        <a key={kind} href={legalUrl(kind, lang)} target="_blank" rel="noreferrer" onClick={(e) => { e.preventDefault(); openLegal(kind, lang); }} className={glass ? GLASS_ROW : ROW}>
+          {glass ? <RowIcon icon={Glyph} /> : <Icon name="link" className="text-accent-text" />}
           <span className="min-w-0 flex-1">{t(k)}</span>
+          {glass && <CaretRight aria-hidden size={20} className="shrink-0 text-muted rtl:-scale-x-100" />}
         </a>
       ))}
     </>
@@ -210,15 +220,15 @@ export function About() {
     <Authed>
       <Back />
       <Screen title={t('uiAboutTitle')} hint={t('uiAboutBody')}>
-        <Card className="flex flex-col items-center gap-2 py-6 text-center">
-          <span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-accent-ink"><Icon name="tree" size={32} /></span>
+        <section className="glass-panel page-in flex flex-col items-center gap-2 py-6 text-center">
+          <span aria-hidden className="gold-disc flex h-20 w-20 items-center justify-center rounded-full text-accent-text"><TreeEvergreen size={44} weight="duotone" /></span>
           <p className="m-0 font-heading text-h4 font-bold">Archajon</p>
           <p className="m-0 text-sm text-muted">{t('uiVersion', { v: __APP_VERSION__ })}</p>
-        </Card>
-        <Group>
-          <LegalLinks />
+        </section>
+        <GlassGroup>
+          <LegalLinks glass />
           {botUrl && <BotRow label={t('uiAboutContact')} />}
-        </Group>
+        </GlassGroup>
         <p className="m-0 text-center text-sm text-muted">© {new Date().getFullYear()} Archajon</p>
       </Screen>
     </Authed>

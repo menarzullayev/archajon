@@ -1,6 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import * as Radio from '@radix-ui/react-radio-group';
 import * as Switch from '@radix-ui/react-switch';
+import { CaretRight, CheckCircle, MusicNotes, ShareNetwork, SpeakerHigh, type Icon as PhosphorIcon } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
@@ -9,10 +10,14 @@ import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
 import { Icon, type IconName } from '../../ui/icons.tsx';
 
-/** One row of a grouped card (Stitch 53/54/55/56): min 56 px, divider above all but the first. */
+/** One row of the grouped sections before the owner's decision 36 (Stitch 53/54/55/56): min 56 px, divider above all but the first. Kept for the Blocked page. */
 export const ROW = 'press flex min-h-row w-full items-center gap-3 px-4 py-3 text-start font-semibold';
+/** One row of a glass section (Tungi sehr, owner decision 36): 56 px min, the label leads, the value and the chevron trail. */
+export const GLASS_ROW = 'press flex min-h-row w-full items-center gap-3 px-4 py-3 text-start font-semibold';
+/** A pick of a single-choice glass section: the picked one shows a gold check and a faint gold wash. */
+const CHOICE = 'press flex min-h-row w-full items-center gap-3 px-4 py-3 text-start data-[state=checked]:bg-accent/10';
 
-/** Rounded card whose rows are separated by dividers. */
+/** Rounded card whose rows are separated by dividers (the pre-decision-36 section, still used by the Blocked page). */
 export function Group({ label, children }: { label?: string; children: ReactNode }) {
   return (
     <section aria-label={label} className="flex flex-col divide-y divide-line overflow-hidden rounded-(--radius-base) bg-surface shadow-card">
@@ -21,14 +26,33 @@ export function Group({ label, children }: { label?: string; children: ReactNode
   );
 }
 
-/** A row that navigates to another screen; `value` is the current setting shown at the end. */
-export function NavRow({ icon, label, value, onClick, danger = false }: { icon: IconName; label: string; value?: string; onClick: () => void; danger?: boolean }) {
+/** A grouped glass section: one frosted panel, rows divided by thin lines; it fades in gently (reduced motion: at once). */
+export function GlassGroup({ label, children }: { label?: string; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={`${ROW} ${danger ? 'text-danger' : ''}`}>
-      <Icon name={icon} className={danger ? 'text-danger' : 'text-accent-text'} />
+    <section aria-label={label} className="glass-panel page-in flex flex-col divide-y divide-line overflow-hidden">
+      {children}
+    </section>
+  );
+}
+
+/** The head of a glass row: a round gold disc with a Phosphor duotone icon (a coral disc for a destructive row). */
+export function RowIcon({ icon: Glyph, danger = false }: { icon: PhosphorIcon; danger?: boolean }) {
+  return (
+    <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${danger ? 'bg-danger/15 text-danger' : 'gold-disc text-accent-text'}`}>
+      <Glyph size={24} weight="duotone" />
+    </span>
+  );
+}
+
+/** A row that navigates to another screen; `value` is the current setting shown at the end. `highlight` gives the row a gold wash;
+ *  `danger` is the destructive row: a red outline on the glass, never gold. */
+export function NavRow({ icon, label, value, onClick, danger = false, highlight = false }: { icon: PhosphorIcon; label: string; value?: string; onClick: () => void; danger?: boolean; highlight?: boolean }) {
+  return (
+    <button type="button" onClick={onClick} className={danger ? `${GLASS_ROW} glass-danger rounded-(--radius-base) text-danger` : `${GLASS_ROW} ${highlight ? 'bg-accent/10' : ''}`}>
+      <RowIcon icon={icon} danger={danger} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {value && <span className="shrink-0 text-sm text-muted">{value}</span>}
-      <Icon name="arrowRight" size={20} className="text-muted" />
+      <CaretRight aria-hidden size={20} className="shrink-0 text-muted rtl:-scale-x-100" />
     </button>
   );
 }
@@ -43,13 +67,13 @@ export function SoundRow() {
   const fxMuted = useSfxMuted();
   return (
     <>
-      <div className={ROW}>
-        <Icon name="volume" className="text-accent-text" />
+      <div className={GLASS_ROW}>
+        <RowIcon icon={MusicNotes} />
         <label htmlFor="music" className="min-w-0 flex-1 truncate">{t('uiMusicLabel')}</label>
         <Switch.Root id="music" checked={!muted} onCheckedChange={() => { audio.unlock(); audio.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
       </div>
-      <div className={ROW}>
-        <Icon name="volume" className="text-accent-text" />
+      <div className={GLASS_ROW}>
+        <RowIcon icon={SpeakerHigh} />
         <label htmlFor="sound" className="min-w-0 flex-1 truncate">{t('uiSfxLabel')}</label>
         <Switch.Root id="sound" checked={!fxMuted} onCheckedChange={() => { sfx.toggle(); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
       </div>
@@ -63,10 +87,10 @@ export function NativeButtonRow() {
   const [on, setOn] = useState(nativeButtonChosen);
   if (!nativeButtonAvailable()) return null;
   return (
-    <div className={ROW}>
-      <Icon name="share" className="text-accent-text" />
+    <div className={GLASS_ROW}>
+      <RowIcon icon={ShareNetwork} />
       <label htmlFor="native-button" className="min-w-0 flex-1 truncate">{t('uiNativeButton')}</label>
-      <Switch.Root id="native-button" checked={on} onCheckedChange={(v) => { setNativeButtonChosen(v); setOn(v); haptic.select(); }} className="press relative h-8 w-14 shrink-0 rounded-full bg-primary data-[state=checked]:bg-accent"><Switch.Thumb className="block h-6 w-6 translate-x-1 rtl:-translate-x-1 rounded-full bg-ink transition-transform data-[state=checked]:translate-x-7 rtl:data-[state=checked]:-translate-x-7 data-[state=checked]:bg-accent-ink" /></Switch.Root>
+      <Switch.Root id="native-button" checked={on} onCheckedChange={(v) => { setNativeButtonChosen(v); setOn(v); haptic.select(); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
     </div>
   );
 }
@@ -82,7 +106,7 @@ export function ThemeRow() {
   };
   return (
     <div className="px-4 py-3">
-      <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} className="grid grid-cols-2 gap-1 rounded-full bg-surface-2 p-1">
+      <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
         {(['dark', 'light'] as const).map((m) => (
           <Radio.Item key={m} value={m} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
         ))}
@@ -101,7 +125,7 @@ export function ScreenModeRow() {
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
       <span id="screen-mode" className="font-semibold">{t('uiScreenMode')}</span>
-      <Radio.Root value={mode} onValueChange={(v) => pick(v as ScreenMode)} aria-labelledby="screen-mode" className="grid grid-cols-3 gap-1 rounded-full bg-surface-2 p-1">
+      <Radio.Root value={mode} onValueChange={(v) => pick(v as ScreenMode)} aria-labelledby="screen-mode" className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
         {(['tree', 'all', 'off'] as const).map((m) => (
           <Radio.Item key={m} value={m} className="press min-h-12 rounded-full px-1 text-sm font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(LABEL[m])}</Radio.Item>
         ))}
@@ -110,8 +134,38 @@ export function ScreenModeRow() {
   );
 }
 
-/** Coral, destructive action (the one red button on a screen). Not the gold accent. */
+/** A single-choice glass section (Radix radio group): each pick is one row, the picked one has a gold check. Use with GlassChoice rows. */
+export function GlassChoiceGroup({ label, value, onValueChange, children }: { label: string; value: string; onValueChange: (v: string) => void; children: ReactNode }) {
+  return (
+    <Radio.Root value={value} onValueChange={onValueChange} aria-label={label} className="glass-panel page-in flex flex-col divide-y divide-line overflow-hidden">
+      {children}
+    </Radio.Root>
+  );
+}
+
+/** One pick of a GlassChoiceGroup. `leading` is an optional flag or icon at the start of the row. */
+export function GlassChoice({ value, leading, children }: { value: string; leading?: ReactNode; children: ReactNode }) {
+  return (
+    <Radio.Item value={value} className={CHOICE}>
+      {leading}
+      <span className="min-w-0 flex-1">{children}</span>
+      <Radio.Indicator aria-hidden className="shrink-0 text-accent-text"><CheckCircle size={24} weight="duotone" /></Radio.Indicator>
+    </Radio.Item>
+  );
+}
+
+/** Destructive action (delete the account or the tree): a red outline on the glass, never the gold. */
 export function DangerButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
+  return (
+    <button type="button" disabled={disabled} onClick={() => { haptic.impact('light'); onClick(); }} className="glass-danger press inline-flex min-h-button w-full items-center justify-center gap-2 rounded-(--radius-base) px-5 font-heading text-base font-bold disabled:cursor-not-allowed disabled:opacity-60">
+      <Icon name="alert" size={20} />
+      <span className="min-w-0 text-center">{children}</span>
+    </button>
+  );
+}
+
+/** The confirm button of the dialog keeps its solid coral look: the sheet's own snapshots (sheet-delete-confirm) are outside this redesign. */
+function SolidDangerButton({ onClick, disabled, children }: { onClick: () => void; disabled?: boolean; children: ReactNode }) {
   return (
     <button type="button" disabled={disabled} onClick={() => { haptic.impact('light'); onClick(); }} className="press inline-flex min-h-button w-full items-center justify-center gap-2 rounded-(--radius-base) bg-danger px-5 font-heading text-base font-bold text-danger-ink disabled:cursor-not-allowed disabled:opacity-60">
       <Icon name="alert" size={20} />
@@ -133,7 +187,7 @@ export function ConfirmDialog({ open, onOpenChange, title, description, warn, on
           {warn && <p role="alert" className="m-0 rounded-(--radius-base) border border-danger p-3 font-semibold text-danger">{warn}</p>}
           <div className="flex flex-col gap-2">
             <Dialog.Close className="press min-h-button rounded-(--radius-base) border border-primary font-heading text-base font-bold text-ink">{t('uiCancel')}</Dialog.Close>
-            <DangerButton disabled={busy} onClick={onConfirm}>{t('uiConfirmDeleteYes')}</DangerButton>
+            <SolidDangerButton disabled={busy} onClick={onConfirm}>{t('uiConfirmDeleteYes')}</SolidDangerButton>
           </div>
         </Dialog.Content>
       </Dialog.Portal>
