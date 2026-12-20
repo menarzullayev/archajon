@@ -65,7 +65,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     const uid = Number(c.req.param('id'));
     if (!Number.isSafeInteger(uid) || uid <= 0) throw new ApiError(400, 'INVALID_ID');
     const [t] = await sql<{ id: string; title: string; owner_id: number; n: number }[]>`
-      select t.id, t.title, t.owner_id, (select count(*)::int from core.guesses g where g.tree_id = t.id and g.deleted_at is null) as n
+      select t.id, t.title, t.owner_id, t.guess_count::int as n
       from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // decision 58: the best guesser (the same first slot the owner sees on the tree: best score, then the earliest) and the next level; a hidden name stays hidden (null)
@@ -79,7 +79,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     const id = c.req.param('id') ?? '';
     if (!UUID.test(id)) throw new ApiError(400, 'INVALID_ID');
     const [t] = await sql<{ id: string; title: string; owner_id: number; n: number; owner_name: string | null }[]>`
-      select t.id, t.title, t.owner_id, (select count(*)::int from core.guesses g where g.tree_id = t.id and g.deleted_at is null) as n,
+      select t.id, t.title, t.owner_id, t.guess_count::int as n,
              case when coalesce(us.show_name_publicly, true) then u.first_name end as owner_name
       from core.trees t join core.users u on u.id = t.owner_id left join core.user_settings us on us.user_id = t.owner_id
       where t.id = ${id.toLowerCase()} and t.deleted_at is null`;

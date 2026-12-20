@@ -549,7 +549,7 @@
             "test:services/api/test/guess.test.ts::orders ornaments by score desc then created_at and caps the limit",
             "test:services/api/test/guess.test.ts::friends scope contains the caller",
             "test:services/api/test/cache-internal.test.ts::without a cache the live query answers; with a fresh cache the cached order is served until the next refresh",
-            "test:services/api/test/cache-internal.test.ts::a cache older than 15 minutes (cron stopped) is ignored and the live board answers"
+            "test:services/api/test/cache-internal.test.ts::a late refresh still serves the last cache; an empty cache answers live; region boards are per region"
           ]
         },
         "caller": {
@@ -585,7 +585,7 @@
         "ops": {
           "status": "ok",
           "evidence": [
-            "test:services/api/test/cache-internal.test.ts::a cache older than 15 minutes (cron stopped) is ignored and the live board answers",
+            "test:services/api/test/cache-internal.test.ts::a late refresh still serves the last cache; an empty cache answers live; region boards are per region",
             "grep:packages/db/migrations/0015_cache_media_export_members.sql::function core.refresh_leaderboard"
           ]
         }
