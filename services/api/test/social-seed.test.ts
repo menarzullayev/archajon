@@ -1,9 +1,9 @@
-// B3: the social-graph seed (packages/db/seed/0065-social-graph.sql) fills every state value of the tables it covers, and running it twice changes nothing.
+// B3: the social-graph seed (packages/db/seed/social-graph.sql) fills every state value of the tables it covers, and running it twice changes nothing.
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeEnv, reset, type Env } from './helpers.ts';
 
-const SEED = readFileSync(new URL('../../../packages/db/seed/0065-social-graph.sql', import.meta.url), 'utf8');
+const SEED = readFileSync(new URL('../../../packages/db/seed/social-graph.sql', import.meta.url), 'utf8');
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
 afterAll(async () => { await env.close(); });

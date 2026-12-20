@@ -2,7 +2,7 @@
 
 Diagrammalar migratsiyalardan **avtomatik** yaratiladi (`node packages/db/scripts/gen-erd.mjs`), shuning uchun kod bilan hech qachon farq qilmaydi.
 
-- Yangilangan: 2026-12-21 (migratsiyalar `0001`–`0066`). Jami 147 jadval.
+- Yangilangan: 2026-12-21 (migratsiyalar `0001`–`0067`). Jami 147 jadval.
 - Schema'lar bo'yicha ER-diagrammalar: [docs/db/README.md](db/README.md) (`erd-core` 92 jadval, `erd-ledger` 26, `erd-jobs` 13, `erd-bot` 13, `erd-analytics` 2, `erd-public` 1; `.mmd` manba va `.png`): [core](db/erd-core.mmd), [ledger](db/erd-ledger.mmd), [jobs](db/erd-jobs.mmd), [bot](db/erd-bot.mmd), [analytics](db/erd-analytics.mmd), [public](db/erd-public.mmd).
 - Ledger oqimi diagrammasi: [docs/ledger/erd-ledger.png](ledger/erd-ledger.png) (`docs/db/erd-ledger.mmd` dan).
 - Servislar va oqimlar: [SERVICE-FLOW.md](SERVICE-FLOW.md) (Mermaid) va `service-flow.png`.
