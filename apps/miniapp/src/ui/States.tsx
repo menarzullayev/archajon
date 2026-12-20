@@ -15,7 +15,7 @@ import { Screen } from './Screen.tsx';
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   const { t } = useI18n();
   return (
-    <div role="status" aria-busy="true" aria-label={t('uiLoading')} className="flex flex-col gap-3 pt-6">
+    <div role="status" aria-busy="true" data-name="shell.loading-skeleton" aria-label={t('uiLoading')} className="flex flex-col gap-3 pt-6">
       {Array.from({ length: rows }, (_, i) => <div key={i} className="shimmer h-14 rounded-(--radius-base)" style={{ width: i === 0 ? '60%' : '100%' }} />)}
     </div>
   );
@@ -35,11 +35,11 @@ export function GateWall({ onRetry }: { onRetry?: (() => void) | undefined }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div className="flex w-full flex-1 flex-col items-center gap-3 pt-4 text-center">
-        <ScenePine className="w-56" />
-        <h2 className="m-0 text-h1 leading-tight">{t('uiConsentTitle')}</h2>
-        <p className="m-0 text-muted">{t('uiConsentNote')}</p>
-        <Button variant="accent" className="mt-2" onClick={() => setOpen(true)}>{t('uiContinue')}</Button>
+      <div data-name="gatewall.screen" className="flex w-full flex-1 flex-col items-center gap-3 pt-4 text-center">
+        <ScenePine name="gatewall.art" className="w-56" />
+        <h2 data-name="gatewall.title" className="m-0 text-h1 leading-tight">{t('uiConsentTitle')}</h2>
+        <p data-name="gatewall.hint" className="m-0 text-muted">{t('uiConsentNote')}</p>
+        <Button name="gatewall.continue-button" variant="accent" className="mt-2" onClick={() => setOpen(true)}>{t('uiContinue')}</Button>
       </div>
       <GateSheet open={open} onOpenChange={setOpen} onDone={() => { void qc.invalidateQueries(); onRetry?.(); }} />
     </>
@@ -53,19 +53,19 @@ function FailureView({ error, onRetry }: { error: unknown; onRetry?: (() => void
   const code = server && error instanceof ApiFailure ? error.code : null;
   const support = server && BOT_USERNAME ? () => { try { if (openLink.isAvailable()) { openLink(`https://t.me/${BOT_USERNAME}`); return; } } catch { /* fall through */ } window.open(`https://t.me/${BOT_USERNAME}`, '_blank', 'noopener'); } : null;
   return (
-    <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t(v.title)} hint={t(v.body)}
-      footer={(onRetry || support) && <>{onRetry && <Button variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>}{support && <Button variant="ghost" onClick={support}>{t('uiErrorHelp')}</Button>}</>}>
-      {code && <p className="m-0 text-sm text-muted">{t('uiErrorCode', { code })}</p>}
-      {v.title === 'uiMaintenanceTitle' && <p className="m-0 text-sm text-muted">{t('uiMaintenanceSafe')}</p>}
+    <Screen name="error" align="center" art={<ScenePine name="error.art" mood="sleep" className="mt-4 w-56" />} title={t(v.title)} hint={t(v.body)}
+      footer={(onRetry || support) && <>{onRetry && <Button name="error.retry-button" variant="accent" icon="refresh" onClick={onRetry}>{t('uiRetry')}</Button>}{support && <Button name="error.help-button" variant="ghost" onClick={support}>{t('uiErrorHelp')}</Button>}</>}>
+      {code && <p data-name="error.code" className="m-0 text-sm text-muted">{t('uiErrorCode', { code })}</p>}
+      {v.title === 'uiMaintenanceTitle' && <p data-name="error.maintenance-note" className="m-0 text-sm text-muted">{t('uiMaintenanceSafe')}</p>}
     </Screen>
   );
 }
 
-export function EmptyState({ text, children }: { text: string; children?: React.ReactNode }) {
+export function EmptyState({ text, children, name }: { text: string; children?: React.ReactNode; name?: string | undefined }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-(--radius-base) bg-surface p-5 text-center text-muted">
-      <ScenePine mood="sleep" className="w-40" />
-      <p className="m-0">{text}</p>
+    <div data-name={name} className="flex flex-col items-center gap-3 rounded-(--radius-base) bg-surface p-5 text-center text-muted">
+      <ScenePine name={name && `${name}-art`} mood="sleep" className="w-40" />
+      <p data-name={name && `${name}-text`} className="m-0">{text}</p>
       {children}
     </div>
   );
@@ -84,7 +84,7 @@ export function useOnline(): boolean {
 export function OfflineBanner() {
   const { t } = useI18n();
   return useOnline() ? null : (
-    <p role="alert" className="m-0 mx-edge mt-2 flex items-center justify-center gap-2 rounded-(--radius-base) border border-danger bg-surface px-3 py-2 text-center text-sm text-ink">
+    <p role="alert" data-name="shell.offline-banner" className="m-0 mx-edge mt-2 flex items-center justify-center gap-2 rounded-(--radius-base) border border-danger bg-surface px-3 py-2 text-center text-sm text-ink">
       <Icon name="wifiOff" size={18} className="text-danger" />{t('uiOfflineTitle')}
     </p>
   );
@@ -93,6 +93,6 @@ export function OfflineBanner() {
 /** The boot (initData exchange) failed or there is no Telegram around. */
 export function BootError({ boot, retry }: { boot: Boot; retry: () => void }) {
   const { t } = useI18n();
-  if (boot.status === 'no-telegram') return <Screen align="center" art={<ScenePine mood="sleep" className="mt-4 w-56" />} title={t('uiErrorTitle')} hint={t('uiAuthFailed')} footer={<Button variant="accent" icon="refresh" onClick={retry}>{t('uiRetry')}</Button>} />;
+  if (boot.status === 'no-telegram') return <Screen name="boot-error" align="center" art={<ScenePine name="boot-error.art" mood="sleep" className="mt-4 w-56" />} title={t('uiErrorTitle')} hint={t('uiAuthFailed')} footer={<Button name="boot-error.retry-button" variant="accent" icon="refresh" onClick={retry}>{t('uiRetry')}</Button>} />;
   return <ErrorState error={boot.status === 'error' ? new ApiFailure(0, boot.code) : null} onRetry={retry} />;
 }

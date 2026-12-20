@@ -215,40 +215,40 @@ export function Workshop() {
 
   return (
     <IconContext.Provider value={{ weight: iconWeightOf(selection.icons) }}>
-      <div className="relative -mx-edge -mb-6 flex h-dvh max-h-dvh flex-col overflow-hidden text-ink">
-        <section className="workshop-stage relative h-[55%] w-full shrink-0 overflow-hidden">
-          <div data-testid="workshop-preview" data-preview-theme={selection.theme} data-preview-sky={selection.sky} data-preview-star={selection.star} data-preview-icons={selection.icons} className="absolute inset-0">
+      <div data-name="workshop.screen" className="relative -mx-edge -mb-6 flex h-dvh max-h-dvh flex-col overflow-hidden text-ink">
+        <section data-name="workshop.stage" className="workshop-stage relative h-[55%] w-full shrink-0 overflow-hidden">
+          <div data-testid="workshop-preview" data-name="workshop.preview" data-preview-theme={selection.theme} data-preview-sky={selection.sky} data-preview-star={selection.star} data-preview-icons={selection.icons} className="absolute inset-0">
             <Tree ornaments={samples} fill places={false} intro={0} sky={{ star: selection.star, sky: selection.sky }} />
           </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-edge pt-safe pb-2">
-            <button type="button" data-testid="workshop-back" aria-label={t('uiBack')} title={t('uiBack')} onClick={() => { haptic.select(); navigate(-1); }}
+            <button type="button" data-testid="workshop-back" data-name="workshop.back-button" aria-label={t('uiBack')} title={t('uiBack')} onClick={() => { haptic.select(); navigate(-1); }}
               className="press glass-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink">
               <ArrowLeft size={22} aria-hidden className="rtl:-scale-x-100" />
             </button>
-            <h1 className="m-0 min-w-0 flex-1 truncate font-heading text-h4 leading-tight font-black text-snow [text-shadow:0_2px_10px_rgb(0_0_0/0.35)]">{t('uiWorkshopTitle')}</h1>
+            <h1 data-name="workshop.title" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 leading-tight font-black text-snow [text-shadow:0_2px_10px_rgb(0_0_0/0.35)]">{t('uiWorkshopTitle')}</h1>
           </div>
         </section>
 
-        <section className="workshop-panel relative z-10 flex min-h-0 flex-1 flex-col gap-2 px-edge pt-2 pb-safe">
+        <section data-name="workshop.panel" className="workshop-panel relative z-10 flex min-h-0 flex-1 flex-col gap-2 px-edge pt-2 pb-safe">
           {pro ? (
-            <div data-testid="look-pro-banner" className="glass-chip flex shrink-0 items-center justify-center gap-2 rounded-(--radius-base) px-3 py-2 text-[13px] font-bold text-accent-text">
+            <div data-testid="look-pro-banner" data-name="workshop.pro-banner" className="glass-chip flex shrink-0 items-center justify-center gap-2 rounded-(--radius-base) px-3 py-2 text-[13px] font-bold text-accent-text">
               <Crown size={18} aria-hidden />{t('uiLookProAll')}
             </div>
           ) : !allOwned ? (
-            <div data-testid="look-bundle" className="glass-chip flex shrink-0 items-center gap-2 rounded-(--radius-base) px-2.5 py-1.5">
-              <span className="min-w-0 flex-1 truncate text-[12px] font-bold">{t('uiLookBundle', { stars: LOOK_PRICES.all.stars, points: LOOK_PRICES.all.points })}</span>
-              <button type="button" data-testid="look-bundle-stars" disabled={busy} onClick={() => buyStars.mutate(LOOK_ALL_ITEM)}
+            <div data-testid="look-bundle" data-name="workshop.bundle" className="glass-chip flex shrink-0 items-center gap-2 rounded-(--radius-base) px-2.5 py-1.5">
+              <span data-name="workshop.bundle-text" className="min-w-0 flex-1 truncate text-[12px] font-bold">{t('uiLookBundle', { stars: LOOK_PRICES.all.stars, points: LOOK_PRICES.all.points })}</span>
+              <button type="button" data-testid="look-bundle-stars" data-name="workshop.bundle-stars-button" disabled={busy} onClick={() => buyStars.mutate(LOOK_ALL_ITEM)}
                 aria-label={`${t('uiLookAll')}: ${t('uiLookBuyStars', { stars: LOOK_PRICES.all.stars })}`}
                 className="press shrink-0 rounded-full bg-accent px-2.5 py-1 text-[12px] leading-none font-black text-accent-ink disabled:opacity-50">⭐{LOOK_PRICES.all.stars}</button>
-              <button type="button" data-testid="look-bundle-points" disabled={busy} onClick={() => buyPoints.mutate(LOOK_ALL_ITEM)}
+              <button type="button" data-testid="look-bundle-points" data-name="workshop.bundle-points-button" disabled={busy} onClick={() => buyPoints.mutate(LOOK_ALL_ITEM)}
                 aria-label={`${t('uiLookAll')}: ${t('uiLookBuyPoints', { points: LOOK_PRICES.all.points })}`}
                 className="press shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[12px] leading-none font-black text-ink disabled:opacity-50">🪙{LOOK_PRICES.all.points}</button>
             </div>
           ) : null}
 
-          <div role="tablist" aria-label={t('uiWorkshopTitle')} className="flex shrink-0 gap-1 rounded-full bg-surface-2 p-1">
+          <div role="tablist" data-name="workshop.tabs" aria-label={t('uiWorkshopTitle')} className="flex shrink-0 gap-1 rounded-full bg-surface-2 p-1">
             {TABS.map(({ category, key, icon: TabIcon }) => (
-              <button key={category} type="button" role="tab" aria-selected={tab === category} data-testid={`workshop-tab-${category}`}
+              <button key={category} type="button" role="tab" aria-selected={tab === category} data-testid={`workshop-tab-${category}`} data-name={`workshop.${category}-tab`}
                 onClick={() => { haptic.select(); setTab(category); }}
                 className={`press inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold ${tab === category ? 'bg-accent text-accent-ink' : 'text-muted'}`}>
                 <TabIcon size={15} aria-hidden /><span className="min-w-0 truncate">{t(key)}</span>
@@ -256,7 +256,7 @@ export function Workshop() {
             ))}
           </div>
 
-          <div role="group" aria-label={tabLabel} data-testid={`look-cards-${tab}`} className="flex min-h-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-1">
+          <div role="group" aria-label={tabLabel} data-testid={`look-cards-${tab}`} data-name="workshop.cards" className="flex min-h-0 flex-1 gap-2 overflow-x-auto overflow-y-hidden pb-1">
             {LOOKS[tab].map((def) => {
               const item = itemOf(tab, def.id);
               const chosen = selection[tab] === def.id;
@@ -265,14 +265,14 @@ export function Workshop() {
                   : item.tier === 'rare' ? t('uiLookRarePrice', { stars: item.stars, points: item.points })
                     : t('uiLookPrice', { stars: item.stars, points: item.points });
               return (
-                <button key={def.id} type="button" aria-pressed={chosen} data-testid={`look-${tab}-${def.id}`}
+                <button key={def.id} type="button" aria-pressed={chosen} data-testid={`look-${tab}-${def.id}`} data-name={`workshop.${tab}-${def.id}-card`}
                   onClick={() => { haptic.select(); setPreview({ ...selection, [tab]: def.id }); }}
                   className={`press relative flex w-[118px] shrink-0 flex-col items-center gap-1 rounded-(--radius-base) border p-2 text-center ${chosen ? 'border-accent bg-accent/10' : 'border-line bg-surface/80'}`}>
                   <Swatch category={tab} id={def.id} />
-                  <span className="line-clamp-2 min-h-8 w-full text-[12px] leading-tight font-bold">{t(nameOf(tab, def.id))}</span>
-                  <span data-testid={`look-badge-${tab}-${def.id}`} className={`flex items-center justify-center gap-1 text-[10.5px] leading-tight font-bold ${item.tier === 'free' ? 'text-success' : item.owned ? 'text-accent-text' : 'text-ink'}`}>
+                  <span data-name={`workshop.${tab}-${def.id}-name`} className="line-clamp-2 min-h-8 w-full text-[12px] leading-tight font-bold">{t(nameOf(tab, def.id))}</span>
+                  <span data-testid={`look-badge-${tab}-${def.id}`} data-name={`workshop.${tab}-${def.id}-badge`} className={`flex items-center justify-center gap-1 text-[10.5px] leading-tight font-bold ${item.tier === 'free' ? 'text-success' : item.owned ? 'text-accent-text' : 'text-ink'}`}>
                     <span className="min-w-0 truncate">{badge}</span>
-                    {!item.owned && <span data-testid="look-lock" aria-hidden className="inline-flex shrink-0"><LockSimple size={12} aria-hidden /></span>}
+                    {!item.owned && <span data-testid="look-lock" data-name="workshop.lock-icon" aria-hidden className="inline-flex shrink-0"><LockSimple size={12} aria-hidden /></span>}
                   </span>
                 </button>
               );
@@ -281,25 +281,25 @@ export function Workshop() {
 
           <div className="flex shrink-0 flex-col gap-2">
             {selected.owned ? (
-              <Button variant="accent" icon="check" data-testid="look-apply" busy={applyMut.isPending} onClick={() => { if (!busy) applyMut.mutate(); }}>{t('uiLookApply')}</Button>
+              <Button name="workshop.apply-button" variant="accent" icon="check" data-testid="look-apply" busy={applyMut.isPending} onClick={() => { if (!busy) applyMut.mutate(); }}>{t('uiLookApply')}</Button>
             ) : (
               <div className="flex gap-2">
                 <div className="min-w-0 flex-1">
-                  <Button variant="accent" data-testid="look-buy-stars" busy={buyStars.isPending} className="!min-h-12 !px-2 !text-[12.5px] leading-tight" onClick={() => { if (!busy) buyStars.mutate(selected.itemId); }}>{t('uiLookBuyStars', { stars: selected.stars })}</Button>
+                  <Button name="workshop.buy-stars-button" variant="accent" data-testid="look-buy-stars" busy={buyStars.isPending} className="!min-h-12 !px-2 !text-[12.5px] leading-tight" onClick={() => { if (!busy) buyStars.mutate(selected.itemId); }}>{t('uiLookBuyStars', { stars: selected.stars })}</Button>
                 </div>
                 <div className="min-w-0 flex-1">
-                  <Button variant="primary" data-testid="look-buy-points" busy={buyPoints.isPending} className="!min-h-12 !px-2 !text-[12.5px] leading-tight" onClick={() => { if (!busy) buyPoints.mutate(selected.itemId); }}>{t('uiLookBuyPoints', { points: selected.points })}</Button>
+                  <Button name="workshop.buy-points-button" variant="primary" data-testid="look-buy-points" busy={buyPoints.isPending} className="!min-h-12 !px-2 !text-[12.5px] leading-tight" onClick={() => { if (!busy) buyPoints.mutate(selected.itemId); }}>{t('uiLookBuyPoints', { points: selected.points })}</Button>
                 </div>
               </div>
             )}
           </div>
         </section>
 
-        <Sheet open={needPoints} onOpenChange={setNeedPoints} title={t('errInsufficientPoints')} description={t('uiLookNeedPointsHint')}
-          footer={<Button variant="accent" icon="star" onClick={() => { setNeedPoints(false); navigate('/wallet'); }}>{t('uiWalletTitle')}</Button>}>
+        <Sheet name="workshop.need-points-sheet" open={needPoints} onOpenChange={setNeedPoints} title={t('errInsufficientPoints')} description={t('uiLookNeedPointsHint')}
+          footer={<Button name="workshop.wallet-button" variant="accent" icon="star" onClick={() => { setNeedPoints(false); navigate('/wallet'); }}>{t('uiWalletTitle')}</Button>}>
           <div className="flex flex-col items-center gap-2 py-2 text-center">
-            <Coins size={44} aria-hidden className="text-accent-text" />
-            <p className="m-0 font-semibold">{t('errInsufficientPoints')}</p>
+            <Coins data-name="workshop.need-points-icon" size={44} aria-hidden className="text-accent-text" />
+            <p data-name="workshop.need-points-text" className="m-0 font-semibold">{t('errInsufficientPoints')}</p>
           </div>
         </Sheet>
       </div>

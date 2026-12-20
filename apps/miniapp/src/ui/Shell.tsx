@@ -43,8 +43,8 @@ export function Shell() {
       <div className="pt-safe pb-safe mx-auto flex min-h-full max-w-md flex-col" onPointerDownCapture={() => audio.unlock()}>
         <OfflineBanner />
         {showBar && (
-          <header className="flex min-h-14 items-center gap-2 px-edge py-2">
-            {back && !nativeBackAvailable() && <IconButton icon="back" label={t('uiBack')} onClick={() => navigate(back, { replace: true })} className="shrink-0" />}
+          <header data-name="shell.app-bar" className="flex min-h-14 items-center gap-2 px-edge py-2">
+            {back && !nativeBackAvailable() && <IconButton name="shell.back-button" icon="back" label={t('uiBack')} onClick={() => navigate(back, { replace: true })} className="shrink-0" />}
             <div ref={setSlot} className="flex min-w-0 flex-1 items-center" />
           </header>
         )}

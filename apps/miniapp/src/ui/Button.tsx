@@ -12,10 +12,11 @@ const styles: Record<ButtonVariant, string> = {
 };
 
 /** `busy`: the action is in flight: disabled (no double taps), a spinner replaces the icon, and screen readers hear aria-busy. */
-export function Button({ variant = 'primary', icon, trailing, busy, className = '', onClick, children, ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: ButtonVariant; icon?: IconName; trailing?: IconName; busy?: boolean; children?: ReactNode }) {
+export function Button({ variant = 'primary', icon, trailing, busy, className = '', onClick, children, name, ...p }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'name'> & { variant?: ButtonVariant; icon?: IconName; trailing?: IconName; busy?: boolean; children?: ReactNode; name?: string | undefined }) {
   return (
     <button
       {...p}
+      data-name={name}   // decision 51: the registry name (docs/COMPONENTS.md)
       disabled={p.disabled || busy}
       aria-busy={busy || undefined}
       data-variant={variant}
@@ -30,9 +31,9 @@ export function Button({ variant = 'primary', icon, trailing, busy, className = 
 }
 
 /** 48 px round icon-only button (back, close, theme, sound). `label` is the accessible name. */
-export function IconButton({ icon, label, className = '', onClick, ...p }: { icon: IconName; label: string } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>) {
+export function IconButton({ icon, label, className = '', onClick, name, ...p }: { icon: IconName; label: string; name?: string | undefined } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children' | 'name'>) {
   return (
-    <button type="button" {...p} aria-label={label} title={label} onClick={(e) => { haptic.select(); onClick?.(e); }}
+    <button type="button" {...p} data-name={name} aria-label={label} title={label} onClick={(e) => { haptic.select(); onClick?.(e); }}
       className={`press inline-flex h-12 w-12 items-center justify-center rounded-full bg-surface text-ink ${className}`}>
       <Icon name={icon} />
     </button>

@@ -79,7 +79,7 @@ function FeedTicker() {
   const text = e.kind === 'friends_milestone'
     ? (region ? t('uiFeedMilestoneFrom', { who, n: e.count ?? 0, region }) : t('uiFeedMilestone', { who, n: e.count ?? 0 }))
     : (region ? t('uiFeedTreeFrom', { who, region }) : t('uiFeedTree', { who }));
-  return <p key={i} data-testid="feed-ticker" className="feed-in m-0 min-h-5 w-full truncate text-center text-[13px] leading-tight font-extrabold text-ink/90">{text}</p>;
+  return <p key={i} data-testid="feed-ticker" data-name="night-home.feed-ticker" className="feed-in m-0 min-h-5 w-full truncate text-center text-[13px] leading-tight font-extrabold text-ink/90">{text}</p>;
 }
 
 /** The friend who invited the person through a tree link (owner decision 35): name only when the inviter is public by name. */
@@ -89,12 +89,12 @@ function InvitedBanner({ invited, onOpen }: { invited: { name: string | null; tr
   const name = invited.name;
   const treeId = invited.treeId;
   return (
-    <div data-testid="invited-banner" className="relative z-10 mx-edge mb-2 flex items-center gap-2.5 rounded-[22px] border border-accent/35 bg-bg/60 px-3 py-2 shadow-sheet backdrop-blur-xl">
-      <BaubleAvatar name={name ?? '?'} size={30} />
+    <div data-testid="invited-banner" data-name="night-home.invited-banner" className="relative z-10 mx-edge mb-2 flex items-center gap-2.5 rounded-[22px] border border-accent/35 bg-bg/60 px-3 py-2 shadow-sheet backdrop-blur-xl">
+      <BaubleAvatar regName="night-home.invited-avatar" name={name ?? '?'} size={30} />
       <div className="min-w-0 flex-1">
-        <p className="m-0 text-[13px] leading-tight font-extrabold">{name ? t('uiInvitedBy', { name }) : t('uiInvitedByAnon')}</p>
+        <p data-name="night-home.invited-text" className="m-0 text-[13px] leading-tight font-extrabold">{name ? t('uiInvitedBy', { name }) : t('uiInvitedByAnon')}</p>
         {treeId && onOpen && (
-          <button type="button" data-testid="invited-open" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
+          <button type="button" data-testid="invited-open" data-name="night-home.invited-open-button" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
             {name ? t('uiInvitedOpen', { name }) : t('uiInvitedOpenAnon')}
           </button>
         )}
@@ -114,13 +114,13 @@ function Countdown({ now }: { now: number }) {
   const { t } = useI18n();
   const p = countdownParts(new Date(now));
   if (p.phase === 'congrats') {
-    return <p data-testid="ny-congrats" role="status" className="m-0 py-1 text-center font-heading text-xl leading-tight font-black text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]">{t('uiNyCongrats')}</p>;
+    return <p data-testid="ny-congrats" data-name="night-home.countdown-congrats" role="status" className="m-0 py-1 text-center font-heading text-xl leading-tight font-black text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]">{t('uiNyCongrats')}</p>;
   }
   const final = p.phase === 'final';
   const units = final ? (['uiUnitMinutes', 'uiUnitSeconds'] as const) : (['uiUnitDays', 'uiUnitHours', 'uiUnitMinutes', 'uiUnitSeconds'] as const);
   const parts = final ? [p.minutes, p.seconds] : [p.days, p.hours, p.minutes, p.seconds];
   return (
-    <div role="timer" aria-label={`${t('uiToNewYear')}: ${parts.map((n, i) => `${n} ${t(units[i]!)}`).join(' ')}`} className="flex w-full flex-col items-center gap-1.5">
+    <div role="timer" data-name="night-home.countdown-timer" aria-label={`${t('uiToNewYear')}: ${parts.map((n, i) => `${n} ${t(units[i]!)}`).join(' ')}`} className="flex w-full flex-col items-center gap-1.5">
       <div aria-hidden dir="ltr" className="flex gap-2">
         {parts.map((n, i) => (
           <div key={units[i]} className={`flex flex-col items-center rounded-2xl border px-2 py-1.5 ${final ? 'min-w-20 border-accent/60 bg-accent/10' : 'min-w-15 border-white/15 bg-white/8'}`}>
@@ -134,7 +134,7 @@ function Countdown({ now }: { now: number }) {
 }
 
 /** An <h1> that always stays on one line: the font shrinks from 26 px (never below 15 px) until the text fits the width. */
-function OneLine({ className, children }: { className: string; children: string }) {
+function OneLine({ className, children, name }: { className: string; children: string; name: string }) {
   const el = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
     const h = el.current;
@@ -146,14 +146,14 @@ function OneLine({ className, children }: { className: string; children: string 
     void document.fonts?.ready.then(fit);   // Nunito may arrive after the first measure
     return () => ro?.disconnect();
   }, [children]);
-  return <h1 ref={el} className={`${className} overflow-hidden whitespace-nowrap`}>{children}</h1>;
+  return <h1 ref={el} data-name={name} className={`${className} overflow-hidden whitespace-nowrap`}>{children}</h1>;
 }
 
 /** "n / 15 friends" over the tree (decision 14): the places grow 15 -> 25 -> 40; past 40 it says the tree is fully dressed. */
-export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '' }: { n: number; at?: string; className?: string }) {
+export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '', name }: { n: number; at?: string; className?: string; name: string }) {
   const { t } = useI18n();
   const cap = placesFor(n);
-  return <p data-testid="places-count" className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
+  return <p data-testid="places-count" data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
 }
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
@@ -165,7 +165,7 @@ type TreeProps = Omit<Parameters<typeof Tree>[0], 'fill' | 'frame'>;
  *  `fill`: the page is one screen (the band takes the free height and runs 120 px under the panel, so the tree's base sits behind
  *  the frosted glass and the tree gets the most room, variant v3); otherwise the band
  *  has a set height, the page scrolls and the scene ends under the first panel. The sky itself is the Shell's. */
-export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clamp(16rem,44vh,26rem)]', testId, onPointerDown, onLongPress, style, children }: { top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; bandClass?: string; testId?: string; onPointerDown?: () => void; onLongPress?: (() => void) | undefined; style?: CSSProperties; children: ReactNode }) {
+export function NightScene({ name, top, band, tree, fill = false, bandClass = 'h-[clamp(16rem,44vh,26rem)]', testId, onPointerDown, onLongPress, style, children }: { name: string; top: ReactNode; band?: ReactNode; tree: TreeProps; fill?: boolean; bandClass?: string; testId?: string; onPointerDown?: () => void; onLongPress?: (() => void) | undefined; style?: CSSProperties; children: ReactNode }) {
   const [glow] = useState(canRunGlow);
   const wrap = useRef<HTMLDivElement>(null);
   const area = useRef<HTMLDivElement>(null);
@@ -193,7 +193,7 @@ export function NightScene({ top, band, tree, fill = false, bandClass = 'h-[clam
   const el = <Tree {...tree} fill frame={glow ? area : undefined} />;
   const canvas = glow && <div className="absolute" style={{ top: -lift, bottom: fill ? -16 : -48, left: 'calc(50% - 50vw)', right: 'calc(50% - 50vw)' }}>{el}</div>;
   return (
-    <div ref={wrap} data-testid={testId} onPointerDown={down} onPointerMove={move} onPointerUp={cancelPress} onPointerCancel={cancelPress} onPointerLeave={cancelPress} style={style} className={`relative -mx-edge flex flex-col text-ink ${fill ? 'flex-1' : ''}`}>
+    <div ref={wrap} data-testid={testId} data-name={name} onPointerDown={down} onPointerMove={move} onPointerUp={cancelPress} onPointerCancel={cancelPress} onPointerLeave={cancelPress} style={style} className={`relative -mx-edge flex flex-col text-ink ${fill ? 'flex-1' : ''}`}>
       {fill && canvas}
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
@@ -247,38 +247,38 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
   const sampleOrnaments = sample ? sampleFriends(t) : [];
   const startSample = () => { if (!introDone || sample) return; setSample(true); };
   return (
-    <NightScene fill testId="night-home" onPointerDown={() => setSkip(true)} onLongPress={onLongPress} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
+    <NightScene name="night-home.screen" fill testId="night-home" onPointerDown={() => setSkip(true)} onLongPress={onLongPress} style={{ '--intro': `${skip ? 0 : intro}s` } as CSSProperties}
       tree={{ ornaments: sampleOrnaments, placeholders: !sample, intro, skip, owner: name, onPlace: () => setHint((n) => n + 1), onReady: () => setShown(true) }}
       top={<>
         {/* in full screen the badge sits in Telegram's own top bar, between Close and the menu (owner 2026-12-19); elsewhere it is the first row */}
         <div className="relative z-10 flex items-center justify-center px-24" style={{ marginTop: 'calc(-1 * var(--tg-viewport-content-safe-area-inset-top, 0px))', minHeight: 'max(var(--tg-viewport-content-safe-area-inset-top, 0px), 2.75rem)' }}>
-          <span className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap text-snow backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
+          <span data-name="night-home.badge" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap text-snow backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
         </div>
-        <OneLine className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
+        <OneLine name="night-home.title" className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
       </>}
       band={<>
         <HomeHud ready={ready} name={name ?? ''} photo={telegramPhotoUrl(launch.initData)} onCreate={onCreate} />
-        {name && shown && hint === 0 && <p aria-live="polite" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
-        {shown && !hintOn && <PlacesCount n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
-        {hintOn && <p key={hint} role="status" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
+        {name && shown && hint === 0 && <p aria-live="polite" data-name="night-home.greeting" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
+        {shown && !hintOn && <PlacesCount name="night-home.places-count" n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
+        {hintOn && <p key={hint} role="status" data-name="night-home.place-hint" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
       </>}>
       <InvitedBanner invited={invitedBy} onOpen={onOpenInviter} />
-      <section className="scene-in glass-panel relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 p-3">
+      <section data-name="night-home.panel" className="scene-in glass-panel relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 p-3">
         <FeedTicker />
         {days != null && <Countdown now={now} />}
-        <button type="button" data-testid="sample-tree" disabled={!introDone || sample} onPointerDown={(e) => e.stopPropagation()} onClick={startSample}
+        <button type="button" data-testid="sample-tree" data-name="night-home.sample-button" disabled={!introDone || sample} onPointerDown={(e) => e.stopPropagation()} onClick={startSample}
           className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-xs font-extrabold text-ink backdrop-blur-md disabled:cursor-default">
           <Icon name="sparkles" size={15} className="text-accent-text" />{t('uiSampleCta')}
         </button>
-        <Button key={hint} variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{t('uiHomeCreate')}</Button>
-        <ul className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
+        <Button key={hint} name="night-home.create-button" variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{t('uiHomeCreate')}</Button>
+        <ul data-name="night-home.promises" className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
           {([['time', 'uiPromiseTime'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
-            <li key={k} className="inline-flex list-none items-center gap-1 whitespace-nowrap">
-              <img src={emoji(img)} alt="" width={18} height={18} />{t(k)}
+            <li key={k} data-name="night-home.promise" className="inline-flex list-none items-center gap-1 whitespace-nowrap">
+              <img data-name="night-home.promise-icon" src={emoji(img)} alt="" width={18} height={18} />{t(k)}
             </li>
           ))}
         </ul>
-        {players != null && <p className="m-0 text-sm font-bold text-muted">{t('uiStatPlayers', { n: players.toLocaleString('en-US').replace(/,/g, '\u00a0') })}</p>}
+        {players != null && <p data-name="night-home.players" className="m-0 text-sm font-bold text-muted">{t('uiStatPlayers', { n: players.toLocaleString('en-US').replace(/,/g, '\u00a0') })}</p>}
       </section>
     </NightScene>
   );

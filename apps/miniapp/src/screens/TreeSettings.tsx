@@ -50,21 +50,21 @@ export function TreeSettings() {
   return (
     <Authed>
       <Back to="/home" />
-      <Screen title={t('uiTreeSettings')}>
+      <Screen name="tree-settings" title={t('uiTreeSettings')}>
         <Q q={tree}>{(d) => {
           const shown = title ?? d.title;
           return (
             <>
-              <section className="glass-panel page-in flex flex-col p-4">
-                <Field id="tree-title" label={t('uiRenameTree')} hint={t('uiTitleHint')} counter={`${[...shown].length}/32`} value={shown} maxLength={32} onChange={(e) => setTitle(e.target.value)} />
+              <section data-name="tree-settings.rename-panel" className="glass-panel page-in flex flex-col p-4">
+                <Field name="tree-settings.title-input" id="tree-title" label={t('uiRenameTree')} hint={t('uiTitleHint')} counter={`${[...shown].length}/32`} value={shown} maxLength={32} onChange={(e) => setTitle(e.target.value)} />
               </section>
-              <Button variant="accent" disabled={!titleOk(shown) || shown.trim() === d.title || rename.isPending} onClick={() => rename.mutate(shown)}>{t('uiSave')}</Button>
-              <h2 className="mt-3 text-h4">{t('uiVisibility')}</h2>
-              <GlassChoiceGroup label={t('uiVisibility')} value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)}>
-                {VISIBILITIES.map((v) => <GlassChoice key={v} value={v}>{t(VIS_KEYS[v])}</GlassChoice>)}
+              <Button name="tree-settings.save-button" variant="accent" disabled={!titleOk(shown) || shown.trim() === d.title || rename.isPending} onClick={() => rename.mutate(shown)}>{t('uiSave')}</Button>
+              <h2 data-name="tree-settings.visibility-title" className="mt-3 text-h4">{t('uiVisibility')}</h2>
+              <GlassChoiceGroup name="tree-settings.visibility-list" label={t('uiVisibility')} value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)}>
+                {VISIBILITIES.map((v) => <GlassChoice key={v} name={`tree-settings.visibility-${v}`} value={v}>{t(VIS_KEYS[v])}</GlassChoice>)}
               </GlassChoiceGroup>
-              <div className="mt-3"><DangerButton onClick={() => setAsk(true)}>{t('uiDeleteTree')}</DangerButton></div>
-              <ConfirmDialog open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')} warn={t('uiDeleteTreeWarn', { n: d.guessCount })} onConfirm={() => remove.mutate()} busy={remove.isPending} />
+              <div className="mt-3"><DangerButton name="tree-settings.delete-button" onClick={() => setAsk(true)}>{t('uiDeleteTree')}</DangerButton></div>
+              <ConfirmDialog name="tree-settings.delete-dialog" open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')} warn={t('uiDeleteTreeWarn', { n: d.guessCount })} onConfirm={() => remove.mutate()} busy={remove.isPending} />
             </>
           );
         }}</Q>

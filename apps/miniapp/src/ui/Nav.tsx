@@ -11,9 +11,9 @@ const ITEMS: [string, 'uiNavTree' | 'uiNavBoard' | 'uiNavLetters' | 'uiNavStore'
 export function Nav() {
   const { t } = useI18n();
   return (
-    <nav aria-label={t('uiNavLabel')} className="bleed-bar sticky bottom-0 z-10 flex h-tabbar shrink-0 items-stretch py-1">
+    <nav data-name="shell.tab-bar" aria-label={t('uiNavLabel')} className="bleed-bar sticky bottom-0 z-10 flex h-tabbar shrink-0 items-stretch py-1">
       {ITEMS.map(([to, k, Glyph]) => (
-        <NavLink key={to} to={to} replace className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0 text-xs font-bold leading-tight ${isActive ? 'bg-accent/15 text-accent-text' : 'text-muted'}`}>
+        <NavLink key={to} to={to} replace data-name={`shell.tab-${to.slice(1)}`} className={({ isActive }) => `press flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-0 text-xs font-bold leading-tight ${isActive ? 'bg-accent/15 text-accent-text' : 'text-muted'}`}>
           <Glyph size={26} aria-hidden /><span data-nav-label className="max-w-full text-center">{t(k)}</span>
         </NavLink>
       ))}

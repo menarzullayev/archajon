@@ -65,11 +65,11 @@ function saveBlob(blob: Blob, name: string) {
 const extOf = (b: Blob) => b.type.split('/')[1]?.split(';')[0] || 'bin';
 
 /** The person's balance, shown under the AI titles (Stitch 57, 62). Rendered inside Authed. */
-function BalanceChip() {
+function BalanceChip({ name }: { name: string }) {
   const { t } = useI18n();
   const b = useBalance(true);
   if (!b.data) return null;
-  return <Chip tone="gold" icon="star" className="self-end">{t('uiBalance', { n: b.data.balance })}</Chip>;
+  return <Chip name={name} tone="gold" icon="star" className="self-end">{t('uiBalance', { n: b.data.balance })}</Chip>;
 }
 
 /** Stitch 57: what can be made, with a description and the price. */
@@ -79,24 +79,24 @@ export function AiHub() {
   return (
     <Authed>
       <Back />
-      <Screen title={t('uiAiTitle')} hint={t('uiAiHint')}>
-        <BalanceChip />
-        <ul className="m-0 flex flex-col gap-3 p-0">
+      <Screen name="ai" title={t('uiAiTitle')} hint={t('uiAiHint')}>
+        <BalanceChip name="ai.balance-chip" />
+        <ul data-name="ai.kinds" className="m-0 flex flex-col gap-3 p-0">
           {KINDS.map((k) => (
             <li key={k.kind} className="list-none">
-              <button type="button" onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex w-full flex-col gap-2 rounded-(--radius-base) bg-surface p-4 text-start">
+              <button type="button" data-name={`ai.kind-${k.slug}-button`} onClick={() => navigate(`/ai/new/${k.slug}`)} className="press flex w-full flex-col gap-2 rounded-(--radius-base) bg-surface p-4 text-start">
                 <span className="flex items-center gap-3">
-                  <span aria-hidden className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
-                  <span className="min-w-0 flex-1 truncate font-heading text-lg font-bold">{t(k.label)}</span>
-                  <Chip tone="gold">{cost(t, k.cost)}</Chip>
+                  <span aria-hidden data-name={`ai.kind-${k.slug}-icon`} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
+                  <span data-name={`ai.kind-${k.slug}-title`} className="min-w-0 flex-1 truncate font-heading text-lg font-bold">{t(k.label)}</span>
+                  <Chip name={`ai.kind-${k.slug}-cost`} tone="gold">{cost(t, k.cost)}</Chip>
                 </span>
-                <span className="text-sm text-muted">{t(k.desc)}</span>
-                <span className="self-end text-sm font-semibold text-accent-text">{t('uiAiMake')}</span>
+                <span data-name={`ai.kind-${k.slug}-desc`} className="text-sm text-muted">{t(k.desc)}</span>
+                <span data-name={`ai.kind-${k.slug}-make`} className="self-end text-sm font-semibold text-accent-text">{t('uiAiMake')}</span>
               </button>
             </li>
           ))}
         </ul>
-        <Button variant="ghost" icon="clock" onClick={() => navigate('/ai/history')}>{t('uiAiHistory')}</Button>
+        <Button name="ai.history-button" variant="ghost" icon="clock" onClick={() => navigate('/ai/history')}>{t('uiAiHistory')}</Button>
       </Screen>
     </Authed>
   );
@@ -136,25 +136,25 @@ export function AiNew() {
   return (
     <Authed>
       <Back to="/ai" />
-      <Screen title={t(k.label)} hint={cost(t, k.cost)} footer={<Button variant="accent" icon="sparkles" disabled={!body || make.isPending} onClick={() => make.mutate()}>{t('uiAiMake')}</Button>}>
+      <Screen name="ai-new" title={t(k.label)} hint={cost(t, k.cost)} footer={<Button name="ai-new.make-button" variant="accent" icon="sparkles" disabled={!body || make.isPending} onClick={() => make.mutate()}>{t('uiAiMake')}</Button>}>
         {k.kind === 'greeting_video' ? (
           <>
-            <Field id="ai-name" label={t('uiAiName')} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
-            <h2 className="text-h4">{t('uiAiWho')}</h2>
-            <Radio.Root value={who} onValueChange={(v) => setWho(v as Who)} aria-label={t('uiAiWho')} className="flex flex-col gap-2">{options(WHO_KEY, t).map((o) => <ChoiceRow key={o.value} value={o.value}>{o.label}</ChoiceRow>)}</Radio.Root>
+            <Field name="ai-new.name-input" id="ai-name" label={t('uiAiName')} value={name} maxLength={32} onChange={(e) => setName(e.target.value)} />
+            <h2 data-name="ai-new.who-title" className="text-h4">{t('uiAiWho')}</h2>
+            <Radio.Root data-name="ai-new.who-list" value={who} onValueChange={(v) => setWho(v as Who)} aria-label={t('uiAiWho')} className="flex flex-col gap-2">{options(WHO_KEY, t).map((o) => <ChoiceRow key={o.value} name={`ai-new.who-${o.value}`} value={o.value}>{o.label}</ChoiceRow>)}</Radio.Root>
           </>
         ) : (
           <>
-            <label htmlFor="ai-prompt" className="font-semibold">{t('uiAiPrompt')}</label>
-            <textarea id="ai-prompt" value={prompt} rows={6} maxLength={500 - suffix.length} onChange={(e) => setPrompt(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
-            <p className="m-0 text-sm text-muted">{t('uiAiPromptHint')}</p>
+            <label htmlFor="ai-prompt" data-name="ai-new.prompt-label" className="font-semibold">{t('uiAiPrompt')}</label>
+            <textarea id="ai-prompt" data-name="ai-new.prompt-input" value={prompt} rows={6} maxLength={500 - suffix.length} onChange={(e) => setPrompt(e.target.value)} className="w-full resize-none rounded-(--radius-base) border border-primary bg-surface p-4 text-lg outline-none focus-visible:border-accent" />
+            <p data-name="ai-new.prompt-hint" className="m-0 text-sm text-muted">{t('uiAiPromptHint')}</p>
             {k.kind === 'poem' && (
               <>
-                <ChipGroup label={t('uiAiWho')} options={options(WHO_KEY, t)} value={pickWho} onChange={(v) => setPickWho(v as '' | Who)} />
-                <ChipGroup label={t('uiAiTone')} options={options(TONE_KEY, t)} value={tone} onChange={(v) => setTone(v as typeof tone)} />
+                <ChipGroup name="ai-new.pick-who" label={t('uiAiWho')} options={options(WHO_KEY, t)} value={pickWho} onChange={(v) => setPickWho(v as '' | Who)} />
+                <ChipGroup name="ai-new.tone" label={t('uiAiTone')} options={options(TONE_KEY, t)} value={tone} onChange={(v) => setTone(v as typeof tone)} />
               </>
             )}
-            {k.kind === 'ai_video' && <ChipGroup label={t('uiAiStyle')} options={options(STYLE_KEY, t)} value={style} onChange={(v) => setStyle(v as typeof style)} />}
+            {k.kind === 'ai_video' && <ChipGroup name="ai-new.style" label={t('uiAiStyle')} options={options(STYLE_KEY, t)} value={style} onChange={(v) => setStyle(v as typeof style)} />}
           </>
         )}
       </Screen>
@@ -178,13 +178,13 @@ function ReportJob({ jobId }: { jobId: string }) {
   });
   return (
     <>
-      <Button variant="text" icon="alert" onClick={() => setOpen(true)}>{t('uiReport')}</Button>
-      <Sheet open={open} onOpenChange={(o) => { setOpen(o); if (!o) send.reset(); }} title={t('uiReportTitle')}>
-        <h3 className="m-0 text-h4">{t('uiReportReason')}</h3>
-        <Radio.Root value={reason} onValueChange={(v) => setReason(v as typeof reason)} aria-label={t('uiReportReason')} className="flex flex-col gap-2">{REPORT_REASONS.map(([v, k]) => <ChoiceRow key={v} value={v}>{t(k)}</ChoiceRow>)}</Radio.Root>
-        <Field id="report-comment" label={t('uiReportComment')} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} />
-        {send.error && <p role="alert" className="m-0 text-danger">{t(errorView(send.error).body)}</p>}
-        <Button variant="accent" disabled={reason === ''} busy={send.isPending} onClick={() => { if (!send.isPending) send.mutate(); }}>{t('uiSend')}</Button>
+      <Button name="ai-job.report-button" variant="text" icon="alert" onClick={() => setOpen(true)}>{t('uiReport')}</Button>
+      <Sheet name="ai-job.report-sheet" open={open} onOpenChange={(o) => { setOpen(o); if (!o) send.reset(); }} title={t('uiReportTitle')}>
+        <h3 data-name="ai-job.report-reason-title" className="m-0 text-h4">{t('uiReportReason')}</h3>
+        <Radio.Root data-name="ai-job.report-reasons" value={reason} onValueChange={(v) => setReason(v as typeof reason)} aria-label={t('uiReportReason')} className="flex flex-col gap-2">{REPORT_REASONS.map(([v, k]) => <ChoiceRow key={v} name={`ai-job.report-reason-${v}`} value={v}>{t(k)}</ChoiceRow>)}</Radio.Root>
+        <Field name="ai-job.report-comment-input" id="report-comment" label={t('uiReportComment')} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} />
+        {send.error && <p role="alert" data-name="ai-job.report-error" className="m-0 text-danger">{t(errorView(send.error).body)}</p>}
+        <Button name="ai-job.report-send-button" variant="accent" disabled={reason === ''} busy={send.isPending} onClick={() => { if (!send.isPending) send.mutate(); }}>{t('uiSend')}</Button>
       </Sheet>
     </>
   );
@@ -242,23 +242,23 @@ function JobView({ job: j }: { job: Job }) {
 
   if (active) {
     return (
-      <Screen align="center" art={<ScenePine mood="night" className="mt-2 w-48" />} title={t('uiAiCreating')} hint={t('uiAiRunning')}>
-        <div className="w-full"><IndeterminateBar label={t('uiAiCreating')} /></div>
-        <p aria-live="polite" className="m-0 text-sm text-muted">{t('uiAiElapsed', { n: elapsed })}</p>
+      <Screen name="ai-job-running" align="center" art={<ScenePine name="ai-job-running.art" mood="night" className="mt-2 w-48" />} title={t('uiAiCreating')} hint={t('uiAiRunning')}>
+        <div className="w-full"><IndeterminateBar name="ai-job-running.bar" label={t('uiAiCreating')} /></div>
+        <p aria-live="polite" data-name="ai-job-running.elapsed" className="m-0 text-sm text-muted">{t('uiAiElapsed', { n: elapsed })}</p>
       </Screen>
     );
   }
   if (j.state === 'done') {
     return (
-      <Screen align="center" title={t('uiAiDone')}>
-        {j.text && <Card className="w-full whitespace-pre-wrap break-words text-start">{j.text}</Card>}
+      <Screen name="ai-job-done" align="center" title={t('uiAiDone')}>
+        {j.text && <Card name="ai-job-done.text" className="w-full whitespace-pre-wrap break-words text-start">{j.text}</Card>}
         {src && !j.text && (isVideo
-          ? <video src={src} controls playsInline aria-label={t(kind.label)} className="w-full rounded-(--radius-base)" />
-          : <img src={src} alt={t(kind.label)} className="w-full rounded-(--radius-base)" />)}
+          ? <video src={src} controls playsInline data-name="ai-job-done.video" aria-label={t(kind.label)} className="w-full rounded-(--radius-base)" />
+          : <img src={src} alt={t(kind.label)} data-name="ai-job-done.image" className="w-full rounded-(--radius-base)" />)}
         {(j.text || j.hasFile) && (
           <div className="grid w-full grid-cols-2 gap-2">
-            <Button variant="ghost" icon="share" onClick={() => void share()}>{t('uiAiShare')}</Button>
-            <Button variant="accent" onClick={() => void download()}>{t(j.text ? 'uiSave' : 'uiAiDownload')}</Button>
+            <Button name="ai-job-done.share-button" variant="ghost" icon="share" onClick={() => void share()}>{t('uiAiShare')}</Button>
+            <Button name="ai-job-done.download-button" variant="accent" onClick={() => void download()}>{t(j.text ? 'uiSave' : 'uiAiDownload')}</Button>
           </div>
         )}
         <ReportJob jobId={j.id} />
@@ -266,14 +266,14 @@ function JobView({ job: j }: { job: Job }) {
     );
   }
   return (
-    <Screen align="center" art={<ScenePine mood="sleep" className="mt-2 w-48" />} title={t('uiJobFailed')} hint={t(j.refunded ? 'uiAiFailed' : 'uiAiFailedNoRefund')}>
+    <Screen name="ai-job-failed" align="center" art={<ScenePine name="ai-job-failed.art" mood="sleep" className="mt-2 w-48" />} title={t('uiJobFailed')} hint={t(j.refunded ? 'uiAiFailed' : 'uiAiFailedNoRefund')}>
       <div className="flex flex-wrap items-center justify-center gap-2">
-        {j.refunded && kind.cost > 0 && <Chip tone="gold" icon="star">{`+${t('uiBalance', { n: kind.cost })}`}</Chip>}
-        <BalanceChip />
+        {j.refunded && kind.cost > 0 && <Chip name="ai-job-failed.refund-chip" tone="gold" icon="star">{`+${t('uiBalance', { n: kind.cost })}`}</Chip>}
+        <BalanceChip name="ai-job-failed.balance-chip" />
       </div>
       <div className="grid w-full gap-2">
-        <Button variant="accent" onClick={() => navigate(`/ai/new/${kind.slug}`)}>{t('uiRetry')}</Button>
-        <Button variant="ghost" onClick={() => navigate('/ai')}>{t('uiBack')}</Button>
+        <Button name="ai-job-failed.retry-button" variant="accent" onClick={() => navigate(`/ai/new/${kind.slug}`)}>{t('uiRetry')}</Button>
+        <Button name="ai-job-failed.back-button" variant="ghost" onClick={() => navigate('/ai')}>{t('uiBack')}</Button>
       </div>
     </Screen>
   );
@@ -295,28 +295,28 @@ export function AiHistory() {
   return (
     <Authed>
       <Back to="/ai" />
-      <Screen title={t('uiAiHistory')}>
-        <ChipGroup label={t('uiAiHistory')} options={options(FILTER_KEY, t)} value={filter} optional={false} onChange={(v) => setFilter(v as typeof filter)} />
-        {list.isPending ? <Skeleton rows={3} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : jobs.length === 0 ? <EmptyState text={t('uiAiHistoryEmpty')} /> : (
-          <ul className="m-0 flex flex-col gap-2 p-0">
+      <Screen name="ai-history" title={t('uiAiHistory')}>
+        <ChipGroup name="ai-history.filter" label={t('uiAiHistory')} options={options(FILTER_KEY, t)} value={filter} optional={false} onChange={(v) => setFilter(v as typeof filter)} />
+        {list.isPending ? <Skeleton rows={3} /> : list.error ? <ErrorState error={list.error} onRetry={() => void list.refetch()} /> : jobs.length === 0 ? <EmptyState name="ai-history.empty" text={t('uiAiHistoryEmpty')} /> : (
+          <ul data-name="ai-history.list" className="m-0 flex flex-col gap-2 p-0">
             {jobs.map((j) => {
               const k = kindOf(j.kind);
               return (
                 <li key={j.id} className="list-none">
-                  <button type="button" onClick={() => navigate(`/ai/job/${j.id}`)} className="press flex min-h-row w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-start">
-                    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
+                  <button type="button" data-name="ai-history.job-button" onClick={() => navigate(`/ai/job/${j.id}`)} className="press flex min-h-row w-full items-center gap-3 rounded-(--radius-base) bg-surface px-4 text-start">
+                    <span aria-hidden data-name="ai-history.job-icon" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-2 text-accent-text"><Icon name={k.icon} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate font-semibold">{t(k.label)}</span>
-                      <span className="block text-sm text-muted">{fmtDate(lang, j.createdAt)}</span>
+                      <span data-name="ai-history.job-title" className="block truncate font-semibold">{t(k.label)}</span>
+                      <span data-name="ai-history.job-date" className="block text-sm text-muted">{fmtDate(lang, j.createdAt)}</span>
                     </span>
-                    <Chip>{t(STATE_KEY[j.state])}</Chip>
+                    <Chip name="ai-history.job-state">{t(STATE_KEY[j.state])}</Chip>
                   </button>
                 </li>
               );
             })}
           </ul>
         )}
-        {list.hasNextPage && <Button variant="ghost" busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('uiAiLoadMore')}</Button>}
+        {list.hasNextPage && <Button name="ai-history.load-more-button" variant="ghost" busy={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('uiAiLoadMore')}</Button>}
       </Screen>
     </Authed>
   );

@@ -21,20 +21,20 @@ export function ReviewList({ questions, answers, correct }: { questions: Q[]; an
   const { t } = useI18n();
   if (correct.length !== questions.length) return null;
   return (
-    <section aria-label={t('uiReviewTitle')} className="flex w-full flex-col gap-2 text-start">
-      <h2 className="font-heading text-base font-black">{t('uiReviewTitle')}</h2>
-      <ol className="m-0 flex list-none flex-col gap-2 p-0">
+    <section data-name="guess-review.section" aria-label={t('uiReviewTitle')} className="flex w-full flex-col gap-2 text-start">
+      <h2 data-name="guess-review.title" className="font-heading text-base font-black">{t('uiReviewTitle')}</h2>
+      <ol data-name="guess-review.list" className="m-0 flex list-none flex-col gap-2 p-0">
         {questions.map((q, i) => {
           const mine = answers[i], right = correct[i]!, ok = mine === right;
           return (
-            <li key={q.position} className="glass-chip flex gap-3 rounded-(--radius-base) p-3">
+            <li key={q.position} data-name="guess-review.item" className="glass-chip flex gap-3 rounded-(--radius-base) p-3">
               {ok
-                ? <CheckCircle size={24} weight="duotone" aria-hidden className="shrink-0 text-success" />
-                : <XCircle size={24} weight="duotone" aria-hidden className="shrink-0 text-danger" />}
+                ? <CheckCircle data-name="guess-review.right-icon" size={24} weight="duotone" aria-hidden className="shrink-0 text-success" />
+                : <XCircle data-name="guess-review.wrong-icon" size={24} weight="duotone" aria-hidden className="shrink-0 text-danger" />}
               <div className="min-w-0 flex-1">
-                <p className="m-0 font-semibold">{i + 1}. {q.body}</p>
-                <p className="m-0 text-sm text-muted"><span className="sr-only">{ok ? t('uiCorrect') : t('uiWrong')}. </span>{mine != null && t('uiYourAnswer', { a: `${LETTERS[mine]}. ${q.options[mine] ?? ''}` })}</p>
-                {!ok && <p className="m-0 text-sm text-ink">{t('uiRightAnswer', { a: `${LETTERS[right]}. ${q.options[right] ?? ''}` })}</p>}
+                <p data-name="guess-review.question" className="m-0 font-semibold">{i + 1}. {q.body}</p>
+                <p data-name="guess-review.mine" className="m-0 text-sm text-muted"><span className="sr-only">{ok ? t('uiCorrect') : t('uiWrong')}. </span>{mine != null && t('uiYourAnswer', { a: `${LETTERS[mine]}. ${q.options[mine] ?? ''}` })}</p>
+                {!ok && <p data-name="guess-review.right" className="m-0 text-sm text-ink">{t('uiRightAnswer', { a: `${LETTERS[right]}. ${q.options[right] ?? ''}` })}</p>}
               </div>
             </li>
           );
@@ -56,11 +56,11 @@ export function GiftSheet({ treeId, open, onOpenChange }: { treeId: string; open
     onSuccess: (r) => { toast(t(PAY_MSG[r]), r === 'paid' ? 'success' : 'error'); haptic.notify(r === 'paid' ? 'success' : 'warning'); if (r === 'paid') onOpenChange(false); },
   });
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiGiftTitle')} description={t('uiGiftHint')}>
-      <ul className="m-0 grid grid-cols-2 gap-2 p-0">
+    <Sheet name="guess-gift.sheet" open={open} onOpenChange={onOpenChange} title={t('uiGiftTitle')} description={t('uiGiftHint')}>
+      <ul data-name="guess-gift.packs" className="m-0 grid grid-cols-2 gap-2 p-0">
         {POINT_PACKS.map((p) => (
           <li key={p.id} className="list-none">
-            <Button variant="ghost" disabled={buy.isPending} aria-label={t('uiPurchaseLine', { points: p.points, stars: p.stars })} onClick={() => buy.mutate(p.id)}>{t('uiPackPoints', { n: p.points })} · {p.stars} ⭐</Button>
+            <Button name="guess-gift.pack-button" variant="ghost" disabled={buy.isPending} aria-label={t('uiPurchaseLine', { points: p.points, stars: p.stars })} onClick={() => buy.mutate(p.id)}>{t('uiPackPoints', { n: p.points })} · {p.stars} ⭐</Button>
           </li>
         ))}
       </ul>
@@ -81,9 +81,9 @@ export function ReportSheet({ treeId, open, onOpenChange }: { treeId: string; op
     onSuccess: () => { setSent(true); toast(t('uiReportSent'), 'success'); onOpenChange(false); },
   });
   return (
-    <Sheet open={open} onOpenChange={onOpenChange} title={t('uiReport')}>
-      <ul className="m-0 flex flex-col gap-2 p-0">
-        {REASONS.map(([r, k]) => <li key={r} className="list-none"><Button variant="ghost" disabled={send.isPending || sent} onClick={() => send.mutate(r)}>{t(k)}</Button></li>)}
+    <Sheet name="guess-report.sheet" open={open} onOpenChange={onOpenChange} title={t('uiReport')}>
+      <ul data-name="guess-report.reasons" className="m-0 flex flex-col gap-2 p-0">
+        {REASONS.map(([r, k]) => <li key={r} className="list-none"><Button name="guess-report.reason-button" variant="ghost" disabled={send.isPending || sent} onClick={() => send.mutate(r)}>{t(k)}</Button></li>)}
       </ul>
     </Sheet>
   );

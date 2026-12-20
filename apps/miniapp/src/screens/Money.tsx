@@ -33,9 +33,9 @@ const LINKS: [string, PhosphorIcon, Key][] = [['/store', Storefront, 'uiBuy'], [
 const WIDE = new Set(['/store', '/transactions']);
 
 /** The gold disc with a Phosphor duotone icon: the head of a form on the points screens (owner decision 36, Tungi sehr). */
-function GoldIcon({ icon: Glyph }: { icon: PhosphorIcon }) {
+function GoldIcon({ icon: Glyph, name }: { icon: PhosphorIcon; name: string }) {
   return (
-    <span aria-hidden className="gold-disc flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-accent-text">
+    <span aria-hidden data-name={name} className="gold-disc flex h-16 w-16 shrink-0 items-center justify-center rounded-full text-accent-text">
       <Glyph size={32} weight="duotone" />
     </span>
   );
@@ -49,15 +49,15 @@ export function Wallet() {
   return (
     <Authed>
       <Back />
-      <Screen title={t('uiWalletTitle')}>
-        <Q q={q}>{(b) => <BalanceHero balance={b.balance} />}</Q>
-        <ul className="m-0 grid grid-cols-2 gap-3 p-0">
+      <Screen name="wallet" title={t('uiWalletTitle')}>
+        <Q q={q}>{(b) => <BalanceHero name="wallet.balance" balance={b.balance} />}</Q>
+        <ul data-name="wallet.links" className="m-0 grid grid-cols-2 gap-3 p-0">
           {LINKS.map(([to, Glyph, k], i) => {
             const wide = WIDE.has(to);
             const gold = to === '/store';
             return (
               <li key={to} className={`page-in list-none ${wide ? 'col-span-2' : ''}`} style={rowIn(i)}>
-                <Button variant={gold ? 'accent' : 'ghost'} className={`${gold ? '' : 'glass-chip'} ${wide ? '' : '!min-h-24 !px-3 !py-4'}`} onClick={() => navigate(to)}>
+                <Button name={`wallet.link-${to.slice(1)}`} variant={gold ? 'accent' : 'ghost'} className={`${gold ? '' : 'glass-chip'} ${wide ? '' : '!min-h-24 !px-3 !py-4'}`} onClick={() => navigate(to)}>
                   {/* Button wraps its children in one block: the icon and the label sit in their own flex box (a row when wide, a column in a tile) */}
                   <span className={`flex min-w-0 items-center gap-3 ${wide ? '' : 'flex-col'}`}>
                     <span aria-hidden className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${gold ? 'bg-accent-ink/15' : 'gold-disc text-accent-text'}`}><Glyph size={24} weight="duotone" /></span>
@@ -88,13 +88,13 @@ export function Promo() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiPromoTitle')} footer={<Button variant="accent" disabled={code.trim().length < 2 || apply.isPending} onClick={() => apply.mutate()}>{t('uiPromoApply')}</Button>}>
-        <section className="glass-panel flex flex-col items-center gap-4 p-4">
-          <GoldIcon icon={Ticket} />
-          <div className="flex w-full flex-col"><Field id="promo" label={t('uiPromoLabel')} value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" onChange={(e) => { setCode(e.target.value); setResult(null); }} /></div>
+      <Screen name="promo" title={t('uiPromoTitle')} footer={<Button name="promo.apply-button" variant="accent" disabled={code.trim().length < 2 || apply.isPending} onClick={() => apply.mutate()}>{t('uiPromoApply')}</Button>}>
+        <section data-name="promo.panel" className="glass-panel flex flex-col items-center gap-4 p-4">
+          <GoldIcon name="promo.icon" icon={Ticket} />
+          <div className="flex w-full flex-col"><Field name="promo.code-input" id="promo" label={t('uiPromoLabel')} value={code} maxLength={40} autoCapitalize="characters" autoComplete="off" onChange={(e) => { setCode(e.target.value); setResult(null); }} /></div>
         </section>
-        {apply.error && <ErrorLine e={apply.error} />}
-        {result && <p role="status" className={`glass-panel m-0 flex items-center gap-2 p-3 font-semibold ${result.ok ? 'text-success' : 'text-muted'}`}><span aria-hidden><Icon name={result.ok ? 'checkCircle' : 'alert'} /></span>{result.text}</p>}
+        {apply.error && <ErrorLine name="promo.error" e={apply.error} />}
+        {result && <p role="status" data-name="promo.result" className={`glass-panel m-0 flex items-center gap-2 p-3 font-semibold ${result.ok ? 'text-success' : 'text-muted'}`}><span aria-hidden><Icon name={result.ok ? 'checkCircle' : 'alert'} /></span>{result.text}</p>}
       </Screen>
     </Authed>
   );
@@ -117,22 +117,22 @@ export function SendPoints() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiSendTitle')} footer={<Button variant="accent" icon="share" disabled={!ok || send.isPending || send.isSuccess} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
-        <section className="glass-panel flex flex-col items-center gap-4 p-4">
-          <GoldIcon icon={PaperPlaneTilt} />
+      <Screen name="send" title={t('uiSendTitle')} footer={<Button name="send.send-button" variant="accent" icon="share" disabled={!ok || send.isPending || send.isSuccess} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
+        <section data-name="send.panel" className="glass-panel flex flex-col items-center gap-4 p-4">
+          <GoldIcon name="send.icon" icon={PaperPlaneTilt} />
           <div className="flex w-full flex-col gap-4">
-            <Field id="to" label={t('uiRecipientId')} inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value.replace(/\D/g, ''))} />
+            <Field name="send.to-input" id="to" label={t('uiRecipientId')} inputMode="numeric" value={to} onChange={(e) => setTo(e.target.value.replace(/\D/g, ''))} />
             <div className="flex items-end gap-2">
-              <StepBtn label={t('uiSendStepDown')} sign="−" disabled={n <= 1} onClick={() => setAmount(String(Math.max(1, n - 1)))} />
-              <div className="min-w-0 flex-1"><Field id="amount" label={t('uiAmount')} hint={t('uiSendLimit', { n: SEND_POINTS_DAILY_LIMIT })} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} /></div>
-              <StepBtn label={t('uiSendStepUp')} sign="+" disabled={n >= SEND_POINTS_DAILY_LIMIT} onClick={() => setAmount(String(Math.min(SEND_POINTS_DAILY_LIMIT, Math.max(1, n + 1))))} />
+              <StepBtn name="send.step-down-button" label={t('uiSendStepDown')} sign="−" disabled={n <= 1} onClick={() => setAmount(String(Math.max(1, n - 1)))} />
+              <div className="min-w-0 flex-1"><Field name="send.amount-input" id="amount" label={t('uiAmount')} hint={t('uiSendLimit', { n: SEND_POINTS_DAILY_LIMIT })} inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))} /></div>
+              <StepBtn name="send.step-up-button" label={t('uiSendStepUp')} sign="+" disabled={n >= SEND_POINTS_DAILY_LIMIT} onClick={() => setAmount(String(Math.min(SEND_POINTS_DAILY_LIMIT, Math.max(1, n + 1))))} />
             </div>
             <div className="flex flex-wrap gap-2">
-              {QUICK_AMOUNTS.map((v) => <button key={v} type="button" aria-pressed={n === v} onClick={() => setAmount(String(v))} className={n === v ? 'press min-h-12 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink' : 'glass-chip press min-h-12 rounded-full px-4 text-sm font-semibold text-ink'}>{t('uiBalance', { n: v })}</button>)}
+              {QUICK_AMOUNTS.map((v) => <button key={v} type="button" data-name="send.quick-button" aria-pressed={n === v} onClick={() => setAmount(String(v))} className={n === v ? 'press min-h-12 rounded-full bg-accent px-4 text-sm font-semibold text-accent-ink' : 'glass-chip press min-h-12 rounded-full px-4 text-sm font-semibold text-ink'}>{t('uiBalance', { n: v })}</button>)}
             </div>
           </div>
         </section>
-        {send.error && <ErrorLine e={send.error} />}
+        {send.error && <ErrorLine name="send.error" e={send.error} />}
       </Screen>
     </Authed>
   );
@@ -155,24 +155,24 @@ export function Refund() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={<Button variant="accent" disabled={paymentId === null || send.isSuccess} busy={send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
-        <Q q={q}>{(r) => r.payments.length === 0 ? <section className="glass-panel p-4"><p className="m-0 text-muted">{t('uiRefundNone')}</p></section> : (
-          <Radio.Root value={paymentId ?? ''} onValueChange={setPaymentId} aria-label={t('uiRefundPick')} className="flex flex-col gap-2">
-            <h2 className="text-h4">{t('uiRefundPick')}</h2>
+      <Screen name="refund" title={t('uiRefundTitle')} hint={t('uiRefundHint', { d: REFUND_WINDOW_DAYS })} footer={<Button name="refund.send-button" variant="accent" disabled={paymentId === null || send.isSuccess} busy={send.isPending} onClick={() => send.mutate()}>{t('uiSend')}</Button>}>
+        <Q q={q}>{(r) => r.payments.length === 0 ? <section data-name="refund.empty" className="glass-panel p-4"><p data-name="refund.empty-text" className="m-0 text-muted">{t('uiRefundNone')}</p></section> : (
+          <Radio.Root value={paymentId ?? ''} onValueChange={setPaymentId} aria-label={t('uiRefundPick')} data-name="refund.payments" className="flex flex-col gap-2">
+            <h2 data-name="refund.pick-title" className="text-h4">{t('uiRefundPick')}</h2>
             {r.payments.map((p) => (
               // the frosted pick row of the guess options: the picked one turns gold (lazy.css .guess-option)
-              <Radio.Item key={p.id} value={String(p.id)} className="guess-option press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) px-4 py-3 text-start">
+              <Radio.Item key={p.id} value={String(p.id)} data-name="refund.payment-button" className="guess-option press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) px-4 py-3 text-start">
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-semibold">{p.points === null ? `${p.stars} ⭐` : t('uiPurchaseLine', { points: p.points, stars: p.stars })} · {new Date(p.createdAt).toLocaleDateString()}</span>
-                  {p.requested && <span className="text-sm text-muted">{t('uiRefundAsked')}</span>}
+                  {p.requested && <span data-name="refund.payment-asked" className="text-sm text-muted">{t('uiRefundAsked')}</span>}
                 </span>
                 <Radio.Indicator aria-hidden className="shrink-0 text-accent-text"><CheckCircle size={24} weight="duotone" /></Radio.Indicator>
               </Radio.Item>
             ))}
           </Radio.Root>
         )}</Q>
-        <section className="glass-panel p-4"><Field id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onFocus={reveal} onChange={(e) => setReason(e.target.value)} /></section>
-        {send.error && <ErrorLine e={send.error} />}
+        <section data-name="refund.reason-panel" className="glass-panel p-4"><Field name="refund.reason-input" id="reason" label={t('uiRefundReason')} value={reason} maxLength={500} onFocus={reveal} onChange={(e) => setReason(e.target.value)} /></section>
+        {send.error && <ErrorLine name="refund.error" e={send.error} />}
       </Screen>
     </Authed>
   );
@@ -197,20 +197,20 @@ export function Pro() {
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiProTitle')}>
+      <Screen name="pro" title={t('uiProTitle')}>
         <Q q={q}>{(e) => (
           <>
-            <section className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
-              <span aria-hidden className="gold-disc flex h-20 w-20 items-center justify-center rounded-full text-accent-text"><Crown size={44} weight="duotone" /></span>
-              <p className="m-0 font-heading text-2xl font-black text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
+            <section data-name="pro.card" className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
+              <span aria-hidden data-name="pro.icon" className="gold-disc flex h-20 w-20 items-center justify-center rounded-full text-accent-text"><Crown size={44} weight="duotone" /></span>
+              <p data-name="pro.price" className="m-0 font-heading text-2xl font-black text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
             </section>
             {/* the benefit list: today the one benefit the product states (standard designs included) */}
-            <ul className="m-0 flex flex-col gap-2 p-0">
-              <li className="glass-panel page-in list-none flex items-start gap-3 p-4" style={rowIn(0)}><span aria-hidden className="mt-0.5 shrink-0 text-success"><CheckCircle size={24} weight="duotone" /></span><span className="min-w-0">{t('uiProBody')}</span></li>
+            <ul data-name="pro.benefits" className="m-0 flex flex-col gap-2 p-0">
+              <li data-name="pro.benefit" className="glass-panel page-in list-none flex items-start gap-3 p-4" style={rowIn(0)}><span aria-hidden className="mt-0.5 shrink-0 text-success"><CheckCircle size={24} weight="duotone" /></span><span className="min-w-0">{t('uiProBody')}</span></li>
             </ul>
             {e.pro.active
-              ? <><p className="glass-panel m-0 flex items-center gap-2 p-4 font-semibold text-success"><CheckCircle size={22} weight="duotone" aria-hidden />{t('uiProActive')}</p><Button variant="ghost" className="glass-chip" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('uiProCancel')}</Button></>
-              : <Button variant="accent" trailing="star" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(); }}>{t('uiProSubscribe')}</Button>}
+              ? <><p data-name="pro.active" className="glass-panel m-0 flex items-center gap-2 p-4 font-semibold text-success"><CheckCircle size={22} weight="duotone" aria-hidden />{t('uiProActive')}</p><Button name="pro.cancel-button" variant="ghost" className="glass-chip" disabled={cancel.isPending} onClick={() => cancel.mutate()}>{t('uiProCancel')}</Button></>
+              : <Button name="pro.subscribe-button" variant="accent" trailing="star" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(); }}>{t('uiProSubscribe')}</Button>}
           </>
         )}</Q>
       </Screen>
@@ -218,18 +218,18 @@ export function Pro() {
   );
 }
 
-function ErrorLine({ e }: { e: unknown }) {
+function ErrorLine({ e, name }: { e: unknown; name: string }) {
   const { t } = useI18n();
-  return <p role="alert" className="m-0 text-danger">{t(errorView(e).body)}</p>;
+  return <p role="alert" data-name={name} className="m-0 text-danger">{t(errorView(e).body)}</p>;
 }
 
 /** Stitch 52 quick amounts (all within SEND_POINTS_DAILY_LIMIT). */
 const QUICK_AMOUNTS = [5, 10, 20, 50] as const;
 
 /** Round −/+ button beside the amount field (48 px touch target, accessible name from `label`). */
-function StepBtn({ label, sign, disabled, onClick }: { label: string; sign: string; disabled: boolean; onClick: () => void }) {
+function StepBtn({ name, label, sign, disabled, onClick }: { name: string; label: string; sign: string; disabled: boolean; onClick: () => void }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="glass-chip press flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-heading text-2xl font-bold text-ink disabled:opacity-40">
+    <button type="button" data-name={name} aria-label={label} title={label} disabled={disabled} onClick={onClick} className="glass-chip press flex h-12 w-12 shrink-0 items-center justify-center rounded-full font-heading text-2xl font-bold text-ink disabled:opacity-40">
       <span aria-hidden>{sign}</span>
     </button>
   );
@@ -265,36 +265,36 @@ export function Transactions() {
   // filters the loaded rows by direction: delta > 0 is money in, delta < 0 is money out
   const shown = rows.filter((r) => filter === 'all' || (filter === 'in' ? r.delta > 0 : r.delta < 0));
   const when = (iso: string) => new Date(iso).toLocaleString(lang, { dateStyle: 'medium', timeStyle: 'short' }); // device time zone
-  if (q.isPending) return <Authed><Back to="/wallet" /><Screen title={t('uiTxHistory')}><Skeleton rows={5} /></Screen></Authed>;
+  if (q.isPending) return <Authed><Back to="/wallet" /><Screen name="transactions-loading" title={t('uiTxHistory')}><Skeleton rows={5} /></Screen></Authed>;
   if (q.error && rows.length === 0) return <Authed><Back to="/wallet" /><ErrorState error={q.error} onRetry={() => void q.refetch()} /></Authed>;
   return (
     <Authed>
       <Back to="/wallet" />
-      <Screen title={t('uiTxHistory')} hint={t('uiTxHint')}>
+      <Screen name="transactions" title={t('uiTxHistory')} hint={t('uiTxHint')}>
         {rows.length > 0 && (
-          <div role="group" aria-label={t('uiTxHistory')} className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
-            {TX_FILTERS.map((f) => <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`press min-h-12 rounded-full px-2 font-heading text-sm font-bold ${filter === f ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(TX_FILTER_KEY[f])}</button>)}
+          <div role="group" aria-label={t('uiTxHistory')} data-name="transactions.filters" className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
+            {TX_FILTERS.map((f) => <button key={f} type="button" data-name={`transactions.filter-${f}`} aria-pressed={filter === f} onClick={() => setFilter(f)} className={`press min-h-12 rounded-full px-2 font-heading text-sm font-bold ${filter === f ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(TX_FILTER_KEY[f])}</button>)}
           </div>
         )}
-        {rows.length === 0 ? <GlassEmpty text={t('uiTxEmpty')} /> : shown.length === 0 ? <GlassEmpty text={t('uiTxFilterEmpty')} /> : (
-          <ul className="m-0 flex flex-col gap-2 p-0">
+        {rows.length === 0 ? <GlassEmpty name="transactions.empty" text={t('uiTxEmpty')} /> : shown.length === 0 ? <GlassEmpty name="transactions.filter-empty" text={t('uiTxFilterEmpty')} /> : (
+          <ul data-name="transactions.list" className="m-0 flex flex-col gap-2 p-0">
             {shown.map((r, i) => {
               const stars = packStars(r.reason, r.delta);
               const income = r.delta > 0;
               return (
                 <li key={r.id} className="page-in list-none" style={rowIn(i)}>
-                  <div className="glass-panel flex items-center gap-3 p-3">
+                  <div data-name="transactions.item" className="glass-panel flex items-center gap-3 p-3">
                     <span aria-hidden className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${income ? 'gold-disc text-accent-text' : 'bg-surface-2 text-muted'}`}>
-                      {income ? <ArrowDownLeft size={22} weight="duotone" className="rtl:-scale-x-100" /> : <ArrowUpRight size={22} weight="duotone" className="rtl:-scale-x-100" />}
+                      {income ? <ArrowDownLeft data-name="transactions.in-icon" size={22} weight="duotone" className="rtl:-scale-x-100" /> : <ArrowUpRight data-name="transactions.out-icon" size={22} weight="duotone" className="rtl:-scale-x-100" />}
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate font-semibold">{t(TX_REASON[r.reason] ?? 'uiTxOther')}</span>
-                      <span className="text-sm text-muted">{when(r.createdAt)}</span>
-                      {r.chargeId && <span className="text-sm text-muted">{t('uiTxRef', { ref: shortRef(r.chargeId) })}</span>}
+                      <span data-name="transactions.item-reason" className="truncate font-semibold">{t(TX_REASON[r.reason] ?? 'uiTxOther')}</span>
+                      <span data-name="transactions.item-time" className="text-sm text-muted">{when(r.createdAt)}</span>
+                      {r.chargeId && <span data-name="transactions.item-ref" className="text-sm text-muted">{t('uiTxRef', { ref: shortRef(r.chargeId) })}</span>}
                     </span>
                     <span className="flex shrink-0 flex-col items-end">
-                      <span className={`font-heading font-black ${income ? 'text-accent-text' : 'text-muted'}`}>{income ? '+' : '−'}{t('uiBalance', { n: Math.abs(r.delta) })}</span>
-                      {stars !== undefined && <span className="text-sm text-muted">{stars} ⭐</span>}
+                      <span data-name="transactions.item-amount" className={`font-heading font-black ${income ? 'text-accent-text' : 'text-muted'}`}>{income ? '+' : '−'}{t('uiBalance', { n: Math.abs(r.delta) })}</span>
+                      {stars !== undefined && <span data-name="transactions.item-stars" className="text-sm text-muted">{stars} ⭐</span>}
                     </span>
                   </div>
                 </li>
@@ -302,19 +302,19 @@ export function Transactions() {
             })}
           </ul>
         )}
-        {q.error && <p role="alert" className="m-0 text-danger">{t(errorView(q.error).body)}</p>}
-        {(q.hasNextPage || (q.error && rows.length > 0)) && <Button variant="ghost" className="glass-chip" busy={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>{q.error ? t('uiRetry') : t('uiTxMore')}</Button>}
+        {q.error && <p role="alert" data-name="transactions.error" className="m-0 text-danger">{t(errorView(q.error).body)}</p>}
+        {(q.hasNextPage || (q.error && rows.length > 0)) && <Button name="transactions.more-button" variant="ghost" className="glass-chip" busy={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>{q.error ? t('uiRetry') : t('uiTxMore')}</Button>}
       </Screen>
     </Authed>
   );
 }
 
 /** An empty history or filter: a glass card with the clock and the existing line. */
-function GlassEmpty({ text }: { text: string }) {
+function GlassEmpty({ text, name }: { text: string; name: string }) {
   return (
-    <section className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
-      <ClockCounterClockwise size={40} weight="duotone" aria-hidden className="text-accent-text" />
-      <p className="m-0 text-muted">{text}</p>
+    <section data-name={name} className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
+      <ClockCounterClockwise data-name={`${name}-icon`} size={40} weight="duotone" aria-hidden className="text-accent-text" />
+      <p data-name={`${name}-text`} className="m-0 text-muted">{text}</p>
     </section>
   );
 }

@@ -54,22 +54,22 @@ export function RegionList({ places, you, picked, onPick }: { places: readonly G
   const sorted = [...places].sort((a, b) => b.trees - a.trees || a.region.localeCompare(b.region));
   const max = Math.max(1, ...places.map((p) => p.trees));
   return (
-    <ol data-testid="globe-list" className="m-0 flex flex-col gap-2 p-0">
+    <ol data-testid="globe-list" data-name="globe.list" className="m-0 flex flex-col gap-2 p-0">
       {sorted.map((p, i) => (
         <li key={p.region} className="page-in list-none" style={{ animationDelay: `${Math.min(i, 6) * 50}ms` }}>
-          <button type="button" aria-pressed={picked === p.region} onClick={() => onPick(p.region)}
+          <button type="button" data-name="globe.row-button" aria-pressed={picked === p.region} onClick={() => onPick(p.region)}
             className={`press glass-panel flex min-h-row w-full items-center gap-3 p-3 text-start ${picked === p.region ? 'rank-me' : ''}`}>
-            <span className={`w-7 shrink-0 text-center font-heading text-lg font-black ${i < 3 ? 'text-accent-text' : 'text-muted'}`}>{i + 1}</span>
+            <span data-name="globe.row-rank" className={`w-7 shrink-0 text-center font-heading text-lg font-black ${i < 3 ? 'text-accent-text' : 'text-muted'}`}>{i + 1}</span>
             <span className="flex min-w-0 flex-1 flex-col gap-1.5">
               <span className="flex min-w-0 items-center gap-2">
-                <span className="truncate font-semibold">{regionName(t, p.region)}</span>
-                {you === p.region && <span className="glass-chip shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-accent-text">{t('uiYouAreHere')}</span>}
+                <span data-name="globe.row-name" className="truncate font-semibold">{regionName(t, p.region)}</span>
+                {you === p.region && <span data-name="globe.row-you-badge" className="glass-chip shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-accent-text">{t('uiYouAreHere')}</span>}
               </span>
-              <span aria-hidden className="block overflow-hidden rounded-full" style={{ height: 6, background: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
+              <span aria-hidden data-name="globe.row-bar" className="block overflow-hidden rounded-full" style={{ height: 6, background: 'color-mix(in srgb, currentColor 14%, transparent)' }}>
                 <span className="block rounded-full" style={{ height: 6, width: `${Math.max(5, Math.round(100 * dotLevel(p.trees, max)))}%`, background: 'linear-gradient(90deg, var(--c-accent), #ffe3a0)' }} />
               </span>
             </span>
-            <span className="shrink-0 text-sm font-semibold text-muted">{t('uiGlobeTrees', { n: p.trees })}</span>
+            <span data-name="globe.row-trees" className="shrink-0 text-sm font-semibold text-muted">{t('uiGlobeTrees', { n: p.trees })}</span>
           </button>
         </li>
       ))}
@@ -103,7 +103,7 @@ function Globe({ places, you, picked, onPick, onFail }: { places: readonly Globe
   }, []); // built once per data set: the parent keys this component by it
   useEffect(() => { scene.current?.select(picked); }, [picked]);
   return (
-    <div className="relative -mx-4" style={STAGE}>
+    <div data-name="globe.stage" className="relative -mx-4" style={STAGE}>
       <div ref={host} aria-hidden="true" className="absolute inset-0 overflow-hidden" style={{ background: NIGHT }} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ boxShadow: VIGNETTE }} />
     </div>
@@ -114,15 +114,15 @@ function Globe({ places, you, picked, onPick, onFail }: { places: readonly Globe
 function PlaceCard({ place, you, onShow }: { place: GlobePlace; you: Region | null; onShow: (r: Region) => void }) {
   const { t } = useI18n();
   return (
-    <section aria-label={regionName(t, place.region)} data-testid="globe-card" className="glass-panel glass-panel-strong sticky bottom-16 z-10 flex items-center gap-3 p-3 backdrop-blur-lg" style={{ backgroundColor: 'color-mix(in srgb, var(--c-bg) 94%, transparent)' }}>
+    <section aria-label={regionName(t, place.region)} data-testid="globe-card" data-name="globe.card" className="glass-panel glass-panel-strong sticky bottom-16 z-10 flex items-center gap-3 p-3 backdrop-blur-lg" style={{ backgroundColor: 'color-mix(in srgb, var(--c-bg) 94%, transparent)' }}>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h2 className="m-0 truncate text-base font-black">{regionName(t, place.region)}</h2>
+        <h2 data-name="globe.card-name" className="m-0 truncate text-base font-black">{regionName(t, place.region)}</h2>
         <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-          <span>{t('uiGlobeTrees', { n: place.trees })} · {place.score}</span>
-          {you === place.region && <span className="glass-chip shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-accent-text">{t('uiYouAreHere')}</span>}
+          <span data-name="globe.card-stats">{t('uiGlobeTrees', { n: place.trees })} · {place.score}</span>
+          {you === place.region && <span data-name="globe.card-you-badge" className="glass-chip shrink-0 rounded-full px-2 py-0.5 text-xs font-bold text-accent-text">{t('uiYouAreHere')}</span>}
         </p>
       </div>
-      <div className="max-w-[48%] shrink-0"><Button variant="accent" onClick={() => onShow(place.region)}>{t('uiGlobeShow')}</Button></div>
+      <div className="max-w-[48%] shrink-0"><Button name="globe.show-button" variant="accent" onClick={() => onShow(place.region)}>{t('uiGlobeShow')}</Button></div>
     </section>
   );
 }
@@ -136,14 +136,14 @@ export function BoardGlobe({ onPick }: { onPick: (r: Region) => void }) {
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   if (!q.data) return <Skeleton rows={3} />;
   const { places, me } = q.data;
-  if (places.length === 0) return <EmptyState text={t('uiBoardEmpty')} />;
+  if (places.length === 0) return <EmptyState name="globe.empty" text={t('uiBoardEmpty')} />;
   const chosen = places.find((p) => p.region === picked) ?? null;
   return (
-    <section data-testid="globe" aria-label={t('uiGlobeLabel')} className="flex flex-col gap-3">
+    <section data-testid="globe" data-name="globe.section" aria-label={t('uiGlobeLabel')} className="flex flex-col gap-3">
       {mode === 'globe' && (
         <>
           <Globe key={places.map((p) => `${p.region}:${p.trees}`).join(',')} places={places} you={me.region} picked={picked} onPick={setPicked} onFail={() => setMode('list')} />
-          <p className="m-0 -mt-6 text-center text-sm text-muted">{t('uiGlobeHint')}</p>
+          <p data-name="globe.hint" className="m-0 -mt-6 text-center text-sm text-muted">{t('uiGlobeHint')}</p>
         </>
       )}
       <RegionList places={places} you={me.region} picked={picked} onPick={setPicked} />

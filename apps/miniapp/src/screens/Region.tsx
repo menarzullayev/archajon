@@ -78,30 +78,30 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
   if (save.error) return <ErrorState error={save.error} onRetry={() => save.reset()} />;
 
   return (
-    <Screen title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button variant="accent" busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
-      <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
+    <Screen name="region" title={t('uiWhereFrom')} hint={t('uiWhereFromHint')} footer={<Button name="region.done-button" variant="accent" busy={save.isPending} onClick={() => save.mutate()}>{t('uiDone')}</Button>}>
+      <input type="search" data-name="region.search-input" value={query} onChange={(e) => setQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
         className="glass-chip min-h-(--size-input) w-full rounded-full px-5 text-lg outline-none focus-visible:border-accent" />
       <Radio.Root value={country} onValueChange={setCountry} aria-label={t('uiWhereFrom')} className="flex flex-col gap-2">
         {shown.map((c) => (
-          <ChoiceRow key={c} value={c} glass
+          <ChoiceRow key={c} name={`region.country-${c.toLowerCase()}`} value={c} glass
             leading={<span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-ink">{c === 'other' ? <Icon name="globe" size={20} /> : c}</span>}
-            badge={c === 'UZ' && detectedUz ? <span className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent-text">{t('uiAutoDetected')}</span> : undefined}>
+            badge={c === 'UZ' && detectedUz ? <span data-name="region.auto-detected-badge" className="rounded-full border border-accent px-2 py-0.5 text-xs font-semibold text-accent-text">{t('uiAutoDetected')}</span> : undefined}>
             {name(c)}
           </ChoiceRow>
         ))}
       </Radio.Root>
 
-      <div className="glass-panel flex items-center justify-between gap-3 px-4 py-3">
-        <p className="m-0 text-sm text-muted">{t('uiTimezoneLine', { zone: zoneNow.replaceAll('_', ' ') })}</p>
-        <button type="button" onClick={() => setZoneOpen((o) => !o)} aria-expanded={zoneOpen} className="press min-h-12 px-2 font-semibold text-accent-text">{t('uiChange')}</button>
+      <div data-name="region.zone-panel" className="glass-panel flex items-center justify-between gap-3 px-4 py-3">
+        <p data-name="region.zone-line" className="m-0 text-sm text-muted">{t('uiTimezoneLine', { zone: zoneNow.replaceAll('_', ' ') })}</p>
+        <button type="button" data-name="region.zone-change-button" onClick={() => setZoneOpen((o) => !o)} aria-expanded={zoneOpen} className="press min-h-12 px-2 font-semibold text-accent-text">{t('uiChange')}</button>
       </div>
       {zoneOpen && (
         <div className="flex flex-col gap-2">
-          <input type="search" value={zoneQuery} onChange={(e) => setZoneQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
+          <input type="search" data-name="region.zone-search-input" value={zoneQuery} onChange={(e) => setZoneQuery(e.target.value)} aria-label={t('uiSearch')} placeholder={t('uiSearch')}
             className="glass-chip min-h-(--size-input) w-full rounded-full px-5 text-lg outline-none focus-visible:border-accent" />
-          <ul className="m-0 flex max-h-64 list-none flex-col gap-1 overflow-y-auto p-0">
+          <ul data-name="region.zone-list" className="m-0 flex max-h-64 list-none flex-col gap-1 overflow-y-auto p-0">
             {zoneMatches.map((z) => (
-              <li key={z}><button type="button" aria-pressed={z === zoneNow} onClick={() => setZone(z)} className="press glass-chip min-h-10 w-full rounded-(--radius-base) px-3 text-start text-sm">{z.replaceAll('_', ' ')}</button></li>
+              <li key={z}><button type="button" data-name="region.zone-button" aria-pressed={z === zoneNow} onClick={() => setZone(z)} className="press glass-chip min-h-10 w-full rounded-(--radius-base) px-3 text-start text-sm">{z.replaceAll('_', ' ')}</button></li>
             ))}
           </ul>
         </div>
@@ -109,14 +109,14 @@ function RegionForm({ saved }: { saved: { region: Region | null; timezone: strin
 
       {country === 'UZ' ? (
         <>
-          <p className="m-0 font-heading font-bold">{t('uiRegionTitle')}</p>
+          <p data-name="region.region-title" className="m-0 font-heading font-bold">{t('uiRegionTitle')}</p>
           <Radio.Root value={regionNow ?? ''} onValueChange={(v) => setRegion(v as Region | 'other')} aria-label={t('uiRegionTitle')} className="flex flex-col gap-2">
-            {REGIONS.map((r) => <ChoiceRow key={r} value={r} glass>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
-            <ChoiceRow value="other" glass>{t('uiRegionOther')}</ChoiceRow>
+            {REGIONS.map((r) => <ChoiceRow key={r} name={`region.region-${r}`} value={r} glass>{t(`uiRegion_${r}` as Key)}</ChoiceRow>)}
+            <ChoiceRow name="region.region-other" value="other" glass>{t('uiRegionOther')}</ChoiceRow>
           </Radio.Root>
         </>
       ) : (
-        <p className="m-0 text-sm text-muted">{t('uiRegionOnlyUz')}</p>
+        <p data-name="region.only-uz-note" className="m-0 text-sm text-muted">{t('uiRegionOnlyUz')}</p>
       )}
     </Screen>
   );

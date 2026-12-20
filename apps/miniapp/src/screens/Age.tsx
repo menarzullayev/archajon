@@ -30,11 +30,11 @@ export function Age() {
     navigate(allowed ? next : '/under-13', { replace: true }); // nothing is stored for under-13
   };
   return (
-    <Authed><Screen title={t('uiAgeTitle')} hint={t('uiAgeHint')} footer={<Button variant="accent" disabled={band === null} onClick={go}>{t('uiContinue')}</Button>}>
+    <Authed><Screen name="age" title={t('uiAgeTitle')} hint={t('uiAgeHint')} footer={<Button name="age.continue-button" variant="accent" disabled={band === null} onClick={go}>{t('uiContinue')}</Button>}>
       <Radio.Root value={band ?? ''} onValueChange={(v) => setBand(v as AgeBand)} aria-label={t('uiAgeTitle')} className="flex flex-col gap-2">
-        {BANDS.map(([v, k]) => <ChoiceRow key={v} value={v}>{t(k)}</ChoiceRow>)}
+        {BANDS.map(([v, k]) => <ChoiceRow key={v} name={`age.band-${v}`} value={v}>{t(k)}</ChoiceRow>)}
       </Radio.Root>
-      <p className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
+      <p data-name="age.lock-note" className="m-0 flex items-center gap-2 text-sm text-muted"><Icon name="lock" size={18} />{t('uiAgeLock')}</p>
     </Screen></Authed>
   );
 }

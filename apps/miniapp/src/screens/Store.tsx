@@ -50,49 +50,49 @@ export function Store() {
   const current = balance.data!.balance;
   return (
     <>
-      <Screen title={t('uiStoreTitle')}>
-        <BalanceHero balance={current} />
-        <div role="tablist" aria-label={t('uiStoreTabs')} className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
-          <button type="button" role="tab" aria-selected={tab === 'points'} className={tabClass(tab === 'points')} onClick={() => setTab('points')}>{t('uiTabPoints')}</button>
-          <button type="button" role="tab" aria-selected={tab === 'pro'} className={tabClass(tab === 'pro')} onClick={() => setTab('pro')}>Pro</button>
+      <Screen name="store" title={t('uiStoreTitle')}>
+        <BalanceHero name="store.balance" balance={current} />
+        <div role="tablist" aria-label={t('uiStoreTabs')} data-name="store.tabs" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
+          <button type="button" role="tab" data-name="store.tab-points" aria-selected={tab === 'points'} className={tabClass(tab === 'points')} onClick={() => setTab('points')}>{t('uiTabPoints')}</button>
+          <button type="button" role="tab" data-name="store.tab-pro" aria-selected={tab === 'pro'} className={tabClass(tab === 'pro')} onClick={() => setTab('pro')}>Pro</button>
         </div>
         {tab === 'points' ? (
-          <ul className="m-0 grid grid-cols-2 gap-3 p-0">
+          <ul data-name="store.packs" className="m-0 grid grid-cols-2 gap-3 p-0">
             {POINT_PACKS.map((p, i) => {
               const best = p.id === BEST.id;
               return (
-                <li key={p.id} className={`glass-panel page-in relative flex list-none flex-col items-center gap-3 p-4 text-center ${best ? 'col-span-2 pack-best' : ''}`} style={rowIn(i)}>
-                  {p.points === POPULAR_POINTS && <span className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
-                  <span aria-hidden className="gold-disc flex h-12 w-12 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
-                  <span className="min-w-0 font-heading text-2xl leading-tight font-black">{t('uiPackPoints', { n: p.points })}</span>
-                  <Button variant={best ? 'accent' : 'ghost'} trailing="star" className={best ? '!px-3' : 'glass-chip !px-3'} disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
+                <li key={p.id} data-name="store.pack" className={`glass-panel page-in relative flex list-none flex-col items-center gap-3 p-4 text-center ${best ? 'col-span-2 pack-best' : ''}`} style={rowIn(i)}>
+                  {p.points === POPULAR_POINTS && <span data-name="store.pack-popular-badge" className="absolute -top-2 start-1/2 -translate-x-1/2 rtl:translate-x-1/2 rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-accent-ink">{t('uiPopular')}</span>}
+                  <span aria-hidden data-name="store.pack-icon" className="gold-disc flex h-12 w-12 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
+                  <span data-name="store.pack-points" className="min-w-0 font-heading text-2xl leading-tight font-black">{t('uiPackPoints', { n: p.points })}</span>
+                  <Button name="store.pack-buy-button" variant={best ? 'accent' : 'ghost'} trailing="star" className={best ? '!px-3' : 'glass-chip !px-3'} disabled={buy.isPending} aria-label={`${t('uiBuy')}: ${t('uiPackPoints', { n: p.points })}, ${p.stars} ⭐`} onClick={() => setPack(p)}>{p.stars}</Button>
                 </li>
               );
             })}
           </ul>
         ) : (
-          <section className="glass-panel flex flex-col items-center gap-4 p-5 text-center">
-            <span aria-hidden className="gold-disc flex h-16 w-16 items-center justify-center rounded-full text-accent-text"><Crown size={36} weight="duotone" /></span>
-            <p className="m-0 font-heading text-h3 font-bold">{t('uiProTitle')}</p>
-            <p className="m-0 font-heading text-xl font-black text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
-            <p className="glass-chip m-0 flex w-full items-start gap-3 rounded-(--radius-base) p-3 text-start"><span aria-hidden className="mt-0.5 shrink-0 text-success"><CheckCircle size={22} weight="duotone" /></span><span className="min-w-0">{t('uiProBody')}</span></p>
-            <Button variant="accent" trailing="star" onClick={() => navigate('/pro')}>{t('uiProSubscribe')}</Button>
+          <section data-name="store.pro-card" className="glass-panel flex flex-col items-center gap-4 p-5 text-center">
+            <span aria-hidden data-name="store.pro-icon" className="gold-disc flex h-16 w-16 items-center justify-center rounded-full text-accent-text"><Crown size={36} weight="duotone" /></span>
+            <p data-name="store.pro-title" className="m-0 font-heading text-h3 font-bold">{t('uiProTitle')}</p>
+            <p data-name="store.pro-price" className="m-0 font-heading text-xl font-black text-accent-text">{t('uiProPrice', { stars: PRO_SUBSCRIPTION.stars })}</p>
+            <p data-name="store.pro-body" className="glass-chip m-0 flex w-full items-start gap-3 rounded-(--radius-base) p-3 text-start"><span aria-hidden className="mt-0.5 shrink-0 text-success"><CheckCircle size={22} weight="duotone" /></span><span className="min-w-0">{t('uiProBody')}</span></p>
+            <Button name="store.pro-subscribe-button" variant="accent" trailing="star" onClick={() => navigate('/pro')}>{t('uiProSubscribe')}</Button>
           </section>
         )}
       </Screen>
-      <Sheet glass open={pack !== null} onOpenChange={(o) => { if (!o) setPack(null); }} title={t('uiPurchaseTitle')} description={t('uiPurchaseNote')}>
+      <Sheet name="store.purchase-sheet" glass open={pack !== null} onOpenChange={(o) => { if (!o) setPack(null); }} title={t('uiPurchaseTitle')} description={t('uiPurchaseNote')}>
         {pack && (<>
-          <div className="glass-panel flex items-center gap-3 p-4">
-            <span aria-hidden className="gold-disc flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
-            <span className="min-w-0 flex-1 font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span>
-            <span className="shrink-0 font-heading text-lg font-black text-accent-text">{pack.stars} ⭐</span>
+          <div data-name="store.purchase-card" className="glass-panel flex items-center gap-3 p-4">
+            <span aria-hidden data-name="store.purchase-icon" className="gold-disc flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-accent-text"><Sparkle size={26} weight="duotone" /></span>
+            <span data-name="store.purchase-points" className="min-w-0 flex-1 font-heading text-lg font-bold">{t('uiPackPoints', { n: pack.points })}</span>
+            <span data-name="store.purchase-stars" className="shrink-0 font-heading text-lg font-black text-accent-text">{pack.stars} ⭐</span>
           </div>
           <dl className="m-0 flex flex-col gap-2 p-0 text-sm">
-            <div className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceNow')}</dt><dd className="m-0 font-semibold">{t('uiBalance', { n: current })}</dd></div>
-            <div className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceAfter')}</dt><dd className="m-0 font-heading font-black text-accent-text">{t('uiBalance', { n: current + pack.points })}</dd></div>
+            <div data-name="store.purchase-balance-now" className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceNow')}</dt><dd className="m-0 font-semibold">{t('uiBalance', { n: current })}</dd></div>
+            <div data-name="store.purchase-balance-after" className="glass-chip flex items-center justify-between gap-3 rounded-(--radius-base) px-4 py-3"><dt className="text-muted">{t('uiBalanceAfter')}</dt><dd className="m-0 font-heading font-black text-accent-text">{t('uiBalance', { n: current + pack.points })}</dd></div>
           </dl>
-          <p className="m-0 text-sm text-muted">{t('uiPurchaseRefundNote', { d: REFUND_WINDOW_DAYS })}</p>
-          <Button variant="accent" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(pack.id); }}>{t('uiPay')}: {t('uiPurchaseLine', { points: pack.points, stars: pack.stars })}</Button>
+          <p data-name="store.purchase-refund-note" className="m-0 text-sm text-muted">{t('uiPurchaseRefundNote', { d: REFUND_WINDOW_DAYS })}</p>
+          <Button name="store.pay-button" variant="accent" busy={buy.isPending} onClick={() => { if (!buy.isPending) buy.mutate(pack.id); }}>{t('uiPay')}: {t('uiPurchaseLine', { points: pack.points, stars: pack.stars })}</Button>
         </>)}
       </Sheet>
     </>
