@@ -8,3 +8,6 @@ export function isLoadTestUser(id: unknown): boolean {
   if (typeof id === 'string' && /^\d{1,20}$/.test(id)) return Number(id) >= LOAD_TEST_MIN_USER_ID;
   return false;
 }
+
+/** Synthetic Stars payments of the seeded load-test people carry this charge-id prefix; they never exist on Telegram (owner, 2026-12-21). */
+export const SEED_CHARGE_PREFIX = 'seed_';

@@ -1,3 +1,4 @@
+import { SEED_CHARGE_PREFIX } from '@archajon/shared';
 import { alertOwner } from './alerts.js';
 import type { HandlerCtx } from './scheduler.js';
 
@@ -14,7 +15,8 @@ export function compare(tg: TgTransaction[], ours: OurPayment[], nowSec: number,
   const from = nowSec - windowDays * 86400;
   const incoming = new Map(tg.filter((t) => t.direction === 'in' && t.type === 'invoice_payment' && t.date >= from).map((t) => [t.id, t]));
   const refunded = new Set(tg.filter((t) => t.direction === 'out' && t.type === 'invoice_payment').map((t) => t.id));
-  const mine = new Map(ours.filter((p) => p.createdAt >= from).map((p) => [p.id, p]));
+  // seeded load-test payments (charge id 'seed_...') never exist on Telegram: they are not compared
+  const mine = new Map(ours.filter((p) => p.createdAt >= from && !p.id.startsWith(SEED_CHARGE_PREFIX)).map((p) => [p.id, p]));
   const r: Comparison = { ok: true, missingInLedger: [], missingInTelegram: [], amountMismatch: [], refundNotRecorded: [], refundNotConfirmed: [] };
   for (const [id, t] of incoming) {
     const p = mine.get(id);
