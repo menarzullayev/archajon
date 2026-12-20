@@ -18,6 +18,7 @@ erDiagram
     timestamptz finished_at
     text provider
     text trace_id
+    text spend_key
   }
   JOBS_OUTBOX {
     bigserial id PK
@@ -110,6 +111,15 @@ erDiagram
     integer seconds
     text detail
     timestamptz at
+  }
+  JOBS_ERASED_USERS {
+    bigint user_id PK
+    timestamptz erased_at
+  }
+  JOBS_KIND_AVAILABILITY {
+    text kind PK
+    boolean available
+    timestamptz reported_at
   }
   JOBS_JOBS ||--o{ JOBS_JOB_ASSETS : "job_id"
   JOBS_JOBS ||--o{ JOBS_JOB_INPUTS : "job_id"
