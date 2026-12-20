@@ -160,6 +160,7 @@ export const en: Record<Key, string> = {
   uiErrorTitle: 'Something went wrong',
   uiAuthFailed: 'Could not sign in. Open Archajon inside Telegram.',
   uiLanguage: 'Language',
+  uiLangChanged: 'Language changed: {lang}',
   uiThemeToggle: 'Switch theme',
   uiCreateTitle: 'Let\'s build your tree',
   uiTopicTitle: "Which topic will we build the tree on?",

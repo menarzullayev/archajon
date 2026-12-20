@@ -157,6 +157,7 @@ export const ar: Record<Key, string> = {
   uiErrorTitle: "حدث خطأ ما",
   uiAuthFailed: "تعذر تسجيل الدخول. افتح Archajon داخل Telegram.",
   uiLanguage: "اللغة",
+  uiLangChanged: "تم تغيير اللغة: {lang}",
   uiThemeToggle: "تبديل المظهر",
   uiCreateTitle: "لنصنع شجرتك",
   uiTopicTitle: "في أي موضوع نصنع شجرتك؟",

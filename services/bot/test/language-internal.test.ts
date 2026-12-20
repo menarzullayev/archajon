@@ -35,6 +35,16 @@ describe('GET and POST /internal/users/:id/language', () => {
     expect((await state.get(user)).lang).toBe('tr');   // what the bot's own middleware reads for every update
   });
 
+  it('a language the person picks in the Mini App also moves the chat menu button (decision 104), in that language', async () => {
+    const user = uid();
+    const seen: Array<[number, string]> = [];
+    const withMenu = createApp({ sql, bot: createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api: new FakeApi(), tg, state }), tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, state, menuButton: async (id, lang) => { seen.push([id, lang]); } });
+    const raw = JSON.stringify({ lang: 'ar' });
+    const res = await withMenu.request(`/internal/users/${user}/language`, { method: 'POST', headers: signedHeaders(HMAC_KEY, raw), body: raw });
+    expect(res.status).toBe(200);
+    expect(seen).toEqual([[user, 'ar']]);
+  });
+
   it('only the seven product languages and a real id are accepted', async () => {
     const user = uid();
     for (const bad of [{ lang: 'xx' }, { lang: '' }, { lang: 'ru', extra: 1 }, {}, { lang: 5 }]) expect((await call('POST', `/internal/users/${user}/language`, bad)).status).toBe(400);

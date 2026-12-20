@@ -26,6 +26,7 @@ export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
  */
 export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<PluralCategory, string>>>>>> = {
   ar: {
+    uiPlacesCount: { zero: 'لا أصدقاء من {cap}', one: 'صديق واحد من {cap}', two: 'صديقان من {cap}', few: '{n} أصدقاء من {cap}', many: '{n} صديقًا من {cap}', other: '{n} صديق من {cap}' },
     uiBaubles: { zero: 'لا كرات زينة', one: 'كرة زينة واحدة', two: 'كرتا زينة', few: '{n} كرات زينة', many: '{n} كرة زينة', other: '{n} كرة زينة' },
     uiBalance: { zero: 'لا نقاط', one: 'نقطة واحدة', two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },
     uiPackPoints: { zero: 'لا نقاط', one: 'نقطة واحدة', two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },
@@ -80,6 +81,8 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     startNextLevel: { one: '{n} more friend — and your tree becomes {level}.' },
   },
   ru: {
+    // the friends counter (owner decision 104): "1 друг из 15", "2 друга из 15", "5 друзей из 15"
+    uiPlacesCount: { one: '{n} друг из {cap}', few: '{n} друга из {cap}', many: '{n} друзей из {cap}', other: '{n} друзей из {cap}' },
     uiGuessCount: { one: '{n} догадка', few: '{n} догадки' },
     uiBalance: { one: '{n} балл', few: '{n} балла' },
     uiPackPoints: { one: '{n} балл', few: '{n} балла' },

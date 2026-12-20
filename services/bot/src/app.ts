@@ -21,6 +21,8 @@ export interface AppDeps {
   /** ARCHA.30: the support tickets the API reads and answers for the staff (only with FIELD_KEYS, like the intake) */
   supportStaff?: SupportStaff;
   state?: StatePort;
+  /** the menu button text in the person's language (decision 104); set by main with the Telegram port */
+  menuButton?: (userId: number, lang: Lang) => Promise<void>;
   /** Shown on /health: how many payments wait for the ledger and how many gave up. */
   payQueue?: PayQueuePort;
   /** decision 55a: the "Ochish" Mini App button under the messages this app sends on its own (the API's /internal/notify with no buttons, a staff reply to a ticket) */
@@ -104,7 +106,7 @@ export function createApp(d: AppDeps) {
     }
   });
 
-  if (d.state) registerLanguageSync(app, { state: d.state, hmacKey: d.hmacKey });
+  if (d.state) registerLanguageSync(app, { state: d.state, hmacKey: d.hmacKey, ...(d.menuButton ? { menuButton: d.menuButton } : {}) });
   if (d.supportStaff && d.state) registerSupportAdmin(app, { support: d.supportStaff, tg: d.tg, state: d.state, hmacKey: d.hmacKey, ...(d.openButton ? { open: d.openButton } : {}) });
 
   return Object.assign(app, { drain: async () => { while (pending.size) await Promise.all([...pending]); } });

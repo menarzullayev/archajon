@@ -157,6 +157,7 @@ export const tr: Record<Key, string> = {
   uiErrorTitle: "Bir şeyler ters gitti",
   uiAuthFailed: "Giriş yapılamadı. Archajon'u Telegram içinde açın.",
   uiLanguage: "Dil",
+  uiLangChanged: "Dil değiştirildi: {lang}",
   uiThemeToggle: "Temayı değiştir",
   uiCreateTitle: "Ağacınızı hazırlayalım",
   uiTopicTitle: "Hangi konuda ağaç yapalım?",

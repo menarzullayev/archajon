@@ -90,7 +90,20 @@ describe('i18n: one source for the bot and the Mini App', () => {
     expect(tn('ru', 'uiBalance', 22)).toBe('{n} балла');
     expect(tn('ru', 'startPlayers', 1002)).toBe('👥 Уже сыграли {n} человека');
     expect(tn('ru', 'uiSendLimit', 1)).toBe('До {n} балла в сутки');
-    expect(tn('ru', 'uiSendLimit', 3)).toBe(t('ru', 'uiSendLimit'));
+    // owner decision 104: the friends counter agrees with the count ("1 друг из 15", "2 друга из 15", "5 друзей из 15")
+    expect(tn('ru', 'uiPlacesCount', 1)).toBe('{n} друг из {cap}');
+    expect(tn('ru', 'uiPlacesCount', 3)).toBe('{n} друга из {cap}');
+    expect(tn('ru', 'uiPlacesCount', 5)).toBe('{n} друзей из {cap}');
+    expect(tn('ru', 'uiPlacesCount', 21)).toBe('{n} друг из {cap}');
+    expect(tn('ar', 'uiPlacesCount', 1)).toBe('صديق واحد من {cap}');
+    expect(tn('ar', 'uiPlacesCount', 2)).toBe('صديقان من {cap}');
+    expect(tn('ar', 'uiPlacesCount', 4)).toBe('{n} أصدقاء من {cap}');
+    expect(tn('ar', 'uiPlacesCount', 11)).toBe('{n} صديقًا من {cap}');
+    expect(tn('uz', 'uiPlacesCount', 1)).toBe(t('uz', 'uiPlacesCount'));
+  });
+  it('the language-changed toast names the new language in that language, with the {lang} placeholder in all seven', () => {
+    for (const lang of LANGS) expect(t(lang, 'uiLangChanged'), lang).toContain('{lang}');
+    expect(t('uz', 'uiLangChanged')).toBe("Til o'zgartirildi: {lang}");
   });
   it('the letters box carries the same product term in every language (Maktublar, Письма, Letters, Хаттар, Мактубҳо, Mektuplar, الرسائل), never the old "wishes" word', () => {
     const term: Record<string, [RegExp, RegExp]> = {

@@ -161,6 +161,7 @@ export const uz = {
   uiErrorTitle: 'Nimadir xato ketdi',
   uiAuthFailed: "Kirib bo'lmadi. Archajonni Telegram ichida och.",
   uiLanguage: 'Til',
+  uiLangChanged: "Til o'zgartirildi: {lang}",
   uiThemeToggle: 'Mavzuni almashtirish',
   uiCreateTitle: 'Archangni yasaymiz',
   uiTopicTitle: "Qaysi mavzuda archa yasaymiz?",

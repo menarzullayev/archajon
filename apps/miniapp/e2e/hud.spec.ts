@@ -45,6 +45,32 @@ test('language button: a quick sheet, one tap switches the app and saves it to t
   await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
   await expect(page.getByTestId('hud-lang')).toHaveAccessibleName('RU · Язык');
   await expect.poll(() => seen.posts.find((p) => p.path === '/v1/me')?.body).toEqual({ languageCode: 'ru' });
+  // owner decision 104: a toast names the new language in that language
+  await expect(page.locator('.toast-root').first()).toContainText('Язык изменён: Русский');
+});
+
+test('Arabic (decision 104): the ribbon and the language sheet are on screen, the toast is Arabic, the 7th language takes the whole row', async ({ page }) => {
+  await chooseLook(page, 'dark', 'uz');
+  await onboarded(page);
+  await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'PUT /v1/me': { json: { ok: true } } });
+  await page.goto(`/${launchHash()}`);
+  await page.getByTestId('hud-lang').click();
+  const arabic = page.getByRole('radio', { name: 'العربية' });
+  const english = page.getByRole('radio', { name: 'English' });
+  // the last item of the seven spans the full row; the others take half of it
+  const [wide, half] = [await arabic.boundingBox(), await english.boundingBox()];
+  expect(wide!.width).toBeGreaterThan(half!.width * 1.8);
+  await arabic.click();
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('.toast-root').first()).toContainText(/تم تغيير اللغة:.*العربية/);   // the name is bidi-isolated, so the text has invisible marks around it
+  // the gold ribbon is laid out inside the screen (a right-to-left page used to park it off-screen)
+  const ribbon = page.getByTestId('tree-ribbon');
+  const shown = await ribbon.waitFor({ timeout: 10_000 }).then(() => true, () => false);
+  test.skip(!shown, 'the ribbon lives in the 3D scene (no WebGL2 here)');
+  const box = await ribbon.boundingBox();
+  const view = page.viewportSize()!;
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(view.width);
 });
 
 test('music button: a tune picker; picking a tune turns the music on; sound effects switch on their own', async ({ page }) => {
