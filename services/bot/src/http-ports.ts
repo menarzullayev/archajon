@@ -8,6 +8,8 @@ import type { CaptionLink, CardApi, CardJobStart, CardTelegram } from './card-po
 import {
   BlockedError, GiftError, type GameQuestion, type GroupGameApi, LettersError, PointsError, type ApiPort, type Button, type InboxLetter, type LetterTarget, type LettersStatus, type LinkReceived, type LinkSent, type SentLetter, type InlineResult, type LedgerPort, type PaidInput, type PointsPort, type PreCheckoutInput,
   type PreCheckoutResult, type TelegramPort, type TreeSummary,
+  type SantaApi,
+  type SantaRoomRef,
 } from './ports.js';
 
 type Fetch = typeof fetch;
@@ -115,6 +117,14 @@ const LinkListSchema: z.ZodType<{ received: LinkReceived[]; sent: LinkSent[] }> 
   sent: z.array(z.object({ id: z.number().int(), code: z.string(), body: z.string(), anonymous: z.boolean(), createdAt: IsoDate, opensAt: IsoDate.nullable(), expiresAt: IsoDate, status: z.enum(['waiting', 'expired', 'sealed', 'opened']), canDelete: z.boolean() })),
 });
 const TargetsSchema: z.ZodType<{ targets: LetterTarget[]; ownTreeId: string | null }> = z.object({ targets: z.array(z.object({ treeId: z.string(), name: z.string().nullable() })), ownTreeId: z.string().nullable() });
+
+/** Qorbobo (Secret Santa): the group's open room for /sovga (one room per group, the same one for every later /sovga). */
+export function httpSanta(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): SantaApi {
+  const Ref = z.object({ roomId: z.string().uuid(), inviteCode: z.string().regex(/^[A-Za-z0-9]{10}$/), title: z.string(), created: z.boolean() });
+  return {
+    openGroupRoom: async (chatId, organizerId) => Ref.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/santa/group-rooms`, { chatId, organizerId }, 8000)) satisfies SantaRoomRef,
+  };
+}
 
 export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fetch): ApiPort {
   const op = (userId: number, body: Record<string, unknown>) => lettersCall(fetchImpl, hmacKey, baseUrl, userId, body);

@@ -25,7 +25,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
   'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
-  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed',
 ];
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
@@ -68,6 +68,11 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
       const tree = typeof p['treeId'] === 'string' && ORDER_ID.test(p['treeId']) ? p['treeId'] : null;
       if (p['draft'] === true || !tree) return { text: t(l, 'nRemindDraft'), buttons: open(t(l, 'btnRemindDraft')) };
       return { text: t(l, 'nRemindTree'), buttons: open(t(l, 'btnRemindTree'), `tree_${tree}`) };
+    }
+    // Qorbobo: the draw is private (only the giver sees the one they gift); the reveal tells everyone that the pairs are open. The button opens the room.
+    case 'santa_drawn': case 'santa_revealed': {
+      const room = typeof p['roomId'] === 'string' && ORDER_ID.test(p['roomId']) ? p['roomId'] : null;
+      return { text: t(l, n.kind === 'santa_drawn' ? 'nSantaDrawn' : 'nSantaRevealed'), buttons: open(t(l, 'btnSantaOpen'), room ? `santa_${room}` : undefined) };
     }
     case 'job_done': return { text: t(l, p['ok'] === false ? 'nJobFailed' : 'nJobDone'), buttons: open(t(l, 'btnOpen')) };
     default: return null;

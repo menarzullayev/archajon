@@ -133,6 +133,27 @@ describe('response contract', () => {
     await hit('post', '/v1/me/gifts/:id/reply', { token: owner, path: { id: gifts[0]! }, body: { text: 'Rahmat!' } });
     await hit('post', '/internal/users/:id/gifts/reply', { internal: true, path: { id: '1' }, body: { giftId: gifts[1], text: 'Rahmat, juda yoqdi!' } });
 
+    // Qorbobo (Secret Santa): a room by link, joined by a second and a third person, wishes, exclusions, the draw, and the bot's group room
+    const third = await mkUser(env, 3, 'Third');
+    const room = await hit('post', '/v1/santa/rooms', { token: owner, body: { title: 'Oila' }, status: 201 });
+    const roomId = String(room.json.id);
+    const code = String(room.json.inviteCode);
+    await hit('get', '/v1/santa/rooms', { token: owner });
+    await hit('post', '/v1/santa/rooms/join', { token: guest, body: { code } });
+    await hit('post', '/v1/santa/rooms/join', { token: third, body: { code } });
+    const fourth = await mkUser(env, 4, 'Fourth');
+    await hit('post', '/v1/santa/rooms/join', { token: fourth, body: { code } });
+    await hit('post', '/v1/santa/rooms/:id/leave', { token: fourth, path: { id: roomId } });
+    await hit('get', '/v1/santa/rooms/:id', { token: guest, path: { id: roomId } });
+    await hit('put', '/v1/santa/rooms/:id/wish', { token: guest, path: { id: roomId }, body: { wish: 'Kitob' } });
+    await hit('put', '/v1/santa/rooms/:id/wish', { token: owner, path: { id: roomId }, body: { wish: 'Sharf' } });
+    await hit('put', '/v1/santa/rooms/:id/wish', { token: third, path: { id: roomId }, body: { wish: 'Sham' } });
+    // three people: any exclusion makes the draw impossible (every pair is next to each other in a 3-cycle), so the scenario sends none
+    await hit('put', '/v1/santa/rooms/:id/exclusions', { token: owner, path: { id: roomId }, body: { pairs: [] } });
+    await hit('post', '/v1/santa/rooms/:id/draw', { token: owner, path: { id: roomId } });
+    await env.admin`insert into core.groups (chat_id, title) values (-9000000000900, 'Qorbobo guruhi') on conflict do nothing`;
+    await hit('post', '/internal/santa/group-rooms', { internal: true, body: { chatId: -9000000000900, organizerId: 1 } });
+
     // reports and moderation
     await hit('post', '/v1/reports', { token: owner, body: { targetKind: 'letter', targetId: String(w1.json.id), reason: 'abuse', details: 'rude' } });
     await hit('post', '/v1/content-reports', { token: owner, body: { targetKind: 'question', questionId: 1, lang: 'en', reason: 'typo', comment: 'a typo' } });

@@ -4,7 +4,7 @@ import { reportBotError } from './error-report.js';
 import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, pickLang, t, type Key, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
-import { BlockedError, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
+import { BlockedError, type SantaApi, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
 import { memoryState } from './state.js';
 import { memoryDrafts } from './drafts.js';
@@ -52,6 +52,8 @@ export interface BotDeps {
   card?: CardDeps;
   /** Owner decision 81: the group game "Kim yaxshi biladi". Absent: /qorbobo in a group only points to the bot (old behaviour; tests). */
   groupGame?: GroupGame;
+  /** Qorbobo (Secret Santa): the group's room for /sovga. Absent: /sovga in a group only points to the bot's private chat. */
+  santa?: SantaApi;
   /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
   commandsPerMinute?: number;
   /** Clock for the New Year countdown and the players cache. Only tests change it. */
@@ -62,6 +64,8 @@ export interface BotDeps {
 
 const TreeId = z.string().uuid();
 const START_SIR = /^sir_(-?\d{1,20})$/;
+/** Qorbobo: the invite code of a room (10 characters, the group's button and the notice carry it) */
+const START_SANTA = /^santa_([A-Za-z0-9]{10})$/;
 const START_LINK_LETTER = /^mk_([A-Za-z0-9_-]{16})$/;
 const START_GIFT = /^g_([A-Za-z0-9_-]{12})$/;   // decision 92 A: a points gift link, opened by a friend
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
@@ -387,6 +391,8 @@ export function createBot(d: BotDeps): Bot {
     }
     const m = START_TREE.exec(arg);
     const sir = START_SIR.exec(arg);
+    const sv = START_SANTA.exec(arg);
+    if (sv && isPrivate(ctx)) return say(ctx, views.santaJoin(l, openFor(ctx), sv[1]!));
     const uid = ctx.from?.id;
     if (sir && isPrivate(ctx)) {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });
@@ -467,6 +473,16 @@ export function createBot(d: BotDeps): Bot {
 
   // Decision 81: in a group /qorbobo opens the game "Kim yaxshi biladi" (group-game.ts); in the bot chat it explains how to start it in a group.
   bot.command('qorbobo', (ctx) => (inGroup(ctx) ? openGame(ctx) : say(ctx, views.qorbobo(langOf(ctx), botLink, isPrivate(ctx)))));
+  // Qorbobo (Secret Santa): in a group the room of that group (one open room; the button sends people to the Mini App to join); in private the explanation
+  bot.command('sovga', async (ctx) => {
+    const l = langOf(ctx);
+    if (!isPrivate(ctx) && ctx.chat && ctx.from && d.santa) {
+      const room = await d.santa.openGroupRoom(ctx.chat.id, ctx.from.id).catch(() => null);
+      if (!room) return say(ctx, views.info(l, openFor(ctx), 'tempError'));
+      return say(ctx, views.santaGroup(l, botLink, room.inviteCode));
+    }
+    return say(ctx, views.santaPrivate(l, openFor(ctx)));
+  });
 
   bot.command('lang', (ctx) => reply(ctx, t(langOf(ctx), 'lang'), langList(langOf(ctx), false)));
   // ARCHA.60: the commands in groups; in a private chat the first button opens "how it works" in place

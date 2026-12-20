@@ -40,6 +40,8 @@ const Create = page(() => loadCreate().then((m) => ({ default: m.Create })));
 if (typeof window !== 'undefined') window.setTimeout(() => { void loadCreate().catch(() => {}); }, 2500);
 const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
 const Workshop = page(() => import('./screens/Workshop.tsx').then((m) => ({ default: m.Workshop })));
+const SantaList = page(() => import('./screens/Santa.tsx').then((m) => ({ default: m.SantaList })));
+const SantaRoom = page(() => import('./screens/Santa.tsx').then((m) => ({ default: m.SantaRoom })));
 
 export function App({ launch }: { launch: TelegramLaunch }) {
   const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } }), []);
@@ -58,6 +60,8 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/store', element: <Store /> },
       { path: '/tree/settings', element: <TreeSettings /> },
       { path: '/workshop', element: <Workshop /> },
+      { path: '/qorbobo', element: <SantaList /> },
+      { path: '/qorbobo/:id', element: <SantaRoom /> },
       { path: '/letters', element: <Letters /> },
       { path: '/letters/link/new', element: <LinkLetterWrite /> },
       { path: '/letters/link', element: <LinkLetterMine /> },

@@ -26,6 +26,12 @@ export const views = {
   sirOpen: (l: Lang, open: OpenFn, chatId: string | number): View => ({ text: t(l, 'sirOpen'), buttons: [[open(t(l, 'btnSir'), `g_${chatId}`)]] }),
   sirGroup: (l: Lang, botLink: string, chatId: string | number): View => ({ text: t(l, 'sirGroup'), buttons: [[{ text: t(l, 'btnSir'), url: `${botLink}?start=sir_${chatId}`, style: 'primary' }]] }),
   sirPrivate: (l: Lang, open: OpenFn): View => ({ text: t(l, 'sirPrivate'), buttons: [[open(t(l, 'btnOpen'))]] }),
+  /** Qorbobo (Secret Santa). In a group: the room's join button (a link to the bot, which opens the Mini App with the code). */
+  santaGroup: (l: Lang, botLink: string, code: string): View => ({ text: t(l, 'santaGroup'), buttons: [[{ text: t(l, 'btnSantaJoin'), url: `${botLink}?start=santa_${code}`, style: 'primary' }]] }),
+  /** `/start santa_<code>` in private: the invitation and the Mini App button that joins the room. */
+  santaJoin: (l: Lang, open: OpenFn, code: string): View => ({ text: t(l, 'santaJoin'), buttons: [[open(t(l, 'btnSantaJoin'), `santa_${code}`)]] }),
+  /** /sovga in private: what Qorbobo is and how to start it (the Mini App button). */
+  santaPrivate: (l: Lang, open: OpenFn): View => ({ text: t(l, 'santaPrivate'), buttons: [[open(t(l, 'btnSantaOpen'))]] }),
   /** /archa */
   archa: (l: Lang, open: OpenFn, hasTree: boolean): View => (hasTree
     ? { text: t(l, 'archa'), buttons: [[open(t(l, 'btnOpen'))], [{ text: t(l, 'btnShare'), switchInline: '' }]] }

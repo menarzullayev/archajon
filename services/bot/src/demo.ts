@@ -100,6 +100,8 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'gift-refunded', kind: 'gift_refunded', payload: { amount: 5 } },
   { id: 'gift-received', kind: 'gift_received', payload: { treeId: TREE_ID, giftId: 'candy', orderId: TOKEN } },
   { id: 'gift-received-old-push', kind: 'gift_received', payload: { treeId: TREE_ID, giftId: 'candy' } },
+  { id: 'santa-drawn', kind: 'santa_drawn', payload: { roomId: TREE_ID, round: 1 } },
+  { id: 'santa-revealed', kind: 'santa_revealed', payload: { roomId: TREE_ID } },
   { id: 'gift-reply', kind: 'gift_reply', payload: { giftId: 'candy', body: 'Rahmat, juda yoqdi!' } },
   { id: 'guess-received', kind: 'guess_received' },
   { id: 'broadcast', kind: 'broadcast', payload: { text: 'Yangi yil muborak!' } },

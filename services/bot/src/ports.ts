@@ -231,6 +231,10 @@ export interface PointsPort {
   rating(userId: number, kind: MarathonKind, page: number): Promise<RatingPage>;
 }
 
+/** Qorbobo (Secret Santa): the bot's /sovga in a group asks the API for the group's open room (HMAC door /internal/santa/group-rooms). */
+export interface SantaRoomRef { roomId: string; inviteCode: string; title: string; created: boolean }
+export interface SantaApi { openGroupRoom(chatId: number, organizerId: number): Promise<SantaRoomRef> }
+
 /** Decision 81: what the group game asks of the API (HMAC doors /internal/group-game/*). */
 export interface GameQuestion { body: string; options: string[]; own: boolean }
 export interface GroupGameApi {

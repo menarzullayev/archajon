@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { BOT_PROFILE, CANONICAL_COMMANDS, COMMAND_ALIASES, COMMAND_MENU, GROUP_MENU, LANGS, PRIVATE_MENU, menuCommands } from '../src/index.js';
 
 describe('ARCHA.65 command menu', () => {
-  it('has 9 private and 3 group commands, every one in every language, /start /top /help /paysupport the same everywhere', () => {
-    expect(PRIVATE_MENU).toHaveLength(9);
-    expect(GROUP_MENU).toEqual(['qorbobo', 'sir', 'top']);
+  it('has 10 private and 4 group commands, every one in every language, /start /top /help /paysupport the same everywhere', () => {
+    expect(PRIVATE_MENU).toHaveLength(10);
+    expect(GROUP_MENU).toEqual(['qorbobo', 'sir', 'top', 'sovga']);
     for (const lang of LANGS) {
       expect(Object.keys(COMMAND_MENU[lang]).sort()).toEqual([...CANONICAL_COMMANDS].sort());
       for (const fixed of ['start', 'top', 'help', 'paysupport'] as const) expect(COMMAND_MENU[lang][fixed][0]).toBe(fixed);
@@ -26,8 +26,8 @@ describe('ARCHA.65 command menu', () => {
   });
 
   it('menuCommands keeps the menu order and drops skipped commands', () => {
-    expect(menuCommands('en', 'private').map((c) => c.command)).toEqual(['start', 'tree', 'card', 'letters', 'points', 'top', 'language', 'help', 'paysupport']);
-    expect(menuCommands('ar', 'group').map((c) => c.command)).toEqual(['santa', 'asrar', 'top']);
+    expect(menuCommands('en', 'private').map((c) => c.command)).toEqual(['start', 'tree', 'card', 'letters', 'points', 'top', 'language', 'help', 'paysupport', 'gift']);
+    expect(menuCommands('ar', 'group').map((c) => c.command)).toEqual(['santa', 'asrar', 'top', 'hadiya']);
     expect(menuCommands('uz', 'private', ['ballar']).map((c) => c.command)).not.toContain('ballar');
   });
 });
