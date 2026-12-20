@@ -1,4 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+
+/** The avatar's letter: the first character of the name, uppercase; one function for every avatar (decision 84). */
+export const initialOf = (name: string): string => [...name.trim()][0]?.toUpperCase() ?? '?';
 
 /** Flat-vector brand art, drawn here in the brand palette (CSS variables, so dark/light both work). Everything is aria-hidden: the screen text carries the meaning. */
 const BAUBLE_FILLS = ['var(--c-accent)', 'var(--c-coral)', 'var(--c-snow)', 'var(--c-mint)'] as const;
@@ -70,13 +73,17 @@ export function TreeArt({ slots = [], names = {}, newest, placeholders = false, 
   );
 }
 
-/** A named bauble avatar (initial on a gold ball with a cap), as in the ornament sheet. */
-export function BaubleAvatar({ name, size = 48, slot = 0, regName }: { name: string; size?: number; slot?: number; regName?: string | undefined }) {
+/** A named bauble avatar (initial on a gold ball with a cap), as in the ornament sheet. `photo` (a Telegram photo the caller may show) replaces the ball; a photo that fails to load falls back to the ball. */
+export function BaubleAvatar({ name, size = 48, slot = 0, regName, photo }: { name: string; size?: number; slot?: number; regName?: string | undefined; photo?: string | null | undefined }) {
   const fill = BAUBLE_FILLS[Math.abs(slot) % BAUBLE_FILLS.length];
+  const [photoOk, setPhotoOk] = useState(true);
+  if (photo && photoOk) {
+    return <img data-name={regName} src={photo} alt="" width={size} height={size} referrerPolicy="no-referrer" onError={() => setPhotoOk(false)} className="inline-block shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />;
+  }
   return (
     <span aria-hidden data-name={regName} className="relative inline-flex shrink-0 items-center justify-center rounded-full font-heading font-bold text-accent-ink" style={{ width: size, height: size, background: fill, fontSize: size * 0.42 }}>
       <span className="absolute -top-1.5 h-2 w-3.5 rounded-t-sm bg-mint" />
-      {[...name.trim()][0]?.toUpperCase() ?? '?'}
+      {initialOf(name)}
     </span>
   );
 }

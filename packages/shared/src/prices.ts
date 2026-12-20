@@ -64,6 +64,12 @@ export function findPack(id: string) {
   return POINT_PACKS.find((p) => p.id === id);
 }
 
+/** Saving per point against the smallest pack, in whole percent (decision 73, the bot's pack buttons): 0 for the smallest pack or when a bigger pack is not cheaper. */
+export function packSavings(packs: readonly { id: string; points: number; stars: number }[] = POINT_PACKS): { id: string; pct: number }[] {
+  const base = packs[0]!.stars / packs[0]!.points;
+  return packs.map((p) => ({ id: p.id, pct: Math.max(0, Math.round((1 - p.stars / p.points / base) * 100)) }));
+}
+
 /** ARCHA.63 M9: opening early for Telegram Stars (XTR) instead of points: one letter, or every closed letter in the box. */
 export const LETTER_UNLOCK_STARS = { one: 15, all: 39 } as const;
 

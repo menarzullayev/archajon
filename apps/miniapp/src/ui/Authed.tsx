@@ -3,7 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useBoot } from '../boot.tsx';
 import { useBackButton } from '../telegram/useBackButton.ts';
-import { BootError, ErrorState, Skeleton } from './States.tsx';
+import { BootError, ErrorState, InlineError, Skeleton } from './States.tsx';
 import { useBar } from './Shell.tsx';
 
 /** Children render only after the Telegram sign-in finished, so their queries never run without a token. */
@@ -18,8 +18,9 @@ export function Authed({ children }: { children: ReactNode }) {
 }
 
 /** Loading, error (with retry) or the data. `render` gets the loaded value. */
-export function Q<T>({ q, rows, children }: { q: UseQueryResult<T, unknown>; rows?: number; children: (data: T) => ReactNode }) {
+export function Q<T>({ q, rows, children, failText }: { q: UseQueryResult<T, unknown>; rows?: number; children: (data: T) => ReactNode; failText?: string }) {
   if (q.isPending) return <Skeleton {...(rows ? { rows } : {})} />;
+  if (q.error && failText) return <InlineError text={failText} onRetry={() => void q.refetch()} />;
   if (q.error) return <ErrorState error={q.error} onRetry={() => void q.refetch()} />;
   return <>{children(q.data as T)}</>;
 }

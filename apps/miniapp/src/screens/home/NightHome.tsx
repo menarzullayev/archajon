@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { useFeed } from '../../api/hooks.ts';
 import { useBoot } from '../../boot.tsx';
+import { useOwnAvatar } from '../../ui/ownAvatar.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import { store } from '../../state/storage.ts';
-import { telegramFirstName, telegramPhotoUrl } from '../../telegram/index.ts';
+import { telegramFirstName } from '../../telegram/index.ts';
 import { HomeHud } from '../../ui/HudLazy.tsx';
 import { BaubleAvatar } from '../../ui/art.tsx';
 import { canRunGlow, Tree } from '../../tree/Tree.tsx';
@@ -217,6 +218,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
   const { launch } = useBoot();
   const now = useNow();
   const name = telegramFirstName(launch.initData);
+  const own = useOwnAvatar();
   const [intro] = useState(() => (reducedMotion() ? 0 : store.get(INTRO_KEY) ? SHORT_INTRO : FULL_INTRO));
   const [skip, setSkip] = useState(false);
   const [shown, setShown] = useState(false); // the greeting waits for the tree (the 3D chunk can take a moment on a phone)
@@ -257,7 +259,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
         <OneLine name="night-home.title" className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
       </>}
       band={<>
-        <HomeHud ready={ready} name={name ?? ''} photo={telegramPhotoUrl(launch.initData)} onCreate={onCreate} />
+        <HomeHud ready={ready} name={name ?? ''} photo={own.photo} onCreate={onCreate} />
         {name && shown && hint === 0 && <p aria-live="polite" data-name="night-home.greeting" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
         {shown && !hintOn && <PlacesCount name="night-home.places-count" n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
         {hintOn && <p key={hint} role="status" data-name="night-home.place-hint" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}

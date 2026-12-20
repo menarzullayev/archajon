@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 53 |
 | sheet | 20 |
-| button | 186 |
+| button | 189 |
 | link | 10 |
 | input | 42 |
 | switch | 6 |
 | tab | 1 |
-| text | 535 |
+| text | 539 |
 | image | 72 |
 | bot-command | 18 |
 | bot-response | 82 |
 | bot-button | 142 |
-| **total** | **1167** |
+| **total** | **1174** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -542,7 +542,6 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `data.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `data.title` | text | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
 | `error.art` | image | apps/miniapp/src/ui/States.tsx |  |
-| `error.code` | text | apps/miniapp/src/ui/States.tsx | uiErrorCode |
 | `error.footer` | text | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `error.help-button` | button | apps/miniapp/src/ui/States.tsx | uiErrorHelp |
 | `error.hint` | text | apps/miniapp/src/ui/States.tsx |  |
@@ -802,6 +801,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.item-locked-title` | text | apps/miniapp/src/screens/Letters.tsx | uiLetterLocked |
 | `letters.item-opens-ny` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.item-seal-icon` | image | apps/miniapp/src/screens/Letters.tsx |  |
+| `letters.no-tree` | text | apps/miniapp/src/screens/Letters.tsx |  |
+| `letters.no-tree-create-button` | button | apps/miniapp/src/screens/Letters.tsx | btnMakeTree |
+| `letters.no-tree-link-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterLinkWrite |
+| `letters.no-tree-text` | text | apps/miniapp/src/screens/Letters.tsx | uiLettersNoTree |
 | `letters.restore-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterRestore |
 | `letters.screen` | screen | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.sent-body` | text | apps/miniapp/src/screens/Letters.tsx |  |
@@ -992,6 +995,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `share.telegram-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareTelegram |
 | `shell.app-bar` | text | apps/miniapp/src/ui/Shell.tsx | uiBack |
 | `shell.back-button` | button | apps/miniapp/src/ui/Shell.tsx | uiBack |
+| `shell.inline-error` | text | apps/miniapp/src/ui/States.tsx |  |
+| `shell.inline-error-retry` | button | apps/miniapp/src/ui/States.tsx | uiRetry |
+| `shell.inline-error-text` | text | apps/miniapp/src/ui/States.tsx |  |
 | `shell.loading-skeleton` | text | apps/miniapp/src/ui/States.tsx | uiLoading |
 | `shell.mute-switch` | switch | apps/miniapp/src/ui/Toggles.tsx |  |
 | `shell.offline-banner` | text | apps/miniapp/src/ui/States.tsx |  |
@@ -1007,11 +1013,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.balance` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.balance-amount` | text | apps/miniapp/src/screens/Store.tsx | uiBalance |
 | `store.balance-coin` | image | apps/miniapp/src/screens/Store.tsx |  |
-| `store.pack` | text | apps/miniapp/src/screens/Store.tsx | uiPopular |
+| `store.pack` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
+| `store.pack-best-badge` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
 | `store.pack-buy-button` | button | apps/miniapp/src/screens/Store.tsx | uiBuy |
 | `store.pack-icon` | image | apps/miniapp/src/screens/Store.tsx |  |
 | `store.pack-points` | text | apps/miniapp/src/screens/Store.tsx | uiPackPoints |
-| `store.pack-popular-badge` | text | apps/miniapp/src/screens/Store.tsx | uiPopular |
+| `store.pack-saving` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.packs` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.pay-button` | button | apps/miniapp/src/screens/Store.tsx | uiPay |
 | `store.pro-body` | text | apps/miniapp/src/screens/Store.tsx |  |

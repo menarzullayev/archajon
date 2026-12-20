@@ -5,6 +5,7 @@ import { POINT_COSTS } from '@archajon/shared/prices';
 import { useState, type CSSProperties } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
+import { ApiFailure } from '../api/errors.ts';
 import { lettersQuery, sentLettersQuery } from '../api/hooks.ts';
 import { api } from '../api/index.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -13,7 +14,7 @@ import { Authed, Back, Q } from '../ui/Authed.tsx';
 import { BaubleAvatar } from '../ui/art.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Screen } from '../ui/Screen.tsx';
-import { ErrorState } from '../ui/States.tsx';
+import { ErrorState, InlineError, openBotChat } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { fmtDate, useLetterActions, type Letter } from './letters/letters.ts';
 
@@ -74,6 +75,20 @@ function Incoming({ l, index, pending, onUnlock }: { l: Letter; index: number; p
   );
 }
 
+/** decision 84: a person without a tree has no box of their own: say so kindly and offer the two ways to write (the Mini App's tree, the link letter in the bot). */
+function NoTree() {
+  const { t } = useI18n();
+  const navigate = useNavigate();
+  return (
+    <div data-name="letters.no-tree" className="glass-panel flex flex-col items-center gap-3 p-5 text-center">
+      <EnvelopeSimpleOpen aria-hidden size={52} weight="duotone" className="text-accent-text" />
+      <p data-name="letters.no-tree-text" className="m-0 text-muted">{t('uiLettersNoTree')}</p>
+      <Button name="letters.no-tree-create-button" variant="accent" onClick={() => navigate('/create')}>{t('btnMakeTree')}</Button>
+      <Button name="letters.no-tree-link-button" variant="ghost" className="glass-chip" onClick={openBotChat}>{t('uiLetterLinkWrite')}</Button>
+    </div>
+  );
+}
+
 /** Stitch 39: the incoming box (Kelgan) and the sent tab. Sealed letters open on New Year, or now for points (POST /v1/letters/{id}/unlock). */
 export function Letters() {
   const { t, lang } = useI18n();
@@ -84,18 +99,21 @@ export function Letters() {
   const sentQ = useQuery({ ...sentLettersQuery(api), enabled: tab === 'out' });
   const { unlock, del, restore } = useLetterActions();
   const inbox = q.data?.letters as Letter[] | undefined;
+  // the API answers NOT_FOUND for a person with no tree (the same signal Home uses): not an error, the no-tree state
+  const noTree = [q.error, sentQ.error].some((e) => e instanceof ApiFailure && e.code === 'NOT_FOUND');
   const count = tab === 'in' && inbox && inbox.length > 0 ? t('ltStateOpened', { n: inbox.length, o: inbox.filter((x) => x.opened).length }) : undefined;
   return (
     <Authed>
-      <Screen name="letters" title={t('uiLettersTitle')} footer={tab === 'in' ? <Button name="letters.write-button" variant="accent" icon="mail" onClick={() => navigate('/')}>{t('uiLetterWrite')}</Button> : undefined}>
+      <Screen name="letters" title={t('uiLettersTitle')} footer={tab === 'in' && !noTree ? <Button name="letters.write-button" variant="accent" icon="mail" onClick={() => navigate('/')}>{t('uiLetterWrite')}</Button> : undefined}>
         <BoxHero hint={t('uiLettersHint')} count={count} />
+        {noTree ? <NoTree /> : (<>
         <div role="tablist" data-name="letters.tabs" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
           {(['in', 'out'] as const).map((k) => (
             <button key={k} type="button" role="tab" data-name={`letters.tab-${k}`} aria-selected={tab === k} onClick={() => setTab(k)} className={`press min-h-11 rounded-full font-heading text-sm font-bold ${tab === k ? 'bg-accent text-accent-ink' : 'text-muted'}`}>{t(k === 'in' ? 'uiLetterTabIncoming' : 'uiLetterTabSent')}</button>
           ))}
         </div>
         {tab === 'out' ? (
-          <Q q={sentQ} rows={3}>{(d) => (d.letters.length === 0 ? <BoxEmpty text={t('ltSentEmpty')} /> : (
+          <Q q={sentQ} rows={3} failText={t('uiLettersLoadError')}>{(d) => (d.letters.length === 0 ? <BoxEmpty text={t('ltSentEmpty')} /> : (
             <ul data-name="letters.sent-list" className="m-0 flex flex-col gap-3 p-0">
               {d.letters.map((l, i) => (
                 <li key={l.id} className="page-in list-none" style={rowIn(i)}>
@@ -110,7 +128,7 @@ export function Letters() {
             </ul>
           ))}</Q>
         ) : (
-          <Q q={q} rows={3}>{(d) => {
+          <Q q={q} rows={3} failText={t('uiLettersLoadError')}>{(d) => {
             const letters = d.letters as Letter[];
             return (
               <>
@@ -133,6 +151,7 @@ export function Letters() {
             );
           }}</Q>
         )}
+        </>)}
       </Screen>
     </Authed>
   );
