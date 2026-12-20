@@ -3,7 +3,7 @@ import type { Lang } from './i18n/index.js';
 // ARCHA.65 P4: the bot profile per language (ChatGPT qadam-06, owner approves before it is applied).
 // description ≤ 512 chars (empty chat, before /start), short description ≤ 120 chars (profile, shares, search).
 export const BOT_NAME = 'Archajon';
-export const DEFAULT_MENU_BUTTON = 'Archam';   // P5: the global default; after /start the chat gets the localized `menuButton`
+export const DEFAULT_MENU_BUTTON = 'Archa yasash';   // P5: the global default (owner 2026-12-20: a person who never pressed /start has no tree yet); after /start the chat gets the localized menuButton / menuButtonNew
 
 export const BOT_PROFILE: Record<Lang, { description: string; short: string }> = {
   uz: {

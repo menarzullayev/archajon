@@ -104,7 +104,7 @@ describe('ARCHA.65 profile script', () => {
     }) as typeof fetch;
     const good = await apply({ token: '1:secret', fetchImpl: fake(null), log: () => {} });
     expect(good.mismatches).toEqual([]);
-    expect(menu).toMatchObject({ text: 'Archam', web_app: { url: 'https://x.test/app/' } });
+    expect(menu).toMatchObject({ text: 'Archa yasash', web_app: { url: 'https://x.test/app/' } });
     const bad = await apply({ token: '1:secret', fetchImpl: fake('setMyShortDescription'), log: () => {} });
     expect(bad.mismatches.length).toBe(LANGS.length + 1);
     const refused = (async () => new Response(JSON.stringify({ ok: false, description: 'Bad Request: bad things' }))) as typeof fetch;
