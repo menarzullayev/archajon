@@ -28,7 +28,8 @@ describe('OpenAPI document generated from the zod schemas', () => {
     const guess = d.paths['/v1/trees/{id}/guess']!['post'];
     expect(guess.requestBody.content['application/json'].schema.additionalProperties).toBe(false);
     expect(guess.requestBody.content['application/json'].schema.properties.answers.minItems).toBe(10);
-    expect(d.paths['/v1/leaderboard']!['get'].parameters.map((p: any) => p.name).sort()).toEqual(['category', 'limit', 'period', 'scope']);
+    expect(d.paths['/v1/leaderboard']!['get'].parameters.map((p: any) => p.name).sort()).toEqual(['category', 'limit', 'period', 'region', 'scope']);
+    expect(d.paths['/v1/leaderboard/places']!['get'].security).toEqual([{ bearer: [] }]);
     expect(d.paths['/v1/auth']!['post'].security).toEqual([]);
     expect(d.paths['/internal/trees/{id}']!['get'].security).toEqual([{ internalHmac: [] }]);
     expect(d.paths['/v1/me']!['get'].security).toEqual([{ bearer: [] }]);
