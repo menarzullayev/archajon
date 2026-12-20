@@ -52,5 +52,77 @@ erDiagram
     timestamptz window_start PK
     integer count
   }
+  BOT_PENDING_PAYMENTS {
+    text key PK
+    text kind
+    bigint user_id
+    jsonb payload
+    text status
+    integer attempts
+    timestamptz next_attempt_at
+    text last_error
+    timestamptz alerted_at
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  BOT_GROUP_GAMES {
+    uuid id PK
+    bigint chat_id
+    text lang
+    text state
+    bigint starter_id
+    smallint round
+    smallint rounds_total
+    text phase
+    timestamptz phase_deadline
+    bigint message_id
+    bigint final_message_id
+    integer version
+    integer rendered
+    timestamptz last_activity_at
+    boolean rewarded
+    date reward_day
+    timestamptz created_at
+    timestamptz finished_at
+    timestamptz updated_at
+  }
+  BOT_GROUP_GAME_PLAYERS {
+    uuid game_id PK,FK
+    bigint user_id PK
+    text name
+    smallint score
+    timestamptz joined_at
+  }
+  BOT_GROUP_GAME_ROUNDS {
+    uuid game_id PK,FK
+    smallint no PK
+    bigint about_user
+    jsonb question
+    smallint correct
+    boolean skipped
+    bigint message_id
+  }
+  BOT_GROUP_GAME_GUESSES {
+    uuid game_id PK
+    smallint no PK
+    bigint user_id PK
+    smallint option
+    timestamptz at
+  }
+  BOT_GROUP_GAME_REWARDS {
+    uuid game_id PK,FK
+    bigint user_id PK,UK
+    date day UK
+    smallint place
+    smallint points
+    text status
+    boolean has_account
+    integer attempts
+    timestamptz updated_at
+  }
   BOT_SUPPORT_TICKETS ||--o{ BOT_SUPPORT_MESSAGES : "ticket_id"
   BOT_BROADCASTS ||--o{ BOT_BROADCAST_DELIVERIES : "broadcast_id"
+  BOT_GROUP_GAMES ||--o{ BOT_GROUP_GAME_PLAYERS : "game_id"
+  BOT_GROUP_GAMES ||--o{ BOT_GROUP_GAME_ROUNDS : "game_id"
+  BOT_GROUP_GAME_ROUNDS ||--o{ BOT_GROUP_GAME_GUESSES : "game_id,no"
+  BOT_GROUP_GAMES ||--o{ BOT_GROUP_GAME_REWARDS : "game_id"

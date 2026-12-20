@@ -20,6 +20,12 @@ erDiagram
     text data_region
     timestamptz deleted_at
     timestamptz sessions_revoked_at
+    timestamptz tz_changed_at
+    smallint tz_changes
+    boolean language_chosen
+    jsonb look
+    smallint draft_answered
+    timestamptz draft_answered_at
   }
   CORE_TREES {
     uuid id PK
@@ -34,6 +40,7 @@ erDiagram
     integer version
     timestamptz deleted_at
     boolean removed_by_moderation
+    text visibility
   }
   CORE_TEAM_MEMBERS {
     uuid tree_id PK,FK
@@ -70,6 +77,7 @@ erDiagram
     timestamptz created_at
     timestamptz deleted_at
     boolean removed_by_moderation
+    boolean name_hidden
   }
   CORE_LETTERS {
     bigserial id PK
@@ -82,6 +90,8 @@ erDiagram
     smallint reschedule_count
     timestamptz deleted_at
     boolean removed_by_moderation
+    timestamptz open_notified_at
+    boolean self_letter
   }
   CORE_GROUPS {
     bigint chat_id PK
@@ -124,6 +134,10 @@ erDiagram
     time quiet_end
     text locale
     boolean notify_all
+    boolean hide_photo
+    boolean notify_reminders
+    smallint reminder_streak
+    timestamptz reminder_last_at
   }
   CORE_USER_CONSENTS {
     bigserial id PK
@@ -272,6 +286,7 @@ erDiagram
     text status
     timestamptz created_at
     text timezone
+    text kind
   }
   CORE_MARATHON_RESULTS {
     bigint marathon_id PK,FK,UK
@@ -640,6 +655,7 @@ erDiagram
     text comment
     text status
     timestamptz created_at
+    uuid job_id
   }
   CORE_ADMIN_VIEW_LOG {
     bigserial id PK
@@ -670,6 +686,119 @@ erDiagram
     text lang
     integer audience
     timestamptz created_at
+  }
+  CORE_MARATHON_FLAGS {
+    bigserial id PK
+    bigint marathon_id FK,UK
+    bigint owner_id FK,UK
+    text reason UK
+    jsonb details
+    text status
+    timestamptz created_at
+    bigint reviewed_by FK
+    timestamptz reviewed_at
+  }
+  CORE_USER_SOURCES {
+    bigint user_id PK
+    text source
+    timestamptz first_start_at
+  }
+  CORE_SOURCE_PURCHASES {
+    text charge_id PK
+    bigint user_id
+    integer stars
+    timestamptz paid_at
+    timestamptz refunded_at
+  }
+  CORE_BOARD_RANK {
+    text category PK
+    text period PK
+    text scope_value PK
+    integer pos PK
+    integer rank
+    uuid tree_id
+    bigint owner_id
+    integer score
+    timestamptz computed_at
+  }
+  CORE_BOARD_HIST {
+    text category PK
+    text period PK
+    text scope_value PK
+    integer score PK
+    integer n
+  }
+  CORE_DAILY_STREAKS {
+    bigint user_id PK,FK
+    integer streak
+    integer best
+    date last_day
+    timestamptz last_at
+  }
+  CORE_DAILY_CLAIMS {
+    bigserial id PK
+    bigint user_id FK,UK
+    text kind UK
+    date day UK
+    text code UK
+    integer points
+    integer streak
+    timestamptz created_at
+    timestamptz paid_at
+  }
+  CORE_TREE_OPENS {
+    uuid tree_id PK,FK
+    bigint viewer_id PK,FK
+    timestamptz opened_at
+  }
+  CORE_LINK_LETTERS {
+    bigserial id PK
+    text code UK
+    bigint author_id FK
+    text body
+    boolean anonymous
+    bigint recipient_id FK
+    timestamptz claimed_at
+    timestamptz opens_at
+    timestamptz expires_at
+    timestamptz unlocked_at
+    timestamptz open_notified_at
+    timestamptz reported_at
+    timestamptz deleted_at
+    timestamptz created_at
+  }
+  CORE_INBOX_EVENTS {
+    bigserial id PK
+    bigint user_id FK
+    text kind
+    bigint guess_id FK
+    bigint letter_id FK
+    integer value
+    timestamptz created_at
+    date reward_day
+    text action_status
+  }
+  CORE_INBOX_STATE {
+    bigint user_id PK,FK
+    integer last_rank
+  }
+  CORE_APP_NEWS {
+    bigserial id PK
+    jsonb title
+    text link
+    boolean active
+    timestamptz created_at
+  }
+  CORE_GIFT_REPLIES {
+    uuid gift_id PK,FK
+    bigint author_id FK
+    text body
+    timestamptz created_at
+  }
+  CORE_INBOX_READS {
+    bigint user_id PK,FK
+    text item_key PK
+    timestamptz read_at
   }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
@@ -782,3 +911,19 @@ erDiagram
   CORE_LANGUAGES ||--o{ CORE_CONTENT_REPORTS : "lang"
   CORE_USERS ||--o{ CORE_ADMIN_PENDING : "actor_id"
   CORE_USERS ||--o{ CORE_ADMIN_BROADCASTS : "created_by"
+  CORE_MARATHONS ||--o{ CORE_MARATHON_FLAGS : "marathon_id"
+  CORE_USERS ||--o{ CORE_MARATHON_FLAGS : "owner_id"
+  CORE_USERS ||--o{ CORE_MARATHON_FLAGS : "reviewed_by"
+  CORE_USERS ||--o{ CORE_DAILY_STREAKS : "user_id"
+  CORE_USERS ||--o{ CORE_DAILY_CLAIMS : "user_id"
+  CORE_TREES ||--o{ CORE_TREE_OPENS : "tree_id"
+  CORE_USERS ||--o{ CORE_TREE_OPENS : "viewer_id"
+  CORE_USERS ||--o{ CORE_LINK_LETTERS : "author_id"
+  CORE_USERS ||--o{ CORE_LINK_LETTERS : "recipient_id"
+  CORE_USERS ||--o{ CORE_INBOX_EVENTS : "user_id"
+  CORE_GUESSES ||--o{ CORE_INBOX_EVENTS : "guess_id"
+  CORE_LETTERS ||--o{ CORE_INBOX_EVENTS : "letter_id"
+  CORE_USERS ||--o{ CORE_INBOX_STATE : "user_id"
+  CORE_TREE_GIFTS ||--o{ CORE_GIFT_REPLIES : "gift_id"
+  CORE_USERS ||--o{ CORE_GIFT_REPLIES : "author_id"
+  CORE_USERS ||--o{ CORE_INBOX_READS : "user_id"
