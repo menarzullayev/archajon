@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node scripts/check-bundle.mjs",
+    "build": "vite build && node scripts/keep-assets.mjs && node scripts/check-bundle.mjs",
     "preview": "vite preview",
     "gen": "node scripts/gen-tokens.mjs && node scripts/gen-api.mjs && node scripts/gen-splash-icon.mjs",
     "typecheck": "tsc -p tsconfig.json",

@@ -2,6 +2,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { lazy, Suspense, useMemo, type ComponentType } from 'react';
 import { createMemoryRouter, Navigate, RouterProvider } from 'react-router';
 import { BootProvider } from './boot.tsx';
+import { chunkLoader } from './lazyChunk.ts';
+import { RouteError } from './ui/RouteError.tsx';
 import { I18nProvider } from './i18n/index.tsx';
 import { LookProvider } from './look/look.tsx';
 import { Home } from './screens/Home.tsx';
@@ -11,7 +13,7 @@ import { Skeleton } from './ui/States.tsx';
 import { Shell } from './ui/Shell.tsx';
 
 // Screens outside the first-run and tree flow load on demand, so the main bundle stays under its budget (scripts/check-bundle.mjs).
-const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(load); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
+const page = (load: () => Promise<{ default: ComponentType }>) => { const C = lazy(chunkLoader(load)); return () => <Suspense fallback={<Skeleton />}><C /></Suspense>; };
 const Age = page(() => import('./screens/Age.tsx').then((m) => ({ default: m.Age })));
 const Board = page(() => import('./screens/Board.tsx').then((m) => ({ default: m.Board })));
 const Consent = page(() => import('./screens/Consent.tsx').then((m) => ({ default: m.Consent })));
@@ -41,6 +43,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
   const queryClient = useMemo(() => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: false } } }), []);
   const router = useMemo(() => createMemoryRouter([{
     element: <Shell />,
+    errorElement: <RouteError />,
     children: [
       { path: '/', element: <Splash /> },
       { path: '/consent', element: <Consent /> },
