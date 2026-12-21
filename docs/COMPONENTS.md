@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 63 |
+| screen | 64 |
 | sheet | 20 |
-| button | 232 |
+| button | 233 |
 | link | 9 |
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 652 |
+| text | 654 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1358** |
+| **total** | **1362** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -937,6 +937,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `night-home.sample-button` | button | apps/miniapp/src/screens/home/NightHome.tsx |  |
 | `night-home.screen` | screen | apps/miniapp/src/screens/home/NightHome.tsx | uiHomeBadge |
 | `night-home.title` | text | apps/miniapp/src/screens/home/NightHome.tsx | uiHomeHook |
+| `opening.caption` | text | apps/miniapp/src/screens/splash/Opening.tsx |  |
+| `opening.number` | text | apps/miniapp/src/screens/splash/Opening.tsx |  |
+| `opening.screen` | screen | apps/miniapp/src/screens/splash/Opening.tsx |  |
+| `opening.skip-button` | button | apps/miniapp/src/screens/splash/Opening.tsx | uiOpeningSkip |
 | `own-question.answers-title` | text | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnAnswersTitle |
 | `own-question.body-counter` | text | apps/miniapp/src/screens/OwnQuestion.tsx |  |
 | `own-question.body-input` | input | apps/miniapp/src/screens/OwnQuestion.tsx |  |

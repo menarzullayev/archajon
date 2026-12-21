@@ -40,6 +40,9 @@ vi.mock('./splash/load.ts', () => ({
   },
 }));
 
+const film = vi.hoisted(() => ({ done: null as (() => void) | null }));
+vi.mock('./splash/Opening.tsx', () => ({ Opening: ({ onDone }: { onDone: () => void }) => { film.done = onDone; return <p>film</p>; } }));
+
 const reducedMotion = (on: boolean) => {
   vi.stubGlobal('matchMedia', (q: string) => ({
     matches: on && q.includes('prefers-reduced-motion'), media: q, onchange: null,
@@ -65,6 +68,7 @@ beforeEach(() => {
   bootState.set('pending');
   localStorage.clear();
   localStorage.setItem('archajon.lang', 'uz');
+  localStorage.setItem('archajon.opening.seen', '1'); // the first film has its own tests below
   reducedMotion(false);
   delete (window as typeof window & { __ARCHAJON_E2E__?: boolean }).__ARCHAJON_E2E__;
   window.history.replaceState({}, '', '/');
@@ -204,5 +208,26 @@ describe('Splash (owner decision 45)', () => {
     expect(router.state.location.pathname).toBe('/');
     act(() => { loader.resolveDone?.(); });
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
+  });
+});
+
+describe('the first opening (idea 5)', () => {
+  it.each([false, true])('plays the film instead of a concept (reduced motion %s), then opens /home once boot is done; the next opening is a normal one', async (reduced) => {
+    localStorage.removeItem('archajon.opening.seen');
+    reducedMotion(reduced);
+    const { router } = mount();
+    await screen.findByText('film');
+    expect(loader.calls).toHaveLength(0);
+    act(() => { bootState.set('ready'); });
+    expect(router.state.location.pathname).toBe('/');
+    act(() => { film.done?.(); });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
+    expect(localStorage.getItem('archajon.opening.seen')).toBe('1');
+    cleanup();
+    reducedMotion(false);
+    mount();
+    await waitFor(() => expect(loader.plays).toHaveLength(1));
+    expect(loader.plays[0]!.opts.mode).toBe('short');
+    expect(screen.queryByText('film')).toBeNull();
   });
 });

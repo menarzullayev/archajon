@@ -154,6 +154,7 @@ test('live feed ticker stays on one line at 360 px in all seven languages', asyn
 
 // Decision 98: the bell for a person past the gate with no tree says what it will show and offers the gold button; with a tree and nothing new it says so; the badge reads 1, 2 or 9+.
 test('no tree past the gate: the bell says what it will show and offers "Archamni yasash"', async ({ page }) => {
+  await onboarded(page); // no opening film (idea 5)
   await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { status: 404, json: { error: 'NOT_FOUND' } }, 'GET /v1/me/notifications': { json: { unread: 0, items: [] } } });
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('hud-inbox').click();
@@ -162,6 +163,7 @@ test('no tree past the gate: the bell says what it will show and offers "Archamn
 });
 
 test('a tree and nothing new: the bell says there is no news yet, with no create button', async ({ page }) => {
+  await onboarded(page); // no opening film (idea 5)
   await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': { json: { unread: 0, items: [] } } });
   await page.goto(`/${launchHash()}`);
   await page.getByTestId('hud-inbox').click();
@@ -170,6 +172,7 @@ test('a tree and nothing new: the bell says there is no news yet, with no create
 });
 
 test('the bell badge shows the unread count: 1, 2, and 9+ from nine on', async ({ page }) => {
+  await onboarded(page); // no opening film (idea 5)
   await mockApi(page, { ...OWNED, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me/notifications': { json: { unread: 12, items: INBOX.json.items } } });
   await page.goto(`/${launchHash()}`);
   await expect(page.getByTestId('hud-inbox')).toContainText('9+');

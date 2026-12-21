@@ -116,6 +116,7 @@ describe('first-flow screens (Uzbek copy)', () => {
 });
 
 describe('night splash (decision 34)', () => {
+  beforeEach(() => localStorage.setItem('archajon.opening.seen', '1')); // a returning person: the first film (idea 5) is tested in Splash.test.tsx
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
   it('renders the particle-tree icon with no title and shows the loading line only after 1.2 s', () => {
