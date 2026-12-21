@@ -1022,7 +1022,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send a ready export to the caller's bot chat as archajon-data.json (decision 90) */
+        /** Send a ready export to the caller's bot chat as a ZIP (archajon-data.json and README.txt, decision 90, B4) */
         post: operations["postV1MeExportIdSend"];
         delete?: never;
         options?: never;

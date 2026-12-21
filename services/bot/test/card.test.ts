@@ -89,6 +89,8 @@ const T64 = ct64('en');
 const S1 = cardStepText('en', 1, T.askFirst);   // decision 80: the flow's first step, its heading with 1/3
 const flat = (b?: Button[][]) => (b ?? []).flat();
 const data = (b?: Button[][]) => flat(b).map((x) => ('callbackData' in x ? x.callbackData : undefined)).filter(Boolean) as string[];
+/** B8: the URL buttons of a keyboard (the "O'zing ham yasa" start link) */
+const urls = (b?: Button[][]) => flat(b).map((x) => ('url' in x ? x.url : undefined)).filter(Boolean) as string[];
 const label = (b: Button[][] | undefined, d: string) => flat(b).find((x) => 'callbackData' in x && x.callbackData === d)?.text;
 let n = 0;
 const press = (d: string, from = U) => h.deliver({ update_id: uid(), callback_query: { id: `cq${++n}`, from, chat_instance: 'x', data: d, message: msg('x', { from }).message } });
@@ -147,7 +149,8 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
     expect(ctg.of('editText').at(-1)).toMatchObject({ id: styles, text: T.rendering });
     const photo = ctg.of('sendPhoto').at(-1)!;
     expect(ctg.of('delete').map((o) => o.id)).toContain(styles);
-    expect(photo.text).toBe(T.caption);
+    expect(photo.text).toBeUndefined();   // B8: the link is a URL button, not caption text
+    expect(urls(photo.buttons)).toEqual([CARD_START_LINK]);
     expect(api.starts).toHaveLength(1);
     expect(api.starts[0]!.job).toMatchObject({ kind: 'card_image', params: { name: 'Aziza', recipientKind: 'mother', language: 'en', design: 'night', style: 'bold', mark: true } });
     expect(await store.get(U.id)).toMatchObject({ step: 'ready', msgId: photo.id, fileId: photo.fileId, name: 'Aziza' });
@@ -156,23 +159,26 @@ describe('the flow: name -> who -> design -> lettering -> picture', () => {
     await make('Aziza', 'teacher');
     expect(CARD_WISHES.en.teacher).toContain(wishOf(0));
   });
-  it('the finished card has three rows: Yuborish, Boshqa tilak (+ AI), Tahrirlash', async () => {
+  it('the finished card has three rows: a big Yuborish, Tahrirlash, and the start link as a URL button', async () => {
     await make();
     const kb = ctg.of('sendPhoto')[0]!.buttons;
-    expect(flat(kb).map((b) => b.text)).toEqual([T.btnShare, T.btnOtherWish, T.btnAiWish, T64.btnEditMenu]);
-    expect(flat(kb)[0]).toMatchObject({ switchInline: 'card' });
-    expect(data(kb)).toEqual(['c:other', 'c:ai', 'c:tm']);
+    expect(flat(kb).map((b) => b.text)).toEqual([T.btnShare, T64.btnEditMenu, T64.btnMakeOwn]);
+    expect(flat(kb)[0]).toMatchObject({ switchInline: 'card', style: 'primary' });
+    expect(data(kb)).toEqual(['c:tm']);
+    expect(urls(kb)).toEqual([CARD_START_LINK]);
   });
-  it('Tahrirlash turns the same picture\'s keyboard into the edit actions; ← Orqaga brings the three rows back', async () => {
+  it('Tahrirlash turns the same picture\'s keyboard into the edit actions (wishes, design, font, animation); ← Orqaga brings the card keyboard back', async () => {
     await make();
     await press('c:tm');
     const edit = ctg.of('editButtons').at(-1)!;
     expect(edit.id).toBe(1);   // the message the press came from (the test presses are message 1)
-    expect(data(edit.buttons)).toEqual(['c:ow', 'c:design', 'c:font', 'c:anim', 'c:edit', 'c:tb']);
+    expect(data(edit.buttons)).toEqual(['c:other', 'c:ai', 'c:ow', 'c:design', 'c:font', 'c:anim', 'c:edit', 'c:tb']);
     expect(label(edit.buttons, 'c:tb')).toBe(t('en', 'btnBack'));
+    expect(urls(edit.buttons)).toEqual([]);
     await press('c:tb');
     expect(ctg.of('editButtons').at(-1)!.id).toBe(1);
-    expect(data(ctg.of('editButtons').at(-1)!.buttons)).toEqual(['c:other', 'c:ai', 'c:tm']);
+    expect(data(ctg.of('editButtons').at(-1)!.buttons)).toEqual(['c:tm']);
+    expect(urls(ctg.of('editButtons').at(-1)!.buttons)).toEqual([CARD_START_LINK]);
   });
   it('cancel ends the flow and forgets it', async () => {
     await say('/karta'); await say('Aziza'); await press('c:x');
@@ -231,7 +237,7 @@ describe('the name is validated (plain text, length cap, no links)', () => {
   });
   it('the card flow closes a support intake that was open, so the next text is the name', async () => {
     const closed: number[] = [];
-    const h2 = setup({ card: deps, lang: 'en', support: { begin: async () => {}, cancel: async (id: number) => { closed.push(id); return true; }, pending: async () => true, submit: async () => 1 } as never });
+    const h2 = setup({ card: deps, lang: 'en', support: { begin: async () => null, cancel: async (id: number) => { closed.push(id); return true; }, pending: async () => true, submit: async () => 1 } as never });
     await h2.deliver(msg('/karta'));
     expect(closed).toEqual([U.id]);
     await h2.sql.end();
@@ -448,7 +454,7 @@ describe('the AI wish: 3 free a day, then 1 point; hidden when there is no key',
     const go = (d: string) => h4.deliver({ update_id: uid(), callback_query: { id: `q${uid()}`, from: U, chat_instance: 'x', data: d, message: msg('x').message } });
     await h4.deliver(msg('/karta')); await h4.deliver(msg('Aziza'));
     for (const d of ['c:k:mother', 'c:d:classic', 'c:s:script']) await go(d);
-    expect(data(ctg.of('sendPhoto').at(-1)!.buttons)).toEqual(['c:other', 'c:tm']);
+    expect(data(ctg.of('sendPhoto').at(-1)!.buttons)).toEqual(['c:tm']);
     const before = api.starts.length;
     await go('c:ai');
     expect(api.starts.length).toBe(before);
@@ -525,10 +531,11 @@ describe('the animation: first free, then 2 points, Pro unlimited', () => {
 });
 
 describe('the viral mark: on by default, a Pro choice to switch off', () => {
-  it('on by default: the job says mark:true and the caption carries the link', async () => {
+  it('on by default: the job says mark:true and the card has the start link as a URL button (no caption text)', async () => {
     await make();
     expect((api.starts[0]!.job.params as { mark: boolean }).mark).toBe(true);
-    expect(ctg.of('sendPhoto')[0]!.link).toEqual({ text: T.caption, url: CARD_START_LINK });
+    expect(ctg.of('sendPhoto')[0]!.link).toBeUndefined();
+    expect(urls(ctg.of('sendPhoto')[0]!.buttons)).toEqual([CARD_START_LINK]);
   });
   it('a free user has no switch, and pressing it does nothing', async () => {
     await make();
@@ -549,6 +556,7 @@ describe('the viral mark: on by default, a Pro choice to switch off', () => {
     expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(false);
     expect(ctg.of('editPhoto').at(-1)!.text).toBeUndefined();
     expect(ctg.of('editPhoto').at(-1)!.link).toBeUndefined();
+    expect(urls(ctg.of('editPhoto').at(-1)!.buttons)).toEqual([]);   // the Pro mark off: no start link anywhere on the card
     await press('c:tm');
     expect(label(ctg.of('editButtons').at(-1)!.buttons, 'c:mark')).toBe(T.markOff);
     await press('c:anim');
@@ -565,7 +573,7 @@ describe('the viral mark: on by default, a Pro choice to switch off', () => {
     api.st = { pro: false, designs: [], videoFree: true };
     await press('c:other');
     expect((api.starts.at(-1)!.job.params as { mark: boolean }).mark).toBe(true);
-    expect(ctg.of('editPhoto').at(-1)!.link).toEqual({ text: T.caption, url: CARD_START_LINK });
+    expect(urls(ctg.of('editPhoto').at(-1)!.buttons)).toEqual([CARD_START_LINK]);
   });
 });
 

@@ -369,15 +369,22 @@ export function createBot(d: BotDeps): Bot {
   const inGroup = (ctx: Context) => !!d.groupGame && !!ctx.from && (ctx.chat?.type === 'group' || ctx.chat?.type === 'supergroup');
 
   // decision 89: the Mini App's Help page opens the two support intakes by deep link (the same as /feedback and /paysupport)
+  // B6: one open intake per person. Opening one closes the other, and the reply says which one is active now.
+  const intakeNow = (l: Lang, to: 'payment' | 'feedback', prev: 'payment' | 'feedback' | null): View => {
+    const v = views.intake(l, to === 'feedback' ? 'feedbackAsk' : 'supportAsk');
+    if (!prev || prev === to) return v;
+    const name = (x: 'payment' | 'feedback') => t(l, x === 'feedback' ? 'topicFeedback' : 'topicSupport');
+    return { ...v, text: `${t(l, 'intakeSwitched').replace('{prev}', name(prev)).replace('{now}', name(to))}\n\n${v.text}` };
+  };
   const paysupportHandler = async (ctx: Context) => {
     if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'paysupport'));
-    await d.support.begin(ctx.from.id);
-    return say(ctx, views.intake(langOf(ctx), 'supportAsk'));
+    const prev = await d.support.begin(ctx.from.id);
+    return say(ctx, intakeNow(langOf(ctx), 'payment', prev));
   };
   const feedbackHandler = async (ctx: Context) => {
     if (!d.support || !isPrivate(ctx) || !ctx.from) return say(ctx, views.info(langOf(ctx), openFor(ctx), 'feedbackOff'));
-    await d.support.begin(ctx.from.id, 'feedback');
-    return say(ctx, views.intake(langOf(ctx), 'feedbackAsk'));
+    const prev = await d.support.begin(ctx.from.id, 'feedback');
+    return say(ctx, intakeNow(langOf(ctx), 'feedback', prev));
   };
 
   bot.command('start', async (ctx) => {

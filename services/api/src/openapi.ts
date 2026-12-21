@@ -363,7 +363,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/me/export', tag: 'account', summary: 'The caller\'s exports', auth: 'session', status: 200, response: Responses.exports },
   { method: 'get', path: '/v1/me/export/:id/download', tag: 'account', summary: 'Download a ready export (JSON file)', auth: 'session', params: { id: 'uuid' }, status: 200,
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_READY'), ...E(410, 'EXPORT_EXPIRED'), ...E(503, 'NOT_CONFIGURED') } },
-  { method: 'post', path: '/v1/me/export/:id/send', tag: 'account', summary: 'Send a ready export to the caller\'s bot chat as archajon-data.json (decision 90)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.exportSent,
+  { method: 'post', path: '/v1/me/export/:id/send', tag: 'account', summary: 'Send a ready export to the caller\'s bot chat as a ZIP (archajon-data.json and README.txt, decision 90, B4)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.exportSent,
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_READY', 'BOT_CHAT_UNAVAILABLE'), ...E(410, 'EXPORT_EXPIRED'), ...E(429, 'RATE_LIMITED'), ...E(502, 'SEND_FAILED'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'post', path: '/v1/link-letters', tag: 'letters', summary: 'Write a letter by link (decision 97): text 10-500 characters, no links; the answer has the code of the link', auth: 'session', body: LinkLetterBody, status: 201, response: Responses.linkLetterCreated,
     errors: { ...E(400, 'INVALID_BODY'), ...E(422, 'TOO_SHORT', 'TOO_LONG', 'HAS_LINK', 'TEXT_BLOCKED'), ...E(429, 'LETTER_LIMIT_DAY', 'LINK_PENDING_LIMIT'), ...E(503, 'FEATURE_PAUSED') } },

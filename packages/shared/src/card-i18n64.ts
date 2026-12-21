@@ -9,6 +9,7 @@ export interface CardTexts64 {
   btnEditMenu: string; btnEdit: string; editAsk: string; btnEditName: string; btnEditSign: string;
   btnOwnWish: string; askOwnWish: string; ownWishLong: string; ownWishLink: string; ownWishBlocked: string;
   btnFont: string;
+  btnMakeOwn: string;
   /** the title of the Stars invoice that opens every premium design */
   packTitle: string;
   /** K3: the sample of the animation */
@@ -19,6 +20,7 @@ export interface CardTexts64 {
 }
 
 const uz: CardTexts64 = {
+  btnMakeOwn: "🎄 O'zing ham yasa",
   signLine: 'Mehr bilan, {name}',
   signNow: "✍️ Kartadagi imzo: «{line}»", signNone: "✍️ Hozir kartada imzo yo'q.", signPrompt: "Imzo uchun ismni yoz (masalan: Aziza).",
   btnSignOther: '✍️ Boshqa ism', btnSignOff: '🚫 Imzosiz', btnSignMine: '👤 Telegramdagi ismim',
@@ -28,6 +30,7 @@ const uz: CardTexts64 = {
   unlockAskAll: "🔒 «{design}» premium dizayn. Bir marta to'la: barcha {n} premium dizayn cheksiz ochiladi.", btnUnlockPoints: '🪙 {points} ball bilan ochish', unlockedAll: '✅ Barcha premium dizaynlar ochildi. Endi cheksiz.', unlockPointsFail: "Ochib bo'lmadi. Birozdan keyin qayta urinib ko'r.", unlockNoPoints: "Ball yetarli emas: {points} ball kerak.",
 };
 const ru: CardTexts64 = {
+  btnMakeOwn: "🎄 Сделай свою",
   signLine: 'С любовью, {name}',
   signNow: '✍️ Подпись на открытке: «{line}»', signNone: '✍️ Сейчас подписи на открытке нет.', signPrompt: 'Напиши имя для подписи (например: Азиза).',
   btnSignOther: '✍️ Другое имя', btnSignOff: '🚫 Без подписи', btnSignMine: '👤 Моё имя в Telegram',
@@ -37,6 +40,7 @@ const ru: CardTexts64 = {
   unlockAskAll: '🔒 «{design}» — премиум-дизайн. Заплати один раз: откроются все {n} премиум-дизайнов без ограничений.', btnUnlockPoints: '🪙 Открыть за {points} баллов', unlockedAll: '✅ Все премиум-дизайны открыты. Теперь без ограничений.', unlockPointsFail: 'Не удалось открыть. Попробуй чуть позже.', unlockNoPoints: 'Не хватает баллов: нужно {points}.',
 };
 const en: CardTexts64 = {
+  btnMakeOwn: "🎄 Make your own",
   signLine: 'With love, {name}',
   signNow: '✍️ Sign-off on the card: "{line}"', signNone: '✍️ The card has no sign-off now.', signPrompt: 'Write the name for the sign-off (for example: Aziza).',
   btnSignOther: '✍️ Another name', btnSignOff: '🚫 No sign-off', btnSignMine: '👤 My Telegram name',
@@ -46,6 +50,7 @@ const en: CardTexts64 = {
   unlockAskAll: '🔒 "{design}" is a premium design. Pay once: all {n} premium designs open without limits.', btnUnlockPoints: '🪙 Unlock for {points} points', unlockedAll: '✅ All premium designs are unlocked. You can now use them without limits.', unlockPointsFail: 'It could not be unlocked. Try again in a moment.', unlockNoPoints: 'Not enough points: {points} needed.',
 };
 const kk: CardTexts64 = {
+  btnMakeOwn: "🎄 Өзің де жаса",
   signLine: 'Сүйіспеншілікпен, {name}',
   signNow: '✍️ Хаттағы қол: «{line}»', signNone: '✍️ Қазір хатта қол жоқ.', signPrompt: 'Қолтаңбаға арналған есімді жазыңыз (мысалы: Азиза).',
   btnSignOther: '✍️ Басқа ат', btnSignOff: '🚫 Қолсыз', btnSignMine: '👤 Telegram-дағы атым',
@@ -55,6 +60,7 @@ const kk: CardTexts64 = {
   unlockAskAll: '🔒 «{design}» премиум дизайн. Бір рет төлеңіз: барлық {n} премиум дизайн шектеусіз ашылады.', btnUnlockPoints: '🪙 {points} ұпаймен ашу', unlockedAll: '✅ Барлық премиум дизайн ашылды. Енді оларды шектеусіз пайдалана аласыз.', unlockPointsFail: 'Ашу мүмкін болмады. Сәлден кейін қайталап көріңіз.', unlockNoPoints: 'Ұпай жетпейді: {points} ұпай керек.',
 };
 const tg: CardTexts64 = {
+  btnMakeOwn: "🎄 Худат ҳам созед",
   signLine: 'Бо муҳаббат, {name}',
   signNow: '✍️ Имзо дар корт: «{line}»', signNone: '✍️ Ҳоло дар корт имзо нест.', signPrompt: 'Номро барои имзо нависед (масалан: Азиза).',
   btnSignOther: '✍️ Номи дигар', btnSignOff: '🚫 Бе имзо', btnSignMine: '👤 Номи ман дар Telegram',
@@ -64,6 +70,7 @@ const tg: CardTexts64 = {
   unlockAskAll: '🔒 «{design}» тарҳи премиум аст. Як бор пардохт кунед: ҳамаи {n} тарҳи премиум бемаҳдуд кушода мешаванд.', btnUnlockPoints: '🪙 Кушодан бо {points} хол', unlockedAll: '✅ Ҳамаи тарҳҳои премиум кушода шуданд. Акнун онҳоро бемаҳдуд истифода бурдан мумкин аст.', unlockPointsFail: 'Кушодан муяссар нашуд. Баъдтар бори дигар кӯшиш кунед.', unlockNoPoints: 'Хол намерасад: {points} хол лозим аст.',
 };
 const tr: CardTexts64 = {
+  btnMakeOwn: "🎄 Sen de yap",
   signLine: 'Sevgiyle, {name}',
   signNow: '✍️ Kartın imzası: «{line}»', signNone: '✍️ Kartta şu an imza yok.', signPrompt: 'İmza için adı yazın (örneğin: Aziza).',
   btnSignOther: '✍️ Başka ad', btnSignOff: '🚫 İmzasız', btnSignMine: '👤 Telegram adım',
@@ -73,6 +80,7 @@ const tr: CardTexts64 = {
   unlockAskAll: '🔒 «{design}» premium bir tasarımdır. Bir kez ödeyin: {n} premium tasarımın hepsi sınırsız açılır.', btnUnlockPoints: '🪙 {points} puanla aç', unlockedAll: '✅ Tüm premium tasarımlar açıldı. Artık sınırsız.', unlockPointsFail: 'Açılamadı. Biraz sonra tekrar deneyin.', unlockNoPoints: 'Puan yetmiyor: {points} puan gerekli.',
 };
 const ar: CardTexts64 = {
+  btnMakeOwn: "🎄 اصنع بطاقتك",
   signLine: 'بكل محبة، {name}',
   signNow: '✍️ التوقيع على البطاقة: «{line}»', signNone: '✍️ لا يوجد توقيع على البطاقة الآن.', signPrompt: 'اكتب الاسم للتوقيع (مثال: Aziza).',
   btnSignOther: '✍️ اسم آخر', btnSignOff: '🚫 بلا توقيع', btnSignMine: '👤 اسمي في تيليجرام',

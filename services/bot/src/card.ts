@@ -68,19 +68,20 @@ export function cardKeyboards(aiWish: boolean) {
     return [...rows, cancelBtn(l, cancel)];
   };
   const stylesKb = (l: Lang, cancel = 'c:x'): Button[][] => [CARD_STYLES.map((s): Button => ({ text: ct(l).styles[s], callbackData: `c:s:${s}` })), cancelBtn(l, cancel)];
-  /** decision 82: the finished card has three rows: Yuborish, Boshqa tilak (+ AI wish), Tahrirlash; the edit actions are one step further */
-  const resultKb = (l: Lang): Button[][] => {
+  /** B8: the finished card: one big "📨 Yuborish", "✏️ Tahrirlash" (the wishes, design, font and animation live there), and the start link as a URL button (none when the Pro mark is off) */
+  const resultKb = (l: Lang, markOff = false): Button[][] => {
     const c = ct(l);
     return [
       [{ text: c.btnShare, switchInline: 'card', style: 'primary' }],
-      aiWish ? [{ text: c.btnOtherWish, callbackData: 'c:other' }, { text: c.btnAiWish, callbackData: 'c:ai' }] : [{ text: c.btnOtherWish, callbackData: 'c:other' }],
       [{ text: ct64(l).btnEditMenu, callbackData: 'c:tm' }],
+      ...(markOff ? [] : [[{ text: ct64(l).btnMakeOwn, url: CARD_START_LINK }]]),
     ];
   };
-  /** decision 82: "✏️ Tahrirlash" turns the keyboard into the edit actions; "← Orqaga" brings the three rows back */
+  /** decision 82 / B8: "✏️ Tahrirlash" turns the keyboard into the edit actions (wishes, design, font, animation); "← Orqaga" brings the card's keyboard back */
   const resultEditKb = (l: Lang, st: CardState, markOff: boolean): Button[][] => {
     const c = ct(l);
     const rows: Button[][] = [
+      [{ text: c.btnOtherWish, callbackData: 'c:other' }, ...(aiWish ? [{ text: c.btnAiWish, callbackData: 'c:ai' }] : [])],
       [{ text: ct64(l).btnOwnWish, callbackData: 'c:ow' }, { text: c.btnDesign, callbackData: 'c:design' }],
       [{ text: ct64(l).btnFont, callbackData: 'c:font' }, { text: c.btnAnimate, callbackData: 'c:anim' }],
       [{ text: ct64(l).btnEdit, callbackData: 'c:edit' }],
@@ -169,8 +170,6 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const wish = await lookFor(d, l);
     const st = await stateOf(uid);
     const markOff = st.pro && await store.markOff(uid).catch(() => false);
-    const caption = markOff ? undefined : c.caption;
-    const link = linkOf(markOff, c.caption);
     const first = d.step !== 'ready';
     if (first) await show(chatId, d, 'msgId', c.rendering, noteKb(l));
     const fail = async () => {
@@ -186,18 +185,18 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     if (done?.state !== 'done') return fail();
     const bytes = await api.file(uid, started.jobId).catch(() => null);
     if (!bytes) return fail();
-    const kb = resultKb(l);
+    const kb = resultKb(l, markOff);
     let placed: { fileId: string } | null = null;
-    if (!first && d.msgId !== undefined) placed = await quiet(tg.editPhoto(chatId, d.msgId, bytes, caption, kb, link));
+    if (!first && d.msgId !== undefined) placed = await quiet(tg.editPhoto(chatId, d.msgId, bytes, undefined, kb));
     if (placed) {
       if (placed.fileId) d.fileId = placed.fileId;
     } else {
-      const sent = await tg.sendPhoto(chatId, bytes, caption, kb, link);
+      const sent = await tg.sendPhoto(chatId, bytes, undefined, kb);
       if (d.msgId !== undefined) await quiet(tg.deleteMessage(chatId, d.msgId));   // the wizard's text (or the photo that could not be edited)
       d.msgId = sent.messageId; d.fileId = sent.fileId;
     }
     if (d.promptId !== undefined) { await quiet(tg.deleteMessage(chatId, d.promptId)); delete d.promptId; }
-    if (caption !== undefined) d.caption = `${caption}\n${CARD_START_LINK}`; else delete d.caption;   // the inline share has no link entity: it carries the URL
+    if (!markOff) d.caption = `${c.caption}\n${CARD_START_LINK}`; else delete d.caption;   // the inline share has no link entity: it carries the URL (the card message itself has the URL button)
     d.step = 'ready';
     await store.set(uid, d);
     return true;
@@ -543,7 +542,7 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
       case 'tb': {   // "← Orqaga": the three rows again
         if (d.step !== 'ready' || cb.message === undefined) { await staleButton(ctx, l); return; }
         await env.answer(cb.id);
-        await quiet(tg.editButtons(chatId, cb.message.message_id, resultKb(l)));
+        await quiet(tg.editButtons(chatId, cb.message.message_id, resultKb(l, await store.markOff(uid).catch(() => false))));
         return;
       }
       case 'other': {   // the next ready-made wish, in place

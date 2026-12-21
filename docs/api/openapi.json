@@ -13549,7 +13549,7 @@
         "tags": [
           "account"
         ],
-        "summary": "Send a ready export to the caller's bot chat as archajon-data.json (decision 90)",
+        "summary": "Send a ready export to the caller's bot chat as a ZIP (archajon-data.json and README.txt, decision 90, B4)",
         "operationId": "postV1MeExportIdSend",
         "security": [
           {
