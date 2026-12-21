@@ -17,7 +17,7 @@ export function daysToNewYear(nowMs: number): number | null {
 
 /** Real players = people with a personal tree (not deleted). The synthetic people of the load test are not players: this number is shown to the public. */
 export async function countPlayers(sql: Sql): Promise<number> {
-  const [r] = await sql<{ n: number }[]>`select count(*)::int as n from core.trees where kind = 'personal' and deleted_at is null and owner_id < ${LOAD_TEST_MIN_USER_ID}`;
+  const [r] = await sql<{ n: number }[]>`select count(distinct owner_id)::int as n from core.trees where kind = 'personal' and deleted_at is null and owner_id < ${LOAD_TEST_MIN_USER_ID}`;
   return r!.n;
 }
 /** countPlayers, cached; a failed read keeps the last number (null until there is one); a clock that went backwards counts as expired. */
