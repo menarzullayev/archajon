@@ -184,10 +184,11 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       }
       await tx`insert into core.tree_questions ${tx(rows)}`;
       await tx`update core.users set draft_answered = null, draft_answered_at = null where id = ${uid}`;   // decision 56: the draft is a tree now
-      // the tree just made is the one the person sees next
+      // the tree just made is the one the person sees next (a first tree is current anyway: no settings row for it)
       await tx`
         insert into core.user_settings(user_id, language, current_tree_id)
           select u.id, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz'), ${tree.id}::uuid from core.users u where u.id = ${uid}
+             and exists (select 1 from core.trees o where o.owner_id = ${uid} and o.id <> ${tree.id} and o.kind = 'personal' and o.deleted_at is null)
         on conflict (user_id) do update set current_tree_id = excluded.current_tree_id, updated_at = now()`;
       await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
       return tree.id;
