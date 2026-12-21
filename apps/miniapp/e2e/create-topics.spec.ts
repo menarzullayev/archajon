@@ -26,7 +26,7 @@ test('topics: 11 cards in two columns, each with its example question; the "Yang
   await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(5);
   await page.screenshot({ path: test.info().outputPath('topics.png') });
   await rows.first().click();
-  expect(asked.length).toBeGreaterThan(0);
+  await expect.poll(() => asked.length).toBeGreaterThan(0);   // the question request starts after the click: wait for it, do not read it at once
   expect(new Set(asked)).toEqual(new Set(['kk']));   // not Uzbek any more for a Kazakh app
 });
 

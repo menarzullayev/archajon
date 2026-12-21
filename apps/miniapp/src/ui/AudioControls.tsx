@@ -50,7 +50,8 @@ export function MusicChip() {
   const { t } = useI18n();
   if (useMusicStatus() !== 'blocked') return null;
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+12px)] z-40 flex justify-center">
+    // bottom set inline: the arbitrary env() class was dropped by the build, so the chip sat below the screen on phones
+    <div className="pointer-events-none fixed inset-x-0 z-40 flex justify-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}>
       <Button name="shell.music-chip" variant="ghost" className="glass-chip pointer-events-auto !text-accent-text" onClick={() => audio.enable()}>{t('uiMusicEnable')}</Button>
     </div>
   );
