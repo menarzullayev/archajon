@@ -1,6 +1,20 @@
 import type { Key } from './uz.js';
 
 export const ar: Record<Key, string> = {
+  errSessionNotTracked: "هذه الجلسة غير مُتتبَّعة. سجّل الدخول مرة أخرى وحاول ثانية.",
+  uiDevicesTitle: "الأجهزة",
+  uiDevicesHint: "الأجهزة التي سجّلت الدخول منها إلى Archajon. أنهِ أي جلسة لا تعرفها.",
+  uiDevicesCurrent: "هذا الجهاز",
+  uiDevicesRevokeOthers: "تسجيل الخروج من الأجهزة الأخرى",
+  uiDevicesRevoked: "تم تسجيل الخروج من {n} أجهزة.",
+  uiDevicesEmpty: "لا توجد جلسات نشطة.",
+  uiDevicesOpen: "الأجهزة",
+  uiPlatformIos: "جهاز iOS",
+  uiPlatformAndroid: "جهاز أندرويد",
+  uiPlatformTdesktop: "تيليغرام على الحاسوب",
+  uiPlatformMacos: "حاسوب ماك",
+  uiPlatformWeb: "المتصفح",
+  uiPlatformOther: "جهاز آخر",
   errCountryBlocked: "التطبيق غير متاح في هذا البلد حتى الآن.",
   errCountryLimited: "الشراء بنجوم تيليغرام غير متاح في هذا البلد.",
   errAgePurchase: "عمرك لا يسمح بإجراء عمليات الشراء.",

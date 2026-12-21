@@ -61,6 +61,8 @@ export const ERRORS = {
   RATE_LIMITED: e(429, 'errRateLimited', 'api'),
   // G17 country policy and the purchase age (services/api/src/policy.ts)
   COUNTRY_BLOCKED: e(403, 'errCountryBlocked', 'api'),
+  // Qurilmalar: a token from before the list cannot say which sign-in is this one
+  SESSION_NOT_TRACKED: e(409, 'errSessionNotTracked', 'api'),
   COUNTRY_LIMITED: e(403, 'errCountryLimited', 'api'),
   AGE_PURCHASE: e(403, 'errAgePurchase', 'api'),
   // Qorbobo (Secret Santa): a room's own answers; the draw's refusals have their own texts (uiSanta*), the rest share errSantaRoom

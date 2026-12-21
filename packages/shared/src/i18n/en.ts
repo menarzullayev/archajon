@@ -1,6 +1,20 @@
 import type { Key } from './uz.js';
 
 export const en: Record<Key, string> = {
+  errSessionNotTracked: "This session is not tracked. Sign in again and retry.",
+  uiDevicesTitle: "Devices",
+  uiDevicesHint: "Devices where you signed in to Archajon. End any you do not recognise.",
+  uiDevicesCurrent: "This device",
+  uiDevicesRevokeOthers: "Sign out of other devices",
+  uiDevicesRevoked: "Signed out of {n} devices.",
+  uiDevicesEmpty: "No active sessions.",
+  uiDevicesOpen: "Devices",
+  uiPlatformIos: "iOS device",
+  uiPlatformAndroid: "Android device",
+  uiPlatformTdesktop: "Telegram on computer",
+  uiPlatformMacos: "Mac computer",
+  uiPlatformWeb: "Browser",
+  uiPlatformOther: "Other device",
   errCountryBlocked: "The app is not available in this country yet.",
   errCountryLimited: "Purchases with Stars are not available in this country.",
   errAgePurchase: "You are below the age for purchases.",

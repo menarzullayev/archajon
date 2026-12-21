@@ -104,6 +104,7 @@ export function Settings() {
         {/* the appearance first, the workshop row (the Archa's look) highlighted; then the language; then the sound (owner decision 36) */}
         <GlassGroup name="settings.look-group">
           <NavRow name="settings.workshop-row" icon={Palette} highlight label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} />
+          <NavRow name="settings.devices-row" icon={LockKey} label={t('uiDevicesOpen')} onClick={() => navigate('/devices')} />
           <NativeButtonRow />
           <ScreenModeRow />
           <ThemeRow />

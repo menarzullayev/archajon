@@ -31,7 +31,7 @@ export interface Deps {
   documents?: import('./documents.ts').DocumentPort;
 }
 /** `gateOpen`: this caller has accepted the terms and declared an allowed age. False only on the few read-only routes the gate leaves open (GATE_OPEN_READ). */
-export type AppEnv = { Variables: { userId: number; gateOpen: boolean } };
+export type AppEnv = { Variables: { userId: number; gateOpen: boolean; sessionJti: string | null } };
 export type Ctx = Context<AppEnv>;
 
 /** Parses and validates a JSON body. Zod details are never echoed to the client. */
