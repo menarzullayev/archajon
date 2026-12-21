@@ -6,6 +6,7 @@ import type { Key } from './uz.js';
 export const tg: Record<Key, string> = {
   ...errorsTg,
   nGuessReceivedShort: "🎄 Дӯстат ба арчаи ту ҷавоб дод: {score}/{total}!",
+  nTreeTopic: "🌲 Арча: {topic}",
   nYourTurn: '🎄 {name} ҳам арчаи худро сохт! Навбати ту, ҷавоб деҳ.', btnYourTurn: '🎯 Ҷавоб додан',
   btnGuestSave: '🎄 Натиҷаро нигоҳ доштан',
   guestIntro: 'Натиҷа ба арча овезон мешавад. Акнун номатро мепурсем.',

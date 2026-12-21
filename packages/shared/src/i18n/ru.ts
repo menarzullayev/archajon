@@ -4,6 +4,7 @@ import type { Key } from './uz.js';
 export const ru: Record<Key, string> = {
   ...errorsRu,
   nGuessReceivedShort: "🎄 Друг ответил на твою ёлку: {score}/{total}!",
+  nTreeTopic: "🌲 Ёлка: {topic}",
   nYourTurn: '🎄 У {name} теперь тоже есть ёлка! Твоя очередь ответить.', btnYourTurn: '🎯 Ответить',
   btnGuestSave: '🎄 Сохранить результат',
   guestIntro: 'Результат повиснет на ёлке. Сейчас спросим имя.',

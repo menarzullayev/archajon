@@ -155,6 +155,7 @@ export const BOT_REGISTRY: Readonly<Record<string, BotRegistryEntry>> = {
   'bot.notify.gift-received': res(N, 'nGiftReceived'),
   'bot.notify.gift-reply': res(N, 'nGiftReply'),
   'bot.notify.guess-received': res(N, 'nGuessReceived'),
+  'bot.notify.tree-topic': res(N, 'nTreeTopic'),
   'bot.notify.letter-received': res(N, 'nLetterReceived'),
   'bot.notify.letter-received-hidden': res(N, 'nLetterReceivedHidden'),
   'bot.notify.letters-opened': res(N, 'nLettersOpened'),

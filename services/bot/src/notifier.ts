@@ -1,6 +1,6 @@
 import type { Sql } from 'postgres';
 import { anonUi, compatUi, links } from '@archajon/shared';
-import { pickLang, t, type Lang } from './i18n.js';
+import { pickLang, t, type Key, type Lang } from './i18n.js';
 import { BlockedError, type Button, type TelegramPort } from './ports.js';
 
 export interface QueuedNotification { id: number; userId: number; kind: string; payload: Record<string, unknown> }
@@ -30,6 +30,22 @@ export const NOTIFICATION_KINDS: readonly string[] = [
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
 export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | null): { text: string; buttons?: Button[][] } | null {
+  const r = renderKind(n, baseUrl, lang);
+  // idea 43: with several trees the push says which tree it is about (core.notification_claim adds treeTopic only then, migration 0110)
+  const key = TOPIC_KINDS.has(n.kind) ? TREE_TOPIC_KEYS.get(String(n.payload['treeTopic'] ?? '')) : undefined;
+  if (!r || !key) return r;
+  const l: Lang = lang ?? pickLang(String(n.payload['lang'] ?? 'uz'));
+  return { ...r, text: `${r.text}\n${t(l, 'nTreeTopic').replace('{topic}', t(l, key))}` };
+}
+
+/** Pushes about one of the person's own trees (their payload carries its treeId). */
+const TOPIC_KINDS = new Set(['guess_received', 'gift_received', 'letter_received']);
+const TREE_TOPIC_KEYS = new Map<string, Key>(Object.entries({
+  friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
+  followers: 'uiTopicFollowers', students: 'uiTopicStudents', neighbours: 'uiTopicNeighbours', playful: 'uiTopicPlayful', quick: 'uiTopicQuick', mixed: 'uiTopicMixed', own: 'uiTopicOwn',
+} satisfies Record<string, Key>));
+
+function renderKind(n: QueuedNotification, baseUrl: string, lang?: Lang | null): { text: string; buttons?: Button[][] } | null {
   const l: Lang = lang ?? pickLang(String(n.payload['lang'] ?? 'uz'));
   const open = (text: string, param?: string): Button[][] => [[{ text, webApp: links.miniApp(baseUrl) + (param ? `?startapp=${param}` : ''), style: 'primary' }]];
   const p = n.payload;

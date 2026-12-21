@@ -6,6 +6,7 @@ import type { Key } from './uz.js';
 export const kk: Record<Key, string> = {
   ...errorsKk,
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/{total}!",
+  nTreeTopic: "🌲 Шырша: {topic}",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.', btnYourTurn: '🎯 Жауап беру',
   btnGuestSave: '🎄 Нәтижені сақтау',
   guestIntro: 'Нәтижең шыршаға ілінеді. Енді атыңды сұраймыз.',

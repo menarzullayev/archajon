@@ -56,6 +56,27 @@ describe('a person with several trees', () => {
     const { internalCall } = await import('./matrix.ts');
     expect((await internalCall(env, 'GET', '/internal/users/1/tree')).json).toMatchObject({ treeId: b, guessCount: 2, trees: 2, friends: 2 });
   });
+  it('pushes: with several trees the claim adds the tree\'s topic to a push about one of them; with one tree, a stranger\'s tree or a bad id it adds nothing (0110)', async () => {
+    const t = await mkUser(env, 1); const other = await mkUser(env, 2);
+    const a = (await make(t, 'friends', 'A')).json.id as string; const foreign = await mkTree(env, other);
+    const claim = async (user: number, payload: Record<string, unknown>) => {
+      await env.admin`delete from core.notifications`;
+      await env.admin`select core.enqueue_notification(${user}, 'gift_received', ${env.admin.json(payload as never)}, ${`k:${Math.random()}`}, true)`;
+      await env.admin`update core.notifications set send_after = now() - interval '1 second'`;
+      return (await env.admin<{ payload: Record<string, unknown> }[]>`select payload from core.notification_claim(20)`)[0]!.payload;
+    };
+    const one = await claim(1, { treeId: a, giftId: 'star' });
+    expect(one).toMatchObject({ treeId: a, giftId: 'star' });
+    expect(one).not.toHaveProperty('treeTopic');                                    // one tree: the push is as it was
+    const b = (await make(t, 'family', 'B')).json.id as string;
+    expect(await claim(1, { treeId: b, giftId: 'star' })).toMatchObject({ treeId: b, giftId: 'star', treeTopic: 'family' });
+    expect(await claim(1, { treeId: a })).toMatchObject({ treeTopic: 'friends' });
+    expect(await claim(1, { treeId: foreign })).not.toHaveProperty('treeTopic');   // not the person's own tree
+    expect(await claim(1, { treeId: 'not-a-uuid' })).not.toHaveProperty('treeTopic');
+    expect(await claim(1, { text: 'x' })).not.toHaveProperty('treeTopic');
+    expect((await call(env, 'DELETE', `/v1/trees/${b}`, { token: t })).status).toBe(200);
+    expect(await claim(1, { treeId: a })).not.toHaveProperty('treeTopic');         // one living tree again
+  });
   it('one letter box for all trees, each letter with its tree; the person is offered to friends once', async () => {
     const t = await mkUser(env, 1); const f = await mkUser(env, 2, 'Dilnoza');
     const a = (await make(t, 'friends', 'Do\'stlar')).json.id; const b = (await make(t, 'family', 'Oila')).json.id;
