@@ -200,6 +200,7 @@ html[data-look-theme='light'][data-look-scene='tree'] { --look-sky-bg: radial-gr
 
 @layer base {
 html, body, #root { height: 100%; }
+#root { overflow-x: clip; } /* html's own overflow goes to the viewport and a phone still widens the page to fit what sticks out (the glow of a tree in a card): clip it here */
 html { overflow-x: clip; background: transparent !important; } /* scenes and bars reach past the column to the window's edges; nothing may scroll sideways */
 body { margin: 0; background: var(--c-bg) !important; color: var(--c-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.45; -webkit-tap-highlight-color: transparent; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; letter-spacing: -0.01em; }

@@ -118,12 +118,12 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
 
   return (
     <>
-      <div data-testid="hud-left" className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-2">
+      <div data-testid="hud-left" data-tree-clear className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-2">
         <Round name="hud.sfx-button" label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => { sfx.toggle(); toast(t(sfx.isMuted() ? 'uiSfxOff' : 'uiSfxOn')); }}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
         <Round name="hud.music-button" label={t('uiMusicLabel')} testId="hud-music" onClick={() => setOpen('music')}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
         <Round name="hud.lang-button" label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
       </div>
-      <div data-testid="hud-right" className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-2">
+      <div data-testid="hud-right" data-tree-clear className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-2">
         <div className="glass-chip flex h-11 items-center rounded-full p-1">
           <button type="button" aria-label={t('uiProfileHubTitle')} data-testid="hud-profile" data-name="hud.profile-button" onClick={() => { sfx.tap(); ready ? go('/profile') : setOpen('needTree'); }} className="press rounded-full">
             {photo && photoOk ? <img data-name="hud.profile-photo" src={photo} alt="" width={34} height={34} onError={() => setPhotoOk(false)} className="h-[34px] w-[34px] rounded-full object-cover" /> : <BaubleAvatar regName="hud.profile-avatar" name={name} size={34} />}

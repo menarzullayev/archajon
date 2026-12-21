@@ -142,4 +142,14 @@ describe('layoutLabels', () => {
     const placements = layoutLabels({ balls, frame: FRAME });
     check(placements, balls, null);
   });
+
+  it('a label keeps clear of the buttons drawn over the tree', () => {
+    const ball: BallLabel = { id: 'a', x: 200, y: 200, w: 112, h: 20, r: 15 };
+    const buttons: Rect[] = [{ x: 300, y: 180, w: 44, h: 44 }, { x: 130, y: 212, w: 140, h: 30 }];
+    const [free] = layoutLabels({ balls: [{ ...ball, w: 60 }], blocked: [buttons[0]!], frame: FRAME });
+    expect(free!.side).toBe('below');
+    const [moved] = layoutLabels({ balls: [ball], blocked: buttons, frame: FRAME });
+    expect(moved!.conflict).toBe(false);
+    for (const b of buttons) expect(overlap(moved!, b)).toBe(false);
+  });
 });

@@ -76,8 +76,9 @@ const profileRow = (row: number | null, ready: string, tree: typeof LONG_TREE = 
 const afterWallet = (n: number, ready: string) => async (p: Page) => { await profileRow(0, 'h1')(p); await p.locator('main ul button').nth(n).click(); await p.waitForURL((u) => u.pathname !== '/wallet'); await p.locator(ready).first().waitFor(); };
 
 /** `freshLang`: the language step must still be pending (no stored language), so only the Uzbek look exists for it. */
+/** `pending`: a request of this screen never answers on purpose, so the network is never idle. */
 /** `night`: the screen is on the Archa tab, a night scene that is dark whatever look was chosen (2026-12-19). */
-export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean; night?: boolean }
+export interface ShotScreen { name: string; open: (page: Page) => Promise<void>; freshLang?: boolean; night?: boolean; pending?: boolean }
 export const SCREENS: ShotScreen[] = [
   // the full consent screen is what a person WITH a tree sees when a new version of the terms must be accepted
   { name: 'consent', open: async (p) => { await mockApi(p, { ...AUTH, 'GET /v1/me/consents': GATE_CLOSED, 'GET /v1/me': { json: { ...NEWBIE.json, hasTree: true } } }); await p.goto(`/${launchHash()}`); await p.getByRole('checkbox').first().waitFor(); } },
@@ -118,8 +119,66 @@ export const SCREENS: ShotScreen[] = [
   // decision 87: a restricted account (the sign-in says so); Profil leads to the status page with the appeal form
   { name: 'blocked', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'POST /v1/auth': { json: { token: 'sess.sig', expiresIn: 3600, restricted: true, user: { id: 7, firstName: 'Anvar', languageCode: 'uz', region: null, isNew: false } } }, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.locator('nav a').nth(4).click(); await p.locator('textarea').waitFor(); } },
   { name: 'own-question', night: true, open: async (p) => { await SCREENS.find((s) => s.name === 'create-question')!.open(p); await p.locator('button[data-variant=text]').filter({ has: p.locator('svg') }).first().click(); await p.locator('#own-body').waitFor(); } }, // a page since Stitch 16, no longer a sheet
-  { name: 'tree-settings', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('main button[title]:not([role=switch])').first().click(); await p.getByRole('radio').first().waitFor(); } },
+  { name: 'tree-settings', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE } }); await p.goto(`/${launchHash()}`); await p.getByTestId('tree').waitFor(); await p.locator('[data-name="home.tree-settings-button"]').click(); await p.getByRole('radio').first().waitFor(); } },
   { name: 'maintenance', night: true, open: async (p) => { await onboarded(p); await mockApi(p, { ...AUTH, 'GET /v1/trees/me': { status: 503, json: { error: 'NOT_CONFIGURED' } } }); await p.goto(`/${launchHash()}`); await accent(p).waitFor(); } },
+];
+
+const LONG_NAME = 'Александра-Константиновна';
+const ROOM_ID = TREE_ID.replaceAll('1111', '5555');
+const ROOM = { id: ROOM_ID, title: 'Новогодний Тайный Санта нашего отдела', inviteCode: 'AbCdEf1234', budgetNote: null, state: 'open', isOrganizer: true, revealAt: '2027-01-01T00:00:00Z', revealed: false, rounds: 0,
+  members: [{ userId: 7, name: 'Anvar', hasWish: true }, { userId: 8, name: LONG_NAME, hasWish: false }, { userId: 9, name: 'Dilnoza', hasWish: true }], myWish: 'Iliq qo\'lqop', myTarget: null, pairs: null, exclusions: [[7, 8]] };
+const REVEALED = { ...ROOM, state: 'closed', revealed: true, rounds: 1, myTarget: { name: LONG_NAME, wish: 'Kitob' }, pairs: [{ giver: 'Anvar', target: LONG_NAME, wish: 'Kitob' }, { giver: LONG_NAME, target: 'Dilnoza', wish: null }, { giver: 'Dilnoza', target: 'Anvar', wish: 'Shokolad' }], exclusions: null };
+const COMPAT = { id: ROOM_ID, state: 'answering', isInviter: true, partnerName: LONG_NAME, myAnswers: [{ position: 1, answer: 0 }], partnerAnsweredCount: 4, score: null, labels: null };
+const SECRET = { createdAt: '2026-12-20T09:00:00Z', closed: false, guessCount: 3, isMine: false, mine: null, revealed: null };
+const SECRETS = { secrets: [{ ...SECRET, id: 's1', body: 'Men har kuni ertalab muzqaymoq yeyman.' }, { ...SECRET, id: 's2', body: 'Men qorqaman.', isMine: true }, { ...SECRET, id: 's3', body: 'Men gitara chalaman.', closed: true, revealed: { id: 8, name: LONG_NAME } }] };
+const LINK_LETTERS = { sent: [{ id: 1, code: 'abcdef', body: 'Yangi yil muborak!', anonymous: false, opened: false, status: 'waiting', expiresAt: '2027-01-05T00:00:00Z' }, { id: 2, code: 'abcdeg', body: 'Baxtli bo\'l!', anonymous: true, opened: true, status: 'opened' }], received: [{ id: 3, anonymous: false, opened: true, body: 'Salom!' }, { id: 4, anonymous: true, opened: false }] };
+/** Opens a screen by its Telegram deep link (`startapp=...`) for a person with a tree. */
+const deepLink = (startParam: string, ready: string, api: Record<string, { status?: number; json: unknown }>) => async (p: Page) => {
+  await onboarded(p);
+  await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': { json: LONG_TREE }, ...api });
+  await p.goto(`/${launchHash(startParam)}`); await p.locator(ready).first().waitFor();
+};
+const byName = (page: Page, name: string) => page.locator(`[data-name="${name}"]`);
+const from = (screen: string, click: string, ready: string) => async (p: Page) => {
+  await SCREENS.find((s) => s.name === screen)!.open(p);
+  await byName(p, click).first().click(); await byName(p, ready).first().waitFor();
+};
+const noTreeLetters = async (p: Page) => {
+  await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/me': NO_TREE, 'GET /v1/trees/me/letters': NO_TREE, 'GET /v1/link-letters': { json: LINK_LETTERS } });
+  await p.goto(`/${launchHash('letters')}`); await byName(p, 'letters.no-tree').waitFor();
+};
+const age = async (p: Page) => {
+  await SCREENS.find((s) => s.name === 'consent')!.open(p);
+  await p.route('**/v1/me/consents', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 201, json: { id: 1, created: true } }) : r.fallback()));
+  for (const box of await p.getByRole('checkbox').all()) if (!(await box.isChecked())) await box.click();
+  await accent(p).click(); await byName(p, 'age.screen').waitFor();
+};
+/** The rest of the routes, checked by the layout and accessibility gates only (no picture baselines). Together with SCREENS every route of App.tsx is here. */
+export const MORE_SCREENS: ShotScreen[] = [
+  { name: 'age', open: age },
+  { name: 'guess-intro', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, [`GET /v1/trees/${TREE_ID}`]: { json: { ...LONG_TREE, isOwner: false } }, [`GET /v1/trees/${TREE_ID}/quiz`]: { json: QUIZ } }); await p.goto(`/${launchHash(`tree_${TREE_ID}`)}`); await byName(p, 'guess-intro.start-button').waitFor(); } },
+  { name: 'under-13', open: async (p) => { await age(p); await p.route('**/v1/me/age', (r) => r.fulfill({ json: { band: 'u13', allowed: false, blocked: true } })); await p.getByRole('radio').first().click(); await accent(p).click(); await byName(p, 'under-13.screen').waitFor(); } },
+  { name: 'santa-room', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.body"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: ROOM } }) },
+  { name: 'santa-revealed', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.pairs"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: REVEALED } }) },
+  { name: 'santa-list', open: async (p) => {
+    await p.addInitScript(() => { (window as unknown as { TelegramWebviewProxy: unknown }).TelegramWebviewProxy = { postEvent: () => {} }; }); // a Telegram client that has the BackButton
+    await deepLink(`santa_${ROOM_ID}`, '[data-name="santa.body"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: ROOM }, 'GET /v1/santa/rooms': { json: { rooms: [{ id: ROOM_ID, title: ROOM.title, state: 'open', members: 3 }] } } })(p);
+    // Telegram's own BackButton leads from the room to the list
+    await p.evaluate(() => (window as unknown as { TelegramGameProxy_receiveEvent: (e: string, d: unknown) => void }).TelegramGameProxy_receiveEvent('back_button_pressed', {}));
+    await byName(p, 'santa.room-open').waitFor(); } },
+  { name: 'compat-list', open: deepLink('moslik', '[data-name="compat.row"]', { 'GET /v1/compat': { json: { tests: [{ id: ROOM_ID, state: 'done', score: 80, isInviter: true, createdAt: '2026-12-20T09:00:00Z' }, { id: TREE_ID, state: 'invited', score: null, isInviter: true, createdAt: '2026-12-20T09:00:00Z' }] } } }) },
+  { name: 'compat-question', open: deepLink(`moslik_${TREE_ID}`, '[data-name="compat.question"]', { [`GET /v1/compat/${TREE_ID}`]: { json: { ...COMPAT, id: TREE_ID } } }) },
+  { name: 'compat-result', open: deepLink(`moslik_${TREE_ID}`, '[data-name="compat.result"]', { [`GET /v1/compat/${TREE_ID}`]: { json: { ...COMPAT, id: TREE_ID, state: 'done', score: 80, labels: ['same', 'same', 'close', 'apart'] } } }) },
+  { name: 'group-secrets', open: async (p) => { await deepLink('g_-100123', '[data-name="secrets.card"]', { 'GET /v1/groups/-100123/secrets': { json: SECRETS }, 'GET /v1/groups/-100123/members': { json: { members: [{ id: 8, name: LONG_NAME }, { id: 9, name: 'Dilnoza' }] } } })(p); await byName(p, 'secrets.guess-button').click(); await byName(p, 'secrets.pick-member').first().waitFor(); } },
+  { name: 'letters-no-tree', open: noTreeLetters },
+  { name: 'link-letter-write', open: async (p) => { await noTreeLetters(p); await byName(p, 'letters.no-tree-link-button').click(); await byName(p, 'letters.link-form').waitFor(); } },
+  { name: 'link-letter-mine', open: async (p) => { await noTreeLetters(p); await byName(p, 'letters.link-mine-entry').click(); await byName(p, 'letters.link-received').waitFor(); } },
+  { name: 'letter-view', open: from('letters', 'letters.item-link', 'letter-view.delete-button') },
+  { name: 'write-letter', open: from('guess-result', 'guess-result.wish-button', 'write-letter.panel') },
+  { name: 'ai-new', open: from('ai-hub', 'ai.kind-poem-button', 'ai-new.prompt-input') },
+  { name: 'ai-new-video', open: from('ai-hub', 'ai.kind-greeting-button', 'ai-new.name-input') },
+  { name: 'ai-job', open: from('ai-history', 'ai-history.job-button', 'ai-job-done.text') },
+  { name: 'splash', night: true, pending: true, open: async (p) => { await onboarded(p); await p.route('**/v1/auth', () => {}); await p.goto(`/${launchHash()}`); await byName(p, 'splash.loading-text').waitFor(); } }, // the sign-in never answers: the splash stays with its loading line
 ];
 
 /** Sheets: how to open each one from a fresh start; the visual spec snapshots them open (dark/light, uz/ru) and runs axe. */
