@@ -1,5 +1,5 @@
 // Admin-only UI text (uz default, ru, en, tr, ar). Error messages are NOT here: they come from @archajon/shared (one source for every client).
-import { LANGS, type Lang } from '@archajon/shared/i18n/lazy';
+import { LANGS, type Lang } from '@archajon/shared/i18n/core';
 import { tr } from './dict.tr.ts';
 import { ar } from './dict.ar.ts';
 

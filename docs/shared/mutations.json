@@ -518,7 +518,7 @@
     {
       "id": "ER02-key-missing-ru",
       "cap": "ER02",
-      "file": "packages/shared/src/i18n/ru.ts",
+      "file": "packages/shared/src/i18n/errors/ru.ts",
       "find": "  errNotFound: 'Не найдено.',\n",
       "replace": "",
       "pkg": "packages/shared",
