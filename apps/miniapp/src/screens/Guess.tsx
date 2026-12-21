@@ -19,6 +19,7 @@ import { GateSheet } from '../ui/GateSheet.tsx';
 import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { GiftSheet, ReportSheet, ReviewList } from './GuessExtras.tsx';
 import { GuessIntroPanel, GuessOfferCard } from './GuessIntro.tsx';
+import { GiftReveal } from './GiftReveal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { DotProgress } from '../ui/Progress.tsx';
 import { CheckRow } from '../ui/Option.tsx';
@@ -45,6 +46,7 @@ export function Guess() {
   const [hide, setHide] = useState(false);
   const [gift, setGift] = useState(false);
   const [report, setReport] = useState(false);
+  const [opened, setOpened] = useState(false);   // the result comes in a gift box, opened by a tap
   const [askGate, setAskGate] = useState(false);   // onboarding v2: the terms and age are asked when the first answer is sent, not before the questions
   const gate = useGate(ready);
   const submit = useMutation({
@@ -70,9 +72,13 @@ export function Guess() {
   const owner = data.ownerName;
 
   if (submit.data) {
+    if (!opened) return <GiftReveal owner={owner} score={submit.data.score} onDone={() => setOpened(true)} />;
+    const hasTree = me.data?.hasTree === true;
+    const mine = () => navigate(hasTree ? '/home' : '/create', { replace: true });
     return (
-      <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>}
+      <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={mine}>{t(hasTree ? 'uiOfferGoMine' : 'uiMakeMine')}</Button>}
         art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden data-name="guess-result.score" className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/10</p></div>}>
+        <GuessOfferCard owner={owner} hasTree={hasTree} />
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Chip name="guess-result.level-chip" icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
           {daily.data && daily.data.gift.streak > 0 && <Chip name="guess-result.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip>}
@@ -80,7 +86,6 @@ export function Guess() {
         {daily.data && <button type="button" data-name="guess-result.tasks-button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="glass-chip press min-h-12 rounded-full px-4 text-sm font-bold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
         <Tree ornaments={tree.data!.ornaments} ribbon={owner} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
-        <GuessOfferCard />
         <div className="flex w-full flex-col gap-2">
           <Button name="guess-result.wish-button" variant="ghost" icon="mail" className="glass-chip" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
           <Button name="guess-result.gift-button" variant="ghost" icon="star" className="glass-chip" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>

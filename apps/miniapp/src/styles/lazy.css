@@ -12,6 +12,7 @@
 @source '../screens/Board.tsx';
 @source '../screens/Consent.tsx';
 @source '../screens/Create.tsx';
+@source '../screens/GiftReveal.tsx';
 @source '../screens/Guess.tsx';
 @source '../screens/GuessExtras.tsx';
 @source '../screens/GuessIntro.tsx';
@@ -77,3 +78,17 @@
    Unlayered, so the glass shorthands and the look's borders cannot win over them. */
 .glass-panel.gift-glow { border-color: color-mix(in oklab, var(--c-accent) 55%, transparent); box-shadow: var(--look-panel-shadow), 0 0 28px var(--c-glow); }
 .glass-danger { background: color-mix(in oklab, var(--c-danger) 10%, transparent); border: 2px solid var(--c-danger); color: var(--c-danger); -webkit-backdrop-filter: blur(var(--look-chip-blur)); backdrop-filter: blur(var(--look-chip-blur)); }
+/* The friend's result in a gift box: it breathes and gives a small shake now and then; opened, the lid flies off and the score rises out of the light. */
+.gift-box { animation: gift-idle 2.6s ease-in-out infinite; transform-origin: 50% 95%; }
+.gift-box .gift-halo { transform-origin: 120px 150px; animation: gift-halo 2.6s ease-in-out infinite; }
+.gift-box .gift-lid { transform-box: fill-box; transform-origin: 85% 100%; }
+.gift-box .gift-score { opacity: 0; transform-origin: 120px 200px; }
+.gift-box[data-open='true'] { animation: none; }
+.gift-box[data-open='true'] .gift-halo { animation: gift-flash 1.5s var(--motion-ease-out) forwards; }
+.gift-box[data-open='true'] .gift-lid { animation: gift-lid 0.9s var(--motion-ease-out) forwards; }
+.gift-box[data-open='true'] .gift-score { animation: gift-score 1s 0.18s var(--motion-ease-spring) forwards; }
+@keyframes gift-idle { 0%, 62%, 100% { transform: none; } 68% { transform: rotate(-3deg) scale(1.02); } 74% { transform: rotate(3deg) scale(1.03); } 80% { transform: rotate(-2deg); } 86% { transform: rotate(1deg); } }
+@keyframes gift-halo { 50% { transform: scale(1.08); opacity: 0.75; } }
+@keyframes gift-flash { 25% { transform: scale(1.7); opacity: 1; } 100% { transform: scale(1.35); opacity: 0.8; } }
+@keyframes gift-lid { 100% { transform: translate(46px, -150px) rotate(38deg); opacity: 0; } }
+@keyframes gift-score { 0% { opacity: 0; transform: translateY(70px) scale(0.3); } 30% { opacity: 1; } 100% { opacity: 1; transform: translateY(-58px) scale(1.35); } }
