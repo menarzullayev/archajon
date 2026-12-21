@@ -18,6 +18,7 @@
 @source '../screens/GuessIntro.tsx';
 @source '../screens/Letters.tsx';
 @source '../screens/Money.tsx';
+@source '../screens/MyTrees.tsx';
 @source '../screens/OwnQuestion.tsx';
 @source '../screens/Region.tsx';
 @source '../screens/Store.tsx';

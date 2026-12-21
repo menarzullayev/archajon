@@ -1,16 +1,11 @@
 // Idea 43 (migration 0102): people are ranked by distinct friends, and one friend brings or earns a point once per owner, however many trees there are.
-// The old one-tree index is dropped first, as the migration that allows several trees will do.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { call, CORRECT, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
-beforeEach(async () => { await env.admin`drop index if exists core.trees_one_personal_per_user`; await reset(env); await seedQuestions(env, 30); });
-afterAll(async () => {
-  await reset(env);   // also restarts the question ids: later files count on 1..10
-  await env.admin`create unique index if not exists trees_one_personal_per_user on core.trees(owner_id) where kind = 'personal' and deleted_at is null`;
-  await env.close();
-});
+beforeEach(async () => { await reset(env); await seedQuestions(env, 30); });
+afterAll(async () => { await env.close(); });
 
 const make = async (token: string, topic: string) => (await call(env, 'POST', '/v1/trees', { token, body: { title: topic, topic, questions: CORRECT.map((correct, i) => ({ questionId: i + 1, correct })) } })).json.id as string;
 const guess = async (token: string, tree: string) => expect((await call(env, 'POST', `/v1/trees/${tree}/guess`, { token, body: { answers: CORRECT, displayName: 'D' } })).status).toBe(201);

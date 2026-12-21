@@ -1,5 +1,4 @@
-// Idea 43 groundwork (migration 0101): several trees, one per topic. On prod the old index still allows one tree per person;
-// the tests of "several" drop that index first, as the later migration will.
+// Idea 43: several trees, one per topic (migrations 0101-0103).
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { call, CORRECT, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 
@@ -11,36 +10,39 @@ beforeEach(async () => { await reset(env); await seedQuestions(env, 30); });
 const make = (token: string, topic: string, title: string) => call(env, 'POST', '/v1/trees', { token, body: { title, topic, questions: CORRECT.map((correct, i) => ({ questionId: i + 1, correct })) } });
 const list = async (token: string) => (await call(env, 'GET', '/v1/me/trees', { token })).json.trees as { id: string; title: string; topic: string; guessCount: number; current: boolean }[];
 
-describe('until the points rules ship: one tree per person, whatever way is tried', () => {
-  it('a second topic is 409, also when sent at the same time', async () => {
+describe('one tree per topic', () => {
+  it('several topics at once make several trees, the same topic twice makes one; the newest is current', async () => {
     const t = await mkUser(env, 1);
-    const r = await Promise.all([make(t, 'friends', 'A'), make(t, 'family', 'B'), make(t, 'sport', 'C')]);
-    expect(r.map((x) => x.status).sort()).toEqual([201, 409, 409]);
-    expect(await list(t)).toHaveLength(1);
+    const r = await Promise.all([make(t, 'friends', 'A'), make(t, 'friends', 'A2'), make(t, 'family', 'B')]);
+    expect(r.map((x) => x.status).sort()).toEqual([201, 201, 409]);
+    const c = (await make(t, 'sport', 'C')).json.id;
+    expect((await list(t)).filter((x) => x.current).map((x) => x.id)).toEqual([c]);
   });
-  it('restoring a deleted tree next to a new one of another topic does not make two', async () => {
+  it('a deleted tree cannot be restored next to a new one of the same topic, but can next to another topic', async () => {
     const t = await mkUser(env, 1);
     const old = (await make(t, 'friends', 'A')).json.id;
     expect((await call(env, 'DELETE', `/v1/trees/${old}`, { token: t })).status).toBe(200);
-    expect((await make(t, 'family', 'B')).status).toBe(201);
+    await make(t, 'friends', 'B');
     expect((await call(env, 'POST', `/v1/trees/${old}/restore`, { token: t })).status).not.toBe(200);
     expect((await list(t)).map((x) => x.title)).toEqual(['B']);
+    const other = (await make(t, 'sport', 'C')).json.id;
+    await call(env, 'DELETE', `/v1/trees/${other}`, { token: t });
+    expect((await call(env, 'POST', `/v1/trees/${other}/restore`, { token: t })).status).toBe(200);
+    expect((await list(t)).map((x) => x.title)).toEqual(['B', 'C']);
   });
 });
 
-describe('with the old index gone', () => {
-  beforeEach(async () => { await env.admin`drop index if exists core.trees_one_personal_per_user`; });
-  afterAll(async () => { await reset(env); await env.admin`create unique index if not exists trees_one_personal_per_user on core.trees(owner_id) where kind = 'personal' and deleted_at is null`; });
-
+describe('a person with several trees', () => {
   it('one tree per topic; the list, the current tree and the switch; a stranger\'s tree cannot be chosen', async () => {
     const t = await mkUser(env, 1); const other = await mkUser(env, 2);
     const a = (await make(t, 'friends', 'Do\'stlar')).json.id; const b = (await make(t, 'family', 'Oila')).json.id;
     expect((await make(t, 'family', 'Yana oila')).status).toBe(409);
     const foreign = await mkTree(env, other);
-    expect((await list(t)).map((x) => [x.id, x.topic, x.current])).toEqual([[a, 'friends', true], [b, 'family', false]]);
-    expect((await call(env, 'GET', '/v1/trees/me', { token: t })).json.id).toBe(a);
-    expect((await call(env, 'PUT', '/v1/me/current-tree', { token: t, body: { treeId: b } })).json).toEqual({ id: b });
+    expect((await list(t)).map((x) => [x.id, x.topic, x.current])).toEqual([[a, 'friends', false], [b, 'family', true]]);
     expect((await call(env, 'GET', '/v1/trees/me', { token: t })).json.id).toBe(b);
+    expect((await call(env, 'PUT', '/v1/me/current-tree', { token: t, body: { treeId: a } })).json).toEqual({ id: a });
+    expect((await call(env, 'GET', '/v1/trees/me', { token: t })).json.id).toBe(a);
+    await call(env, 'PUT', '/v1/me/current-tree', { token: t, body: { treeId: b } });
     expect((await call(env, 'PUT', '/v1/me/current-tree', { token: t, body: { treeId: foreign } })).status).toBe(404);
     // the chosen tree is deleted: the other one takes its place
     expect((await call(env, 'DELETE', `/v1/trees/${b}`, { token: t })).status).toBe(200);

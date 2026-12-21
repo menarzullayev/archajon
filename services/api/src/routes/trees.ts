@@ -161,7 +161,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       const [tree] = await tx<{ id: string }[]>`
         insert into core.trees (owner_id, title, topic, visibility) values (${uid}, ${b.title}, ${b.topic}, ${b.visibility ?? 'link'})
         on conflict do nothing returning id`;
-      // the partial UNIQUE indexes decide: today one tree per person (trees_one_personal_per_user), later one per topic (trees_one_per_topic, migration 0101)
+      // one tree per topic: the partial UNIQUE index trees_one_per_topic decides (idea 43)
       if (!tree) throw new ApiError(409, 'TREE_EXISTS');
 
       if (refs.length > 0) {
@@ -184,6 +184,11 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       }
       await tx`insert into core.tree_questions ${tx(rows)}`;
       await tx`update core.users set draft_answered = null, draft_answered_at = null where id = ${uid}`;   // decision 56: the draft is a tree now
+      // the tree just made is the one the person sees next
+      await tx`
+        insert into core.user_settings(user_id, language, current_tree_id)
+          select u.id, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz'), ${tree.id}::uuid from core.users u where u.id = ${uid}
+        on conflict (user_id) do update set current_tree_id = excluded.current_tree_id, updated_at = now()`;
       await emit(tx, 'tree.created.v1', { treeId: tree.id, ownerId: uid });
       return tree.id;
     });

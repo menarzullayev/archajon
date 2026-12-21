@@ -113,6 +113,7 @@ export function Home() {
         <header data-name="home.header" className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar regName="home.avatar" name={data.ownerName} size={40} />
           <p data-name="home.hello" dir="auto" className="m-0 line-clamp-2 min-w-0 flex-1 font-heading text-h4 font-bold text-snow"><Named text={t('uiHomeHello', { name: data.ownerName })} names={[data.ownerName]} /></p>
+          <IconButton name="home.trees-button" icon="tree" label={t('uiMyTrees')} onClick={() => navigate('/trees')} className="shrink-0" />
           <IconButton name="home.workshop-button" icon="palette" label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} className="shrink-0" />
         </header>
         <h1 data-name="home.title" className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black text-snow">{data.title || t('uiHomeTree')}</h1>
