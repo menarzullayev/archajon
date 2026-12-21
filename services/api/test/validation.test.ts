@@ -116,6 +116,7 @@ describe('path ids', () => {
 
 describe('query strings', () => {
   const Q: Record<string, string[]> = {
+    'get /v1/invite': ['?code=', '?code=abc', '?code=AAAAAAAAAAAAAAAAA', '?code=bad-code1'],
     'get /v1/questions': ['?topic=zz', '?lang=xx', '?limit=0', '?limit=51', '?limit=abc', '?limit=1.5'],
     'get /v1/trees/:id/ornaments': ['?limit=0', '?limit=51', '?limit=x', '?offset=-1', '?offset=10001', '?offset=1.5'],
     'get /v1/leaderboard': ['', '?scope=zz', '?scope=day&limit=0', '?scope=day&limit=51', '?scope=day&limit=x', '?category=zz', '?period=zz', '?scope=day&category=points', '?category=points&limit=51', '?category=region&region=mars', '?category=points&region=buxoro', '?period=all&region=buxoro'],

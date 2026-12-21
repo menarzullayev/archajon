@@ -54,6 +54,9 @@ const HMAC_ONLY = new Set(OPS.filter((o) => o.auth === 'hmac').map(opKey));
 type Attempt = { status: number; error?: string; run: () => Promise<{ status: number; json: any; text: string }>; after?: () => Promise<void> };
 const forbidden = (error: string) => ({ status: 403, error });
 
+let matrixTeam: string | undefined;
+const teamOfA = async (): Promise<string> => (matrixTeam ??= (await call(env, 'POST', '/v1/teams', { token: a, body: { title: 'Matrix' } })).json.id as string);
+
 const MATRIX: Record<string, Attempt> = {
   // Moslik testi: a stranger gets 404 (never 403) for a test they are not in, so an id cannot be probed
   'get /v1/compat/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/compat/${compatId}`, { token: b }) },
@@ -109,6 +112,29 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/me/gifts/:id/reply': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/gifts/${giftId}/reply`, { token: b, body: { text: 'not my gift' } }),
     after: async () => expect(await env.admin`select 1 from core.gift_replies`).toHaveLength(0) },
   'get /v1/trees/:treeId/avatars/:guessId': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/trees/${treeId}/avatars/999999`, { token: b }) },
+  'post /v1/me/friend-requests/:userId/accept': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.friend_requests(from_user, to_user, status) values (1, 3, 'pending') on conflict do nothing`; return call(env, 'POST', '/v1/me/friend-requests/1/accept', { token: b }); },
+    after: async () => expect((await env.admin`select status from core.friend_requests where from_user = 1`)[0]!.status).toBe('pending') },
+  'post /v1/me/friend-requests/:userId/decline': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.friend_requests(from_user, to_user, status) values (1, 3, 'pending') on conflict do nothing`; return call(env, 'POST', '/v1/me/friend-requests/1/decline', { token: b }); },
+    after: async () => expect((await env.admin`select status from core.friend_requests where from_user = 1`)[0]!.status).toBe('pending') },
+  'delete /v1/me/friend-requests/:userId': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.friend_requests(from_user, to_user, status) values (1, 3, 'pending') on conflict do nothing`; return call(env, 'DELETE', '/v1/me/friend-requests/3', { token: b }); },
+    after: async () => expect(await env.admin`select 1 from core.friend_requests where from_user = 1`).toHaveLength(1) },
+  'delete /v1/me/friends/:userId': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.friendships(a, b) values (1, 3)`; return call(env, 'DELETE', '/v1/me/friends/1', { token: b }); },
+    after: async () => expect(await env.admin`select 1 from core.friendships`).toHaveLength(1) },
+  'delete /v1/me/blocks/:userId': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.user_blocks(blocker, blocked) values (1, 3)`; return call(env, 'DELETE', '/v1/me/blocks/1', { token: b }); },
+    after: async () => expect(await env.admin`select 1 from core.user_blocks`).toHaveLength(1) },
+  'post /v1/me/invite-links/revoke': { status: 404, error: 'NOT_FOUND', run: async () => { await env.admin`insert into core.invite_links(code, owner_id, source) values ('IDORLINK1', 1, 'story')`; return call(env, 'POST', '/v1/me/invite-links/revoke', { token: b, body: { code: 'IDORLINK1' } }); },
+    after: async () => expect(await env.admin`select 1 from core.invite_links where code = 'IDORLINK1'`).toHaveLength(1) },
+  'get /v1/teams/:id': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'GET', `/v1/teams/${await teamOfA()}`, { token: b }) },
+  'delete /v1/teams/:id': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'DELETE', `/v1/teams/${await teamOfA()}`, { token: b }),
+    after: async () => expect(await env.admin`select 1 from core.trees where kind = 'team' and deleted_at is null`).toHaveLength(1) },
+  'post /v1/teams/:id/invites': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'POST', `/v1/teams/${await teamOfA()}/invites`, { token: b, body: {} }),
+    after: async () => expect(await env.admin`select 1 from core.team_invites`).toHaveLength(0) },
+  'get /v1/teams/:id/invites': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'GET', `/v1/teams/${await teamOfA()}/invites`, { token: b }) },
+  'post /v1/teams/:id/leave': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'POST', `/v1/teams/${await teamOfA()}/leave`, { token: b }) },
+  'delete /v1/teams/:id/members/:userId': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'DELETE', `/v1/teams/${await teamOfA()}/members/1`, { token: b }) },
+  'patch /v1/teams/:id/members/:userId': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'PATCH', `/v1/teams/${await teamOfA()}/members/1`, { token: b, body: { role: 'admin' } }),
+    after: async () => expect((await env.admin`select role from core.team_members where user_id = 1`)[0]!.role).toBe('owner') },
+  'get /v1/teams/:id/leaderboard': { status: 404, error: 'NOT_FOUND', run: async () => call(env, 'GET', `/v1/teams/${await teamOfA()}/leaderboard`, { token: b }) },
 };
 
 describe('IDOR matrix: a second user against the first user\'s resources', () => {
