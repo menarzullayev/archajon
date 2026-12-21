@@ -74,6 +74,10 @@ const MATRIX: Record<string, { risk: 'low' | 'medium' | 'high'; roles: R[] }> = 
   // platform: view log, audit, roles, the bot's inbox
   'admin.view_log': { risk: 'low', roles: [O] },
   'admin.audit': { risk: 'low', roles: [O] },
+  // G17 / G10: the country policy and the purchase age (services/api/src/admin/actions/policy.ts)
+  'country.policies.list': { risk: 'low', roles: [O, V] },
+  'country.policy.set': { risk: 'medium', roles: [O] },
+  'country.age_rule.set': { risk: 'medium', roles: [O] },
   'admin.roles_list': { risk: 'low', roles: [O] },
   'admin.role_set': { risk: 'high', roles: [O] },
   'admin.role_remove': { risk: 'high', roles: [O] },
