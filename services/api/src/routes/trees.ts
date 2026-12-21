@@ -92,11 +92,13 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
   app.get('/v1/questions', async (c) => {
     const q = parseQuery(c, QuestionsQuery);
     const uid = c.get('userId');
-    const [me] = await sql<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
+    const [me] = await sql<{ language_code: string; country_code: string | null }[]>`select language_code, country_code from core.users where id = ${uid}`;
     const lang = q.lang ?? me?.language_code ?? 'uz';
+    // ARCHA.64 request: restricted questions are not offered in the person's country (answer stats are shown to admins only)
     const rows = await sql<{ id: number; body: string; options: string[] }[]>`
       select id, body, options from core.questions
       where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql``}
+        and not core.is_restricted('question', id::text, ${me?.country_code ?? '*'})
       order by random() limit ${q.limit}`;
     return c.json({ questions: rows });
   });
@@ -105,6 +107,13 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const uid = c.get('userId');
     const b = await parseBody(c, CreateTree);
     const refs = b.questions.flatMap((q) => ('questionId' in q ? [q.questionId] : []));
+    // ARCHA.64 request: a restricted topic or question is refused in the person's country (CONTENT_RESTRICTED)
+    const [{ restricted } = { restricted: false }] = await sql<{ restricted: boolean }[]>`
+      select core.is_restricted('topic', ${b.topic}, coalesce((select country_code from core.users where id = ${uid}), '*'))
+          or exists (select 1 from core.content_restrictions r join core.users u on u.id = ${uid}
+                     where r.target_kind = 'question' and r.target_id = any(${refs.map(String)}::text[])
+                       and r.country_code = u.country_code and r.lifted_at is null) as restricted`;
+    if (restricted) throw new ApiError(403, 'CONTENT_RESTRICTED');
 
     const id = await sql.begin(async (tx) => {
       const [tree] = await tx<{ id: string }[]>`
@@ -248,6 +257,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       await tx`update core.trees set level = ${level} where id = ${id}`;
       // B4 item 1: the activity feed (guess, level_up) and the tree's guess counter
       await tx`select core.tree_record_guess(${id}, ${uid}, ${score}, ${t.level}, ${level}, ${n})`;
+      // ARCHA.64 request: per-question answer stats (migration 0078)
+      await tx`select core.question_stats_record(${id}, ${b.answers}::int[])`;
       await emit(tx, 'guess.submitted.v1',{ treeId: id, ownerId: t.owner_id, guesserId: uid, score });
       return { score, correctAnswers, level, guessCount: n, ownerId: t.owner_id };
     });

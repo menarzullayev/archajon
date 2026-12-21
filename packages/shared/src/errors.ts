@@ -114,6 +114,7 @@ export const ERRORS = {
   TREE_EXISTS: e(409, 'errAlreadyDone', 'api'),
   ALREADY_GUESSED: e(409, 'errAlreadyDone', 'api'),
   ALREADY_REPLIED: e(409, 'errAlreadyDone', 'api'),   // decision 53: a gift is answered once
+  CONTENT_RESTRICTED: e(403, 'errForbidden', 'api'),  // ARCHA.64 request: the content is restricted in the person's country
   NOT_GUESSED: e(403, 'errForbidden', 'api'),     // B4 item 1: an ornament needs an own answer on the tree
   ALREADY_PLACED: e(409, 'errAlreadyDone', 'api'),
   SLOT_TAKEN: e(409, 'errAlreadyDone', 'api'),

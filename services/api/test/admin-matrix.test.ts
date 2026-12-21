@@ -37,6 +37,9 @@ const MATRIX: Record<string, { risk: 'low' | 'medium' | 'high'; roles: R[] }> = 
   // content
   'content.reports_list': { risk: 'low', roles: [O, M, S, V] },
   'content.report_status': { risk: 'medium', roles: [O, M] },
+  'content.restriction_set': { risk: 'medium', roles: [O, M] },
+  'content.restriction_list': { risk: 'low', roles: [O, M, S, V] },
+  'content.question_stats': { risk: 'low', roles: [O, M, S, V] },
   'content.question_hide': { risk: 'medium', roles: [O, M] },
   'content.question_restore': { risk: 'medium', roles: [O, M] },
   'content.blocklist_list': { risk: 'low', roles: [O, M, S, V] },
