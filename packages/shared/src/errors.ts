@@ -123,6 +123,8 @@ export const ERRORS = {
   ALREADY_EXISTS: e(409, 'errAlreadyDone', 'api', 'db'),
   TREE_EXISTS: e(409, 'errAlreadyDone', 'api'),
   ALREADY_GUESSED: e(409, 'errAlreadyDone', 'api'),
+  GUEST_TOKEN_INVALID: e(400, 'errInvalid', 'api'),   // idea 31: a browser-play token that fails its check, expired or was made for another key
+  GUEST_TOKEN_USED: e(409, 'errAlreadyDone', 'api'),  // idea 31: the token was already claimed once
   ALREADY_REPLIED: e(409, 'errAlreadyDone', 'api'),   // decision 53: a gift is answered once
   CONTENT_RESTRICTED: e(403, 'errForbidden', 'api'),  // ARCHA.64 request: the content is restricted in the person's country
   NOT_GUESSED: e(403, 'errForbidden', 'api'),     // B4 item 1: an ornament needs an own answer on the tree

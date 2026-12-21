@@ -1,5 +1,6 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
+import type postgres from 'postgres';
 import type { Sql } from '../db.ts';
 import {
   HIDDEN_NAME, LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
@@ -78,7 +79,7 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
 const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, t.visibility, u.first_name as owner_name`;
 
 /** ARCHA.62 B5: pays the inviter's referral point once the newcomer did something real. Idempotent in the ledger (one point per friend, anti-fraud there); never fails the request. */
-async function creditReferral(sql: Sql, ledger: Deps['ledger'], userId: number, onlyInviter?: number): Promise<void> {
+export async function creditReferral(sql: Sql, ledger: Deps['ledger'], userId: number, onlyInviter?: number): Promise<void> {
   try {
     const [u] = await sql<{ referrer_id: number | null }[]>`select referrer_id from core.users where id = ${userId}`;
     if (!u?.referrer_id || (onlyInviter !== undefined && u.referrer_id !== onlyInviter)) return;
@@ -86,6 +87,45 @@ async function creditReferral(sql: Sql, ledger: Deps['ledger'], userId: number, 
   } catch (e) {
     console.warn('referral credit failed', e instanceof Error ? e.name : 'unknown');   // no ids or messages in the log
   }
+}
+
+export interface GuessRecord { treeId: string; uid: number; answers: number[]; displayName: string | undefined; hidden: boolean }
+
+/**
+ * One guess, inside the caller's transaction: the tree row lock, scoring against the correct answers, the insert (one per person and tree),
+ * the level, the activity feed and the outbox event. Shared by the Telegram guess route and the guest claim (idea 31), so both score alike.
+ */
+export async function recordGuessTx(tx: postgres.TransactionSql, g: GuessRecord) {
+  const { treeId: id, uid, answers, displayName, hidden } = g;
+  // Row lock serialises guesses per tree so the level is computed from every committed guess.
+  const [t] = await tx<{ owner_id: number; visibility: string; level: string }[]>`select owner_id, visibility, level from core.trees where id = ${id} and deleted_at is null for update`;
+  if (!t) throw new ApiError(404, 'NOT_FOUND');
+  if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
+  if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
+
+  const correct = await tx<{ correct_option: number }[]>`
+    select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
+  if (correct.length !== QUESTIONS_PER_TREE) throw new ApiError(404, 'NOT_FOUND');
+  const correctAnswers = correct.map((r) => r.correct_option);
+  const score = answers.reduce((n, a, i) => n + (a === correctAnswers[i] ? 1 : 0), 0);
+
+  // the partial UNIQUE (tree_id, guesser_id) where deleted_at is null decides duplicates
+  const ins = await tx`
+    insert into core.guesses (tree_id, guesser_id, display_name, name_hidden, score, answers)
+    values (${id}, ${uid}, ${hidden ? HIDDEN_NAME : displayName!}, ${hidden}, ${score}, ${tx.json(answers)})
+    on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
+  if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
+
+  // core.trees.guess_count is kept exact by the guesses triggers (migration 0064); the insert above already counted this answer
+  const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
+  const level = levelFor(n);
+  await tx`update core.trees set level = ${level} where id = ${id}`;
+  // B4 item 1: the activity feed (guess, level_up) and the tree's guess counter
+  await tx`select core.tree_record_guess(${id}, ${uid}, ${score}, ${t.level}, ${level}, ${n})`;
+  // ARCHA.64 request: per-question answer stats (migration 0078)
+  await tx`select core.question_stats_record(${id}, ${answers}::int[])`;
+  await emit(tx, 'guess.submitted.v1', { treeId: id, ownerId: t.owner_id, guesserId: uid, score });
+  return { score, correctAnswers, level, guessCount: n, ownerId: t.owner_id };
 }
 
 export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps): void {
@@ -231,37 +271,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const b = await parseBody(c, GuessBody);
     const hidden = b.hideName === true;
 
-    const out = await sql.begin(async (tx) => {
-      // Row lock serialises guesses per tree so the level is computed from every committed guess.
-      const [t] = await tx<{ owner_id: number; visibility: string; level: string }[]>`select owner_id, visibility, level from core.trees where id = ${id} and deleted_at is null for update`;
-      if (!t) throw new ApiError(404, 'NOT_FOUND');
-      if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
-      if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
-
-      const correct = await tx<{ correct_option: number }[]>`
-        select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
-      if (correct.length !== QUESTIONS_PER_TREE) throw new ApiError(404, 'NOT_FOUND');
-      const correctAnswers = correct.map((r) => r.correct_option);
-      const score = b.answers.reduce((n, a, i) => n + (a === correctAnswers[i] ? 1 : 0), 0);
-
-      // the partial UNIQUE (tree_id, guesser_id) where deleted_at is null decides duplicates
-      const ins = await tx`
-        insert into core.guesses (tree_id, guesser_id, display_name, name_hidden, score, answers)
-        values (${id}, ${uid}, ${hidden ? HIDDEN_NAME : b.displayName!}, ${hidden}, ${score}, ${tx.json(b.answers)})
-        on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
-      if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
-
-      // core.trees.guess_count is kept exact by the guesses triggers (migration 0064); the insert above already counted this answer
-      const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
-      const level = levelFor(n);
-      await tx`update core.trees set level = ${level} where id = ${id}`;
-      // B4 item 1: the activity feed (guess, level_up) and the tree's guess counter
-      await tx`select core.tree_record_guess(${id}, ${uid}, ${score}, ${t.level}, ${level}, ${n})`;
-      // ARCHA.64 request: per-question answer stats (migration 0078)
-      await tx`select core.question_stats_record(${id}, ${b.answers}::int[])`;
-      await emit(tx, 'guess.submitted.v1',{ treeId: id, ownerId: t.owner_id, guesserId: uid, score });
-      return { score, correctAnswers, level, guessCount: n, ownerId: t.owner_id };
-    });
+    const out = await sql.begin((tx) => recordGuessTx(tx, { treeId: id, uid, answers: b.answers, displayName: b.displayName, hidden }));
     await creditReferral(sql, ledger, uid, out.ownerId);
     const { ownerId: _owner, ...answer } = out;
     return c.json(answer, 201);

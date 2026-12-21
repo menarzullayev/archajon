@@ -17,6 +17,8 @@ const Env = z.object({
   CONSENT_TERMS_VERSION: z.string().min(1).max(32).default(LEGAL_VERSION),
   CONSENT_PRIVACY_VERSION: z.string().min(1).max(32).default(LEGAL_VERSION),
   CONSENT_MARKETING_VERSION: z.string().min(1).max(32).default('v1'),
+  // idea 31: base64 key (32+ bytes) for the guest result tokens; unset = the browser-play routes answer 404
+  GUEST_TOKEN_KEY: z.string().min(40).max(200).optional(),
   /** the built Mini App (apps/miniapp/dist); served under /app/. Unset = the API serves no static files at all. */
   MINIAPP_DIST_DIR: z.string().min(1).optional(),
   /** built apps/admin served under /admin/ (same rules as MINIAPP_DIST_DIR); unset = off */

@@ -54,6 +54,8 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/trees': { title: 'Archa', topic: 'friends', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 1, correct: i % 4 })) },
   'patch /v1/trees/:id': { title: 'New title' },
   'post /v1/trees/:id/guess': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1], displayName: 'Friend' },
+  'post /v1/guest/trees/:id/score': { answers: [0, 1, 2, 3, 0, 1, 2, 3, 0, 1] },
+  'post /v1/me/guest-claim': { token: 'x'.repeat(59), displayName: 'Gost' },
   'post /v1/trees/:id/letters': { body: 'happy new year' },
   'post /internal/users/:id/letters': { op: 'status' },
   'post /v1/me/gifts/:id/reply': { text: 'Rahmat!' },

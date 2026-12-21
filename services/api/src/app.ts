@@ -48,6 +48,7 @@ import { registerCompat } from './routes/compat.ts';
 import { diagnoseIdToken, OidcError, verifyIdToken } from './oidc.ts';
 import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
+import { registerGuest } from './routes/guest.ts';
 import { registerOrnaments } from './routes/ornaments.ts';
 import { registerShareCards } from './routes/share-cards.ts';
 import { registerExperiments } from './routes/experiments.ts';
@@ -237,6 +238,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   // Everything below /v1 needs a valid, unexpired session token and a non-banned user.
   app.use('/v1/*', async (c, next) => {
     if (c.req.path === '/v1/auth') return next();
+    if (c.req.path.startsWith('/v1/guest/')) return next();   // idea 31: anonymous browser play; the handlers limit and check everything they touch
     const m = /^Bearer (\S+)$/.exec(c.req.header('authorization') ?? '');
     const session = m ? verifySessionToken(m[1]!, now(), config.SESSION_KEY) : null;
     if (session === null) throw new ApiError(401, 'UNAUTHORIZED');
@@ -320,6 +322,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
 
   registerFeed(app, deps);
   registerTrees(app, deps);
+  registerGuest(app, deps);
   registerOrnaments(app, deps);
   registerShareCards(app, deps);
   registerExperiments(app, deps);
