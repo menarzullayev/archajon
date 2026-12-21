@@ -44,17 +44,16 @@ export const extras = [
     name: 'extras.promo_deactivate', risk: 'medium', roles: ['owner'], input: z.strictObject({ code: Code }), target: (i) => ['promo', i.code],
     async run(c, i) { return L(c).deactivatePromo(i.code, c.actor.userId); },
   }),
-  // one broadcast a day, only after the second step; it goes through the same notification queue as everything else (quiet hours, 3 a day, /stop)
+  // the only broadcast entry point: one a day, after the second confirmation (that is the approval). It writes an approved broadcast;
+  // core.broadcast_tick delivers it in batches through the notification queue (quiet hours, 3 a day, /stop, notify_all). Audience is set when it is done.
   defineAction({
     name: 'extras.broadcast', risk: 'high', roles: ['owner'],
     input: z.strictObject({ text: z.string().trim().min(1).max(1000), lang: z.enum(LANGS).nullable().default(null) }), target: (i) => ['broadcast', i.lang ?? 'all'],
     async run(c, i) {
       await c.limit('broadcast', 86_400, 1);
-      const [b] = await c.sql<{ id: number }[]>`insert into core.admin_broadcasts(created_by, text, lang) values (${c.actor.userId}, ${i.text}, ${i.lang}) returning id`;
-      const [r] = await c.sql<{ n: number }[]>`select core.admin_run_broadcast(${b!.id}) as n`;
-      c.audit['broadcastId'] = b!.id;
-      c.audit['audience'] = r!.n;
-      return { id: b!.id, audience: r!.n };
+      const [r] = await c.sql<{ broadcast_id: number; admin_broadcast_id: number }[]>`select broadcast_id, admin_broadcast_id from core.broadcast_create_approved(${c.actor.userId}, ${i.text}, ${i.lang})`;
+      c.audit['broadcastId'] = r!.admin_broadcast_id;
+      return { id: r!.admin_broadcast_id, status: 'approved' };
     },
   }),
   // The catalogue may only be made equal to the PRICES_VERSION this code was released with: a price change is a code change (packages/shared + docs/shared/prices.json), then this action applies it

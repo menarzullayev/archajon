@@ -221,12 +221,20 @@ describe('limits (ARCHA.30): ban 50 an hour, a daily total for manual points, on
     const send = async (input: Record<string, unknown>) => { const p = await act('owner', 'extras.broadcast', input, 'new year greeting'); return p.json.token ? post(env, tokens.owner, { confirm: p.json.token }) : p; };
     const first = await send({ text: 'Yangi yil bilan!' });
     expect(first.status).toBe(200);
+    expect(first.json.result.status).toBe('approved');
+    // B4 item 6: approved, nothing queued yet; core.broadcast_tick (worker, every minute) delivers it in batches
+    expect((await env.admin`select count(*)::int as n from core.notifications where kind = 'broadcast'`)[0]!.n).toBe(0);
+    await env.admin`select core.broadcast_tick(500)`;
     const got = await env.admin`select user_id from core.notifications where kind = 'broadcast' order by user_id`;
     const ids = got.map((g) => Number(g.user_id));
     expect(ids).toEqual(expect.arrayContaining([401, 402, STAFF_IDS.owner]));
     for (const excluded of [403, 404, 405]) expect(ids, `broadcast must not reach ${excluded}`).not.toContain(excluded);
-    expect(first.json.result.audience).toBe(ids.length);
-    expect((await env.admin`select audience, created_by from core.admin_broadcasts`)[0]).toMatchObject({ audience: ids.length, created_by: STAFF_IDS.owner });
+    // 405 has notifications off: planned, but no message is queued for them
+    await env.admin`update core.notifications set status = 'sent', sent_at = now() where kind = 'broadcast'`;
+    await env.admin`select core.broadcast_tick(500)`;
+    const hist = (await env.admin`select a.audience, a.created_by, b.planned from core.admin_broadcasts a join bot.broadcasts b on b.admin_broadcast_id = a.id`)[0]!;
+    expect(hist).toMatchObject({ audience: hist.planned, created_by: STAFF_IDS.owner });
+    expect(hist.audience).toBeGreaterThanOrEqual(4);   // 401, 402, 405 (notifications off) and the owner, plus earlier test users
     const second = await send({ text: 'Another one' });
     expect([second.status, second.json.error]).toEqual([429, 'LIMIT_REACHED']);
     expect(await env.admin`select 1 from core.admin_broadcasts`).toHaveLength(1);   // the refused one left no row
@@ -234,7 +242,9 @@ describe('limits (ARCHA.30): ban 50 an hour, a daily total for manual points, on
     // a broadcast to one language only
     await env.admin`delete from core.rate_limit_counters`;
     const ru = await send({ text: 'С Новым годом!', lang: 'ru' });
-    expect(ru.json.result.audience).toBe(1);
+    expect(ru.json.result.status).toBe('approved');
+    await env.admin`select core.broadcast_tick(500)`;
+    expect((await env.admin`select user_id::text as u from core.notifications where kind = 'broadcast' and payload->>'text' = 'С Новым годом!'`).map((x) => x.u)).toEqual(['402']);
   });
   it('the text of a broadcast is limited to 1000 characters and cannot be empty', async () => {
     for (const text of ['', '   ', 'x'.repeat(1001)]) expect((await act('owner', 'extras.broadcast', { text })).json.error, String(text.length)).toBe('INVALID_BODY');
