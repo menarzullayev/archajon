@@ -5,7 +5,7 @@ const PARENTS: [RegExp, string][] = [
   [/^\/consent$/, '/'],
   [/^\/age$/, '/consent'],
   [/^\/under-13$/, '/'],
-  [/^\/(create|tasks|tree\/settings|workshop)$/, '/home'],
+  [/^\/(create|tasks|tree\/settings|trees|workshop)$/, '/home'],
   [/^\/g\//, '/board'],
   [/^\/letters?\//, '/letters'],
   [/^\/ai\//, '/ai'],
@@ -21,7 +21,7 @@ export function backTarget(pathname: string): string | null {
 
 /** One concrete path for every registered route (the tests walk them): tabs, the splash, and every inner screen. */
 export const ROUTE_SAMPLES = [
-  '/', '/consent', '/age', '/under-13', '/home', '/create', '/g/1', '/board', '/store', '/tree/settings', '/workshop',
+  '/', '/consent', '/age', '/under-13', '/home', '/create', '/g/1', '/board', '/store', '/tree/settings', '/trees', '/workshop',
   '/letters', '/letters/1', '/letter/new/1', '/profile', '/region', '/achievements', '/tasks', '/wallet', '/promo', '/send',
   '/refund', '/pro', '/transactions', '/settings', '/data', '/help', '/about', '/blocked', '/ai', '/ai/new/poem', '/ai/job/1', '/ai/history',
 ];

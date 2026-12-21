@@ -1,5 +1,5 @@
 import '../styles/lazy.css';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TOPIC_EXAMPLE } from '@archajon/shared/topic-examples';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useNavigate } from 'react-router';
@@ -11,7 +11,7 @@ import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
 import { answer, back, clearDraft, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
-import { useMe } from '../api/hooks.ts';
+import { myTreesQuery, useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
 import { sfx } from '../audio/sfx.ts';
@@ -62,6 +62,8 @@ export function Create() {
 
   const me = useMe(d.questions.length === 0);   // the join date decides who sees the "Yangi" badge (decision 101)
 
+  const taken = new Set((useQuery({ ...myTreesQuery(api), enabled: d.questions.length === 0 }).data?.trees ?? []).map((x) => x.topic));   // idea 43: one tree per topic
+
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
       const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: POOL } } }));
@@ -99,10 +101,10 @@ export function Create() {
               const isNew = isNewTopic(tp, me.data?.createdAt, Date.now());
               return (
                 <li key={tp} className="list-none">
-                  <button type="button" data-name="create.topic-button" onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex h-full min-h-32 w-full flex-col items-start gap-1.5 rounded-(--radius-base) border border-white/10 bg-white/6 p-2.5 text-start">
+                  <button type="button" data-name="create.topic-button" disabled={taken.has(tp)} onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex h-full min-h-32 w-full flex-col items-start gap-1.5 rounded-(--radius-base) border border-white/10 bg-white/6 p-2.5 text-start disabled:opacity-60">
                     <span className="flex w-full items-center justify-between gap-1">
                       <img data-name="create.topic-image" src={emoji(tp)} alt="" width={36} height={36} className="shrink-0" />
-                      {isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
+                      {taken.has(tp) ? <span data-name="create.topic-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-ink">{t('uiTopicTaken')}</span> : isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
                     </span>
                     <span data-name="create.topic-name" className="font-heading text-sm leading-tight font-black">{t(TOPIC_KEYS[tp])}</span>
                     <span data-name="create.topic-desc" className="line-clamp-2 block text-xs leading-snug text-muted">{example ? `«${example}»` : t(TOPIC_DESC[tp])}</span>

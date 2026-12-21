@@ -24,6 +24,8 @@ export const useGate = (enabled: boolean) => {
   return { ...q, open: d ? d.accepted && d.age.allowed && d.age.band !== null : undefined };
 };
 
+/** "Archalarim": all trees of the caller, one per topic; `current` is the one /v1/trees/me shows. */
+export const myTreesQuery = (a: Api) => ({ queryKey: ['trees', 'mine'] as const, queryFn: () => unwrap(a.GET('/v1/me/trees')), retry: noRetryOn4xx });
 export const useMyTree = (enabled: boolean) => useQuery({ ...myTreeQuery(api), enabled });
 export const useMe = (enabled: boolean) => useQuery({ ...meQuery(api), enabled });
 /** B4 item 3: the caller's variant of each active experiment (sticky on the server). */

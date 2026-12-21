@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 64 |
+| screen | 65 |
 | sheet | 20 |
-| button | 234 |
+| button | 237 |
 | link | 9 |
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 677 |
+| text | 683 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1386** |
+| **total** | **1396** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -560,6 +560,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.topic-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-pick` | text | apps/miniapp/src/screens/Create.tsx | uiTopicPick |
 | `create.topic-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
+| `create.topic-taken-badge` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTaken |
 | `create.topic-title` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
 | `data.delete-ask` | text | apps/miniapp/src/screens/Account.tsx | uiDeleteAskGrace |
 | `data.delete-button` | button | apps/miniapp/src/screens/Account.tsx | uiDeleteAccount |
@@ -803,6 +804,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `home.tasks-button` | button | apps/miniapp/src/screens/Home.tsx |  |
 | `home.title` | text | apps/miniapp/src/screens/Home.tsx | uiHomeTree |
 | `home.tree-settings-button` | button | apps/miniapp/src/screens/Home.tsx | uiTreeSettings |
+| `home.trees-button` | button | apps/miniapp/src/screens/Home.tsx | uiMyTrees |
 | `home.workshop-button` | button | apps/miniapp/src/screens/Home.tsx | uiWorkshopTitle |
 | `hud.inbox-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiInboxTitle |
 | `hud.inbox-create-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiHomeCreate |
@@ -928,6 +930,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.title` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.unlock-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterUnlock |
 | `letters.write-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterWrite |
+| `my-trees.hint` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.item-button` | button | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.item-facts` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.item-title` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.list` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.new-button` | button | apps/miniapp/src/screens/MyTrees.tsx | uiMyTreesNew |
+| `my-trees.screen` | screen | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.title` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `night-home.badge` | text | apps/miniapp/src/screens/home/NightHome.tsx |  |
 | `night-home.countdown-congrats` | text | apps/miniapp/src/screens/home/NightHome.tsx | uiNyCongrats |
 | `night-home.countdown-timer` | text | apps/miniapp/src/screens/home/NightHome.tsx | uiToNewYear |
