@@ -116,21 +116,29 @@ const SQL = `select json_build_object('schedules', coalesce((select json_agg(jso
   'err', left(last_error, 120), 'late', extract(epoch from now() - next_run_at)))
   from jobs.schedules where enabled), '[]'::json))`;
 
-// One psql call yields two checks: db connectivity and worker schedules.
+// The worker-DB environment for psql: the password goes in PGPASSWORD, never on a command line.
+function pgEnv(env) {
+  const u = new URL(env.DATABASE_URL_JOBS);
+  return { ...process.env, PGHOST: u.hostname, PGPORT: u.port || '5432', PGUSER: decodeURIComponent(u.username), PGPASSWORD: decodeURIComponent(u.password), PGDATABASE: u.pathname.slice(1), PGCONNECT_TIMEOUT: '5' };
+}
+
+// One psql call yields the db check and two checks per schedule: "schedule:<name>" (its last run failed; the same incident key the
+// worker uses, so one problem is one incident) and "schedule-late:<name>" (it is overdue).
 export async function dbAndSchedules(d, cfg, env) {
   let out;
   try {
-    const u = new URL(env.DATABASE_URL_JOBS);
-    const penv = { ...process.env, PGHOST: u.hostname, PGPORT: u.port || '5432', PGUSER: decodeURIComponent(u.username), PGPASSWORD: decodeURIComponent(u.password), PGDATABASE: u.pathname.slice(1), PGCONNECT_TIMEOUT: '5' };
-    out = (await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', SQL], { env: penv })).stdout;
+    out = (await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', SQL], { env: pgEnv(env) })).stdout;
   } catch (e) {
     return [fail('db', String(e?.stderr || e?.message || e).split('\n')[0].slice(0, 200))];
   }
   const list = JSON.parse(out).schedules;
-  const failed = list.filter((s) => s.status === 'failed').map((s) => `${s.name}${s.err ? ` (${s.err})` : ''}`);
-  const stale = list.filter((s) => s.late > cfg.schedules.staleMin * 60).map((s) => `${s.name} ${Math.round(s.late / 60)} daq kechikdi`);
-  const problems = [...failed.map((f) => `failed: ${f}`), ...stale.map((s) => `stale: ${s}`)];
-  return [pass('db', 'connected'), problems.length ? fail('schedules', problems.join('; ').slice(0, 400)) : pass('schedules', `${list.length} jobs ok`)];
+  const checks = [pass('db', 'connected')];
+  for (const s of list) {
+    checks.push(s.status === 'failed' ? fail(`schedule:${s.name}`, s.err ?? 'failed') : pass(`schedule:${s.name}`, 'ok'));
+    const late = s.late > cfg.schedules.staleMin * 60;
+    checks.push(late ? fail(`schedule-late:${s.name}`, `${Math.round(s.late / 60)} daq kechikdi`) : pass(`schedule-late:${s.name}`, 'on time'));
+  }
+  return checks;
 }
 
 export async function runAll(d, cfg, env, { demoFail = false } = {}) {
@@ -147,12 +155,11 @@ export async function runAll(d, cfg, env, { demoFail = false } = {}) {
   return all.filter((r) => !cfg.disabled.includes(r.id));
 }
 
-export async function sendTelegram(d, cfg, env, text) {
-  const res = await d.fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chat_id: env.OWNER_CHAT_ID, text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(cfg.timeoutMs),
-  });
-  if (!res.ok) throw new Error(`sendMessage HTTP ${res.status}`);
+// Writes one incident command to ops.incidents (migration 0079); the bot's dispatcher sends the owner's message. Nothing goes to Telegram from here.
+export async function applyIncident(d, cfg, env, c) {
+  const q = (s) => `'${String(s ?? '').replace(/'/g, "''")}'`;
+  const stmt = c.op === 'resolve'
+    ? `select ops.incident_resolve(${q(c.fingerprint)});`
+    : `select ops.incident_report(${q(c.fingerprint)}, ${q(c.severity)}, ${q(c.service)}, ${q(c.title)}, ${q(c.detail)});`;
+  await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', stmt], { env: pgEnv(env) });
 }

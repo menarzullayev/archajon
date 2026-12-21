@@ -40,14 +40,14 @@ describe('error digest', () => {
     await h.advance(DIGEST_FIRST_DELAY_MS);
     expect(h.sent).toHaveLength(1);
     expect(h.sent[0]).toBe([
-      'Errors in api: 20 in 1 min',
+      'Xatolar (api): 20 ta, 1 daqiqada',
       '2026-12-20 10:00-10:01 UTC',
       '1. TypeError @ GET /v1/trees/:id × 7',
       '2. PostgresError/23505 @ POST /v1/me × 4',
       '3. ApiError/LEDGER_UNAVAILABLE @ POST /v1/spend × 3',
       '4. RangeError @ GET /a × 2',
       '5. SyntaxError @ GET /b × 2',
-      '+2 more kinds (2 errors)',
+      '+2 yana tur (2 ta xato)',
     ].join('\n'));
     expect(d.pending()).toBe(0);
   });
@@ -80,7 +80,7 @@ describe('error digest', () => {
     expect(h.sent).toHaveLength(1);
     await h.advance(1);
     expect(h.sent).toHaveLength(2);
-    expect(h.sent[1]).toContain('Errors in api: 30 in');
+    expect(h.sent[1]).toContain('Xatolar (api): 30 ta,');
     expect(h.sent[1]).toContain('1. Error @ GET /x × 30');
     // quiet for 15 minutes after that send: the next error is fast again
     await h.advance(DIGEST_WINDOW_MS);
@@ -95,8 +95,8 @@ describe('error digest', () => {
     record('api', 'Error', 'GET /x'); record('bot', 'Error', 'update:message');
     await a.advance(DIGEST_FIRST_DELAY_MS); await b.advance(DIGEST_FIRST_DELAY_MS);
     expect([a.sent.length, b.sent.length]).toEqual([1, 1]);
-    expect(a.sent[0]).toContain('Errors in api');
-    expect(b.sent[0]).toContain('Errors in bot');
+    expect(a.sent[0]).toContain('Xatolar (api)');
+    expect(b.sent[0]).toContain('Xatolar (bot)');
     expect([da.pending(), db.pending()]).toEqual([0, 0]);
   });
 
@@ -128,8 +128,8 @@ describe('error digest', () => {
     for (let i = 0; i < 1000; i++) d.record('Error', `GET /r${i}`);
     expect(d.pending()).toBe(1000);
     await h.advance(DIGEST_FIRST_DELAY_MS);
-    expect(h.sent[0]).toContain('Errors in api: 1000 in');
-    expect(h.sent[0]).toMatch(/\+\d+ more kinds? \(/);
+    expect(h.sent[0]).toContain('Xatolar (api): 1000 ta,');
+    expect(h.sent[0]).toMatch(/\+\d+ yana tur \(/);
     expect(h.sent[0]!.length).toBeLessThan(900);
   });
 });

@@ -1,5 +1,5 @@
 import { SEED_CHARGE_PREFIX } from '@archajon/shared';
-import { alertOwner } from './alerts.js';
+import { alertOwner, resolveOwnerAlert } from './alerts.js';
 import type { HandlerCtx } from './scheduler.js';
 
 export interface TgTransaction { id: string; amount: number; date: number; direction: 'in' | 'out'; type: string }
@@ -72,7 +72,9 @@ export async function reconcileTelegram(c: HandlerCtx, windowDays = 3): Promise<
   if (!result.ok) {
     const parts = [['paid on Telegram but not in the ledger', result.missingInLedger], ['in the ledger but not on Telegram', result.missingInTelegram], ['amount differs', result.amountMismatch],
       ['refunded on Telegram, not recorded', result.refundNotRecorded], ['refunded here, not on Telegram', result.refundNotConfirmed]].filter(([, a]) => (a as string[]).length > 0).map(([n, a]) => `${(a as string[]).length} ${n}`);
-    await alertOwner(c, 'telegram_vs_ledger', `Stars reconciliation found differences (last ${windowDays} days): ${parts.join('; ')}. See ledger.reconciliation_runs.`);
+    await alertOwner(c, 'telegram_vs_ledger', `Stars to'lovlari bilan farq topildi (oxirgi ${windowDays} kun)`, { severity: 'critical', service: 'ledger', detail: `${parts.join('; ')} · ledger.reconciliation_runs` });
+  } else {
+    await resolveOwnerAlert(c, 'telegram_vs_ledger');
   }
   return result;
 }

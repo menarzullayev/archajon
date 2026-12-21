@@ -21,6 +21,8 @@ const Env = BaseConfig.extend({
   OWNER_CHAT_ID: z.coerce.number().int().positive().optional(),
   /** the hour (UTC) after which the daily summary is sent to the owner once a day */
   ADMIN_SUMMARY_HOUR_UTC: z.coerce.number().int().min(0).max(23).default(4),
+  /** the admin panel address: the owner alerts link to /incidents/<id> there (decision 7/16). Unset = no button. */
+  ADMIN_PANEL_URL: z.string().url().optional(),
   /** ARCHA.32: Telegram file_id (or https URL) of the animation the first /start message shows. Default none: the message is text only. Set by the owner's media flow once the animation exists. */
   /** ARCHA.61: `0` = /karta only opens the Mini App (the card flow in the chat is off). */
   CARD_CHAT: z.enum(['0', '1']).default('1'),

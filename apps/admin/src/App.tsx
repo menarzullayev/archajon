@@ -42,7 +42,7 @@ export const routes = [{
   children: [{
     element: <Shell />,
     children: [page('/', () => import('./screens/Dashboard.tsx'), 'Dashboard'), page('/users', () => import('./screens/Users.tsx'), 'Users'), page('/finance', () => import('./screens/Finance.tsx'), 'Finance'), page('/content', () => import('./screens/Content.tsx'), 'Content'), page('/moderation', () => import('./screens/Moderation.tsx'), 'Moderation'),
-      page('/support', () => import('./screens/Support.tsx'), 'Support'), page('/system', () => import('./screens/System.tsx'), 'System'), page('/logs', () => import('./screens/Logs.tsx'), 'Logs'), page('/roles', () => import('./screens/Roles.tsx'), 'Roles'), { path: '*', element: <Navigate to="/" replace /> }],
+      page('/support', () => import('./screens/Support.tsx'), 'Support'), page('/system', () => import('./screens/System.tsx'), 'System'), page('/logs', () => import('./screens/Logs.tsx'), 'Logs'), page('/incidents', () => import('./screens/Incidents.tsx'), 'Incidents'), page('/incidents/:id', () => import('./screens/Incidents.tsx'), 'Incidents'), page('/roles', () => import('./screens/Roles.tsx'), 'Roles'), { path: '*', element: <Navigate to="/" replace /> }],
   }],
 }];
 

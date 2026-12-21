@@ -11,7 +11,8 @@
     "./error-digest": "./src/error-digest.ts",
     "./prices": "./src/prices.ts",
     "./looks": "./src/looks.ts",
-    "./topic-examples": "./src/topic-examples.ts"
+    "./topic-examples": "./src/topic-examples.ts",
+    "./incidents": "./src/incidents.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

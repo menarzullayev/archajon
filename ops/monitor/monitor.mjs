@@ -9,7 +9,7 @@ import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { realDeps, runAll, parseEnv, scrub, sendTelegram } from './checks.mjs';
+import { realDeps, runAll, parseEnv, scrub, applyIncident } from './checks.mjs';
 import { decide, emptyState } from './decide.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -29,21 +29,22 @@ async function saveState(file, s) {
   await rename(`${file}.tmp`, file);
 }
 
-// One round: probe, decide, deliver. Undelivered messages stay in the outbox and are retried (dropped after 1 h).
+// One round: probe, decide, record incidents. Commands that could not be written stay in the outbox and are retried (dropped after 1 h).
 export async function round({ cfg, deps = realDeps, dryRun = false, demoFail = false, log = console.log }) {
   const env = parseEnv(await readFile(cfg.envFile, 'utf8'));
-  const secrets = [env.BOT_TOKEN];
+  const secrets = [env.BOT_TOKEN, env.DATABASE_URL_JOBS].filter(Boolean);
   const results = await runAll(deps, cfg, env, { demoFail });
   const state = await readJson(cfg.stateFile, emptyState());
   const { state: next } = decide(state, results, deps.now(), cfg);
   const keep = [];
   for (const m of next.outbox) {
     if (deps.now() - m.at > 3_600_000) continue;
+    const c = { ...m, title: scrub(m.title, secrets), detail: scrub(m.detail, secrets) };
     try {
-      if (dryRun) log(`[dry-run] would send: ${scrub(m.text, secrets)}`);
-      else await sendTelegram(deps, cfg, env, scrub(m.text, secrets));
+      if (dryRun) log(`[dry-run] would write: ${JSON.stringify(c)}`);
+      else await applyIncident(deps, cfg, env, c);
     } catch (e) {
-      log(`send failed, will retry: ${scrub(e.message, secrets)}`);
+      log(`incident write failed, will retry: ${scrub(e.message, secrets)}`);
       keep.push(m);
     }
   }

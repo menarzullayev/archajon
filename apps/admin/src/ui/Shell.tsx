@@ -16,6 +16,7 @@ export const SECTIONS: { path: string; label: AKey; any: string[] }[] = [
   { path: '/support', label: 'navSupport', any: ['support.tickets_list'] },
   { path: '/system', label: 'navSystem', any: ['system.status'] },
   { path: '/logs', label: 'navLogs', any: ['admin.audit', 'admin.view_log'] },
+  { path: '/incidents', label: 'navIncidents', any: ['incidents.list'] },
   { path: '/roles', label: 'navRoles', any: ['admin.roles_list'] },
 ];
 

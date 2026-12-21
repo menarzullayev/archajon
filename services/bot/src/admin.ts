@@ -303,7 +303,7 @@ export function createAdminWatcher(o0: { ownerId: number; admin: AdminPort; send
       for (const r of poll.refunds) { await o.send(o.ownerId, T('adminPushRefund', { id: r.id, user: r.userId, charge: shortRef(r.chargeId), reason: r.reason ?? '' }), adminButtons.refund(lang, r.id)); pushed++; }
       for (const f of poll.flags) { await o.send(o.ownerId, T('adminPushFlag', { id: f.id, kind: f.kind, score: f.score, user: f.userId }), adminButtons.flag(lang, f.id)); pushed++; }
       for (const r of poll.contentReports) { await o.send(o.ownerId, T('adminPushReport', { id: r.id, kind: r.targetKind, target: r.questionId ?? r.textKey ?? r.jobId ?? '', reason: r.reason }), adminButtons.report(lang, r.id)); pushed++; }
-      for (const s of poll.failedSchedules) { await o.send(o.ownerId, T('adminPushSchedule', { name: s.name, error: s.lastError ?? '' })); pushed++; }
+      // failed schedules are no longer pushed here: each one is an incident (one message, see incident-dispatch.ts)
     }
     const today = now().toISOString().slice(0, 10);
     if (cur && now().getUTCHours() >= hour && cur.summaryDay !== today) {

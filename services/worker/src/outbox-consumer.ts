@@ -23,14 +23,14 @@ async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => 
   const [job] = await q('jobs', 'select kind, spend_key from jobs.jobs where id = $1', [j.jobId]);
   const spendKey = job?.['spend_key'] ? String(job['spend_key']) : null;
   let refunded: { credited: number } | null = null;
-  let refundNote = spendKey ? 'refund pending' : 'nothing was charged';
+  let refundNote = spendKey ? 'qaytarish kutilmoqda' : "to'lov olinmagan";
   if (spendKey) {
     if (!d.refund) throw new Error('LEDGER_URL / INTERNAL_HMAC_KEY not configured: a failed paid job cannot be refunded');
-    try { refunded = await d.refund({ userId: j.userId, idempotencyKey: spendKey }); refundNote = 'points refunded'; }
+    try { refunded = await d.refund({ userId: j.userId, idempotencyKey: spendKey }); refundNote = 'ballar qaytarildi'; }
     catch (e) {
       // 404 = the ledger has no such charge: retrying cannot help, so the user is told the job failed and the owner is told why
       if (!(e instanceof LedgerHttpError && e.status === 404)) throw e;
-      refundNote = 'refund impossible: the ledger has no such charge';
+      refundNote = "qaytarish imkonsiz: ledgerda bunday to'lov yo'q";
     }
   }
   const quiet = String(job?.['kind'] ?? '').startsWith('card_');   // ARCHA.61: the bot tells the person about a card job itself in the chat
@@ -38,7 +38,8 @@ async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => 
   else if (refunded) await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_failed_refunded', JSON.stringify({ jobId: j.jobId, points: refunded.credited }), `job:${j.jobId}`]);
   else await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: false }), `job:${j.jobId}`]);
   // names only: the kind and the outcome, never the prompt or the user
-  await alertOwner(d.alert ?? {}, `job_failed:${String(job?.['kind'] ?? 'unknown')}`, `an AI job (${String(job?.['kind'] ?? 'unknown')}) ended failed: ${refundNote}`, (d.now ?? Date.now)());
+  const kind = String(job?.['kind'] ?? 'unknown');
+  await alertOwner(d.alert ?? {}, `job_failed:${kind}`, `AI ish xato bilan tugadi: ${kind}`, { severity: 'degraded', service: 'ai_job', detail: `${kind} · ${refundNote}` });
 }
 
 export function outboxHandler(source: Schema, port: MaintenancePort, deps: OutboxDeps = {}) {

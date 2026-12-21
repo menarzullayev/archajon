@@ -76,6 +76,9 @@ O = owner, M = moderator, S = support, V = viewer, F = finance. Bot eshigidan ha
 | `support.reply` | medium | ha |  | ha |  |  |
 | `support.link_charge` | medium | ha |  | ha |  |  |
 | `support.close` | medium | ha |  | ha |  |  |
+| `incidents.list` | low | ha |  |  |  |  |
+| `incidents.get` | low | ha |  |  |  |  |
+| `incidents.ack` | low | ha |  |  |  |  |
 | `extras.owner_stats` | low | ha |  |  | ha |  |
 | `extras.promo_list` | low | ha |  |  |  | ha |
 | `extras.promo_create` | medium | ha |  |  |  |  |

@@ -106,10 +106,11 @@ describe('probes', () => {
   it('db + schedules: all good, failed job, stale job, db down', async () => {
     const run = (rows) => ({ run: async (_f, _a, o) => { expect(o.env.PGPASSWORD).toBe('p@ss'); return { stdout: JSON.stringify({ schedules: rows }) }; } });
     const ok = await dbAndSchedules(fakeDeps({}, run([{ name: 'a', status: 'ok', late: 5 }])), cfg, env);
-    expect(ok.map((r) => r.ok)).toEqual([true, true]);
+    expect(ok.map((r) => [r.id, r.ok])).toEqual([['db', true], ['schedule:a', true], ['schedule-late:a', true]]);
     const bad = await dbAndSchedules(fakeDeps({}, run([{ name: 'a', status: 'failed', err: 'oops', late: 5 }, { name: 'b', status: 'ok', late: 3600 }])), cfg, env);
-    expect(bad[1].detail).toContain('failed: a (oops)');
-    expect(bad[1].detail).toContain('stale: b 60 daq');
+    expect(bad.find((r) => r.id === 'schedule:a')).toMatchObject({ ok: false, detail: 'oops' });
+    expect(bad.find((r) => r.id === 'schedule-late:b')).toMatchObject({ ok: false, detail: '60 daq kechikdi' });
+    expect(bad.find((r) => r.id === 'schedule:b').ok).toBe(true);
     const down = await dbAndSchedules(fakeDeps({}, { run: async () => { throw Object.assign(new Error('x'), { stderr: 'psql: connection refused\nmore' }); } }), cfg, env);
     expect(down).toHaveLength(1);
     expect(down[0]).toMatchObject({ id: 'db', ok: false, detail: 'psql: connection refused' });
@@ -138,7 +139,10 @@ describe('round (end to end with fakes)', () => {
     await import('node:fs/promises').then((f) => f.writeFile(envFile, `BOT_TOKEN=${env.BOT_TOKEN}\nOWNER_CHAT_ID=42\nDATABASE_URL_JOBS=${env.DATABASE_URL_JOBS}\n`));
     const table = cfg.programs.map((p) => `${p} RUNNING pid 1`).join('\n');
     const run = async (file) => ({ stdout: file === 'df' ? 'h\nx 1 1 999999999 1% /' : file.endsWith('psql') ? '{"schedules":[]}' : table });
-    return { c: { ...cfg, envFile, stateFile: join(dir, 'state.json'), alert: { ...cfg.alert, heartbeatHourUtc: 25 } }, deps: fakeDeps(happy, { run, ...over }) };
+    const writes = [];
+    const recording = async (file, args, o) => { const stmt = String(args?.at(-1) ?? ''); if (stmt.includes('ops.incident_')) writes.push(stmt); return run(file, args, o); };
+    const deps = fakeDeps(happy, { run: recording, ...over });
+    return { c: { ...cfg, envFile, stateFile: join(dir, 'state.json'), alert: { ...cfg.alert, heartbeatHourUtc: 25 } }, deps, writes };
   };
 
   it('all green: no message sent', async () => {
@@ -148,39 +152,40 @@ describe('round (end to end with fakes)', () => {
     expect(deps.sent).toEqual([]);
   });
 
-  it('demo-fail alerts the owner once; token never appears in the message or log', async () => {
-    const { c, deps } = await mk();
+  it('demo-fail records one incident for the failing check; the token never appears in what is written or logged', async () => {
+    const { c, deps, writes } = await mk();
     c.alert.failAfter = 1;
     const lines = [];
     await round({ cfg: c, deps, demoFail: true, log: (l) => lines.push(l) });
     await round({ cfg: c, deps, demoFail: true, log: (l) => lines.push(l) });
-    expect(deps.sent).toHaveLength(1);
-    expect(deps.sent[0]).toMatchObject({ chat_id: '42' });
-    expect(deps.sent[0].text).toContain('demo-closed-port');
-    expect(JSON.stringify([deps.sent, lines])).not.toContain('SECRET');
+    const reports = writes.filter((w) => w.includes('ops.incident_report') && w.includes('demo-closed-port'));
+    expect(reports).toHaveLength(1);   // the second round is inside the 10-minute refresh: nothing new is written
+    expect(reports[0]).toContain("'check:demo-closed-port'");
+    expect(JSON.stringify([writes, lines])).not.toContain('SECRET');
     expect(JSON.parse(await readFile(c.stateFile, 'utf8')).outbox).toEqual([]);
+    expect(deps.sent).toEqual([]);   // nothing goes to Telegram from the monitor any more
   });
 
-  it('failed delivery stays in the outbox and is retried next round', async () => {
-    const { c, deps } = await mk();
+  it('a write that fails stays in the outbox and is retried next round', async () => {
+    const { c, deps, writes } = await mk();
     c.alert.failAfter = 1;
-    const send = deps.fetch;
+    const orig = deps.run;
     let down = true;
-    deps.fetch = async (u, i) => (u.includes('/sendMessage') && down ? json({}, 500) : send(u, i));
+    deps.run = async (file, args, o) => { if (down && String(args?.at(-1)).includes('ops.incident_')) throw new Error('connection refused'); return orig(file, args, o); };
     await round({ cfg: c, deps, demoFail: true, log: () => {} });
     expect(JSON.parse(await readFile(c.stateFile, 'utf8')).outbox).toHaveLength(1);
     down = false;
     await round({ cfg: c, deps, demoFail: true, log: () => {} });
-    expect(deps.sent).toHaveLength(1);
+    expect(writes.filter((w) => w.includes('demo-closed-port'))).toHaveLength(1);
   });
 
-  it('dry-run prints, sends nothing, keeps no state', async () => {
-    const { c, deps } = await mk();
+  it('dry-run prints the writes, writes nothing, keeps no state', async () => {
+    const { c, deps, writes } = await mk();
     c.alert.failAfter = 1;
     const lines = [];
     await round({ cfg: c, deps, dryRun: true, demoFail: true, log: (l) => lines.push(l) });
-    expect(deps.sent).toEqual([]);
-    expect(lines.join('\n')).toContain('[dry-run] would send');
+    expect(writes).toEqual([]);
+    expect(lines.join('\n')).toContain('[dry-run] would write');
     await expect(readFile(c.stateFile)).rejects.toThrow();
   });
 

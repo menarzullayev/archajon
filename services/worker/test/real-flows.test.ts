@@ -3,7 +3,6 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { join } from 'node:path';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { inject } from './inject.js';
-import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler, pumpOutboxes } from '../src/outbox-consumer.js';
 import { HANDLERS, type HandlerCtx } from '../src/scheduler.js';
 import { telegramFiles } from '../src/media-scan.js';
@@ -13,7 +12,6 @@ const admin = quiet(inject('adminUrl'), 5);
 const jobs = quiet(inject('jobsUrl'), 5);
 const port = realPort({ core: inject('coreUrl'), ledger: inject('ledgerUrl'), bot: inject('botUrl'), analytics: inject('analyticsUrl') }, jobs);
 afterAll(async () => { await port.close(); await admin.end(); await jobs.end(); });
-beforeEach(() => resetAlertThrottle());
 const ctx = (over: Partial<HandlerCtx> = {}): HandlerCtx & { logs: string[] } => { const logs: string[] = []; return { port, sql: jobs, mediaDir: mediaDir(), log: (m) => logs.push(m), logs, ...over }; };
 const run = async (name: string, c: HandlerCtx) => { const h = HANDLERS[name]!; return 'run' in h ? h.run(c) : port.query(h.schema, h.statement); };
 
@@ -109,8 +107,11 @@ describe('Stars reconciliation on the ledger role', () => {
     const tx = { id: 'charge-real-1', date: now, amount: 50, source: { type: 'user', transaction_type: 'invoice_payment', user: { id: 1 }, invoice_payload: 'x' } };
     await run('ledger.reconcile_telegram', ctx({ ...base, fetch: feed([tx]) }));
     expect((await admin`select ok from ledger.reconciliation_runs where check_name = 'telegram_vs_ledger' order by id desc limit 1`)[0]!.ok).toBe(false);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatch(/1 paid on Telegram but not in the ledger/);
-    expect(sent[0]).not.toContain('charge-real-1');
+    expect(sent).toEqual([]);   // the owner's message is sent by the bot's dispatcher, not from here
+    const [inc] = await admin`select title, detail, severity, state from ops.incidents where fingerprint = 'telegram_vs_ledger'`;
+    expect(inc).toMatchObject({ severity: 'critical', state: 'open' });
+    expect(String(inc!['title'])).toBe("Stars to'lovlari bilan farq topildi (oxirgi 3 kun)");
+    expect(String(inc!['detail'])).toMatch(/1 paid on Telegram but not in the ledger/);
+    expect(String(inc!['detail'])).not.toContain('charge-real-1');
   });
 });

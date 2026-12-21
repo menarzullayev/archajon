@@ -138,6 +138,7 @@ export const ru: Record<Key, string> = {
   errConsentRequired: 'Сначала прими условия и политику конфиденциальности.',
   errAgeRequired: 'Сначала укажи свой возраст.',
   errNotFound: 'Не найдено.',
+  errIncidentState: "В текущем состоянии это действие недоступно.",
   errInvalid: 'Некорректный запрос. Попробуй ещё раз.',
   errConflict: 'Сейчас это действие невозможно.',
   errKindUnavailable: "Этот вид пока недоступен: скоро.",

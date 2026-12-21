@@ -136,7 +136,7 @@ describe('privacy: a closed letter or its media can be read only while it is rep
 
 describe('limits (ARCHA.30): ban 50 an hour, a daily total for manual points, one broadcast a day; hitting one alerts the owners', () => {
   const mkUsers = async (from: number, n: number) => { for (let i = 0; i < n; i++) await env.admin`insert into core.users(id, first_name) values (${from + i}, 'U') on conflict do nothing`; };
-  const alerts = () => env.admin`select user_id, kind, payload, status from core.notifications where kind = 'admin_alert' order by id`;
+  const alerts = () => env.admin`select fingerprint, severity, title, detail from ops.incidents where fingerprint like 'admin-limit:%' order by id`;
   it('50 bans an hour go through, the 51st is refused with LIMIT_REACHED, changes nothing and tells the owner once', async () => {
     await mkUsers(1000, 52);
     for (let i = 0; i < 50; i++) expect((await act('moderator', 'users.ban', { userId: 1000 + i, hours: 1 }, 'spam wave')).status, `ban ${i}`).toBe(200);
@@ -146,7 +146,8 @@ describe('limits (ARCHA.30): ban 50 an hour, a daily total for manual points, on
     expect((await act('moderator', 'users.ban', { userId: 1051, hours: 1 }, 'spam wave')).json.error).toBe('LIMIT_REACHED');
     const a = await alerts();
     expect(a).toHaveLength(1);   // one alert per window, not one per refused attempt
-    expect(a[0]).toMatchObject({ user_id: STAFF_IDS.owner, status: 'pending', payload: { code: 'limit_hit', action: 'users.ban', actor: STAFF_IDS.moderator } });
+    expect(a[0]).toMatchObject({ severity: 'info', title: 'Admin amali chegaraga yetdi: users.ban' });
+    expect(String(a[0]!.detail)).toContain(`actor ${STAFF_IDS.moderator}`);
     // the limit is per person: the owner can still ban
     expect((await act('owner', 'users.ban', { userId: 1050, hours: 1 }, 'the owner takes over')).status).toBe(200);
     // and an unban is not a ban
@@ -192,8 +193,9 @@ describe('limits (ARCHA.30): ban 50 an hour, a daily total for manual points, on
     expect((await adjust(500)).status).toBe(200);
     const over = await adjust(-201);
     expect([over.status, over.json.error]).toEqual([429, 'LIMIT_REACHED']);
-    const alert = await cap.admin`select payload from core.notifications where kind = 'admin_alert'`;
-    expect(alert[0]!.payload).toMatchObject({ code: 'limit_hit', action: 'finance.points_adjust', limit: '700/day' });
+    const alert = await cap.admin`select title, detail from ops.incidents where fingerprint like 'admin-limit:%'`;
+    expect(alert[0]).toMatchObject({ title: 'Admin amali chegaraga yetdi: finance.points_adjust' });
+    expect(String(alert[0]!.detail)).toContain('limit 700/day');
     expect((await adjust(-200)).status).toBe(200);   // exactly 700 in total: allowed
     expect((await adjust(1)).json.error).toBe('LIMIT_REACHED');
     expect((await cap.admin`select coalesce(sum(abs((details ->> 'amount')::int)), 0)::int as n from core.audit_log where action = 'admin.finance.points_adjust'`)[0]!.n).toBe(700);

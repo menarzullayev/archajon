@@ -4,6 +4,7 @@ export const ar: Record<AKey, string> = {
   appName: 'إدارة Archajon', loading: 'جارٍ التحميل…', retry: 'إعادة المحاولة', cancel: 'إلغاء', close: 'إغلاق', confirm: 'تأكيد', search: 'بحث',
   more: 'تحميل المزيد', empty: 'لا يوجد شيء بعد.', all: 'الكل', id: 'ID', status: 'الحالة', date: 'التاريخ', apply: 'تطبيق', create: 'إنشاء', save: 'حفظ', send: 'إرسال',
   shown: 'تم عرض {n}', yes: 'نعم', no: 'لا', on: 'مفعّل', off: 'متوقف', kind: 'النوع', reason: 'السبب', user: 'المستخدم', userId: 'ID المستخدم', lang: 'اللغة', open: 'مفتوح',
+  navIncidents: "الحوادث", inPick: "اختر حادثة من القائمة.", inFirst: "أول ظهور", inLast: "آخر ظهور", inCount: "عدد المرات", inTech: "التفاصيل التقنية", inRecent: "آخر البلاغات", inSeen: "تمت المعاينة", inMute1: "كتم (ساعة)", inMute24: "كتم (24 ساعة)", inResolve: "تم الحل", inStOpen: "مفتوح", inStAck: "تمت المعاينة", inStMuted: "مكتوم", inStResolved: "محلول", inSevCritical: "حرج", inSevDegraded: "متدهور", inSevInfo: "معلومات",
   navDashboard: 'الرئيسية', navUsers: 'المستخدمون', navFinance: 'المالية', navContent: 'المحتوى', navModeration: 'الإشراف', navSupport: 'الدعم', navSystem: 'النظام', navLogs: 'السجلات', navRoles: 'الأدوار', navLabel: 'أقسام الإدارة',
   role_owner: 'المالك', role_moderator: 'مشرف', role_support: 'الدعم', role_viewer: 'مراقب', role_finance: 'المالية', roleLabel: 'الدور',
   risk_low: 'خطر منخفض', risk_medium: 'خطر متوسط', risk_high: 'خطر مرتفع',

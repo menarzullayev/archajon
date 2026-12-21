@@ -486,7 +486,7 @@
           "status": "ok",
           "evidence": [
             "test:services/worker/test/job-refund.test.ts::owner address missing: the alert fails loudly",
-            "test:services/worker/test/job-refund.test.ts::the alert is throttled per job kind"
+            "test:services/worker/test/job-refund.test.ts::the alert is keyed per job kind: two poems are two reports of one incident, a different kind is a different incident"
           ]
         },
         "docs": {
@@ -574,15 +574,15 @@
         "handler": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner its NAME only",
-            "test:services/worker/test/alerts.test.ts::sends to the owner chat through the bot token"
+            "test:services/worker/test/alerts.test.ts::a failing schedule opens one incident named by the schedule",
+            "test:services/worker/test/alerts.test.ts::one incident per fingerprint: the first report opens it, a repeat only counts"
           ]
         },
         "input": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::the text is cut to 1000 characters",
-            "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner its NAME only"
+            "test:services/worker/test/alerts.test.ts::the title is cut to 300 characters",
+            "test:services/worker/test/alerts.test.ts::a failing schedule opens one incident named by the schedule"
           ]
         },
         "role": {
@@ -592,15 +592,15 @@
         "idempotency": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::the same schedule failing again within 6 hours does not message again",
-            "test:services/worker/test/job-refund.test.ts::the alert is throttled per job kind"
+            "test:services/worker/test/alerts.test.ts::the same schedule failing again updates its incident; a different schedule gets its own",
+            "test:services/worker/test/job-refund.test.ts::the alert is keyed per job kind: two poems are two reports of one incident, a different kind is a different incident"
           ]
         },
         "retry": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::a failed delivery is not remembered as sent",
-            "test:services/worker/test/alerts.test.ts::Telegram being down while a schedule fails"
+            "test:services/worker/test/alerts.test.ts::cannot be recorded without the owner address or the incident store",
+            "test:services/worker/test/alerts.test.ts::a schedule that works again resolves its incident"
           ]
         },
         "race": {
@@ -625,8 +625,8 @@
         "ops": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::no owner address or token configured: the failure is NOT silent",
-            "test:services/worker/test/alerts.test.ts::a schedule without a handler also alerts"
+            "test:services/worker/test/alerts.test.ts::no owner address configured: the failure is NOT silent, last_error says the alert was not recorded",
+            "test:services/worker/test/alerts.test.ts::a schedule without a handler also opens an incident"
           ]
         },
         "docs": {
@@ -699,7 +699,7 @@
         "ops": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner",
+            "test:services/worker/test/alerts.test.ts::a failing schedule opens one incident named by the schedule",
             "test:services/worker/test/scheduler.test.ts::a failing handler is recorded, does not stop the others"
           ]
         },
@@ -762,7 +762,7 @@
         "ops": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/alerts.test.ts::a failing schedule tells the owner"
+            "test:services/worker/test/alerts.test.ts::a failing schedule opens one incident named by the schedule"
           ]
         },
         "docs": {
@@ -1262,7 +1262,7 @@
         "idempotency": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/ledger-integrity.test.ts::the same alert is sent once per 6 hours"
+            "test:services/worker/test/ledger-integrity.test.ts::the same fingerprint is one incident: a repeat is an update, not a second report"
           ]
         },
         "retry": {
@@ -1324,7 +1324,7 @@
         "idempotency": {
           "status": "ok",
           "evidence": [
-            "test:services/worker/test/ledger-integrity.test.ts::the same alert is sent once per 6 hours"
+            "test:services/worker/test/ledger-integrity.test.ts::the same fingerprint is one incident: a repeat is an update, not a second report"
           ]
         },
         "retry": {

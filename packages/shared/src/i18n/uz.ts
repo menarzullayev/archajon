@@ -138,6 +138,7 @@ export const uz = {
   errConsentRequired: 'Avval foydalanish shartlari va maxfiylik siyosatiga rozilik ber.',
   errAgeRequired: 'Avval yoshingni ko\'rsat.',
   errNotFound: 'Topilmadi.',
+  errIncidentState: "Hodisa hozirgi holatda bu amalga ruxsat bermaydi.",
   errInvalid: 'So\'rov noto\'g\'ri. Qayta urinib ko\'r.',
   errConflict: 'Hozir bu amalni bajarib bo\'lmaydi.',
   errKindUnavailable: "Bu tur hozircha ishlamaydi: tez kunda.",
