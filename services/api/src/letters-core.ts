@@ -110,7 +110,7 @@ export async function inbox(d: Deps, uid: number) {
     letters: rows.map((r) =>
       r.opened
         ? { id: r.id, treeId: r.tree_id, treeTitle: r.tree_title, opened: true, body: r.body, authorName: r.self_letter ? null : r.name_hidden ? anon : r.author_name, hintLetter: r.hint_letter, createdAt: r.created_at, self: r.self_letter, blocked: r.blocked }
-        : { id: r.id, treeId: r.tree_id, treeTitle: r.tree_title, opened: false, hintLetter: r.hint_letter, hintWords: hintWords(r.src ?? '', r.id, r.created_at, now), createdAt: r.created_at, opensAt: r.opens_at, self: r.self_letter, blocked: r.blocked },
+        : { id: r.id, treeId: r.tree_id, treeTitle: r.tree_title, opened: false, hintLetter: r.name_hidden ? null : r.hint_letter, hintWords: r.name_hidden ? [] : hintWords(r.src ?? '', r.id, r.created_at, now), createdAt: r.created_at, opensAt: r.opens_at, self: r.self_letter, blocked: r.blocked },
     ),
   };
 }
@@ -145,14 +145,15 @@ export async function status(d: Deps, uid: number) {
            core.next_new_year(${t0.tz}, now()) as next, core.next_new_year(${t0.tz}, core.next_new_year(${t0.tz}, now())) as self_opens,
            min(l.opens_at) filter (where not core.letter_is_open(l.id) and not l.self_letter) as first_closed
     from core.letters l join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null where l.deleted_at is null`;
-  const [h] = await d.sql<{ id: number; hint_letter: string | null; created_at: Date; src: string | null }[]>`
-    select l.id, l.hint_letter, l.created_at, case when not l.self_letter then l.body end as src from core.letters l join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null
+  const [h] = await d.sql<{ id: number; hint_letter: string | null; created_at: Date; src: string | null; name_hidden: boolean | null }[]>`
+    select l.id, l.hint_letter, l.created_at, case when not l.self_letter then l.body end as src, g.name_hidden from core.letters l join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null
+    left join core.guesses g on g.tree_id = l.tree_id and g.guesser_id = l.author_id and g.deleted_at is null
     where l.deleted_at is null and not core.letter_is_open(l.id) and not l.self_letter order by l.created_at desc, l.id desc limit 1`;
   const state: State = c!.total === 0 ? 'none' : c!.today > 0 ? 'openingDay' : c!.opened > 0 ? 'opened' : 'waiting';
   return {
     hasTree: true, state, total: c!.total, opened: c!.opened, closed: c!.total - c!.opened, treeId: t0.id,
     opensAt: (c!.first_closed ?? c!.next).toISOString(), selfOpensAt: c!.self_opens.toISOString(),
-    latestHint: h ? { letter: h.hint_letter, words: hintWords(h.src ?? '', h.id, h.created_at, d.now()) } : null,
+    latestHint: h ? { letter: h.name_hidden ? null : h.hint_letter, words: h.name_hidden ? [] : hintWords(h.src ?? '', h.id, h.created_at, d.now()) } : null,
     limits: limitsOf(lim),
   };
 }

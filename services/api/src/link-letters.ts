@@ -97,7 +97,7 @@ export async function list(d: Deps, uid: number) {
   return {
     received: received.map((r) => r.opened
       ? { id: r.id, opened: true as const, body: r.body, authorName: r.anonymous ? null : r.name, claimedAt: r.claimed_at, blocked: r.blocked, greeting: greetingOf(r) }
-      : { id: r.id, opened: false as const, hintLetter: r.anonymous ? null : Array.from((r.name ?? '').trim().toUpperCase())[0] ?? null, hintWords: hintWords(r.body, r.id, r.claimed_at!, now), claimedAt: r.claimed_at, opensAt: r.opens_at, blocked: r.blocked, greeting: greetingOf(r) }),
+      : { id: r.id, opened: false as const, hintLetter: r.anonymous ? null : Array.from((r.name ?? '').trim().toUpperCase())[0] ?? null, hintWords: r.anonymous ? [] : hintWords(r.body, r.id, r.claimed_at!, now), claimedAt: r.claimed_at, opensAt: r.opens_at, blocked: r.blocked, greeting: greetingOf(r) }),
     sent: sent.map((r) => ({
       id: r.id, code: r.code, body: r.body, anonymous: r.anonymous, createdAt: r.created_at, opensAt: r.opens_at, expiresAt: r.expires_at, greeting: greetingOf(r),
       status: r.opened ? 'opened' as const : r.claimed_at ? 'sealed' as const : r.expires_at.getTime() <= now ? 'expired' as const : 'waiting' as const,
