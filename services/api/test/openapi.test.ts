@@ -27,7 +27,8 @@ describe('OpenAPI document generated from the zod schemas', () => {
     const d = buildOpenApi() as { paths: Record<string, Record<string, any>> };
     const guess = d.paths['/v1/trees/{id}/guess']!['post'];
     expect(guess.requestBody.content['application/json'].schema.additionalProperties).toBe(false);
-    expect(guess.requestBody.content['application/json'].schema.properties.answers.minItems).toBe(10);
+    expect(guess.requestBody.content['application/json'].schema.properties.answers.minItems).toBe(8);   // idea 1: 8 on a quick tree, 10 on the rest (checked per tree when scored)
+    expect(guess.requestBody.content['application/json'].schema.properties.answers.maxItems).toBe(10);
     expect(d.paths['/v1/leaderboard']!['get'].parameters.map((p: any) => p.name).sort()).toEqual(['category', 'limit', 'period', 'region', 'scope']);
     expect(d.paths['/v1/leaderboard/places']!['get'].security).toEqual([{ bearer: [] }]);
     expect(d.paths['/v1/auth']!['post'].security).toEqual([]);

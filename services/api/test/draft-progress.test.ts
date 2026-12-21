@@ -103,7 +103,7 @@ describe('decision 58: the own-tree summary for the bot (best guesser, next leve
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);
     await guess(owner, treeId, 2, 'Visible', 5);
     await guess(owner, treeId, 3, null, 10, true);
-    expect((await summary(1)).top).toEqual({ name: null, score: 10 });
+    expect((await summary(1)).top).toEqual({ name: null, score: 10, total: 10 });
     expect(JSON.stringify(await summary(1))).not.toMatch(/Anonim|User3/);
     await env.admin`update core.guesses set deleted_at = now() where guesser_id = 3`;
     expect(await summary(1)).toMatchObject({ guessCount: 1, top: { name: 'Visible', score: 5 } });
@@ -113,7 +113,7 @@ describe('decision 58: the own-tree summary for the bot (best guesser, next leve
     await guess(owner, treeId, 2, 'Jasur', 7);
     const s = await summary(1);
     expect(Object.keys(s).sort()).toEqual(['friends', 'guessCount', 'next', 'ownerId', 'ownerName', 'title', 'top', 'treeId', 'trees']);
-    expect(Object.keys(s.top).sort()).toEqual(['name', 'score']);
+    expect(Object.keys(s.top).sort()).toEqual(['name', 'score', 'total']);
   });
   it('the other tree route (by id, for deep links) does NOT carry the best guesser', async () => {
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);

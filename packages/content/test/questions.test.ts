@@ -4,7 +4,7 @@ import {
   BODY_MIN,
   LANGS,
   minFor,
-  OPTION_COUNT,
+  optionCount,
   OPTION_MAX,
   QuestionSchema,
   TOPICS,
@@ -30,6 +30,9 @@ describe('schema (negative cases)', () => {
     ['a playful question without emojis', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?' }],
     ['a playful question without the name', { ...ok, id: 'playful-uz-001', topic: 'playful', emojis: ['🍎', '🍊', '🍋', '🍇'] }],
     ['the same emoji twice', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?', emojis: ['🍎', '🍎', '🍋', '🍇'] }],
+    ['a quick question with four options', { ...ok, id: 'quick-uz-001', topic: 'quick', body: '{name} nima ichadi?', emojis: ['🍎', '🍊', '🍋', '🍇'] }],
+    ['a quick question without the name', { ...ok, id: 'quick-uz-001', topic: 'quick', options: ['Choy', 'Kofe'], emojis: ['🍵', '☕'] }],
+    ['a friends question with two options', { ...ok, options: ['Choy', 'Kofe'] }],
     ['a word instead of an emoji', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?', emojis: ['🍎', 'olma', '🍋', '🍇'] }],
     ['the name in another topic', { ...ok, body: '{name} nima qiladi?' }],
   ])('rejects %s', (_n, q) => expect(QuestionSchema.safeParse(q).success).toBe(false));
@@ -52,10 +55,10 @@ describe.each(LANGS)('questions.%s.json', (lang) => {
       seen.add(k);
     }
   });
-  it('every option set has 4 distinct options (case-insensitive)', () => {
+  it('every option set has 4 distinct options, 2 in quick mode (case-insensitive)', () => {
     for (const q of qs) {
-      expect(q.options).toHaveLength(OPTION_COUNT);
-      expect(new Set(q.options.map((o) => o.toLowerCase())).size, q.id).toBe(OPTION_COUNT);
+      expect(q.options).toHaveLength(optionCount(q.topic));
+      expect(new Set(q.options.map((o) => o.toLowerCase())).size, q.id).toBe(optionCount(q.topic));
     }
   });
   it('lengths are within limits', () => {

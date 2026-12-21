@@ -67,7 +67,7 @@ const KIND: Record<Item['kind'], { icon: Glyph; to: string }> = {
 };
 function itemText(i: Item, t: (k: Key, v?: Record<string, string | number>) => string): string {
   switch (i.kind) {
-    case 'friend_guessed': return t('uiInboxFriend', { name: i.name ?? '', score: i.score ?? 0 });
+    case 'friend_guessed': return t('uiInboxFriend', { name: i.name ?? '', score: i.score ?? 0, total: i.total ?? 10 });
     case 'new_letter': return t('uiInboxLetter');
     case 'tier_up': return t('uiInboxTier', { n: i.value ?? 0 });
     case 'rank_up': return t('uiInboxRank', { n: i.value ?? 0 });

@@ -3924,6 +3924,7 @@
                 "students",
                 "neighbours",
                 "playful",
+                "quick",
                 "mixed",
                 "own",
                 "team"
@@ -4149,6 +4150,7 @@
                       "students",
                       "neighbours",
                       "playful",
+                      "quick",
                       "mixed",
                       "own"
                     ]
@@ -4162,7 +4164,7 @@
                     ]
                   },
                   "questions": {
-                    "minItems": 10,
+                    "minItems": 8,
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -6780,7 +6782,7 @@
                 "type": "object",
                 "properties": {
                   "answers": {
-                    "minItems": 10,
+                    "minItems": 8,
                     "maxItems": 10,
                     "type": "array",
                     "items": {
@@ -7024,11 +7026,26 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "emojis": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "One emoji per option (playful and quick questions), else null"
                           }
                         },
                         "required": [
                           "body",
-                          "options"
+                          "options",
+                          "emojis"
                         ],
                         "additionalProperties": false
                       }
@@ -7146,14 +7163,15 @@
                 "type": "object",
                 "properties": {
                   "answers": {
-                    "minItems": 10,
+                    "minItems": 8,
                     "maxItems": 10,
                     "type": "array",
                     "items": {
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 3
-                    }
+                    },
+                    "description": "One per question of the tree: 10, or 8 on a quick tree (options 0..1)"
                   }
                 },
                 "required": [
@@ -7202,7 +7220,7 @@
             }
           },
           "400": {
-            "description": "error codes: INVALID_ID",
+            "description": "error codes: INVALID_ID, INVALID_BODY",
             "content": {
               "application/json": {
                 "schema": {
@@ -7330,6 +7348,12 @@
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
                     },
+                    "total": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Idea 1: the questions the score is out of (10, or 8 on a quick tree)"
+                    },
                     "guessCount": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -7339,6 +7363,7 @@
                   "required": [
                     "treeId",
                     "score",
+                    "total",
                     "guessCount"
                   ],
                   "additionalProperties": false
@@ -17957,6 +17982,12 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "total": {
+                            "description": "friend_guessed: the questions the score is out of (10, or 8 on a quick tree)",
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
                           "treeId": {
                             "type": "string",
                             "format": "uuid",
@@ -21061,11 +21092,18 @@
                               "type": "integer",
                               "minimum": -9007199254740991,
                               "maximum": 9007199254740991
+                            },
+                            "total": {
+                              "type": "integer",
+                              "minimum": -9007199254740991,
+                              "maximum": 9007199254740991,
+                              "description": "Idea 1: the questions the score is out of (10, or 8 on a quick tree)"
                             }
                           },
                           "required": [
                             "name",
-                            "score"
+                            "score",
+                            "total"
                           ],
                           "additionalProperties": false
                         },

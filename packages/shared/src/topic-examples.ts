@@ -4,6 +4,7 @@
 export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   uz: {
     playful: "To'yda {name} odatda qayerda topiladi?",
+    quick: "{name} ertalab nima ichadi?",
     friends: "Do'stlar bilan choyxonada o'tirsang, sen nima buyurasan?",
     sweetheart: "Birinchi uchrashuvga qayerga borasan?",
     family: "Oilada kim eng ko'p gapiradi?",
@@ -16,6 +17,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   ru: {
     playful: "Свадьба в разгаре. Где сейчас {name}?",
+    quick: "Что {name} пьёт по утрам?",
     friends: "Что вы закажете с друзьями в чайхане?",
     sweetheart: "Куда вы пойдёте на первое свидание?",
     family: "Кто в семье больше всех говорит?",
@@ -28,6 +30,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   en: {
     playful: "A wedding is in full swing. Where is {name}?",
+    quick: "What does {name} drink in the morning?",
     friends: "Your favourite way to hang out with friends?",
     sweetheart: "Where do you take someone on a first date?",
     family: "Who talks the most at home?",
@@ -40,6 +43,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   kk: {
     playful: "Той қызып жатыр. {name} қайда жүр?",
+    quick: "{name} таңертең не ішеді?",
     friends: "Достарыңызбен дастарханда нені таңдайсыз?",
     sweetheart: "Алғашқы кездесуді қайда өткізгіңіз келеді?",
     family: "Наурыз көжені сіз қалай жейсіз?",
@@ -52,6 +56,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   tg: {
     playful: "Тӯй гарм шуд. {name} дар куҷост?",
+    quick: "{name} субҳ чӣ менӯшад?",
     friends: "Бо дӯстон дар чойхона чӣ фармоиш медиҳед?",
     sweetheart: "Барои рӯзи таваллуди дӯстдоштаатон чӣ тайёр мекунед?",
     family: "Дар сари дастархони оилавӣ шумо дар кадом ҷо менишинед?",
@@ -64,6 +69,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   tr: {
     playful: "Düğün en hareketli yerinde. {name} nerede?",
+    quick: "{name} sabah ne içer?",
     friends: "Arkadaşınız bir saat geç kalırsa ne yaparsınız?",
     sweetheart: "İlk buluşmaya nereye gidersiniz?",
     family: "Evde en çok kim konuşur?",
@@ -76,6 +82,7 @@ export const TOPIC_EXAMPLE: Record<string, Record<string, string>> = {
   },
   ar: {
     playful: "العرس في ذروته. أين {name}؟",
+    quick: "ماذا يشرب {name} صباحاً؟",
     friends: "صديقك تأخر ساعة كاملة. ماذا تفعل؟",
     sweetheart: "أين تفضّل أن يكون اللقاء الأول مع شخص يعجبك؟",
     family: "عندما تُدعى إلى مائدة العائلة، ماذا تفعل عادةً؟",

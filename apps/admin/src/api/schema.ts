@@ -4566,7 +4566,7 @@ export interface operations {
     getV1Questions: {
         parameters: {
             query?: {
-                topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "mixed" | "own" | "team";
+                topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "quick" | "mixed" | "own" | "team";
                 lang?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 limit?: number;
             };
@@ -4662,7 +4662,7 @@ export interface operations {
                 "application/json": {
                     title: string;
                     /** @enum {string} */
-                    topic: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "mixed" | "own";
+                    topic: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "quick" | "mixed" | "own";
                     /** @enum {string} */
                     visibility?: "link" | "unlisted" | "closed";
                     questions: ({
@@ -6115,6 +6115,8 @@ export interface operations {
                         questions: {
                             body: string;
                             options: string[];
+                            /** @description One emoji per option (playful and quick questions), else null */
+                            emojis: string[] | null;
                         }[];
                     };
                 };
@@ -6177,6 +6179,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
+                    /** @description One per question of the tree: 10, or 8 on a quick tree (options 0..1) */
                     answers: number[];
                 };
             };
@@ -6197,7 +6200,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: INVALID_ID */
+            /** @description error codes: INVALID_ID, INVALID_BODY */
             400: {
                 headers: {
                     [name: string]: unknown;
@@ -6270,6 +6273,8 @@ export interface operations {
                         /** Format: uuid */
                         treeId: string;
                         score: number;
+                        /** @description Idea 1: the questions the score is out of (10, or 8 on a quick tree) */
+                        total: number;
                         guessCount: number;
                     };
                 };
@@ -11681,6 +11686,8 @@ export interface operations {
                             actionStatus: "none" | "pending" | "completed" | "expired";
                             name?: string;
                             score?: number;
+                            /** @description friend_guessed: the questions the score is out of (10, or 8 on a quick tree) */
+                            total?: number;
                             /** Format: uuid */
                             treeId?: string;
                             value?: number;
@@ -13304,6 +13311,8 @@ export interface operations {
                             /** @description The display name already shown on the tree; null when the guesser hid it */
                             name: string | null;
                             score: number;
+                            /** @description Idea 1: the questions the score is out of (10, or 8 on a quick tree) */
+                            total: number;
                         } | null;
                         /** @description Decision 58: the next level and how many more friends it needs; null at the top level */
                         next: {

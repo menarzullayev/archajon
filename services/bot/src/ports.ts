@@ -23,7 +23,7 @@ export interface LedgerPort {
 export interface TreeSummary {
   treeId: string; title: string | null; guessCount: number; /** the owner's first name; null when the owner hides it (show_name_publicly) */ ownerName?: string | null | undefined;
   /** Decision 58 (own tree only): the best guesser; `name` null = hidden by the guesser ("anonymous friend"). Absent from an old API. */
-  top?: { name: string | null; score: number } | null | undefined;
+  top?: { name: string | null; score: number; total?: number | undefined } | null | undefined;
   /** Decision 58 (own tree only): the next level and the friends it still needs; null at the top level. */
   next?: { level: 'silver' | 'gold' | 'diamond'; left: number } | null | undefined;
   /** Idea 43 (own tree only): how many trees the person has and their distinct friends over all of them. */

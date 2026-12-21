@@ -5628,5 +5628,317 @@
    "🎬",
    "🤹"
   ]
+ },
+ {
+  "id": "quick-tr-001",
+  "topic": "quick",
+  "body": "{name} sabah ne içer?",
+  "options": [
+   "Çay",
+   "Kahve"
+  ],
+  "emojis": [
+   "🍵",
+   "☕"
+  ]
+ },
+ {
+  "id": "quick-tr-002",
+  "topic": "quick",
+  "body": "{name} hangi mevsimi daha çok sever?",
+  "options": [
+   "Yaz",
+   "Kış"
+  ],
+  "emojis": [
+   "☀️",
+   "❄️"
+  ]
+ },
+ {
+  "id": "quick-tr-003",
+  "topic": "quick",
+  "body": "{name} evde hangisini besler?",
+  "options": [
+   "Kedi",
+   "Köpek"
+  ],
+  "emojis": [
+   "🐈",
+   "🐕"
+  ]
+ },
+ {
+  "id": "quick-tr-004",
+  "topic": "quick",
+  "body": "{name} ne zaman en dinç olur?",
+  "options": [
+   "Sabah erkenden",
+   "Gece yarısı"
+  ],
+  "emojis": [
+   "🌅",
+   "🦉"
+  ]
+ },
+ {
+  "id": "quick-tr-005",
+  "topic": "quick",
+  "body": "{name} tatilini nerede geçirir?",
+  "options": [
+   "Deniz kenarında",
+   "Dağda"
+  ],
+  "emojis": [
+   "🏖️",
+   "🏔️"
+  ]
+ },
+ {
+  "id": "quick-tr-006",
+  "topic": "quick",
+  "body": "{name} hangi tatlıyı seçer?",
+  "options": [
+   "Çikolata",
+   "Dondurma"
+  ],
+  "emojis": [
+   "🍫",
+   "🍦"
+  ]
+ },
+ {
+  "id": "quick-tr-007",
+  "topic": "quick",
+  "body": "{name} filmi nerede izler?",
+  "options": [
+   "Evde, kanepede",
+   "Sinemada"
+  ],
+  "emojis": [
+   "🛋️",
+   "🎬"
+  ]
+ },
+ {
+  "id": "quick-tr-008",
+  "topic": "quick",
+  "body": "{name} akşam yemeğinde ne seçer?",
+  "options": [
+   "Özbek pilavı",
+   "Pizza"
+  ],
+  "emojis": [
+   "🍚",
+   "🍕"
+  ]
+ },
+ {
+  "id": "quick-tr-009",
+  "topic": "quick",
+  "body": "{name} mesajı nasıl gönderir?",
+  "options": [
+   "Sesli mesaj",
+   "Yazı"
+  ],
+  "emojis": [
+   "🎙️",
+   "💬"
+  ]
+ },
+ {
+  "id": "quick-tr-010",
+  "topic": "quick",
+  "body": "{name} uzun yola neyle çıkar?",
+  "options": [
+   "Uçakla",
+   "Trenle"
+  ],
+  "emojis": [
+   "✈️",
+   "🚆"
+  ]
+ },
+ {
+  "id": "quick-tr-011",
+  "topic": "quick",
+  "body": "Düğünde {name} ne yapar?",
+  "options": [
+   "Dans eder",
+   "Masada sohbet eder"
+  ],
+  "emojis": [
+   "💃",
+   "🗣️"
+  ]
+ },
+ {
+  "id": "quick-tr-012",
+  "topic": "quick",
+  "body": "{name} boş bir akşamı nasıl geçirir?",
+  "options": [
+   "Kitap okur",
+   "Dizi izler"
+  ],
+  "emojis": [
+   "📖",
+   "📺"
+  ]
+ },
+ {
+  "id": "quick-tr-013",
+  "topic": "quick",
+  "body": "{name} nerede yaşamayı hayal eder?",
+  "options": [
+   "Büyük şehirde",
+   "Köyde"
+  ],
+  "emojis": [
+   "🏙️",
+   "🏡"
+  ]
+ },
+ {
+  "id": "quick-tr-014",
+  "topic": "quick",
+  "body": "{name} tatil gününde hangi havayı sever?",
+  "options": [
+   "Yağmurlu",
+   "Güneşli"
+  ],
+  "emojis": [
+   "🌧️",
+   "🌞"
+  ]
+ },
+ {
+  "id": "quick-tr-015",
+  "topic": "quick",
+  "body": "{name} hangi tadı seçer?",
+  "options": [
+   "Tatlı",
+   "Tuzlu"
+  ],
+  "emojis": [
+   "🍰",
+   "🍟"
+  ]
+ },
+ {
+  "id": "quick-tr-016",
+  "topic": "quick",
+  "body": "{name} nasıl konuşmayı sever?",
+  "options": [
+   "Telefonda",
+   "Yüz yüze"
+  ],
+  "emojis": [
+   "📞",
+   "🤝"
+  ]
+ },
+ {
+  "id": "quick-tr-017",
+  "topic": "quick",
+  "body": "{name} hangi oyunu seçer?",
+  "options": [
+   "Futbol",
+   "Satranç"
+  ],
+  "emojis": [
+   "⚽",
+   "♟️"
+  ]
+ },
+ {
+  "id": "quick-tr-018",
+  "topic": "quick",
+  "body": "{name} çoğunlukla nerede yemek yer?",
+  "options": [
+   "Evde pişirir",
+   "Kafede"
+  ],
+  "emojis": [
+   "🍳",
+   "🍽️"
+  ]
+ },
+ {
+  "id": "quick-tr-019",
+  "topic": "quick",
+  "body": "{name} hangi hediyeye daha çok sevinir?",
+  "options": [
+   "Çiçek",
+   "Sürpriz kutu"
+  ],
+  "emojis": [
+   "💐",
+   "🎁"
+  ]
+ },
+ {
+  "id": "quick-tr-020",
+  "topic": "quick",
+  "body": "{name} müziği nasıl dinler?",
+  "options": [
+   "Hoparlörden yüksek sesle",
+   "Kulaklıkla"
+  ],
+  "emojis": [
+   "🔊",
+   "🎧"
+  ]
+ },
+ {
+  "id": "quick-tr-021",
+  "topic": "quick",
+  "body": "{name} yolculuğa nasıl hazırlanır?",
+  "options": [
+   "Her şey planlı",
+   "Anında, plansız"
+  ],
+  "emojis": [
+   "📋",
+   "🎲"
+  ]
+ },
+ {
+  "id": "quick-tr-022",
+  "topic": "quick",
+  "body": "{name} en çok hangi fotoğrafları çeker?",
+  "options": [
+   "Özçekim",
+   "Manzara"
+  ],
+  "emojis": [
+   "🤳",
+   "🌄"
+  ]
+ },
+ {
+  "id": "quick-tr-023",
+  "topic": "quick",
+  "body": "{name} doğum gününü nasıl kutlar?",
+  "options": [
+   "Büyük bir partiyle",
+   "Yakınlarıyla"
+  ],
+  "emojis": [
+   "🎉",
+   "🕯️"
+  ]
+ },
+ {
+  "id": "quick-tr-024",
+  "topic": "quick",
+  "body": "{name} yazın hangisini seçer?",
+  "options": [
+   "Karpuz",
+   "Kavun"
+  ],
+  "emojis": [
+   "🍉",
+   "🍈"
+  ]
  }
 ]

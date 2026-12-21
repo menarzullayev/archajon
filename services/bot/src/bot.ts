@@ -295,7 +295,7 @@ export function createBot(d: BotDeps): Bot {
       const parts = [tn(l, 'startHasFriends', tree.guessCount).replace('{n}', String(tree.guessCount))];
       if (tree.top) {
         const who = greetingName(tree.top.name ?? undefined) ?? t(l, 'startAnonFriend');   // a hidden name stays hidden: "anonymous friend" in the person's language
-        parts.push(t(l, 'startBest').replace('{ball}', String(tree.top.score)).replace('{top}', () => who));
+        parts.push(t(l, 'startBest').replace('{ball}', String(tree.top.score)).replace('{total}', String(tree.top.total ?? 10)).replace('{top}', () => who));
       }
       if (tree.next) parts.push(tn(l, 'startNextLevel', tree.next.left).replace('{n}', String(tree.next.left)).replace('{level}', t(l, LEVEL_KEY[tree.next.level])));
       body = parts.join(' ');

@@ -52,13 +52,16 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
     const lang = pickLang(u?.language_code);
     const news = newsIds.length ? new Map((await sql<{ id: string; title: Record<string, string>; link: string | null }[]>`select * from core.inbox_news(${newsIds})`).map((n) => [`n${n.id}`, n])) : new Map();
     const anon = feed.items.some((i) => i.hidden) ? await anonLabel(sql, uid) : '';
+    // idea 1: a friend's score is out of their tree's question count (10, or 8 on a quick tree)
+    const guessed = [...new Set(feed.items.flatMap((i) => (i.kind === 'friend_guessed' && i.treeId ? [i.treeId] : [])))];
+    const totals = guessed.length ? new Map((await sql<{ id: string; n: number }[]>`select tree_id as id, count(*)::int as n from core.tree_questions where tree_id = any(${guessed}::uuid[]) group by tree_id`).map((r) => [r.id, r.n])) : new Map<string, number>();
     const items = feed.items.flatMap((i): object[] => {
       const base = { id: i.id, kind: i.kind, at: i.at, read: i.read, actionStatus: i.actionStatus };
       if (i.kind === 'news') { const n = news.get(i.id); return n ? [{ ...base, title: n.title[lang] ?? n.title.uz!, link: n.link }] : []; }
       // a reward shows its amount from today's state: the gift's points, or how many tasks are ready
       if (i.kind === 'gift_ready') return [{ ...base, value: d!.s.gift.points ?? 0 }];
       if (i.kind === 'task_ready') return [{ ...base, value: ready }];
-      return [{ ...base, ...(i.kind === 'friend_guessed' ? { name: i.hidden ? anon : i.name, score: i.score } : {}),
+      return [{ ...base, ...(i.kind === 'friend_guessed' ? { name: i.hidden ? anon : i.name, score: i.score, total: totals.get(i.treeId ?? '') ?? 10 } : {}),
         ...(i.treeId ? { treeId: i.treeId } : {}), ...(i.value !== null ? { value: i.value } : {}) }];
     });
     return c.json({ items, unread: feed.unread });

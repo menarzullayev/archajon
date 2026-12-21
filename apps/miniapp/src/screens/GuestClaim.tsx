@@ -20,12 +20,12 @@ export function GuestClaim() {
   const valid = parseGuestParam(`p_${token}`) !== null;
   const [name, setName] = useState('');
   const [hide, setHide] = useState(false);
-  const [done, setDone] = useState<{ treeId: string; score: number } | null>(null);
+  const [done, setDone] = useState<{ treeId: string; score: number; total: number } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   const claim = useMutation({
     mutationFn: () => unwrap(api.POST('/v1/me/guest-claim', { body: hide ? { token, hideName: true } : { token, displayName: name.trim() } })),
-    onSuccess: (r) => { setErr(null); setDone({ treeId: r.treeId, score: r.score }); void qc.invalidateQueries(); },
+    onSuccess: (r) => { setErr(null); setDone({ treeId: r.treeId, score: r.score, total: r.total }); void qc.invalidateQueries(); },
     onError: (e) => {
       const code = e instanceof ApiFailure ? e.code : '';
       setErr(code === 'GUEST_TOKEN_USED' ? t('guestUsed') : code === 'GUEST_TOKEN_INVALID' ? t('guestInvalid') : code === 'TREE_CLOSED' ? t('guestClosed')
@@ -40,7 +40,7 @@ export function GuestClaim() {
       <Screen name="guest.claim" title={t('guestTitle')} hint={t('guestIntro')}>
         {!valid ? <p role="alert">{t('guestInvalid')}</p> : done ? (
           <div className="flex flex-col gap-3">
-            <p role="status">{t('guestDone').replace('{score}', String(done.score))}</p>
+            <p role="status">{t('guestDone').replace('{score}', String(done.score)).replace('{total}', String(done.total))}</p>
             <Button name="guest.open-tree" variant="accent" onClick={() => navigate(`/g/${done.treeId}`)}>{t('btnGuestSave')}</Button>
           </div>
         ) : (

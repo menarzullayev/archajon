@@ -78,8 +78,9 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
       const g = EventSchemas['guess.submitted.v1'].parse(e.payload);
       await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, $4::bigint)', [e.topic, g.ownerId, g.treeId, g.guesserId]);
       // B3: the push says the score and how many balls the tree has now (answers not deleted)
-      const [cnt] = await q('core', 'select count(*)::int as n from core.guesses where tree_id = $1::uuid and deleted_at is null', [g.treeId]);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score, count: Number(cnt?.['n'] ?? 0) }), `guess:${g.treeId}:${g.guesserId}`]);
+      // idea 1: the score is out of the tree's own question count (10, or 8 on a quick tree)
+      const [cnt] = await q('core', 'select count(*)::int as n, (select count(*)::int from core.tree_questions where tree_id = $1::uuid) as total from core.guesses where tree_id = $1::uuid and deleted_at is null', [g.treeId]);
+      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score, total: Number(cnt?.['total'] ?? 10), count: Number(cnt?.['n'] ?? 0) }), `guess:${g.treeId}:${g.guesserId}`]);
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
       if (!j.ok) return jobFailed(q, j, deps);

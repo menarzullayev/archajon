@@ -80,7 +80,7 @@ export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
 const Tree = z.object({
   treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional(),
   // decision 58: only the own-tree route sends these
-  top: z.object({ name: z.string().nullable(), score: z.number().int().min(0) }).nullable().optional(),
+  top: z.object({ name: z.string().nullable(), score: z.number().int().min(0), total: z.number().int().min(1).optional() }).nullable().optional(),
   next: z.object({ level: z.enum(['silver', 'gold', 'diamond']), left: z.number().int().min(1) }).nullable().optional(),
   trees: z.number().int().min(0).optional(), friends: z.number().int().min(0).optional(),
 });
