@@ -106,7 +106,7 @@ export async function boot() {
 
   const port = pgMaintenance({ core: inject('coreUrl'), ledger: inject('ledgerUrl'), bot: inject('botUrl'), analytics: inject('analyticsUrl') }, jobsSql, (u) => postgres(u, { max: 6, onnotice: () => {} }));
   const wcfg = (id: string): WorkerConfig => ({ databaseUrl: '', maintenanceUrls: {}, mediaDir, port: 0, concurrency: 4, lockSeconds: 600, pollMs: 50, backoffBaseSeconds: 1, workerId: id, inputMaxAgeMs: 86_400_000 });
-  const alert = { botToken: BOT_TOKEN, ownerChatId: OWNER_CHAT };
+  const alert = { sql: jobsSql as never, ownerChatId: OWNER_CHAT };
   const refund = httpLedgerRefund(LEDGER_URL, HMAC_KEY, toLedger);
   const credit = httpLedgerCredit(LEDGER_URL, HMAC_KEY, toLedger);
 

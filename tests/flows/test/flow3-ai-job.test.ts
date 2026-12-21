@@ -78,7 +78,9 @@ describe('AI job with points', () => {
     const notes = await f.admin`select kind, payload from core.notifications where user_id = ${u.id} and kind like 'job_%'`;
     expect(notes).toHaveLength(1);
     expect(notes[0]).toMatchObject({ kind: 'job_failed_refunded', payload: { jobId: j.json.jobId, points: 6 } });
-    expect(f.bot.of('sendMessage').length).toBeGreaterThan(before);   // the alert went out through the (faked) Telegram HTTP API
+    const alerts = await f.admin`select title, severity from ops.incidents where fingerprint = ${'job_failed:ai_image'}`;
+    expect(alerts).toEqual([{ title: 'AI ish xato bilan tugadi: ai_image', severity: 'degraded' }]);   // the owner's alert is recorded; the bot sends it
+    expect(f.bot.of('sendMessage').length).toBe(before);
     await expectLedgerInvariants(f, [u.id]);
   });
 
