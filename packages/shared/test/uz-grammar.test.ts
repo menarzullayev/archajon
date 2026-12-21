@@ -8,7 +8,7 @@ describe('uzDative', () => {
     expect(uzDative('Madina')).toBe('Madinaga');
     expect(uzDative('Dilshod')).toBe('Dilshodga');
     expect(uzDative('ALIBEK')).toBe('ALIBEKka');
-    expect(uzDative('narzullayev.me')).toBe('narzullayev.mega');
+    expect(uzDative('narzullayev.me')).toBe('narzullayev.me-ga');   // idea 45: a name with a dot keeps reading as the name
   });
   it('trailing spaces are ignored; an empty name still gets a suffix without throwing', () => {
     expect(uzDative('Aziza  ')).toBe('Azizaga');

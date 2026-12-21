@@ -11,6 +11,7 @@ import { canRunGlow, Tree } from '../../tree/Tree.tsx';
 import type { Ornament } from '../../tree/layout.ts';
 import { MAX_PLACES, placesFor } from '../../tree/tiers.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Named } from '../../ui/Named.tsx';
 import { Icon } from '../../ui/icons.tsx';
 import { countdownParts } from './countdown.ts';
 
@@ -93,7 +94,7 @@ function InvitedBanner({ invited, onOpen }: { invited: { name: string | null; tr
     <div data-testid="invited-banner" data-name="night-home.invited-banner" className="relative z-10 mx-edge mb-2 flex items-center gap-2.5 rounded-[22px] border border-accent/35 bg-bg/60 px-3 py-2 shadow-sheet backdrop-blur-xl">
       <BaubleAvatar regName="night-home.invited-avatar" name={name ?? '?'} size={30} />
       <div className="min-w-0 flex-1">
-        <p data-name="night-home.invited-text" className="m-0 text-[13px] leading-tight font-extrabold">{name ? t('uiInvitedBy', { name }) : t('uiInvitedByAnon')}</p>
+        <p data-name="night-home.invited-text" className="m-0 text-[13px] leading-tight font-extrabold">{name ? <Named text={t('uiInvitedBy', { name })} names={[name]} /> : t('uiInvitedByAnon')}</p>
         {treeId && onOpen && (
           <button type="button" data-testid="invited-open" data-name="night-home.invited-open-button" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
             {name ? t('uiInvitedOpen', { name }) : t('uiInvitedOpenAnon')}

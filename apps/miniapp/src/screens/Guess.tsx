@@ -23,6 +23,7 @@ import { GiftReveal } from './GiftReveal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { DotProgress } from '../ui/Progress.tsx';
 import { CheckRow } from '../ui/Option.tsx';
+import { Named } from '../ui/Named.tsx';
 import { Screen } from '../ui/Screen.tsx';
 import { ShareSheet } from '../ui/ShareSheetLazy.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
@@ -97,10 +98,10 @@ export function Guess() {
       </Screen>
     );
   }
-  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />} />;
+  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} titleNode={<Named text={t('uiGuessGreeting', { name: owner })} names={[owner]} />} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />} />;
   if (step < 0) {
     return (
-      <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />}>
+      <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} titleNode={<Named text={t('uiGuessGreeting', { name: owner })} names={[owner]} />} hint={t('uiGuessIntro', { name: owner })} hintNode={<Named text={t('uiGuessIntro', { name: owner })} names={[owner]} />} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />}>
         <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
       </Screen>
     );

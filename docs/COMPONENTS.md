@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 655 |
+| text | 677 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1364** |
+| **total** | **1386** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -29,20 +29,20 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `about.contact-link` | link | apps/miniapp/src/screens/Account.tsx | uiAboutContact |
 | `about.copyright` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `about.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
-| `about.hint` | text | apps/miniapp/src/screens/Account.tsx | uiAboutBody |
+| `about.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `about.links-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `about.logo` | image | apps/miniapp/src/screens/Account.tsx |  |
 | `about.news-row` | button | apps/miniapp/src/screens/Account.tsx | uiNewsChannel |
 | `about.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
-| `about.title` | text | apps/miniapp/src/screens/Account.tsx | uiAboutTitle |
+| `about.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `about.version` | text | apps/miniapp/src/screens/Account.tsx | uiVersion |
 | `achievements-empty.art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements-empty.create-button` | button | apps/miniapp/src/screens/Achievements.tsx | uiHomeCreate |
 | `achievements-empty.footer` | text | apps/miniapp/src/screens/Achievements.tsx | uiHomeCreate |
-| `achievements-empty.hint` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchHint |
+| `achievements-empty.hint` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements-empty.screen` | screen | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements-empty.tiles` | text | apps/miniapp/src/screens/Achievements.tsx |  |
-| `achievements-empty.title` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchTitle |
+| `achievements-empty.title` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.celebration-art` | image | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.celebration-body` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchCelebrateBody |
@@ -59,7 +59,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `achievements.celebration-sheet` | sheet | apps/miniapp/src/screens/Achievements.tsx | uiAchCongrats |
 | `achievements.celebration-title` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchNewLevel |
 | `achievements.count` | text | apps/miniapp/src/screens/Achievements.tsx |  |
-| `achievements.hint` | text | apps/miniapp/src/screens/Achievements.tsx | uiLevelNow |
+| `achievements.hint` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.progress` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.progress-bar` | text | apps/miniapp/src/screens/Achievements.tsx | uiLevelProgress |
 | `achievements.progress-card` | text | apps/miniapp/src/screens/Achievements.tsx |  |
@@ -73,19 +73,20 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `achievements.tile-name` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.tile-state` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchUnlocked |
 | `achievements.tiles` | text | apps/miniapp/src/screens/Achievements.tsx |  |
-| `achievements.title` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchTitle |
+| `achievements.title` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `age.band-{v}` | input | apps/miniapp/src/screens/Age.tsx |  |
 | `age.continue-button` | button | apps/miniapp/src/screens/Age.tsx | uiContinue |
 | `age.footer` | text | apps/miniapp/src/screens/Age.tsx | uiContinue |
-| `age.hint` | text | apps/miniapp/src/screens/Age.tsx | uiAgeHint |
+| `age.hint` | text | apps/miniapp/src/screens/Age.tsx |  |
 | `age.lock-note` | text | apps/miniapp/src/screens/Age.tsx |  |
 | `age.screen` | screen | apps/miniapp/src/screens/Age.tsx |  |
-| `age.title` | text | apps/miniapp/src/screens/Age.tsx | uiAgeTitle |
+| `age.title` | text | apps/miniapp/src/screens/Age.tsx |  |
 | `ai-history.empty` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistoryEmpty |
 | `ai-history.empty-art` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.empty-text` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistoryEmpty |
 | `ai-history.filter` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.filter-{value}` | button | apps/miniapp/src/screens/Ai.tsx |  |
+| `ai-history.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.job-button` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.job-date` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-history.job-icon` | image | apps/miniapp/src/screens/Ai.tsx |  |
@@ -95,13 +96,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-history.load-more-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiLoadMore |
 | `ai-history.poem-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiPoemCreate |
 | `ai-history.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai-history.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
+| `ai-history.title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-done.download-button` | button | apps/miniapp/src/screens/Ai.tsx |  |
+| `ai-job-done.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-done.image` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-done.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-done.share-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiShare |
 | `ai-job-done.text` | text | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai-job-done.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiDone |
+| `ai-job-done.title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-done.video` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-failed.art` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-failed.back-button` | button | apps/miniapp/src/screens/Ai.tsx | uiBack |
@@ -110,13 +112,13 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-job-failed.refund-chip` | text | apps/miniapp/src/screens/Ai.tsx | uiBalance |
 | `ai-job-failed.retry-button` | button | apps/miniapp/src/screens/Ai.tsx | uiRetry |
 | `ai-job-failed.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai-job-failed.title` | text | apps/miniapp/src/screens/Ai.tsx | uiJobFailed |
+| `ai-job-failed.title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-running.art` | image | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-running.bar` | text | apps/miniapp/src/screens/Ai.tsx | uiAiCreating |
 | `ai-job-running.elapsed` | text | apps/miniapp/src/screens/Ai.tsx | uiAiElapsed |
-| `ai-job-running.hint` | text | apps/miniapp/src/screens/Ai.tsx | uiAiRunning |
+| `ai-job-running.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job-running.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai-job-running.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiCreating |
+| `ai-job-running.title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-job.report-button` | button | apps/miniapp/src/screens/Ai.tsx | uiReport |
 | `ai-job.report-comment-input` | input | apps/miniapp/src/screens/Ai.tsx | uiReportComment |
 | `ai-job.report-comment-input-label` | text | apps/miniapp/src/screens/Ai.tsx | uiReportComment |
@@ -129,7 +131,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-job.report-sheet-close` | button | apps/miniapp/src/screens/Ai.tsx | uiClose |
 | `ai-job.report-sheet-title` | text | apps/miniapp/src/screens/Ai.tsx | uiReportTitle |
 | `ai-new.footer` | text | apps/miniapp/src/screens/Ai.tsx | uiAiMake |
-| `ai-new.hint` | text | apps/miniapp/src/screens/Ai.tsx | uiAiSoon |
+| `ai-new.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai-new.make-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiMake |
 | `ai-new.name-input` | input | apps/miniapp/src/screens/Ai.tsx | uiAiName |
 | `ai-new.name-input-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiName |
@@ -151,7 +153,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai-new.who-label` | text | apps/miniapp/src/screens/Ai.tsx | uiAiWho |
 | `ai-new.who-{value}` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.balance-chip` | text | apps/miniapp/src/screens/Ai.tsx | uiBalance |
-| `ai.hint` | text | apps/miniapp/src/screens/Ai.tsx | uiAiHint |
+| `ai.hint` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.history-button` | button | apps/miniapp/src/screens/Ai.tsx | uiAiHistory |
 | `ai.kind-{slug}-button` | button | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.kind-{slug}-cost` | text | apps/miniapp/src/screens/Ai.tsx |  |
@@ -162,13 +164,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `ai.kind-{slug}-title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.kinds` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `ai.screen` | screen | apps/miniapp/src/screens/Ai.tsx |  |
-| `ai.title` | text | apps/miniapp/src/screens/Ai.tsx | uiAiTitle |
+| `ai.title` | text | apps/miniapp/src/screens/Ai.tsx |  |
 | `blocked.action-facts` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.active-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobActive |
 | `blocked.appeal` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.appeal-input` | input | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.appeal-label` | text | apps/miniapp/src/screens/Account.tsx | uiAppealLabel |
 | `blocked.appeal-send-button` | button | apps/miniapp/src/screens/Account.tsx | uiAppealSend |
+| `blocked.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.legal-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.limits` | text | apps/miniapp/src/screens/Account.tsx | uiHisobLimits |
 | `blocked.lock-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
@@ -177,11 +180,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `blocked.restricted` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `blocked.restricted-text` | text | apps/miniapp/src/screens/Account.tsx | uiHisobRestricted |
 | `blocked.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
-| `blocked.title` | text | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
+| `blocked.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `board.create-button` | button | apps/miniapp/src/screens/Board.tsx | uiHomeCreate |
 | `board.empty` | text | apps/miniapp/src/screens/Board.tsx | uiBoardNoResults |
 | `board.empty-art` | image | apps/miniapp/src/screens/Board.tsx |  |
 | `board.empty-text` | text | apps/miniapp/src/screens/Board.tsx | uiBoardNoResults |
+| `board.hint` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `board.how-button` | button | apps/miniapp/src/screens/Board.tsx | uiBoardHow |
 | `board.how-line` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `board.how-sheet` | sheet | apps/miniapp/src/screens/Board.tsx | uiBoardHow |
@@ -216,14 +220,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `board.screen` | screen | apps/miniapp/src/screens/Board.tsx |  |
 | `board.tab-{v}` | input | apps/miniapp/src/screens/Board.tsx |  |
 | `board.tabs` | text | apps/miniapp/src/screens/Board.tsx | uiCategoryLabel |
-| `board.title` | text | apps/miniapp/src/screens/Board.tsx | uiLeaderboard |
+| `board.title` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `board.updated` | text | apps/miniapp/src/screens/Board.tsx |  |
 | `boot-error.art` | image | apps/miniapp/src/ui/States.tsx |  |
 | `boot-error.footer` | text | apps/miniapp/src/ui/States.tsx | uiRetry |
-| `boot-error.hint` | text | apps/miniapp/src/ui/States.tsx | uiAuthFailed |
+| `boot-error.hint` | text | apps/miniapp/src/ui/States.tsx |  |
 | `boot-error.retry-button` | button | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `boot-error.screen` | screen | apps/miniapp/src/ui/States.tsx |  |
-| `boot-error.title` | text | apps/miniapp/src/ui/States.tsx | uiErrorTitle |
+| `boot-error.title` | text | apps/miniapp/src/ui/States.tsx |  |
 | `bot.admin.button.appeal-approve` | bot-button | services/bot/src/admin.ts | `btnAdminApprove` · cb `adm:aa:` |
 | `bot.admin.button.appeal-reject` | bot-button | services/bot/src/admin.ts | `btnAdminReject` · cb `adm:ar:` |
 | `bot.admin.button.approve` | bot-button | services/bot/src/admin.ts | `btnAdminApprove` · cb `adm:ra:` |
@@ -485,12 +489,13 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `compat.row` | button | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.share-invite` | button | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.share-result` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.test.hint` | text | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.test.screen` | screen | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.test.title` | text | apps/miniapp/src/screens/Compat.tsx |  |
 | `consent.art` | image | apps/miniapp/src/screens/Consent.tsx |  |
 | `consent.continue-button` | button | apps/miniapp/src/screens/Consent.tsx | uiContinue |
 | `consent.footer` | text | apps/miniapp/src/screens/Consent.tsx | uiContinue |
-| `consent.hint` | text | apps/miniapp/src/screens/Consent.tsx | uiConsentHint |
+| `consent.hint` | text | apps/miniapp/src/screens/Consent.tsx |  |
 | `consent.no-subscription-note` | text | apps/miniapp/src/screens/Consent.tsx |  |
 | `consent.note` | text | apps/miniapp/src/screens/Consent.tsx | uiConsentNote |
 | `consent.privacy-check` | input | apps/miniapp/src/screens/Consent.tsx | uiConsentPrivacy |
@@ -498,7 +503,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `consent.screen` | screen | apps/miniapp/src/screens/Consent.tsx |  |
 | `consent.terms-check` | input | apps/miniapp/src/screens/Consent.tsx | uiConsentTerms |
 | `consent.terms-check-link` | link | apps/miniapp/src/screens/Consent.tsx |  |
-| `consent.title` | text | apps/miniapp/src/screens/Consent.tsx | uiConsentTitle |
+| `consent.title` | text | apps/miniapp/src/screens/Consent.tsx |  |
 | `create.back-button` | button | apps/miniapp/src/screens/Create.tsx | uiBack |
 | `create.bank-all-button` | button | apps/miniapp/src/screens/Create.tsx | uiQBankAll |
 | `create.bank-empty` | text | apps/miniapp/src/screens/Create.tsx | uiQNothing |
@@ -576,16 +581,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `data.export-item-text` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `data.export-list` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `data.export-send-button` | button | apps/miniapp/src/screens/Account.tsx | uiExportSendButton |
+| `data.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `data.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
-| `data.title` | text | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
+| `data.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `devices.current` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesCurrent |
 | `devices.empty` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesEmpty |
-| `devices.hint` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesHint |
+| `devices.hint` | text | apps/miniapp/src/screens/Devices.tsx |  |
 | `devices.item` | text | apps/miniapp/src/screens/Devices.tsx |  |
 | `devices.list` | text | apps/miniapp/src/screens/Devices.tsx |  |
 | `devices.revoke-others` | button | apps/miniapp/src/screens/Devices.tsx | uiDevicesRevokeOthers |
 | `devices.screen` | screen | apps/miniapp/src/screens/Devices.tsx |  |
-| `devices.title` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesTitle |
+| `devices.title` | text | apps/miniapp/src/screens/Devices.tsx |  |
 | `error.art` | image | apps/miniapp/src/ui/States.tsx |  |
 | `error.footer` | text | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `error.help-button` | button | apps/miniapp/src/ui/States.tsx | uiErrorHelp |
@@ -637,26 +643,26 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `globe.show-button` | button | apps/miniapp/src/screens/BoardGlobe.tsx | uiGlobeShow |
 | `globe.stage` | text | apps/miniapp/src/screens/BoardGlobe.tsx |  |
 | `guess-already.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
-| `guess-already.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessAlready |
+| `guess-already.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-already.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-already.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-already.title` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessGreeting |
+| `guess-already.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-calc.art` | image | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-calc.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiCalcHint |
+| `guess-calc.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-calc.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-calc.title` | text | apps/miniapp/src/screens/Guess.tsx | uiCalculating |
+| `guess-calc.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-closed.art` | image | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-closed.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
-| `guess-closed.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessClosedBody |
+| `guess-closed.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-closed.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-closed.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-closed.title` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessClosed |
+| `guess-closed.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-gift-box.box` | button | apps/miniapp/src/screens/GiftReveal.tsx |  |
 | `guess-gift-box.footer` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxOpen |
-| `guess-gift-box.hint` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxHint |
+| `guess-gift-box.hint` | text | apps/miniapp/src/screens/GiftReveal.tsx |  |
 | `guess-gift-box.open-button` | button | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxOpen |
 | `guess-gift-box.screen` | screen | apps/miniapp/src/screens/GiftReveal.tsx |  |
-| `guess-gift-box.title` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxTitle |
+| `guess-gift-box.title` | text | apps/miniapp/src/screens/GiftReveal.tsx |  |
 | `guess-gift.pack-button` | button | apps/miniapp/src/screens/GuessExtras.tsx | uiPurchaseLine |
 | `guess-gift.packs` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-gift.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiGiftTitle |
@@ -664,7 +670,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-gift.sheet-title` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiGiftTitle |
 | `guess-intro.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessStart |
 | `guess-intro.free-chip` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessFree |
-| `guess-intro.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessIntro |
+| `guess-intro.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-intro.owner-avatar` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.owner-card` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.owner-count` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessCount |
@@ -673,7 +679,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-intro.questions-chip` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessTenQ |
 | `guess-intro.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-intro.start-button` | button | apps/miniapp/src/screens/Guess.tsx | uiGuessStart |
-| `guess-intro.title` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessGreeting |
+| `guess-intro.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-intro.top` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessTop |
 | `guess-intro.top-first-icon` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-intro.top-item` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
@@ -683,19 +689,20 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-intro.top-title` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiGuessTop |
 | `guess-missing.art` | image | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-missing.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
-| `guess-missing.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiTreeNotFoundBody |
+| `guess-missing.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-missing.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-missing.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-missing.title` | text | apps/miniapp/src/screens/Guess.tsx | uiTreeNotFound |
+| `guess-missing.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.back-button` | button | apps/miniapp/src/screens/Guess.tsx | uiBack |
 | `guess-name.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiHang |
 | `guess-name.hang-button` | button | apps/miniapp/src/screens/Guess.tsx | uiHang |
 | `guess-name.hide-check` | input | apps/miniapp/src/screens/Guess.tsx | uiHideName |
+| `guess-name.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.name-input` | input | apps/miniapp/src/screens/Guess.tsx | uiAnonymous |
 | `guess-name.name-label` | text | apps/miniapp/src/screens/Guess.tsx | uiYourName |
 | `guess-name.panel` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
-| `guess-name.title` | text | apps/miniapp/src/screens/Guess.tsx | uiYourName |
+| `guess-name.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-offer.body` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiOfferSend |
 | `guess-offer.card` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-offer.icon` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
@@ -705,13 +712,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-question.card` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.dots` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiBack |
+| `guess-question.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.next-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.option-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.options` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.owner-chip` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.streak-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiDailyStreak |
-| `guess-question.title` | text | apps/miniapp/src/screens/Guess.tsx | uiQuestionOf |
+| `guess-question.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.tree-title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-report.reason-button` | button | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.reasons` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
@@ -720,7 +728,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-report.sheet-title` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |
 | `guess-result.footer` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.gift-button` | button | apps/miniapp/src/screens/Guess.tsx | uiGiftTitle |
-| `guess-result.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessHung |
+| `guess-result.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.level-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiLevelNow |
 | `guess-result.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.report-button` | button | apps/miniapp/src/screens/Guess.tsx | uiReport |
@@ -729,7 +737,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-result.share-panel` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.streak-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiDailyStreak |
 | `guess-result.tasks-button` | button | apps/miniapp/src/screens/Guess.tsx | uiResultTasks |
-| `guess-result.title` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessResult |
+| `guess-result.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.wish-button` | button | apps/miniapp/src/screens/Guess.tsx | uiWriteWish |
 | `guess-review.item` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-review.list` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
@@ -750,13 +758,13 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `help.faq-{n}-answer` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.faq-{n}-question` | button | apps/miniapp/src/screens/Account.tsx |  |
 | `help.group` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `help.hint` | text | apps/miniapp/src/screens/Account.tsx | uiHelpBody |
+| `help.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.pay-help-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpPaySupport |
 | `help.report` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.report-body` | text | apps/miniapp/src/screens/Account.tsx | uiHelpReportBody |
 | `help.report-title` | text | apps/miniapp/src/screens/Account.tsx | uiHelpReportTitle |
 | `help.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
-| `help.title` | text | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
+| `help.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.translation-link` | link | apps/miniapp/src/screens/Account.tsx | uiHelpTranslation |
 | `home.avatar` | image | apps/miniapp/src/screens/Home.tsx |  |
 | `home.baubles-chip` | text | apps/miniapp/src/screens/Home.tsx | uiBaubles |
@@ -774,7 +782,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `home.friends-list` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.friends-title` | text | apps/miniapp/src/screens/Home.tsx | uiFriendsGuessed |
 | `home.header` | text | apps/miniapp/src/screens/Home.tsx |  |
-| `home.hello` | text | apps/miniapp/src/screens/Home.tsx | uiHomeHello |
+| `home.hello` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.letters-tile` | button | apps/miniapp/src/screens/Home.tsx | uiNavLetters |
 | `home.level-chip` | text | apps/miniapp/src/screens/Home.tsx | uiLevelNow |
 | `home.level-progress` | text | apps/miniapp/src/screens/Home.tsx |  |
@@ -833,11 +841,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `lang-flag.{lang}-image` | image | apps/miniapp/src/ui/LangFlag.tsx |  |
 | `legal.{kind}-link` | link | apps/miniapp/src/screens/Account.tsx |  |
 | `letter-locked.footer` | text | apps/miniapp/src/screens/letters/LetterView.tsx | uiLetterUnlock |
-| `letter-locked.hint` | text | apps/miniapp/src/screens/letters/LetterView.tsx | uiLetterOpensNY |
+| `letter-locked.hint` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-locked.panel` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-locked.screen` | screen | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-locked.seal-icon` | image | apps/miniapp/src/screens/letters/LetterView.tsx |  |
-| `letter-locked.title` | text | apps/miniapp/src/screens/letters/LetterView.tsx | uiLetterLocked |
+| `letter-locked.title` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-locked.unlock-button` | button | apps/miniapp/src/screens/letters/LetterView.tsx | uiLetterUnlock |
 | `letter-view.body` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-view.delete-button` | button | apps/miniapp/src/screens/letters/LetterView.tsx | uiDelete |
@@ -845,7 +853,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letter-view.hint` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-view.paper` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letter-view.screen` | screen | apps/miniapp/src/screens/letters/LetterView.tsx |  |
-| `letter-view.title` | text | apps/miniapp/src/screens/letters/LetterView.tsx | uiLetterFrom |
+| `letter-view.title` | text | apps/miniapp/src/screens/letters/LetterView.tsx |  |
 | `letters.deleted-note` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.deleted-text` | text | apps/miniapp/src/screens/Letters.tsx | uiLetterDeleted |
 | `letters.empty-card` | text | apps/miniapp/src/screens/Letters.tsx |  |
@@ -856,6 +864,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.hero-count` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.hero-hint` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.hero-icon` | image | apps/miniapp/src/screens/Letters.tsx |  |
+| `letters.hint` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.inbox-list` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.item` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.item-author` | text | apps/miniapp/src/screens/Letters.tsx |  |
@@ -876,15 +885,16 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.link-form` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-mine-button` | button | apps/miniapp/src/screens/LinkLetter.tsx | btnLkMineList |
 | `letters.link-mine-entry` | button | apps/miniapp/src/screens/Letters.tsx | btnLkMineList |
+| `letters.link-mine.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-mine.screen` | screen | apps/miniapp/src/screens/LinkLetter.tsx |  |
-| `letters.link-mine.title` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkMineTitle |
+| `letters.link-mine.title` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-name` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-name-anon` | input | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-name-show` | input | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-problem` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
-| `letters.link-ready.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkReadyHint |
+| `letters.link-ready.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-ready.screen` | screen | apps/miniapp/src/screens/LinkLetter.tsx |  |
-| `letters.link-ready.title` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkReadyTitle |
+| `letters.link-ready.title` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-received` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-received-item` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-sent` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
@@ -896,9 +906,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.link-text` | input | apps/miniapp/src/screens/LinkLetter.tsx | uiLkPlaceholder |
 | `letters.link-url` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-warn` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWarn |
-| `letters.link-write.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWriteHint |
+| `letters.link-write.hint` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.link-write.screen` | screen | apps/miniapp/src/screens/LinkLetter.tsx |  |
-| `letters.link-write.title` | text | apps/miniapp/src/screens/LinkLetter.tsx | uiLkWriteTitle |
+| `letters.link-write.title` | text | apps/miniapp/src/screens/LinkLetter.tsx |  |
 | `letters.no-tree` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.no-tree-create-button` | button | apps/miniapp/src/screens/Letters.tsx | btnMakeTree |
 | `letters.no-tree-link-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterLinkWrite |
@@ -915,7 +925,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `letters.sent-status` | text | apps/miniapp/src/screens/Letters.tsx | ltStSealed |
 | `letters.tab-{k}` | button | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.tabs` | text | apps/miniapp/src/screens/Letters.tsx |  |
-| `letters.title` | text | apps/miniapp/src/screens/Letters.tsx | uiLettersTitle |
+| `letters.title` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `letters.unlock-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterUnlock |
 | `letters.write-button` | button | apps/miniapp/src/screens/Letters.tsx | uiLetterWrite |
 | `night-home.badge` | text | apps/miniapp/src/screens/home/NightHome.tsx |  |
@@ -949,11 +959,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `own-question.cancel-button` | button | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnCancel |
 | `own-question.correct-radio` | input | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnMarkCorrect |
 | `own-question.footer` | text | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnSave |
+| `own-question.hint` | text | apps/miniapp/src/screens/OwnQuestion.tsx |  |
 | `own-question.invalid-note` | text | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnInvalid |
 | `own-question.option-input` | input | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnOption |
 | `own-question.save-button` | button | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnSave |
 | `own-question.screen` | screen | apps/miniapp/src/screens/OwnQuestion.tsx |  |
-| `own-question.title` | text | apps/miniapp/src/screens/OwnQuestion.tsx | uiOwnPageTitle |
+| `own-question.title` | text | apps/miniapp/src/screens/OwnQuestion.tsx |  |
 | `owner-guess.delete-ask` | text | apps/miniapp/src/screens/OwnerGuess.tsx |  |
 | `owner-guess.delete-button` | button | apps/miniapp/src/screens/OwnerGuess.tsx | uiGuessDelete |
 | `owner-guess.delete-cancel-button` | button | apps/miniapp/src/screens/OwnerGuess.tsx | uiCancel |
@@ -969,11 +980,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `pro.benefits` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.cancel-button` | button | apps/miniapp/src/screens/Money.tsx | uiProCancel |
 | `pro.card` | text | apps/miniapp/src/screens/Money.tsx |  |
+| `pro.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.price` | text | apps/miniapp/src/screens/Money.tsx | uiProPrice |
 | `pro.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.subscribe-button` | button | apps/miniapp/src/screens/Money.tsx | uiProSubscribe |
-| `pro.title` | text | apps/miniapp/src/screens/Money.tsx | uiProTitle |
+| `pro.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `profile.about-row` | button | apps/miniapp/src/screens/Account.tsx | uiAboutTitle |
 | `profile.achievements-row` | button | apps/miniapp/src/screens/Account.tsx | uiAchTitle |
 | `profile.ai-row` | button | apps/miniapp/src/screens/Account.tsx | uiAiTitle |
@@ -985,6 +997,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.data-row` | button | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
 | `profile.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `profile.hero` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `profile.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.language-row` | button | apps/miniapp/src/screens/Account.tsx | uiLanguage |
 | `profile.menu-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.name` | text | apps/miniapp/src/screens/Account.tsx |  |
@@ -993,24 +1006,25 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.settings-row` | button | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |
 | `profile.subtitle` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `profile.title` | text | apps/miniapp/src/screens/Account.tsx | uiProfileHubTitle |
+| `profile.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.wallet-row` | button | apps/miniapp/src/screens/Account.tsx | uiWalletTitle |
 | `promo.apply-button` | button | apps/miniapp/src/screens/Money.tsx | uiPromoApply |
 | `promo.code-input` | input | apps/miniapp/src/screens/Money.tsx | uiPromoLabel |
 | `promo.code-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiPromoLabel |
 | `promo.error` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `promo.footer` | text | apps/miniapp/src/screens/Money.tsx | uiPromoApply |
+| `promo.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `promo.icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `promo.panel` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `promo.result` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `promo.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
-| `promo.title` | text | apps/miniapp/src/screens/Money.tsx | uiPromoTitle |
+| `promo.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `qr-code.image` | image | apps/miniapp/src/ui/QrCode.tsx |  |
 | `refund.empty` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.empty-text` | text | apps/miniapp/src/screens/Money.tsx | uiRefundNoneNow |
 | `refund.error` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.footer` | text | apps/miniapp/src/screens/Money.tsx | uiSend |
-| `refund.hint` | text | apps/miniapp/src/screens/Money.tsx | uiRefundHint |
+| `refund.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.payment-asked` | text | apps/miniapp/src/screens/Money.tsx | uiRefundAsked |
 | `refund.payment-button` | button | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.payments` | text | apps/miniapp/src/screens/Money.tsx | uiRefundPick |
@@ -1020,12 +1034,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `refund.reason-panel` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
 | `refund.send-button` | button | apps/miniapp/src/screens/Money.tsx | uiSend |
-| `refund.title` | text | apps/miniapp/src/screens/Money.tsx | uiRefundTitle |
+| `refund.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `region.auto-detected-badge` | text | apps/miniapp/src/screens/Region.tsx | uiAutoDetected |
 | `region.country-{toLowerCase}` | input | apps/miniapp/src/screens/Region.tsx | uiAutoDetected |
 | `region.done-button` | button | apps/miniapp/src/screens/Region.tsx | uiDone |
 | `region.footer` | text | apps/miniapp/src/screens/Region.tsx | uiRegionPickFirst |
-| `region.hint` | text | apps/miniapp/src/screens/Region.tsx | uiWhereFromHint |
+| `region.hint` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.only-uz-note` | text | apps/miniapp/src/screens/Region.tsx | uiRegionOnlyUz |
 | `region.pick-first-hint` | text | apps/miniapp/src/screens/Region.tsx | uiRegionPickFirst |
 | `region.region-other` | input | apps/miniapp/src/screens/Region.tsx | uiRegionOther |
@@ -1033,7 +1047,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `region.region-{r}` | input | apps/miniapp/src/screens/Region.tsx |  |
 | `region.screen` | screen | apps/miniapp/src/screens/Region.tsx |  |
 | `region.search-input` | input | apps/miniapp/src/screens/Region.tsx | uiSearch |
-| `region.title` | text | apps/miniapp/src/screens/Region.tsx | uiWhereFrom |
+| `region.title` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-button` | button | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-change-button` | button | apps/miniapp/src/screens/Region.tsx | uiChange |
 | `region.zone-line` | text | apps/miniapp/src/screens/Region.tsx | uiTimezoneLine |
@@ -1053,15 +1067,16 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `santa.join` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.join-button` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaJoin |
 | `santa.leave` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaLeave |
-| `santa.list.hint` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaHint |
+| `santa.list.hint` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.list.screen` | screen | apps/miniapp/src/screens/Santa.tsx |  |
-| `santa.list.title` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaTitle |
+| `santa.list.title` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.members` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.new` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.pairs` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.room-open` | button | apps/miniapp/src/screens/Santa.tsx |  |
+| `santa.room.hint` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.room.screen` | screen | apps/miniapp/src/screens/Santa.tsx |  |
-| `santa.room.title` | text | apps/miniapp/src/screens/Santa.tsx | uiSantaTitle |
+| `santa.room.title` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.rooms` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.state` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.target` | text | apps/miniapp/src/screens/Santa.tsx |  |
@@ -1086,6 +1101,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `send.amount-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiAmount |
 | `send.error` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `send.footer` | text | apps/miniapp/src/screens/Money.tsx | uiSend |
+| `send.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `send.icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `send.panel` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `send.quick-button` | button | apps/miniapp/src/screens/Money.tsx | uiBalance |
@@ -1093,7 +1109,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `send.send-button` | button | apps/miniapp/src/screens/Money.tsx | uiSend |
 | `send.step-down-button` | button | apps/miniapp/src/screens/Money.tsx | uiSendStepDown |
 | `send.step-up-button` | button | apps/miniapp/src/screens/Money.tsx | uiSendStepUp |
-| `send.title` | text | apps/miniapp/src/screens/Money.tsx | uiSendTitle |
+| `send.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `send.to-input` | input | apps/miniapp/src/screens/Money.tsx | uiRecipientId |
 | `send.to-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiRecipientId |
 | `settings.bot-messages-group` | text | apps/miniapp/src/screens/Account.tsx |  |
@@ -1103,6 +1119,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.hide-photo-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiHidePhotoTitle |
 | `settings.hide-photo-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.hide-photo-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.hint` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.language-list` | text | apps/miniapp/src/screens/Account.tsx | uiLanguage |
 | `settings.language-note` | text | apps/miniapp/src/screens/Account.tsx | uiLangNote |
 | `settings.language-title` | text | apps/miniapp/src/screens/Account.tsx | uiLanguage |
@@ -1132,7 +1149,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.theme-title` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeSection |
 | `settings.theme-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeToggle |
 | `settings.theme-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
-| `settings.title` | text | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |
+| `settings.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.workshop-row` | button | apps/miniapp/src/screens/Account.tsx | uiWorkshopTitle |
 | `share.channel-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareChannel |
 | `share.copy-button` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiCopyLink |
@@ -1181,6 +1198,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.earn-invite-button` | button | apps/miniapp/src/screens/Store.tsx | uiEarnShareText |
 | `store.earn-marathon` | text | apps/miniapp/src/screens/Store.tsx | uiEarnMarathon |
 | `store.earn-title` | text | apps/miniapp/src/screens/Store.tsx | uiEarnTitle |
+| `store.hint` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.pack` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
 | `store.pack-best-badge` | text | apps/miniapp/src/screens/Store.tsx | ptsBestValue |
 | `store.pack-buy-button` | button | apps/miniapp/src/screens/Store.tsx | uiBuy |
@@ -1201,7 +1219,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `store.purchase-sheet-title` | text | apps/miniapp/src/screens/Store.tsx | uiPurchaseTitle |
 | `store.purchase-stars` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `store.screen` | screen | apps/miniapp/src/screens/Store.tsx |  |
-| `store.title` | text | apps/miniapp/src/screens/Store.tsx | uiStoreTitle |
+| `store.title` | text | apps/miniapp/src/screens/Store.tsx |  |
 | `tasks.done` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.done-list` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.done-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksDone |
@@ -1219,7 +1237,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.gift-next` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyNextBonus |
 | `tasks.gift-streak` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyStreak |
 | `tasks.gift-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiDailyGift |
-| `tasks.hint` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksNote |
+| `tasks.hint` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.invite-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
 | `tasks.invite-reward` | text | apps/miniapp/src/screens/Tasks.tsx | uiRefInviteReward |
 | `tasks.invite-sheet` | sheet | apps/miniapp/src/screens/Tasks.tsx | uiTasksInvite |
@@ -1262,15 +1280,16 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tasks.task-progress` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.task-share-button` | button | apps/miniapp/src/screens/Tasks.tsx | uiTaskShareTree |
 | `tasks.task-title` | text | apps/miniapp/src/screens/Tasks.tsx |  |
-| `tasks.title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksTitle |
+| `tasks.title` | text | apps/miniapp/src/screens/Tasks.tsx |  |
 | `tasks.today-title` | text | apps/miniapp/src/screens/Tasks.tsx | uiTasksToday |
 | `tier-moment.close-button` | button | apps/miniapp/src/screens/home/TierMoment.tsx | uiClose |
 | `tier-moment.number` | text | apps/miniapp/src/screens/home/TierMoment.tsx |  |
 | `tier-moment.sheet` | sheet | apps/miniapp/src/screens/home/TierMoment.tsx |  |
 | `tier-moment.story-button` | button | apps/miniapp/src/screens/home/TierMoment.tsx | uiTierStory |
 | `tier-moment.text` | text | apps/miniapp/src/screens/home/TierMoment.tsx |  |
+| `transactions-loading.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions-loading.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
-| `transactions-loading.title` | text | apps/miniapp/src/screens/Money.tsx | uiTxHistory |
+| `transactions-loading.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.empty` | text | apps/miniapp/src/screens/Money.tsx | uiTxEmpty |
 | `transactions.empty-hint` | text | apps/miniapp/src/screens/Money.tsx | uiTxEmptyHint |
 | `transactions.empty-icon` | image | apps/miniapp/src/screens/Money.tsx |  |
@@ -1281,7 +1300,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `transactions.filter-empty-text` | text | apps/miniapp/src/screens/Money.tsx | uiTxFilterEmpty |
 | `transactions.filter-{f}` | button | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.filters` | text | apps/miniapp/src/screens/Money.tsx | uiTxHistory |
-| `transactions.hint` | text | apps/miniapp/src/screens/Money.tsx | uiTxHint |
+| `transactions.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.in-icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.item` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.item-amount` | text | apps/miniapp/src/screens/Money.tsx |  |
@@ -1293,10 +1312,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `transactions.more-button` | button | apps/miniapp/src/screens/Money.tsx | uiRetry |
 | `transactions.out-icon` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `transactions.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
-| `transactions.title` | text | apps/miniapp/src/screens/Money.tsx | uiTxHistory |
+| `transactions.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `tree-ready.copy-button` | button | apps/miniapp/src/screens/home/TreeReady.tsx | uiCopyLink |
 | `tree-ready.footer` | text | apps/miniapp/src/screens/home/TreeReady.tsx | uiShare |
-| `tree-ready.hint` | text | apps/miniapp/src/screens/home/TreeReady.tsx | uiReadyHint |
+| `tree-ready.hint` | text | apps/miniapp/src/screens/home/TreeReady.tsx |  |
 | `tree-ready.link-input` | input | apps/miniapp/src/screens/home/TreeReady.tsx | uiCopyLink |
 | `tree-ready.qr-tile` | button | apps/miniapp/src/screens/home/TreeReady.tsx | uiShareQr |
 | `tree-ready.screen` | screen | apps/miniapp/src/screens/home/TreeReady.tsx |  |
@@ -1306,7 +1325,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tree-ready.share-sheet-title` | text | apps/miniapp/src/screens/home/TreeReady.tsx | uiShare |
 | `tree-ready.share-tile` | button | apps/miniapp/src/screens/home/TreeReady.tsx | uiShareShort |
 | `tree-ready.story-tile` | button | apps/miniapp/src/screens/home/TreeReady.tsx | uiShareStory |
-| `tree-ready.title` | text | apps/miniapp/src/screens/home/TreeReady.tsx | uiReadyTitle |
+| `tree-ready.title` | text | apps/miniapp/src/screens/home/TreeReady.tsx |  |
 | `tree-ready.view-button` | button | apps/miniapp/src/screens/home/TreeReady.tsx | uiReadyView |
 | `tree-settings.delete-button` | button | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTree |
 | `tree-settings.delete-dialog` | sheet | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTree |
@@ -1315,10 +1334,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tree-settings.delete-dialog-description` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTreeAsk |
 | `tree-settings.delete-dialog-title` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTree |
 | `tree-settings.delete-dialog-warning` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTreeWarn |
+| `tree-settings.hint` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.rename-panel` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.save-button` | button | apps/miniapp/src/screens/TreeSettings.tsx | uiSave |
 | `tree-settings.screen` | screen | apps/miniapp/src/screens/TreeSettings.tsx |  |
-| `tree-settings.title` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiTreeSettings |
+| `tree-settings.title` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.title-input` | input | apps/miniapp/src/screens/TreeSettings.tsx | uiRenameTree |
 | `tree-settings.title-input-hint` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiTitleHint |
 | `tree-settings.title-input-label` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiRenameTree |
@@ -1331,18 +1351,20 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `under-13.close-button` | button | apps/miniapp/src/screens/Under13.tsx | uiClose |
 | `under-13.erased` | text | apps/miniapp/src/screens/Under13.tsx | uiU13Erased |
 | `under-13.footer` | text | apps/miniapp/src/screens/Under13.tsx | uiClose |
+| `under-13.hint` | text | apps/miniapp/src/screens/Under13.tsx |  |
 | `under-13.reselect-button` | button | apps/miniapp/src/screens/Under13.tsx | uiU13Reselect |
 | `under-13.screen` | screen | apps/miniapp/src/screens/Under13.tsx |  |
 | `under-13.shield-icon` | image | apps/miniapp/src/screens/Under13.tsx |  |
-| `under-13.title` | text | apps/miniapp/src/screens/Under13.tsx | uiUnder13Title |
+| `under-13.title` | text | apps/miniapp/src/screens/Under13.tsx |  |
 | `wallet.balance` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.balance-amount` | text | apps/miniapp/src/screens/Money.tsx | uiBalance |
 | `wallet.balance-coin` | image | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.earn-link` | link | apps/miniapp/src/screens/Money.tsx | uiWalletEarnLink |
+| `wallet.hint` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.link-{1}` | button | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.links` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `wallet.screen` | screen | apps/miniapp/src/screens/Money.tsx |  |
-| `wallet.title` | text | apps/miniapp/src/screens/Money.tsx | uiWalletTitle |
+| `wallet.title` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `workshop.apply-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookApply |
 | `workshop.bundle` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.bundle-points-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookAll |
@@ -1375,14 +1397,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `workshop.{tab}-{id}-name` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `write-letter.counter` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.footer` | text | apps/miniapp/src/screens/Letters.tsx | uiSend |
-| `write-letter.hint` | text | apps/miniapp/src/screens/Letters.tsx | uiWishHint |
+| `write-letter.hint` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.input` | input | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.label` | text | apps/miniapp/src/screens/Letters.tsx | uiWishLabel |
 | `write-letter.opens-ny` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.panel` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.screen` | screen | apps/miniapp/src/screens/Letters.tsx |  |
 | `write-letter.send-button` | button | apps/miniapp/src/screens/Letters.tsx | uiSend |
-| `write-letter.title` | text | apps/miniapp/src/screens/Letters.tsx | uiWriteWish |
+| `write-letter.title` | text | apps/miniapp/src/screens/Letters.tsx |  |
 | `{prefix}.music-error` | text | apps/miniapp/src/ui/AudioControls.tsx | uiMusicError |
 | `{prefix}.music-status` | text | apps/miniapp/src/ui/AudioControls.tsx | uiMusicPlaying |
 | `{prefix}.music-volume` | input | apps/miniapp/src/ui/AudioControls.tsx | uiMusicVolume |

@@ -1,6 +1,7 @@
 // ARCHA.62: the points screens in the chat. Every screen EDITS the message the button was pressed on (a caption when it is the first message's
 // animation), so the chat never fills up; "← Orqaga" goes one level up, the home screen goes back to /start. Money is the ledger's: the bot
 // only asks the API (PointsPort) and shows the answer. Texts are in shared i18n (7 languages).
+import { fillNamed } from '@archajon/shared';
 import { randomUUID } from 'node:crypto';
 import type { Bot, Context } from 'grammy';
 import { MARATHON_PRIZES, POINT_COSTS, POINT_EARN, POINT_PACKS, PRO_POINTS, SEND_POINTS_DAILY_LIMIT, findPack } from '@archajon/shared';
@@ -39,7 +40,7 @@ const APP_ITEMS: { name: Key; cost: number }[] = [
 ];
 
 export type Screen = { text: string; buttons: Button[][] };
-const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
+const fill = (s: string, v: Record<string, string | number>) => fillNamed(s, v);
 
 /** Every points screen as a plain function of (language, person): the chat handlers below and the admin's /demo (decision 49, with a stub port) build them the same way. */
 export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink' | 'hasTree'>) {
