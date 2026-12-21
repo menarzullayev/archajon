@@ -763,7 +763,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `home.panel` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.places-count` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.screen` | screen | apps/miniapp/src/screens/Home.tsx | uiHomeHello |
-| `home.share-button` | button | apps/miniapp/src/screens/Home.tsx | uiShare |
+| `home.share-button` | button | apps/miniapp/src/screens/Home.tsx | uiShareShort |
 | `home.share-sheet` | sheet | apps/miniapp/src/screens/Home.tsx | uiShare |
 | `home.share-sheet-close` | button | apps/miniapp/src/screens/Home.tsx | uiClose |
 | `home.share-sheet-title` | text | apps/miniapp/src/screens/Home.tsx | uiShare |
