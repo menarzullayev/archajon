@@ -262,7 +262,6 @@ const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
 
 export const OPS: Op[] = [
-  ...SOCIAL_OPS,
   { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
   { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'AGE_RESTRICTED'), ...E(429, 'RATE_LIMITED') } },
@@ -475,6 +474,7 @@ export const OPS: Op[] = [
   { method: 'put', path: '/v1/santa/rooms/:id/exclusions', tag: 'santa', summary: 'Qorbobo: the organiser replaces the exclusions (pairs of members who must not gift each other, either way round) before the draw', auth: 'session', params: { id: 'uuid' }, body: SantaExclusionsBody, status: 200, response: Responses.santaExclusions, errors: { ...idErr, ...E(403, 'NOT_ORGANIZER'), ...E(404, 'NOT_FOUND'), ...E(409, 'ROOM_LOCKED'), ...E(422, 'INVALID_PAIR') } },
   { method: 'post', path: '/v1/santa/rooms/:id/draw', tag: 'santa', summary: 'Qorbobo: the organiser draws (at least 3 members, every wish written, exclusions respected, nobody gifts self); again while drawn and before the reveal = a new round; each member is told privately', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.santaDrawn, errors: { ...idErr, ...E(403, 'NOT_ORGANIZER'), ...E(404, 'NOT_FOUND'), ...E(409, 'NOT_ENOUGH_MEMBERS', 'WISHES_MISSING', 'DRAW_IMPOSSIBLE', 'ROOM_REVEALED') } },
   { method: 'post', path: '/internal/santa/group-rooms', tag: 'internal', summary: 'Qorbobo: the bot\'s /santa in a group: the group\'s open room (made once, a second /santa answers the same room) and the caller as its member (bot, HMAC)', auth: 'hmac', body: SantaGroupBody, status: 200, response: Responses.santaGroup, errors: { ...E(404, 'GROUP_UNKNOWN', 'NOT_FOUND') } },
+  ...SOCIAL_OPS,
 ];
 
 const clean = (s: unknown) => { const { $schema: _drop, ...rest } = s as Record<string, unknown>; return rest; };
