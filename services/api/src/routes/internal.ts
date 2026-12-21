@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
 import { LANGS as BOT_LANGS } from '@archajon/shared';
+import { countPlayers } from '../public-stats.ts';
 import { nextLevelFor } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
@@ -114,8 +115,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
   // ARCHA.57 G2: real players = people with a personal tree (not deleted). The bot shows it only above 1 000 and caches it for 10 minutes.
   app.get('/internal/stats/players', async (c) => {
     await guard(c);
-    const [r] = await sql<{ n: number }[]>`select count(*)::int as n from core.trees where kind = 'personal' and deleted_at is null`;
-    return c.json({ players: r!.n });
+    return c.json({ players: await countPlayers(sql) });
   });
 
   // the bot's /lang and first-message buttons: keeps the language the notifications are rendered in equal to the one the person chose
