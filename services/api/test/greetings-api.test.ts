@@ -57,3 +57,25 @@ describe('a greeting (ideas 16-18)', () => {
     expect((await call(env, 'GET', '/v1/link-letters', { token: taker })).json.received[0]).toMatchObject({ greeting: { reminderRequested: true } });
   });
 });
+
+describe('the bot talks to the same greeting (internal operations)', () => {
+  it('a greeting created by the bot is claimed with its envelope; the reminder is the recipient\'s', async () => {
+    const who = { firstName: 'Writer' };
+    await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'consent', profile: who });
+    await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'age', band: '18plus', profile: who });
+    const made = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'linkCreate', body: TEXT, anonymous: false, profile: who, greeting: { kind: 'mother', name: 'Onajonim', opensNow: false } });
+    expect(made.status).toBe(201);
+    const p = { firstName: 'Taker' };
+    await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'consent', profile: p });
+    await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'age', band: '18plus', profile: p });
+    const claimed = await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'linkClaim', code: made.json.code, profile: p });
+    expect(claimed.json).toMatchObject({ status: 'claimed', greeting: { kind: 'mother', name: 'Onajonim', sender: 'Writer', opensNow: false, reminderRequested: false } });
+    const r = await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'greetingReminder', id: claimed.json.id });
+    expect(r.json).toEqual({ ok: true });
+  });
+
+  it('an anonymous greeting is refused by the bot path too', async () => {
+    const r = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'linkCreate', body: TEXT, anonymous: true, profile: { firstName: 'W' }, greeting: { kind: 'friend', name: 'Do\'stim', opensNow: true } });
+    expect(r.status).toBe(422);
+  });
+});

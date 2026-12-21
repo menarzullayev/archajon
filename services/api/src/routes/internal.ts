@@ -18,6 +18,7 @@ export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
 export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE), referrerId: z.number().int().positive().optional() });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
+const GreetingIn = z.strictObject({ kind: z.enum(['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other']), name: z.string().min(1).max(24), opensNow: z.boolean() });
 const Id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 /** ARCHA.63: what the bot may ask about a person's letters (one door, one op per call; the person is named in the path, the HMAC says the bot is asking). */
 const Profile = z.strictObject({ firstName: z.string().max(200), username: z.string().max(64).optional() });
@@ -29,8 +30,9 @@ export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('block'), letterId: Id, on: z.boolean() }),
   z.strictObject({ op: z.literal('delete'), letterId: Id }),
   // letters by link (migration 0046): the person needs no tree; `profile` creates the account row of someone who never opened the Mini App
-  z.strictObject({ op: z.literal('linkCreate'), body: z.string().trim().min(1).max(2000), anonymous: z.boolean(), profile: Profile }),
+  z.strictObject({ op: z.literal('linkCreate'), body: z.string().trim().min(1).max(2000), anonymous: z.boolean(), profile: Profile, greeting: GreetingIn.optional() }),
   z.strictObject({ op: z.literal('linkClaim'), code: z.string().min(1).max(64), profile: Profile }),
+  z.strictObject({ op: z.literal('greetingReminder'), id: Id }),
   z.strictObject({ op: z.literal('linkList') }),
   // the same terms + age gate the Mini App has, for a person who only ever used the chat: what is missing, accepting the terms, declaring an age band
   z.strictObject({ op: z.literal('gate'), profile: Profile }), z.strictObject({ op: z.literal('consent'), profile: Profile }),
@@ -200,8 +202,15 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       case 'invoice': return c.json(await L.earlyInvoice(deps, uid, b.letterId ?? null), 201);
       case 'block': return c.json(await L.block(deps, uid, b.letterId, b.on));
       case 'delete': return c.json(await L.remove(deps, uid, b.letterId));
-      case 'linkCreate': return c.json(await K.create(deps, uid, b.body, b.anonymous), 201);
-      case 'linkClaim': return c.json(await K.claim(deps, uid, b.code));
+      case 'linkCreate': {
+        if (b.greeting && b.anonymous) return c.json({ error: 'GREETING_NOT_ANONYMOUS' }, 422);
+        return c.json(await K.create(deps, uid, b.body, b.anonymous, b.greeting ?? null), 201);
+      }
+      case 'linkClaim': {
+        const r = await K.claim(deps, uid, b.code);
+        return c.json({ ...r, greeting: await K.greetingInfo(deps, r.id) });
+      }
+      case 'greetingReminder': return c.json(await K.requestReminder(deps, uid, b.id));
       case 'linkList': return c.json(await K.list(deps, uid));
       case 'linkUnlock': return c.json(await K.unlock(deps, uid, b.id));
       case 'linkBlock': return c.json(await K.block(deps, uid, b.id, b.on));

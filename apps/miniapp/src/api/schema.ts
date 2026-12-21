@@ -7851,6 +7851,12 @@ export interface operations {
                         firstName: string;
                         username?: string;
                     };
+                    greeting?: {
+                        /** @enum {string} */
+                        kind: "mother" | "father" | "sweetheart" | "friend" | "teacher" | "other";
+                        name: string;
+                        opensNow: boolean;
+                    };
                 } | {
                     /** @constant */
                     op: "linkClaim";
@@ -7859,6 +7865,10 @@ export interface operations {
                         firstName: string;
                         username?: string;
                     };
+                } | {
+                    /** @constant */
+                    op: "greetingReminder";
+                    id: number;
                 } | {
                     /** @constant */
                     op: "linkList";

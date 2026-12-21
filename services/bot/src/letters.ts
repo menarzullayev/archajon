@@ -1,5 +1,7 @@
 import { fillNamed } from '@archajon/shared';
 import type { Bot, Context } from 'grammy';
+import { cardName } from '@archajon/shared';
+import { defaultName, envelopeText, greetingOf, isGreetingKind, kindButtons, readyTexts, textsView, whenLine, type GreetingKindId } from './greetings.js';
 import { DEFAULT_ZONE, countdown, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
 import { paginate, pagerRow } from './pager.js';
@@ -110,7 +112,7 @@ export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo
 export function linkHomeView(l: Lang, remaining: number, create: Button): View {
   return {
     text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }),
-    buttons: [[{ text: t(l, 'btnLkWrite'), callbackData: 'lk:new' }], [{ text: t(l, 'btnLkMineList'), callbackData: 'lk:l:0' }], [create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]],
+    buttons: [[{ text: t(l, 'btnLkWrite'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], [{ text: t(l, 'btnLkMineList'), callbackData: 'lk:l:0' }], [create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]],
   };
 }
 
@@ -408,6 +410,20 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     const uid = uidOf(ctx);
     try {
       const r = await d.api.linkClaim(uid, code, profileOf(ctx));
+      if (r.greeting) {   // a greeting (ideas 16-18): the envelope, the date, and the reminder for the recipient
+        const g = r.greeting;
+        const z0 = await zone(ctx);
+        const reminderBtn: Button[] = g.opensNow || g.reminderRequested ? [] : [{ text: t(l, 'grRemind'), callbackData: `gr:rm:${r.id}` }];
+        let body = envelopeText(l, { name: g.name ?? '', sender: g.sender });
+        if (g.opensNow) {
+          const mine = (await d.api.linkList(uid).catch(() => null))?.received.find((x) => x.id === r.id);
+          body = `${fillNamed(t(l, 'grOpened'), { sender: g.sender })}\n\n${mine && mine.opened ? mine.body : ''}`;
+        } else {
+          body += `\n\n${fillNamed(t(l, 'grSealed'), { date: dateIn(r.opensAt, z0), tz: z0 ?? DEFAULT_ZONE })}`;
+        }
+        await d.reply(ctx, body.trim(), [...(reminderBtn.length ? [reminderBtn] : []), [{ text: t(l, 'grAgain'), callbackData: 'gr:k' }], [d.open(ctx, t(l, 'btnCreate'))]]);
+        return;
+      }
       const k = (await d.api.linkList(uid).catch(() => null))?.received.findIndex((x) => x.id === r.id) ?? -1;
       const z = await zone(ctx);
       await d.reply(ctx, fill(t(l, r.status === 'claimed' ? 'lkClaimed' : 'lkClaimedAgain'), { date: dateIn(r.opensAt, z), tz: z ?? DEFAULT_ZONE }),
@@ -478,12 +494,117 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   };
 
   // The text of the letter: a plain private message while a draft waits for it. Commands and everything else go on to the other handlers.
+  /** Greetings (ideas 16-18): kind -> name -> text -> when -> the link. The draft holds the step: target 'greet:<kind>' (text = the chosen wish),
+   *  'greetname:<kind>' (the typed name), 'greetown:<kind>' (the person's own text). */
+  const whenView = (l: Lang, kind: GreetingKindId) => ({
+    text: t(l, 'grWhenAsk'),
+    buttons: [[{ text: t(l, 'grWhenNy'), callbackData: `gr:w:${kind}:ny` }], [{ text: t(l, 'grWhenNow'), callbackData: `gr:w:${kind}:now` }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
+  });
+  bot.callbackQuery(/^gr:/, async (ctx) => {
+    const l = d.langOf(ctx);
+    const uid = uidOf(ctx);
+    const [, op, a = '', b = ''] = ctx.callbackQuery.data.split(':');   // gr:<op>:<kind>:<arg>
+    const cancel: Button[] = [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }];
+    let toast: string | undefined;
+    try {
+      if (!ctx.callbackQuery.message || !d.isPrivate(ctx)) return;
+      switch (op) {
+        case 'k': {
+          const gv = await gateFor(ctx, 'gr');
+          if (gv) { await show(ctx, gv); break; }
+          await show(ctx, { text: t(l, 'grKindAsk'), buttons: [...kindButtons(l), cancel] });
+          break;
+        }
+        case 'n': {   // the kind is chosen: the name, pre-filled and editable
+          if (!isGreetingKind(a)) return stale(ctx, l);
+          const name = defaultName(l, a);
+          await d.drafts.begin(uid, `greet:${a}`, name);
+          await show(ctx, { text: fillNamed(t(l, 'grNameAsk'), { name }), buttons: [[{ text: t(l, 'grNameKeep'), callbackData: `gr:t:${a}` }], [{ text: t(l, 'grNameEdit'), callbackData: `gr:e:${a}` }], cancel] });
+          break;
+        }
+        case 'e': {   // a typed name: the next text message is the name
+          if (!isGreetingKind(a)) return stale(ctx, l);
+          await d.drafts.begin(uid, `greetname:${a}`, '');
+          await show(ctx, { text: t(l, 'grNameType'), buttons: [cancel] });
+          break;
+        }
+        case 't': {   // the name is kept: the three ready texts
+          if (!isGreetingKind(a)) return stale(ctx, l);
+          await show(ctx, { ...textsView(l, a), buttons: [...textsView(l, a).buttons, cancel] });
+          break;
+        }
+        case 'x': {   // one of the three ready texts: the when-step
+          const dr = await d.drafts.get(uid);
+          const txt = isGreetingKind(a) ? readyTexts(l, a)[Number(b)] : undefined;
+          if (!isGreetingKind(a) || !txt) return stale(ctx, l);
+          await d.drafts.begin(uid, `greet:${a}`, dr?.name ?? defaultName(l, a));
+          await d.drafts.setText(uid, txt);
+          await show(ctx, whenView(l, a));
+          break;
+        }
+        case 'own': {   // the sender writes the text: the next text message is it
+          if (!isGreetingKind(a)) return stale(ctx, l);
+          const dr = await d.drafts.get(uid);
+          await d.drafts.begin(uid, `greetown:${a}`, dr?.name ?? defaultName(l, a));
+          await show(ctx, { text: t(l, 'grOwnAsk'), buttons: [cancel] });
+          break;
+        }
+        case 'w': {   // now or the New Year: the greeting is created and its link is shown
+          const dr = await d.drafts.get(uid);
+          const kind = dr?.target.startsWith('greet:') ? dr.target.slice(6) : '';
+          if (!isGreetingKind(kind) || !dr?.text) return stale(ctx, l);
+          try {
+            const r = await d.api.linkCreate(uid, dr.text, false, profileOf(ctx), greetingOf(kind, dr.name, b === 'now'));
+            await d.drafts.clear(uid);
+            const link = `${d.botLink}?start=mk_${r.code}`;
+            await show(ctx, {
+              text: fillNamed(t(l, 'grReady'), { when: whenLine(l, b === 'now'), link }) + `\n${link}`,
+              buttons: [[{ text: t(l, 'btnLkShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t(l, 'lkShareText'))}` }], [{ text: t(l, 'grAgain'), callbackData: 'gr:k' }], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], backHome(l)],
+            });
+          } catch (e) {
+            await show(ctx, { text: linkErr(l, e), buttons: [backHome(l)] });
+          }
+          break;
+        }
+        case 'rm': {   // the recipient's reminder on a sealed greeting
+          const r = await d.api.greetingReminder(uid, Number(a));
+          if (r.ok) toast = t(l, 'grRemindDone');
+          else toast = t(l, 'tempError');
+          break;
+        }
+        default: return stale(ctx, l);
+      }
+    } catch {
+      toast = t(l, 'tempError');
+    } finally {
+      if (toast) await ctx.answerCallbackQuery({ text: toast }).catch(() => undefined);
+      else await ctx.answerCallbackQuery().catch(() => undefined);
+    }
+  });
+
   bot.on('message:text', async (ctx, next) => {
     if (!d.isPrivate(ctx) || ctx.message.text.startsWith('/')) return next();
     const dr = await d.drafts.get(ctx.from.id).catch(() => null);
     if (!dr) return next();
     const l = d.langOf(ctx);
     const text = ctx.message.text.trim();
+    if (dr.target.startsWith('greetname:')) {   // a typed name (ideas 16-18): the same rule as the card's name
+      const kind = dr.target.slice('greetname:'.length);
+      const nm = cardName(text);
+      if (!nm.ok || !isGreetingKind(kind)) return d.reply(ctx, t(l, 'grNameBad'), cancelRow(l));
+      await d.drafts.begin(ctx.from.id, `greet:${kind}`, nm.name);
+      const tv = textsView(l, kind);
+      return d.reply(ctx, tv.text, [...tv.buttons, [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]]);
+    }
+    if (dr.target.startsWith('greetown:')) {   // the sender's own greeting text: the same rules as a link letter
+      const kind = dr.target.slice('greetown:'.length);
+      const problem = linkLetterProblem(text);
+      if (problem || !isGreetingKind(kind)) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'), cancelRow(l));
+      await d.drafts.begin(ctx.from.id, `greet:${kind}`, dr.name);
+      await d.drafts.setText(ctx.from.id, text);
+      const wv = whenView(l, kind);
+      return d.reply(ctx, wv.text, wv.buttons);
+    }
     if (dr.target === 'link') {   // letter by link: the text is checked here for a friendly answer; the API checks again
       const problem = linkLetterProblem(text);
       if (problem) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'), cancelRow(l));
