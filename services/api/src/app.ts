@@ -45,6 +45,7 @@ import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
 import { registerOrnaments } from './routes/ornaments.ts';
 import { registerShareCards } from './routes/share-cards.ts';
+import { registerExperiments } from './routes/experiments.ts';
 import { registerAvatars } from './routes/avatars.ts';
 
 export const MAX_BODY_BYTES = 64 * 1024;
@@ -307,6 +308,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerTrees(app, deps);
   registerOrnaments(app, deps);
   registerShareCards(app, deps);
+  registerExperiments(app, deps);
   registerAvatars(app, deps);
   registerLetters(app, deps);
   registerLinkLetters(app, deps);

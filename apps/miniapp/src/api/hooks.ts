@@ -26,6 +26,9 @@ export const useGate = (enabled: boolean) => {
 
 export const useMyTree = (enabled: boolean) => useQuery({ ...myTreeQuery(api), enabled });
 export const useMe = (enabled: boolean) => useQuery({ ...meQuery(api), enabled });
+/** B4 item 3: the caller's variant of each active experiment (sticky on the server). */
+export const experimentsQuery = (a: Api) => ({ queryKey: ['experiments'] as const, queryFn: () => unwrap(a.GET('/v1/me/experiments')), staleTime: 10 * 60_000, retry: noRetryOn4xx });
+export const useExperiments = (enabled: boolean) => useQuery({ ...experimentsQuery(api), enabled });
 /** The live feed of the first screen (open before the terms are accepted): new trees and friends milestones of the last 48 h. */
 export const feedQuery = (a: Api) => ({ queryKey: ['feed'] as const, queryFn: () => unwrap(a.GET('/v1/feed/recent')), staleTime: 30_000, retry: noRetryOn4xx });
 export const useFeed = (enabled: boolean) => useQuery({ ...feedQuery(api), enabled });

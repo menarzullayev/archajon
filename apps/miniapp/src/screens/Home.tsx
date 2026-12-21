@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router';
 import { ApiFailure } from '../api/errors.ts';
-import { useBalance, useDaily, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
+import { useBalance, useDaily, useExperiments, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
 import { parseCompatParam } from '../flows/compat.ts';
@@ -44,6 +44,8 @@ export function Home() {
   const gate = useGate(ready);
   const gateOpen = gate.open === true;
   const tree = useMyTree(ready && gateOpen);
+  // B4 item 3, experiment home_share_label: the main share button shows the short or the long label
+  const exp = useExperiments(ready && gateOpen);
   // the inviter of the first screen comes with /v1/me: needed before the terms and when there is no tree yet
   const firstScreen = ready && (gate.open === false || (gateOpen && tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND'));
   const me = useMe(firstScreen);
@@ -119,7 +121,7 @@ export function Home() {
           <Tile name="home.letters-tile" icon="mail" label={t('uiNavLetters')} onClick={() => navigate('/letters')} />
         </div>
         <div className="flex w-full flex-col gap-3 text-start">
-          <div className="flex items-center gap-2"><Button name="home.share-button" variant="accent" icon="share" onClick={() => setSharing(true)}>{t('uiShare')}</Button><IconButton name="home.tree-settings-button" icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
+          <div className="flex items-center gap-2"><Button name="home.share-button" variant="accent" icon="share" onClick={() => setSharing(true)}>{exp.data?.experiments.home_share_label === 'short' ? t('uiShareShort') : t('uiShare')}</Button><IconButton name="home.tree-settings-button" icon="wrench" label={t('uiTreeSettings')} onClick={() => navigate('/tree/settings')} className="shrink-0" /></div>
           <button type="button" onClick={() => navigate('/tasks')} data-testid="home-tasks" data-name="home.tasks-button" className="press flex min-h-14 w-full items-center gap-3 rounded-(--radius-base) bg-surface-2 px-4 py-2 text-start font-semibold">
             <Icon name="star" className="shrink-0 text-accent-text" /><span className="min-w-0 flex-1">{t('uiHomeTasks')}</span>
             {daily.data?.gift.claimable && <Chip name="home.task-gift-chip" icon="bolt" tone="gold">{t('uiTaskGot', { n: daily.data.gift.points })}</Chip>}
