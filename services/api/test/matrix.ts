@@ -44,6 +44,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /internal/santa/group-rooms': { chatId: -9000000000777, organizerId: 1 },
   'put /v1/me/look': { theme: 'night' },
   'put /v1/me/draft-progress': { answered: 4 },
+  'put /v1/me/current-tree': { treeId: '6f1b2d3e-1111-4222-8333-444455556666' },
   'put /v1/me/notification-prefs': { friendAnswers: true },
   'post /internal/group-game/questions': { lang: 'uz', userIds: [1, 2] },
   'post /internal/group-game/reward': { gameId: '0b6f1c1e-3f0e-4c58-9a57-2a0d7c1e9f10', userId: 1, place: 1 },

@@ -31,7 +31,7 @@ describe('wishes box', () => {
     const l = await mine();
     expect(l.status).toBe(200);
     expect(l.json.letters).toHaveLength(1);
-    expect(Object.keys(l.json.letters[0]).sort()).toEqual(['blocked', 'createdAt', 'hintLetter', 'hintWords', 'id', 'opened', 'opensAt', 'self']);
+    expect(Object.keys(l.json.letters[0]).sort()).toEqual(['blocked', 'createdAt', 'hintLetter', 'hintWords', 'id', 'opened', 'opensAt', 'self', 'treeId', 'treeTitle']);
     expect(l.json.letters[0]).toMatchObject({ opened: false, hintLetter: 'Z' });
     expect(l.text).not.toContain(SECRET);
     expect(l.text).not.toContain('authorId');

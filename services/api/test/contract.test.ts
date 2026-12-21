@@ -82,6 +82,8 @@ describe('response contract', () => {
     const create = await hit('post', '/v1/trees', { token: owner, body: { title: 'Archa', topic: 'friends', questions: CORRECT.map((c, i) => ({ questionId: i + 1, correct: c })) } });
     const treeId = create.json.id as string;
     await hit('get', '/v1/trees/me', { token: owner });
+    await hit('get', '/v1/me/trees', { token: owner });
+    await hit('put', '/v1/me/current-tree', { token: owner, body: { treeId } });   // idea 43
     await hit('get', '/v1/trees/:id', { token: guest, path: { id: treeId } });
     await hit('patch', '/v1/trees/:id', { token: owner, path: { id: treeId }, body: { title: 'Archa 2027' } });
     await hit('put', '/v1/trees/:id/visibility', { token: owner, path: { id: treeId }, body: { visibility: 'unlisted' } });

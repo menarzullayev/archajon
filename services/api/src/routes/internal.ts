@@ -67,7 +67,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     if (!Number.isSafeInteger(uid) || uid <= 0) throw new ApiError(400, 'INVALID_ID');
     const [t] = await sql<{ id: string; title: string; owner_id: number; n: number }[]>`
       select t.id, t.title, t.owner_id, t.guess_count::int as n
-      from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
+      from core.trees t where t.id = core.current_tree(${uid})`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // decision 58: the best guesser (the same first slot the owner sees on the tree: best score, then the earliest) and the next level; a hidden name stays hidden (null)
     const [top] = await sql<{ display_name: string; name_hidden: boolean; score: number }[]>`

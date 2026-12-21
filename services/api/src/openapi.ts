@@ -24,7 +24,7 @@ import { NotificationPrefs } from './routes/inbox.ts';
 import { PromoBody, RefundBody, TransferBody } from './routes/billing.ts';
 import { SecretBody } from './routes/secrets.ts';
 import { TaskClaimBody } from './routes/daily.ts';
-import { CreateTree, DraftProgressBody, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
+import { CreateTree, CurrentTree, DraftProgressBody, EditTree, GuessBody, QuestionsQuery, VisibilityBody } from './routes/trees.ts';
 import { VISIBILITIES } from './domain.ts';
 import { DAILY_TASK_CODES, EntriesQuery, REGIONS } from '@archajon/shared';
 
@@ -64,8 +64,8 @@ const deleted = z.object({ deleted: z.boolean() });
 const restored = z.object({ restored: z.boolean() });
 const money = z.object({ balance: z.number().int(), duplicate: z.boolean() });
 const letter = z.union([
-  z.object({ id: z.number().int(), opened: z.literal(true), body: z.string(), authorName: z.string().nullable(), hintLetter: z.string().nullable(), createdAt: date, self: z.boolean(), blocked: z.boolean() }),
-  z.object({ id: z.number().int(), opened: z.literal(false), hintLetter: z.string().nullable(), hintWords: z.array(z.string()), createdAt: date, opensAt: date, self: z.boolean(), blocked: z.boolean() }),
+  z.object({ id: z.number().int(), treeId, treeTitle: z.string(), opened: z.literal(true), body: z.string(), authorName: z.string().nullable(), hintLetter: z.string().nullable(), createdAt: date, self: z.boolean(), blocked: z.boolean() }),
+  z.object({ id: z.number().int(), treeId, treeTitle: z.string(), opened: z.literal(false), hintLetter: z.string().nullable(), hintWords: z.array(z.string()), createdAt: date, opensAt: date, self: z.boolean(), blocked: z.boolean() }),
 ]);
 const limits = z.object({ dailyLimit: z.number().int(), usedToday: z.number().int(), remaining: z.number().int(), perTree: z.number().int(), resetsAt: date, pro: z.boolean() });
 const invoiceLink = z.object({ invoiceId: z.string(), link: z.string(), stars: z.number().int(), expiresAt: z.string() });
@@ -101,6 +101,8 @@ export const Responses = {
   compatAnswered: z.object({ finished: z.boolean() }),
   exportSent: z.object({ sent: z.literal(true) }),
   tree,
+  myTrees: z.object({ trees: z.array(z.object({ id: treeId, title: z.string(), topic: z.string(), level: z.string(), visibility: z.enum(VISIBILITIES), guessCount: z.number().int(), createdAt: date, current: z.boolean() })) }),
+  currentTree: z.object({ id: treeId }),
   treeEdited: z.object({ id: treeId, title: z.string() }),
   treeVisibility: z.object({ id: treeId, visibility: z.enum(VISIBILITIES) }),
   quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()), emojis: z.array(z.string()).nullable() })) }),
@@ -296,6 +298,8 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
   { method: 'post', path: '/v1/trees', tag: 'trees', summary: 'Create the caller\'s personal tree', auth: 'session', body: CreateTree, status: 201, response: Responses.treeCreated,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'UNKNOWN_QUESTION'), ...E(409, 'TREE_EXISTS') } },
+  { method: 'get', path: '/v1/me/trees', tag: 'trees', summary: 'The caller\'s personal trees, oldest first ("Archalarim"); empty without one', auth: 'session', status: 200, response: Responses.myTrees },
+  { method: 'put', path: '/v1/me/current-tree', tag: 'trees', summary: 'The tree /v1/trees/me shows; 404 for a tree that is not the caller\'s', auth: 'session', status: 200, body: CurrentTree, response: Responses.currentTree, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/trees/me', tag: 'trees', summary: 'The caller\'s own tree', auth: 'session', status: 200, response: Responses.tree, errors: E(404, 'NOT_FOUND') },
   { method: 'get', path: '/v1/trees/:id', tag: 'trees', summary: 'Public tree view', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.tree, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'patch', path: '/v1/trees/:id', tag: 'trees', summary: 'Rename the caller\'s tree', auth: 'session', params: { id: 'uuid' }, body: EditTree, status: 200, response: Responses.treeEdited,

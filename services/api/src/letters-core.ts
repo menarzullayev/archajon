@@ -89,27 +89,28 @@ export async function writeLetter(d: Deps, uid: number, treeId: string, body: st
 
 /** The owner's box (ARCHA.19 + 63): the body only from the moment the letter is open (SQL clock), early words are computed here. */
 export async function inbox(d: Deps, uid: number) {
-  const [t0] = await d.sql<{ id: string }[]>`select id from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
-  if (!t0) throw new ApiError(404, 'NOT_FOUND');
-  const rows = await d.sql<{ id: number; hint_letter: string | null; created_at: Date; opens_at: Date; opened: boolean; self_letter: boolean; early: boolean; body: string | null; src: string | null; author_name: string | null; name_hidden: boolean | null; blocked: boolean }[]>`
-    select l.id, l.hint_letter, l.created_at, l.opens_at, l.self_letter, core.letter_is_open(l.id) as opened,
+  const [t0] = await d.sql<{ id: string | null }[]>`select core.current_tree(${uid}) as id`;
+  if (!t0?.id) throw new ApiError(404, 'NOT_FOUND');
+  const rows = await d.sql<{ id: number; tree_id: string; tree_title: string; hint_letter: string | null; created_at: Date; opens_at: Date; opened: boolean; self_letter: boolean; early: boolean; body: string | null; src: string | null; author_name: string | null; name_hidden: boolean | null; blocked: boolean }[]>`
+    select l.id, l.tree_id, t.title as tree_title, l.hint_letter, l.created_at, l.opens_at, l.self_letter, core.letter_is_open(l.id) as opened,
            exists (select 1 from core.letter_unlocks k where k.letter_id = l.id) as early,
            case when core.letter_is_open(l.id) then l.body end as body,
            case when not core.letter_is_open(l.id) and not l.self_letter then l.body end as src,
            case when core.letter_is_open(l.id) then coalesce(g.display_name, u.first_name) end as author_name, g.name_hidden,
            exists (select 1 from core.user_blocks b where b.blocker = ${uid} and b.blocked = l.author_id) as blocked
     from core.letters l
+    join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null   -- one box for all of the person's trees
     left join core.guesses g on g.tree_id = l.tree_id and g.guesser_id = l.author_id and g.deleted_at is null
     join core.users u on u.id = l.author_id
-    where l.tree_id = ${t0.id} and l.deleted_at is null
+    where l.deleted_at is null
     order by l.created_at, l.id limit 500`;
   const anon = rows.some((r) => r.opened && r.name_hidden) ? await anonLabel(d.sql, uid) : '';
   const now = d.now();
   return {
     letters: rows.map((r) =>
       r.opened
-        ? { id: r.id, opened: true, body: r.body, authorName: r.self_letter ? null : r.name_hidden ? anon : r.author_name, hintLetter: r.hint_letter, createdAt: r.created_at, self: r.self_letter, blocked: r.blocked }
-        : { id: r.id, opened: false, hintLetter: r.hint_letter, hintWords: hintWords(r.src ?? '', r.id, r.created_at, now), createdAt: r.created_at, opensAt: r.opens_at, self: r.self_letter, blocked: r.blocked },
+        ? { id: r.id, treeId: r.tree_id, treeTitle: r.tree_title, opened: true, body: r.body, authorName: r.self_letter ? null : r.name_hidden ? anon : r.author_name, hintLetter: r.hint_letter, createdAt: r.created_at, self: r.self_letter, blocked: r.blocked }
+        : { id: r.id, treeId: r.tree_id, treeTitle: r.tree_title, opened: false, hintLetter: r.hint_letter, hintWords: hintWords(r.src ?? '', r.id, r.created_at, now), createdAt: r.created_at, opensAt: r.opens_at, self: r.self_letter, blocked: r.blocked },
     ),
   };
 }
@@ -134,7 +135,7 @@ type State = 'none' | 'waiting' | 'openingDay' | 'opened';
 /** M2: everything the chat status message needs, in one call. The owner's own tree; hasTree=false when there is none yet. */
 export async function status(d: Deps, uid: number) {
   const [t0] = await d.sql<{ id: string; tz: string }[]>`
-    select t.id, coalesce(u.timezone, 'Asia/Tashkent') as tz from core.trees t join core.users u on u.id = t.owner_id where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
+    select t.id, coalesce(u.timezone, 'Asia/Tashkent') as tz from core.trees t join core.users u on u.id = t.owner_id where t.id = core.current_tree(${uid})`;
   const lim = await usage(d, uid, null);
   if (!t0) return { hasTree: false, state: 'none' as State, total: 0, opened: 0, closed: 0, treeId: null, opensAt: null, selfOpensAt: null, latestHint: null, limits: limitsOf(lim) };
   const [c] = await d.sql<{ total: number; opened: number; today: number; next: Date; self_opens: Date; first_closed: Date | null }[]>`
@@ -143,10 +144,10 @@ export async function status(d: Deps, uid: number) {
            count(*) filter (where l.opens_at <= now() and l.opens_at > now() - interval '24 hours' and not l.self_letter)::int as today,
            core.next_new_year(${t0.tz}, now()) as next, core.next_new_year(${t0.tz}, core.next_new_year(${t0.tz}, now())) as self_opens,
            min(l.opens_at) filter (where not core.letter_is_open(l.id) and not l.self_letter) as first_closed
-    from core.letters l where l.tree_id = ${t0.id} and l.deleted_at is null`;
+    from core.letters l join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null where l.deleted_at is null`;
   const [h] = await d.sql<{ id: number; hint_letter: string | null; created_at: Date; src: string | null }[]>`
-    select l.id, l.hint_letter, l.created_at, case when not l.self_letter then l.body end as src from core.letters l
-    where l.tree_id = ${t0.id} and l.deleted_at is null and not core.letter_is_open(l.id) and not l.self_letter order by l.created_at desc, l.id desc limit 1`;
+    select l.id, l.hint_letter, l.created_at, case when not l.self_letter then l.body end as src from core.letters l join core.trees t on t.id = l.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null
+    where l.deleted_at is null and not core.letter_is_open(l.id) and not l.self_letter order by l.created_at desc, l.id desc limit 1`;
   const state: State = c!.total === 0 ? 'none' : c!.today > 0 ? 'openingDay' : c!.opened > 0 ? 'opened' : 'waiting';
   return {
     hasTree: true, state, total: c!.total, opened: c!.opened, closed: c!.total - c!.opened, treeId: t0.id,
@@ -161,7 +162,7 @@ const limitsOf = (u: Usage) => ({ dailyLimit: u.limit, usedToday: u.total, remai
 export async function targets(d: Deps, uid: number) {
   const rows = await d.sql<{ tree_id: string; name: string | null; at: Date }[]>`
     select x.tree_id, x.name, max(x.at) as at from (
-      select t.id as tree_id, case when coalesce(us.show_name_publicly, true) then u.first_name end as name, g.created_at as at
+      select core.current_tree(t.owner_id) as tree_id, case when coalesce(us.show_name_publicly, true) then u.first_name end as name, g.created_at as at
         from core.guesses g join core.trees t on t.id = g.tree_id and t.kind = 'personal' and t.deleted_at is null
         join core.users u on u.id = t.owner_id and u.deleted_at is null left join core.user_settings us on us.user_id = t.owner_id
        where g.guesser_id = ${uid} and g.deleted_at is null and t.owner_id <> ${uid}
@@ -169,12 +170,12 @@ export async function targets(d: Deps, uid: number) {
       select t2.id, case when coalesce(us.show_name_publicly, true) then u.first_name end, g.created_at
         from core.guesses g join core.trees t on t.id = g.tree_id and t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null
         join core.users u on u.id = g.guesser_id and u.deleted_at is null left join core.user_settings us on us.user_id = g.guesser_id
-        join core.trees t2 on t2.owner_id = g.guesser_id and t2.kind = 'personal' and t2.deleted_at is null
+        join core.trees t2 on t2.id = core.current_tree(g.guesser_id)
        where g.deleted_at is null and g.guesser_id <> ${uid}
     ) x
     where not exists (select 1 from core.user_blocks b join core.trees tt on tt.id = x.tree_id where b.blocker = tt.owner_id and b.blocked = ${uid})
     group by x.tree_id, x.name order by max(x.at) desc limit 8`;
-  const [own] = await d.sql<{ id: string }[]>`select id from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
+  const [own] = await d.sql<{ id: string | null }[]>`select core.current_tree(${uid}) as id`;
   return { targets: rows.map((r) => ({ treeId: r.tree_id, name: r.name })), ownTreeId: own?.id ?? null };
 }
 

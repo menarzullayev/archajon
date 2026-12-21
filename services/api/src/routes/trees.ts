@@ -36,6 +36,7 @@ export const CreateTree = z
 /** Decision 56: how many of the 10 questions the person has answered so far in the tree they are creating (the one number the bot's /start needs). */
 export const DraftProgressBody = z.strictObject({ answered: z.number().int().min(0).max(QUESTIONS_PER_TREE) });
 export const VisibilityBody = z.strictObject({ visibility: z.enum(VISIBILITIES) });
+export const CurrentTree = z.strictObject({ treeId: z.uuid() });
 export const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
 
 export const QuestionsQuery = z.object({
@@ -160,7 +161,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       const [tree] = await tx<{ id: string }[]>`
         insert into core.trees (owner_id, title, topic, visibility) values (${uid}, ${b.title}, ${b.topic}, ${b.visibility ?? 'link'})
         on conflict do nothing returning id`;
-      // trees_one_personal_per_user (partial UNIQUE) is the single source of truth for "one tree per user"
+      // the partial UNIQUE indexes decide: today one tree per person (trees_one_personal_per_user), later one per topic (trees_one_per_topic, migration 0101)
       if (!tree) throw new ApiError(409, 'TREE_EXISTS');
 
       if (refs.length > 0) {
@@ -209,9 +210,30 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const uid = c.get('userId');
     const [t] = await sql<TreeRow[]>`
       select ${TREE_SELECT(sql)} from core.trees t join core.users u on u.id = t.owner_id
-      where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
+      where t.id = core.current_tree(${uid})`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     return c.json(await treeView(sql, t, uid));
+  });
+
+  // idea 43, "Archalarim": every personal tree of the caller, oldest first; `current` is the one /v1/trees/me shows
+  app.get('/v1/me/trees', async (c) => {
+    const uid = c.get('userId');
+    const rows = await sql<{ id: string; title: string; topic: string; level: string; visibility: string; created_at: Date; n: number; current: boolean }[]>`
+      select t.id, t.title, t.topic, t.level, t.visibility, t.created_at, (case when core.synthetic_visible() then t.guess_count else t.real_guess_count end)::int as n, t.id = core.current_tree(${uid}) as current
+      from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null order by t.created_at, t.id`;
+    return c.json({ trees: rows.map((t) => ({ id: t.id, title: t.title, topic: t.topic, level: t.level, visibility: t.visibility, guessCount: t.n, createdAt: t.created_at, current: t.current })) });
+  });
+
+  app.put('/v1/me/current-tree', async (c) => {
+    const uid = c.get('userId');
+    const b = await parseBody(c, CurrentTree);
+    const [ok] = await sql<{ id: string }[]>`
+      insert into core.user_settings(user_id, language, current_tree_id)
+        select u.id, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz'), t.id
+          from core.users u join core.trees t on t.owner_id = u.id and t.id = ${b.treeId} and t.kind = 'personal' and t.deleted_at is null where u.id = ${uid}
+      on conflict (user_id) do update set current_tree_id = excluded.current_tree_id, updated_at = now() returning current_tree_id as id`;
+    if (!ok) throw new ApiError(404, 'NOT_FOUND');   // someone else's tree and a missing one look the same
+    return c.json({ id: ok.id });
   });
 
   app.get('/v1/trees/:id', async (c) => {
