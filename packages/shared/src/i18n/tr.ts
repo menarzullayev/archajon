@@ -2,6 +2,7 @@ import type { Key } from './uz.js';
 
 export const tr: Record<Key, string> = {
   nGuessReceivedShort: "🎄 Bir arkadaşın ağacını yanıtladı: {score}/10!",
+  nYourTurn: '🎄 {name} kendi ağacını yaptı! Sıra sende, ona cevap ver.', btnYourTurn: '🎯 Cevapla',
   btnPtsSendBal: "🎁 Puan gönder (bakiye: {n})",
   intakeSwitched: "«{prev}» isteği kapatıldı. Şu an aktif: «{now}».",
   topicSupport: "Destek",

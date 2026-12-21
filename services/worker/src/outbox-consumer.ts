@@ -42,6 +42,24 @@ async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => 
   await alertOwner(d.alert ?? {}, `job_failed:${kind}`, `AI ish xato bilan tugadi: ${kind}`, { severity: 'degraded', service: 'ai_job', detail: `${kind} · ${refundNote}` });
 }
 
+/**
+ * ARCHA.28 "your turn": a friend makes their FIRST tree. The owner of the first tree they answered (named answers only) gets one push
+ * that invites them to answer the new tree. An anonymous answer never triggers it, so the push cannot reveal that person.
+ */
+export async function yourTurn(q: (schema: Schema, sql: string, params: unknown[]) => Promise<Record<string, unknown>[]>, creatorId: number, treeId: string): Promise<void> {
+  const [own] = await q('core', 'select count(*)::int as n from core.trees where owner_id = $1', [creatorId]);
+  if (Number(own?.['n'] ?? 0) !== 1) return;
+  const [g] = await q('core', `select t.owner_id::bigint as owner_id, g.display_name as name from core.guesses g
+    join core.trees t on t.id = g.tree_id
+    where g.guesser_id = $1 and g.deleted_at is null and g.name_hidden = false and t.owner_id <> $1
+    order by g.created_at, g.id limit 1`, [creatorId]);
+  if (!g) return;
+  const ownerId = Number(g['owner_id']);
+  const [muted] = await q('core', 'select core.push_muted($1::bigint, $2, false) as m', [ownerId, 'your_turn']);
+  if (muted?.['m'] === true) return;
+  await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [ownerId, 'your_turn', JSON.stringify({ treeId, name: String(g['name']) }), `your_turn:${ownerId}:${treeId}`]);
+}
+
 export function outboxHandler(source: Schema, port: MaintenancePort, deps: OutboxDeps = {}) {
   const q = (schema: Schema, sql: string, params: unknown[]) => port.query(schema, sql, params);
   return async (e: OutboxEvent): Promise<void> => {
@@ -55,6 +73,7 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
       // FLOWS-1 (option A): first_tree. The row is idempotent; ledger.pay_rewards pays it (key ach:<user>:<code>)
       const t = EventSchemas['tree.created.v1'].parse(e.payload);
       await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, null)', [e.topic, t.ownerId, t.treeId]);
+      await yourTurn(q, t.ownerId, t.treeId);
     } else if (source === 'core' && e.topic === 'guess.submitted.v1') {
       const g = EventSchemas['guess.submitted.v1'].parse(e.payload);
       await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, $4::bigint)', [e.topic, g.ownerId, g.treeId, g.guesserId]);

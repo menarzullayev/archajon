@@ -24,7 +24,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
-  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
+  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'your_turn', 'broadcast', 'admin_alert',
   'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done', 'secret_revealed',
 ];
 
@@ -65,6 +65,12 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
         ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{n}', String(count))
         : t(l, 'nGuessReceivedShort').replace('{score}', String(score));
       return { text, buttons: open(t(l, 'btnOpen')) };
+    }
+    // ARCHA.28: the friend (a named answerer) made their first tree; the button opens that tree to be answered. Only named answers reach here.
+    case 'your_turn': {
+      const tree = typeof p['treeId'] === 'string' && ORDER_ID.test(p['treeId']) ? p['treeId'] : null;
+      const name = String(p['name'] ?? '').slice(0, 32);
+      return { text: t(l, 'nYourTurn').replace('{name}', name), buttons: open(t(l, 'btnYourTurn'), tree ? `tree_${tree}` : undefined) };
     }
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest); 55a: with a button

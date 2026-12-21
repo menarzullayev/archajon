@@ -2,6 +2,7 @@ import type { Key } from './uz.js';
 
 export const ar: Record<Key, string> = {
   nGuessReceivedShort: "🎄 أجاب صديق على شجرتك: {score}/10!",
+  nYourTurn: '🎄 {name} صنع شجرته الخاصة! دورك الآن للإجابة.', btnYourTurn: '🎯 أجب',
   btnPtsSendBal: "🎁 أرسل نقاطًا (الرصيد: {n})",
   intakeSwitched: "أُغلق طلب «{prev}». النشط الآن: «{now}».",
   topicSupport: "الدعم",

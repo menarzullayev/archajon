@@ -1,6 +1,7 @@
 /** Uzbek (Latin): the default language and the source of every key. */
 export const uz = {
   nGuessReceivedShort: "🎄 Do'sting archangga javob berdi: {score}/10!",
+  nYourTurn: "🎄 {name} o'z archasini yasadi! Endi navbat sende, unga javob ber.", btnYourTurn: '🎯 Javob berish',
   btnPtsSendBal: "🎁 Ball yuborish ({n} ball)",
   intakeSwitched: "«{prev}» so'rovi yopildi. Hozir faol: «{now}».",
   topicSupport: "Yordam",
