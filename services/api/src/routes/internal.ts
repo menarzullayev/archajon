@@ -71,7 +71,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     // decision 58: the best guesser (the same first slot the owner sees on the tree: best score, then the earliest) and the next level; a hidden name stays hidden (null)
     const [top] = await sql<{ display_name: string; name_hidden: boolean; score: number }[]>`
-      select display_name, name_hidden, score::int as score from core.guesses where tree_id = ${t.id} and deleted_at is null order by score desc, created_at, id limit 1`;
+      select display_name, name_hidden, score::int as score from core.guesses where tree_id = ${t.id} and deleted_at is null and (core.synthetic_visible() or guesser_id < 9000000000000) order by score desc, created_at, id limit 1`;
     return c.json({ ...summary(t), top: top ? { name: top.name_hidden ? null : top.display_name, score: top.score } : null, next: nextLevelFor(t.n) });
   });
 

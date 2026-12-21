@@ -61,9 +61,10 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     select g.id, g.display_name, g.name_hidden, g.score::int as score, (row_number() over (order by g.score desc, g.created_at, g.id) - 1)::int as slot,
            coalesce(us.hide_photo, false) as hide_photo, o.slot as placed_slot, o.branch as placed_branch, o.color as placed_color
     from core.guesses g left join core.user_settings us on us.user_id = g.guesser_id left join core.tree_ornaments o on o.guess_id = g.id
-    where g.tree_id = ${t.id} and g.deleted_at is null
+    where g.tree_id = ${t.id} and g.deleted_at is null and (core.synthetic_visible() or g.guesser_id < 9000000000000)
     order by g.score desc, g.created_at, g.id limit ${MAX_ORNAMENTS_IN_TREE_VIEW}`;
-  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select guess_count as n from core.trees where id = ${t.id}`;   // exact counter (0064)
+  // real answers only (0090): a load-test person is not an answer a real owner sees
+  const [{ n } = { n: 0 }] = await sql<{ n: number }[]>`select case when core.synthetic_visible() then guess_count else real_guess_count end as n from core.trees where id = ${t.id}`;
   const anon = ornaments.some((o) => o.name_hidden) ? await anonLabel(sql, viewerId) : '';
   return {
     id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,

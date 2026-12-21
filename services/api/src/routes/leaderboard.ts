@@ -45,7 +45,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     // served by guesses_tree_score_idx (tree_id, score desc, created_at); one row more than asked tells whether a next page exists
     const rows = await sql<{ id: number; display_name: string; name_hidden: boolean; score: number; created_at: Date; ts: string }[]>`
       select id, display_name, name_hidden, score::int as score, created_at, created_at::text as ts from core.guesses
-      where tree_id = ${id} and deleted_at is null
+      where tree_id = ${id} and deleted_at is null and (core.synthetic_visible() or guesser_id < 9000000000000)
         and (${cur === null} or score < ${cur?.[0] ?? 0} or (score = ${cur?.[0] ?? 0} and (created_at, id) > (${cur?.[1] ?? '1970-01-01'}::timestamptz, ${cur?.[2] ?? 0})))
       order by score desc, created_at, id limit ${q.limit + 1} offset ${cur === null ? q.offset : 0}`;
     const page = rows.slice(0, q.limit);
