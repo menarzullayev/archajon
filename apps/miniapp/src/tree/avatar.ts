@@ -155,3 +155,23 @@ export function letterTexture(label: string, size = 128): THREE.CanvasTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+/** An answer's ornament: an emoji on a dark glass ball with a gold rim (on the gold ball the glow washes its colours out). */
+export function glyphTexture(glyph: string, size = 128): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const tex = new THREE.CanvasTexture(canvas);
+  const ctx = canvas.getContext('2d') as CanvasRenderingContext2D | null;
+  if (ctx) {
+    const c = size / 2;
+    const glass = ctx.createRadialGradient(c * 0.7, c * 0.6, size * 0.04, c, c, c);
+    glass.addColorStop(0, '#1d6a66'); glass.addColorStop(0.6, '#0a3a39'); glass.addColorStop(1, '#04201f');
+    ctx.fillStyle = glass; ctx.beginPath(); ctx.arc(c, c, c - 1, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = size * 0.06; ctx.strokeStyle = '#fdbb41'; ctx.beginPath(); ctx.arc(c, c, c - size * 0.035, 0, Math.PI * 2); ctx.stroke();
+    ctx.font = `${Math.round(size * 0.58)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff'; ctx.fillText(glyph, c, c + size * 0.04);
+  }
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}

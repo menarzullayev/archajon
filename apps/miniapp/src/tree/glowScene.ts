@@ -7,11 +7,11 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { dressFor, friendSlots, hangingOrder, placesFor, type CelebrateTier, type Friend } from './tiers.ts';
+import { dressFor, friendSlots, hangingOrder, placesFor, type CelebrateTier, type Friend, type Spot } from './tiers.ts';
 import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
 import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
 import { layoutLabels, type BallLabel } from './labelLayout.ts';
-import { letterTexture, loadFriendAvatar } from './avatar.ts';
+import { glyphTexture, letterTexture, loadFriendAvatar } from './avatar.ts';
 
 export type { Quality };
 
@@ -132,8 +132,6 @@ export function ornamentSlots(n: number): THREE.Vector3[] {
 export interface GlowScene {
   /** The friends on the tree (any order): newcomers fly in from below, the rest move to their place by score. */
   setFriends(friends: readonly Friend[]): void;
-  /** Stars lit on the tree while it is being made: one per answered question (owner decision 28). */
-  setStars(n: number): void;
   /** The gold ribbon under the star; none when empty. */
   setRibbon(text: string | undefined): void;
   /** The accessible name of every empty "?" place. */
@@ -292,7 +290,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     photo: string | null; hidden: boolean; rimFrac: number;
     face: THREE.Sprite; faceMat: THREE.SpriteMaterial; avatarTex: THREE.Texture | null; avatarSeq: number;
     letter: THREE.Sprite | null; letterMat: THREE.SpriteMaterial | null; letterTex: THREE.Texture | null;
-    fullW: number; fullH: number; shortW: number; shortH: number; measuredDensity: number; faceKind: string;
+    fullW: number; fullH: number; shortW: number; shortH: number; measuredDensity: number; faceKind: string; glyph: string | undefined; quiet: boolean;
   }
   const hung = new Map<string, Hung>();
   const disposeHung = (h: Hung): void => {
@@ -315,12 +313,13 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const applyAvatar = (h: Hung, f: Friend, force = false): void => {
     const photo = f.photo ?? null; const hidden = f.hidden === true;
     const rimFrac = 2 / ballOuterPx(densityOf(friendCount));
-    if (!force && h.photo === photo && h.hidden === hidden && h.rimFrac === rimFrac) return;
-    h.photo = photo; h.hidden = hidden; h.rimFrac = rimFrac;
+    if (!force && h.photo === photo && h.hidden === hidden && h.rimFrac === rimFrac && h.glyph === f.glyph) return;
+    h.glyph = f.glyph; h.photo = photo; h.hidden = hidden; h.rimFrac = rimFrac;
     const seq = ++h.avatarSeq;
     h.faceMat.map = null; h.faceMat.needsUpdate = true;
     if (h.avatarTex) { h.avatarTex.dispose(); h.avatarTex = null; }
     setLetter(h, f.label);
+    if (f.glyph) { h.avatarTex = glyphTexture(f.glyph); h.faceMat.map = h.avatarTex; return; }
     if (hidden || !photo) return;
     // weak devices still show photos, at 64 px; the scene is never blocked by the request
     void loadFriendAvatar({ photo, hidden: false }, { size: Q.low ? 64 : 128, rim: rimFrac }).then((tex) => {
@@ -360,7 +359,10 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     placeLabel = label;
     glass.forEach((g) => { if (label) g.el.setAttribute('aria-label', label); else g.el.removeAttribute('aria-label'); });
   };
+  const onFront = ({ f, a }: Spot): THREE.Vector3 => { const r = radiusAt(f) * 1.02 + 0.05; return new THREE.Vector3(Math.sin(a) * r, f * H + 0.35, Math.cos(a) * r); };
+  let sways = false;   // balls on fixed front spots: the tree must not carry them to the back
   const setFriends = (list: readonly Friend[], first = false): void => {
+    sways = list.some((f) => f.spot);
     const order = hangingOrder(list);
     friendCount = list.length;
     layoutDirty = true;
@@ -373,11 +375,13 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     const slots = friendSlots(order.length, places.length);
     taken = new Set(slots);
     order.forEach((f, i) => {
-      const target = places[slots[i]!]!.clone();
+      const target = f.spot ? onFront(f.spot) : places[slots[i]!]!.clone();
       const h = hung.get(f.key);
       if (h) {
         h.target = target;
         if (h.label !== f.label) { h.label = f.label; h.el.querySelector('b')!.textContent = f.label; setLetter(h, f.label); h.measuredDensity = -1; }
+        if (h.glyph !== f.glyph) spawnSparks(h.target);
+        h.quiet = f.quiet === true;
         applyAvatar(h, f);
         layoutDirty = true;
         return;
@@ -400,7 +404,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       const item: Hung = {
         key: f.key, label: f.label, o, orb, base, baseMat, el, anchor, from, t0: clock.elapsedTime + delay, landed: false, target, phase: Math.random() * 6.28,
         photo: null, hidden: false, rimFrac: 0, face, faceMat, avatarTex: null, avatarSeq: 0, letter: null, letterMat: null, letterTex: null,
-        fullW: 0, fullH: 0, shortW: 0, shortH: 0, measuredDensity: -1, faceKind: '',
+        fullW: 0, fullH: 0, shortW: 0, shortH: 0, measuredDensity: -1, faceKind: '', glyph: f.glyph, quiet: f.quiet === true,
       };
       hung.set(f.key, item);
       applyAvatar(item, f, true);
@@ -412,28 +416,6 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     void document.fonts.ready.then(() => { hung.forEach((h) => { h.measuredDensity = -1; }); layoutDirty = true; });
   }
-
-  // making the tree (owner decision 28): a gold star lights on the tree for every answered question, with a few sparks
-  const STARS = 10;
-  const starPos = Array.from({ length: STARS }, (_, k) => {
-    const f = 0.12 + ((k + 0.5) / STARS) * 0.7; const a = 0.9 + k * 2.399963; const r = radiusAt(f) * 0.96;
-    return new THREE.Vector3(Math.cos(a) * r, f * H + 0.35, Math.sin(a) * r);
-  });
-  const starSprites = starPos.map((pos) => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: orbTex, color: C.gold, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sp.position.copy(pos); sp.scale.setScalar(0.0001); group.add(sp);
-    return { sp, t0: -1 };
-  });
-  let starsLit = 0;
-  const setStars = (n: number): void => {
-    const want = Math.max(0, Math.min(STARS, n));
-    for (let k = 0; k < STARS; k++) {
-      const s = starSprites[k]!;
-      if (k < want && s.t0 < 0) { s.t0 = clock.elapsedTime + (k >= starsLit ? 0 : -1); if (k >= starsLit) spawnSparks(s.sp.position); }
-      if (k >= want) s.t0 = -1;
-    }
-    starsLit = want;
-  };
 
   let yaw = 0.3; let vel = 0; let dragging = false; let lastX = 0; let idleSince = performance.now();
   const el = renderer.domElement;
@@ -488,6 +470,9 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     // and of the greeting and the title above the tree's band
     const top = opts.frame ? opts.frame.getBoundingClientRect().top - box.top : 0;
     if (top > 0) blocked.push({ x: 0, y: 0, w: lastW, h: top });
+    // and of the panel under it
+    const foot = opts.frame ? opts.frame.getBoundingClientRect().bottom - box.top : lastH;
+    if (foot < lastH) blocked.push({ x: 0, y: foot, w: lastW, h: lastH - foot });
     const density = densityOf(friendCount);
     const maxW = density >= 40 ? 58 : density >= 25 ? 80 : 112;
     const charW = density >= 40 ? 5.4 : density >= 25 ? 6.2 : 7.2;
@@ -501,6 +486,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       if (!Number.isFinite(proj.x) || !Number.isFinite(proj.y)) continue;
       const px = (proj.x * 0.5 + 0.5) * lastW;
       const py = (-proj.y * 0.5 + 0.5) * lastH;
+      if (h.quiet) { blocked.push({ x: px - ballR, y: py - ballR, w: ballR * 2, h: ballR * 2 }); continue; }
       measureLabel(h, density, maxW, charW, fallbackH);
       const rText = ballR.toFixed(2);
       if (h.anchor.dataset.r !== rText) h.anchor.dataset.r = rText;
@@ -794,7 +780,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       dimEl.style.opacity = dim.toFixed(3);
     } else dimEl.style.opacity = '0';
     mats.forEach((m) => { (m.uniforms.uTime as { value: number }).value = t; });
-    if (!dragging) { yaw += vel * dt; vel *= Math.pow(0.04, dt); if (now - idleSince > 1500) yaw += 0.2 * dt; }
+    if (!dragging) { yaw += vel * dt; vel *= Math.pow(0.04, dt); if (sways) yaw += (0.16 * Math.sin(t * 0.6) - yaw) * (1 - Math.pow(0.1, dt)); else if (now - idleSince > 1500) yaw += 0.2 * dt; }
     group.rotation.y = yaw;
     // the star, its burst and the sky decorations light up as the last particles land
     const lit = intro > 0 ? THREE.MathUtils.smoothstep(t, intro * 0.85, intro * 1.1) : 1;
@@ -854,12 +840,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       }
       const kind = h.hidden ? 'anon' : h.faceMat.map ? 'photo' : 'letter';
       if (h.faceKind !== kind) { h.faceKind = kind; h.anchor.dataset.face = kind; }
-      h.el.classList.toggle('hidden', !h.landed || tagsHidden);   // every name label stays visible (owner decision 32) except while the camera moves
-    }
-    for (const s of starSprites) {
-      if (s.t0 < 0) { s.sp.scale.setScalar(0.0001); continue; }
-      const k = Math.min((t - s.t0) / 0.5, 1); const pop = k < 1 ? 1 + Math.sin(k * Math.PI) * 0.6 : 1;
-      s.sp.scale.setScalar(Math.max(0.2 * k * pop * (1 + 0.1 * Math.sin(t * 3 + s.sp.position.x * 5)), 0.0001));
+      h.el.classList.toggle('hidden', !h.landed || h.quiet || tagsHidden);   // every name label stays visible (owner decision 32) except while the camera moves
     }
     for (const g of glass) { const on = lit > 0.95 && !g.covered && front(g.o); g.el.classList.toggle('hidden', !on); g.el.tabIndex = on && opts.onPlace ? 0 : -1; }
     for (let i = sparks.length - 1; i >= 0; i--) {
@@ -988,7 +969,6 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   return {
     setFriends: (list) => setFriends(list),
-    setStars,
     setRibbon,
     setPlaceLabel,
     celebrate,

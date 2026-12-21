@@ -29,7 +29,19 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
     await page.getByRole('radio', { name: 'c' }).click();
     await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click();
   }
-  await expect(page.getByRole('heading', { name: 'Archangga nom ber' })).toBeVisible(); // the name step (Stitch 13); the tree preview moved to the ready screen
+  // the review: every answer is listed, one is changed, and the draft comes back to the review even after a reload
+  await expect(page.getByRole('heading', { name: 'Tekshirib chiq' })).toBeVisible();
+  const rows = page.locator('[data-name="create.review-item-button"]');
+  await expect(rows).toHaveCount(10);
+  await rows.nth(3).click();
+  await expect(page.getByRole('heading', { name: 'Savol 4 / 10' })).toBeFocused();
+  await page.reload();
+  await page.getByRole('button', { name: /^Davom ettirish|Archamni yasash/ }).click();
+  await page.getByRole('radio', { name: 'd' }).click();
+  await page.getByRole('button', { name: 'Tayyor, tekshiruvga qaytish' }).click();
+  await expect(page.locator('[data-name="create.review-item-answer"]').nth(3)).toHaveText('d');
+  await expect(page.getByLabel('Archa nomi')).toHaveValue('Anvar archasi'); // a ready name: the tree is one tap away
+  await page.getByLabel('Archa nomi').fill('');
   await expect(page.getByRole('button', { name: 'Archani yaratish' })).toBeDisabled();
   await page.getByLabel('Archa nomi').fill('Anvarning archasi');
   await page.getByRole('button', { name: 'Archani yaratish' }).click();
@@ -39,7 +51,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   await expect(page.getByRole('heading', { name: 'Anvarning archasi' })).toBeVisible();
   const post = seen.posts.find((p) => p.path === '/v1/trees')!.body as { questions: { questionId: number; correct: number }[] };
   expect(post).toMatchObject({ title: 'Anvarning archasi', topic: 'friends' });
-  expect(post.questions.map((q) => q.correct)).toEqual([1, ...Array(9).fill(2)]);
+  expect(post.questions.map((q) => q.correct)).toEqual([1, 2, 2, 3, 2, 2, 2, 2, 2, 2]);
 });
 
 test('decision 83: home with a saved draft shows "Davom ettirish · 3/10" and opens the saved question', async ({ page }) => {
@@ -135,7 +147,7 @@ test('leaderboard, offline banner, maintenance screen and the loading skeleton',
   await page.goto(`/${launchHash()}`);
   const skeleton = page.getByRole('status', { name: 'Yuklanmoqda…' });
   await expect(skeleton).toBeVisible();
-  expect(await skeleton.locator('div').first().evaluate((el) => getComputedStyle(el).animationName)).toBe('none'); // prefers-reduced-motion
+  await expect(skeleton.locator('div').first()).toHaveCSS('animation-name', 'none'); // prefers-reduced-motion; retried, one skeleton may be replacing another
   await page.getByRole('link', { name: 'Reyting' }).click();
   await expect(page.getByText(/· Sen/)).toBeVisible();
   await context.setOffline(true);

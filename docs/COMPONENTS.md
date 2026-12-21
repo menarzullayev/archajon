@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 640 |
+| text | 646 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1343** |
+| **total** | **1349** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -515,11 +515,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.editor-option-input` | input | apps/miniapp/src/screens/Create.tsx | uiQEditOption |
 | `create.editor-save-button` | button | apps/miniapp/src/screens/Create.tsx | uiQSave |
 | `create.more-label` | text | apps/miniapp/src/screens/Create.tsx | uiQMore |
-| `create.name-back-button` | button | apps/miniapp/src/screens/Create.tsx | uiBack |
 | `create.name-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
-| `create.name-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
-| `create.name-title` | text | apps/miniapp/src/screens/Create.tsx | uiCreateNameTitle |
-| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiDone |
+| `create.next-button` | button | apps/miniapp/src/screens/Create.tsx | uiCheckReturn |
 | `create.own-button` | button | apps/miniapp/src/screens/Create.tsx | uiOwnQuestion |
 | `create.question-body` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.question-card` | text | apps/miniapp/src/screens/Create.tsx |  |
@@ -530,6 +527,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.question-progress` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.question-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
 | `create.question-title` | text | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
+| `create.review-answers-title` | text | apps/miniapp/src/screens/Create.tsx | uiCheckAnswers |
+| `create.review-hint` | text | apps/miniapp/src/screens/Create.tsx | uiCheckHint |
+| `create.review-item-answer` | text | apps/miniapp/src/screens/Create.tsx | uiCheckMissing |
+| `create.review-item-button` | button | apps/miniapp/src/screens/Create.tsx |  |
+| `create.review-item-question` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.review-list` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.review-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.review-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiCheckTitle |
+| `create.review-title` | text | apps/miniapp/src/screens/Create.tsx | uiCheckTitle |
 | `create.shuffle-button` | button | apps/miniapp/src/screens/Create.tsx | uiQShuffle |
 | `create.strip` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.strip-button` | button | apps/miniapp/src/screens/Create.tsx |  |

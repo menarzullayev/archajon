@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import type { Spot } from '../tree/tiers.ts';
 
 /** The avatar's letter: the first character of the name, uppercase; one function for every avatar (decision 84). */
 export const initialOf = (name: string): string => [...name.trim()][0]?.toUpperCase() ?? '?';
@@ -23,11 +24,18 @@ export function baubleSpot(slot: number): { x: number; y: number } {
   return { x: 120 + Math.cos(slot * 2.399963) * half * 0.78, y };
 }
 
+/** The same place as on the 3D tree: height and angle to the side, on the flat silhouette. */
+const frontSpot = ({ f, a }: Spot) => { const y = 275 - f * 240; return { x: 120 + Math.sin(a) * (14 + (y - 52) * 0.52) * 0.85, y }; };
+
 export interface TreeArtProps {
   /** One entry per hung bauble (the slot decides where it hangs). */
   slots?: readonly number[];
   /** Slot -> display name; the initial is printed on the ball (named baubles, Stitch 12). */
   names?: Readonly<Record<number, string>>;
+  /** An emoji on the bauble instead of the first letter. */
+  glyphs?: Readonly<Record<number, string>>;
+  /** A fixed place instead of the slot's own (the person's answers while they make the tree). */
+  spots?: Readonly<Record<number, Spot>>;
   /** Slot that has just arrived: it drops in with a swing. */
   newest?: number | undefined;
   /** Dashed empty bauble rings (the "your tree is waiting" look). */
@@ -39,7 +47,7 @@ export interface TreeArtProps {
   name?: string | undefined;
 }
 
-export function TreeArt({ slots = [], names = {}, newest, placeholders = false, animate = true, className = '', name }: TreeArtProps) {
+export function TreeArt({ slots = [], names = {}, glyphs = {}, spots = {}, newest, placeholders = false, animate = true, className = '', name }: TreeArtProps) {
   const a = animate ? 'grow-in' : '';
   return (
     <svg data-name={name} viewBox="0 0 240 300" aria-hidden className={className}>
@@ -58,13 +66,13 @@ export function TreeArt({ slots = [], names = {}, newest, placeholders = false, 
       </g>
       {placeholders && [0, 1, 2].map((i) => { const s = baubleSpot(i + 3); return <circle key={`p${i}`} cx={s.x} cy={s.y} r="11" fill="none" stroke={i === 1 ? 'var(--c-snow)' : 'var(--c-accent)'} strokeWidth="2.500" strokeDasharray="5 4" className="twinkle" style={css({ '--i': i })} />; })}
       {slots.map((slot, i) => {
-        const s = baubleSpot(slot);
+        const s = spots[slot] ? frontSpot(spots[slot]) : baubleSpot(slot);
         const fresh = slot === newest;
         return (
           <g key={slot} className={animate ? 'bauble-hang' : ''} style={css({ '--i': fresh ? 0 : i })}>
             <g className="bauble-sway" style={css({ '--i': i })}>
               <circle cx={s.x} cy={s.y} r={fresh ? 15 : 13} fill={BAUBLE_FILLS[slot % BAUBLE_FILLS.length]} stroke="var(--c-bg)" strokeOpacity=".35" strokeWidth="1.500" />
-              {names[slot] ? <text x={s.x} y={s.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="var(--font-heading)" fill="var(--c-accent-contrast)" style={{ userSelect: 'none' }}>{[...names[slot]!.trim()][0]?.toUpperCase()}</text> : <circle cx={s.x - 3.500} cy={s.y - 3.500} r="2.800" fill="#fff" opacity=".55" />}
+              {glyphs[slot] ? <text x={s.x} y={s.y + 5.5} textAnchor="middle" fontSize="15" style={{ userSelect: 'none' }}>{glyphs[slot]}</text> : names[slot] ? <text x={s.x} y={s.y + 5} textAnchor="middle" fontSize="14" fontWeight="700" fontFamily="var(--font-heading)" fill="var(--c-accent-contrast)" style={{ userSelect: 'none' }}>{[...names[slot]!.trim()][0]?.toUpperCase()}</text> : <circle cx={s.x - 3.500} cy={s.y - 3.500} r="2.800" fill="#fff" opacity=".55" />}
             </g>
           </g>
         );
