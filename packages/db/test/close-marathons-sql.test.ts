@@ -44,6 +44,11 @@ async function seed(sql: postgres.Sql) {
   // two real friends answer the real tree once each (guesses_one_per_user: a friend answers a tree once)
   await sql`insert into core.guesses(tree_id, guesser_id, display_name, score, answers, created_at) values
     (${real!.id}::uuid, ${FRIEND_A}, 'A', 5, '[]', ${at[0]!.at}), (${real!.id}::uuid, ${FRIEND_B}, 'B', 4, '[]', ${at[0]!.at})`;
+  // the owner's second tree (another topic, 0103): friend A answers it an hour later; A counts once for the owner (0102 first answer)
+  const [real2] = await sql<{ id: string }[]>`insert into core.trees(owner_id, title, topic, visibility, created_at)
+    values (${REAL_OWNER}, 'Real 2', 'family', 'link', ${at[0]!.at}) returning id`;
+  await sql`insert into core.guesses(tree_id, guesser_id, display_name, score, answers, created_at)
+    values (${real2!.id}::uuid, ${FRIEND_A}, 'A', 5, '[]', ${at[0]!.at}::timestamptz + interval '1 hour')`;
   // 2000 synthetic friends answer the synthetic tree: none of them may be ranked or paid
   await sql`insert into core.guesses(tree_id, guesser_id, display_name, score, answers, created_at)
     select ${syn!.id}::uuid, 200000 + g, 'x', 5, '[]', ${at[0]!.at} from generate_series(1, 2000) g`;
