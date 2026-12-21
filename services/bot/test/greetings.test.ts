@@ -22,14 +22,14 @@ describe('greetings (ideas 16-18)', () => {
   it('the kind screen: six kinds, two per row, each one a callback of its own kind', () => {
     const rows = kindButtons('uz');
     expect(rows).toHaveLength(3);
-    expect(rows.flat().map((b) => (b as { callbackData: string }).callbackData)).toEqual(GREETING_KINDS.map((k) => `gr:n:${k}`));
+    expect(rows.flat().map((b) => (b as { callbackData: string }).callbackData)).toEqual(GREETING_KINDS.map((k) => `tb:n:${k}`));
   });
 
   it('the text screen numbers the three texts and offers the three picks and the own text', () => {
     const v = textsView('ru', 'friend');
     for (const [i, x] of readyTexts('ru', 'friend').entries()) expect(v.text).toContain(`${i + 1}. ${x}`);
-    expect(v.buttons[0]!.map((b) => (b as { callbackData: string }).callbackData)).toEqual(['gr:x:friend:0', 'gr:x:friend:1', 'gr:x:friend:2']);
-    expect((v.buttons[1]![0] as { callbackData: string }).callbackData).toBe('gr:own:friend');
+    expect(v.buttons[0]!.map((b) => (b as { callbackData: string }).callbackData)).toEqual(['tb:x:friend:0', 'tb:x:friend:1', 'tb:x:friend:2']);
+    expect((v.buttons[1]![0] as { callbackData: string }).callbackData).toBe('tb:own:friend');
   });
 
   it('the envelope names the recipient and the sender, in the recipient\'s own words', () => {

@@ -29,7 +29,7 @@ export const whenLine = (l: Lang, opensNow: boolean): string => t(l, opensNow ? 
 
 /** Buttons of the kind screen: two per row, then "back". */
 export function kindButtons(l: Lang): Button[][] {
-  const btns: Button[] = GREETING_KINDS.map((k) => ({ text: t(l, `grKind_${k}`), callbackData: `gr:n:${k}` }));
+  const btns: Button[] = GREETING_KINDS.map((k) => ({ text: t(l, `grKind_${k}`), callbackData: `tb:n:${k}` }));
   const rows: Button[][] = [];
   for (let i = 0; i < btns.length; i += 2) rows.push(btns.slice(i, i + 2));
   return rows;
@@ -41,8 +41,8 @@ export function textsView(l: Lang, kind: GreetingKindId): { text: string; button
   return {
     text: `${t(l, 'grTextAsk')}\n\n${texts.map((x, i) => `${i + 1}. ${x}`).join('\n\n')}`,
     buttons: [
-      texts.map((_, i) => ({ text: String(i + 1), callbackData: `gr:x:${kind}:${i}` })),
-      [{ text: t(l, 'grTextOwn'), callbackData: `gr:own:${kind}` }],
+      texts.map((_, i) => ({ text: String(i + 1), callbackData: `tb:x:${kind}:${i}` })),
+      [{ text: t(l, 'grTextOwn'), callbackData: `tb:own:${kind}` }],
     ],
   };
 }

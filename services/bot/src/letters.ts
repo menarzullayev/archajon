@@ -44,7 +44,7 @@ const homeButtons = (l: Lang, back = true): Button[][] => [
   [{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0' }, { text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }],
   [{ text: t(l, 'btnLtSent'), callbackData: 'lt:s:0' }, { text: t(l, 'btnLtShare'), switchInline: '' }],
   [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }],
-  [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }],   // ideas 16-18: a greeting is found from the box, the tree owner's place
+  [{ text: t(l, 'btnGrNew'), callbackData: 'tb:k' }],   // ideas 16-18: a greeting is found from the box, the tree owner's place
   ...(back ? [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] : []),
 ];
 export const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }];
@@ -113,14 +113,14 @@ export function sentView(l: Lang, all: SentLetter[], zone: string | null, pageNo
 export function linkHomeView(l: Lang, remaining: number, create: Button): View {
   return {
     text: fill(t(l, 'lkHome'), { left: fill(t(l, 'ltLeft'), { n: remaining }) }),
-    buttons: [[{ text: t(l, 'btnLkWrite'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], [{ text: t(l, 'btnLkMineList'), callbackData: 'lk:l:0' }], [create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]],
+    buttons: [[{ text: t(l, 'btnLkWrite'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'tb:k' }], [{ text: t(l, 'btnLkMineList'), callbackData: 'lk:l:0' }], [create], [{ text: t(l, 'btnBack'), callbackData: 'how:back' }]],
   };
 }
 
 /** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_ROWS rows across both (pager.ts). */
 export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: LinkSent[] }, zone: string | null, pageNo: number, botLink: string): View {
   const { received, sent } = data;
-  if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
+  if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'tb:k' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
   // one list, one page counter: what came to me first (newest first), then what I wrote (newest first); 10 rows a page across both
   type Entry = { dir: 'in'; x: LinkReceived; k: number } | { dir: 'out'; x: LinkSent; k: number };
   const entries: Entry[] = [
@@ -153,7 +153,7 @@ export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: Li
     if (x.canDelete) dels.push({ text: fill(t(l, 'btnLtDelete'), { k }), callbackData: `lk:d:${x.id}:${page}` });
   }
   const nav = pagerRow(l, page, pages, (p) => `lk:l:${p}`);
-  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...chunk(dels, 5), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], backHome(l)] };
+  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...chunk(dels, 5), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'tb:k' }], backHome(l)] };
 }
 
 /** "Who do you want to write to?": the friends who guessed (10 a page), then "to myself" and back. */
@@ -414,7 +414,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       if (r.greeting) {   // a greeting (ideas 16-18): the envelope, the date, and the reminder for the recipient
         const g = r.greeting;
         const z0 = await zone(ctx);
-        const reminderBtn: Button[] = g.opensNow || g.reminderRequested ? [] : [{ text: t(l, 'grRemind'), callbackData: `gr:rm:${r.id}` }];
+        const reminderBtn: Button[] = g.opensNow || g.reminderRequested ? [] : [{ text: t(l, 'grRemind'), callbackData: `tb:rm:${r.id}` }];
         let body = envelopeText(l, { name: g.name ?? '', sender: g.sender });
         if (g.opensNow) {
           const mine = (await d.api.linkList(uid).catch(() => null))?.received.find((x) => x.id === r.id);
@@ -422,7 +422,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         } else {
           body += `\n\n${fillNamed(t(l, 'grSealed'), { date: dateIn(r.opensAt, z0), tz: z0 ?? DEFAULT_ZONE })}`;
         }
-        await d.reply(ctx, body.trim(), [...(reminderBtn.length ? [reminderBtn] : []), [{ text: t(l, 'grAgain'), callbackData: 'gr:k' }], [d.open(ctx, t(l, 'btnCreate'))]]);
+        await d.reply(ctx, body.trim(), [...(reminderBtn.length ? [reminderBtn] : []), [{ text: t(l, 'grAgain'), callbackData: 'tb:k' }], [d.open(ctx, t(l, 'btnCreate'))]]);
         return;
       }
       const k = (await d.api.linkList(uid).catch(() => null))?.received.findIndex((x) => x.id === r.id) ?? -1;
@@ -499,12 +499,12 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
    *  'greetname:<kind>' (the typed name), 'greetown:<kind>' (the person's own text). */
   const whenView = (l: Lang, kind: GreetingKindId) => ({
     text: t(l, 'grWhenAsk'),
-    buttons: [[{ text: t(l, 'grWhenNy'), callbackData: `gr:w:${kind}:ny` }], [{ text: t(l, 'grWhenNow'), callbackData: `gr:w:${kind}:now` }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
+    buttons: [[{ text: t(l, 'grWhenNy'), callbackData: `tb:w:${kind}:ny` }], [{ text: t(l, 'grWhenNow'), callbackData: `tb:w:${kind}:now` }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
   });
-  bot.callbackQuery(/^gr:/, async (ctx) => {
+  bot.callbackQuery(/^tb:/, async (ctx) => {
     const l = d.langOf(ctx);
     const uid = uidOf(ctx);
-    const [, op, a = '', b = ''] = ctx.callbackQuery.data.split(':');   // gr:<op>:<kind>:<arg>
+    const [, op, a = '', b = ''] = ctx.callbackQuery.data.split(':');   // tb:<op>:<kind>:<arg>
     const cancel: Button[] = [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }];
     let toast: string | undefined;
     try {
@@ -520,7 +520,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           if (!isGreetingKind(a)) return stale(ctx, l);
           const name = defaultName(l, a);
           await d.drafts.begin(uid, `greet:${a}`, name);
-          await show(ctx, { text: fillNamed(t(l, 'grNameAsk'), { name }), buttons: [[{ text: t(l, 'grNameKeep'), callbackData: `gr:t:${a}` }], [{ text: t(l, 'grNameEdit'), callbackData: `gr:e:${a}` }], cancel] });
+          await show(ctx, { text: fillNamed(t(l, 'grNameAsk'), { name }), buttons: [[{ text: t(l, 'grNameKeep'), callbackData: `tb:t:${a}` }], [{ text: t(l, 'grNameEdit'), callbackData: `tb:e:${a}` }], cancel] });
           break;
         }
         case 'e': {   // a typed name: the next text message is the name
@@ -560,7 +560,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
             const link = `${d.botLink}?start=mk_${r.code}`;
             await show(ctx, {
               text: fillNamed(t(l, 'grReady'), { when: whenLine(l, b === 'now'), link }) + `\n${link}`,
-              buttons: [[{ text: t(l, 'btnLkShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t(l, 'lkShareText'))}` }], [{ text: t(l, 'grAgain'), callbackData: 'gr:k' }], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], backHome(l)],
+              buttons: [[{ text: t(l, 'btnLkShare'), url: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(t(l, 'lkShareText'))}` }], [{ text: t(l, 'grAgain'), callbackData: 'tb:k' }], [{ text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }], backHome(l)],
             });
           } catch (e) {
             await show(ctx, { text: linkErr(l, e), buttons: [backHome(l)] });
