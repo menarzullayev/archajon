@@ -9,7 +9,7 @@ import { parseKeyRing } from '@archajon/shared';
 import { DIGEST_WINDOW_MS, initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
 import { alertOwner } from './alerts.js';
 import { clamdEngine } from './clamd.js';
-import { startOutboxLoop } from './outbox-consumer.js';
+import { createOutboxSources, startOutboxLoop } from './outbox-consumer.js';
 import { httpLedgerCredit, httpLedgerRefund } from './rewards.js';
 import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
@@ -62,7 +62,8 @@ const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres
 const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID, credit: env.INTERNAL_HMAC_KEY ? httpLedgerCredit(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, engine });
 scheduler.start();
 // events that need a reaction in another schema: account deletion cascade, guess/job notifications, paid gifts
-const outbox = startOutboxLoop({ port: maintenance, log, deps: { refund: env.INTERNAL_HMAC_KEY ? httpLedgerRefund(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, alert: { botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID } }, sources: (schema) => (schema === 'jobs' || config.maintenanceUrls[schema] ? { schema, tx: (fn) => maintenance.tx(schema, fn) } : null) });
+const outboxSources = createOutboxSources(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
+const outbox = startOutboxLoop({ port: maintenance, log, deps: { refund: env.INTERNAL_HMAC_KEY ? httpLedgerRefund(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, alert: { botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID } }, sources: outboxSources.sources });
 log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
 
 let closing = false;
@@ -75,6 +76,7 @@ async function shutdown(sig: string) {
   outbox.stop();
   await runner.stop();
   await maintenance.close();
+  await outboxSources.close();
   health.close();
   await sql.end({ timeout: 5 });
   process.exit(0);
