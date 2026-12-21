@@ -180,6 +180,11 @@ export function registerCardInternal(app: Hono<AppEnv>, deps: Deps): void {
     }
     const e = await entitlements(uid);
     if (b.kind !== 'card_wish' && b.kind !== 'card_designs' && isPremiumDesign(b.params.design) && !ownedPremiumDesigns(e.items.map((i) => i.id)).includes(b.params.design)) throw new ApiError(403, 'DESIGN_LOCKED');
+    // ARCHA.64 request: a restricted design is not made in the person's country (migration 0078)
+    if (b.kind !== 'card_wish' && b.kind !== 'card_designs' && 'design' in b.params) {
+      const [r] = await sql<{ restricted: boolean }[]>`select core.is_restricted('design', ${String(b.params.design)}, coalesce((select country_code from core.users where id = ${uid}), '*')) as restricted`;
+      if (r?.restricted) throw new ApiError(403, 'CONTENT_RESTRICTED');
+    }
 
     const [lim] = await sql<{ ok: boolean }[]>`select core.hit_rate_limit(${`${b.kind === 'card_image' ? 'cj' : b.kind === 'card_fonts' ? 'cf' : 'cx'}:${uid}`}, 3600, ${b.kind === 'card_image' ? CARD_IMAGES_PER_HOUR : b.kind === 'card_fonts' ? CARD_FONTS_PER_HOUR : CARD_COSTLY_PER_HOUR}) as ok`;
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
