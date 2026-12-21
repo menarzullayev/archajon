@@ -36,6 +36,7 @@
 @source '../ui/Option.tsx';
 @source '../ui/QrCode.tsx';
 @source '../ui/Question.tsx';
+@source '../ui/QuickPick.tsx';
 @source '../ui/ShareSheet.tsx';
 @source '../ui/SheetImpl.tsx';
 @source '../ui/ToastView.tsx';
@@ -93,3 +94,7 @@
 @keyframes gift-flash { 25% { transform: scale(1.7); opacity: 1; } 100% { transform: scale(1.35); opacity: 0.8; } }
 @keyframes gift-lid { 100% { transform: translate(46px, -150px) rotate(38deg); opacity: 0; } }
 @keyframes gift-score { 0% { opacity: 0; transform: translateY(70px) scale(0.3); } 30% { opacity: 1; } 100% { opacity: 1; transform: translateY(-58px) scale(1.35); } }
+
+/* Quick mode (idea 1): the picked picture card pops before the next question opens; reduced motion keeps the static checked card. */
+.quick-card[data-state='checked'] .quick-art { animation: quick-pop 0.32s var(--motion-ease-out); }
+@keyframes quick-pop { 0% { transform: scale(1); } 45% { transform: scale(1.22) rotate(-6deg); } 100% { transform: scale(1); } }

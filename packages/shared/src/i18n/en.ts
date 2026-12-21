@@ -265,6 +265,7 @@ export const en: Record<Key, string> = {
   uiMyTreesCurrent: "Selected now",
   uiMyTreesNew: "Make a new tree",
   uiTopicTaken: "You have it",
+  uiTopicQuick: "Quick", uiTopicDescQuick: "8 questions · 90 seconds", uiQuickHint: "Tap one: the next opens by itself",
   uiTopicPlayful: "Playful",
   uiTopicDescPlayful: "Funny questions about you, an emoji for every answer",
   uiTopicPlayfulYou: "You",

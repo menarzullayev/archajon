@@ -265,6 +265,7 @@ export const ru: Record<Key, string> = {
   uiMyTreesCurrent: "Сейчас выбрана",
   uiMyTreesNew: "Сделать новую ёлку",
   uiTopicTaken: "Уже есть",
+  uiTopicQuick: "Быстрый", uiTopicDescQuick: "8 вопросов · 90 секунд", uiQuickHint: "Нажми на одну — следующий откроется сам",
   uiTopicPlayful: "С юмором",
   uiTopicDescPlayful: "Забавные вопросы о тебе, у каждого ответа эмодзи",
   uiTopicPlayfulYou: "Ты",

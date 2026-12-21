@@ -10,7 +10,7 @@ import { Screen } from '../ui/Screen.tsx';
 const OPEN_MS = 1500;   // the lid flies, the score rises out of the box; then the full result
 
 /** The friend's result comes in a gift box (idea 27): a tap on the box or the button lifts the lid and the score rises out of it. With reduced motion the result opens at once. */
-export function GiftReveal({ owner, score, onDone }: { owner: string; score: number; onDone: () => void }) {
+export function GiftReveal({ owner, score, total = 10, onDone }: { owner: string; score: number; total?: number; onDone: () => void }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const done = useRef(onDone); done.current = onDone;
@@ -39,7 +39,7 @@ export function GiftReveal({ owner, score, onDone }: { owner: string; score: num
           <ellipse cx="120" cy="246" rx="86" ry="10" fill="#011414" opacity=".55" />
           <g className="gift-score">
             <circle cx="120" cy="130" r="42" fill="var(--c-accent)" stroke="#ffe08a" strokeWidth="4" />
-            <text x="120" y="142" textAnchor="middle" fontSize="32" fontWeight="900" fontFamily="var(--font-heading)" fill="var(--c-accent-contrast)">{open ? `${score}/10` : ''}</text>
+            <text x="120" y="142" textAnchor="middle" fontSize="32" fontWeight="900" fontFamily="var(--font-heading)" fill="var(--c-accent-contrast)">{open ? `${score}/${total}` : ''}</text>
           </g>
           <rect x="44" y="134" width="152" height="110" rx="14" fill="url(#gift-side)" />
           <rect x="106" y="134" width="28" height="110" fill="url(#gift-ribbon)" />

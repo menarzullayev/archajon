@@ -262,6 +262,7 @@ export const tr: Record<Key, string> = {
   uiMyTreesCurrent: "Şu an seçili",
   uiMyTreesNew: "Yeni ağaç yap",
   uiTopicTaken: "Var",
+  uiTopicQuick: "Hızlı", uiTopicDescQuick: "8 soru · 90 saniye", uiQuickHint: "Birine dokun, sonraki kendiliğinden açılır",
   uiTopicPlayful: "Eğlenceli",
   uiTopicDescPlayful: "Senin hakkında komik sorular, her yanıtta emoji",
   uiTopicPlayfulYou: "Sen",

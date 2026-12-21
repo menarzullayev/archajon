@@ -261,6 +261,7 @@ export const kk: Record<Key, string> = {
   uiMyTreesCurrent: "Қазір таңдалған",
   uiMyTreesNew: "Жаңа шырша жасау",
   uiTopicTaken: "Бар",
+  uiTopicQuick: "Жылдам", uiTopicDescQuick: "8 сұрақ · 90 секунд", uiQuickHint: "Біреуін бас — келесісі өзі ашылады",
   uiTopicPlayful: "Әзіл-қалжың",
   uiTopicDescPlayful: "Сен туралы қызық сұрақтар, әр жауапта эмодзи",
   uiTopicPlayfulYou: "Сен",
