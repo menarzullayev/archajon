@@ -18,9 +18,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | text | 704 |
 | image | 71 |
 | bot-command | 19 |
-| bot-response | 86 |
+| bot-response | 87 |
 | bot-button | 145 |
-| **total** | **1431** |
+| **total** | **1432** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -383,6 +383,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.notify.moderation-restrict` | bot-response | services/bot/src/notifier.ts | `nModRestrict` |
 | `bot.notify.payment-refunded` | bot-response | services/bot/src/notifier.ts | `nPaymentRefunded` |
 | `bot.notify.refund-rejected` | bot-response | services/bot/src/notifier.ts | `nRefundRejected` |
+| `bot.notify.tree-topic` | bot-response | services/bot/src/notifier.ts | `nTreeTopic` |
 | `bot.open.button.open` | bot-button | services/bot/src/bot.ts | `btnOpen` |
 | `bot.pager.button.next` | bot-button | services/bot/src/pager.ts | `btnPgNext` |
 | `bot.pager.button.prev` | bot-button | services/bot/src/pager.ts | `btnPgPrev` |

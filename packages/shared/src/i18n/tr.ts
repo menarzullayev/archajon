@@ -4,6 +4,7 @@ import type { Key } from './uz.js';
 export const tr: Record<Key, string> = {
   ...errorsTr,
   nGuessReceivedShort: "🎄 Bir arkadaşın ağacını yanıtladı: {score}/{total}!",
+  nTreeTopic: "🌲 Ağaç: {topic}",
   nYourTurn: '🎄 {name} kendi ağacını yaptı! Sıra sende, ona cevap ver.', btnYourTurn: '🎯 Cevapla',
   nResultPicture: '🎄 Ağacın güncellendi: arkadaşların üzerinde. En iyiler en üstte.',
   resultAnon: 'Gizli',

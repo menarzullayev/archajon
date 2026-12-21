@@ -82,7 +82,7 @@ export async function writeLetter(d: Deps, uid: number, treeId: string, body: st
       : await tx<{ id: number; created_at: Date; opens_at: Date }[]>`
           insert into core.letters (tree_id, author_id, body, hint_letter) values (${treeId}, ${uid}, ${body}, ${hint}) returning id, created_at, opens_at`;
     // M3: one push per letter for the owner; it never carries the body or the author (the bot adds only the first letter of the hint)
-    if (!self) await tx`select core.enqueue_notification(${t0.owner_id}, 'letter_received', ${tx.json({ hint } as never)}, ${`letter:${row!.id}`}, false)`;
+    if (!self) await tx`select core.enqueue_notification(${t0.owner_id}, 'letter_received', ${tx.json({ hint, treeId } as never)}, ${`letter:${row!.id}`}, false)`;
     return { id: row!.id, createdAt: row!.created_at, opensAt: row!.opens_at, self, remaining: Math.max(0, u0.limit - c!.total - 1), treeRemaining: Math.max(0, LETTER_LIMITS.perTree - c!.tree - 1) };
   });
 }

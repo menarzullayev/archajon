@@ -3,6 +3,7 @@ import { errorsUz } from './errors/uz.js';
 export const uz = {
   ...errorsUz,
   nGuessReceivedShort: "🎄 Do'sting archangga javob berdi: {score}/{total}!",
+  nTreeTopic: "🌲 Archa: {topic}",
   nYourTurn: "🎄 {name} o'z archasini yasadi! Endi navbat sende, unga javob ber.", btnYourTurn: '🎯 Javob berish',
   nResultPicture: "🎄 Archang yangilandi: do'stlaring unda. Eng yaxshi bilganlar tepada.",
   resultAnon: 'Anonim',
