@@ -108,7 +108,7 @@ export function Home() {
   }
   return (
     <>
-      <NightScene name="home.screen" tree={{ ornaments: data.ornaments, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount name="home.places-count" n={data.ornaments.length} at="bottom-2" /></>} top={<>
+      <NightScene name="home.screen" tree={{ ornaments: data.ornaments, growth: data.guessCount, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount name="home.places-count" n={data.ornaments.length} at="bottom-2" /></>} top={<>
         <header data-name="home.header" className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar regName="home.avatar" name={data.ownerName} size={40} />
           <p data-name="home.hello" dir="auto" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>

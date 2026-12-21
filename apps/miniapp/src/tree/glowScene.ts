@@ -11,6 +11,7 @@ import { dressFor, friendSlots, hangingOrder, placesFor, type CelebrateTier, typ
 import { C, H, R0, TIERS, col, rnd, glowMaterial, pointsGeometry, radialTexture, sparkleShape, type Dot, type Quality } from './sceneKit.ts';
 import { buildStar, buildSky, resolveSky, type SkyCtx, type SkyOptions } from './sky.ts';
 import { layoutLabels, type BallLabel } from './labelLayout.ts';
+import { levelOf, treeLife } from '../flows/levels.ts';
 import { glyphTexture, letterTexture, loadFriendAvatar } from './avatar.ts';
 
 export type { Quality };
@@ -134,6 +135,8 @@ export interface GlowScene {
   setFriends(friends: readonly Friend[]): void;
   /** The gold ribbon under the star; none when empty. */
   setRibbon(text: string | undefined): void;
+  /** How alive the tree is: the friends who guessed it (idea 7). Undefined: a sample tree in full colour. */
+  setGrowth(friends: number | undefined): void;
   /** The accessible name of every empty "?" place. */
   setPlaceLabel(label: string): void;
   /** Owner decision 33: the tier moment (camera dolly, the new decoration assembling from particles, fireworks). No-op under reduced motion. */
@@ -416,6 +419,17 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   if (typeof document !== 'undefined' && document.fonts?.ready) {
     void document.fonts.ready.then(() => { hung.forEach((h) => { h.measuredDensity = -1; }); layoutDirty = true; });
   }
+
+  // the tree grows with its friends (idea 7): colour, brightness and width ease to the new stage; each level adds its own sparkle
+  const TINTS = { plain: ['#ffffff', 0], silver: ['#cfe6ff', 0.2], gold: ['#ffc94d', 0.3], diamond: ['#8ff6ff', 0.4] } as const;
+  let life = 1; let lifeTo = 1; let tintK = 0; let tintTo = 0; let grown = false;
+  const tintColor = new THREE.Color(1, 1, 1);
+  const setGrowth = (n: number | undefined): void => {
+    lifeTo = n === undefined ? 1 : treeLife(n);
+    const [hex, k] = TINTS[n === undefined ? 'plain' : levelOf(n)];
+    tintColor.set(hex); tintTo = k;
+    if (!grown) { grown = true; life = lifeTo; tintK = tintTo; }
+  };
 
   let yaw = 0.3; let vel = 0; let dragging = false; let lastX = 0; let idleSince = performance.now();
   const el = renderer.domElement;
@@ -782,6 +796,9 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     mats.forEach((m) => { (m.uniforms.uTime as { value: number }).value = t; });
     if (!dragging) { yaw += vel * dt; vel *= Math.pow(0.04, dt); if (sways) yaw += (0.16 * Math.sin(t * 0.6) - yaw) * (1 - Math.pow(0.1, dt)); else if (now - idleSince > 1500) yaw += 0.2 * dt; }
     group.rotation.y = yaw;
+    { const e = 1 - Math.pow(0.25, dt); life += (lifeTo - life) * e; tintK += (tintTo - tintK) * e; }
+    [treeMat, garlandMat].forEach((m) => { const u = m.uniforms as { uLife: { value: number }; uTintK: { value: number }; uTint: { value: THREE.Color } }; u.uLife.value = life; u.uTintK.value = tintK; u.uTint.value.lerp(tintColor, 0.05); });
+    const wide = 0.72 + 0.28 * life; group.scale.set(wide, 1, wide);   // slim at first; the height stays, the star and the ribbon sit on the tip
     // the star, its burst and the sky decorations light up as the last particles land
     const lit = intro > 0 ? THREE.MathUtils.smoothstep(t, intro * 0.85, intro * 1.1) : 1;
     const ease = 1 - Math.pow(0.02, dt);
@@ -827,6 +844,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       viewPos.copy(ballPos).applyMatrix4(camera.matrixWorldInverse);
       const depth = Math.max(0.1, -viewPos.z);
       const pxPerWorld = ((lastH / 2) * camera.projectionMatrix.elements[5]!) / depth;
+      h.o.scale.set(1 / wide, 1, 1 / wide);   // the slim tree must not squeeze the balls
       const grow = Math.min(age / 0.5, 1); const pop = grow < 1 ? 1 + Math.sin(grow * Math.PI) * 0.5 : 1;
       const bs = Math.max((targetPx / pxPerWorld) * grow * pop * (1 + 0.06 * Math.sin(t * 2 + h.phase)), 0.0001);
       h.orb.scale.setScalar(bs * 1.75);
@@ -972,6 +990,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     setRibbon,
     setPlaceLabel,
     celebrate,
+    setGrowth,
     skipIntro() { intro = 0; [treeMat, garlandMat].forEach((m) => { (m.uniforms.uIntro as { value: number }).value = 0; }); hung.forEach((h) => { h.t0 = Math.min(h.t0, clock.elapsedTime); }); },
     dispose() {
       cancelAnimationFrame(raf); ro.disconnect(); io.disconnect();

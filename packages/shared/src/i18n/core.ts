@@ -33,7 +33,7 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiAiCost: { zero: 'مجانًا', one: 'نقطة واحدة', two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },
     uiLetterUnlock: { zero: 'افتح مجانًا', one: 'افتح بنقطة واحدة', two: 'افتح بنقطتين', few: 'افتح بـ {n} نقاط', many: 'افتح بـ {n} نقطة', other: 'افتح بـ {n} نقطة' },
     uiSendLimit: { zero: 'لا نقاط في اليوم', one: 'حتى نقطة واحدة في اليوم', two: 'حتى نقطتين في اليوم', few: 'حتى {n} نقاط في اليوم', many: 'حتى {n} نقطة في اليوم', other: 'حتى {n} نقطة في اليوم' },
-    uiAchProgress: { zero: 'وصلت إلى {level}', one: 'بقيت كرة زينة واحدة للوصول إلى {level}', two: 'بقيت كرتا زينة للوصول إلى {level}', few: 'بقيت {n} كرات زينة للوصول إلى {level}', many: 'بقيت {n} كرة زينة للوصول إلى {level}', other: 'بقيت {n} كرة زينة للوصول إلى {level}' },
+    uiAchProgress: { zero: 'وصلت إلى مرحلة {level}', one: 'مرحلة {level}: بقي صديق واحد', two: 'مرحلة {level}: بقي صديقان', few: 'مرحلة {level}: بقي {n} أصدقاء', many: 'مرحلة {level}: بقي {n} صديقًا', other: 'مرحلة {level}: بقي {n} صديق' },
     uiFeedMilestone: { zero: '✨ {who}: لا أصدقاء', one: '✨ {who}: صديق واحد', two: '✨ {who}: صديقان', few: '✨ {who}: {n} أصدقاء', many: '✨ {who}: {n} صديقًا', other: '✨ {who}: {n} صديقًا' },
     uiFeedMilestoneFrom: { zero: '✨ {who}: لا أصدقاء · {region}', one: '✨ {who}: صديق واحد · {region}', two: '✨ {who}: صديقان · {region}', few: '✨ {who}: {n} أصدقاء · {region}', many: '✨ {who}: {n} صديقًا · {region}', other: '✨ {who}: {n} صديقًا · {region}' },
     // decisions 56, 58: /start (k = questions or friends left, n = baubles)
@@ -55,7 +55,7 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiPackPoints: { one: '{n} point' },
     uiAiCost: { one: '{n} point' },
     uiAchCelebrateBody: { one: '{n} friend added a bauble to your tree.' },
-    uiAchProgress: { one: '{n} more bauble to reach {level}' },
+    uiAchProgress: { one: '{level} stage: {n} more friend' },
     uiLetterUnlock: { one: 'Open for {n} point' },
     uiSendLimit: { one: 'Up to {n} point a day' },
     uiDaysLeft: { one: '{n} day left' },

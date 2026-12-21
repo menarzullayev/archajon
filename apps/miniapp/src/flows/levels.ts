@@ -12,3 +12,14 @@ export function nextLevel(guessCount: number): { level: Exclude<Level, 'plain'>;
   for (const l of ['silver', 'gold', 'diamond'] as const) if (guessCount < LEVEL_AT[l]) return { level: l, need: LEVEL_AT[l] - guessCount };
   return null;
 }
+
+/** How alive the tree looks with `friends` guesses (idea 7): 0 pale and slim, 1 full colour and full size. It moves with every friend and fastest at the start. */
+export function treeLife(friends: number): number {
+  const steps = [[0, 0], [LEVEL_AT.silver, 0.45], [LEVEL_AT.gold, 0.8], [LEVEL_AT.diamond, 1]] as const;
+  for (let i = 1; i < steps.length; i++) {
+    const [n0, v0] = steps[i - 1]!; const [n1, v1] = steps[i]!;
+    if (friends < n1) return v0 + ((v1 - v0) * Math.max(0, friends - n0)) / (n1 - n0);
+  }
+  return 1;
+}
+export const levelOf = (friends: number): Level => (friends >= LEVEL_AT.diamond ? 'diamond' : friends >= LEVEL_AT.gold ? 'gold' : friends >= LEVEL_AT.silver ? 'silver' : 'plain');

@@ -14,13 +14,16 @@ export interface Quality { low: boolean; reduced: boolean; pixelRatio: number }
 export interface Dot { pos: [number, number, number]; color: THREE.Color; scale: number; speed?: number; birth?: number; from?: [number, number, number]; delay?: number }
 
 const VERT = /* glsl */ `
-  uniform float uTime; uniform float uSize; uniform float uPixel; uniform float uIntro;
+  uniform float uTime; uniform float uSize; uniform float uPixel; uniform float uIntro; uniform float uLife; uniform vec3 uTint; uniform float uTintK;
   attribute float aScale; attribute float aPhase; attribute float aSpeed; attribute float aBirth; attribute vec3 aColor; attribute vec3 aFrom; attribute float aDelay;
   varying vec3 vColor; varying float vTw;
   float easeOutBack(float x){ float c1=1.70158; float c3=c1+1.0; float t=x-1.0; return 1.0 + c3*t*t*t + c1*t*t; }
   void main(){
-    vColor = aColor;
-    vTw = 0.62 + 0.38 * sin(uTime * aSpeed + aPhase);
+    // a young tree is pale and cold; its colours come with uLife, and a level's sparkle takes a share (uTintK) of the particles
+    float lum = dot(aColor, vec3(0.3, 0.59, 0.11));
+    vColor = mix(vec3(0.62, 0.8, 0.92) * lum * 0.75, aColor, uLife);
+    vColor = mix(vColor, uTint * max(lum, 0.55) * 1.25, step(1.0 - uTintK, fract(aPhase * 7.31)));
+    vTw = (0.62 + 0.38 * sin(uTime * aSpeed + aPhase)) * mix(0.6, 1.0, uLife);
     float born = clamp((uTime - aBirth) / 0.75, 0.0, 1.0);
     float grow = aBirth > 1e8 ? 0.0 : easeOutBack(born);
     float breathe = 1.0 + 0.18 * sin(uTime * 1.7 + aPhase * 6.2831);
@@ -44,7 +47,7 @@ const FRAG = /* glsl */ `
     gl_FragColor = vec4(c, a);
   }`;
 export const glowMaterial = (size: number, opacity: number, pixel: number): THREE.ShaderMaterial => new THREE.ShaderMaterial({
-  uniforms: { uTime: { value: 0 }, uSize: { value: size }, uPixel: { value: pixel }, uOpacity: { value: opacity }, uIntro: { value: 0 } },
+  uniforms: { uTime: { value: 0 }, uSize: { value: size }, uPixel: { value: pixel }, uOpacity: { value: opacity }, uIntro: { value: 0 }, uLife: { value: 1 }, uTint: { value: new THREE.Color(1, 1, 1) }, uTintK: { value: 0 } },
   vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
 });
 

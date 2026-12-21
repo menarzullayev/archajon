@@ -154,7 +154,7 @@ function OneLine({ className, children, name }: { className: string; children: s
 export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '', name }: { n: number; at?: string; className?: string; name: string }) {
   const { t } = useI18n();
   const cap = placesFor(n);
-  return <p data-testid="places-count" data-tree-clear data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
+  return <p data-testid="places-count" data-tree-clear data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="auto" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
 }
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;

@@ -32,6 +32,8 @@ export interface TreeArtProps {
   slots?: readonly number[];
   /** Slot -> display name; the initial is printed on the ball (named baubles, Stitch 12). */
   names?: Readonly<Record<number, string>>;
+  /** 0 pale and slim, 1 full colour (the tree grows with its friends). */
+  life?: number;
   /** An emoji on the bauble instead of the first letter. */
   glyphs?: Readonly<Record<number, string>>;
   /** A fixed place instead of the slot's own (the person's answers while they make the tree). */
@@ -47,7 +49,7 @@ export interface TreeArtProps {
   name?: string | undefined;
 }
 
-export function TreeArt({ slots = [], names = {}, glyphs = {}, spots = {}, newest, placeholders = false, animate = true, className = '', name }: TreeArtProps) {
+export function TreeArt({ slots = [], names = {}, glyphs = {}, spots = {}, newest, life = 1, placeholders = false, animate = true, className = '', name }: TreeArtProps) {
   const a = animate ? 'grow-in' : '';
   return (
     <svg data-name={name} viewBox="0 0 240 300" aria-hidden className={className}>
@@ -56,10 +58,12 @@ export function TreeArt({ slots = [], names = {}, glyphs = {}, spots = {}, newes
       </defs>
       <ellipse cx="120" cy="140" rx="118" ry="128" fill="url(#tree-halo)" />
       <ellipse cx="120" cy="278" rx="64" ry="9" fill="var(--c-surface-2)" opacity=".9" />
+      <g style={life < 1 ? { filter: `saturate(${(0.25 + 0.75 * life).toFixed(2)}) brightness(${(0.72 + 0.28 * life).toFixed(2)})`, transform: `translateX(120px) scaleX(${(0.76 + 0.24 * life).toFixed(3)}) translateX(-120px)` } : undefined}>
       <rect x="106" y="246" width="28" height="30" rx="5" fill="#6B4A3C" />
       <g className={a} style={css({ '--i': 0 })}><path d="M120 120 L218 252 Q224 262 210 262 H30 Q16 262 22 252 Z" fill="var(--c-primary)" stroke="var(--c-primary)" strokeWidth="10" strokeLinejoin="round" /></g>
       <g className={a} style={css({ '--i': 1 })}><path d="M120 76 L192 176 Q197 184 186 184 H54 Q43 184 48 176 Z" fill="var(--c-primary)" stroke="var(--c-primary)" strokeWidth="10" strokeLinejoin="round" /><path d="M70 160 Q120 178 170 160" fill="none" stroke="var(--c-mint)" strokeOpacity=".55" strokeWidth="4" strokeLinecap="round" /></g>
       <g className={a} style={css({ '--i': 2 })}><path d="M120 40 L168 112 Q172 119 163 119 H77 Q68 119 72 112 Z" fill="var(--c-primary)" stroke="var(--c-primary)" strokeWidth="10" strokeLinejoin="round" /><path d="M120 34 L148 76 Q134 70 120 78 Q106 70 92 76 Z" fill="var(--c-mint)" /></g>
+      </g>
       <g className={animate ? 'grow-in' : ''} style={css({ '--i': 3 })}>
         <g className="star-breathe"><circle cx="120" cy="30" r="26" fill="var(--c-glow)" /></g>
         <path d="M120 10l5.600 12.200 13.200 1.400-9.900 8.900 2.900 13L120 38.400 108.200 45.500l2.900-13-9.900-8.900 13.200-1.400L120 10Z" fill="var(--c-accent)" stroke="var(--c-accent)" strokeWidth="3" strokeLinejoin="round" />

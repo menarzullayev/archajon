@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 649 |
+| text | 652 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1355** |
+| **total** | **1358** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -53,7 +53,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `achievements.celebration-progress-bar` | text | apps/miniapp/src/screens/Achievements.tsx | uiLevelProgress |
 | `achievements.celebration-progress-card` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.celebration-progress-need` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchProgress |
-| `achievements.celebration-progress-reward` | text | apps/miniapp/src/screens/Achievements.tsx | uiNextReward |
+| `achievements.celebration-progress-reward` | text | apps/miniapp/src/screens/Achievements.tsx |  |
+| `achievements.celebration-progress-stages` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.celebration-progress-top` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchTop |
 | `achievements.celebration-sheet` | sheet | apps/miniapp/src/screens/Achievements.tsx | uiAchCongrats |
 | `achievements.celebration-title` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchNewLevel |
@@ -63,7 +64,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `achievements.progress-bar` | text | apps/miniapp/src/screens/Achievements.tsx | uiLevelProgress |
 | `achievements.progress-card` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.progress-need` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchProgress |
-| `achievements.progress-reward` | text | apps/miniapp/src/screens/Achievements.tsx | uiNextReward |
+| `achievements.progress-reward` | text | apps/miniapp/src/screens/Achievements.tsx |  |
+| `achievements.progress-stages` | text | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.progress-top` | text | apps/miniapp/src/screens/Achievements.tsx | uiAchTop |
 | `achievements.screen` | screen | apps/miniapp/src/screens/Achievements.tsx |  |
 | `achievements.tile` | text | apps/miniapp/src/screens/Achievements.tsx |  |
@@ -778,7 +780,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `home.level-progress` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.level-progress-bar` | text | apps/miniapp/src/screens/Home.tsx | uiLevelProgress |
 | `home.level-progress-need` | text | apps/miniapp/src/screens/Home.tsx | uiAchProgress |
-| `home.level-progress-reward` | text | apps/miniapp/src/screens/Home.tsx | uiNextReward |
+| `home.level-progress-reward` | text | apps/miniapp/src/screens/Home.tsx |  |
+| `home.level-progress-stages` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.level-progress-top` | text | apps/miniapp/src/screens/Home.tsx | uiAchTop |
 | `home.panel` | text | apps/miniapp/src/screens/Home.tsx |  |
 | `home.places-count` | text | apps/miniapp/src/screens/Home.tsx |  |

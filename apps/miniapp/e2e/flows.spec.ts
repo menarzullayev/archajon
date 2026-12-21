@@ -379,7 +379,7 @@ test('share picture negative: no canvas -> an error message, no broken image', a
 test('home shows the level progress; deleting a tree warns about data loss and cancel deletes nothing', async ({ page }) => {
   const seen = await mockApi(page, { ...AUTH, 'GET /v1/trees/me': { json: TREE }, [`DELETE /v1/trees/${TREE_ID}`]: { json: { deleted: true } } });
   await page.goto(`/${launchHash()}`);
-  await expect(page.getByTestId('level-progress')).toContainText('1 ta shar');   // TREE has 2 friends: 1 more for Silver (3)
+  await expect(page.getByTestId('level-progress')).toContainText("Kumush bosqichiga yana 1 do'st");   // TREE has 2 friends: 1 more for Silver (3)
   await expect(page.getByRole('progressbar', { name: 'Archa darajasi progressi' })).toHaveAttribute('aria-valuenow', '2');
   await page.getByRole('button', { name: 'Archa sozlamalari' }).click();
   await page.getByRole('button', { name: "Archani o'chirish" }).click();
