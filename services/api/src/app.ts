@@ -281,7 +281,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
                'name', case when coalesce(us.show_name_publicly, true) and exists(
                  select 1 from core.trees it where it.owner_id = r.id and it.kind = 'personal' and it.deleted_at is null and it.visibility = 'link'
                ) then r.first_name end,
-               'treeId', (select it.id from core.trees it where it.owner_id = r.id and it.kind = 'personal' and it.deleted_at is null)
+               'treeId', core.current_tree(r.id)
              ) end as invited_by
       from core.users u
       left join core.users r on r.id = u.referrer_id and r.deleted_at is null

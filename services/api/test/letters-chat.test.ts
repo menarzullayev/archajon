@@ -181,7 +181,7 @@ describe('M8: early words', () => {
     const r = await inbox();
     expect(r.text).not.toContain(BODY);
     expect(r.text).not.toContain('sayohat qilamiz');
-    expect(Object.keys(r.json.letters[0]).sort()).toEqual(['blocked', 'createdAt', 'hintLetter', 'hintWords', 'id', 'opened', 'opensAt', 'self']);
+    expect(Object.keys(r.json.letters[0]).sort()).toEqual(['blocked', 'createdAt', 'hintLetter', 'hintWords', 'id', 'opened', 'opensAt', 'self', 'treeId', 'treeTitle']);
     const st = (await call(env, 'GET', '/v1/letters/status', { token: owner })).json;
     expect(st.latestHint.words).toHaveLength(3);
     expect(JSON.stringify(st)).not.toContain('Madina');
