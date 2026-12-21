@@ -190,6 +190,7 @@ describe('response contract', () => {
     await hit('post', '/v1/me/export/:id/send', { token: guest, path: { id: ex.json.id } });
     await hit('post', '/v1/link-letters', { token: guest, body: { body: 'Yangi yilingiz muborak bo\'lsin, do\'stim!', anonymous: true } });
     await hit('get', '/v1/link-letters', { token: guest });
+    await hit('post', '/v1/link-letters/:id/reminder', { token: guest, path: { id: '1' }, status: 404 });
     const cpPartner = await mkUser(env, 9_000_000_200_001, 'Compat partner');
     const cp = await hit('post', '/v1/compat', { token: guest });
     await hit('get', '/v1/compat', { token: guest });

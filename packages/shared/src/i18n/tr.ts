@@ -144,6 +144,8 @@ export const tr: Record<Key, string> = {
   errAgeRequired: "Lütfen önce yaşınızı belirtin.",
   errNotFound: "Bulunamadı.",
   errIncidentState: "Mevcut durumda bu işleme izin verilmiyor.",
+  errGreetingNotAnonymous: "Tebrik açık gönderilir: adınız görünür.",
+  errGreetingName: "İsim 1–24 karakter olmalı, bağlantısız.",
   errInvalid: "Geçersiz istek. Lütfen tekrar deneyin.",
   errConflict: "Bu işlem şu anda yapılamaz.",
   errKindUnavailable: "Bu tür şimdilik kullanılamıyor: yakında.",

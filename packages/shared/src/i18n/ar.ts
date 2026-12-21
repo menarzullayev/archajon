@@ -144,6 +144,8 @@ export const ar: Record<Key, string> = {
   errAgeRequired: "يرجى إخبارنا بعمرك أولًا.",
   errNotFound: "غير موجود.",
   errIncidentState: "هذا الإجراء غير مسموح به في الحالة الحالية.",
+  errGreetingNotAnonymous: "تُرسل التهنئة باسمك الظاهر.",
+  errGreetingName: "الاسم من 1 إلى 24 حرفا بلا روابط.",
   errInvalid: "طلب غير صالح. يرجى المحاولة مرة أخرى.",
   errConflict: "لا يمكن تنفيذ هذا الآن.",
   errKindUnavailable: "هذا النوع غير متاح بعد: قريبًا.",

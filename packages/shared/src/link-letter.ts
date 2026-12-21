@@ -5,6 +5,10 @@ export type LinkLetterProblem = 'TOO_SHORT' | 'TOO_LONG' | 'HAS_LINK';
 // a scheme, www., t.me, tg://, or a bare host.tld (the common tlds + a few country codes) with a dot between letters/digits
 const LINK = /(?:https?:\/\/|www\.|t\.me\/|tg:\/\/|telegram\.me\/)|(?:^|[\s(])[\p{L}\p{N}-]+\.(?:com|org|net|info|biz|io|me|app|link|xyz|site|online|co|ly|gl|uz|ru|kz|tj|tr|uk|de)(?:[/\s).,!?]|$)/iu;
 
+/** The recipient types of a greeting (ideas 16-18): the envelope and the first text are chosen by type. */
+export const GREETING_KINDS = ['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other'] as const;
+export type GreetingKind = (typeof GREETING_KINDS)[number];
+
 export function linkLetterProblem(body: string): LinkLetterProblem | null {
   const text = body.trim();
   const n = [...text].length;
