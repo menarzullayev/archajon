@@ -40,14 +40,14 @@ export function GuessIntroPanel({ owner, guessCount, ornaments }: { owner: strin
   );
 }
 
-/** Stitch 30: after finishing, invite the friend to make their own tree. The gold button is the screen's footer, so this card has none. */
-export function GuessOfferCard() {
+/** Stitch 30 + idea 4: right under the score, the turn passes to the friend: make a tree, or send the one they have. The gold button is the screen's footer, so this card has none. */
+export function GuessOfferCard({ owner, hasTree }: { owner: string; hasTree: boolean }) {
   const { t } = useI18n();
   return (
     <section data-name="guess-offer.card" className="glass-panel flex w-full flex-col items-center gap-2 p-5 text-center">
       <TreeEvergreen data-name="guess-offer.icon" size={36} weight="duotone" aria-hidden className="text-accent-text" />
       <h2 data-name="guess-offer.title" className="m-0 text-h4 font-black">{t('uiOfferTitle')}</h2>
-      <p data-name="guess-offer.body" className="m-0 text-sm font-bold text-muted">{t('uiOfferBody')}</p>
+      <p data-name="guess-offer.body" className="m-0 text-sm font-bold text-muted">{hasTree ? t('uiOfferSend', { name: owner }) : t('uiOfferAsk', { name: owner })}</p>
     </section>
   );
 }

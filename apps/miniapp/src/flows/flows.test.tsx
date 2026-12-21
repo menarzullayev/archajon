@@ -104,7 +104,8 @@ describe('A3 guess flow (friend deep link)', () => {
     expect(name.value).toBe('Dilnoza'); // prefilled from the Telegram profile
     fireEvent.click(screen.getByRole('checkbox', { name: 'Ismimni yashirish' }));
     fireEvent.click(screen.getByRole('button', { name: 'Sharimni osish' }));
-    await screen.findByRole('heading', { name: 'Natija: 7 / 10' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Ochish' })); // the result waits in the gift box
+    await screen.findByRole('heading', { name: 'Natija: 7 / 10' }, { timeout: 3000 });
     expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ answers: Array(10).fill(0), displayName: 'Anonim' });
   });
   it('result: level chip, one review row per question marking the wrong ones, wish and gift actions', async () => {
@@ -115,11 +116,13 @@ describe('A3 guess flow (friend deep link)', () => {
     for (let n = 1; n <= 10; n++) await answerAndNext(n);
     await screen.findByLabelText('Shar ustidagi isming');
     fireEvent.click(screen.getByRole('button', { name: 'Sharimni osish' }));
-    await screen.findByRole('heading', { name: 'Natija: 9 / 10' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Ochish' })); // the result waits in the gift box
+    await screen.findByRole('heading', { name: 'Natija: 9 / 10' }, { timeout: 3000 });
     expect(screen.getByText('Archa darajasi: Kumush')).toBeTruthy();
     expect(screen.getAllByText(/^Seniki: A\./)).toHaveLength(10);
     expect(screen.getAllByText(/To'g'ri javob: /)).toHaveLength(1); // only question 10 was wrong (answered A, right is D)
     expect(screen.getByRole('button', { name: 'Tilak yozish' })).toBeTruthy();
+    expect(screen.getByText(/^Anvar seni qanchalik biladi\?/)).toBeTruthy(); // right under the score: now make your own
     expect(screen.getByRole('button', { name: 'Egasiga sovg\'a' })).toBeTruthy();
   });
   it('says so when the friend already hung a bauble, and maps an API error to the shared text', async () => {
@@ -429,7 +432,8 @@ describe('onboarding v2: the gate comes later', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: /Foydalanish shartlariga/ }));
     fireEvent.click(screen.getByRole('radio', { name: '18 yosh va undan katta' }));
     fireEvent.click(screen.getByRole('button', { name: 'Davom etish' }));
-    await screen.findByRole('heading', { name: 'Natija: 6 / 10' });
+    fireEvent.click(await screen.findByRole('button', { name: 'Ochish' })); // the result waits in the gift box
+    await screen.findByRole('heading', { name: 'Natija: 6 / 10' }, { timeout: 3000 });
     expect(sent).toBe(2);   // the same answers went out again once the gate was passed
     expect(paths().indexOf('GET /v1/me/daily')).toBeGreaterThan(paths().indexOf('PUT /v1/me/age'));   // no daily call before the gate opened
   });

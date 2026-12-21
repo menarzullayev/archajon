@@ -89,8 +89,14 @@ test('guess flow from a friend deep link: greeting, questions, hidden name, resu
   await expect(page.getByLabel('Shar ustidagi isming')).toHaveValue('Dilnoza');
   await page.getByRole('checkbox', { name: 'Ismimni yashirish' }).click();
   await page.getByRole('button', { name: 'Sharimni osish' }).click();
+  await expect(page.getByRole('heading', { name: "Senga sovg'a bor!" })).toBeFocused();
+  await expect(page.getByText('8/10')).toHaveCount(0); // the score stays a surprise until the box is opened
+  await page.getByRole('button', { name: 'Ochish' }).click();
   await expect(page.getByRole('heading', { name: 'Natija: 8 / 10' })).toBeVisible();
   expect(seen.posts.find((p) => p.path.endsWith('/guess'))!.body).toEqual({ answers: Array(10).fill(3), displayName: 'Anonim' });
+  // straight to making a tree, not to the home screen first
+  await page.getByRole('button', { name: 'Men ham archa yasayman' }).click();
+  await expect(page.getByTestId('topic-list')).toBeVisible();
 });
 
 test('share sheet shows the t.me link and copies it; profile lists friends best first', async ({ page, context }) => {
@@ -301,6 +307,7 @@ test('guess result: the streak and today\'s task progress appear from the server
   await page.getByRole('button', { name: 'Boshlash' }).click();
   for (let n = 1; n <= 10; n++) { await page.getByRole('radio', { name: 'd' }).click(); await page.getByRole('button', { name: /^(Keyingi|Tayyor)$/ }).click(); }
   await page.getByRole('button', { name: 'Sharimni osish' }).click();
+  await page.getByRole('button', { name: 'Ochish' }).click();
   await expect(page.getByText('Ketma-ket kunlar: 2')).toBeVisible();
   await expect(page.getByTestId('result-tasks')).toContainText('Bugungi vazifalar: 2/3');
 });

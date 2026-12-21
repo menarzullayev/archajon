@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 62 |
+| screen | 63 |
 | sheet | 20 |
-| button | 230 |
+| button | 232 |
 | link | 9 |
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 646 |
+| text | 649 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1349** |
+| **total** | **1355** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -649,6 +649,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-closed.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
 | `guess-closed.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-closed.title` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessClosed |
+| `guess-gift-box.box` | button | apps/miniapp/src/screens/GiftReveal.tsx |  |
+| `guess-gift-box.footer` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxOpen |
+| `guess-gift-box.hint` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxHint |
+| `guess-gift-box.open-button` | button | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxOpen |
+| `guess-gift-box.screen` | screen | apps/miniapp/src/screens/GiftReveal.tsx |  |
+| `guess-gift-box.title` | text | apps/miniapp/src/screens/GiftReveal.tsx | uiBoxTitle |
 | `guess-gift.pack-button` | button | apps/miniapp/src/screens/GuessExtras.tsx | uiPurchaseLine |
 | `guess-gift.packs` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-gift.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiGiftTitle |
@@ -688,7 +694,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-name.panel` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.title` | text | apps/miniapp/src/screens/Guess.tsx | uiYourName |
-| `guess-offer.body` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiOfferBody |
+| `guess-offer.body` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiOfferSend |
 | `guess-offer.card` | text | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-offer.icon` | image | apps/miniapp/src/screens/GuessIntro.tsx |  |
 | `guess-offer.title` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiOfferTitle |
@@ -710,11 +716,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-report.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |
 | `guess-report.sheet-close` | button | apps/miniapp/src/screens/GuessExtras.tsx | uiClose |
 | `guess-report.sheet-title` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |
-| `guess-result.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
+| `guess-result.footer` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.gift-button` | button | apps/miniapp/src/screens/Guess.tsx | uiGiftTitle |
 | `guess-result.hint` | text | apps/miniapp/src/screens/Guess.tsx | uiGuessHung |
 | `guess-result.level-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiLevelNow |
-| `guess-result.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx | uiMakeMine |
+| `guess-result.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.report-button` | button | apps/miniapp/src/screens/Guess.tsx | uiReport |
 | `guess-result.score` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
