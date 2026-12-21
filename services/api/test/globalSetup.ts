@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 import postgres from 'postgres';
+import { reapStaleTestPg } from '@archajon/shared/testing/reap-pg';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -52,6 +53,7 @@ async function pgCtl(): Promise<string> {
 
 /** Throwaway PostgreSQL on a random local port with ALL migrations applied; tests connect as the non-superuser archajon_core. */
 export default async function setup(project: TestProject): Promise<() => Promise<void>> {
+  reapStaleTestPg(); // drop datadirs orphaned by a killed previous run before starting a new one
   const dir = await mkdtemp(join(tmpdir(), 'archajon-api-pg-'));
   const port = await freePort();
   const adminPw = 'admin-test-pw';

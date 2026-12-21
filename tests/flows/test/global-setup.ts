@@ -8,6 +8,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 import postgres from 'postgres';
+import { reapStaleTestPg } from '@archajon/shared/testing/reap-pg';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -40,6 +41,7 @@ function freePort(): Promise<number> {
 
 /** ONE throwaway PostgreSQL with ALL repo migrations; every service connects with its own non-superuser role (as in production). */
 export default async function setup(project: TestProject) {
+  reapStaleTestPg(); // drop datadirs orphaned by a killed previous run before starting a new one
   const dir = mkdtempSync(join(tmpdir(), 'archajon-flows-pg-'));
   const port = await freePort();
   const adminPassword = randomBytes(12).toString('hex');

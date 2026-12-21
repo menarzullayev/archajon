@@ -7,6 +7,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 import postgres from 'postgres';
+import { reapStaleTestPg } from '@archajon/shared/testing/reap-pg';
 
 const MIGRATIONS = resolve(import.meta.dirname, '../../db/migrations');
 
@@ -42,6 +43,7 @@ export interface ThrowawayDb {
 
 /** Throwaway PostgreSQL with every packages/db migration applied in order. */
 export async function startDb(): Promise<ThrowawayDb> {
+  reapStaleTestPg(); // drop datadirs orphaned by a killed previous run before starting a new one
   const dir = await mkdtemp(join(tmpdir(), 'archajon-content-pg-'));
   const port = await freePort();
   const pw = 'content-test-pw';
