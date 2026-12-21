@@ -40,7 +40,7 @@ describe('response contract', () => {
     await reset(env);
     await env.admin`delete from core.group_members`;
     await seedQuestions(env, 30);
-    const owner = await mkUser(env, 1, 'Owner', 'samarqand'); const guest = await mkUser(env, 2, 'Guest', 'samarqand'); const third = await mkUser(env, 3, 'Third');
+    const owner = await mkUser(env, 1, 'Owner', 'samarqand'); const guest = await mkUser(env, 2, 'Guest', 'samarqand'); const p3 = await mkUser(env, 3, 'Third');
     const staff = await mkUser(env, 9, 'Mod');
     await env.admin`insert into core.admin_users(user_id, role) values (9, 'moderator')`;
 
@@ -266,7 +266,7 @@ describe('response contract', () => {
     await hit('post', '/v1/me/friend-requests/:userId/accept', { token: guest, path: { userId: '1' } });
     await hit('get', '/v1/me/friends', { token: owner });
     await hit('post', '/v1/me/friend-requests', { token: owner, body: { userId: 3 } });
-    await hit('post', '/v1/me/friend-requests/:userId/decline', { token: third, path: { userId: '1' } });
+    await hit('post', '/v1/me/friend-requests/:userId/decline', { token: p3, path: { userId: '1' } });
     await hit('post', '/v1/me/friend-requests', { token: guest, body: { userId: 3 } });
     await hit('delete', '/v1/me/friend-requests/:userId', { token: guest, path: { userId: '3' } });
     await hit('post', '/v1/me/blocks', { token: owner, body: { userId: 3 } });
@@ -287,7 +287,7 @@ describe('response contract', () => {
     await hit('get', '/v1/teams/:id/invites', { token: owner, path: teamPath });
     await hit('post', '/v1/team-invites/join', { token: guest, body: { code: tinv.json.code } });
     await hit('patch', '/v1/teams/:id/members/:userId', { token: owner, path: { ...teamPath, userId: '2' }, body: { role: 'admin' } });
-    await hit('post', '/v1/team-invites/join', { token: third, body: { code: tinv.json.code } });
+    await hit('post', '/v1/team-invites/join', { token: p3, body: { code: tinv.json.code } });
     await hit('delete', '/v1/teams/:id/members/:userId', { token: owner, path: { ...teamPath, userId: '3' } });
     await hit('get', '/v1/teams/:id/leaderboard', { token: owner, path: teamPath });
     await hit('post', '/v1/teams/:id/leave', { token: guest, path: teamPath });
