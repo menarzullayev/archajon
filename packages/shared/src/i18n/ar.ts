@@ -9,7 +9,7 @@ export const ar: Record<Key, string> = {
   nResultPicture: '🎄 تم تحديث شجرتك وعليها أصدقاؤك. الأفضل في الأعلى.',
   resultAnon: 'مجهول',
   btnGuestSave: '🎄 احفظ نتيجتي',
-  guestIntro: 'ستُعلّق نتيجتك على الشجرة. الآن اسمك.',
+  guestIntro: 'ستُعلّق نتيجتك على شجرة صديقك. الآن اسمك.',
   guestTitle: 'احفظ نتيجتك',
   guestNameLabel: 'اسمك (يظهر على الشجرة)',
   guestHide: 'أخفِ اسمي',

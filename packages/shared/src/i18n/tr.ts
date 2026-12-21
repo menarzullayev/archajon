@@ -9,7 +9,7 @@ export const tr: Record<Key, string> = {
   nResultPicture: '🎄 Ağacın güncellendi: arkadaşların üzerinde. En iyiler en üstte.',
   resultAnon: 'Gizli',
   btnGuestSave: '🎄 Sonucumu kaydet',
-  guestIntro: 'Sonucun ağaca asılacak. Şimdi adını soracağız.',
+  guestIntro: 'Sonucun arkadaşının ağacına asılacak. Şimdi adını soracağız.',
   guestTitle: 'Sonucunu kaydet',
   guestNameLabel: 'Adın (ağaçta görünür)',
   guestHide: 'Adımı gizle',

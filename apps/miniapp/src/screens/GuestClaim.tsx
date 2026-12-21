@@ -4,7 +4,7 @@ import { useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
 import { api } from '../api/index.ts';
-import { parseGuestParam } from '../flows/guest.ts';
+import { claimErrorKey, parseGuestParam } from '../flows/guest.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { Authed, Back } from '../ui/Authed.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -27,9 +27,7 @@ export function GuestClaim() {
     mutationFn: () => unwrap(api.POST('/v1/me/guest-claim', { body: hide ? { token, hideName: true } : { token, displayName: name.trim() } })),
     onSuccess: (r) => { setErr(null); setDone({ treeId: r.treeId, score: r.score, total: r.total }); void qc.invalidateQueries(); },
     onError: (e) => {
-      const code = e instanceof ApiFailure ? e.code : '';
-      setErr(code === 'GUEST_TOKEN_USED' ? t('guestUsed') : code === 'GUEST_TOKEN_INVALID' ? t('guestInvalid') : code === 'TREE_CLOSED' ? t('guestClosed')
-        : code === 'OWN_TREE' ? t('guestOwn') : code === 'ALREADY_GUESSED' ? t('guestAlready') : t('guestError'));
+      setErr(t(claimErrorKey(e instanceof ApiFailure ? e.code : '')));
     },
   });
 

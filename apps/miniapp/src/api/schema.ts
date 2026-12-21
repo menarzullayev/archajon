@@ -6112,6 +6112,7 @@ export interface operations {
                         /** Format: uuid */
                         treeId: string;
                         title: string;
+                        lang: string;
                         questions: {
                             body: string;
                             options: string[];

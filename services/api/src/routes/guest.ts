@@ -49,11 +49,12 @@ export function registerGuest(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const [t] = await sql<{ title: string; visibility: string }[]>`select title, visibility from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
-    const qs = await sql<{ position: number; body: string; options: string[]; emojis: string[] | null }[]>`
-      select tq.position::int as position, q.body, q.options, q.emojis
+    const qs = await sql<{ position: number; body: string; options: string[]; emojis: string[] | null; lang: string }[]>`
+      select tq.position::int as position, q.body, q.options, q.emojis, q.lang
       from core.tree_questions tq join core.questions q on q.id = tq.question_id
       where tq.tree_id = ${id} order by tq.position`;
-    return c.json({ treeId: id, title: t.title, questions: qs.map((q) => ({ body: q.body, options: q.options, emojis: q.emojis })) });
+    // the page opens in the tree's own language (the questions' language); the guest may change it
+    return c.json({ treeId: id, title: t.title, lang: qs[0]?.lang ?? 'uz', questions: qs.map((q) => ({ body: q.body, options: q.options, emojis: q.emojis })) });
   });
 
   // scores an attempt and issues the token; writes nothing

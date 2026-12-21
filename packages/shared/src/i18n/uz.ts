@@ -8,7 +8,7 @@ export const uz = {
   nResultPicture: "🎄 Archang yangilandi: do'stlaring unda. Eng yaxshi bilganlar tepada.",
   resultAnon: 'Anonim',
   btnGuestSave: '🎄 Natijani saqlash',
-  guestIntro: "Natijang archangga osiladi. Endi ismingni so'raymiz.",
+  guestIntro: "Natijang do'stingning archasiga osiladi. Endi ismingni so'raymiz.",
   guestTitle: 'Natijangni saqlash',
   guestNameLabel: "Isming (archada ko'rinadi)",
   guestHide: 'Ismimni yashir',

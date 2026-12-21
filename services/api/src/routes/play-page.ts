@@ -29,6 +29,7 @@ const LANGS = Object.keys(T);
 const id = location.pathname.split('/')[2] || '';
 const pick = (navigator.language || 'uz').slice(0, 2).toLowerCase();
 let lang = LANGS.includes(pick) ? pick : 'uz';
+let userPicked = false;   // the tree's language opens the page; a language the guest picks wins
 const app = document.getElementById('app');
 const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } for (const k of kids) n.append(k); return n; };
 const say = (k, s, n) => T[lang][k].replace('{s}', String(s ?? '')).replace('{n}', String(n ?? ''));   // n: the tree's question count (10, or 8 in quick mode)
@@ -36,10 +37,22 @@ function setDir() { document.documentElement.lang = lang; document.documentEleme
 function langSelect() {
   const s = el('select', { 'aria-label': 'Language' });
   for (const l of LANGS) { const o = el('option', { value: l, text: l.toUpperCase() }); if (l === lang) o.selected = true; s.append(o); }
-  s.addEventListener('change', () => { lang = s.value; setDir(); render(); });
+  s.addEventListener('change', () => { lang = s.value; userPicked = true; setDir(); render(); });
   return s;
 }
-function shell(...kids) { app.replaceChildren(el('div', { class: 'top' }, langSelect()), ...kids); }
+// the Archajon mark: a small tree of baubles, drawn with DOM nodes and no external image
+function mark() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 64 56'); svg.setAttribute('width', '48'); svg.setAttribute('height', '42'); svg.setAttribute('aria-hidden', 'true');
+  const tri = document.createElementNS(NS, 'polygon'); tri.setAttribute('points', '32,4 56,40 8,40'); tri.setAttribute('fill', '#1b5e3b'); svg.append(tri);
+  const trunk = document.createElementNS(NS, 'rect'); trunk.setAttribute('x', '28'); trunk.setAttribute('y', '40'); trunk.setAttribute('width', '8'); trunk.setAttribute('height', '10'); trunk.setAttribute('fill', '#5d4037'); svg.append(trunk);
+  for (const [x, y, c] of [[32, 14, '#fdd835'], [22, 28, '#ffffff'], [42, 28, '#fdd835'], [16, 38, '#ffffff'], [48, 38, '#ffffff']]) {
+    const b = document.createElementNS(NS, 'circle'); b.setAttribute('cx', String(x)); b.setAttribute('cy', String(y)); b.setAttribute('r', '3'); b.setAttribute('fill', c); svg.append(b);
+  }
+  return svg;
+}
+function shell(...kids) { app.replaceChildren(el('div', { class: 'top' }, el('div', { class: 'brand' }, mark(), el('strong', { text: 'Archajon' })), langSelect()), ...kids); }
 function fail(key) { shell(el('p', { role: 'alert', text: say(key) })); }
 async function load() {
   shell(el('p', { text: say('loading') }));
@@ -92,13 +105,22 @@ function result(res, total) {
     again,
   );
 }
-function render() { setDir(); load().then((tree) => tree && play(tree)).catch(() => fail('error')); }
+function render() {
+  setDir();
+  load().then((tree) => {
+    if (!tree) return;
+    if (!userPicked && LANGS.includes(tree.lang)) { lang = tree.lang; setDir(); }
+    play(tree);
+  }).catch(() => fail('error'));
+}
 setDir(); render();
 `;
 
 const STYLE = `
-body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f6f7f4;color:#1c1f1a}
-main{max-width:640px;margin:0 auto;padding:16px}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:linear-gradient(#0b2a4a,#1b5e3b 70%);color:#1c1f1a;min-height:100vh}
+main{max-width:640px;margin:16px auto;padding:16px;background:#f6f7f4;border-radius:16px;box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:8px}
+.brand strong{font-size:1.1rem;color:#1b5e3b}
 h1{font-size:1.4rem}
 fieldset{border:1px solid #cfd6c9;border-radius:12px;margin:12px 0;padding:8px 12px;background:#fff}
 legend{font-weight:600;padding:0 4px}
