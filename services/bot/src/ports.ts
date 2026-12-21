@@ -55,6 +55,11 @@ export interface LinkSent { id: number; code: string; body: string; anonymous: b
 export class LettersError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); this.name = 'LettersError'; }
 }
+/** A greeting being written: a recipient type, the envelope's name, and "now" or the New Year (ideas 16-18). */
+export interface LinkGreeting { kind: 'mother' | 'father' | 'sweetheart' | 'friend' | 'teacher' | 'other'; name: string; opensNow: boolean }
+/** What a claimed greeting says: the envelope, who sent it, and whether the reminder was asked for. */
+export interface LinkGreetingInfo { kind: string; name: string | null; opensNow: boolean; reminderRequested: boolean; sender: string }
+
 export interface LettersApi {
   status(userId: number): Promise<LettersStatus>;
   inbox(userId: number): Promise<InboxLetter[]>;
@@ -67,8 +72,10 @@ export interface LettersApi {
   invoice(userId: number, letterId: number | null): Promise<{ link: string; stars: number }>;
   block(userId: number, letterId: number, on: boolean): Promise<void>;
   remove(userId: number, letterId: number): Promise<void>;
-  linkCreate(userId: number, body: string, anonymous: boolean, profile: LinkProfile): Promise<{ id: number; code: string; expiresAt: string; remaining: number }>;
-  linkClaim(userId: number, code: string, profile: LinkProfile): Promise<{ status: 'claimed' | 'again'; id: number; anonymous: boolean; opensAt: string }>;
+  linkCreate(userId: number, body: string, anonymous: boolean, profile: LinkProfile, greeting?: LinkGreeting): Promise<{ id: number; code: string; expiresAt: string; remaining: number }>;
+  linkClaim(userId: number, code: string, profile: LinkProfile): Promise<{ status: 'claimed' | 'again'; id: number; anonymous: boolean; opensAt: string; greeting?: LinkGreetingInfo | null }>;
+  /** the recipient of a sealed greeting asks for the reminder at its opening (only the recipient, once) */
+  greetingReminder(userId: number, id: number): Promise<{ ok: boolean }>;
   linkList(userId: number): Promise<{ received: LinkReceived[]; sent: LinkSent[] }>;
   linkUnlock(userId: number, id: number): Promise<{ opened: true; charged: number }>;
   linkBlock(userId: number, id: number, on: boolean): Promise<void>;

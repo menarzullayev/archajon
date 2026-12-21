@@ -157,6 +157,7 @@ export class FakeApi implements ApiPort {
     remove: async (u, id) => this.lc('remove', u, [id], undefined),
     linkCreate: async (u, body, anonymous, profile) => this.lc('linkCreate', u, [body, anonymous, profile], { id: 5, code: 'AbCdEfGhIjKlMnOp', expiresAt: '2027-01-17T00:00:00+05:00', remaining: 19 }),
     linkClaim: async (u, code, profile) => this.lc('linkClaim', u, [code, profile], { status: 'claimed' as const, id: 9, anonymous: false, opensAt: '2027-01-01T00:00:00+05:00' }),
+    greetingReminder: async (u, id) => this.lc('greetingReminder', u, [id], { ok: true }),
     linkList: async (u) => this.lc('linkList', u, [], { received: this.linkReceived, sent: this.linkSent }),
     linkUnlock: async (u, id) => this.lc('linkUnlock', u, [id], { opened: true as const, charged: 3 }),
     linkBlock: async (u, id, on) => this.lc('linkBlock', u, [id, on], undefined),

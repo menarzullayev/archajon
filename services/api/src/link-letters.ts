@@ -111,6 +111,14 @@ function greetingOf(r: { greeting_kind: string | null; greeting_name: string | n
   return r.greeting_kind ? { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested } : null;
 }
 
+/** The greeting of one letter for the bot's claim answer: the envelope's name, the sender's name, the choice of time and the reminder; null for an ordinary letter. */
+export async function greetingInfo(d: Deps, id: number) {
+  const [r] = await d.sql<{ greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean; sender: string }[]>`
+    select l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, u.first_name as sender from core.link_letters l join core.users u on u.id = l.author_id where l.id = ${id}`;
+  if (!r || !r.greeting_kind) return null;
+  return { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested, sender: r.sender };
+}
+
 /** "Eslatib qo'yish" on a sealed greeting: only its recipient, only before it opens; the push comes at the opening (notify_opened_link_letters). */
 export async function requestReminder(d: Deps, uid: number, id: number): Promise<{ ok: boolean }> {
   await needFeature(d, 'link_letters');
