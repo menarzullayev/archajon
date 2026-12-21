@@ -18,9 +18,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | text | 683 |
 | image | 70 |
 | bot-command | 19 |
-| bot-response | 85 |
+| bot-response | 86 |
 | bot-button | 145 |
-| **total** | **1396** |
+| **total** | **1397** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -448,6 +448,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.sir.private` | bot-response | services/bot/src/views.ts | `sirPrivate` |
 | `bot.stale.button.open` | bot-button | services/bot/src/views.ts | `btnOpen` |
 | `bot.stale.text` | bot-response | services/bot/src/views.ts | `uiStaleButton` |
+| `bot.start.all-trees` | bot-response | services/bot/src/bot.ts | `startAllTrees` |
 | `bot.start.best` | bot-response | services/bot/src/bot.ts | `startBest` |
 | `bot.start.button.card` | bot-button | services/bot/src/bot.ts | `menuCard` · cb `c:new` |
 | `bot.start.button.continue` | bot-button | services/bot/src/bot.ts | `btnContinue` |

@@ -87,7 +87,7 @@ describe('decision 58: the own-tree summary for the bot (best guesser, next leve
 
   it('no guesses: no best guesser, the first level is 3 friends away', async () => {
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);
-    expect(await summary(1)).toEqual({ treeId, title: 'Mening archam', guessCount: 0, ownerId: 1, ownerName: null, top: null, next: { level: 'silver', left: 3 } });
+    expect(await summary(1)).toEqual({ treeId, title: 'Mening archam', guessCount: 0, ownerId: 1, ownerName: null, top: null, next: { level: 'silver', left: 3 }, trees: 1, friends: 0 });
   });
   it('the best score wins, the earlier guess wins a tie (the same first slot the owner sees on the tree); the name is the one shown on the tree', async () => {
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);
@@ -112,7 +112,7 @@ describe('decision 58: the own-tree summary for the bot (best guesser, next leve
     const owner = await mkUser(env, 1, 'Owner'); const treeId = await mkTree(env, owner);
     await guess(owner, treeId, 2, 'Jasur', 7);
     const s = await summary(1);
-    expect(Object.keys(s).sort()).toEqual(['guessCount', 'next', 'ownerId', 'ownerName', 'title', 'top', 'treeId']);
+    expect(Object.keys(s).sort()).toEqual(['friends', 'guessCount', 'next', 'ownerId', 'ownerName', 'title', 'top', 'treeId', 'trees']);
     expect(Object.keys(s.top).sort()).toEqual(['name', 'score']);
   });
   it('the other tree route (by id, for deep links) does NOT carry the best guesser', async () => {
