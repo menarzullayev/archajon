@@ -1,4 +1,4 @@
-import { LANGS, MIN_PER_TOPIC, TOPICS, type Lang, type Question } from './schema.ts';
+import { LANGS, minFor, TOPICS, type Lang, type Question } from './schema.ts';
 
 export interface Finding {
   lang: Lang;
@@ -58,7 +58,7 @@ export function reviewLang(lang: Lang, qs: Question[]): Finding[] {
 
   for (const t of TOPICS) {
     const n = qs.filter((q) => q.topic === t).length;
-    if (n < MIN_PER_TOPIC[lang]) add({ kind: 'topic-balance', severity: 'error', ids: [], detail: `${t}: ${n} < ${MIN_PER_TOPIC[lang]}` });
+    if (n < minFor(t, lang)) add({ kind: 'topic-balance', severity: 'error', ids: [], detail: `${t}: ${n} < ${minFor(t, lang)}` });
   }
 
   const sets = new Map<string, string>();

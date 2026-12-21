@@ -13,6 +13,14 @@ const ask = (userIds: number[], lang = 'uz') => internalCall(env, 'POST', '/inte
 const reward = (body: unknown) => internalCall(env, 'POST', '/internal/group-game/reward', body);
 
 describe('POST /internal/group-game/questions', () => {
+  it('a playful question names the person of the round; someone the server does not know never gets one', async () => {
+    await mkUser(env, 21, 'Nodira');
+    await env.admin`update core.questions set active = false where author_id is null`;
+    for (let i = 0; i < 2; i++) await env.admin`insert into core.questions (topic, lang, body, options, emojis) values ('playful', 'uz', ${`{name} savol ${i}?`}, ${env.admin.json(['a', 'b', 'c', 'd'])}, ${env.admin.json(['🍎', '🍊', '🍋', '🍇'])})`;
+    const r = await ask([21]);
+    expect(r.json.questions[0].body).toMatch(/^Nodira savol/);
+    expect((await ask([999_999])).status).toBe(503);
+  });
   it('one question per round from the bank in the group language, none twice, never an answer', async () => {
     const r = await ask([11, 12, 13, 11, 12]);
     expect(r.status).toBe(200);

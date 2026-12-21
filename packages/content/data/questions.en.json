@@ -4948,5 +4948,685 @@
    "Visit a neighbour",
    "Watch films at home"
   ]
+ },
+ {
+  "id": "playful-en-001",
+  "topic": "playful",
+  "body": "{name} wakes up and the first search of the day is for...",
+  "options": [
+   "The phone",
+   "The other sock",
+   "Breakfast",
+   "Five more minutes of sleep"
+  ],
+  "emojis": [
+   "📱",
+   "🧦",
+   "🍳",
+   "🛌"
+  ]
+ },
+ {
+  "id": "playful-en-002",
+  "topic": "playful",
+  "body": "A wedding is in full swing. Where is {name}?",
+  "options": [
+   "Next to the microphone",
+   "In the middle of the dance floor",
+   "Guarding the cake",
+   "On the farthest chair"
+  ],
+  "emojis": [
+   "🎤",
+   "🕺",
+   "🍰",
+   "🪑"
+  ]
+ },
+ {
+  "id": "playful-en-003",
+  "topic": "playful",
+  "body": "{name} is lost in a new city. What happens next?",
+  "options": [
+   "Keeps walking like a local",
+   "Holds the map upside down",
+   "Asks the first person around",
+   "Buys ice cream and enjoys the view"
+  ],
+  "emojis": [
+   "🧭",
+   "🗺️",
+   "🙋",
+   "🍦"
+  ]
+ },
+ {
+  "id": "playful-en-004",
+  "topic": "playful",
+  "body": "{name} gets cast in a film. Which role fits right away?",
+  "options": [
+   "The hero who saves the world",
+   "The detective who notices everything",
+   "The wise one with advice",
+   "The friend who never hurries"
+  ],
+  "emojis": [
+   "🦸",
+   "🕵️",
+   "🧙",
+   "🐢"
+  ]
+ },
+ {
+  "id": "playful-en-005",
+  "topic": "playful",
+  "body": "Midnight, the fridge light is on, and there stands {name}. Holding what?",
+  "options": [
+   "Yesterday's pastry",
+   "Cold pizza",
+   "A salad, to everyone's surprise",
+   "The hidden chocolate"
+  ],
+  "emojis": [
+   "🥟",
+   "🍕",
+   "🥗",
+   "🍫"
+  ]
+ },
+ {
+  "id": "playful-en-006",
+  "topic": "playful",
+  "body": "{name} is planning a surprise. What goes wrong?",
+  "options": [
+   "Arrives late to it",
+   "Gets lost in the decorations",
+   "Tells the secret first",
+   "Nothing, there is a checklist"
+  ],
+  "emojis": [
+   "⏰",
+   "🎨",
+   "🤫",
+   "🧾"
+  ]
+ },
+ {
+  "id": "playful-en-007",
+  "topic": "playful",
+  "body": "A long bus ride. What is {name} busy with?",
+  "options": [
+   "Music in the headphones",
+   "Daydreams by the window",
+   "Making friends with the next seat",
+   "Sleep, since the first turn"
+  ],
+  "emojis": [
+   "🎧",
+   "🪟",
+   "💬",
+   "😴"
+  ]
+ },
+ {
+  "id": "playful-en-008",
+  "topic": "playful",
+  "body": "For one day {name} turns into an animal. Which one?",
+  "options": [
+   "A cat that wants cuddles",
+   "An owl awake all night",
+   "A squirrel saving everything",
+   "A lion with the last word"
+  ],
+  "emojis": [
+   "🐱",
+   "🦉",
+   "🐿️",
+   "🦁"
+  ]
+ },
+ {
+  "id": "playful-en-009",
+  "topic": "playful",
+  "body": "Group photo time. How does {name} turn out?",
+  "options": [
+   "Perfect, on try forty-three",
+   "Mouth full of food",
+   "Running into the frame",
+   "Eyes closed"
+  ],
+  "emojis": [
+   "📸",
+   "🎂",
+   "🏃",
+   "😅"
+  ]
+ },
+ {
+  "id": "playful-en-010",
+  "topic": "playful",
+  "body": "The tap at home breaks. What does {name} do?",
+  "options": [
+   "Fixes it, with one part left over",
+   "Watches a video first",
+   "Calls someone who knows",
+   "Wraps it in tape"
+  ],
+  "emojis": [
+   "🔧",
+   "📺",
+   "📞",
+   "🩹"
+  ]
+ },
+ {
+  "id": "playful-en-011",
+  "topic": "playful",
+  "body": "{name} goes to the shop just for bread. What comes home?",
+  "options": [
+   "A full trolley",
+   "Gifts for everyone",
+   "Exactly one bread",
+   "Nothing, the reason was forgotten"
+  ],
+  "emojis": [
+   "🛒",
+   "🎁",
+   "🧮",
+   "🚪"
+  ]
+ },
+ {
+  "id": "playful-en-012",
+  "topic": "playful",
+  "body": "The room suddenly goes quiet. What does {name} do?",
+  "options": [
+   "Gets everyone talking",
+   "Enjoys the silence",
+   "Breaks the ice with a joke",
+   "Acts out a funny story"
+  ],
+  "emojis": [
+   "🗣️",
+   "🦗",
+   "🧊",
+   "🎭"
+  ]
+ },
+ {
+  "id": "playful-en-013",
+  "topic": "playful",
+  "body": "Sudden downpour. What about {name}?",
+  "options": [
+   "Dancing in the rain",
+   "Umbrella out, of course",
+   "Standing there in sunglasses",
+   "Sneezing for a week after"
+  ],
+  "emojis": [
+   "🌧️",
+   "☂️",
+   "🕶️",
+   "🤧"
+  ]
+ },
+ {
+  "id": "playful-en-014",
+  "topic": "playful",
+  "body": "The trip is tomorrow. How does {name} pack?",
+  "options": [
+   "Half the house goes in",
+   "One T-shirt, done",
+   "By the list, two days ago",
+   "In the taxi, without a toothbrush"
+  ],
+  "emojis": [
+   "🧳",
+   "👕",
+   "📋",
+   "🪥"
+  ]
+ },
+ {
+  "id": "playful-en-015",
+  "topic": "playful",
+  "body": "Movie night. What kind of viewer is {name}?",
+  "options": [
+   "Comments on every scene",
+   "Cries even at the adverts",
+   "Finishes the popcorn before it starts",
+   "Guesses the ending in five minutes"
+  ],
+  "emojis": [
+   "🎬",
+   "😭",
+   "🍿",
+   "🔮"
+  ]
+ },
+ {
+  "id": "playful-en-016",
+  "topic": "playful",
+  "body": "Guests are coming over. What does {name} take care of?",
+  "options": [
+   "Music and dancing",
+   "A comfy seat for everyone",
+   "The food",
+   "Games and jokes"
+  ],
+  "emojis": [
+   "🪩",
+   "🛋️",
+   "🍲",
+   "🃏"
+  ]
+ },
+ {
+  "id": "playful-en-017",
+  "topic": "playful",
+  "body": "One percent of battery left. What does {name} do?",
+  "options": [
+   "Keeps watching the video",
+   "Runs to find a socket",
+   "Borrows a charger \"for a minute\"",
+   "Stays calm, life goes on"
+  ],
+  "emojis": [
+   "🔋",
+   "🔌",
+   "🫣",
+   "🧘"
+  ]
+ },
+ {
+  "id": "playful-en-018",
+  "topic": "playful",
+  "body": "In another life {name} is...",
+  "options": [
+   "An astronaut heading for the Moon",
+   "A farmer with the best melons",
+   "A chef with a restaurant",
+   "A singer who fills stadiums"
+  ],
+  "emojis": [
+   "🧑‍🚀",
+   "🧑‍🌾",
+   "🧑‍🍳",
+   "🧑‍🎤"
+  ]
+ },
+ {
+  "id": "playful-en-019",
+  "topic": "playful",
+  "body": "Board game night. How does {name} play?",
+  "options": [
+   "Takes risks and laughs",
+   "Fights for the win",
+   "Wants everyone to win",
+   "Knows the rules best"
+  ],
+  "emojis": [
+   "🎲",
+   "🏆",
+   "🤝",
+   "📜"
+  ]
+ },
+ {
+  "id": "playful-en-020",
+  "topic": "playful",
+  "body": "How does {name} talk about feelings?",
+  "options": [
+   "In one long letter",
+   "Blushes and changes the subject",
+   "Lists seven reasons",
+   "With a surprise instead of words"
+  ],
+  "emojis": [
+   "💌",
+   "🙈",
+   "🧾",
+   "🎈"
+  ]
+ },
+ {
+  "id": "playful-en-021",
+  "topic": "playful",
+  "body": "If {name} were a drink, which one?",
+  "options": [
+   "Ice-cold lemonade",
+   "Hot strong coffee",
+   "Calm green tea",
+   "Soda with too many bubbles"
+  ],
+  "emojis": [
+   "🧊",
+   "🔥",
+   "🍵",
+   "🥤"
+  ]
+ },
+ {
+  "id": "playful-en-022",
+  "topic": "playful",
+  "body": "A look into the room where {name} lives. What is there?",
+  "options": [
+   "Socks living their own life",
+   "Everything in its place",
+   "The view after a volcano",
+   "Clean five minutes before guests"
+  ],
+  "emojis": [
+   "🧦",
+   "🗂️",
+   "🌋",
+   "🪄"
+  ]
+ },
+ {
+  "id": "playful-en-023",
+  "topic": "playful",
+  "body": "A beetle flies into the room. What does {name} do?",
+  "options": [
+   "Carries it outside gently",
+   "Is already standing on a chair",
+   "Gives it a name",
+   "Sends a photo to the group chat"
+  ],
+  "emojis": [
+   "🐜",
+   "🕷️",
+   "🐝",
+   "🐸"
+  ]
+ },
+ {
+  "id": "playful-en-024",
+  "topic": "playful",
+  "body": "What does a plan mean to {name}?",
+  "options": [
+   "A schedule by the hour",
+   "Wherever the tide goes",
+   "A puzzle finished at the last minute",
+   "No plan, just an adventure"
+  ],
+  "emojis": [
+   "🎯",
+   "🌊",
+   "🧩",
+   "🎢"
+  ]
+ },
+ {
+  "id": "playful-en-025",
+  "topic": "playful",
+  "body": "{name} tells a joke. What happens?",
+  "options": [
+   "Laughs before the end",
+   "Straight face, everyone laughs",
+   "Three get it, one gets it tomorrow",
+   "Repeats it until it works"
+  ],
+  "emojis": [
+   "🤣",
+   "😏",
+   "😶",
+   "🥁"
+  ]
+ },
+ {
+  "id": "playful-en-026",
+  "topic": "playful",
+  "body": "A week off. Where is {name}?",
+  "options": [
+   "By the sea, phone off",
+   "In the mountains, in a tent",
+   "In a big city, three places an hour",
+   "On the sofa, and very happy"
+  ],
+  "emojis": [
+   "🏝️",
+   "🏔️",
+   "🏙️",
+   "🛋️"
+  ]
+ },
+ {
+  "id": "playful-en-027",
+  "topic": "playful",
+  "body": "{name} cooks something new for the first time. The result?",
+  "options": [
+   "Restaurant level, five hours later",
+   "Salted twice",
+   "Everyone asks for the recipe",
+   "Tasty, with a little smoke"
+  ],
+  "emojis": [
+   "🍽️",
+   "🧂",
+   "🥇",
+   "🚒"
+  ]
+ },
+ {
+  "id": "playful-en-028",
+  "topic": "playful",
+  "body": "How does {name} answer messages?",
+  "options": [
+   "With a five-minute voice note",
+   "At once, no typos",
+   "With one emoji",
+   "Three days later: \"just saw this\""
+  ],
+  "emojis": [
+   "🎙️",
+   "⌨️",
+   "👍",
+   "👻"
+  ]
+ },
+ {
+  "id": "playful-en-029",
+  "topic": "playful",
+  "body": "The exam is tomorrow. What is {name} doing now?",
+  "options": [
+   "Everything is already revised",
+   "Making very pretty notes, only that",
+   "Sleeping and trusting luck",
+   "Reading page one for the ninth time"
+  ],
+  "emojis": [
+   "🧠",
+   "📝",
+   "🍀",
+   "🫠"
+  ]
+ },
+ {
+  "id": "playful-en-030",
+  "topic": "playful",
+  "body": "Where does {name} disappear to on Sundays?",
+  "options": [
+   "Into a brand-new hobby",
+   "On a very long walk",
+   "Into a game",
+   "To the plants and the quiet"
+  ],
+  "emojis": [
+   "🎻",
+   "🥾",
+   "🎮",
+   "🪴"
+  ]
+ },
+ {
+  "id": "playful-en-031",
+  "topic": "playful",
+  "body": "Meeting at six. When does {name} arrive?",
+  "options": [
+   "\"On my way\", still at home",
+   "Twenty minutes early",
+   "Six sharp, running",
+   "At seven, after three stops"
+  ],
+  "emojis": [
+   "🐌",
+   "🚀",
+   "🦘",
+   "🚲"
+  ]
+ },
+ {
+  "id": "playful-en-032",
+  "topic": "playful",
+  "body": "Before leaving home, what takes {name} the longest?",
+  "options": [
+   "The mirror",
+   "Choosing what to wear",
+   "Finding the cap",
+   "Nothing: shoes on and go"
+  ],
+  "emojis": [
+   "🪞",
+   "🎩",
+   "🧢",
+   "👟"
+  ]
+ },
+ {
+  "id": "playful-en-033",
+  "topic": "playful",
+  "body": "Forgotten money turns up in an old jacket. What does {name} do?",
+  "options": [
+   "Treats everyone",
+   "Spends it at the funfair",
+   "Hides it and forgets again",
+   "Buys a book or a course"
+  ],
+  "emojis": [
+   "💰",
+   "🎡",
+   "🐷",
+   "📚"
+  ]
+ },
+ {
+  "id": "playful-en-034",
+  "topic": "playful",
+  "body": "Where does {name} sing the loudest?",
+  "options": [
+   "In the shower",
+   "In the car",
+   "Everywhere, making up the words",
+   "Inside the head, it's a secret"
+  ],
+  "emojis": [
+   "🎵",
+   "🚿",
+   "🚗",
+   "🤐"
+  ]
+ },
+ {
+  "id": "playful-en-035",
+  "topic": "playful",
+  "body": "Sorting out old things. What does {name} do?",
+  "options": [
+   "Finds a memory in each one",
+   "Boxes it up: \"might need it\"",
+   "Throws it all out in half an hour",
+   "Sits reading old tickets"
+  ],
+  "emojis": [
+   "🧸",
+   "📦",
+   "🗑️",
+   "🎟️"
+  ]
+ },
+ {
+  "id": "playful-en-036",
+  "topic": "playful",
+  "body": "Two friends are arguing. Which part does {name} take?",
+  "options": [
+   "The fair judge",
+   "The peacemaker",
+   "The audience with popcorn",
+   "The shoulder to cry on"
+  ],
+  "emojis": [
+   "🧑‍⚖️",
+   "🕊️",
+   "🍿",
+   "🛟"
+  ]
+ },
+ {
+  "id": "playful-en-037",
+  "topic": "playful",
+  "body": "The first snow falls. What does {name} do?",
+  "options": [
+   "Starts a snowball fight",
+   "Looks for the sledge",
+   "Builds the strangest snowman",
+   "Watches from the window, wrapped up"
+  ],
+  "emojis": [
+   "❄️",
+   "⛷️",
+   "☃️",
+   "🧣"
+  ]
+ },
+ {
+  "id": "playful-en-038",
+  "topic": "playful",
+  "body": "New Year's Eve. What is {name} in charge of?",
+  "options": [
+   "Gifts and secrets",
+   "Never running out of tangerines",
+   "Counting down the seconds",
+   "Being first out for the fireworks"
+  ],
+  "emojis": [
+   "🎅",
+   "🍊",
+   "⏳",
+   "🎆"
+  ]
+ },
+ {
+  "id": "playful-en-039",
+  "topic": "playful",
+  "body": "Which superpower does {name} pick?",
+  "options": [
+   "Three wishes, right now",
+   "Turning back time",
+   "Being invisible",
+   "Never needing sleep"
+  ],
+  "emojis": [
+   "🧞",
+   "⏪",
+   "🫥",
+   "🧬"
+  ]
+ },
+ {
+  "id": "playful-en-040",
+  "topic": "playful",
+  "body": "A book is written about {name}. The title?",
+  "options": [
+   "\"Everything Is Under Control (Not)\"",
+   "\"The Art of Being First\"",
+   "\"Only in the Movies\"",
+   "\"Ten Things at Once\""
+  ],
+  "emojis": [
+   "📖",
+   "🏅",
+   "🎬",
+   "🤹"
+  ]
  }
 ]

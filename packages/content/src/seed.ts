@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { LANGS, QuestionFileSchema, type Lang, type Question } from './schema.ts';
+import { LANGS, NAME_TOKEN, QuestionFileSchema, type Lang, type Question } from './schema.ts';
 import { latnToCyrl, latnToLatn26 } from './uzbek-script.ts';
 
 export const DATA_DIR = join(import.meta.dirname, '..', 'data');
@@ -16,8 +16,8 @@ export const sqlLit = (s: string): string => `'${s.replaceAll("'", "''")}'`;
 export function questionInsert(q: Question, lang: Lang): string {
   const body = sqlLit(q.body);
   return (
-    `INSERT INTO core.questions(topic, lang, body, options) ` +
-    `SELECT ${sqlLit(q.topic)}, ${sqlLit(lang)}, ${body}, ${sqlLit(JSON.stringify(q.options))}::jsonb ` +
+    `INSERT INTO core.questions(topic, lang, body, options, emojis) ` +
+    `SELECT ${sqlLit(q.topic)}, ${sqlLit(lang)}, ${body}, ${sqlLit(JSON.stringify(q.options))}::jsonb, ${q.emojis ? `${sqlLit(JSON.stringify(q.emojis))}::jsonb` : 'NULL::jsonb'} ` +
     `WHERE NOT EXISTS (SELECT 1 FROM core.questions q WHERE q.lang = ${sqlLit(lang)} AND q.body = ${body} AND q.author_id IS NULL);`
   );
 }
@@ -29,7 +29,7 @@ export const UZ_VARIANTS = [
 ] as const;
 
 export function translationInsert(q: Question, variant: (typeof UZ_VARIANTS)[number]): string {
-  const body = sqlLit(variant.convert(q.body));
+  const body = sqlLit(q.body.split(NAME_TOKEN).map((s) => variant.convert(s)).join(NAME_TOKEN)); // the token is not Uzbek text
   const options = sqlLit(JSON.stringify(q.options.map((o) => variant.convert(o))));
   return (
     `INSERT INTO core.question_translations(question_id, lang, body, options, origin) ` +

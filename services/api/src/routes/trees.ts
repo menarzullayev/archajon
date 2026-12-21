@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Sql } from '../db.ts';
 import {
   HIDDEN_NAME, LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
-  TREE_TOPICS, VISIBILITIES, ANY_TOPIC, anonLabel, emit, levelFor,
+  TREE_TOPICS, VISIBILITIES, ANY_TOPIC, anonLabel, emit, levelFor, nameQuestion,
 } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { trackSafe } from '../funnel.ts';
@@ -92,15 +92,15 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
   app.get('/v1/questions', async (c) => {
     const q = parseQuery(c, QuestionsQuery);
     const uid = c.get('userId');
-    const [me] = await sql<{ language_code: string; country_code: string | null }[]>`select language_code, country_code from core.users where id = ${uid}`;
+    const [me] = await sql<{ language_code: string; country_code: string | null; first_name: string }[]>`select language_code, country_code, first_name from core.users where id = ${uid}`;
     const lang = q.lang ?? me?.language_code ?? 'uz';
     // ARCHA.64 request: restricted questions are not offered in the person's country (answer stats are shown to admins only)
-    const rows = await sql<{ id: number; body: string; options: string[] }[]>`
-      select id, body, options from core.questions
+    const rows = await sql<{ id: number; body: string; options: string[]; emojis: string[] | null }[]>`
+      select id, body, options, emojis from core.questions
       where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql``}
         and not core.is_restricted('question', id::text, ${me?.country_code ?? '*'})
       order by random() limit ${q.limit}`;
-    return c.json({ questions: rows });
+    return c.json({ questions: rows.map((r) => ({ ...r, body: nameQuestion(r.body, me?.first_name ?? '', lang) })) });
   });
 
   app.post('/v1/trees', async (c) => {
@@ -212,17 +212,17 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
   app.get('/v1/trees/:id/quiz', async (c) => {
     const uid = c.get('userId');
     const id = treeIdParam(c);
-    const [t] = await sql<{ title: string; visibility: string; guessed: boolean }[]>`
-      select title, visibility, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
+    const [t] = await sql<{ title: string; visibility: string; guessed: boolean; owner_name: string }[]>`
+      select title, visibility, (select first_name from core.users where id = owner_id) as owner_name, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
       from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
     // correct_option is deliberately not selected
-    const qs = await sql<{ position: number; id: number; body: string; options: string[] }[]>`
-      select tq.position::int as position, q.id, q.body, q.options
+    const qs = await sql<{ position: number; id: number; body: string; options: string[]; emojis: string[] | null; lang: string }[]>`
+      select tq.position::int as position, q.id, q.body, q.options, q.emojis, q.lang
       from core.tree_questions tq join core.questions q on q.id = tq.question_id
       where tq.tree_id = ${id} order by tq.position`;
-    return c.json({ treeId: id, title: t.title, alreadyGuessed: t.guessed, questions: qs });
+    return c.json({ treeId: id, title: t.title, alreadyGuessed: t.guessed, questions: qs.map(({ lang, ...q }) => ({ ...q, body: nameQuestion(q.body, t.owner_name, lang) })) });
   });
 
   app.post('/v1/trees/:id/guess', async (c) => {

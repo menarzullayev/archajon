@@ -1,9 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { LANGS, MIN_PER_TOPIC, TOPICS } from '../src/schema.ts';
-import { buildSeedSql, loadQuestions, questionInsert, sqlLit } from '../src/seed.ts';
+import { LANGS, minFor, TOPICS } from '../src/schema.ts';
+import { buildSeedSql, loadQuestions, questionInsert, sqlLit, translationInsert, UZ_VARIANTS } from '../src/seed.ts';
 import { startDb, type ThrowawayDb } from './helpers.ts';
 
 describe('seed SQL builder', () => {
+  it('the {name} token survives both Uzbek script variants', () => {
+    const q = loadQuestions('uz').find((x) => x.topic === 'playful')!;
+    for (const v of UZ_VARIANTS) expect(translationInsert(q, v)).toContain("'{name} ");
+  });
   it('doubles single quotes', () => expect(sqlLit("o'g'il")).toBe("'o''g''il'"));
   it('survives a hostile body', () => {
     const sql = questionInsert({ id: 'friends-uz-999', topic: 'friends', body: "x'); DROP TABLE core.questions; --", options: ['a', 'b', 'c', 'd'] }, 'uz');
@@ -40,7 +44,7 @@ describe('seed against real PostgreSQL', () => {
 
     const rows = (await db.sql`select lang, topic, count(*)::int as n from core.questions group by 1,2`) as unknown as { lang: string; topic: string; n: number }[];
     for (const l of LANGS) for (const t of TOPICS) {
-      expect(rows.find((r) => r.lang === l && r.topic === t)?.n ?? 0, `${l}/${t}`).toBeGreaterThanOrEqual(MIN_PER_TOPIC[l]);
+      expect(rows.find((r) => r.lang === l && r.topic === t)?.n ?? 0, `${l}/${t}`).toBeGreaterThanOrEqual(minFor(t, l));
     }
   });
 

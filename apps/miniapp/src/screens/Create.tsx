@@ -27,11 +27,11 @@ import type { Ornament } from '../tree/layout.ts';
 import { ANSWER_SPOTS } from '../tree/tiers.ts';
 
 export const TOPIC_KEYS: Record<Topic, Key> = {
-  friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
+  playful: 'uiTopicPlayful', friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
   followers: 'uiTopicFollowers', students: 'uiTopicStudents', neighbours: 'uiTopicNeighbours', mixed: 'uiTopicMixed', own: 'uiTopicOwn',
 };
 const TOPIC_DESC: Record<Topic, Key> = {
-  friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
+  playful: 'uiTopicDescPlayful', friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
   followers: 'uiTopicDescFollowers', students: 'uiTopicDescStudents', neighbours: 'uiTopicDescNeighbours', mixed: 'uiTopicDescMixed', own: 'uiTopicDescOwn',
 };
 /** The actions pinned to the bottom of a panel: frosted, so what scrolls under them does not show through their text buttons. */
@@ -82,7 +82,7 @@ export function Create() {
   const answered = d.answers.filter((a) => a != null).length;
   // every answer hangs an ornament, from the bottom of the tree up; only the last one says its answer, so the small tree stays readable
   const [fresh, setFresh] = useState<number | null>(null);
-  const hung = d.answers.flatMap((a, i) => (a == null ? [] : [{ slot: i, displayName: d.questions[i]!.options[a]!, score: i, glyph: ornamentOf(i, a), spot: ANSWER_SPOTS[i], quiet: i !== fresh || i !== d.index }]));
+  const hung = d.answers.flatMap((a, i) => (a == null ? [] : [{ slot: i, displayName: d.questions[i]!.options[a]!, score: i, glyph: ornamentOf(d.questions[i]!, i, a), spot: ANSWER_SPOTS[i], quiet: i !== fresh || i !== d.index }]));
   useDraftProgress(d.questions.length > 0 ? answered : 0);   // decision 56
 
   if (load.isPending) return <Skeleton rows={4} />;
@@ -95,7 +95,7 @@ export function Create() {
           <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
           <ul data-name="create.topic-list" className="m-0 grid grid-cols-2 gap-2 p-0">
             {TOPICS.map((tp) => {
-              const example = TOPIC_EXAMPLE[lang]?.[tp];   // a real question of this topic in this language (checked in CI)
+              const example = TOPIC_EXAMPLE[lang]?.[tp]?.replace('{name}', () => name ?? t('uiTopicPlayfulYou'));   // a real question of this topic in this language (checked in CI)
               const isNew = isNewTopic(tp, me.data?.createdAt, Date.now());
               return (
                 <li key={tp} className="list-none">
@@ -139,7 +139,7 @@ export function Create() {
               return (
                 <li key={i}>
                   <button type="button" data-name="create.review-item-button" onClick={() => { haptic.select(); update((y) => fixAnswer(y, i)); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 p-3 text-start">
-                    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/20 text-xl">{a == null ? '?' : ornamentOf(i, a)}</span>
+                    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/20 text-xl">{a == null ? '?' : ornamentOf(x, i, a)}</span>
                     <span className="min-w-0 flex-1">
                       <span data-name="create.review-item-question" className="line-clamp-2 text-sm font-bold text-muted">{i + 1}. {x.body}</span>
                       <span data-name="create.review-item-answer" className={`line-clamp-2 font-heading font-black ${a == null ? 'text-danger' : ''}`}>{a == null ? t('uiCheckMissing') : x.options[a]}</span>
@@ -168,7 +168,7 @@ export function Create() {
           <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
         ) : (
           <>
-            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => { sfx.answer(); setFresh(d.index); update((x) => answer(x, i)); }} />
+            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} emojis={q.emojis} value={picked} onPick={(i) => { sfx.answer(); setFresh(d.index); update((x) => answer(x, i)); }} />
             <div className="grid grid-cols-2 gap-2">
               <Tool name="create.shuffle-button" label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
               <Tool name="create.edit-button" label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>

@@ -6,6 +6,7 @@ import { GROUP_GAME, GROUP_GAME_POINTS, LANGS } from '@archajon/shared';
 import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
+import { nameQuestion } from '../domain.ts';
 import { LedgerError } from '../ledger-client.ts';
 
 export const GroupGameQuestionsBody = z.strictObject({ lang: z.enum(LANGS), userIds: z.array(z.number().int().positive()).min(1).max(GROUP_GAME.rounds) });
@@ -34,10 +35,13 @@ export function registerGroupGameInternal(app: Hono<AppEnv>, deps: Deps): void {
          where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null and not t.removed_by_moderation and q.active and q.id <> all(${used}::int[])
          order by random() limit 1`;
       const q = own ?? (await sql<Q[]>`
-        select id, body, options from core.questions where active and author_id is null and lang = ${b.lang} and id <> all(${used}::int[]) order by random() limit 1`)[0];
+        select id, body, options from core.questions where active and author_id is null and lang = ${b.lang} and id <> all(${used}::int[])
+          and (emojis is null or exists (select 1 from core.users where id = ${uid})) order by random() limit 1`)[0];
       if (!q) throw new ApiError(503, 'NOT_CONFIGURED');
       used.push(q.id);
-      out.push({ body: q.body, options: q.options, own: !!own });
+      // a playful question names the person the round is about
+      const [who] = q.body.includes('{name}') ? await sql<{ first_name: string }[]>`select first_name from core.users where id = ${uid}` : [];
+      out.push({ body: nameQuestion(q.body, who?.first_name ?? '', b.lang), options: q.options, own: !!own });
     }
     return c.json({ questions: out });
   });

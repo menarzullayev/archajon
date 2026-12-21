@@ -4464,7 +4464,7 @@ export interface operations {
     getV1Questions: {
         parameters: {
             query?: {
-                topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "mixed" | "own" | "team";
+                topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "mixed" | "own" | "team";
                 lang?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 limit?: number;
             };
@@ -4485,6 +4485,8 @@ export interface operations {
                             id: number;
                             body: string;
                             options: string[];
+                            /** @description One emoji per option (playful questions), else null */
+                            emojis: string[] | null;
                         }[];
                     };
                 };
@@ -4558,7 +4560,7 @@ export interface operations {
                 "application/json": {
                     title: string;
                     /** @enum {string} */
-                    topic: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "mixed" | "own";
+                    topic: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "mixed" | "own";
                     /** @enum {string} */
                     visibility?: "link" | "unlisted" | "closed";
                     questions: ({
@@ -5629,6 +5631,7 @@ export interface operations {
                             id: number;
                             body: string;
                             options: string[];
+                            emojis: string[] | null;
                         }[];
                     };
                 };
