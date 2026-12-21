@@ -137,6 +137,8 @@ export const ERRORS = {
   SEND_FAILED: e(502, 'uiErrorTitle', 'api'),
   NOT_CONFIGURED: e(503, 'errNotReady', 'api'),
   BAD_INCIDENT_STATE: e(409, 'errIncidentState', 'api'),
+  GREETING_NOT_ANONYMOUS: e(422, 'errGreetingNotAnonymous', 'api'),
+  GREETING_NAME_INVALID: e(422, 'errGreetingName', 'api'),
   MAINTENANCE: e(503, 'errMaintenance', 'api'),
   PAYMENT_UNAVAILABLE: e(502, 'errPaymentUnavailable', 'api'),
   OWN_TREE: e(403, 'errOwnTree', 'api'),

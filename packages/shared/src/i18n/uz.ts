@@ -147,6 +147,8 @@ export const uz = {
   errAgeRequired: 'Avval yoshingni ko\'rsat.',
   errNotFound: 'Topilmadi.',
   errIncidentState: "Hodisa hozirgi holatda bu amalga ruxsat bermaydi.",
+  errGreetingNotAnonymous: "Tabrik ochiq yuboriladi: ism ko'rinadi.",
+  errGreetingName: "Ism 1–24 belgi bo'lsin, havolasiz.",
   errInvalid: 'So\'rov noto\'g\'ri. Qayta urinib ko\'r.',
   errConflict: 'Hozir bu amalni bajarib bo\'lmaydi.',
   errKindUnavailable: "Bu tur hozircha ishlamaydi: tez kunda.",

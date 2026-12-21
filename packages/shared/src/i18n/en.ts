@@ -147,6 +147,8 @@ export const en: Record<Key, string> = {
   errAgeRequired: 'Please tell us your age first.',
   errNotFound: 'Not found.',
   errIncidentState: "This action is not allowed in the current state.",
+  errGreetingNotAnonymous: "A greeting is sent with your name.",
+  errGreetingName: "The name is 1–24 characters, without links.",
   errInvalid: 'Invalid request. Please try again.',
   errConflict: 'This cannot be done right now.',
   errKindUnavailable: "This kind is not available yet: coming soon.",

@@ -147,6 +147,8 @@ export const ru: Record<Key, string> = {
   errAgeRequired: 'Сначала укажи свой возраст.',
   errNotFound: 'Не найдено.',
   errIncidentState: "В текущем состоянии это действие недоступно.",
+  errGreetingNotAnonymous: "Поздравление отправляется открыто: имя видно.",
+  errGreetingName: "Имя — от 1 до 24 символов, без ссылок.",
   errInvalid: 'Некорректный запрос. Попробуй ещё раз.',
   errConflict: 'Сейчас это действие невозможно.',
   errKindUnavailable: "Этот вид пока недоступен: скоро.",

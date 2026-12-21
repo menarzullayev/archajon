@@ -149,6 +149,8 @@ export const tg: Record<Key, string> = {
   errAgeRequired: 'Аввал синну солатонро нишон диҳед.',
   errNotFound: 'Ёфт нашуд.',
   errIncidentState: "Дар ҳолати ҷорӣ ин амал иҷозат дода намешавад.",
+  errGreetingNotAnonymous: "Табрик кушода фиристода мешавад: номи шумо дида мешавад.",
+  errGreetingName: "Ном 1–24 аломат бошад, бе пайванд.",
   errInvalid: 'Дархост нодуруст аст. Бори дигар кӯшиш кунед.',
   errConflict: 'Ин амалро ҳозир иҷро кардан мумкин нест.',
   errKindUnavailable: "Ин навъ ҳоло дастрас нест: ба зудӣ.",

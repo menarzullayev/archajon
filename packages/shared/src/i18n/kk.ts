@@ -149,6 +149,8 @@ export const kk: Record<Key, string> = {
   errAgeRequired: 'Алдымен жасыңызды көрсетіңіз.',
   errNotFound: 'Табылмады.',
   errIncidentState: "Ағымдағы күйде бұл әрекетке рұқсат жоқ.",
+  errGreetingNotAnonymous: "Құттықтау ашық жіберіледі: атыңыз көрінеді.",
+  errGreetingName: "Аты 1–24 таңба, сілтемесіз болсын.",
   errInvalid: 'Сұрау дұрыс емес. Қайталап көріңіз.',
   errConflict: 'Бұл әрекетті қазір орындау мүмкін емес.',
   errKindUnavailable: "Бұл түр әзірге қолжетімді емес: жақында.",

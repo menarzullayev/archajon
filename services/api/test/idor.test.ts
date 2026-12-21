@@ -59,6 +59,7 @@ const teamOfA = async (): Promise<string> => (matrixTeam ??= (await call(env, 'P
 
 const MATRIX: Record<string, Attempt> = {
   // Moslik testi: a stranger gets 404 (never 403) for a test they are not in, so an id cannot be probed
+  'post /v1/link-letters/:id/reminder': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', '/v1/link-letters/999999/reminder', { token: b }) },
   'get /v1/compat/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/compat/${compatId}`, { token: b }) },
   'post /v1/compat/:id/answers': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/compat/${compatId}/answers`, { token: b, body: { position: 1, answer: 0 } }) },
   'patch /v1/trees/:id': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PATCH', `/v1/trees/${treeId}`, { token: b, body: { title: 'hijacked' } }),

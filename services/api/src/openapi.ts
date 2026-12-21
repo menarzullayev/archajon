@@ -258,7 +258,7 @@ export const Responses = {
   ok,
 };
 
-const LinkLetterBody = z.object({ body: z.string().min(1).max(2000), anonymous: z.boolean() });
+const LinkLetterBody = z.object({ body: z.string().min(1).max(2000), anonymous: z.boolean(), greeting: z.object({ kind: z.enum(['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other']), name: z.string().min(1).max(24), opensNow: z.boolean() }).optional() });
 const CompatAnswerDoc = z.object({ position: z.number().int().min(1).max(10), answer: z.number().int().min(0).max(3) });
 const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
@@ -379,6 +379,7 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/link-letters', tag: 'letters', summary: 'Write a letter by link (decision 97): text 10-500 characters, no links; the answer has the code of the link', auth: 'session', body: LinkLetterBody, status: 201, response: Responses.linkLetterCreated,
     errors: { ...E(400, 'INVALID_BODY'), ...E(422, 'TOO_SHORT', 'TOO_LONG', 'HAS_LINK', 'TEXT_BLOCKED'), ...E(429, 'LETTER_LIMIT_DAY', 'LINK_PENDING_LIMIT'), ...E(503, 'FEATURE_PAUSED') } },
   { method: 'get', path: '/v1/link-letters', tag: 'letters', summary: 'My letters by link: the ones I sent and the ones I received', auth: 'session', status: 200, response: Responses.linkLetters },
+  { method: 'post', path: '/v1/link-letters/:id/reminder', tag: 'letters', summary: 'Greeting: the recipient asks for a reminder when it opens (only the recipient, only while sealed, once)', auth: 'session', params: { id: 'integer' }, status: 200, errors: idErr },
   { method: 'post', path: '/v1/compat', tag: 'compat', summary: 'Moslik testi: open an invite (a test waiting for its partner); the partner opens the link', auth: 'session', status: 201, response: Responses.compatCreated,
     errors: { ...E(409, 'TOO_MANY_OPEN'), ...E(429, 'RATE_LIMITED') } },
   { method: 'get', path: '/v1/compat', tag: 'compat', summary: 'My compatibility tests, newest first (20)', auth: 'session', status: 200, response: Responses.compatList },
