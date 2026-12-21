@@ -81,31 +81,34 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       if (!region) throw new ApiError(409, 'REGION_REQUIRED');
     }
     const inBoard = category !== 'region' || region === ownRegion;
-    const [mine] = await sql<{ id: string; title: string; visibility: string }[]>`select id, title, visibility from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null`;
-    const listed = mine?.visibility === 'link';
+    // idea 43: people are ranked, not trees. The own row is shown with the most-answered listed tree (else the current one), the score is distinct friends over all listed trees
+    const [mine] = await sql<{ id: string; title: string; listed: boolean }[]>`
+      select id, title, visibility = 'link' as listed from core.trees where owner_id = ${uid} and kind = 'personal' and deleted_at is null
+      order by (visibility = 'link') desc, real_guess_count desc, (id = core.current_tree(${uid})) desc, created_at, id limit 1`;
+    const listed = mine?.listed === true;
     const score = !mine || !listed ? 0 : category === 'gifts'
       ? (await sql<{ n: number }[]>`select (
-          (select count(*) from core.tree_gifts g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since})
+          (select count(*) from core.tree_gifts g join core.trees t on t.id = g.tree_id where t.owner_id = ${uid} and t.kind = 'personal' and g.deleted_at is null and g.created_at >= ${since})
           + (select count(*) from core.tree_gifts g where g.sender_id = ${uid} and g.deleted_at is null and g.created_at >= ${since}))::int as n`)[0]!.n
-      : period === 'all'
-        ? (await sql<{ n: number }[]>`select guess_count::int as n from core.trees where id = ${mine.id}`)[0]?.n ?? 0
-        : (await sql<{ n: number }[]>`select count(*)::int as n from core.guesses g where g.tree_id = ${mine.id} and g.deleted_at is null and g.created_at >= ${since}`)[0]!.n;
+      : (await sql<{ n: number }[]>`
+          select count(distinct g.guesser_id)::int as n from core.trees t join core.guesses g on g.tree_id = t.id and g.deleted_at is null and g.created_at >= ${since}
+          where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and (core.synthetic_visible() or g.guesser_id < 9000000000000)`)[0]!.n;
     let rows: Row[];
     let computedAt: Date | null = null;
     let rank: number | null = null;
     if (category === 'friends') {
       const all = await sql<(Row & { rn: number })[]>`
-        select * from (
-          select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count,
-                 rank() over (order by count(g.id) desc)::int as rank, row_number() over (order by count(g.id) desc, t.created_at, t.id)::int as rn
-          from core.trees t join core.users u on u.id = t.owner_id join core.guesses g on g.tree_id = t.id and g.deleted_at is null and g.created_at >= ${since}
+        select x.*, s.title, s.level from (
+          select (array_agg(t.id order by t.real_guess_count desc, t.created_at, t.id))[1] as id, u.first_name as owner_name, t.owner_id, count(distinct g.guesser_id)::int as guess_count,
+                 rank() over (order by count(distinct g.guesser_id) desc)::int as rank, row_number() over (order by count(distinct g.guesser_id) desc, min(t.created_at), t.owner_id)::int as rn
+          from core.trees t join core.users u on u.id = t.owner_id join core.guesses g on g.tree_id = t.id and g.deleted_at is null and g.created_at >= ${since} and (core.synthetic_visible() or g.guesser_id < 9000000000000)
           where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (
             select g1.guesser_id from core.guesses g1 join core.trees m on m.id = g1.tree_id where m.owner_id = ${uid} and g1.deleted_at is null and m.deleted_at is null
             union select m2.owner_id from core.guesses g2 join core.trees m2 on m2.id = g2.tree_id where g2.guesser_id = ${uid} and g2.deleted_at is null and m2.deleted_at is null
             union select referrer_id from core.users where id = ${uid} and referrer_id is not null
             union select id from core.users where referrer_id = ${uid}
             union select ${uid}::bigint)
-          group by t.id, u.id) x
+          group by t.owner_id, u.id) x join core.trees s on s.id = x.id
         where x.rn <= ${limit} or x.owner_id = ${uid} order by x.rn`;
       rows = all.filter((r) => r.rn <= limit);
       rank = all.find((r) => r.owner_id === uid)?.rank ?? null;
@@ -147,10 +150,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
     else {
       places = (await sql<{ region: string; trees: number; score: number }[]>`
         select u.region, count(*)::int as trees, sum(x.score)::int as score
-        from (
-          select t.owner_id, t.guess_count as score
-          from core.trees t
-          where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.guess_count > 0) x
+        from core.person_points x   -- one point on the map per person (idea 43), load-test people left out
         join core.users u on u.id = x.owner_id
         where u.region is not null
         group by u.region order by trees desc, u.region`).filter((r): r is Place => (REGIONS as readonly string[]).includes(r.region));
@@ -182,23 +182,26 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       // served from the cache
     } else if (q.scope === 'day') {
       rows = await sql<Row[]>`
-        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(*)::int as guess_count
-        from core.guesses g join core.trees t on t.id = g.tree_id join core.users u on u.id = t.owner_id
-        where g.created_at >= now() - interval '1 day' and t.kind = 'personal' and g.deleted_at is null and t.deleted_at is null and t.visibility = 'link'
-        group by t.id, u.id order by guess_count desc, t.created_at, t.id limit ${q.limit}`;
+        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, x.score as guess_count
+        from core.board_scores(now() - interval '1 day') x join core.trees t on t.id = x.tree_id join core.users u on u.id = x.owner_id
+        where x.category = 'points' order by x.score desc, x.tree_created, x.tree_id limit ${q.limit}`;
     } else if (q.scope === 'region') {
       const [me] = await sql<{ region: string | null }[]>`select region from core.users where id = ${uid}`;
       if (!me?.region) throw new ApiError(409, 'REGION_REQUIRED');
+      // nobody in the region is ranked yet: the people with a tree are listed anyway, with 0
       rows = await sql<Row[]>`
-        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count
-        from core.users u join core.trees t on t.owner_id = u.id and t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link'
-        left join core.guesses g on g.tree_id = t.id and g.deleted_at is null
-        where u.region = ${me.region}
-        group by t.id, u.id order by guess_count desc, t.created_at, t.id limit ${q.limit}`;
+        select x.id, s.title, s.level, x.owner_name, x.owner_id, x.guess_count from (
+          select (array_agg(t.id order by t.real_guess_count desc, t.created_at, t.id))[1] as id, u.first_name as owner_name, t.owner_id, min(t.created_at) as since, count(distinct g.guesser_id)::int as guess_count
+          from core.users u join core.trees t on t.owner_id = u.id and t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link'
+          left join core.guesses g on g.tree_id = t.id and g.deleted_at is null and (core.synthetic_visible() or g.guesser_id < 9000000000000)
+          where u.region = ${me.region} and (core.synthetic_visible() or u.id < 9000000000000)
+          group by t.owner_id, u.id) x join core.trees s on s.id = x.id
+        order by x.guess_count desc, x.since, x.owner_id limit ${q.limit}`;
     } else {
       rows = await sql<Row[]>`
-        select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, count(g.id)::int as guess_count,
-          exists(select 1 from core.guesses gx where gx.tree_id = t.id and gx.guesser_id = ${uid} and gx.deleted_at is null) as answered
+        select x.id, s.title, s.level, x.owner_name, x.owner_id, x.guess_count, x.answered from (
+        select (array_agg(t.id order by t.real_guess_count desc, t.created_at, t.id))[1] as id, u.first_name as owner_name, t.owner_id, min(t.created_at) as since, count(distinct g.guesser_id)::int as guess_count,
+          coalesce(bool_or(g.guesser_id = ${uid}), false) as answered
         from core.trees t join core.users u on u.id = t.owner_id
         left join core.guesses g on g.tree_id = t.id and g.deleted_at is null
         where t.kind = 'personal' and t.deleted_at is null and t.visibility = 'link' and t.owner_id in (
@@ -207,7 +210,8 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
           union select referrer_id from core.users where id = ${uid} and referrer_id is not null
           union select id from core.users where referrer_id = ${uid}
           union select ${uid}::bigint)
-        group by t.id, u.id order by guess_count desc, t.created_at, t.id limit ${q.limit}`;
+        group by t.owner_id, u.id) x join core.trees s on s.id = x.id
+        order by x.guess_count desc, x.since, x.owner_id limit ${q.limit}`;
     }
     return c.json({
       scope: q.scope,
