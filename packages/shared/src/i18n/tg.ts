@@ -1087,6 +1087,7 @@ export const tg: Record<Key, string> = {
   uiLookRarePrice: "Нодир: ⭐{stars} ё {points} хол",
   uiLookAll: "Ҳама",
   uiLookBundle: "Ҳама: ⭐{stars} ё {points} хол",
+  uiLookFriendsStay: "Танҳо намуд иваз мешавад, дӯстонат дар ҷояшон мемонанд.",
   uiLookSampleLabel: "Намуна",
   uiLookSampleHint: "Дар дарахти воқеии ту номи дӯстонат намоён мешавад.",
   uiLookProAll: "Pro: ҳама кушода",

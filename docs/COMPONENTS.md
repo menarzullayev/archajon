@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 64 |
 | sheet | 20 |
-| button | 233 |
+| button | 234 |
 | link | 9 |
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 654 |
+| text | 655 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1362** |
+| **total** | **1364** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -795,6 +795,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `home.tasks-button` | button | apps/miniapp/src/screens/Home.tsx |  |
 | `home.title` | text | apps/miniapp/src/screens/Home.tsx | uiHomeTree |
 | `home.tree-settings-button` | button | apps/miniapp/src/screens/Home.tsx | uiTreeSettings |
+| `home.workshop-button` | button | apps/miniapp/src/screens/Home.tsx | uiWorkshopTitle |
 | `hud.inbox-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiInboxTitle |
 | `hud.inbox-create-button` | button | apps/miniapp/src/ui/HomeHud.tsx | uiHomeCreate |
 | `hud.inbox-empty` | text | apps/miniapp/src/ui/HomeHud.tsx |  |
@@ -1356,6 +1357,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `workshop.need-points-sheet-close` | button | apps/miniapp/src/screens/Workshop.tsx | uiClose |
 | `workshop.need-points-sheet-title` | text | apps/miniapp/src/screens/Workshop.tsx | errInsufficientPoints |
 | `workshop.need-points-text` | text | apps/miniapp/src/screens/Workshop.tsx | errInsufficientPoints |
+| `workshop.own-note` | text | apps/miniapp/src/screens/Workshop.tsx | uiLookFriendsStay |
 | `workshop.panel` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.preview` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.pro-banner` | text | apps/miniapp/src/screens/Workshop.tsx |  |

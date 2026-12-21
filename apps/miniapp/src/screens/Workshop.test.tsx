@@ -194,12 +194,15 @@ describe('Archa ustaxonasi: decision 95 layout', () => {
 
   it('shows no sample label once the person has a tree', async () => {
     const base = h.handler;
-    h.handler = async (req) => { const path = new URL(req.url).pathname; if (path === '/v1/trees/me') { calls.push({ method: 'GET', path, body: null }); return json({ id: 't1', title: 'Mening archam', guessCount: 0, level: 'plain' }); } return base(req); };
+    h.handler = async (req) => { const path = new URL(req.url).pathname; if (path === '/v1/trees/me') { calls.push({ method: 'GET', path, body: null }); return json({ id: 't1', title: 'Mening archam', guessCount: 2, level: 'plain', ownerName: 'Anvar', ornaments: [{ displayName: 'Dilnoza', score: 9, slot: 0 }, { displayName: 'Jasur', score: 7, slot: 1 }] }); } return base(req); };
     mount();
     await screen.findByTestId('workshop-preview');
     await waitFor(() => expect(calls.some((c) => c.path === '/v1/trees/me')).toBe(true));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByTestId('workshop-sample')).toBeNull();
+    // idea 14: the preview is the person's own tree: two friends (D, J), not the four sample ones, and a note that they stay
+    expect((await screen.findByTestId('workshop-own')).textContent).toBe("Dizayn o'zgaradi, do'stlaring joyida qoladi.");
+    expect([...document.querySelectorAll('[data-testid="tree"] svg text')].map((e) => e.textContent)).toEqual(['D', 'J']);
   });
 
   it('an icon-style card shows four real icons, not one repeated glyph', async () => {

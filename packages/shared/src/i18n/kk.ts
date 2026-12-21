@@ -1087,6 +1087,7 @@ export const kk: Record<Key, string> = {
   uiLookRarePrice: "Сирек: ⭐{stars} немесе {points} балл",
   uiLookAll: "Барлығы",
   uiLookBundle: "Барлығы: ⭐{stars} немесе {points} балл",
+  uiLookFriendsStay: "Тек көрінісі өзгереді, достарың орнында қалады.",
   uiLookSampleLabel: "Үлгі",
   uiLookSampleHint: "Нақты ағашыңда достарыңның есімдері көрінеді.",
   uiLookProAll: "Pro: бәрі ашық",

@@ -226,6 +226,7 @@ export function Workshop() {
     onError: (e) => { haptic.notify('error'); toast(t(errorView(e).body), 'error'); },
   });
 
+  const mine = tree.data;
   const samples = useMemo(() => t('uiSampleFriends').split(/[,،]/u).map((x) => x.trim()).filter(Boolean).slice(0, 4)
     .map((displayName, slot) => ({ displayName, score: 10 - slot, slot })), [t]);
 
@@ -244,7 +245,8 @@ export function Workshop() {
       <div data-name="workshop.screen" className="relative -mx-edge -mb-6 flex h-dvh max-h-dvh flex-col overflow-hidden text-ink">
         <section data-name="workshop.stage" className="workshop-stage relative h-[55%] w-full shrink-0 overflow-hidden">
           <div data-testid="workshop-preview" data-name="workshop.preview" data-preview-theme={selection.theme} data-preview-sky={selection.sky} data-preview-star={selection.star} data-preview-icons={selection.icons} className="absolute inset-0">
-            <Tree ornaments={samples} fill places={false} intro={0} sky={{ star: selection.star, sky: selection.sky }} />
+            {/* idea 14: a look is tried on the person's own tree, with their own friends in their places; the sample only stands in for a tree that does not exist yet */}
+            <Tree ornaments={mine ? mine.ornaments : noTree ? samples : []} growth={mine?.guessCount} owner={mine?.ownerName} fill places={false} intro={0} sky={{ star: selection.star, sky: selection.sky }} />
           </div>
           <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-edge pt-safe pb-2">
             <h1 data-name="workshop.title" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 leading-tight font-black text-snow [text-shadow:0_2px_10px_rgb(0_0_0/0.35)]">{t('uiWorkshopTitle')}</h1>
@@ -254,6 +256,8 @@ export function Workshop() {
               <p data-name="workshop.sample-title" className="m-0 text-[12px] font-black text-accent-text">{t('uiLookSampleLabel')}</p>
               <p data-name="workshop.sample-hint" className="m-0 text-[12px] leading-tight font-semibold text-ink">{t('uiLookSampleHint')}</p>
             </div>
+          ) : mine && mine.ornaments.length > 0 ? (
+            <p data-testid="workshop-own" data-name="workshop.own-note" className="glass-chip pointer-events-none absolute inset-x-3 bottom-2 z-20 m-0 rounded-(--radius-base) px-3 py-2 text-center text-[12px] leading-tight font-bold text-ink" data-tree-clear>{t('uiLookFriendsStay')}</p>
           ) : null}
         </section>
 
