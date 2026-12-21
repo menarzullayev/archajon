@@ -161,5 +161,24 @@ export async function applyIncident(d, cfg, env, c) {
   const stmt = c.op === 'resolve'
     ? `select ops.incident_resolve(${q(c.fingerprint)});`
     : `select ops.incident_report(${q(c.fingerprint)}, ${q(c.severity)}, ${q(c.service)}, ${q(c.title)}, ${q(c.detail)});`;
-  await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', stmt], { env: pgEnv(env) });
+  const out = await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', stmt], { env: pgEnv(env) });
+  return String(out?.stdout ?? '').trim();   // the incident id for a report
+}
+
+// Marks a direct send as delivered, so the bot's dispatcher does not send the same incident again.
+export async function markSent(d, cfg, env, id, messageId) {
+  await d.run(cfg.psql, ['-X', '-At', '-v', 'ON_ERROR_STOP=1', '-c', `select ops.incident_sent(${Number(id)}, 'open', ${Number(messageId) || 0});`], { env: pgEnv(env) });
+}
+
+// The owner's chat, straight from the monitor (only for the direct alerts). Returns the message id; the token never leaves this process.
+export async function sendTelegram(d, cfg, env, text) {
+  const res = await d.fetch(`https://api.telegram.org/bot${env.BOT_TOKEN}/sendMessage`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ chat_id: env.OWNER_CHAT_ID, text: text.slice(0, 3900), disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(cfg.timeoutMs),
+  });
+  if (!res.ok) throw new Error(`sendMessage HTTP ${res.status}`);
+  const j = await res.json().catch(() => ({}));
+  return j?.result?.message_id ?? 0;
 }

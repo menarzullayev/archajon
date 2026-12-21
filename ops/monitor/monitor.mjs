@@ -9,7 +9,7 @@ import { readFile, writeFile, rename, mkdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
-import { realDeps, runAll, parseEnv, scrub, applyIncident } from './checks.mjs';
+import { realDeps, runAll, parseEnv, scrub, applyIncident, markSent, sendTelegram } from './checks.mjs';
 import { decide, emptyState } from './decide.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +42,13 @@ export async function round({ cfg, deps = realDeps, dryRun = false, demoFail = f
     const c = { ...m, title: scrub(m.title, secrets), detail: scrub(m.detail, secrets) };
     try {
       if (dryRun) log(`[dry-run] would write: ${JSON.stringify(c)}`);
-      else await applyIncident(deps, cfg, env, c);
+      else if (c.direct && c.op === 'report') {
+        // the bot may be down: record the incident, send it from here, then mark it sent
+        const id = await applyIncident(deps, cfg, env, c);
+        const icon = c.severity === 'critical' ? '🔴 ' : c.severity === 'degraded' ? '🟡 ' : '';
+        const msgId = await sendTelegram(deps, cfg, env, scrub(`${icon}${c.title}\n${c.detail}`, secrets));
+        await markSent(deps, cfg, env, id, msgId);
+      } else await applyIncident(deps, cfg, env, c);
     } catch (e) {
       log(`incident write failed, will retry: ${scrub(e.message, secrets)}`);
       keep.push(m);

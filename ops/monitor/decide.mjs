@@ -13,6 +13,8 @@ const LABEL = {
   'port-api': 'API', 'port-ledger': 'ledger', 'port-bot': 'bot', 'port-worker': 'worker',
 };
 const DEGRADED = new Set(['disk', 'backup']);
+/** when these are down the bot may be down too: the monitor sends that alert itself (direct), it cannot wait for the bot */
+const DIRECT = new Set(['port-bot', 'systemd', 'supervisor']);
 const isSchedule = (id) => id.startsWith('schedule:') || id.startsWith('schedule-late:');
 const scheduleName = (id) => id.replace(/^schedule(-late)?:/, '');
 
@@ -28,7 +30,7 @@ function report(r) {
   const title = isSchedule(r.id)
     ? `Rejali ish bajarilmadi: ${scheduleName(r.id)}`
     : `${labelOf(r.id)} ishlamayapti`;
-  return { op: 'report', fingerprint: r.id.startsWith('schedule') ? r.id : `check:${r.id}`, severity: sev, service: 'monitor', title, detail: `${r.id} · ${r.detail}`.slice(0, 900) };
+  return { op: 'report', fingerprint: r.id.startsWith('schedule') ? r.id : `check:${r.id}`, severity: sev, service: 'monitor', title, detail: `${r.id} · ${r.detail}`.slice(0, 900), direct: DIRECT.has(r.id) };
 }
 
 /** The daily line: the status first (green / yellow / red), what is broken right after it, then the counts. */

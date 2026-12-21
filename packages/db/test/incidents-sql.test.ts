@@ -147,3 +147,29 @@ describe('owner alert incidents', () => {
     } finally { await sql.end(); }
   });
 });
+
+describe('incident retention (ops.incident_purge)', () => {
+  it('deletes resolved incidents older than 30 days and digests older than 14 days, in batches; keeps everything else', async () => {
+    const sql = await migrated('inc_purge');
+    try {
+      const old = await report(sql, 'check:old-resolved', 'critical');
+      await sql`select ops.incident_resolve('check:old-resolved')`;
+      await sql`update ops.incidents set resolved_at = now() - interval '31 days' where id = ${old}`;
+      const recent = await report(sql, 'check:recent-resolved', 'critical');
+      await sql`select ops.incident_resolve('check:recent-resolved')`;
+      await sql`update ops.incidents set resolved_at = now() - interval '29 days' where id = ${recent}`;
+      const open = await report(sql, 'check:still-open', 'critical');
+      await sql`update ops.incidents set first_seen_at = now() - interval '90 days', last_seen_at = now() - interval '90 days' where id = ${open}`;
+      const digestOld = await report(sql, 'digest:worker:1', 'info');
+      await sql`update ops.incidents set last_seen_at = now() - interval '15 days', send_pending = false where id = ${digestOld}`;
+      const digestNew = await report(sql, 'digest:worker:2', 'info');
+      await sql`update ops.incidents set last_seen_at = now() - interval '13 days', send_pending = false where id = ${digestNew}`;
+
+      expect(await sql`select ops.incident_purge(1) as n`).toEqual([{ n: 1 }]);   // batch of one
+      expect(await sql`select ops.incident_purge(10) as n`).toEqual([{ n: 1 }]);  // the second; the rest is kept
+      expect(await sql`select ops.incident_purge(10) as n`).toEqual([{ n: 0 }]);
+      const left = (await sql`select fingerprint from ops.incidents order by fingerprint`).map((r) => r.fingerprint);
+      expect(left).toEqual(['check:recent-resolved', 'check:still-open', 'digest:worker:2']);
+    } finally { await sql.end(); }
+  });
+});

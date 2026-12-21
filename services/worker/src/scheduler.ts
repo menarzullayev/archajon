@@ -59,6 +59,19 @@ export const HANDLERS: Record<string, Handler> = {
   'analytics.drop_old_event_partitions': { run: async (c) => c.port.query('analytics', 'select analytics.drop_old_event_partitions($1)', [await windowDays(c, 'retention.analytics_events_days', 90)]) },
   'analytics.rollup_day': { schema: 'analytics', statement: 'select analytics.rollup_day(current_date - 1)' },   // yesterday is complete
   'analytics.purge_expired': { run: (c) => purge(c, 'analytics', 'analytics.purge_expired', [['retention.analytics_events_days', 90]]) },
+  // owner alert incidents: resolved > 30 days and digests > 14 days go, in batches of 1000 (at most 50 per run); ops rows only
+  'ops.incident_purge': {
+    run: async (c) => {
+      let total = 0;
+      for (let i = 0; i < 50; i++) {
+        const n = Number((await c.port.query('jobs', 'select ops.incident_purge(1000) as n'))[0]?.['n'] ?? 0);
+        total += n;
+        if (n < 1000) break;
+      }
+      if (total > 0) c.log(`incident rows purged: ${total}`);
+      return total;
+    },
+  },
   'jobs.purge_expired': { run: (c) => purge(c, 'jobs', 'jobs.purge_expired', [['retention.job_events_days', 90], ['retention.jobs_days', 180]]) },
   'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
   'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },

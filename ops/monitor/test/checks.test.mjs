@@ -142,6 +142,8 @@ describe('round (end to end with fakes)', () => {
     const writes = [];
     const recording = async (file, args, o) => { const stmt = String(args?.at(-1) ?? ''); if (stmt.includes('ops.incident_')) writes.push(stmt); return run(file, args, o); };
     const deps = fakeDeps(happy, { run: recording, ...over });
+    const inner = recording;
+    deps.run = async (file, args, o) => { const stmt = String(args?.at(-1) ?? ''); if (stmt.includes('ops.incident_report')) { writes.push(stmt); return { stdout: '42\n' }; } return inner(file, args, o); };
     return { c: { ...cfg, envFile, stateFile: join(dir, 'state.json'), alert: { ...cfg.alert, heartbeatHourUtc: 25 } }, deps, writes };
   };
 
@@ -187,6 +189,18 @@ describe('round (end to end with fakes)', () => {
     expect(writes).toEqual([]);
     expect(lines.join('\n')).toContain('[dry-run] would write');
     await expect(readFile(c.stateFile)).rejects.toThrow();
+  });
+
+  it('bot down: the monitor sends the owner alert itself and marks it sent, so the bot dispatcher does not repeat it', async () => {
+    const { c, deps, writes } = await mk();
+    c.alert.failAfter = 1;
+    const f0 = deps.fetch;
+    deps.fetch = async (u, i) => (u.includes('8032') ? new Response('', { status: 500 }) : f0(u, i));
+    await round({ cfg: c, deps, log: () => {} });
+    expect(deps.sent).toHaveLength(1);
+    expect(deps.sent[0].text).toContain('bot ishlamayapti');
+    expect(writes.some((w) => w.includes('ops.incident_report') && w.includes("'check:port-bot'"))).toBe(true);
+    expect(writes.some((w) => w.includes('ops.incident_sent(42'))).toBe(true);
   });
 
   it('disabled checks are skipped', async () => {
