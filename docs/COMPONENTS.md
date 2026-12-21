@@ -16,11 +16,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | switch | 9 |
 | tab | 1 |
 | text | 704 |
-| image | 70 |
+| image | 71 |
 | bot-command | 19 |
 | bot-response | 86 |
 | bot-button | 145 |
-| **total** | **1430** |
+| **total** | **1431** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -967,6 +967,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `my-trees.hint` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-button` | button | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-facts` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.item-quick-icon` | image | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-title` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.list` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.new-button` | button | apps/miniapp/src/screens/MyTrees.tsx | uiMyTreesNew |
