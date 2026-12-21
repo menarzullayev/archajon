@@ -66,7 +66,8 @@ describe('greetings: reminders and the New Year push (0091)', () => {
     try {
       await seed(sql, { kind: 'friend', asked: false, code: 'GREETINGREQUEST0' });
       await sql`update core.link_letters set opens_at = now() + interval '2 days' where code = 'GREETINGREQUEST0'`;
-      const [{ id }] = await sql<{ id: string }[]>`select id from core.link_letters where code = 'GREETINGREQUEST0'`;
+      const [row] = await sql<{ id: string }[]>`select id from core.link_letters where code = 'GREETINGREQUEST0'`;
+      const id = row!.id;
       expect(await sql`select core.greeting_request_reminder(${id}, ${AUTHOR}) as ok`).toEqual([{ ok: false }]);
       expect(await sql`select core.greeting_request_reminder(${id}, ${RECIPIENT}) as ok`).toEqual([{ ok: true }]);
       expect(await sql`select core.greeting_request_reminder(${id}, ${RECIPIENT}) as ok`).toEqual([{ ok: false }]);
