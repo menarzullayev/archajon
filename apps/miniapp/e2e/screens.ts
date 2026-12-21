@@ -158,6 +158,11 @@ export const MORE_SCREENS: ShotScreen[] = [
   { name: 'age', open: age },
   { name: 'guess-intro', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, 'GET /v1/trees/me': NO_TREE, [`GET /v1/trees/${TREE_ID}`]: { json: { ...LONG_TREE, isOwner: false } }, [`GET /v1/trees/${TREE_ID}/quiz`]: { json: QUIZ } }); await p.goto(`/${launchHash(`tree_${TREE_ID}`)}`); await byName(p, 'guess-intro.start-button').waitFor(); } },
   { name: 'under-13', open: async (p) => { await age(p); await p.route('**/v1/me/age', (r) => r.fulfill({ json: { band: 'u13', allowed: false, blocked: true } })); await p.getByRole('radio').first().click(); await accent(p).click(); await byName(p, 'under-13.screen').waitFor(); } },
+  { name: 'devices', open: async (p) => {
+    await SCREENS.find((s) => s.name === 'settings')!.open(p);
+    const at = '2026-12-20T09:00:00Z';
+    await p.route('**/v1/me/sessions', (r) => r.fulfill({ json: { sessions: [{ id: 's1', platform: 'android', issuedAt: at, lastSeenAt: at, current: true }, { id: 's2', platform: 'tdesktop', issuedAt: at, lastSeenAt: at, current: false }] } }));
+    await byName(p, 'settings.devices-row').click(); await byName(p, 'devices.revoke-others').waitFor(); } },
   { name: 'santa-room', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.body"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: ROOM } }) },
   { name: 'santa-revealed', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.pairs"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: REVEALED } }) },
   { name: 'santa-list', open: async (p) => {
