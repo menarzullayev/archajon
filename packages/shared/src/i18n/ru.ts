@@ -9,7 +9,7 @@ export const ru: Record<Key, string> = {
   nResultPicture: '🎄 Твоя ёлка обновилась: друзья на ней. Лучшие — наверху.',
   resultAnon: 'Аноним',
   btnGuestSave: '🎄 Сохранить результат',
-  guestIntro: 'Результат повиснет на ёлке. Сейчас спросим имя.',
+  guestIntro: 'Результат повиснет на ёлке друга. Сейчас спросим имя.',
   guestTitle: 'Сохраним результат',
   guestNameLabel: 'Твоё имя (видно на ёлке)',
   guestHide: 'Скрыть моё имя',

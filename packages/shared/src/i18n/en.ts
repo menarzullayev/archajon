@@ -9,7 +9,7 @@ export const en: Record<Key, string> = {
   nResultPicture: '🎄 Your tree is updated with your friends on it. The best are at the top.',
   resultAnon: 'Anonymous',
   btnGuestSave: '🎄 Save my result',
-  guestIntro: 'Your result will hang on the tree. Now your name.',
+  guestIntro: "Your result hangs on your friend's tree. Now your name.",
   guestTitle: 'Save your result',
   guestNameLabel: 'Your name (shown on the tree)',
   guestHide: 'Hide my name',

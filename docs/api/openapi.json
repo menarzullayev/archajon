@@ -7013,6 +7013,9 @@
                     "title": {
                       "type": "string"
                     },
+                    "lang": {
+                      "type": "string"
+                    },
                     "questions": {
                       "type": "array",
                       "items": {
@@ -7054,6 +7057,7 @@
                   "required": [
                     "treeId",
                     "title",
+                    "lang",
                     "questions"
                   ],
                   "additionalProperties": false

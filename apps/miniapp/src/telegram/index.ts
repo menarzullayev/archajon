@@ -30,7 +30,16 @@ export function initTelegram(): TelegramLaunch {
   try { init(); } catch { /* not inside Telegram */ }
   try { initData = retrieveRawInitData() ?? null; } catch { /* no launch params */ }
   const params = initData ? new URLSearchParams(initData) : null;
-  return { initData, startParam: params?.get('start_param') ?? null, language: telegramLanguage(initData) };
+  return { initData, startParam: startParamOf(params, window.location.search), language: telegramLanguage(initData) };
+}
+
+/**
+ * The launch parameter. A main-app link (t.me/<bot>?startapp=, t.me/<bot>/<app>?startapp=) puts it into initData as start_param;
+ * a web_app button (the bot's inline keyboard) passes the same value as the page's ?startapp= and leaves start_param empty.
+ * Both are read; each parser still validates the format, and the API checks what it needs.
+ */
+export function startParamOf(params: URLSearchParams | null, search: string): string | null {
+  return params?.get('start_param') || new URLSearchParams(search).get('startapp') || null;
 }
 
 /** ARCHA.65: Telegram's header, background and bottom bar take the app background (tokens.css --c-bg), as the BotFather splash screen does. */

@@ -11,7 +11,7 @@ export const kk: Record<Key, string> = {
   nResultPicture: '🎄 Шыршаң жаңарды: достарың ілінді. Ең үздігі — жоғарыда.',
   resultAnon: 'Анонимді',
   btnGuestSave: '🎄 Нәтижені сақтау',
-  guestIntro: 'Нәтижең шыршаға ілінеді. Енді атыңды сұраймыз.',
+  guestIntro: 'Нәтижең досыңның шыршасына ілінеді. Енді атыңды сұраймыз.',
   guestTitle: 'Нәтижеңді сақтау',
   guestNameLabel: 'Атың (шыршада көрінеді)',
   guestHide: 'Атымды жасыру',
