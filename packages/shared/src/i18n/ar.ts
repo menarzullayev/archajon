@@ -1,6 +1,9 @@
 import type { Key } from './uz.js';
 
 export const ar: Record<Key, string> = {
+  errCountryBlocked: "التطبيق غير متاح في هذا البلد حتى الآن.",
+  errCountryLimited: "الشراء بنجوم تيليغرام غير متاح في هذا البلد.",
+  errAgePurchase: "عمرك لا يسمح بإجراء عمليات الشراء.",
   shareCardTitle: "شجرتي", shareCardGuesses: "{n} أصدقاء", shareCardCta: "اصنع شجرتك في Archajon",
   errSantaRoom: "خطأ في الغرفة. حدّث القائمة وحاول مرة أخرى.",
   uiSantaInviteCode: "رمز الدعوة: {code}",

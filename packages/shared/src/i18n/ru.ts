@@ -1,6 +1,9 @@
 import type { Key } from './uz.js';
 
 export const ru: Record<Key, string> = {
+  errCountryBlocked: "В этой стране приложение пока не работает.",
+  errCountryLimited: "В этой стране покупки за Stars недоступны.",
+  errAgePurchase: "Для покупки тебе пока не хватает возраста.",
   shareCardTitle: "Моя ёлка", shareCardGuesses: "{n} друзей", shareCardCta: "Создай свою ёлку в Archajon",
   errSantaRoom: "Ошибка комнаты. Обнови список и попробуй снова.",
   uiSantaInviteCode: "Код приглашения: {code}",

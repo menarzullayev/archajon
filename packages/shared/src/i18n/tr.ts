@@ -1,6 +1,9 @@
 import type { Key } from './uz.js';
 
 export const tr: Record<Key, string> = {
+  errCountryBlocked: "Uygulama bu ülkede şimdilik kullanılamıyor.",
+  errCountryLimited: "Bu ülkede Stars ile satın alma kullanılamıyor.",
+  errAgePurchase: "Satın alma için yaşın yeterli değil.",
   shareCardTitle: "Benim çamım", shareCardGuesses: "{n} arkadaş", shareCardCta: "Archajon'da kendi çamını yap",
   errSantaRoom: "Oda hatası. Listeyi yenileyip tekrar dene.",
   uiSantaInviteCode: "Davet kodu: {code}",
