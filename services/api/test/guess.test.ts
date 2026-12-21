@@ -25,7 +25,7 @@ describe('quiz', () => {
     expect(r.status).toBe(200);
     expect(r.json.questions).toHaveLength(10);
     expect(r.json.questions.map((q: any) => q.position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    for (const q of r.json.questions) expect(Object.keys(q).sort()).toEqual(['body', 'id', 'options', 'position']);
+    for (const q of r.json.questions) expect(Object.keys(q).sort()).toEqual(['body', 'emojis', 'id', 'options', 'position']);
     expect(r.text.toLowerCase()).not.toContain('correct');
     expect(r.json.alreadyGuessed).toBe(false);
     expect((await call(env, 'GET', '/v1/trees/6f1b2d3e-1111-4222-8333-444455556666/quiz', { token: t })).status).toBe(404);

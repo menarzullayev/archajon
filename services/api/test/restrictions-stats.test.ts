@@ -39,7 +39,7 @@ describe('question stats (ARCHA.64 request, migration 0078)', () => {
     const f = await mkUser(env, 2, 'Zarina');
     const p = await picker(f);
     expect(p.status).toBe(200);
-    expect(p.json.questions.every((q: any) => Object.keys(q).sort().join() === "body,id,options")).toBe(true);   // the public picker never shows answer stats
+    expect(p.json.questions.every((q: any) => Object.keys(q).sort().join() === "body,emojis,id,options")).toBe(true);   // the public picker never shows answer stats
   });
 });
 
