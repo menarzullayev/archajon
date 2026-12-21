@@ -154,7 +154,7 @@ function OneLine({ className, children, name }: { className: string; children: s
 export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '', name }: { n: number; at?: string; className?: string; name: string }) {
   const { t } = useI18n();
   const cap = placesFor(n);
-  return <p data-testid="places-count" data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
+  return <p data-testid="places-count" data-tree-clear data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="ltr" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
 }
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
@@ -260,7 +260,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
       </>}
       band={<>
         <HomeHud ready={ready} name={name ?? ''} photo={own.photo} onCreate={onCreate} hasTree={false} />
-        {name && shown && hint === 0 && <p aria-live="polite" dir="auto" data-name="night-home.greeting" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 text-center font-heading text-2xl font-black text-accent-text [text-shadow:0_2px_12px_rgb(1_20_20/0.9)]">{t('uiHomeHello', { name })}</p>}
+        {name && shown && hint === 0 && <p aria-live="polite" dir="auto" data-name="night-home.greeting" className="greet absolute inset-x-0 bottom-[10.75rem] m-0 flex justify-center px-16 font-heading text-2xl font-black text-accent-text"><span className="min-w-0 truncate rounded-full bg-bg/70 px-4 py-1 backdrop-blur-md">{t('uiHomeHello', { name })}</span></p>}
         {shown && !hintOn && <PlacesCount name="night-home.places-count" n={sample ? sampleOrnaments.length : 0} className={hint === 0 ? 'places-in' : ''} />}
         {hintOn && <p key={hint} role="status" data-name="night-home.place-hint" className="absolute inset-x-edge bottom-[7.5rem] z-20 m-0 [animation:pop-in_0.3s_ease-out] rounded-2xl border border-accent/50 bg-bg/90 px-3 py-2 text-center text-sm font-bold shadow-sheet backdrop-blur-md">{t('uiPlaceHint')}</p>}
       </>}>

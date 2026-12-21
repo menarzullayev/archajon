@@ -907,7 +907,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `night-home.countdown-timer` | text | apps/miniapp/src/screens/home/NightHome.tsx | uiToNewYear |
 | `night-home.create-button` | button | apps/miniapp/src/screens/home/NightHome.tsx | uiHomeCreate |
 | `night-home.feed-ticker` | text | apps/miniapp/src/screens/home/NightHome.tsx |  |
-| `night-home.greeting` | text | apps/miniapp/src/screens/home/NightHome.tsx | uiHomeHello |
+| `night-home.greeting` | text | apps/miniapp/src/screens/home/NightHome.tsx |  |
 | `night-home.invited-avatar` | image | apps/miniapp/src/screens/home/NightHome.tsx |  |
 | `night-home.invited-banner` | text | apps/miniapp/src/screens/home/NightHome.tsx |  |
 | `night-home.invited-open-button` | button | apps/miniapp/src/screens/home/NightHome.tsx | uiInvitedOpen |

@@ -332,7 +332,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       h.faceMat.map = tex; h.faceMat.needsUpdate = true;
     }).catch(() => undefined);
   };
-  const glass: { o: THREE.Object3D; el: HTMLButtonElement }[] = [];
+  const glass: { o: THREE.Object3D; el: HTMLButtonElement; covered: boolean }[] = [];
   let placeLabel = opts.placeLabel;
   let places: THREE.Vector3[] = [];
   const sparks: { pts: THREE.Points; t0: number }[] = [];
@@ -353,7 +353,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       el.style.setProperty('--d', `${((i * 1.37) % 6).toFixed(2)}s`); el.style.setProperty('--k', `${(6 + ((i * 2.1) % 5)).toFixed(2)}s`);
       if (placeLabel) el.setAttribute('aria-label', placeLabel);
       if (opts.onPlace) el.addEventListener('click', () => opts.onPlace?.()); else el.classList.add('still');   // a friend's tree: only a sign
-      const o = new THREE.Object3D(); o.position.copy(pos); o.add(new CSS2DObject(el)); group.add(o); glass.push({ o, el });
+      const o = new THREE.Object3D(); o.position.copy(pos); o.add(new CSS2DObject(el)); group.add(o); glass.push({ o, el, covered: false });
     });
   };
   const setPlaceLabel = (label: string): void => {
@@ -462,6 +462,15 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
     b.textContent = cur;
     h.measuredDensity = density;
   };
+  /** An empty "?" place gives way to a name tag, the ribbon or a button over it: two texts on one spot read as neither. */
+  const hideCovered = (rects: readonly { x: number; y: number; w: number; h: number }[]): void => {
+    for (const g of glass) {
+      g.o.getWorldPosition(proj); proj.project(camera);
+      const x = (proj.x * 0.5 + 0.5) * lastW; const y = (-proj.y * 0.5 + 0.5) * lastH; const r = 16; // half of .orn-place and a little air: the tree turns
+      g.covered = rects.some((b) => x + r > b.x && x - r < b.x + b.w && y + r > b.y && y - r < b.y + b.h);
+      if (g.covered) g.el.classList.add('hidden'); // now, not on the next frame
+    }
+  };
   const computeLayout = (): void => {
     layoutDirty = false;
     lastLayoutAt = performance.now();
@@ -474,6 +483,11 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       const r = ribbonEl.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) ribbonRect = { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height };
     }
+    // the HUD buttons and the friends counter float over the tree: name tags keep clear of them
+    const blocked = [...document.querySelectorAll('[data-tree-clear] > *')].map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }));
+    // and of the greeting and the title above the tree's band
+    const top = opts.frame ? opts.frame.getBoundingClientRect().top - box.top : 0;
+    if (top > 0) blocked.push({ x: 0, y: 0, w: lastW, h: top });
     const density = densityOf(friendCount);
     const maxW = density >= 40 ? 58 : density >= 25 ? 80 : 112;
     const charW = density >= 40 ? 5.4 : density >= 25 ? 6.2 : 7.2;
@@ -493,30 +507,28 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       items.push({ h, x: px, y: py });
     }
     leadersSvg.replaceChildren();
-    if (items.length === 0) return;
+    if (items.length === 0) { hideCovered([...blocked, ...(ribbonRect ? [ribbonRect] : [])]); return; }
     const shortened = new Set<string>();
     const makeBalls = (): BallLabel[] => items.map(({ h, x, y }) => {
       const short = shortened.has(h.key);
       return { id: h.key, x, y, w: short ? h.shortW : h.fullW, h: short ? h.shortH : h.fullH, r: ballR };
     });
     let balls = makeBalls();
-    let placements = layoutLabels({ balls, ribbon: ribbonRect, frame });
-    if (density >= 40) {
-      // smallest style is already applied by CSS; if a tag still cannot be placed without covering a ball,
-      // shorten it to the first 6 letters + "…" and try again before giving up (never hide it)
-      for (let pass = 0; pass < 2; pass++) {
-        const conflicts = placements.filter((p) => p.conflict && !shortened.has(p.id));
-        if (conflicts.length === 0) break;
-        let changed = false;
-        for (const p of conflicts) {
-          const it = items.find((i) => i.h.key === p.id);
-          if (it && it.h.shortW < it.h.fullW - 0.5) { shortened.add(p.id); changed = true; }
-        }
-        if (!changed) break;
-        balls = makeBalls();
-        placements = layoutLabels({ balls, ribbon: ribbonRect, frame });
+    let placements = layoutLabels({ balls, ribbon: ribbonRect, blocked, frame });
+    // when a tag cannot be placed without covering something (smallest style), or a long, already cut name would be sent away from its ball
+    // (few friends: a button beside the tree is in the way), shorten it to the first 6 letters + "…" and try again (never hide it)
+    for (let pass = 0; pass < 2; pass++) {
+      let changed = false;
+      for (const p of placements) {
+        const it = items.find((i) => i.h.key === p.id);
+        if (!it || shortened.has(p.id) || it.h.shortW >= it.h.fullW - 0.5) continue;
+        if (density >= 40 ? p.conflict : density < 25 && p.leader && it.h.fullW >= maxW - 1) { shortened.add(p.id); changed = true; }
       }
+      if (!changed) break;
+      balls = makeBalls();
+      placements = layoutLabels({ balls, ribbon: ribbonRect, blocked, frame });
     }
+    hideCovered([...blocked, ...(ribbonRect ? [ribbonRect] : []), ...placements]);
     for (const { h } of items) setLabelText(h, shortened.has(h.key) ? shortenLabel(h.label) : h.label);
     const byId = new Map(placements.map((p) => [p.id, p]));
     for (const { h, x: bx, y: by } of items) {
@@ -849,7 +861,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       const k = Math.min((t - s.t0) / 0.5, 1); const pop = k < 1 ? 1 + Math.sin(k * Math.PI) * 0.6 : 1;
       s.sp.scale.setScalar(Math.max(0.2 * k * pop * (1 + 0.1 * Math.sin(t * 3 + s.sp.position.x * 5)), 0.0001));
     }
-    for (const g of glass) { const on = lit > 0.95 && front(g.o); g.el.classList.toggle('hidden', !on); g.el.tabIndex = on && opts.onPlace ? 0 : -1; }
+    for (const g of glass) { const on = lit > 0.95 && !g.covered && front(g.o); g.el.classList.toggle('hidden', !on); g.el.tabIndex = on && opts.onPlace ? 0 : -1; }
     for (let i = sparks.length - 1; i >= 0; i--) {
       const sp = sparks[i]!; const age = t - sp.t0; const g = sp.pts.geometry; const u = g.userData as { v: Float32Array; at: THREE.Vector3 };
       const pos = g.getAttribute('position').array as Float32Array;

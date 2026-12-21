@@ -11,6 +11,8 @@ export interface BallLabel { id: string; x: number; y: number; w: number; h: num
 export interface LabelLayoutInput {
   balls: readonly BallLabel[];
   ribbon?: Rect | null | undefined;
+  /** Buttons and counters drawn over the tree: a label under one of them could not be read. */
+  blocked?: readonly Rect[] | undefined;
   /** The visible frame in the same screen coordinates (usually 0,0,width,height). */
   frame: Rect;
   /** Space between a ball's disc and an attached label (default 2 px). */
@@ -85,7 +87,7 @@ export function layoutLabels(input: LabelLayoutInput): LabelPlacement[] {
   const ribbon = input.ribbon ?? null;
   const balls = input.balls;
   const placed: LabelPlacement[] = [];
-  const rects: Rect[] = [];
+  const rects: Rect[] = [...(input.blocked ?? [])];
 
   const accept = (ball: BallLabel, r: Rect, side: LabelSide, leader: boolean, conflict = false): void => {
     const p: LabelPlacement = { id: ball.id, x: r.x, y: r.y, w: r.w, h: r.h, leader, side, conflict };

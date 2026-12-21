@@ -83,8 +83,8 @@ export function Tree({ ornaments, newest, placeholders = false, fill = false, ow
       {glow
         ? <Glow key={skyKey} friends={friends} ribbon={ribbon} places={places} stars={stars} celebrate={celebrate} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} sky={skyOpts} onReady={onReady} onFail={() => setGlow(false)} />
         : <>
-          <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-24' : 'mx-auto h-full'} />
-          {ribbon && <div data-testid="tree-ribbon" className={`orn-ribbon absolute left-1/2 -translate-x-1/2 ${fill ? 'top-40' : 'top-11'}`}><span>{ribbon}</span></div>}
+          <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-2' : 'mx-auto h-full'} />
+          {ribbon && <div data-testid="tree-ribbon" className={`orn-ribbon absolute left-1/2 -translate-x-1/2 ${fill ? 'top-[calc(0.5rem+0.15*min(100%,60vh))]' : 'top-11'}`}><span>{ribbon}</span></div>}
         </>}
     </div>
   );
