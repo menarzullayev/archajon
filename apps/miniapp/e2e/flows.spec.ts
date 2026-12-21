@@ -6,6 +6,8 @@ const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
 test.beforeEach(async ({ page }) => { await onboarded(page); });
 
 test('create flow: topic, 10 questions, resume after reload, name, tree appears on home', async ({ page }) => {
+  // ~100 actions with two reloads: on a CI runner each takes 0.3-2.5 s, so the last click came at 29.8 s of the 30 s budget (trace, main run 50797304648); locally 7.7 s; not a hang
+  test.slow();
   let created = false;
   const seen = await mockApi(page, {
     ...AUTH,
