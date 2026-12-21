@@ -49,7 +49,7 @@ describe('M2: /maktub is the status message', () => {
       [{ text: T('btnLtInbox'), callbackData: 'lt:in:0' }, { text: T('btnLtWrite'), callbackData: 'lt:w' }],
       [{ text: T('btnLtSent'), callbackData: 'lt:s:0' }, { text: T('btnLtShare'), switchInline: '' }],
       [{ text: T('btnLkNew'), callbackData: 'lk:new' }, { text: T('btnLkMine'), callbackData: 'lk:l:0' }],
-      [{ text: T('btnGrNew'), callbackData: 'gr:k' }],
+      [{ text: T('btnGrNew'), callbackData: 'tb:k' }],
       [{ text: T('btnBack'), callbackData: 'how:back' }],
     ]);
   });
@@ -85,7 +85,7 @@ describe('M2: /maktub is the status message', () => {
     const rows = last().buttons!;
     expect(rows).toHaveLength(5);
     expect(rows[0]).toEqual([{ text: T('btnLkWrite'), callbackData: 'lk:new' }]);
-    expect(rows[1]).toEqual([{ text: T('btnGrNew'), callbackData: 'gr:k' }]);   // ideas 16-18: the greeting is the second row
+    expect(rows[1]).toEqual([{ text: T('btnGrNew'), callbackData: 'tb:k' }]);   // ideas 16-18: the greeting is the second row
     expect(rows[2]).toEqual([{ text: T('btnLkMineList'), callbackData: 'lk:l:0' }]);
     expect(rows[3]).toEqual([{ text: T('btnMakeTree'), webApp: expect.any(String), style: 'primary' }]);
     expect(rows[4]).toEqual([{ text: T('btnBack'), callbackData: 'how:back' }]);
@@ -495,13 +495,31 @@ describe('M3: the letter_received push', () => {
 
 describe('greetings are found by a tree owner (the phone test of 2026-12-21)', () => {
   const callbacks = (rows: unknown) => (rows as { callbackData?: string }[][]).flat().map((b) => b.callbackData);
-  it('the box of a tree owner has the greeting button (gr:k)', async () => {
+  it('the box of a tree owner has the greeting button (tb:k)', async () => {
     await say('/maktub');
-    expect(callbacks(last().buttons)).toContain('gr:k');
+    expect(callbacks(last().buttons)).toContain('tb:k');
   });
   it('the "Havola maktublari" list of a tree owner, empty, has the greeting button', async () => {
     await say('/maktub');
     await press('lk:l:0');
-    expect(callbacks(last().buttons)).toContain('gr:k');
+    expect(callbacks(last().buttons)).toContain('tb:k');
+  });
+});
+
+describe('the greeting runs from the box to the link through the whole bot (2026-12-21: two modules shared gr:)', () => {
+  it('tb:k opens the kind screen; the name, the texts, the when, and the link follow; nothing answers "eskirgan"', async () => {
+    await say('/maktub');
+    await press('tb:k');
+    expect(lastEdit().text).toBe(T('grKindAsk'));
+    expect(toast()).not.toBe(T('uiStaleButton'));
+    await press('tb:n:friend');
+    expect(lastEdit().text).toContain("Do'stim");   // the pre-filled name is shown on the name step
+    await press('tb:t:friend');
+    expect(lastEdit().text).toContain(T('grTextAsk'));
+    await press('tb:x:friend:0');
+    expect(lastEdit().text).toBe(T('grWhenAsk'));
+    await press('tb:w:friend:now');
+    expect(lastEdit().text).toContain('AbCdEfGhIjKlMnOp');
+    expect(toast()).not.toBe(T('uiStaleButton'));
   });
 });
