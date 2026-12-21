@@ -44,6 +44,8 @@ async function seedMarathonFlag() {
   const [m] = await env.admin<{ id: number }[]>`insert into core.marathons(day, timezone, status) values (current_date - 1, 'Asia/Tashkent', 'closed') returning id`;
   await env.admin`insert into core.marathon_flags(marathon_id, owner_id, reason, details) values (${m!.id}, 201, 'burst', '{"guessers":12,"perMinute":11}'::jsonb)`;
 }
+// one open incident with a fixed id, for the incident scenarios (the table is emptied before each scenario)
+const seedIncident = async () => { await env.admin`insert into ops.incidents (id, fingerprint, severity, service, title) overriding system value values (4242, 'test:scenario', 'critical', 'api', 'Test incident') on conflict (fingerprint) do nothing`; };
 const S: Record<string, Scenario> = {
   'users.search': { role: 'moderator', input: { q: '@zarina_u' }, check: (r) => expect(r.users).toEqual([{ id: 201, name: 'Z***', username: 'z***', banned: false }]) },
   'users.card': { role: 'support', input: { userId: 201 }, check: (r) => expect(r).toMatchObject({ id: 201, name: 'Z***', username: 'z***', trees: 1, banned: false }) },
@@ -100,6 +102,9 @@ const S: Record<string, Scenario> = {
   'system.flag_set': { role: 'owner', input: { key: 'guest_mode', enabled: true }, check: async () => expect((await env.admin`select enabled from core.feature_flags where key = 'guest_mode'`)[0]!.enabled).toBe(true) },
   'system.config_list': { role: 'viewer', input: {}, check: (r) => { expect(r.allowedKeys).toContain('ui.maintenance'); expect(r.config.some((c: any) => c.key === 'ui.maintenance')).toBe(true); } },
   'system.config_set': { role: 'owner', input: { key: 'ui.maintenance', value: true }, check: async () => { expect((await env.admin`select value from core.app_config where key = 'ui.maintenance' and scope = 'global'`)[0]!.value).toBe(true); expect((await env.admin`select changed_by from core.app_config_history where key = 'ui.maintenance' order by id desc limit 1`)[0]!.changed_by).toBe(STAFF_IDS.owner); } },
+  'incidents.list': { role: 'owner', input: {}, prep: seedIncident, check: (r) => expect(r.incidents.map((x: { id: number }) => x.id)).toContain(4242) },
+  'incidents.get': { role: 'owner', input: { id: 4242 }, prep: seedIncident, check: (r) => expect(r).toMatchObject({ id: 4242, title: 'Test incident', state: 'open' }) },
+  'incidents.ack': { role: 'owner', input: { id: 4242, action: 'seen' }, prep: seedIncident, check: async () => expect((await env.admin`select state from ops.incidents where id = 4242`)[0]!.state).toBe('acknowledged') },
   'support.tickets_list': { role: 'support', input: {}, check: (r) => { expect(r.tickets).toHaveLength(1); expect(JSON.stringify(r)).not.toContain('secret payment'); } },
   'support.ticket_show': { role: 'support', input: { ticketId: 1 }, check: (r) => expect(r.thread[0].body).toBe('my secret payment problem text') },
   'support.reply': { role: 'support', input: { ticketId: 1, text: 'reply words nobody else may read' }, check: () => expect(fakes.bot.calls.at(-1)).toEqual({ method: 'reply', args: [1, 'reply words nobody else may read', STAFF_IDS.support] }) },

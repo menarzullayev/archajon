@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { alertOwner, resetAlertThrottle } from '../src/alerts.js';
+import { alertOwner } from '../src/alerts.js';
 import { compare, fetchStarTransactions, reconcileTelegram, type OurPayment, type TgTransaction } from '../src/reconcile-telegram.js';
 import { HANDLERS, type HandlerCtx, type MaintenancePort, type Schema } from '../src/scheduler.js';
 import { mediaDir } from './helpers.js';
@@ -7,7 +7,6 @@ import { mediaDir } from './helpers.js';
 const NOW = 1_800_000_000;
 const tx = (id: string, amount: number, o: Partial<TgTransaction> = {}): TgTransaction => ({ id, amount, date: NOW - 3600, direction: 'in', type: 'invoice_payment', ...o });
 const mine = (id: string, stars: number, o: Partial<OurPayment> = {}): OurPayment => ({ id, stars, status: 'paid', createdAt: NOW - 3600, ...o });
-beforeEach(() => resetAlertThrottle());
 
 describe('Telegram vs ledger comparison', () => {
   it('identical sets are fine; lag inside the grace period is not an error', () => {
@@ -67,7 +66,9 @@ function ctxWith(o: { rows?: Record<string, unknown>[]; tg?: object[]; token?: s
     if (u.includes('getStarTransactions')) return new Response(JSON.stringify({ ok: true, result: { transactions: o.tg ?? [] } }));
     sent.push(JSON.parse(String(init?.body))); return new Response('{"ok":true}');
   }) as unknown as typeof fetch;
-  const c: HandlerCtx = { port, sql: undefined as never, mediaDir: mediaDir(), log: () => {}, botToken: 'token' in o ? o.token : '123:T', ownerChatId: 'owner' in o ? o.owner : 99, fetch: f };
+  // the incident store: every ops.* call is recorded in `calls`; alerts are reports, not Telegram requests any more
+  const incidentSql = ((strings: TemplateStringsArray, ...values: unknown[]) => { calls.push({ schema: 'ledger', sql: strings.join('?'), params: values }); return Promise.resolve([{ ok: true, id: 1 }]); }) as never;
+  const c: HandlerCtx = { port, sql: incidentSql, mediaDir: mediaDir(), log: () => {}, botToken: 'token' in o ? o.token : '123:T', ownerChatId: 'owner' in o ? o.owner : 99, fetch: f };
   return { c, calls, sent };
 }
 const nowSec = () => Math.floor(Date.now() / 1000);
@@ -85,21 +86,22 @@ describe('daily Telegram reconciliation', () => {
     const t = ctxWith({ tg: [tgPay('lost', 19)], rows: [] });
     expect((await reconcileTelegram(t.c)).ok).toBe(false);
     expect(t.calls.find((x) => x.sql.includes('record_reconciliation'))!.params[1]).toBe(false);
-    expect(t.sent).toHaveLength(1);
-    expect((t.sent[0] as { chat_id: number; text: string }).chat_id).toBe(99);
-    expect((t.sent[0] as { text: string }).text).toContain('1 paid on Telegram but not in the ledger');
-    expect((t.sent[0] as { text: string }).text).not.toContain('lost');   // no charge ids in the message
+    const reports = t.calls.filter((x) => x.sql.includes('ops.incident_report'));
+    expect(reports).toHaveLength(1);
+    expect(reports[0]!.params.slice(0, 3)).toEqual(['telegram_vs_ledger', 'critical', 'ledger']);
+    expect(String(reports[0]!.params[3])).toBe("Stars to'lovlari bilan farq topildi (oxirgi 3 kun)");
+    expect(String(reports[0]!.params[4])).toContain('1 paid on Telegram but not in the ledger');   // counts in the technical detail
+    expect(String(reports[0]!.params[4])).not.toContain('lost');   // no charge ids in the message
   });
   it('without a bot token it fails; without an owner address the alert fails loudly instead of vanishing', async () => {
     await expect(reconcileTelegram(ctxWith({ token: undefined }).c)).rejects.toThrow('BOT_TOKEN');
-    await expect(reconcileTelegram(ctxWith({ tg: [tgPay('lost', 19)], owner: undefined }).c)).rejects.toThrow('NOT delivered');
+    await expect(reconcileTelegram(ctxWith({ tg: [tgPay('lost', 19)], owner: undefined }).c)).rejects.toThrow('NOT recorded');
   });
-  it('the same alert is sent once per 6 hours', async () => {
-    const c = ctxWith({}).c;
-    expect(await alertOwner(c, 'k', 'one', 1_000)).toBe(true);
-    expect(await alertOwner(c, 'k', 'one', 1_000 + 3600_000)).toBe(false);
-    expect(await alertOwner(c, 'k', 'one', 1_000 + 7 * 3600_000)).toBe(true);
-    expect(await alertOwner(c, 'other', 'two', 1_000)).toBe(true);
+  it('the same fingerprint is one incident: a repeat is an update, not a second report', async () => {
+    const t = ctxWith({});
+    await alertOwner(t.c, 'k', 'one');
+    await alertOwner(t.c, 'k', 'one');
+    expect(t.calls.filter((x) => x.sql.includes('ops.incident_report'))).toHaveLength(2);   // both reach the store; the store keeps one row
   });
 });
 
@@ -109,18 +111,19 @@ describe('scheduled integrity handlers', () => {
     await (HANDLERS['ledger.run_reconciliation'] as { run: (c: HandlerCtx) => Promise<unknown> }).run(calm.c);
     await (HANDLERS['ledger.scan_fraud'] as { run: (c: HandlerCtx) => Promise<unknown> }).run(calm.c);
     expect(calm.sent).toHaveLength(0);
-    const sent: { text: string }[] = [];
     const port: MaintenancePort = { tx: (s, fn) => fn((q, p) => port.query(s, q, p)), async query(_s, sql) {
       if (sql.includes('run_reconciliation()')) return [{ n: 2 }];
       if (sql.includes('distinct check_name')) return [{ check_name: 'balance_equals_entries' }, { check_name: 'paid_packs_have_entries' }];
       if (sql.includes('scan_fraud')) return [{ n: 3 }];
       return [];
     } };
-    const c: HandlerCtx = { ...calm.c, port, fetch: (async (_u: string, init?: RequestInit) => { sent.push(JSON.parse(String(init?.body))); return new Response('{"ok":true}'); }) as unknown as typeof fetch };
+    const c: HandlerCtx = { ...calm.c, port };
     await (HANDLERS['ledger.run_reconciliation'] as { run: (c: HandlerCtx) => Promise<unknown> }).run(c);
     await (HANDLERS['ledger.scan_fraud'] as { run: (c: HandlerCtx) => Promise<unknown> }).run(c);
-    expect(sent[0]!.text).toContain('2 check(s) failed: balance_equals_entries, paid_packs_have_entries');
-    expect(sent[1]!.text).toContain('3 new fraud flag(s)');
+    const reports = calm.calls.filter((x) => x.sql.includes('ops.incident_report'));
+    expect(String(reports[0]!.params[3])).toBe('Pul tekshiruvi xato topdi: 2 ta tekshiruv');
+    expect(String(reports[0]!.params[4])).toContain('balance_equals_entries, paid_packs_have_entries');
+    expect(String(reports[1]!.params[3])).toBe('Yangi firibgarlik belgilari: 3 ta');
   });
 });
 

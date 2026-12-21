@@ -28,7 +28,7 @@ describe('API errors reach the digest (decision 47)', () => {
     expect(r).toMatchObject({ status: 500, json: { error: 'INTERNAL' } });
     await call(env, 'GET', '/__t/boom/42');
     const text = await digest();
-    expect(text).toContain('Errors in api: 2 in');
+    expect(text).toContain('Xatolar (api): 2 ta,');
     expect(text).toContain('1. TypeError @ GET /__t/boom/:id × 2');
     for (const leak of ['Ali', 'Valiyev', '5550001112', '123456789', 'SECRET', 'initData', '/42']) expect(text, leak).not.toContain(leak);
   });

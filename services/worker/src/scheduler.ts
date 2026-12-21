@@ -3,7 +3,8 @@ import type { KeyRing } from '@archajon/shared';
 import { nextRun } from './cron.js';
 import { buildExports, expireExports } from './exports.js';
 import { scanLetterMedia, telegramFiles } from './media-scan.js';
-import { alertOwner } from './alerts.js';
+import { alertOwner, resolveOwnerAlert } from './alerts.js';
+import { SCHEDULE_LABELS } from '@archajon/shared/incidents';
 import { reconcileTelegram } from './reconcile-telegram.js';
 import { payRewards, type LedgerCredit } from './rewards.js';
 import { sweepExpiredFiles } from './files-sweep.js';
@@ -58,6 +59,19 @@ export const HANDLERS: Record<string, Handler> = {
   'analytics.drop_old_event_partitions': { run: async (c) => c.port.query('analytics', 'select analytics.drop_old_event_partitions($1)', [await windowDays(c, 'retention.analytics_events_days', 90)]) },
   'analytics.rollup_day': { schema: 'analytics', statement: 'select analytics.rollup_day(current_date - 1)' },   // yesterday is complete
   'analytics.purge_expired': { run: (c) => purge(c, 'analytics', 'analytics.purge_expired', [['retention.analytics_events_days', 90]]) },
+  // owner alert incidents: resolved > 30 days and digests > 14 days go, in batches of 1000 (at most 50 per run); ops rows only
+  'ops.incident_purge': {
+    run: async (c) => {
+      let total = 0;
+      for (let i = 0; i < 50; i++) {
+        const n = Number((await c.port.query('jobs', 'select ops.incident_purge(1000) as n'))[0]?.['n'] ?? 0);
+        total += n;
+        if (n < 1000) break;
+      }
+      if (total > 0) c.log(`incident rows purged: ${total}`);
+      return total;
+    },
+  },
   'jobs.purge_expired': { run: (c) => purge(c, 'jobs', 'jobs.purge_expired', [['retention.job_events_days', 90], ['retention.jobs_days', 180]]) },
   'jobs.ensure_job_event_partitions': { schema: 'jobs', statement: 'select jobs.ensure_job_event_partitions(1, 3)' },
   'jobs.sweep_expired_files': { run: (c) => sweepExpiredFiles(c) },
@@ -91,8 +105,8 @@ export const HANDLERS: Record<string, Handler> = {
       const n = Number((await c.port.query('ledger', 'select ledger.run_reconciliation() as n'))[0]?.['n'] ?? 0);
       if (n > 0) {
         const names = (await c.port.query('ledger', `select distinct check_name from ledger.reconciliation_runs where not ok and at > now() - interval '5 minutes' order by 1`)).map((r) => String(r['check_name']));
-        await alertOwner(c, 'ledger_reconciliation', `ledger reconciliation: ${n} check(s) failed: ${names.join(', ')}`);
-      }
+        await alertOwner(c, 'ledger_reconciliation', `Pul tekshiruvi xato topdi: ${n} ta tekshiruv`, { severity: 'critical', service: 'ledger', detail: `checks: ${names.join(', ')} · ledger.reconciliation_runs` });
+      } else await resolveOwnerAlert(c, 'ledger_reconciliation');
       return n;
     },
   },
@@ -101,7 +115,7 @@ export const HANDLERS: Record<string, Handler> = {
   'ledger.scan_fraud': {
     run: async (c) => {
       const n = Number((await c.port.query('ledger', 'select ledger.scan_fraud() as n'))[0]?.['n'] ?? 0);
-      if (n > 0) await alertOwner(c, `fraud_${n}`, `${n} new fraud flag(s) to review (GET /v1/fraud-flags on the ledger)`);
+      if (n > 0) await alertOwner(c, `fraud_digest:${new Date().toISOString().slice(0, 13)}`, `Yangi firibgarlik belgilari: ${n} ta`, { severity: 'info', service: 'fraud', detail: 'ledger.fraud_flags · GET /v1/fraud-flags' });
       return n;
     },
   },
@@ -131,8 +145,9 @@ export interface SchedulerOpts {
  * Every schedule failure reaches the owner (ARCHA.28 #3): the text holds the schedule NAME only (never the error text, which may carry data),
  * once per 6 hours per schedule. If the alert itself cannot be sent the reason is appended to last_error, so the failure stays loud there.
  */
-async function alertScheduleFailure(c: HandlerCtx, name: string, error: string, nowMs: number): Promise<string> {
-  try { await alertOwner(c, `schedule:${name}`, `schedule ${name} failed (details: jobs.schedules.last_error)`, nowMs); return error; }
+async function alertScheduleFailure(c: HandlerCtx, name: string, error: string): Promise<string> {
+  const label = SCHEDULE_LABELS[name] ?? name;
+  try { await alertOwner(c, `schedule:${name}`, `Rejali ish bajarilmadi: ${label}`, { severity: name.startsWith('ledger.') ? 'critical' : 'degraded', service: 'schedule', detail: `${name} · jobs.schedules.last_error` }); return error; }
   catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     return error.includes(why.slice(0, 40)) ? error : `${error}; ${why}`;
@@ -167,7 +182,8 @@ export function createScheduler(o: SchedulerOpts) {
         next = new Date(now().getTime() + 3600_000);
         error = `${error ? `${error}; ` : ''}${e instanceof Error ? e.message : String(e)}`;
       }
-      if (error !== null) error = await alertScheduleFailure(ctx, due.name, error, now().getTime());
+      if (error !== null) error = await alertScheduleFailure(ctx, due.name, error);
+      else await resolveOwnerAlert(ctx, `schedule:${due.name}`).catch(() => false);   // the schedule works again: "tuzaldi" if the owner was told
       await o.sql`select jobs.finish_schedule(${due.name}, ${o.workerId}, ${error === null}, ${error}, ${next})`;
       (error === null ? res.ran : res.failed).push(due.name);
       o.log(error === null ? `schedule ${due.name} ok, next ${next.toISOString()}` : `schedule ${due.name} FAILED: ${error}`);

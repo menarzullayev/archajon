@@ -305,15 +305,14 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
     expect(await x.store.load()).toMatchObject({ refund: 4, flag: 6, contentReport: 0, summaryDay: '2026-12-15' });
     expect(x.admin.polls[0]).toEqual({});
     x.admin.poll = { refunds: [{ id: 5, userId: 9, chargeId: LONG, reason: 'oops' }], flags: [{ id: 7, userId: 8, kind: 'multi_account', score: 90 }], contentReports: [{ id: 3, targetKind: 'question', questionId: 12, textKey: null, reason: 'typo' }], failedSchedules: [{ key: 'a.b@2026-12-15T09:00:00.000Z', name: 'a.b', lastError: 'boom' }] };
-    expect(await x.w.pass()).toEqual({ pushed: 4 });
+    expect(await x.w.pass()).toEqual({ pushed: 3 });   // no schedule push: a failed schedule is an incident (incident-dispatch)
     expect(x.admin.polls[1]).toEqual({ refund: 4, flag: 6, contentReport: 0, failedSeen: [] });
-    const [refund, flag, report, schedule] = x.tg.sent;
+    const [refund, flag, report] = x.tg.sent;
     expect(refund!.chatId).toBe(ownerId);
     expect(refund!.text).toContain('#5'); expect(refund!.text).toContain('stxn_AbC…0123'); expect(refund!.text).not.toContain(LONG);   // W1-6
     expect(ids(refund)).toEqual(['adm:ra:5', 'adm:rr:5']);
     expect(ids(flag)).toEqual(['adm:fc:7', 'adm:fd:7']);
     expect(ids(report)).toEqual(['adm:cf:3', 'adm:cd:3']);
-    expect(schedule!.text).toContain('a.b'); expect(schedule!.text).toContain('boom'); expect(schedule!.buttons).toBeUndefined();
     x.admin.poll = { refunds: [], flags: [], contentReports: [], failedSchedules: [] };
     expect(await x.w.pass()).toEqual({ pushed: 0 });
     expect(x.admin.polls[2]).toEqual({ refund: 5, flag: 7, contentReport: 3, failedSeen: ['a.b@2026-12-15T09:00:00.000Z'] });
@@ -334,14 +333,14 @@ describe('ARCHA.30 A2: push messages and the daily summary', () => {
     await at('2026-12-16T05:00:00Z').pass();
     expect(early.admin.summaryCalls).toBe(2);
   });
-  it('decision 55a: with a footer every push has a button (the failed-schedule push, the summary and the daily report have none of their own)', async () => {
+  it('decision 55a: with a footer every push has a button (the summary and the daily report have none of their own)', async () => {
     const x = mk(new Date('2026-12-15T05:00:00Z'));
     await x.w.pass();
     await sql`update bot.user_state set data = jsonb_set(data, '{adminCursor,summaryDay}', '"2026-12-14"') where user_id = ${ownerId}`;
     x.admin.poll = { refunds: [], flags: [], contentReports: [], failedSchedules: [{ key: 'a.b@x', name: 'a.b', lastError: 'boom' }] };
     const w = createAdminWatcher({ ownerId, admin: x.admin, send: (c, tx, b) => x.tg.sendMessage(c, tx, b), store: x.store, now: () => new Date('2026-12-15T05:00:00Z'), summaryHourUtc: 4, footer: (l) => ({ text: t(l, 'btnOpen'), webApp: 'https://example.test/app/' }) });
     await w.pass();
-    expect(x.tg.sent.length).toBeGreaterThanOrEqual(3);
+    expect(x.tg.sent.length).toBeGreaterThanOrEqual(2);   // the summary and the daily report
     for (const m of x.tg.sent) expect((m.buttons ?? []).flat().length, m.text.slice(0, 40)).toBeGreaterThanOrEqual(1);
   });
   it('W4: the daily report follows the summary once a day; the day is stored BEFORE sending, so a failed send never repeats; the payment queue is shown', async () => {

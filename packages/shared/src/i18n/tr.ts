@@ -142,6 +142,7 @@ export const tr: Record<Key, string> = {
   errConsentRequired: "Lütfen önce kullanım koşullarını ve gizlilik politikasını kabul edin.",
   errAgeRequired: "Lütfen önce yaşınızı belirtin.",
   errNotFound: "Bulunamadı.",
+  errIncidentState: "Mevcut durumda bu işleme izin verilmiyor.",
   errInvalid: "Geçersiz istek. Lütfen tekrar deneyin.",
   errConflict: "Bu işlem şu anda yapılamaz.",
   errKindUnavailable: "Bu tür şimdilik kullanılamıyor: yakında.",

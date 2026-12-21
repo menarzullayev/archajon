@@ -67,6 +67,9 @@ const MATRIX: Record<string, { risk: 'low' | 'medium' | 'high'; roles: R[] }> = 
   'support.reply': { risk: 'medium', roles: [O, S] },
   'support.link_charge': { risk: 'medium', roles: [O, S] },
   'support.close': { risk: 'medium', roles: [O, S] },
+  'incidents.list': { risk: 'low', roles: [O] },
+  'incidents.get': { risk: 'low', roles: [O] },
+  'incidents.ack': { risk: 'low', roles: [O] },
   // extras
   'extras.owner_stats': { risk: 'low', roles: [O, V] },
   'extras.promo_list': { risk: 'low', roles: [O, F] },

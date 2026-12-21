@@ -5,7 +5,9 @@ import postgres from 'postgres';
 import { createApp } from './app.js';
 import { createBot } from './bot.js';
 import { PORTRAIT_STYLES, links, parseKeyRing, type PortraitStyle } from '@archajon/shared';
-import { initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
+import { DIGEST_WINDOW_MS, initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
+import { reportIncident, splitForIncident, type IncidentSql } from '@archajon/shared/incidents';
+import { dispatchIncidents } from './incident-dispatch.js';
 import { t, type Lang } from './i18n.js';
 import type { Button } from './ports.js';
 import { loadEnv } from './config.js';
@@ -47,7 +49,7 @@ const bot = createBot({
   ...(env.OWNER_CHAT_ID ? { admin: { ownerId: env.OWNER_CHAT_ID, port: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID) } } : {}),
 });
 // Decision 47: unexpected errors reach the owner as one grouped summary per 15 minutes (the same chat the other owner alerts go to).
-if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => tg.sendMessage(env.OWNER_CHAT_ID!, `⚠️ Archajon: ${text}`, [[openButton('uz')]]) });
+if (env.OWNER_CHAT_ID) initErrorDigest('bot', { send: (text) => { const { title, detail } = splitForIncident(text); return reportIncident(sql as unknown as IncidentSql, { fingerprint: `digest:bot:${Math.floor(Date.now() / DIGEST_WINDOW_MS)}`, severity: 'info', service: 'digest', title, detail }); } });
 else console.error('OWNER_CHAT_ID is not set: the bot error summary to the owner is OFF');
 installFatalHandlers('bot');
 const menuApi = httpApi(env.API_URL, env.INTERNAL_HMAC_KEY);
@@ -59,9 +61,16 @@ groupGame.start();
 createPayWorker({
   queue: payQueue, ledger, log: (m) => console.log(`[payments] ${m}`),
   // the owner hears about a payment the ledger never took; with the charge id and user id (no token, no payload) they can replay it (docs/bot/STATUS.md)
-  ...(env.OWNER_CHAT_ID ? { alert: (i) => tg.sendMessage(env.OWNER_CHAT_ID!, `Payment not credited after ${i.attempts} attempts: user ${i.userId}, charge ${i.key.slice(5)}. See docs/bot/STATUS.md (payment queue).`, [[openButton('uz')]]) } : {}),
+  ...(env.OWNER_CHAT_ID ? { alert: (i) => reportIncident(sql as unknown as IncidentSql, { fingerprint: `payment:${i.key}`, severity: 'critical', service: 'payment', title: `To'lov kreditlanmadi: ${i.attempts} urinishdan keyin`, detail: `user ${i.userId} · charge ${i.key.slice(5)} · payment queue` }).then(() => undefined) } : {}),
 }).start();
+// The one sender of owner alerts (decision 2/16): every incident is sent from here, once, with its admin panel button
 if (env.OWNER_CHAT_ID) {
+  const ownerChatId = env.OWNER_CHAT_ID;
+  let dispatching = false;
+  const dispatch = () => { if (dispatching) return; dispatching = true; dispatchIncidents({ sql: sql as unknown as IncidentSql, ownerChatId, adminUrl: env.ADMIN_PANEL_URL ?? `${env.PUBLIC_BASE_URL}/admin/`, log: (m) => console.log(`[incidents] ${m}`),
+    send: async (chatId, text, buttons) => { if (tg.sendMessageWithId) return tg.sendMessageWithId(chatId, text, buttons); await tg.sendMessage(chatId, text, buttons); return 0; } })
+    .catch((e) => console.error(`[incidents] dispatch failed (${e instanceof Error ? e.name : 'error'})`)).finally(() => { dispatching = false; }); };
+  dispatch(); setInterval(dispatch, 30_000);
   createAdminWatcher({ ownerId: env.OWNER_CHAT_ID, admin: httpAdmin(env.API_URL, env.INTERNAL_HMAC_KEY, env.OWNER_CHAT_ID), send: (chatId, text, buttons) => tg.sendMessage(chatId, text, buttons), store: pgCursor(sql, env.OWNER_CHAT_ID), footer: openButton, payQueue: () => payQueue.stats(), summaryHourUtc: env.ADMIN_SUMMARY_HOUR_UTC, log: (m) => console.log(`[admin] ${m}`) }).start();
 }
 if (env.SET_WEBHOOK_ON_START === '1') {

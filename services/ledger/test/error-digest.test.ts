@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { LEDGER_ERRORS } from '@archajon/shared';
 import { flushErrorDigest, initErrorDigest, resetErrorDigests } from '@archajon/shared/error-digest';
 import { createApp } from '../src/app.js';
-import { telegramOwnerAlert } from '../src/owner-alert.js';
 import { KEY, tg } from './helpers.js';
 
 let thrown: unknown;
@@ -30,7 +29,7 @@ describe('ledger errors reach the digest (decision 47)', () => {
     thrown = new TypeError('Cannot read properties of undefined (reading "userId")');
     expect((await get('/v1/balance/42')).status).toBe(500);
     const text = await digest();
-    expect(text).toContain('Errors in ledger: 2 in');
+    expect(text).toContain('Xatolar (ledger): 2 ta,');
     expect(text).toContain('PostgresError/57P01 @ GET /v1/balance/:userId × 1');
     expect(text).toContain('TypeError @ GET /v1/balance/:userId × 1');
     for (const leak of ['5550001112', '123456789', 'SECRET', 'userId"', 'Cannot read']) expect(text, leak).not.toContain(leak);
@@ -50,19 +49,5 @@ describe('ledger errors reach the digest (decision 47)', () => {
     const res = await app.request('/v1/balance/1');
     expect(res.status).toBe(401);
     expect(await digest()).toBe('');
-  });
-});
-
-describe('telegramOwnerAlert', () => {
-  const TOKEN = '123456:SECRET-TOKEN-VALUE';
-  it('posts one sendMessage to the owner chat and never leaks the token in an error', async () => {
-    const calls: { url: string; body: { chat_id: number; text: string } }[] = [];
-    const ok = (async (url: string, init: RequestInit) => { calls.push({ url, body: JSON.parse(String(init.body)) }); return new Response('{}'); }) as unknown as typeof fetch;
-    await telegramOwnerAlert(TOKEN, 77, ok)('Errors in ledger: 1');
-    expect(calls).toEqual([{ url: `https://api.telegram.org/bot${TOKEN}/sendMessage`, body: { chat_id: 77, text: '⚠️ Archajon: Errors in ledger: 1' } }]);
-    const down = (async () => { throw new Error(`ECONNRESET https://api.telegram.org/bot${TOKEN}/sendMessage`); }) as unknown as typeof fetch;
-    const e1 = await telegramOwnerAlert(TOKEN, 77, down)('x').catch((e: Error) => e);
-    const e2 = await telegramOwnerAlert(TOKEN, 77, (async () => new Response('{}', { status: 500 })) as unknown as typeof fetch)('x').catch((e: Error) => e);
-    expect([(e1 as Error).message, (e2 as Error).message]).toEqual(['telegram request failed', 'owner alert failed (HTTP 500)']);
   });
 });

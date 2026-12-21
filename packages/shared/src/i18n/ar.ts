@@ -142,6 +142,7 @@ export const ar: Record<Key, string> = {
   errConsentRequired: "يرجى قبول الشروط وسياسة الخصوصية أولًا.",
   errAgeRequired: "يرجى إخبارنا بعمرك أولًا.",
   errNotFound: "غير موجود.",
+  errIncidentState: "هذا الإجراء غير مسموح به في الحالة الحالية.",
   errInvalid: "طلب غير صالح. يرجى المحاولة مرة أخرى.",
   errConflict: "لا يمكن تنفيذ هذا الآن.",
   errKindUnavailable: "هذا النوع غير متاح بعد: قريبًا.",

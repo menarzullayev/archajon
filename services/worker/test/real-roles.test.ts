@@ -2,7 +2,6 @@
 // The other tests use fake ports; this file is what proves the SQL the worker sends is allowed for the role that sends it.
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { inject } from './inject.js';
-import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler } from '../src/outbox-consumer.js';
 import { HANDLERS, createScheduler } from '../src/scheduler.js';
 import { mediaDir, quiet, realPort, uid } from './helpers.js';
@@ -12,7 +11,6 @@ const jobs = quiet(inject('jobsUrl'), 10);
 const urls = { core: inject('coreUrl'), ledger: inject('ledgerUrl'), bot: inject('botUrl'), analytics: inject('analyticsUrl') };
 const port = realPort(urls, jobs);
 afterAll(async () => { await port.close(); await admin.end(); await jobs.end(); });
-beforeEach(() => resetAlertThrottle());
 
 /** Telegram and the two exchange-rate feeds, answered locally. */
 const feeds = (async (url: string | URL | Request) => {

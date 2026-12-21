@@ -3,7 +3,6 @@ import { rmSync } from 'node:fs';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { inject } from './inject.js';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
-import { resetAlertThrottle } from '../src/alerts.js';
 import { outboxHandler, pumpOutboxes } from '../src/outbox-consumer.js';
 import { LedgerHttpError, httpLedgerRefund, type LedgerRefund } from '../src/rewards.js';
 import { createRunner } from '../src/runner.js';
@@ -20,13 +19,16 @@ function fakePort(job: Record<string, unknown> | undefined) {
   };
   return { port, calls, notifications: () => calls.filter((c) => c.sql.includes('enqueue_notification')) };
 }
+// the owner's alert is recorded as an incident report: each report is one entry here (the 6-hour rule lives in the store, see incidents-sql.test.ts)
 function bot() {
   const sent: { chat_id: number; text: string }[] = [];
-  const fetch = (async (_url: string, init: RequestInit) => { sent.push(JSON.parse(String(init.body))); return new Response('{"ok":true}'); }) as unknown as typeof globalThis.fetch;
-  return { sent, alert: { botToken: 'test-token-1234', ownerChatId: 99, fetch } };
+  const sql = ((strings: TemplateStringsArray, ...values: unknown[]) => {
+    if (strings.join('?').includes('ops.incident_report')) sent.push({ chat_id: 99, text: `${String(values[3])}\n${String(values[4])}` });
+    return Promise.resolve([{ id: 1, ok: true }]);
+  }) as never;
+  return { sent, alert: { sql, ownerChatId: 99 } };
 }
 const failed = { id: 5, topic: 'job.finished.v1', payload: { jobId: JOB, userId: 7, ok: false } };
-beforeEach(() => resetAlertThrottle());
 
 describe('failed job: refund, notification, owner alert', () => {
   it('refunds the spend key once, notifies the user with job_failed_refunded and alerts the owner with the kind only', async () => {
@@ -40,7 +42,7 @@ describe('failed job: refund, notification, owner alert', () => {
     expect(b.sent).toHaveLength(1);
     expect(b.sent[0]!.chat_id).toBe(99);
     expect(b.sent[0]!.text).toContain('ai_image');
-    expect(b.sent[0]!.text).toContain('points refunded');
+    expect(b.sent[0]!.text).toContain('ballar qaytarildi');
     expect(b.sent[0]!.text).not.toMatch(/7|prompt|test-token/);   // no user id, no prompt, no token
   });
 
@@ -50,7 +52,7 @@ describe('failed job: refund, notification, owner alert', () => {
     await outboxHandler('jobs', port, { refund: async () => { refunds++; return { credited: 0, duplicate: false }; }, alert: b.alert })(failed);
     expect(refunds).toBe(0);
     expect(notifications()[0]!.params.slice(0, 2)).toEqual([7, 'job_done']);
-    expect(b.sent[0]!.text).toContain('nothing was charged');
+    expect(b.sent[0]!.text).toContain("to'lov olinmagan");
   });
 
   it('ARCHA.61: a card job sends no push of its own (the bot answers in the chat): success is silent, a failure still refunds and alerts the owner', async () => {
@@ -82,7 +84,7 @@ describe('failed job: refund, notification, owner alert', () => {
     await h(failed); await h(failed);
     expect(keys).toEqual([`job:${JOB}`, `job:${JOB}`]);
     expect(new Set(notifications().map((n) => n.params[3]))).toEqual(new Set([`job:${JOB}`]));
-    expect(b.sent).toHaveLength(1);   // the second alert is throttled
+    expect(b.sent).toHaveLength(2);   // both reports reach the store, which keeps one incident for the job kind
   });
 
   it('provider failure refunds exactly once: a ledger that credits only the first refund of a key, the same failure delivered twice and a retry after it, gives back 35 points once', async () => {
@@ -106,7 +108,7 @@ describe('failed job: refund, notification, owner alert', () => {
     const b = bot();
     await outboxHandler('jobs', port, { refund: async () => { throw new LedgerHttpError(404, 'ledger refused (HTTP 404 SPEND_NOT_FOUND)'); }, alert: b.alert })(failed);
     expect(notifications()[0]!.params[1]).toBe('job_done');
-    expect(b.sent[0]!.text).toContain('refund impossible');
+    expect(b.sent[0]!.text).toContain('qaytarish imkonsiz');
   });
 
   it('a ledger outage (5xx or network) throws, so the event is retried and nothing is announced yet', async () => {
@@ -119,17 +121,17 @@ describe('failed job: refund, notification, owner alert', () => {
 
   it('owner address missing: the alert fails loudly (never silent), after the refund and the notification were done', async () => {
     const { port, notifications } = fakePort({ kind: 'ai_image', spend_key: `job:${JOB}` });
-    await expect(outboxHandler('jobs', port, { refund: async () => ({ credited: 6, duplicate: false }) })(failed)).rejects.toThrow('OWNER_CHAT_ID / BOT_TOKEN not configured');
+    await expect(outboxHandler('jobs', port, { refund: async () => ({ credited: 6, duplicate: false }) })(failed)).rejects.toThrow('OWNER_CHAT_ID not configured');
     expect(notifications()).toHaveLength(1);
   });
 
-  it('the alert is throttled per job kind: two poems within 6 hours = one message, a different kind is a different alert', async () => {
+  it('the alert is keyed per job kind: two poems are two reports of one incident, a different kind is a different incident', async () => {
     const b = bot(); const refund: LedgerRefund = async () => ({ credited: 1, duplicate: false });
     for (const [kind, id] of [['poem', 'a'], ['poem', 'b'], ['ai_video', 'c']] as const) {
       const { port } = fakePort({ kind, spend_key: null });
       await outboxHandler('jobs', port, { refund, alert: b.alert })({ ...failed, payload: { jobId: `${id.repeat(8)}-2222-4333-8444-555555555555`, userId: 7, ok: false } });
     }
-    expect(b.sent.map((m) => /poem|ai_video/.exec(m.text)![0])).toEqual(['poem', 'ai_video']);
+    expect(b.sent.map((m) => /poem|ai_video/.exec(m.text)![0])).toEqual(['poem', 'poem', 'ai_video']);
   });
 
   it('a job whose row is already gone (purged) is still announced to the user, without a refund', async () => {
@@ -214,7 +216,7 @@ describe('end to end with the real ledger', () => {
     expect(await balance(u)).toBe(50);
     expect((await notes(u))).toHaveLength(1);
     expect((await admin`select count(*)::int as n from ledger.entries where user_id = ${u} and reason = 'refund'`)[0]!.n).toBe(1);
-    expect(b.sent).toHaveLength(1);
+    expect(b.sent).toHaveLength(3);   // each delivery reports; the incident store keeps one row for the job kind (incidents-sql.test.ts)
   });
 
   it('40 parallel deliveries of the same failed-job event refund once', async () => {

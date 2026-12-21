@@ -134,6 +134,7 @@ export const ERRORS = {
   BOT_CHAT_UNAVAILABLE: e(409, 'uiExportSendBlocked', 'api'),   // decision 90: the bot cannot write to the person yet (no /start)
   SEND_FAILED: e(502, 'uiErrorTitle', 'api'),
   NOT_CONFIGURED: e(503, 'errNotReady', 'api'),
+  BAD_INCIDENT_STATE: e(409, 'errIncidentState', 'api'),
   MAINTENANCE: e(503, 'errMaintenance', 'api'),
   PAYMENT_UNAVAILABLE: e(502, 'errPaymentUnavailable', 'api'),
   OWN_TREE: e(403, 'errOwnTree', 'api'),

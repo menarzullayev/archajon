@@ -147,6 +147,7 @@ export const tg: Record<Key, string> = {
   errConsentRequired: 'Аввал шартҳои истифода ва сиёсати махфиятро қабул кунед.',
   errAgeRequired: 'Аввал синну солатонро нишон диҳед.',
   errNotFound: 'Ёфт нашуд.',
+  errIncidentState: "Дар ҳолати ҷорӣ ин амал иҷозат дода намешавад.",
   errInvalid: 'Дархост нодуруст аст. Бори дигар кӯшиш кунед.',
   errConflict: 'Ин амалро ҳозир иҷро кардан мумкин нест.',
   errKindUnavailable: "Ин навъ ҳоло дастрас нест: ба зудӣ.",

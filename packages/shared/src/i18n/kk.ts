@@ -147,6 +147,7 @@ export const kk: Record<Key, string> = {
   errConsentRequired: 'Алдымен пайдалану шарттары мен құпиялылық саясатын қабылдаңыз.',
   errAgeRequired: 'Алдымен жасыңызды көрсетіңіз.',
   errNotFound: 'Табылмады.',
+  errIncidentState: "Ағымдағы күйде бұл әрекетке рұқсат жоқ.",
   errInvalid: 'Сұрау дұрыс емес. Қайталап көріңіз.',
   errConflict: 'Бұл әрекетті қазір орындау мүмкін емес.',
   errKindUnavailable: "Бұл түр әзірге қолжетімді емес: жақында.",

@@ -4,6 +4,7 @@ export const tr: Record<AKey, string> = {
   appName: "Archajon yönetim", loading: "Yükleniyor…", retry: "Tekrar dene", cancel: "İptal", close: "Kapat", confirm: "Onayla", search: "Ara",
   more: "Daha fazla yükle", empty: "Henüz burada bir şey yok.", all: "Tümü", id: "ID", status: "Durum", date: "Tarih", apply: "Uygula", create: "Oluştur", save: "Kaydet", send: "Gönder",
   shown: "{n} gösterildi", yes: "Evet", no: "Hayır", on: "Açık", off: "Kapalı", kind: "Tür", reason: "Neden", user: "Kullanıcı", userId: "Kullanıcı ID", lang: "Dil", open: "Açık",
+  navIncidents: "Olaylar", inPick: "Listeden bir olay seçin.", inFirst: "İlk görülme", inLast: "Son görülme", inCount: "Sayı", inTech: "Teknik", inRecent: "Son bildirimler", inSeen: "Gördüm", inMute1: "Sessize al (1 sa)", inMute24: "Sessize al (24 sa)", inResolve: "Çözüldü", inStOpen: "açık", inStAck: "onaylandı", inStMuted: "sessiz", inStResolved: "çözüldü", inSevCritical: "kritik", inSevDegraded: "düşük", inSevInfo: "bilgi",
   navDashboard: "Ana sayfa", navUsers: "Kullanıcılar", navFinance: "Finans", navContent: "İçerik", navModeration: "Moderasyon", navSupport: "Destek", navSystem: "Sistem", navLogs: "Kayıtlar", navRoles: "Roller", navLabel: "Yönetim bölümleri",
   role_owner: "Sahip", role_moderator: "Moderatör", role_support: "Destek", role_viewer: "Gözlemci", role_finance: "Finans", roleLabel: "Rol",
   risk_low: "Düşük risk", risk_medium: "Orta risk", risk_high: "Yüksek risk",

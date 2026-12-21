@@ -16,6 +16,7 @@ export const MATRIX: Record<string, [Risk, string]> = {
   'moderation.media_show': r(M, 'om'), 'moderation.bulk_ban': r(H, 'om'),
   'system.status': r(L, 'omsvf'), 'system.flags_list': r(L, 'omsvf'), 'system.flag_set': r(M, 'o'), 'system.config_list': r(L, 'ov'), 'system.config_set': r(H, 'o'),
   'support.tickets_list': r(L, 'os'), 'support.ticket_show': r(M, 'os'), 'support.reply': r(M, 'os'), 'support.link_charge': r(M, 'os'), 'support.close': r(M, 'os'),
+  'incidents.list': r(L, 'o'), 'incidents.get': r(L, 'o'), 'incidents.ack': r(L, 'o'),
   'extras.owner_stats': r(L, 'ov'), 'extras.promo_list': r(L, 'of'), 'extras.promo_create': r(M, 'o'), 'extras.promo_deactivate': r(M, 'o'), 'extras.broadcast': r(H, 'o'), 'extras.prices_apply': r(H, 'o'),
   'admin.view_log': r(L, 'o'), 'admin.audit': r(L, 'o'), 'admin.roles_list': r(L, 'o'), 'admin.role_set': r(H, 'o'), 'admin.role_remove': r(H, 'o'), 'inbox.poll': r(L, 'o'), 'inbox.summary': r(L, 'o'),
 };

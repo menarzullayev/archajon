@@ -145,6 +145,7 @@ export const en: Record<Key, string> = {
   errConsentRequired: 'Please accept the terms and privacy policy first.',
   errAgeRequired: 'Please tell us your age first.',
   errNotFound: 'Not found.',
+  errIncidentState: "This action is not allowed in the current state.",
   errInvalid: 'Invalid request. Please try again.',
   errConflict: 'This cannot be done right now.',
   errKindUnavailable: "This kind is not available yet: coming soon.",

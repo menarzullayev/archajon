@@ -8,6 +8,7 @@ import { createRunner } from './runner.js';
 import { parseKeyRing } from '@archajon/shared';
 import { DIGEST_WINDOW_MS, initErrorDigest, installFatalHandlers } from '@archajon/shared/error-digest';
 import { alertOwner } from './alerts.js';
+import { splitForIncident } from '@archajon/shared/incidents';
 import { clamdEngine } from './clamd.js';
 import { createOutboxSources, startOutboxLoop } from './outbox-consumer.js';
 import { httpLedgerCredit, httpLedgerRefund } from './rewards.js';
@@ -42,10 +43,9 @@ const kinds = availability(env);
 void reportAvailability(sql, kinds).then(() => log(`AI kinds served: ${AI_KINDS.filter((k) => kinds[k]).join(', ') || 'none'}`), (e) => log(`AI kinds report failed: ${e instanceof Error ? e.name : 'unknown'}`));
 const engine = env.CLAMD_HOST ? clamdEngine({ host: env.CLAMD_HOST, port: env.CLAMD_PORT }) : undefined;
 const ring = env.FIELD_KEYS ? parseKeyRing(env.FIELD_KEYS) : undefined;
-// Decision 47: unexpected job failures reach the owner as one grouped summary per 15 minutes, through the same alertOwner path as the schedule alerts.
-// The alert key is the 15-minute slot (a unique key per summary: the 6-hour per-key throttle of alertOwner must not swallow a later summary).
-if (env.OWNER_CHAT_ID && env.BOT_TOKEN) initErrorDigest('worker', { send: (text) => alertOwner({ botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID }, `error_digest:${Math.floor(Date.now() / DIGEST_WINDOW_MS)}`, text), log });
-else log('OWNER_CHAT_ID / BOT_TOKEN is not set: the worker error summary to the owner is OFF');
+// Decision 47: unexpected job failures reach the owner as one grouped summary per 15 minutes, as an info incident (one per window: the window is in the fingerprint).
+if (env.OWNER_CHAT_ID) initErrorDigest('worker', { send: (text) => { const { title, detail } = splitForIncident(text); return alertOwner({ sql, ownerChatId: env.OWNER_CHAT_ID }, `digest:worker:${Math.floor(Date.now() / DIGEST_WINDOW_MS)}`, title, { severity: 'info', service: 'digest', detail }); }, log });
+else log('OWNER_CHAT_ID is not set: the worker error summary to the owner is OFF');
 installFatalHandlers('worker');
 const runner = createRunner({ sql, ports, config: { ...config, ...(engine ? { engine } : {}) }, log });
 const health = await startHealth(config.port, async () => {
@@ -63,7 +63,7 @@ const scheduler = createScheduler({ sql, port: maintenance, workerId: config.wor
 scheduler.start();
 // events that need a reaction in another schema: account deletion cascade, guess/job notifications, paid gifts
 const outboxSources = createOutboxSources(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
-const outbox = startOutboxLoop({ port: maintenance, log, deps: { refund: env.INTERNAL_HMAC_KEY ? httpLedgerRefund(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, alert: { botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID } }, sources: outboxSources.sources });
+const outbox = startOutboxLoop({ port: maintenance, log, deps: { refund: env.INTERNAL_HMAC_KEY ? httpLedgerRefund(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, alert: { sql, ownerChatId: env.OWNER_CHAT_ID } }, sources: outboxSources.sources });
 log(`started, concurrency ${config.concurrency}, health on 127.0.0.1:${config.port}`);
 
 let closing = false;

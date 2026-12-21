@@ -262,7 +262,6 @@ export function demoCatalog(d: DemoDeps, ctx: Context, l: Lang): Catalog {
       { id: 'push-refund', build: () => adminSay(footer, fill(T('adminPushRefund'), { id: SAMPLE_ID, user: SAMPLE_ID, charge: '…0123', reason: '' }), adminButtons.refund(l, SAMPLE_ID)) },
       { id: 'push-fraud-flag', build: () => adminSay(footer, fill(T('adminPushFlag'), { id: SAMPLE_ID, kind: 'burst', score: 80, user: SAMPLE_ID }), adminButtons.flag(l, SAMPLE_ID)) },
       { id: 'push-content-report', build: () => adminSay(footer, fill(T('adminPushReport'), { id: SAMPLE_ID, kind: 'question', target: 'q_12', reason: 'typo' }), adminButtons.report(l, SAMPLE_ID)) },
-      { id: 'push-failed-schedule', build: () => adminSay(footer, fill(T('adminPushSchedule'), { name: 'sample-job', error: 'timeout' })) },
       { id: 'appeal', build: () => adminSay(footer, `#${SAMPLE_ID} ban: spam\n…`, adminButtons.appeal(l, SAMPLE_ID)) },
       { id: 'user-card', build: () => adminSay(footer, kv({ id: SAMPLE_ID, firstName: 'Ali' }), adminButtons.show(l, SAMPLE_ID)) },
       { id: 'summary', build: () => adminSay(footer, fill(T('adminSummary'), { users: 14, refunds: 2, flags: 1, reports: 3, appeals: 0, tickets: 1, failed: 0 })) },

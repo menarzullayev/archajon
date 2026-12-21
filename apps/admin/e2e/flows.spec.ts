@@ -36,7 +36,7 @@ test('role gating: a viewer sees no Users section and is refused on /users', asy
 test('role gating: the owner sees all nine sections', async ({ page }) => {
   await mockApi(page, 'owner', { 'system.status': { services: {}, failedSchedules: [], schedules: [], backups: [] }, 'extras.owner_stats': { live: { users: 1, newToday: 0, banned: 0, trees: 0 }, rollups: [], funnel: [] } });
   await page.goto(tg);
-  await expect(nav(page).getByRole('link')).toHaveCount(9);
+  await expect(nav(page).getByRole('link')).toHaveCount(10);   // + Hodisalar (the owner's incident center)
 });
 
 test('finance: a high-risk refund approval needs a reason, then prepare, then the second step', async ({ page }) => {

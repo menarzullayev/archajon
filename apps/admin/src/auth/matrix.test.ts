@@ -14,7 +14,7 @@ for (const line of md.split('\n')) {
 }
 describe('role x action matrix on the Roles screen', () => {
   it('lists the same actions, risks and roles as docs/admin/STATUS.md', () => {
-    expect(parsed.size).toBe(58);
+    expect(parsed.size).toBe(61);
     expect(Object.keys(MATRIX).sort()).toEqual([...parsed.keys()].sort());
     for (const [name, [risk, who]] of Object.entries(MATRIX)) {
       expect(parsed.get(name), name).toEqual([risk, [...who].sort((a, b) => 'omsvf'.indexOf(a) - 'omsvf'.indexOf(b)).join('')]);

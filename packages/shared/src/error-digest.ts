@@ -85,11 +85,11 @@ export function formatDigest(service: string, counts: ReadonlyMap<string, number
   const minutes = Math.max(1, Math.round((toMs - fromMs) / 60_000));
   const day = new Date(toMs).toISOString().slice(0, 10);
   const out = [
-    `Errors in ${cleanLabel(service)}: ${total} in ${minutes} min`,
+    `Xatolar (${cleanLabel(service)}): ${total} ta, ${minutes} daqiqada`,
     `${day} ${hhmm(fromMs)}-${hhmm(toMs)} UTC`,
     ...top.map(([k, n], i) => `${i + 1}. ${k} × ${n}`),
   ];
-  if (rest.length) out.push(`+${rest.length} more kind${rest.length === 1 ? '' : 's'} (${rest.reduce((s, [, n]) => s + n, 0)} errors)`);
+  if (rest.length) out.push(`+${rest.length} yana tur (${rest.reduce((s, [, n]) => s + n, 0)} ta xato)`);
   return out.join('\n');
 }
 

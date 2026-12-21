@@ -20,7 +20,7 @@ describe('bot errors reach the digest (decision 47)', () => {
     h.tg.sendMessage = async () => { throw new TypeError('chat 5550001112 token 123456789:AAH-SECRET-token_VALUE: Valiyev wrote a secret'); };
     await h.deliver(msg('/help', { from: me }));
     const text = await digest();
-    expect(text).toContain('Errors in bot: 1 in');
+    expect(text).toContain('Xatolar (bot): 1 ta,');
     expect(text).toContain('1. TypeError @ update:message × 1');
     for (const leak of ['5550001112', '123456789', 'SECRET', 'Valiyev', 'secret', '/help', String(me.id)]) expect(text, leak).not.toContain(leak);
   });
