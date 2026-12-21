@@ -298,6 +298,8 @@ export function createBot(d: BotDeps): Bot {
       }
       if (tree.next) parts.push(tn(l, 'startNextLevel', tree.next.left).replace('{n}', String(tree.next.left)).replace('{level}', t(l, LEVEL_KEY[tree.next.level])));
       body = parts.join(' ');
+      // idea 43: several trees: the totals under the current tree's numbers
+      if ((tree.trees ?? 1) > 1) body += `\n${t(l, 'startAllTrees').replace('{trees}', String(tree.trees)).replace('{friends}', String(tree.friends ?? 0))}`;
       main = [[{ ...open(ctx, t(l, 'btnOpenMyTree')), style: 'success' }], [invite]];
       howMain = { text: t(l, 'btnHowResults'), webApp: app() };
     } else if (treeKnown && tree) {

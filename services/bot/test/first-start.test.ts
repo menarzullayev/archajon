@@ -216,6 +216,16 @@ describe('ARCHA.56: /start depends on where the person is', () => {
     expect(last().text).toBe(hello('uz', t('uz', 'startHasFriends').replace('{n}', '3')));   // an API without `top` / `next` (older): only the count
     expect(last().buttons).toEqual(menu('uz', [[{ text: t('uz', 'btnOpenMyTree'), webApp: miniApp(), style: 'success' }], [{ text: t('uz', 'btnInvite'), switchInline: 'invite' }]]));
   });
+  it('idea 43: with several trees the totals follow the current tree numbers; one tree adds nothing', async () => {
+    const me = person();
+    h.api.trees.set(me.id, { ...tree(7), top: { name: 'Jasur', score: 8 }, next: { level: 'gold', left: 3 }, trees: 3, friends: 11 });
+    await h.deliver(msg('/start', { from: me }));
+    expect(last().text).toBe(hello('uz', "🎄 Archangda 7 ta shar! Seni eng yaxshi bilgan: Jasur (8/10). Yana 3 ta do'st — va archang Oltin bo'ladi.\n🌲 Archalaring: 3 · do'stlar jami: 11"));
+    const one = person();
+    h.api.trees.set(one.id, { ...tree(2), trees: 1, friends: 2 });
+    await h.deliver(msg('/start', { from: one }));
+    expect(last().text).not.toContain('🌲');
+  });
   it('decision 58: the tree with answers says the count, the best friend with the score and the friends left to the next level (real numbers)', async () => {
     const me = person();
     h.api.trees.set(me.id, { ...tree(7), top: { name: 'Jasur', score: 8 }, next: { level: 'gold', left: 3 } });

@@ -13301,6 +13301,10 @@ export interface operations {
                             level: "silver" | "gold" | "diamond";
                             left: number;
                         } | null;
+                        /** @description Idea 43: how many own trees the person has */
+                        trees: number;
+                        /** @description Idea 43: distinct friends who guessed any of the own trees */
+                        friends: number;
                     };
                 };
             };

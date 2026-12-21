@@ -21056,6 +21056,18 @@
                         }
                       ],
                       "description": "Decision 58: the next level and how many more friends it needs; null at the top level"
+                    },
+                    "trees": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Idea 43: how many own trees the person has"
+                    },
+                    "friends": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Idea 43: distinct friends who guessed any of the own trees"
                     }
                   },
                   "required": [
@@ -21065,7 +21077,9 @@
                     "ownerId",
                     "ownerName",
                     "top",
-                    "next"
+                    "next",
+                    "trees",
+                    "friends"
                   ],
                   "additionalProperties": false
                 }

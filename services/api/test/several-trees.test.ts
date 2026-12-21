@@ -49,6 +49,13 @@ describe('a person with several trees', () => {
     expect((await call(env, 'GET', '/v1/trees/me', { token: t })).json.id).toBe(a);
   });
 
+  it('the bot\'s own-tree route gives the current tree and the totals over all trees', async () => {
+    const t = await mkUser(env, 1); const f = await mkUser(env, 2); const g = await mkUser(env, 3);
+    const a = (await make(t, 'friends', 'A')).json.id; const b = (await make(t, 'family', 'B')).json.id;
+    for (const [tok, id] of [[f, a], [f, b], [g, b]] as const) expect((await call(env, 'POST', `/v1/trees/${id}/guess`, { token: tok, body: { answers: CORRECT, displayName: 'X' } })).status).toBe(201);
+    const { internalCall } = await import('./matrix.ts');
+    expect((await internalCall(env, 'GET', '/internal/users/1/tree')).json).toMatchObject({ treeId: b, guessCount: 2, trees: 2, friends: 2 });
+  });
   it('one letter box for all trees, each letter with its tree; the person is offered to friends once', async () => {
     const t = await mkUser(env, 1); const f = await mkUser(env, 2, 'Dilnoza');
     const a = (await make(t, 'friends', 'Do\'stlar')).json.id; const b = (await make(t, 'family', 'Oila')).json.id;

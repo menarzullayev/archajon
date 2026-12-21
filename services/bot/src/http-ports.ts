@@ -82,6 +82,7 @@ const Tree = z.object({
   // decision 58: only the own-tree route sends these
   top: z.object({ name: z.string().nullable(), score: z.number().int().min(0) }).nullable().optional(),
   next: z.object({ level: z.enum(['silver', 'gold', 'diamond']), left: z.number().int().min(1) }).nullable().optional(),
+  trees: z.number().int().min(0).optional(), friends: z.number().int().min(0).optional(),
 });
 const Status = z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable().optional(), draftAnswered: z.number().int().min(0).max(10).nullable().optional() });
 const Updated = z.object({ updated: z.boolean() });
