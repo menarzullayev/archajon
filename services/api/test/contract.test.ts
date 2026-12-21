@@ -15,7 +15,7 @@ const ring = parseKeyRing(JSON.stringify({ current: 1, keys: { 1: randomBytes(32
 let env: Env;
 const oidc = new FakeOidc();
 const avatars = new FakeAvatars();
-beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc, avatars, documents: { send: async () => 'sent' } }); });
+beforeAll(async () => { env = await makeEnv({ MEDIA_DIR: media, GUEST_TOKEN_KEY: 'a'.repeat(44), ...oidcOverrides }, { secrets: { ring, pepper: 'p'.repeat(40) }, oidc, avatars, documents: { send: async () => 'sent' } }); });
 afterAll(async () => { await env.close(); });
 
 const seen = new Set<string>();
@@ -87,6 +87,11 @@ describe('response contract', () => {
     await hit('put', '/v1/trees/:id/visibility', { token: owner, path: { id: treeId }, body: { visibility: 'unlisted' } });
     await hit('get', '/v1/trees/:id/quiz', { token: guest, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
+    // idea 31: browser play (no sign-up), then the claim by a connected person
+    await hit('get', '/v1/guest/trees/:id', { path: { id: treeId } });
+    const scored = await hit('post', '/v1/guest/trees/:id/score', { path: { id: treeId }, body: { answers: [...CORRECT] } });
+    const claimer = await mkUser(env, 77, 'Gost');   // a person who has not answered this tree yet
+    await hit('post', '/v1/me/guest-claim', { token: claimer, body: { token: scored.json.token, displayName: 'Gost' } });
     await hit('put', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId }, body: { slot: 1, branch: 1, color: '#e53935' } });
     await hit('delete', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId } });
     await hit('get', '/v1/trees/:id/share-card/:kind', { token: guest, path: { id: treeId, kind: 'story' } });
