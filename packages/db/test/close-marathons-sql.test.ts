@@ -68,6 +68,10 @@ describe('close_marathons settles each day once (0085)', () => {
                                   join core.marathons m on m.id = r.marathon_id
                                  where m.kind = 'guesses' and m.timezone = ${TZ} order by r.rank`;
       expect({ user_id: Number(results[0]!.user_id), rank: results[0]!.rank, score: results[0]!.score }).toEqual({ user_id: REAL_OWNER, rank: 1, score: 2 });
+      // the payout: the owner gets rank 1's reward once, and the friend who answered both trees brings no second payout
+      const payouts = await sql`select user_id, reward_points from core.marathon_results r join core.marathons m on m.id = r.marathon_id
+                                 where m.kind = 'guesses' and m.timezone = ${TZ} and r.reward_points > 0 order by r.rank`;
+      expect(payouts.map((p) => ({ u: Number(p.user_id), p: p.reward_points }))).toEqual([{ u: REAL_OWNER, p: 50 }]);
       expect(results.map((r) => Number(r.user_id))).not.toContain(SYN_OWNER);
       expect(results.map((r) => Number(r.user_id)).filter((id) => id >= 9_000_000_000_000)).toEqual([]);
       expect(String(real)).not.toBe(String(syn));
