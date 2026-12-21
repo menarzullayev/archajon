@@ -59,6 +59,10 @@ export const ERRORS = {
   BANNED: e(403, 'errBanned', 'api'),
   NOT_OWNED: e(403, 'errForbidden', 'api'),
   RATE_LIMITED: e(429, 'errRateLimited', 'api'),
+  // G17 country policy and the purchase age (services/api/src/policy.ts)
+  COUNTRY_BLOCKED: e(403, 'errCountryBlocked', 'api'),
+  COUNTRY_LIMITED: e(403, 'errCountryLimited', 'api'),
+  AGE_PURCHASE: e(403, 'errAgePurchase', 'api'),
   // Qorbobo (Secret Santa): a room's own answers; the draw's refusals have their own texts (uiSanta*), the rest share errSantaRoom
   ROOM_LIMIT: e(409, 'errSantaRoom', 'api'),
   ROOM_CLOSED: e(409, 'errSantaRoom', 'api'),

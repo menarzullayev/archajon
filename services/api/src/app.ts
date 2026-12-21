@@ -10,6 +10,7 @@ import { trackSafe } from './funnel.ts';
 import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { assertGate, consentedSql } from './gate.ts';
+import { policyRefusal, type CountryMode } from './policy.ts';
 import { daysToNewYear, playersReader, shownPlayers } from './public-stats.ts';
 import { featureReader } from './features.ts';
 import { guardLedger, maintenanceReader } from './maintenance.ts';
@@ -229,8 +230,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     const session = m ? verifySessionToken(m[1]!, now(), config.SESSION_KEY) : null;
     if (session === null) throw new ApiError(401, 'UNAUTHORIZED');
     const uid = session.uid;
-    const [u] = await sql<{ banned_at: Date | null; revoked: boolean; age_band: string | null; age_ok: boolean; consented: boolean }[]>`
-      select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok,
+    const [u] = await sql<{ banned_at: Date | null; revoked: boolean; age_band: string | null; age_ok: boolean; purchase_ok: boolean; country_mode: CountryMode; consented: boolean }[]>`
+      select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok, core.age_ok(id, true) as purchase_ok, core.country_mode(u.country_code) as country_mode,
              ${consentedSql(sql, config)} as consented
       from core.users u where id = ${uid}`;
     // ARCHA.30 "revoke sessions": a token issued at or before the moment staff revoked them is dead (a fresh login after it works)
@@ -247,6 +248,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
         gateOpen = false;
       }
     }
+    // G17: the country's policy (blocked: every gated route; limited: no Stars purchases) and the purchase age; after the gate, so a missing age still says AGE_REQUIRED
+    if (!BANNED_MAY.test(c.req.path)) { const refused = policyRefusal({ mode: u.country_mode, purchaseOk: u.purchase_ok }, c.req.method, c.req.path); if (refused) throw refused; }
     c.set('userId', uid);
     c.set('gateOpen', gateOpen);
     await hit(c, `u:${uid}`, limits.perUser);

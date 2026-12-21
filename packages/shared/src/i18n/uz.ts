@@ -1,5 +1,8 @@
 /** Uzbek (Latin): the default language and the source of every key. */
 export const uz = {
+  errCountryBlocked: "Bu mamlakatda ilova hozircha ishlamaydi.",
+  errCountryLimited: "Bu mamlakatda Stars bilan xarid qilish mavjud emas.",
+  errAgePurchase: "Xarid qilish uchun yoshing yetmaydi.",
   shareCardTitle: "Mening archam", shareCardGuesses: "{n} ta do'st", shareCardCta: "Archajonda o'z archangni yarat",
   errSantaRoom: "Xona bilan bog'liq xato. Ro'yxatni yangilab, qayta urinib ko'r.",
   uiSantaInviteCode: "Taklif kodi: {code}",
