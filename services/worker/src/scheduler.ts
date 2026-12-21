@@ -38,6 +38,8 @@ export const LEADERBOARD_REFRESH_TIMEOUT = '120s';
 /** schedule name -> the one SQL statement that does the work. Names must match the rows seeded by migration 0013. */
 export const HANDLERS: Record<string, Handler> = {
   'core.purge_expired': { schema: 'core', statement: 'select * from core.purge_expired()' },
+  // the owner's daily report is computed once a day into a snapshot (0088): the scan takes minutes on prod, so its own timeout is set in the transaction
+  'core.refresh_daily_report': { run: (c) => c.port.tx('core', async (q) => { await q("set local statement_timeout = '600s'"); return q('select core.refresh_daily_report()'); }) },
   // 2026-12-21: at 1M answers the full refresh takes ~20 s, longer than the core role's 15 s statement_timeout (0016), so it failed every
   // run and the boards went stale. Only this statement gets a longer limit, inside its own transaction; the role default is unchanged.
   'core.refresh_leaderboard': {

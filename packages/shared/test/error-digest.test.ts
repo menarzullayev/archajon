@@ -40,7 +40,7 @@ describe('error digest', () => {
     await h.advance(DIGEST_FIRST_DELAY_MS);
     expect(h.sent).toHaveLength(1);
     expect(h.sent[0]).toBe([
-      'Xatolar (api): 20 ta, 1 daqiqada',
+      '⚠️ Xatolar (api): 20 ta, 1 daqiqada',
       '2026-12-20 10:00-10:01 UTC',
       '1. TypeError @ GET /v1/trees/:id × 7',
       '2. PostgresError/23505 @ POST /v1/me × 4',
