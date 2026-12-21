@@ -48,6 +48,7 @@ export const BOT_REGISTRY: Readonly<Record<string, BotRegistryEntry>> = {
   'bot.start.continue': res(B, 'startContinue'),
   'bot.start.continue-k': res(B, 'startContinueK'),
   'bot.start.tree-ready': res(B, 'startTreeReady'),
+  'bot.start.all-trees': res(B, 'startAllTrees'),
   'bot.start.has-friends': res(B, 'startHasFriends'),
   'bot.start.hello': res(B, 'startHello'),
   'bot.start.best': res(B, 'startBest'),

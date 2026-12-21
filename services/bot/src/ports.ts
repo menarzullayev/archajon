@@ -26,6 +26,8 @@ export interface TreeSummary {
   top?: { name: string | null; score: number } | null | undefined;
   /** Decision 58 (own tree only): the next level and the friends it still needs; null at the top level. */
   next?: { level: 'silver' | 'gold' | 'diamond'; left: number } | null | undefined;
+  /** Idea 43 (own tree only): how many trees the person has and their distinct friends over all of them. */
+  trees?: number | undefined; friends?: number | undefined;
 }
 export interface UserStatus {
   exists: boolean; banned: boolean; language: string | null; notificationsOn: boolean; /** IANA zone the device reported (ARCHA.45); absent from an old API */ timezone?: string | null | undefined;

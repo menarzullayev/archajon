@@ -898,6 +898,7 @@ export const ru: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Ёлка готова, но пока пустая. Отправь ссылку трём близким друзьям или в группу.",
   startHasFriends: "🎄 На твоей ёлке {n} шаров!",
+  startAllTrees: "🌲 Ёлок: {trees} · друзей всего: {friends}",
   startBest: "Лучше всех тебя знает: {top} ({ball}/10).",
   startNextLevel: "Ещё {n} друзей — и твоя ёлка получит уровень «{level}».",
   startAnonFriend: "анонимный друг",

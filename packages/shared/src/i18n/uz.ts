@@ -900,6 +900,7 @@ export const uz = {
   // decisions 56-58: what /start says in each state. startContinue = the unfinished tree when the number of answered questions is unknown
   startTreeReady: "🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor.",
   startHasFriends: "🎄 Archangda {n} ta shar!",
+  startAllTrees: "🌲 Archalaring: {trees} · do'stlar jami: {friends}",
   startBest: "Seni eng yaxshi bilgan: {top} ({ball}/10).",
   startNextLevel: "Yana {n} ta do'st — va archang {level} bo'ladi.",
   startAnonFriend: "anonim do'st",

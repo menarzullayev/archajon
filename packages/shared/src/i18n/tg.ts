@@ -897,6 +897,7 @@ export const tg: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Арчаат тайёр аст, аммо ҳоло холист. Пайвандро ба 3 дӯсти наздикат ё ба гурӯҳ фирист.",
   startHasFriends: "🎄 Дар арчаат {n} саққо ҳаст!",
+  startAllTrees: "🌲 Арчаҳоят: {trees} · ҳамаи дӯстон: {friends}",
   startBest: "Туро беҳтар аз ҳама мешиносад: {top} ({ball}/10).",
   startNextLevel: "Боз {n} дӯст — ва арчаат «{level}» мешавад.",
   startAnonFriend: "дӯсти номаълум",

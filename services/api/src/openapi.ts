@@ -158,6 +158,8 @@ export const Responses = {
     treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable(),
     top: z.object({ name: z.string().nullable().describe('The display name already shown on the tree; null when the guesser hid it'), score: z.number().int() }).nullable().describe('Decision 58: the best guesser (best score, then the earliest); null without guesses'),
     next: z.object({ level: z.enum(['silver', 'gold', 'diamond']), left: z.number().int() }).nullable().describe('Decision 58: the next level and how many more friends it needs; null at the top level'),
+    trees: z.number().int().describe('Idea 43: how many own trees the person has'),
+    friends: z.number().int().describe('Idea 43: distinct friends who guessed any of the own trees'),
   }),
   userStatus: z.object({ exists: z.boolean(), banned: z.boolean(), language: z.string().nullable(), notificationsOn: z.boolean(), timezone: z.string().nullable(), draftAnswered: z.number().int().nullable().describe('Decision 56: questions answered of the unfinished tree (0..10), null when unknown or older than 30 days') }),
   updated: z.object({ updated: z.boolean() }),

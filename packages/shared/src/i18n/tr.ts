@@ -895,6 +895,7 @@ export const tr: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Ağacınız hazır ama henüz boş. Bağlantıyı 3 yakın arkadaşınıza veya bir gruba gönderin.",
   startHasFriends: "🎄 Ağacınızda {n} süs topu var!",
+  startAllTrees: "🌲 Ağaçların: {trees} · toplam arkadaş: {friends}",
   startBest: "Sizi en iyi tanıyan: {top} ({ball}/10).",
   startNextLevel: "{n} arkadaş daha — ve ağacınız {level} olacak.",
   startAnonFriend: "isimsiz bir arkadaş",

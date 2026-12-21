@@ -74,7 +74,12 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
     // decision 58: the best guesser (the same first slot the owner sees on the tree: best score, then the earliest) and the next level; a hidden name stays hidden (null)
     const [top] = await sql<{ display_name: string; name_hidden: boolean; score: number }[]>`
       select display_name, name_hidden, score::int as score from core.guesses where tree_id = ${t.id} and deleted_at is null and (core.synthetic_visible() or guesser_id < 9000000000000) order by score desc, created_at, id limit 1`;
-    return c.json({ ...summary(t), top: top ? { name: top.name_hidden ? null : top.display_name, score: top.score } : null, next: nextLevelFor(t.n) });
+    // idea 43: with several trees /start also gives the totals (one friend counted once)
+    const [all] = await sql<{ trees: number; friends: number }[]>`
+      select count(distinct t.id)::int as trees, count(distinct g.guesser_id)::int as friends from core.trees t
+      left join core.guesses g on g.tree_id = t.id and g.deleted_at is null and (core.synthetic_visible() or g.guesser_id < 9000000000000)
+      where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
+    return c.json({ ...summary(t), top: top ? { name: top.name_hidden ? null : top.display_name, score: top.score } : null, next: nextLevelFor(t.n), trees: all!.trees, friends: all!.friends });
   });
 
   app.get('/internal/trees/:id', async (c) => {
