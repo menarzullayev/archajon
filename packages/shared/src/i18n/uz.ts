@@ -1090,6 +1090,7 @@ export const uz = {
   uiLookRarePrice: "Noyob: ⭐{stars} yoki {points} ball",
   uiLookAll: "Hammasi",
   uiLookBundle: "Hammasi: ⭐{stars} yoki {points} ball",
+  uiLookFriendsStay: "Dizayn o'zgaradi, do'stlaring joyida qoladi.",
   uiLookSampleLabel: "Namuna",
   uiLookSampleHint: "Haqiqiy archangda do'stlaringning ismlari ko'rinadi.",
   uiLookProAll: "Pro: hammasi ochiq",

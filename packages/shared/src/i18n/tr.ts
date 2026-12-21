@@ -1085,6 +1085,7 @@ export const tr: Record<Key, string> = {
   uiLookRarePrice: "Nadir: ⭐{stars} veya {points} puan",
   uiLookAll: "Hepsi",
   uiLookBundle: "Hepsi: ⭐{stars} veya {points} puan",
+  uiLookFriendsStay: "Yalnızca görünüm değişir, arkadaşların yerinde kalır.",
   uiLookSampleLabel: "Örnek",
   uiLookSampleHint: "Gerçek ağacında arkadaşlarının isimleri görünür.",
   uiLookProAll: "Pro: her şey açık",

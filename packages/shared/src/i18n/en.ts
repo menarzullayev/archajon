@@ -1088,6 +1088,7 @@ export const en: Record<Key, string> = {
   uiLookRarePrice: "Rare: ⭐{stars} or {points} points",
   uiLookAll: "Everything",
   uiLookBundle: "All: ⭐{stars} or {points} points",
+  uiLookFriendsStay: "Only the look changes, your friends stay in place.",
   uiLookSampleLabel: "Sample",
   uiLookSampleHint: "Your friends' names will show on your real tree.",
   uiLookProAll: "Pro: everything unlocked",

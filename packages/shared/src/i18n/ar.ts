@@ -1085,6 +1085,7 @@ export const ar: Record<Key, string> = {
   uiLookRarePrice: "نادر: ⭐{stars} أو {points} نقطة",
   uiLookAll: "الكل",
   uiLookBundle: "الكل: ⭐{stars} أو {points} نقطة",
+  uiLookFriendsStay: "يتغير الشكل فقط، ويبقى أصدقاؤك في أماكنهم.",
   uiLookSampleLabel: "نموذج",
   uiLookSampleHint: "ستظهر أسماء أصدقائك على شجرتك الحقيقية.",
   uiLookProAll: "Pro: كل شيء مفتوح",

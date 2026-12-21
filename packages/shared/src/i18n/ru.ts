@@ -1088,6 +1088,7 @@ export const ru: Record<Key, string> = {
   uiLookRarePrice: "Редкий: ⭐{stars} или {points} баллов",
   uiLookAll: "Всё",
   uiLookBundle: "Всё: ⭐{stars} или {points} баллов",
+  uiLookFriendsStay: "Меняется только вид, друзья остаются на местах.",
   uiLookSampleLabel: "Образец",
   uiLookSampleHint: "В твоей настоящей ёлке будут видны имена друзей.",
   uiLookProAll: "Pro: всё открыто",
