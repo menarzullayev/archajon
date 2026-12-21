@@ -307,13 +307,17 @@ export function createAdminWatcher(o0: { ownerId: number; admin: AdminPort; send
     }
     const today = now().toISOString().slice(0, 10);
     if (cur && now().getUTCHours() >= hour && cur.summaryDay !== today) {
-      const s = await call('inbox.summary', {});
-      // at most once a day: the day is stored BEFORE anything is sent, so a crash or a failed send loses a report instead of repeating it
+      // at most once a day: the day is stored BEFORE the summary is asked for, so a slow or failing summary is logged and not retried every minute
       await o.store.save({ ...next, summaryDay: today });
-      await o.send(o.ownerId, T('adminSummary', { users: s.newUsers, refunds: s.refundRequests ?? '-', flags: s.openFlags ?? '-', reports: s.contentReports, appeals: s.appeals, tickets: s.openTickets ?? '-', failed: s.failedSchedules }));
-      next.summaryDay = today; pushed++;
-      try { await o.send(o.ownerId, formatDailyReport(lang, today, s.report, o.payQueue ? await o.payQueue().catch(() => null) : null)); pushed++; }
-      catch (e) { (o.log ?? (() => {}))(`daily report not sent (${e instanceof Error ? e.name : 'error'})`); }
+      next.summaryDay = today;
+      let s: any = null;
+      try { s = await call('inbox.summary', {}); } catch (e) { (o.log ?? (() => {}))(`owner summary not built (${e instanceof Error ? e.name : 'error'})`); }
+      if (s) {
+        await o.send(o.ownerId, T('adminSummary', { users: s.newUsers, refunds: s.refundRequests ?? '-', flags: s.openFlags ?? '-', reports: s.contentReports, appeals: s.appeals, tickets: s.openTickets ?? '-', failed: s.failedSchedules }));
+        pushed++;
+        try { await o.send(o.ownerId, formatDailyReport(lang, today, s.report, o.payQueue ? await o.payQueue().catch(() => null) : null)); pushed++; }
+        catch (e) { (o.log ?? (() => {}))(`daily report not sent (${e instanceof Error ? e.name : 'error'})`); }
+      }
     } else if (!cur) next.summaryDay = today;   // no summary on the first pass of a day that has already started
     await o.store.save(next);
     return { pushed };

@@ -85,7 +85,7 @@ export function formatDigest(service: string, counts: ReadonlyMap<string, number
   const minutes = Math.max(1, Math.round((toMs - fromMs) / 60_000));
   const day = new Date(toMs).toISOString().slice(0, 10);
   const out = [
-    `Xatolar (${cleanLabel(service)}): ${total} ta, ${minutes} daqiqada`,
+    `⚠️ Xatolar (${cleanLabel(service)}): ${total} ta, ${minutes} daqiqada`,
     `${day} ${hhmm(fromMs)}-${hhmm(toMs)} UTC`,
     ...top.map(([k, n], i) => `${i + 1}. ${k} × ${n}`),
   ];

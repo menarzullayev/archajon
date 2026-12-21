@@ -107,14 +107,15 @@ export const platform = [
       const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
       const revenue = l ? await l.revenue(yesterday, yesterday).catch(() => null) : null;
       // W4 (ARCHA.47): the daily report. Core numbers come from one SQL function (counts only); money comes from the ledger (calendar days: yesterday and today vs everything since the start)
-      const [rep] = await c.sql<{ r: Record<string, unknown> }[]>`select core.daily_report() as r`;
+      // the snapshot the worker computed today-or-earlier (0088); a live scan here took minutes and timed out the owner's summary
+      const [rep] = await c.sql<{ r: Record<string, unknown> | null }[]>`select core.daily_report_latest() as r`;
       const today = new Date().toISOString().slice(0, 10);
       const sum = (rows: unknown[]) => { const r = rows as { stars: number; payments?: number; refunds?: number }[]; return { count: r.reduce((a, x) => a + (x.payments ?? x.refunds ?? 0), 0), stars: r.reduce((a, x) => a + x.stars, 0) }; };
       const money = l ? await Promise.all([l.revenue(yesterday, today), l.revenue('2026-01-01', today)]).then(([d, all]) => ({
         recent: sum(d.revenue), total: sum(all.revenue), refunds: sum(all.refunds), refundRequests: null as number | null }), () => null) : null;
       if (money && l) money.refundRequests = (await l.refundRequests('requested').catch(() => [])).length;
       return {
-        report: { ...rep!.r, money },
+        report: rep?.r ? { ...rep.r, money } : null,
         newUsers: n!['new_users'], contentReports: n!['content_reports'], appeals: n!['appeals'], reports: n!['reports'], failedSchedules: n!['failed_schedules'],
         refundRequests: l ? (await l.refundRequests('requested').catch(() => [])).length : null, openFlags: l ? (await l.fraudFlags('open').catch(() => [])).length : null,
         openTickets: b ? (await b.tickets('open').catch(() => [])).length : null, revenue,

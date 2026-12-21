@@ -1370,13 +1370,13 @@
     },
     {
       "id": "AD20",
-      "name": "Kunlik hisobot (W4, ARCHA.47): inbox.summary.report = core.daily_report() (24 soat/jami: foydalanuvchi, archa, taxmin, faol 1+ va 2+ kun, tilaklar va push, xatolar, manba bo'yicha) + ledger puli; bot egasiga kuniga bir marta yuboradi; migratsiya 0035",
+      "name": "Kunlik hisobot (W4, ARCHA.47): inbox.summary.report = core.daily_report_latest() (snapshot of core.daily_report, 0088) (24 soat/jami: foydalanuvchi, archa, taxmin, faol 1+ va 2+ kun, tilaklar va push, xatolar, manba bo'yicha) + ledger puli; bot egasiga kuniga bir marta yuboradi; migratsiya 0035",
       "moneyCritical": false,
       "cells": {
         "action": {
           "status": "ok",
           "evidence": [
-            "grep:services/api/src/admin/actions/platform.ts::core.daily_report()",
+            "grep:services/api/src/admin/actions/platform.ts::core.daily_report_latest()",
             "test:services/api/test/admin-actions.test.ts::every admin action, once, end to end"
           ]
         },
