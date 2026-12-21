@@ -29,13 +29,14 @@ const overflowing = (page: Page) => page.evaluate(() => {
 
 for (const [theme, lang] of LOOKS) {
   test.describe(`${theme}-${lang}`, () => {
-    // a night screen draws the same dark picture in the light look: its light run stays only in Uzbek, where it proves the night override (owner 2026-12-19, CI speed)
-    for (const screen of SCREENS.filter((s) => (!s.freshLang || lang === 'uz') && !(s.night && theme === 'light' && lang !== 'uz'))) {
+    // idea 46: a tree scene in the light look is the daylight scene (the dark look keeps the night); its light run is in Uzbek and Arabic (right to left), CI speed
+    for (const screen of SCREENS.filter((s) => (!s.freshLang || lang === 'uz') && !(s.night && theme === 'light' && lang !== 'uz' && lang !== 'ar'))) {
       test(screen.name, async ({ page }) => {
         await chooseLook(page, theme, lang, !screen.freshLang);
         await screen.open(page);
         await settle(page);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', screen.night ? 'dark' : theme);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        if (screen.night) await expect(page.locator('html')).toHaveAttribute('data-daylight', theme === 'light' ? 'day' : 'night');
         if (!screen.freshLang) { await expect(page.locator('html')).toHaveAttribute('lang', lang); await expect(page.locator('html')).toHaveAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr'); }
         expect(await overflowing(page)).toEqual([]);
         const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();

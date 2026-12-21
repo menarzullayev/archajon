@@ -160,6 +160,8 @@ export interface GlowOptions {
   intro?: number;
   /** The tree is fitted into this element's band of the canvas (default: the whole canvas). */
   frame?: HTMLElement | null;
+  /** Idea 46: the daylight scene. The canvas is transparent over a bright CSS sky, every light is drawn with normal blending, no bloom. */
+  day?: boolean;
   /** Star and sky styles (owner decision 29: defaults are the particle star and the aurora sky; the other styles stay as options for a later premium choice, not exposed in any UI yet). */
   sky?: SkyOptions;
 }
@@ -178,9 +180,10 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const Q = detectQuality();
   const bg = opts.bg ?? C.bg;
   let intro = Q.reduced ? 0 : Math.max(0, opts.intro ?? 0);
-  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: false });
+  const day = opts.day === true;
+  const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', alpha: day });
   if (!Q.low && isSoftwareRenderer(renderer.getContext())) { Q.low = true; Q.pixelRatio = 1; }
-  renderer.setPixelRatio(Q.pixelRatio); renderer.setClearColor(bg, 1);
+  renderer.setPixelRatio(Q.pixelRatio); renderer.setClearColor(bg, day ? 0 : 1);
   renderer.domElement.className = 'glow-canvas';
   container.appendChild(renderer.domElement);
   // the sky dims softly behind the additive glow during the tier moment (the canvas is screen-blended over this layer)
@@ -196,7 +199,7 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   leadersSvg.style.transition = 'opacity 0.2s';
   container.appendChild(leadersSvg);
 
-  const scene = new THREE.Scene(); scene.background = col(bg);
+  const scene = new THREE.Scene(); scene.background = day ? null : col(bg);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
@@ -221,7 +224,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
 
   const haloTex = radialTexture(256, [[0, 1], [0.18, 0.55], [0.4, 0.2], [0.7, 0.05], [1, 0]], true);
   const extraMats: THREE.ShaderMaterial[] = [];
-  const { star: starStyle, sky: skyStyle } = resolveSky(opts);
+  const { star: starStyle, sky: nightSky } = resolveSky(opts);
+  const skyStyle = day ? 'none' : nightSky;   // by day the CSS draws the sky; the 3D sky styles are night lights
   const skyCtx: SkyCtx = { scene, camera, haloTex, Q, burst, registerMat: (m) => extraMats.push(m) };
   const starCtl = buildStar(starStyle, skyCtx);
   const skyCtl = buildSky(skyStyle, skyCtx);
@@ -242,6 +246,21 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
   const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
   const snowMat = new THREE.PointsMaterial({ map: radialTexture(128, [[0, 1], [1, 0]]), size: 0.09, transparent: true, depthWrite: false, opacity: 0.8, blending: THREE.AdditiveBlending, color: 0xdbf2f3 });
   scene.add(new THREE.Points(snowGeo, snowMat));
+
+  // idea 46: by day every additive light turns into a normal one (on a bright sky added light washes out to white), and the glow
+  // shader draws solid needles. Things made later (friends, the tier moment) are caught every 30 frames.
+  let dayTick = 0;
+  const dayify = (): void => {
+    scene.traverse((o) => {
+      const mats = (o as THREE.Mesh).material;
+      for (const m of (Array.isArray(mats) ? mats : mats ? [mats] : []) as THREE.Material[]) {
+        if (m.blending === THREE.AdditiveBlending) { m.blending = THREE.NormalBlending; m.needsUpdate = true; }
+        const u = (m as THREE.ShaderMaterial).uniforms?.['uDay'];
+        if (u && u.value !== 1) u.value = 1;
+      }
+    });
+  };
+  if (day) { snowMat.color.set('#ffffff'); snowMat.size = 0.11; snowMat.opacity = 0.95; dayify(); }
 
   // THREE.Clock is deprecated: a tiny clock with the same two reads
   const clock = { elapsedTime: 0, last: performance.now(), getDelta(): number { const n = performance.now(); const d = (n - this.last) / 1000; this.last = n; this.elapsedTime += d; return d; } };
@@ -976,7 +995,8 @@ export function createGlowScene(container: HTMLElement, friends: readonly Friend
       }
       if (cAge > 3.2 && celebration.fx.length === 0 && celebration.fireworks.length === 0) celebration = null;
     }
-    composer.render(); labels.render(scene, camera);
+    if (day) { if (++dayTick % 30 === 0) dayify(); renderer.render(scene, camera); } else composer.render();
+    labels.render(scene, camera);
     const nowMs = performance.now();
     // labels are positioned instantly (no CSS transition on their offset), so while the tree turns the layout follows the balls closely
     if (layoutDirty || nowMs - lastLayoutAt > 250 || Math.abs(yaw - lastLayoutYaw) > 0.003) computeLayout();

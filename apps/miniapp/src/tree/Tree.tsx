@@ -3,6 +3,7 @@ import { TreeArt } from '../ui/art.tsx';
 import { sfx } from '../audio/sfx.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { useLook } from '../look/look.tsx';
+import { useDaylight } from '../ui/scheme.ts';
 import type { GlowScene } from './glowScene.ts';
 import type { SkyStyle, StarStyle } from './sky.ts';
 import type { CelebrateTier, Friend } from './tiers.ts';
@@ -22,7 +23,7 @@ export function canRunGlow(): boolean {
 
 /** The 3D scene in `host`; it is created once, then follows `friends` (newcomers fly in). Falls back through `onFail`. */
 /** `wide`: the scene spills past its box (the glow fades out in the open, it is not cut at a card edge) and the tree fits the box (`frame`). */
-function Glow({ friends, growth, ribbon, places, celebrate, onPlace, intro, skip, frame, wide, sky, onReady, onFail }: { friends: readonly Friend[]; growth?: number | undefined; ribbon?: string | undefined; places: boolean; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; sky: { star: StarStyle; sky: SkyStyle }; onReady?: (() => void) | undefined; onFail: () => void }) {
+function Glow({ friends, growth, ribbon, places, celebrate, onPlace, intro, skip, frame, wide, sky, day = false, onReady, onFail }: { day?: boolean; friends: readonly Friend[]; growth?: number | undefined; ribbon?: string | undefined; places: boolean; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; sky: { star: StarStyle; sky: SkyStyle }; onReady?: (() => void) | undefined; onFail: () => void }) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<GlowScene | null>(null);
@@ -34,15 +35,15 @@ function Glow({ friends, growth, ribbon, places, celebrate, onPlace, intro, skip
   const skyNow = useRef(sky); skyNow.current = sky;
   const celebrateNow = useRef(celebrate); celebrateNow.current = celebrate;
   const celebrated = useRef<CelebrateTier | null>(null);
-  const first = useRef({ friends, places, intro, frame, onReady, onFail });
+  const first = useRef({ friends, places, intro, frame, day, onReady, onFail });
   useEffect(() => {
     let dead = false;
     let s: GlowScene | null = null;
-    const { friends: f, places: p, intro: i, frame: fr, onReady: ready, onFail: fail } = first.current;
+    const { friends: f, places: p, intro: i, frame: fr, day: dy, onReady: ready, onFail: fail } = first.current;
     import('./glowScene.ts').then((m) => {
       if (dead || !host.current) return;
       try {
-        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, sky: skyNow.current, ...(tap.current ? { onPlace: () => { sfx.tap(); tap.current?.(); } } : {}), /* without it the "?" are signs, not buttons: no focus, no tap */ onLand: () => { sfx.chime(); sfx.sparkle(); } });
+        s = m.createGlowScene(host.current, f, { bg: '#000000', day: dy, intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, sky: skyNow.current, ...(tap.current ? { onPlace: () => { sfx.tap(); tap.current?.(); } } : {}), /* without it the "?" are signs, not buttons: no focus, no tap */ onLand: () => { sfx.chime(); sfx.sparkle(); } });
         scene.current = s; s.setGrowth(growthNow.current); if (celebrateNow.current != null) { celebrated.current = celebrateNow.current; s.celebrate(celebrateNow.current); } ready?.();
       } catch { fail(); }
     }, fail);
@@ -79,11 +80,12 @@ export function Tree({ ornaments, growth, newest, placeholders = false, fill = f
   const ribbon = ribbonText ?? (owner ? t('uiTreeYou', { name: owner }) : undefined);
   // the look's star and sky styles (workshop try-on passes them explicitly; every other tree follows the saved look)
   const skyOpts = { star: (sky?.star ?? look.star) as StarStyle, sky: (sky?.sky ?? look.sky) as SkyStyle };
-  const skyKey = `${skyOpts.sky}:${skyOpts.star}`;
+  const daylight = useDaylight();   // idea 46: the scene is drawn again when day turns to night
+  const skyKey = `${skyOpts.sky}:${skyOpts.star}:${daylight}`;
   return (
-    <div ref={box} data-testid="tree" data-glow={glow ? '1' : '0'} data-sky={skyOpts.sky} data-star={skyOpts.star} className={fill ? 'absolute inset-0' : 'glow-card relative mx-auto h-72 w-full max-w-xs'}>
+    <div ref={box} data-testid="tree" data-glow={glow ? '1' : '0'} data-sky={skyOpts.sky} data-star={skyOpts.star} data-daylight={daylight} className={fill ? 'absolute inset-0' : 'glow-card relative mx-auto h-72 w-full max-w-xs'}>
       {glow
-        ? <Glow key={skyKey} friends={friends} growth={growth} ribbon={ribbon} places={places} celebrate={celebrate} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} sky={skyOpts} onReady={onReady} onFail={() => setGlow(false)} />
+        ? <Glow key={skyKey} friends={friends} growth={growth} ribbon={ribbon} places={places} celebrate={celebrate} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} sky={skyOpts} day={daylight === 'day'} onReady={onReady} onFail={() => setGlow(false)} />
         : <>
           <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} glyphs={Object.fromEntries(ornaments.flatMap((o) => (o.glyph ? [[o.slot, o.glyph]] : [])))} spots={Object.fromEntries(ornaments.flatMap((o) => (o.spot ? [[o.slot, o.spot]] : [])))} newest={newest} placeholders={placeholders} {...(growth === undefined ? {} : { life: treeLife(growth) })} className={fill ? 'mx-auto h-full max-h-[60vh] pt-2' : 'mx-auto h-full'} />
           {ribbon && <div data-testid="tree-ribbon" className={`orn-ribbon absolute left-1/2 -translate-x-1/2 ${fill ? 'top-[calc(0.5rem+0.15*min(100%,60vh))]' : 'top-11'}`}><span>{ribbon}</span></div>}

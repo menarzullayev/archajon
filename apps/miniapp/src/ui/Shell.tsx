@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { useGate } from '../api/hooks.ts';
+import { useQuery } from '@tanstack/react-query';
+import { meQuery, useGate } from '../api/hooks.ts';
+import { api } from '../api/index.ts';
 import { audio } from '../audio/index.tsx';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
@@ -44,7 +46,9 @@ export function Shell() {
   const gated = tab && pathname !== '/home' && boot.status === 'ready';
   const gate = useGate(gated);
   const walled = gated && gate.open === false;   // a disabled query still returns what other screens cached: only look when this route needs the gate
-  useApplyScheme(treeScene);
+  // idea 46: day or night on the tree scenes, by the person's time zone (/v1/me) unless they chose a look themselves
+  const me = useQuery({ ...meQuery(api), enabled: boot.status === 'ready' });
+  useApplyScheme(treeScene, me.data?.timezone);
   // look themes style tree scenes (dark hero) and ordinary pages (light palette) differently; the attribute is CSS-only
   useEffect(() => { document.documentElement.dataset.lookScene = treeScene ? 'tree' : 'page'; }, [treeScene]);
   return (
