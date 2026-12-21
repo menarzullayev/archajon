@@ -74,7 +74,9 @@ describe('guest play', () => {
   });
   it('a tampered token is refused and burns nothing', async () => {
     const s = await call(env, 'POST', `/v1/guest/trees/${treeId}/score`, { headers: IP, body: { answers: WRONG } });
-    const bad = await call(env, 'POST', '/v1/me/guest-claim', { token: friend, body: { token: `A${s.json.token.slice(1)}`, displayName: 'G' } });
+    // the first character is changed to another one (a token that already starts with 'A' would not change at all)
+    const first = s.json.token[0] === 'A' ? 'B' : 'A';
+    const bad = await call(env, 'POST', '/v1/me/guest-claim', { token: friend, body: { token: `${first}${s.json.token.slice(1)}`, displayName: 'G' } });
     expect(bad.status).toBe(400);
     const ok = await call(env, 'POST', '/v1/me/guest-claim', { token: friend, body: { token: s.json.token, displayName: 'G' } });
     expect(ok.status).toBe(201);
