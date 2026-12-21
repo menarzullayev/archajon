@@ -190,7 +190,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     const issuedMs = now();
     const jti = randomUUID();
     const platform = platformOf(c.req.header('user-agent'));
-    await sql`insert into core.user_sessions(jti, user_id, issued_at, expires_at, platform) values (${jti}::uuid, ${user.id}, to_timestamp(${Math.floor(issuedMs / 1000)}), to_timestamp(${Math.floor(issuedMs / 1000) + config.SESSION_TTL_SECONDS}), ${platform})`;
+    await sql`insert into core.user_sessions(jti, user_id, issued_at, expires_at, platform) values (${jti}::uuid, ${user.id}, to_timestamp(${issuedMs / 1000}), to_timestamp(${issuedMs / 1000 + config.SESSION_TTL_SECONDS}), ${platform})`;
     await sql`insert into core.user_clients(user_id, platform, last_seen) values (${user.id}, ${platform}, now()) on conflict (user_id) do update set platform = excluded.platform, last_seen = now()`;
     const token = signSession(user.id, issuedMs, config.SESSION_TTL_SECONDS, config.SESSION_KEY, jti);
     return c.json({

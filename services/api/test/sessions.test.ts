@@ -53,6 +53,7 @@ describe('the list', () => {
     const u = { id: 402, first_name: 'Dilshod' };
     await mkUser(env, u.id, u.first_name);
     const phone = await signIn(u, IPHONE);
+    env.clock.ms += 60_000;   // a later sign-in is later on the clock
     const desk = await signIn(u, DESKTOP);
     const list = await call(env, 'GET', '/v1/me/sessions', { token: desk });
     expect(list.status).toBe(200);
