@@ -17,7 +17,8 @@
     "./incidents": "./src/incidents.ts",
     "./i18n/core": "./src/i18n/core.ts",
     "./i18n/errors-lazy": "./src/i18n/errors-lazy.ts",
-    "./result-picture": "./src/result-picture.ts"
+    "./result-picture": "./src/result-picture.ts",
+    "./testing/reap-pg": "./src/testing/reap-pg.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

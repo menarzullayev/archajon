@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import EmbeddedPostgres from 'embedded-postgres';
 import postgres from 'postgres';
+import { reapStaleTestPg } from '@archajon/shared/testing/reap-pg';
 import type { TestProject } from 'vitest/node';
 
 declare module 'vitest' {
@@ -35,6 +36,7 @@ function freePort(): Promise<number> {
 
 /** Throwaway PostgreSQL on a random port with an EMPTY database; the migrator tests apply migrations themselves. */
 export default async function setup(project: TestProject) {
+  reapStaleTestPg(); // drop datadirs orphaned by a killed previous run before starting a new one
   const dir = mkdtempSync(join(tmpdir(), 'archajon-pg-'));
   const port = await freePort();
   const adminPassword = randomBytes(12).toString('hex');
