@@ -44,6 +44,23 @@ describe('GET /v1/feed/recent: the live feed of the first screen', () => {
     expect(text).not.toMatch(/owner|treeId|userId|"id"/);
   });
 
+  it('a synthetic load-test person (9e12+) is in no event: not as a new tree, not as a friends milestone from a synthetic guesser', async () => {
+    const viewer = await user(10, 'Viewer', 'buxoro');
+    const synth = 9000000000001;
+    await user(synth, 'Sintetik', 'toshkent_sh');
+    await users(200001, 200005);
+    await env.admin`insert into core.users (id, first_name) select g, 'Sintetik' from generate_series(9000000000101::bigint, 9000000000105::bigint) g on conflict do nothing`;
+    const synthTree = await tree(synth);
+    for (let g = 1; g <= 5; g++) await guess(synthTree, 200000 + g);   // a milestone of the synthetic tree from real guessers: hidden too
+    await user(1, 'Dilnoza', 'samarqand');
+    const realTree = await tree(1);
+    for (let g = 1; g <= 5; g++) await guess(realTree, 9000000000100 + g);   // 5 answers from synthetic guessers: no milestone for the real owner
+    const events = await feed(viewer);
+    expect(events.map((e) => e.name)).toEqual(['Dilnoza']);
+    expect(events.some((e) => e.kind === 'friends_milestone')).toBe(false);
+    expect(JSON.stringify(events)).not.toContain('Sintetik');
+  });
+
   it('hidden and non-public people come back with name null (the region stays)', async () => {
     const viewer = await user(10, 'Viewer');
     await user(1, 'Hidden', 'toshkent_sh');

@@ -24,18 +24,23 @@ export function registerFeed(app: Hono<AppEnv>, { sql, now }: Deps): void {
           from core.trees t join core.users u on u.id = t.owner_id and u.deleted_at is null
           left join core.user_settings us on us.user_id = u.id
           where t.kind = 'personal' and t.deleted_at is null and t.created_at >= now() - interval '48 hours'
+            and (core.synthetic_visible() or u.id < 9000000000000)
           union all
           select 'friends_milestone'::text as kind,
                  case when t.visibility = 'link' and coalesce(us.show_name_publicly, true) then u.first_name end as name,
                  u.region as region, g.rn::int as count, g.created_at as at, t.owner_id
           from (
-            select tree_id, created_at, row_number() over (partition by tree_id order by created_at, id) as rn
-            from core.guesses where deleted_at is null
+            -- only trees with an answer in the window; the first 40 real answers of each (the milestones are 5..40)
+            select c.tree_id, x.created_at, row_number() over (partition by c.tree_id order by x.created_at, x.id) as rn
+            from (select distinct tree_id from core.guesses where deleted_at is null and created_at >= now() - interval '48 hours'
+                  and (core.synthetic_visible() or guesser_id < 9000000000000)) c
+            cross join lateral (select created_at, id from core.guesses where tree_id = c.tree_id and deleted_at is null
+                                  and (core.synthetic_visible() or guesser_id < 9000000000000) order by created_at, id limit 40) x
           ) g
           join core.trees t on t.id = g.tree_id and t.kind = 'personal' and t.deleted_at is null
           join core.users u on u.id = t.owner_id and u.deleted_at is null
           left join core.user_settings us on us.user_id = u.id
-          where g.rn in (5, 10, 15, 25, 40) and g.created_at >= now() - interval '48 hours'
+          where g.rn in (5, 10, 15, 25, 40) and g.created_at >= now() - interval '48 hours' and (core.synthetic_visible() or u.id < 9000000000000)
         ) e order by at desc, kind, owner_id limit 100`;
       cache = { at: t, rows };
     }
