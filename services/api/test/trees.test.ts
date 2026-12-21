@@ -12,6 +12,21 @@ const create = (token: string, over: Record<string, unknown> = {}) =>
   call(env, 'POST', '/v1/trees', { token, body: { title: 'Archam', topic: 'friends', questions: refs(), ...over } });
 
 describe('GET /v1/questions', () => {
+  it('playful questions: the owner sees their own name, a friend sees the owner\'s, both get the emojis; the bank keeps the token', async () => {
+    const owner = await mkUser(env, 71, "Shoh$&'rux");
+    await env.admin`delete from core.questions`;
+    for (let i = 1; i <= 10; i++) await env.admin`insert into core.questions (topic, lang, body, options, emojis) values ('playful', ${i === 1 ? 'ar' : 'uz'}, ${`{name} savol ${i}?`}, ${env.admin.json(['a', 'b', 'c', 'd'])}, ${env.admin.json(['🍎', '🍊', '🍋', '🍇'])})`;
+    const mine = await call(env, 'GET', '/v1/questions?topic=playful&lang=uz&limit=50', { token: owner });
+    expect(mine.json.questions).toHaveLength(9);
+    for (const q of mine.json.questions) expect(q).toMatchObject({ body: expect.stringMatching(/^Shoh\$&'rux savol/), emojis: ['🍎', '🍊', '🍋', '🍇'] });
+    const ids = (await env.admin<{ id: number }[]>`select id from core.questions order by id`).map((r) => r.id);
+    const made = await call(env, 'POST', '/v1/trees', { token: owner, body: { title: 'x', topic: 'playful', questions: ids.map((questionId) => ({ questionId, correct: 0 })) } });
+    expect(made.status).toBe(201);
+    const quiz = await call(env, 'GET', `/v1/trees/${made.json.id}/quiz`, { token: await mkUser(env, 72, 'Dilnoza') });
+    expect(quiz.json.questions[1]).toMatchObject({ body: "Shoh$&'rux savol 2?", emojis: ['🍎', '🍊', '🍋', '🍇'] });
+    expect(quiz.json.questions[0].body).toBe("\u2068Shoh$&'rux\u2069 savol 1?"); // isolated in Arabic
+    expect(quiz.json.questions[0]).not.toHaveProperty('lang');
+  });
   it('returns a random sample of built-in questions without any correctness info', async () => {
     const t = await mkUser(env, 1);
     await env.admin`insert into core.users (id, first_name) values (2, 'Au') on conflict do nothing`;
@@ -19,7 +34,7 @@ describe('GET /v1/questions', () => {
     const r = await call(env, 'GET', '/v1/questions?topic=friends&lang=uz&limit=7', { token: t });
     expect(r.status).toBe(200);
     expect(r.json.questions).toHaveLength(7);
-    for (const q of r.json.questions) expect(Object.keys(q).sort()).toEqual(['body', 'id', 'options']);
+    for (const q of r.json.questions) expect(Object.keys(q).sort()).toEqual(['body', 'emojis', 'id', 'options']);
     expect(r.text).not.toContain('Begona'); // user-authored questions are never served as built-in
     expect(r.text.toLowerCase()).not.toContain('correct');
   });

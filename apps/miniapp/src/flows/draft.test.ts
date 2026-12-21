@@ -97,8 +97,16 @@ describe('the review before the tree is made', () => {
     expect(next(swapped)).toBe(swapped);
     expect(toRequest({ ...back(swapped), title: 'x' })).toBeNull();
   });
+  it('a playful question hangs the emoji of the answer; a draft with broken emojis is not resumed', () => {
+    const q = { id: 1, body: 'Anvar?', options: ['a', 'b', 'c', 'd'], emojis: ['🍎', '🍊', '🍋', '🍇'] };
+    expect(ornamentOf(q, 0, 2)).toBe('🍋');
+    saveDraft({ ...done(), questions: done().questions.map(() => q) });
+    expect(loadDraft().questions[0]!.emojis).toEqual(q.emojis);
+    saveDraft({ ...done(), questions: done().questions.map(() => ({ ...q, emojis: ['🍎'] })) });
+    expect(loadDraft()).toEqual(emptyDraft);
+  });
   it('another answer hangs another ornament', () => {
-    for (let q = 0; q < QUESTION_COUNT; q++) expect(new Set([0, 1, 2, 3].map((a) => ornamentOf(q, a))).size).toBe(4);
+    for (let q = 0; q < QUESTION_COUNT; q++) expect(new Set([0, 1, 2, 3].map((a) => ornamentOf(done().questions[q]!, q, a))).size).toBe(4);
   });
 });
 

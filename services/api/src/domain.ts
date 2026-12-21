@@ -4,7 +4,9 @@ import { pickLang, t } from '@archajon/shared';
 import type { Sql } from './db.ts';
 
 // followers, students, neighbours: question banks of their own; mixed: any built-in topic; own: the person writes all ten (owner decision 25, 2026-12-19)
-export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own', 'team'] as const;
+export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'playful', 'mixed', 'own', 'team'] as const;
+/** A question of the playful bank says "{name}" where the tree's owner is meant (idea 24); the reader gets the name. Isolated in Arabic text, where a Latin or Cyrillic name would move the words around it. */
+export const nameQuestion = (body: string, name: string, lang?: string): string => body.split('{name}').join(lang === 'ar' ? `\u2068${name}\u2069` : name);
 /** Topics without a bank of their own: the questions come from every built-in topic. */
 export const ANY_TOPIC: readonly string[] = ['mixed', 'own'];
 /** Team trees are a separate (later) feature; a personal tree may not use topic 'team'. */

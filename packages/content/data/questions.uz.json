@@ -5993,5 +5993,685 @@
    "Xushmuomalalik",
    "Sabr"
   ]
+ },
+ {
+  "id": "playful-uz-001",
+  "topic": "playful",
+  "body": "{name} uyg'ongan zahoti birinchi nimani qidiradi?",
+  "options": [
+   "Telefonini",
+   "Ikkinchi paypog'ini",
+   "Nonushtani",
+   "Yana besh daqiqa uyquni"
+  ],
+  "emojis": [
+   "📱",
+   "🧦",
+   "🍳",
+   "🛌"
+  ]
+ },
+ {
+  "id": "playful-uz-002",
+  "topic": "playful",
+  "body": "To'yda {name} odatda qayerda topiladi?",
+  "options": [
+   "Mikrofon yonida",
+   "Raqs maydonining o'rtasida",
+   "Tort atrofida",
+   "Eng chekkadagi stulda"
+  ],
+  "emojis": [
+   "🎤",
+   "🕺",
+   "🍰",
+   "🪑"
+  ]
+ },
+ {
+  "id": "playful-uz-003",
+  "topic": "playful",
+  "body": "{name} notanish shaharda adashib qoldi. Keyin nima bo'ladi?",
+  "options": [
+   "O'zini bilgandek yuraveradi",
+   "Xaritani teskari ushlaydi",
+   "Birinchi uchragan odamdan so'raydi",
+   "Muzqaymoq olib, shaharni tomosha qiladi"
+  ],
+  "emojis": [
+   "🧭",
+   "🗺️",
+   "🙋",
+   "🍦"
+  ]
+ },
+ {
+  "id": "playful-uz-004",
+  "topic": "playful",
+  "body": "{name} kinoda o'ynasa, qaysi rol unga tayyor?",
+  "options": [
+   "Dunyoni qutqaruvchi qahramon",
+   "Hammasini sezadigan izquvar",
+   "Maslahat beradigan donishmand",
+   "Hech qayerga shoshmaydigan do'st"
+  ],
+  "emojis": [
+   "🦸",
+   "🕵️",
+   "🧙",
+   "🐢"
+  ]
+ },
+ {
+  "id": "playful-uz-005",
+  "topic": "playful",
+  "body": "Kechasi muzlatgich ochildi, qarasa — {name}. Qo'lida nima bor?",
+  "options": [
+   "Kechqurundan qolgan somsa",
+   "Sovuq pitsa",
+   "Salat (o'zi ham hayron)",
+   "Yashirib qo'yilgan shokolad"
+  ],
+  "emojis": [
+   "🥟",
+   "🍕",
+   "🥗",
+   "🍫"
+  ]
+ },
+ {
+  "id": "playful-uz-006",
+  "topic": "playful",
+  "body": "{name} do'stiga syurpriz tayyorlayapti. Qayerda xato ketadi?",
+  "options": [
+   "Kechikib keladi",
+   "Bezakka berilib ketadi",
+   "O'zi aytib qo'yadi",
+   "Hech qayerda, hammasi ro'yxatda"
+  ],
+  "emojis": [
+   "⏰",
+   "🎨",
+   "🤫",
+   "🧾"
+  ]
+ },
+ {
+  "id": "playful-uz-007",
+  "topic": "playful",
+  "body": "Uzoq yo'l, avtobus. {name} nima bilan band?",
+  "options": [
+   "Qulog'ida musiqa",
+   "Derazadan xayol suradi",
+   "Yonidagi bilan do'stlashib oldi",
+   "Birinchi burilishdayoq uxladi"
+  ],
+  "emojis": [
+   "🎧",
+   "🪟",
+   "💬",
+   "😴"
+  ]
+ },
+ {
+  "id": "playful-uz-008",
+  "topic": "playful",
+  "body": "{name} bir kunga hayvonga aylansa, kim bo'ladi?",
+  "options": [
+   "Erkalanadigan mushuk",
+   "Tunda uyg'oq boyqush",
+   "Hammasini yig'adigan olmaxon",
+   "Birinchi so'z o'ziniki bo'lgan sher"
+  ],
+  "emojis": [
+   "🐱",
+   "🦉",
+   "🐿️",
+   "🦁"
+  ]
+ },
+ {
+  "id": "playful-uz-009",
+  "topic": "playful",
+  "body": "Guruhda birga suratga tushish. {name} qanday chiqadi?",
+  "options": [
+   "Mukammal, qirq uchinchi urinishda",
+   "Og'zi ovqat bilan to'la",
+   "Kadrga yugurib kirayotgan",
+   "Ko'zi yumuq"
+  ],
+  "emojis": [
+   "📸",
+   "🎂",
+   "🏃",
+   "😅"
+  ]
+ },
+ {
+  "id": "playful-uz-010",
+  "topic": "playful",
+  "body": "Uyda kran buzildi. {name} nima qiladi?",
+  "options": [
+   "O'zi tuzatadi, bitta detal ortib qoladi",
+   "Videodan o'rganib oladi",
+   "Bilganga qo'ng'iroq qiladi",
+   "Lenta bilan o'rab qo'yadi"
+  ],
+  "emojis": [
+   "🔧",
+   "📺",
+   "📞",
+   "🩹"
+  ]
+ },
+ {
+  "id": "playful-uz-011",
+  "topic": "playful",
+  "body": "{name} do'konga faqat non uchun kirdi. Nima bilan chiqadi?",
+  "options": [
+   "To'la arava bilan",
+   "Hammaga sovg'a bilan",
+   "Aynan non bilan, tiyinigacha hisoblab",
+   "Hech narsasiz: nega kirganini unutdi"
+  ],
+  "emojis": [
+   "🛒",
+   "🎁",
+   "🧮",
+   "🚪"
+  ]
+ },
+ {
+  "id": "playful-uz-012",
+  "topic": "playful",
+  "body": "Yig'ilishda birdan jimlik cho'kdi. {name} nima qiladi?",
+  "options": [
+   "Hammani gapga soladi",
+   "Jimlikdan rohatlanadi",
+   "Muzni hazil bilan yoradi",
+   "Qiziq voqeani rol qilib aytadi"
+  ],
+  "emojis": [
+   "🗣️",
+   "🦗",
+   "🧊",
+   "🎭"
+  ]
+ },
+ {
+  "id": "playful-uz-013",
+  "topic": "playful",
+  "body": "Kutilmaganda jala quydi. {name} qay ahvolda?",
+  "options": [
+   "Yomg'ir ostida raqsga tushyapti",
+   "Soyaboni bor, albatta bor",
+   "Quyosh ko'zoynagida turibdi",
+   "Bir hafta aksiradi"
+  ],
+  "emojis": [
+   "🌧️",
+   "☂️",
+   "🕶️",
+   "🤧"
+  ]
+ },
+ {
+  "id": "playful-uz-014",
+  "topic": "playful",
+  "body": "Ertaga safar. {name} chamadonni qanday yig'adi?",
+  "options": [
+   "Yarim uyini soladi",
+   "Bitta futbolka, tamom",
+   "Ro'yxat bo'yicha, ikki kun oldin",
+   "Taksida, tish cho'tkasini unutib"
+  ],
+  "emojis": [
+   "🧳",
+   "👕",
+   "📋",
+   "🪥"
+  ]
+ },
+ {
+  "id": "playful-uz-015",
+  "topic": "playful",
+  "body": "Birga kino ko'rilyapti. {name} qaysi tomoshabin?",
+  "options": [
+   "Har sahnani sharhlaydi",
+   "Eng oddiy joyda ham yig'laydi",
+   "Popkornni reklama paytida tugatadi",
+   "Oxirini beshinchi daqiqada topadi"
+  ],
+  "emojis": [
+   "🎬",
+   "😭",
+   "🍿",
+   "🔮"
+  ]
+ },
+ {
+  "id": "playful-uz-016",
+  "topic": "playful",
+  "body": "Uyda mehmondorchilik. {name} nimani zimmasiga oladi?",
+  "options": [
+   "Musiqa va raqsni",
+   "Hammaga qulay joy topishni",
+   "Dasturxonni",
+   "O'yin va hazillarni"
+  ],
+  "emojis": [
+   "🪩",
+   "🛋️",
+   "🍲",
+   "🃏"
+  ]
+ },
+ {
+  "id": "playful-uz-017",
+  "topic": "playful",
+  "body": "Telefonda bir foiz quvvat qoldi. {name} nima qiladi?",
+  "options": [
+   "Baribir video ko'raveradi",
+   "Yugurib rozetka qidiradi",
+   "Birovning quvvatlagichini \"vaqtincha\" oladi",
+   "Xotirjam: usiz ham yashasa bo'ladi"
+  ],
+  "emojis": [
+   "🔋",
+   "🔌",
+   "🫣",
+   "🧘"
+  ]
+ },
+ {
+  "id": "playful-uz-018",
+  "topic": "playful",
+  "body": "Boshqa hayotda {name} kim bo'lardi?",
+  "options": [
+   "Oyga birinchi uchgan fazogir",
+   "Qovuni mashhur dehqon",
+   "O'z oshxonasi bor oshpaz",
+   "Stadion to'ldiradigan qo'shiqchi"
+  ],
+  "emojis": [
+   "🧑‍🚀",
+   "🧑‍🌾",
+   "🧑‍🍳",
+   "🧑‍🎤"
+  ]
+ },
+ {
+  "id": "playful-uz-019",
+  "topic": "playful",
+  "body": "Stol o'yini boshlandi. {name} qanday o'ynaydi?",
+  "options": [
+   "Tavakkal qilib, kulib",
+   "G'alaba uchun jon berib",
+   "Hamma yutsin, deb",
+   "Qoidani hammadan yaxshi bilib"
+  ],
+  "emojis": [
+   "🎲",
+   "🏆",
+   "🤝",
+   "📜"
+  ]
+ },
+ {
+  "id": "playful-uz-020",
+  "topic": "playful",
+  "body": "{name} yaxshi ko'rgan odamiga nima deydi?",
+  "options": [
+   "Hammasini uzun xatda yozadi",
+   "Uyalib, gapni burib yuboradi",
+   "Yetti sababini sanab beradi",
+   "Gap o'rniga syurpriz qiladi"
+  ],
+  "emojis": [
+   "💌",
+   "🙈",
+   "🧾",
+   "🎈"
+  ]
+ },
+ {
+  "id": "playful-uz-021",
+  "topic": "playful",
+  "body": "{name} ichimlik bo'lsa, qaysi biri?",
+  "options": [
+   "Muzdek limonad",
+   "Qaynoq achchiq qahva",
+   "Sokin ko'k choy",
+   "Gazi ko'p gazli suv"
+  ],
+  "emojis": [
+   "🧊",
+   "🔥",
+   "🍵",
+   "🥤"
+  ]
+ },
+ {
+  "id": "playful-uz-022",
+  "topic": "playful",
+  "body": "{name} xonasining bugungi holati?",
+  "options": [
+   "Paypoqlar alohida hayot kechiradi",
+   "Hamma narsa o'z joyida",
+   "Vulqondan keyingi manzara",
+   "Mehmon kelishidan besh daqiqa oldin toza"
+  ],
+  "emojis": [
+   "🧦",
+   "🗂️",
+   "🌋",
+   "🪄"
+  ]
+ },
+ {
+  "id": "playful-uz-023",
+  "topic": "playful",
+  "body": "Xonaga hasharot kirib qoldi. {name} nima qiladi?",
+  "options": [
+   "Avaylab tashqariga chiqaradi",
+   "Stulning ustiga chiqib oladi",
+   "Unga ism qo'yadi",
+   "Suratga olib, guruhga tashlaydi"
+  ],
+  "emojis": [
+   "🐜",
+   "🕷️",
+   "🐝",
+   "🐸"
+  ]
+ },
+ {
+  "id": "playful-uz-024",
+  "topic": "playful",
+  "body": "{name} uchun reja nima?",
+  "options": [
+   "Soatma-soat jadval",
+   "Oqim qayoqqa olib borsa",
+   "Oxirgi daqiqada yig'iladigan boshqotirma",
+   "Reja yo'q, sarguzasht bor"
+  ],
+  "emojis": [
+   "🎯",
+   "🌊",
+   "🧩",
+   "🎢"
+  ]
+ },
+ {
+  "id": "playful-uz-025",
+  "topic": "playful",
+  "body": "{name} hazil aytsa, nima bo'ladi?",
+  "options": [
+   "Aytib bo'lmasdan o'zi kuladi",
+   "Yuzi jiddiy, hamma kuladi",
+   "Uch kishi tushunadi, bittasi ertaga",
+   "Kulgi chiqquncha takrorlaydi"
+  ],
+  "emojis": [
+   "🤣",
+   "😏",
+   "😶",
+   "🥁"
+  ]
+ },
+ {
+  "id": "playful-uz-026",
+  "topic": "playful",
+  "body": "Bir hafta ta'til berildi. {name} qayerda bo'ladi?",
+  "options": [
+   "Dengiz bo'yida, telefonsiz",
+   "Tog'da, chodirda",
+   "Katta shaharda, soatiga uch joyda",
+   "Divanda, va juda baxtli"
+  ],
+  "emojis": [
+   "🏝️",
+   "🏔️",
+   "🏙️",
+   "🛋️"
+  ]
+ },
+ {
+  "id": "playful-uz-027",
+  "topic": "playful",
+  "body": "{name} birinchi marta yangi taom pishirdi. Natija?",
+  "options": [
+   "Restorandagidek, faqat besh soatda",
+   "Tuzi ikki marta solingan",
+   "Hamma retseptini so'rayapti",
+   "Mazali, lekin tutun chiqdi"
+  ],
+  "emojis": [
+   "🍽️",
+   "🧂",
+   "🥇",
+   "🚒"
+  ]
+ },
+ {
+  "id": "playful-uz-028",
+  "topic": "playful",
+  "body": "{name} odatda xabarga qanday javob beradi?",
+  "options": [
+   "Besh daqiqalik ovozli bilan",
+   "Darhol, xatosiz",
+   "Bitta emoji bilan",
+   "Uch kundan keyin: \"endi ko'rdim\""
+  ],
+  "emojis": [
+   "🎙️",
+   "⌨️",
+   "👍",
+   "👻"
+  ]
+ },
+ {
+  "id": "playful-uz-029",
+  "topic": "playful",
+  "body": "Ertaga imtihon. {name} hozir nima qilyapti?",
+  "options": [
+   "Hammasini takrorlab bo'ldi",
+   "Chiroyli konspekt yozyapti, xolos",
+   "Omadga ishonib uxlayapti",
+   "Birinchi betni to'qqizinchi marta o'qiyapti"
+  ],
+  "emojis": [
+   "🧠",
+   "📝",
+   "🍀",
+   "🫠"
+  ]
+ },
+ {
+  "id": "playful-uz-030",
+  "topic": "playful",
+  "body": "Yakshanba kuni {name} qayerga g'oyib bo'ladi?",
+  "options": [
+   "Yangi hobbisi ichiga",
+   "Uzoq piyoda sayrga",
+   "O'yin dunyosiga",
+   "Gullari va sokinlikka"
+  ],
+  "emojis": [
+   "🎻",
+   "🥾",
+   "🎮",
+   "🪴"
+  ]
+ },
+ {
+  "id": "playful-uz-031",
+  "topic": "playful",
+  "body": "Uchrashuv soat oltida. {name} qachon keladi?",
+  "options": [
+   "\"Chiqdim\" deb hali uyda",
+   "Soat oltidan yigirma daqiqa oldin",
+   "Roppa-rosa oltida, yugurib",
+   "Yo'lda uch joyga kirib, yettida"
+  ],
+  "emojis": [
+   "🐌",
+   "🚀",
+   "🦘",
+   "🚲"
+  ]
+ },
+ {
+  "id": "playful-uz-032",
+  "topic": "playful",
+  "body": "{name} uydan chiqishdan oldin eng ko'p nimaga vaqt sarflaydi?",
+  "options": [
+   "Ko'zguga",
+   "Nima kiyishni tanlashga",
+   "Bosh kiyimini topishga",
+   "Hech nimaga: krossovka va ketdik"
+  ],
+  "emojis": [
+   "🪞",
+   "🎩",
+   "🧢",
+   "👟"
+  ]
+ },
+ {
+  "id": "playful-uz-033",
+  "topic": "playful",
+  "body": "Cho'ntakdan kutilmagan pul chiqdi. {name} uni nima qiladi?",
+  "options": [
+   "Hammani mehmon qiladi",
+   "Attraksionga sarflaydi",
+   "Yashirib, yana unutadi",
+   "Kitob yoki kurs oladi"
+  ],
+  "emojis": [
+   "💰",
+   "🎡",
+   "🐷",
+   "📚"
+  ]
+ },
+ {
+  "id": "playful-uz-034",
+  "topic": "playful",
+  "body": "{name} qayerda eng baland ovozda qo'shiq aytadi?",
+  "options": [
+   "Dushda",
+   "Mashinada",
+   "Hamma joyda, so'zini to'qib",
+   "Ichida, hech kim bilmaydi"
+  ],
+  "emojis": [
+   "🎵",
+   "🚿",
+   "🚗",
+   "🤐"
+  ]
+ },
+ {
+  "id": "playful-uz-035",
+  "topic": "playful",
+  "body": "Eski narsalarni saralash kuni. {name} nima qiladi?",
+  "options": [
+   "Hammasidan xotira topadi",
+   "Qutiga solib, \"kerak bo'ladi\" deydi",
+   "Yarim soatda hammasini tashlaydi",
+   "Eski chiptalarni o'qib o'tiradi"
+  ],
+  "emojis": [
+   "🧸",
+   "📦",
+   "🗑️",
+   "🎟️"
+  ]
+ },
+ {
+  "id": "playful-uz-036",
+  "topic": "playful",
+  "body": "Ikki do'st tortishib qoldi. {name} qayerda turadi?",
+  "options": [
+   "Adolat bilan hukm chiqaradi",
+   "Ikkalasini yarashtiradi",
+   "Qiziqib tomosha qiladi",
+   "Kim yig'lasa, o'shaning yonida"
+  ],
+  "emojis": [
+   "🧑‍⚖️",
+   "🕊️",
+   "🍿",
+   "🛟"
+  ]
+ },
+ {
+  "id": "playful-uz-037",
+  "topic": "playful",
+  "body": "Birinchi qor yog'di. {name} nima qiladi?",
+  "options": [
+   "Hammani qorbo'ronga chaqiradi",
+   "Chana qidiradi",
+   "Eng g'alati qorbobo yasaydi",
+   "Uch qavat o'ranib, derazadan qaraydi"
+  ],
+  "emojis": [
+   "❄️",
+   "⛷️",
+   "☃️",
+   "🧣"
+  ]
+ },
+ {
+  "id": "playful-uz-038",
+  "topic": "playful",
+  "body": "Yangi yil kechasi {name} nimaga mas'ul?",
+  "options": [
+   "Sovg'alar va sirlarga",
+   "Mandarinlar tugab qolmasligiga",
+   "Soniyalarni sanashga",
+   "Mushakka birinchi bo'lib chiqishga"
+  ],
+  "emojis": [
+   "🎅",
+   "🍊",
+   "⏳",
+   "🎆"
+  ]
+ },
+ {
+  "id": "playful-uz-039",
+  "topic": "playful",
+  "body": "{name} qaysi g'ayritabiiy kuchni tanlaydi?",
+  "options": [
+   "Uchta tilak, darhol",
+   "Vaqtni orqaga qaytarish",
+   "Ko'rinmas bo'lish",
+   "Uxlamasdan yashash"
+  ],
+  "emojis": [
+   "🧞",
+   "⏪",
+   "🫥",
+   "🧬"
+  ]
+ },
+ {
+  "id": "playful-uz-040",
+  "topic": "playful",
+  "body": "{name} haqida kitob yozilsa, nomi qanday bo'ladi?",
+  "options": [
+   "\"Hammasi nazorat ostida (yo'q)\"",
+   "\"Birinchi bo'lish san'ati\"",
+   "\"Bunaqasi faqat kinoda bo'ladi\"",
+   "\"Bir vaqtda o'nta ish\""
+  ],
+  "emojis": [
+   "📖",
+   "🏅",
+   "🎬",
+   "🤹"
+  ]
  }
 ]

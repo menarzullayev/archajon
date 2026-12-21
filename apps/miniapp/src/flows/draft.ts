@@ -1,9 +1,9 @@
 import { store } from '../state/storage.ts';
 
-/** Owner decision 25 (2026-12-19): followers, students, neighbours have banks of their own; mixed takes every topic; own: the person writes them. */
-export const TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own'] as const;
+/** playful (idea 24): third-person questions about the person, with an emoji per option. Owner decision 25 (2026-12-19): followers, students, neighbours have banks of their own; mixed takes every topic; own: the person writes them. */
+export const TOPICS = ['playful', 'friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'mixed', 'own'] as const;
 /** Topics added in this release, with the day they were added (UTC). They get the "Yangi" badge (decision 101). */
-export const NEW_TOPICS: Readonly<Partial<Record<Topic, string>>> = { followers: '2026-12-19', students: '2026-12-19', neighbours: '2026-12-19', mixed: '2026-12-19', own: '2026-12-19' };
+export const NEW_TOPICS: Readonly<Partial<Record<Topic, string>>> = { playful: '2026-12-21', followers: '2026-12-19', students: '2026-12-19', neighbours: '2026-12-19', mixed: '2026-12-19', own: '2026-12-19' };
 const NEW_TOPIC_DAYS = 14;
 /** The badge: only to people who joined before the topic was added, and only for 14 days after it. A new user never sees it. */
 export function isNewTopic(topic: Topic, joinedMs: number | undefined, nowMs: number): boolean {
@@ -15,7 +15,7 @@ export function isNewTopic(topic: Topic, joinedMs: number | undefined, nowMs: nu
 export type Topic = (typeof TOPICS)[number];
 export const QUESTION_COUNT = 10;
 /** `own`: written by the user (id 0); the API stores it with the tree. */
-export interface Question { id: number; body: string; options: string[]; own?: true }
+export interface Question { id: number; body: string; options: string[]; own?: true; emojis?: string[] | null }
 /** The tree being made; saved after every step so a reload resumes at the same question. */
 /** `fixing`: the current question was opened from the review (every answer listed before the tree is made); moving on returns there. */
 /** `pool`: more questions of the topic for "another question" and the bank (owner decisions 26-27); the ten in use are not in it. */
@@ -48,7 +48,7 @@ export const fixAnswer = (d: Draft, i: number): Draft => ({ ...d, index: i, fixi
 const toReview = ({ fixing: _, ...d }: Draft): Draft => ({ ...d, index: QUESTION_COUNT });
 /** The ornament an answer hangs on the person's own tree: another answer to the same question hangs another one. */
 const ORNAMENTS = ['🔔', '⭐', '🎁', '🍬', '🧸', '🍊', '🎀', '🍪', '🦌', '🍎', '🧦', '🎈'];
-export const ornamentOf = (question: number, choice: number): string => ORNAMENTS[(question + choice * 5) % ORNAMENTS.length]!;
+export const ornamentOf = (q: Question, question: number, choice: number): string => q.emojis?.[choice] ?? ORNAMENTS[(question + choice * 5) % ORNAMENTS.length]!;
 export const isComplete = (d: Draft) => d.questions.length === QUESTION_COUNT && d.answers.length === QUESTION_COUNT && d.answers.every((a) => a != null);
 /** Replaces the current question with the user's own, with its correct option already chosen. */
 export const withOwn = (d: Draft, q: { body: string; options: string[]; correct: number }): Draft =>
@@ -66,13 +66,15 @@ export function toRequest(d: Draft) {
   return { title: d.title.trim(), topic: d.topic, questions: d.questions.map((q, i) => (q.own ? { body: q.body, options: q.options, correct: d.answers[i]! } : { questionId: q.id, correct: d.answers[i]! })) };
 }
 
+const isQuestion = (q: Question): boolean => typeof q?.id === 'number' && typeof q.body === 'string' && Array.isArray(q.options) && q.options.length === 4
+  && (q.emojis == null || (Array.isArray(q.emojis) && q.emojis.length === 4 && q.emojis.every((e) => typeof e === 'string')));
 function valid(v: unknown): v is Draft {
   const d = v as Draft;
   return !!d && (d.topic === null || (TOPICS as readonly string[]).includes(d.topic)) && Array.isArray(d.questions) && Array.isArray(d.answers)
     && d.answers.length === d.questions.length && typeof d.title === 'string' && Number.isInteger(d.index) && d.index >= 0 && d.index <= QUESTION_COUNT
-    && d.questions.every((q) => typeof q?.id === 'number' && typeof q.body === 'string' && Array.isArray(q.options) && q.options.length === 4)
+    && d.questions.every(isQuestion)
     && d.answers.every((a) => a === null || (Number.isInteger(a) && a >= 0 && a <= 3))
-    && (d.pool === undefined || (Array.isArray(d.pool) && d.pool.every((q) => typeof q?.id === 'number' && typeof q.body === 'string' && Array.isArray(q.options) && q.options.length === 4)));
+    && (d.pool === undefined || (Array.isArray(d.pool) && d.pool.every(isQuestion)));
 }
 export function loadDraft(): Draft {
   try { const v: unknown = JSON.parse(store.get(KEY) ?? 'null'); return valid(v) ? v : emptyDraft; } catch { return emptyDraft; }

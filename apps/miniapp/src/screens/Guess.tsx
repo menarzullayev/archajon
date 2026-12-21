@@ -112,7 +112,7 @@ export function Guess() {
     return (
       <Screen name="guess-question" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} action={{ label: nextLabel, disabled: picked == null, onClick: () => setStep(step + 1) }} footer={<><Button name="guess-question.next-button" variant="accent" disabled={picked == null} onClick={() => setStep(step + 1)}>{nextLabel}</Button>{step > 0 && <Button name="guess-question.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button>}</>}>
         {daily.data && daily.data.gift.streak > 0 && <div className="flex justify-center"><Chip name="guess-question.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip></div>}
-        <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} treeTitle={data.title} body={q.body} options={q.options} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
+        <GuessQuestion n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} chip={owner} treeTitle={data.title} body={q.body} options={q.options} emojis={q.emojis} value={picked} onPick={(i) => setAnswers(answers.map((a, k) => (k === step ? i : a)))} />
       </Screen>
     );
   }
@@ -136,7 +136,7 @@ export function Guess() {
 
 /** The question step (night redesign 2026-12-20): gold dots, a frosted card with the question in large type, and frosted option rows.
  *  The picked row turns gold with a check. The options stay a Radix radio group (one pick, the footer's Next moves on). */
-function GuessQuestion({ n, total, label, chip, treeTitle, body, options, value, onPick }: { n: number; total: number; label: string; chip: string; treeTitle?: string | null; body: string; options: readonly string[]; value: number | null | undefined; onPick: (i: number) => void }) {
+function GuessQuestion({ n, total, label, chip, treeTitle, body, options, emojis, value, onPick }: { n: number; total: number; label: string; chip: string; treeTitle?: string | null; body: string; options: readonly string[]; emojis?: readonly string[] | null | undefined; value: number | null | undefined; onPick: (i: number) => void }) {
   return (
     <div className="flex w-full flex-col gap-3">
       {treeTitle && <p data-name="guess-question.tree-title" className="m-0 truncate text-center font-heading text-sm font-bold text-muted">{treeTitle}</p>}
@@ -148,7 +148,7 @@ function GuessQuestion({ n, total, label, chip, treeTitle, body, options, value,
       <Radio.Root key={`${n}:${body}`} data-name="guess-question.options" value={value == null ? '' : String(value)} onValueChange={(v) => { haptic.select(); onPick(Number(v)); }} aria-label={body} className="flex flex-col gap-2.5">
         {options.map((o, i) => (
           <Radio.Item key={i} value={String(i)} data-name="guess-question.option-button" className="guess-option group press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) px-3 py-3 text-start text-lg font-bold">
-            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary font-heading text-base font-black text-primary-ink">{LETTERS[i] ?? i + 1}</span>
+            <span aria-hidden className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-heading font-black ${emojis?.[i] ? 'bg-accent/15 text-xl' : 'bg-primary text-base text-primary-ink'}`}>{emojis?.[i] ?? LETTERS[i] ?? i + 1}</span>
             <span className="min-w-0 flex-1">{o}</span>
             <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 border-line text-accent-ink group-data-[state=checked]:border-accent group-data-[state=checked]:bg-accent">
               <Radio.Indicator><Check size={18} weight="bold" /></Radio.Indicator>

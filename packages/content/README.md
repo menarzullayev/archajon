@@ -39,7 +39,8 @@ No schema change. Every row is `INSERT ... SELECT ... WHERE NOT EXISTS (built-in
 
 ## Adding questions
 1. Append to the right `data/questions.<lang>.json`; id = `<topic>-<lang>-<NNN>`, next free number, never reuse or renumber.
-2. Topics: friends, sweetheart, family, colleagues, classmates, sport, followers, students, neighbours (the last three since 2026-12-19, owner decision 25). Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50, tr 50, ar 50 (ARCHA.29: >= 300 per language). The tree topics `mixed` and `own` have no bank of their own: the API serves every topic for them.
+2. Topic `playful` (idea 24, 2026-12-21; 40 per language, AI-written, NOT native-reviewed): third person, `{name}` stands for the tree's owner (the API puts the first name in as it is, so never give it a suffix, a case ending or a gendered verb), and `emojis` has one emoji per option.
+   Topics: friends, sweetheart, family, colleagues, classmates, sport, followers, students, neighbours (the last three since 2026-12-19, owner decision 25). Minimums per topic: uz 60, ru 50, en 50, kk 50, tg 50, tr 50, ar 50 (ARCHA.29: >= 300 per language). The tree topics `mixed` and `own` have no bank of their own: the API serves every topic for them.
 3. Run `test` and `build:seed`.
 
 See `REVIEW.md` for the repeatable AI review (checklist per language, `review-report`).

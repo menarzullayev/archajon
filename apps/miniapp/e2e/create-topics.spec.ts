@@ -7,11 +7,11 @@ import { chooseLook } from './screens.ts';
 const NO_TREE = { status: 404, json: { error: 'NOT_FOUND' } };
 const bank30 = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, body: `Bank savoli ${i + 1}?`, options: [`a${i}`, `b${i}`, `c${i}`, `d${i}`] }));
 
-// decision 101: an existing user who joined before the five topics were added (2026-12-19), inside their 14 days: the badge
+// decision 101: an existing user who joined before the new topics were added (2026-12-19 and 12-21), inside their 14 days: the badge
 const OLD_USER = { id: 7, createdAt: Date.parse('2026-12-01T00:00:00Z'), firstName: 'Anvar', username: null, region: null, languageCode: 'kk', timezone: 'Asia/Tashkent', hasTree: false, draftAnswered: null, invitedBy: null, hidePhoto: false, look: {} };
-const NEW_USER = { ...OLD_USER, createdAt: Date.parse('2026-12-20T08:00:00Z') };
+const NEW_USER = { ...OLD_USER, createdAt: Date.parse('2026-12-21T08:00:00Z') };
 
-test('topics: 11 cards in two columns, each with its example question; the "Yangi" badge on the 5 new ones for an existing user', async ({ page }) => {
+test('topics: 12 cards in two columns, each with its example question; the "Yangi" badge on the 6 new ones for an existing user', async ({ page }) => {
   await chooseLook(page, 'dark', 'kk');
   await onboarded(page);
   await page.clock.setFixedTime(new Date('2026-12-21T12:00:00Z'));
@@ -21,9 +21,10 @@ test('topics: 11 cards in two columns, each with its example question; the "Yang
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: /Шыршамды жасау|Archamni yasash|Create/ }).first().click();
   const rows = page.getByTestId('topic-list').locator('button');
-  await expect(rows).toHaveCount(11);
-  await expect(rows.first()).toContainText('«Достарыңызбен дастарханда нені таңдайсыз?»');
-  await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(5);
+  await expect(rows).toHaveCount(12);
+  await expect(rows.first()).toContainText('«Той қызып жатыр. Anvar қайда жүр?»'); // the playful example names the person
+  await expect(rows.nth(1)).toContainText('«Достарыңызбен дастарханда нені таңдайсыз?»');
+  await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(6);
   await page.screenshot({ path: test.info().outputPath('topics.png') });
   await rows.first().click();
   await expect.poll(() => asked.length).toBeGreaterThan(0);   // the question request starts after the click: wait for it, do not read it at once
@@ -37,7 +38,7 @@ test('topics: a new user sees no "Yangi" badge, even inside the 14 days', async 
   await mockApi(page, { ...AUTH, 'GET /v1/me': { json: NEW_USER }, 'GET /v1/trees/me': NO_TREE, 'GET /v1/questions': { json: { questions: bank30 } } });
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: /Шыршамды жасау|Archamni yasash|Create/ }).first().click();
-  await expect(page.getByTestId('topic-list').locator('button')).toHaveCount(11);
+  await expect(page.getByTestId('topic-list').locator('button')).toHaveCount(12);
   await expect(page.locator('[data-name="create.topic-new-badge"]')).toHaveCount(0);
 });
 
@@ -53,7 +54,7 @@ test('question step: another question, a pick from the strip, the full bank with
   page.on('request', (r) => { if (r.method() === 'POST' && r.url().endsWith('/v1/trees')) posted = r.postDataJSON(); });
   await page.goto(`/${launchHash()}`);
   await page.getByRole('button', { name: 'Archamni yasash' }).click();
-  await page.getByTestId('topic-list').locator('button').first().click();
+  await page.getByTestId('topic-list').locator('button').nth(1).click(); // friends
   const step = page.getByTestId('question-step');
   await expect(step.getByRole('heading', { name: 'Bank savoli 1?' })).toBeVisible();
 

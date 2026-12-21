@@ -3,7 +3,7 @@ import {
   BODY_MAX,
   BODY_MIN,
   LANGS,
-  MIN_PER_TOPIC,
+  minFor,
   OPTION_COUNT,
   OPTION_MAX,
   QuestionSchema,
@@ -27,6 +27,11 @@ describe('schema (negative cases)', () => {
     ['201-char body', { ...ok, body: 'x'.repeat(201) }],
     ['unknown topic', { ...ok, topic: 'politics' }],
     ['bad id', { ...ok, id: 'Friends 1' }],
+    ['a playful question without emojis', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?' }],
+    ['a playful question without the name', { ...ok, id: 'playful-uz-001', topic: 'playful', emojis: ['🍎', '🍊', '🍋', '🍇'] }],
+    ['the same emoji twice', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?', emojis: ['🍎', '🍎', '🍋', '🍇'] }],
+    ['a word instead of an emoji', { ...ok, id: 'playful-uz-001', topic: 'playful', body: '{name} nima qiladi?', emojis: ['🍎', 'olma', '🍋', '🍇'] }],
+    ['the name in another topic', { ...ok, body: '{name} nima qiladi?' }],
   ])('rejects %s', (_n, q) => expect(QuestionSchema.safeParse(q).success).toBe(false));
 });
 
@@ -61,7 +66,7 @@ describe.each(LANGS)('questions.%s.json', (lang) => {
     }
   });
   it('meets the per-topic minimum', () => {
-    for (const t of TOPICS) expect(qs.filter((q) => q.topic === t).length, `${lang}/${t}`).toBeGreaterThanOrEqual(MIN_PER_TOPIC[lang]);
+    for (const t of TOPICS) expect(qs.filter((q) => q.topic === t).length, `${lang}/${t}`).toBeGreaterThanOrEqual(minFor(t, lang));
   });
   it('has no forbidden-word hits', () => {
     for (const q of qs) expect(containsForbidden(lang, [q.body, ...q.options].join(' ')), q.id).toBeNull();

@@ -3923,6 +3923,7 @@
                 "followers",
                 "students",
                 "neighbours",
+                "playful",
                 "mixed",
                 "own",
                 "team"
@@ -3984,12 +3985,27 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "emojis": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "One emoji per option (playful questions), else null"
                           }
                         },
                         "required": [
                           "id",
                           "body",
-                          "options"
+                          "options",
+                          "emojis"
                         ],
                         "additionalProperties": false
                       }
@@ -4132,6 +4148,7 @@
                       "followers",
                       "students",
                       "neighbours",
+                      "playful",
                       "mixed",
                       "own"
                     ]
@@ -6262,13 +6279,27 @@
                             "items": {
                               "type": "string"
                             }
+                          },
+                          "emojis": {
+                            "anyOf": [
+                              {
+                                "type": "array",
+                                "items": {
+                                  "type": "string"
+                                }
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
                           "position",
                           "id",
                           "body",
-                          "options"
+                          "options",
+                          "emojis"
                         ],
                         "additionalProperties": false
                       }

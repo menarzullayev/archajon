@@ -13,7 +13,9 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
 const LETTERS = 'ABCD';
-interface Q { position: number; body: string; options: string[] }
+interface Q { position: number; body: string; options: string[]; emojis?: string[] | null }
+/** An option as the review names it: its emoji (playful questions) or its letter, then the text. */
+const named = (q: Q, i: number) => `${q.emojis?.[i] ?? `${LETTERS[i]}.`} ${q.options[i] ?? ''}`;
 
 /** Stitch 26 (night redesign 2026-12-20): every question with your answer and, when it was wrong, the right one, in frosted rows; the icon says right or wrong.
  *  Only shown when the API sent one correct answer per question. */
@@ -33,8 +35,8 @@ export function ReviewList({ questions, answers, correct }: { questions: Q[]; an
                 : <XCircle data-name="guess-review.wrong-icon" size={24} weight="duotone" aria-hidden className="shrink-0 text-danger" />}
               <div className="min-w-0 flex-1">
                 <p data-name="guess-review.question" className="m-0 font-semibold">{i + 1}. {q.body}</p>
-                <p data-name="guess-review.mine" className="m-0 text-sm text-muted"><span className="sr-only">{ok ? t('uiCorrect') : t('uiWrong')}. </span>{mine != null && t('uiYourAnswer', { a: `${LETTERS[mine]}. ${q.options[mine] ?? ''}` })}</p>
-                {!ok && <p data-name="guess-review.right" className="m-0 text-sm text-ink">{t('uiRightAnswer', { a: `${LETTERS[right]}. ${q.options[right] ?? ''}` })}</p>}
+                <p data-name="guess-review.mine" className="m-0 text-sm text-muted"><span className="sr-only">{ok ? t('uiCorrect') : t('uiWrong')}. </span>{mine != null && t('uiYourAnswer', { a: named(q, mine) })}</p>
+                {!ok && <p data-name="guess-review.right" className="m-0 text-sm text-ink">{t('uiRightAnswer', { a: named(q, right) })}</p>}
               </div>
             </li>
           );

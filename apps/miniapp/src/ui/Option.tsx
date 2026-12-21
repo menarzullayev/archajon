@@ -5,10 +5,10 @@ import type { ReactNode } from 'react';
 const LETTERS = 'ABCDEFGH';
 
 /** A choice row (Radix radio item): letter badge, text, gold border when picked. `mark` shows the right/wrong result state. */
-export function Option({ value, index, children, mark, name }: { value: string; index?: number; children: ReactNode; mark?: 'right' | 'wrong'; name?: string | undefined }) {
+export function Option({ value, index, emoji, children, mark, name }: { value: string; index?: number; emoji?: string | undefined; children: ReactNode; mark?: 'right' | 'wrong'; name?: string | undefined }) {
   return (
     <Radio.Item value={value} data-name={name} className={`press flex min-h-option w-full items-center gap-3 rounded-(--radius-base) border bg-surface px-4 py-2 text-start text-lg ${mark === 'right' ? 'border-success' : mark === 'wrong' ? 'border-danger' : 'border-primary'} data-[state=checked]:border-2 data-[state=checked]:border-accent data-[state=checked]:bg-surface-2`}>
-      {index !== undefined && <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-base font-bold text-primary-ink">{LETTERS[index] ?? index + 1}</span>}
+      {index !== undefined && <span aria-hidden className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading font-bold ${emoji ? 'bg-accent/15 text-xl' : 'bg-primary text-base text-primary-ink'}`}>{emoji ?? LETTERS[index] ?? index + 1}</span>}
       <span className="min-w-0 flex-1">{children}</span>
     </Radio.Item>
   );

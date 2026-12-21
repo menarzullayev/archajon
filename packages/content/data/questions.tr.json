@@ -4948,5 +4948,685 @@
    "Sıcak komşuluk",
    "Temizlik"
   ]
+ },
+ {
+  "id": "playful-tr-001",
+  "topic": "playful",
+  "body": "{name} uyanır uyanmaz ilk neyi arar?",
+  "options": [
+   "Telefonunu",
+   "Çorabının tekini",
+   "Kahvaltıyı",
+   "Beş dakika daha uykuyu"
+  ],
+  "emojis": [
+   "📱",
+   "🧦",
+   "🍳",
+   "🛌"
+  ]
+ },
+ {
+  "id": "playful-tr-002",
+  "topic": "playful",
+  "body": "Düğün en hareketli yerinde. {name} nerede?",
+  "options": [
+   "Mikrofonun yanında",
+   "Pistin tam ortasında",
+   "Pastanın başında",
+   "En uzaktaki sandalyede"
+  ],
+  "emojis": [
+   "🎤",
+   "🕺",
+   "🍰",
+   "🪑"
+  ]
+ },
+ {
+  "id": "playful-tr-003",
+  "topic": "playful",
+  "body": "{name} yabancı bir şehirde kayboldu. Sırada ne var?",
+  "options": [
+   "Biliyormuş gibi yürümek",
+   "Haritayı ters tutmak",
+   "İlk gördüğü kişiye sormak",
+   "Dondurma alıp gezmek"
+  ],
+  "emojis": [
+   "🧭",
+   "🗺️",
+   "🙋",
+   "🍦"
+  ]
+ },
+ {
+  "id": "playful-tr-004",
+  "topic": "playful",
+  "body": "{name} bir filmde oynasa hangi rol hazır?",
+  "options": [
+   "Dünyayı kurtaran kahraman",
+   "Her şeyi fark eden dedektif",
+   "Öğüt veren bilge",
+   "Hiç acele etmeyen arkadaş"
+  ],
+  "emojis": [
+   "🦸",
+   "🕵️",
+   "🧙",
+   "🐢"
+  ]
+ },
+ {
+  "id": "playful-tr-005",
+  "topic": "playful",
+  "body": "Gece yarısı, buzdolabının ışığı yanıyor, önünde {name}. Elinde ne var?",
+  "options": [
+   "Dünden kalan börek",
+   "Soğuk pizza",
+   "Salata, herkes şaşkın",
+   "Saklanmış çikolata"
+  ],
+  "emojis": [
+   "🥟",
+   "🍕",
+   "🥗",
+   "🍫"
+  ]
+ },
+ {
+  "id": "playful-tr-006",
+  "topic": "playful",
+  "body": "{name} arkadaşına sürpriz hazırlıyor. Nerede aksar?",
+  "options": [
+   "Sürprize geç kalır",
+   "Süslemeye dalar gider",
+   "Sırrı kendisi söyler",
+   "Hiçbir yerde, listesi var"
+  ],
+  "emojis": [
+   "⏰",
+   "🎨",
+   "🤫",
+   "🧾"
+  ]
+ },
+ {
+  "id": "playful-tr-007",
+  "topic": "playful",
+  "body": "Uzun bir otobüs yolculuğu. {name} neyle meşgul?",
+  "options": [
+   "Kulaklıkta müzik",
+   "Cam kenarında hayaller",
+   "Yandakiyle arkadaş olmak",
+   "İlk virajdan beri uyku"
+  ],
+  "emojis": [
+   "🎧",
+   "🪟",
+   "💬",
+   "😴"
+  ]
+ },
+ {
+  "id": "playful-tr-008",
+  "topic": "playful",
+  "body": "{name} bir günlüğüne hayvana dönüşse hangisi olur?",
+  "options": [
+   "Sevilmek isteyen kedi",
+   "Gece uyumayan baykuş",
+   "Her şeyi biriktiren sincap",
+   "Son sözü söyleyen aslan"
+  ],
+  "emojis": [
+   "🐱",
+   "🦉",
+   "🐿️",
+   "🦁"
+  ]
+ },
+ {
+  "id": "playful-tr-009",
+  "topic": "playful",
+  "body": "Toplu fotoğraf çekiliyor. {name} nasıl çıkar?",
+  "options": [
+   "Kusursuz, kırk üçüncü denemede",
+   "Ağzı yemekle dolu",
+   "Kadraja koşarken",
+   "Gözleri kapalı"
+  ],
+  "emojis": [
+   "📸",
+   "🎂",
+   "🏃",
+   "😅"
+  ]
+ },
+ {
+  "id": "playful-tr-010",
+  "topic": "playful",
+  "body": "Evde musluk bozuldu. {name} ne yapar?",
+  "options": [
+   "Tamir eder, bir parça artar",
+   "Önce video izler",
+   "Bilen birini arar",
+   "Bantla sarar"
+  ],
+  "emojis": [
+   "🔧",
+   "📺",
+   "📞",
+   "🩹"
+  ]
+ },
+ {
+  "id": "playful-tr-011",
+  "topic": "playful",
+  "body": "{name} markete sadece ekmek için girdi. Neyle çıkar?",
+  "options": [
+   "Dolu bir arabayla",
+   "Herkese hediyeyle",
+   "Tam olarak ekmekle",
+   "Eli boş, niye girdiğini unuttu"
+  ],
+  "emojis": [
+   "🛒",
+   "🎁",
+   "🧮",
+   "🚪"
+  ]
+ },
+ {
+  "id": "playful-tr-012",
+  "topic": "playful",
+  "body": "Ortam bir anda sessizleşti. {name} ne yapar?",
+  "options": [
+   "Herkesi konuşturur",
+   "Sessizliğin tadını çıkarır",
+   "Buzu bir şakayla kırar",
+   "Komik bir anıyı canlandırır"
+  ],
+  "emojis": [
+   "🗣️",
+   "🦗",
+   "🧊",
+   "🎭"
+  ]
+ },
+ {
+  "id": "playful-tr-013",
+  "topic": "playful",
+  "body": "Aniden sağanak bastırdı. {name} ne durumda?",
+  "options": [
+   "Yağmurda dans ediyor",
+   "Şemsiyesi var, tabii ki",
+   "Güneş gözlüğüyle duruyor",
+   "Bir hafta hapşırıyor"
+  ],
+  "emojis": [
+   "🌧️",
+   "☂️",
+   "🕶️",
+   "🤧"
+  ]
+ },
+ {
+  "id": "playful-tr-014",
+  "topic": "playful",
+  "body": "Yarın yola çıkılıyor. {name} valizi nasıl hazırlar?",
+  "options": [
+   "Evin yarısını koyar",
+   "Bir tişört, tamamdır",
+   "Listeyle, iki gün önceden",
+   "Takside, diş fırçasını unutarak"
+  ],
+  "emojis": [
+   "🧳",
+   "👕",
+   "📋",
+   "🪥"
+  ]
+ },
+ {
+  "id": "playful-tr-015",
+  "topic": "playful",
+  "body": "Film gecesi. {name} nasıl bir izleyici?",
+  "options": [
+   "Her sahneyi yorumlar",
+   "Reklamda bile ağlar",
+   "Mısırı film başlamadan bitirir",
+   "Sonunu beşinci dakikada bilir"
+  ],
+  "emojis": [
+   "🎬",
+   "😭",
+   "🍿",
+   "🔮"
+  ]
+ },
+ {
+  "id": "playful-tr-016",
+  "topic": "playful",
+  "body": "Eve misafir geldi. {name} neyi üstlenir?",
+  "options": [
+   "Müziği ve dansı",
+   "Herkese rahat bir yer bulmayı",
+   "Sofrayı",
+   "Oyunları ve şakaları"
+  ],
+  "emojis": [
+   "🪩",
+   "🛋️",
+   "🍲",
+   "🃏"
+  ]
+ },
+ {
+  "id": "playful-tr-017",
+  "topic": "playful",
+  "body": "Telefonda yüzde bir şarj kaldı. {name} ne yapar?",
+  "options": [
+   "Videoyu izlemeye devam eder",
+   "Koşarak priz arar",
+   "Birinin şarjını \"bir dakikalığına\" alır",
+   "Sakin kalır, hayat devam eder"
+  ],
+  "emojis": [
+   "🔋",
+   "🔌",
+   "🫣",
+   "🧘"
+  ]
+ },
+ {
+  "id": "playful-tr-018",
+  "topic": "playful",
+  "body": "Başka bir hayatta {name} kim olurdu?",
+  "options": [
+   "Ay yolunda bir astronot",
+   "En iyi kavunları yetiştiren çiftçi",
+   "Kendi lokantası olan şef",
+   "Stadyum dolduran şarkıcı"
+  ],
+  "emojis": [
+   "🧑‍🚀",
+   "🧑‍🌾",
+   "🧑‍🍳",
+   "🧑‍🎤"
+  ]
+ },
+ {
+  "id": "playful-tr-019",
+  "topic": "playful",
+  "body": "Kutu oyunu başladı. {name} nasıl oynar?",
+  "options": [
+   "Risk alır ve güler",
+   "Kazanmak için savaşır",
+   "Herkes kazansın ister",
+   "Kuralları en iyi o bilir"
+  ],
+  "emojis": [
+   "🎲",
+   "🏆",
+   "🤝",
+   "📜"
+  ]
+ },
+ {
+  "id": "playful-tr-020",
+  "topic": "playful",
+  "body": "{name} duygularını nasıl anlatır?",
+  "options": [
+   "Uzun bir mektupla",
+   "Kızarır, konuyu değiştirir",
+   "Yedi nedeni sıralar",
+   "Söz yerine sürpriz yapar"
+  ],
+  "emojis": [
+   "💌",
+   "🙈",
+   "🧾",
+   "🎈"
+  ]
+ },
+ {
+  "id": "playful-tr-021",
+  "topic": "playful",
+  "body": "{name} bir içecek olsa hangisi olurdu?",
+  "options": [
+   "Buz gibi limonata",
+   "Sıcak sert kahve",
+   "Sakin bir yeşil çay",
+   "Bol köpüklü gazoz"
+  ],
+  "emojis": [
+   "🧊",
+   "🔥",
+   "🍵",
+   "🥤"
+  ]
+ },
+ {
+  "id": "playful-tr-022",
+  "topic": "playful",
+  "body": "{name} odasını bugün ne hale getirdi?",
+  "options": [
+   "Çoraplar kendi hayatını yaşıyor",
+   "Her şey yerli yerinde",
+   "Yanardağ sonrası manzara",
+   "Misafirden beş dakika önce tertemiz"
+  ],
+  "emojis": [
+   "🧦",
+   "🗂️",
+   "🌋",
+   "🪄"
+  ]
+ },
+ {
+  "id": "playful-tr-023",
+  "topic": "playful",
+  "body": "Odaya bir böcek girdi. {name} ne yapar?",
+  "options": [
+   "Nazikçe dışarı çıkarır",
+   "Çoktan sandalyenin üstünde",
+   "Ona isim koyar",
+   "Fotoğrafını gruba atar"
+  ],
+  "emojis": [
+   "🐜",
+   "🕷️",
+   "🐝",
+   "🐸"
+  ]
+ },
+ {
+  "id": "playful-tr-024",
+  "topic": "playful",
+  "body": "{name} için plan ne demek?",
+  "options": [
+   "Saat saat bir çizelge",
+   "Akıntı nereye götürürse",
+   "Son dakikada biten bir yapboz",
+   "Plan yok, macera var"
+  ],
+  "emojis": [
+   "🎯",
+   "🌊",
+   "🧩",
+   "🎢"
+  ]
+ },
+ {
+  "id": "playful-tr-025",
+  "topic": "playful",
+  "body": "{name} fıkra anlatınca ne olur?",
+  "options": [
+   "Bitirmeden kendisi güler",
+   "Yüzü ciddi, herkes güler",
+   "Üç kişi anlar, biri yarın",
+   "Gülünene kadar tekrarlar"
+  ],
+  "emojis": [
+   "🤣",
+   "😏",
+   "😶",
+   "🥁"
+  ]
+ },
+ {
+  "id": "playful-tr-026",
+  "topic": "playful",
+  "body": "Bir hafta izin var. {name} nerede olur?",
+  "options": [
+   "Deniz kenarında, telefonsuz",
+   "Dağda, çadırda",
+   "Büyük şehirde, saatte üç yerde",
+   "Kanepede ve çok mutlu"
+  ],
+  "emojis": [
+   "🏝️",
+   "🏔️",
+   "🏙️",
+   "🛋️"
+  ]
+ },
+ {
+  "id": "playful-tr-027",
+  "topic": "playful",
+  "body": "{name} ilk kez yeni bir yemek pişirdi. Sonuç?",
+  "options": [
+   "Lokanta gibi, beş saat sonra",
+   "Tuzu iki kez atılmış",
+   "Herkes tarifini istiyor",
+   "Lezzetli ama biraz dumanlı"
+  ],
+  "emojis": [
+   "🍽️",
+   "🧂",
+   "🥇",
+   "🚒"
+  ]
+ },
+ {
+  "id": "playful-tr-028",
+  "topic": "playful",
+  "body": "{name} mesajlara nasıl cevap verir?",
+  "options": [
+   "Beş dakikalık sesli mesajla",
+   "Hemen ve hatasız",
+   "Tek bir emojiyle",
+   "Üç gün sonra: \"yeni gördüm\""
+  ],
+  "emojis": [
+   "🎙️",
+   "⌨️",
+   "👍",
+   "👻"
+  ]
+ },
+ {
+  "id": "playful-tr-029",
+  "topic": "playful",
+  "body": "Yarın sınav var. {name} şu an ne yapıyor?",
+  "options": [
+   "Her şeyi tekrar etti bile",
+   "Sadece süslü notlar çıkarıyor",
+   "Şansa güvenip uyuyor",
+   "İlk sayfayı dokuzuncu kez okuyor"
+  ],
+  "emojis": [
+   "🧠",
+   "📝",
+   "🍀",
+   "🫠"
+  ]
+ },
+ {
+  "id": "playful-tr-030",
+  "topic": "playful",
+  "body": "{name} pazar günleri nereye kaybolur?",
+  "options": [
+   "Yepyeni bir hobiye",
+   "Uzun bir yürüyüşe",
+   "Oyun dünyasına",
+   "Çiçeklerine ve sessizliğe"
+  ],
+  "emojis": [
+   "🎻",
+   "🥾",
+   "🎮",
+   "🪴"
+  ]
+ },
+ {
+  "id": "playful-tr-031",
+  "topic": "playful",
+  "body": "Buluşma saat altıda. {name} ne zaman gelir?",
+  "options": [
+   "\"Çıktım\" der, hâlâ evdedir",
+   "Yirmi dakika erken",
+   "Tam altıda, koşarak",
+   "Yolda üç yere uğrayıp yedide"
+  ],
+  "emojis": [
+   "🐌",
+   "🚀",
+   "🦘",
+   "🚲"
+  ]
+ },
+ {
+  "id": "playful-tr-032",
+  "topic": "playful",
+  "body": "{name} evden çıkmadan önce en çok neye vakit harcar?",
+  "options": [
+   "Aynaya",
+   "Ne giyeceğine karar vermeye",
+   "Şapkasını bulmaya",
+   "Hiçbir şeye: ayakkabı ve çıkış"
+  ],
+  "emojis": [
+   "🪞",
+   "🎩",
+   "🧢",
+   "👟"
+  ]
+ },
+ {
+  "id": "playful-tr-033",
+  "topic": "playful",
+  "body": "Eski montun cebinden para çıktı. {name} ne yapar?",
+  "options": [
+   "Herkese ısmarlar",
+   "Lunaparkta harcar",
+   "Saklar ve yine unutur",
+   "Kitap ya da kurs alır"
+  ],
+  "emojis": [
+   "💰",
+   "🎡",
+   "🐷",
+   "📚"
+  ]
+ },
+ {
+  "id": "playful-tr-034",
+  "topic": "playful",
+  "body": "{name} en yüksek sesle nerede şarkı söyler?",
+  "options": [
+   "Duşta",
+   "Arabada",
+   "Her yerde, sözlerini uydurarak",
+   "İçinden, bu bir sır"
+  ],
+  "emojis": [
+   "🎵",
+   "🚿",
+   "🚗",
+   "🤐"
+  ]
+ },
+ {
+  "id": "playful-tr-035",
+  "topic": "playful",
+  "body": "Eski eşyalar ayıklanıyor. {name} ne yapar?",
+  "options": [
+   "Her birinde bir anı bulur",
+   "\"Lazım olur\" diye kutular",
+   "Yarım saatte hepsini atar",
+   "Eski biletleri okur durur"
+  ],
+  "emojis": [
+   "🧸",
+   "📦",
+   "🗑️",
+   "🎟️"
+  ]
+ },
+ {
+  "id": "playful-tr-036",
+  "topic": "playful",
+  "body": "İki arkadaş tartışıyor. {name} hangi rolde?",
+  "options": [
+   "Adil hakem",
+   "Barıştıran kişi",
+   "Patlamış mısırlı seyirci",
+   "Üzülenin yaslandığı omuz"
+  ],
+  "emojis": [
+   "🧑‍⚖️",
+   "🕊️",
+   "🍿",
+   "🛟"
+  ]
+ },
+ {
+  "id": "playful-tr-037",
+  "topic": "playful",
+  "body": "İlk kar yağdı. {name} ne yapar?",
+  "options": [
+   "Kartopu savaşı başlatır",
+   "Kızağı arar",
+   "En tuhaf kardan adamı yapar",
+   "Sarınıp pencereden izler"
+  ],
+  "emojis": [
+   "❄️",
+   "⛷️",
+   "☃️",
+   "🧣"
+  ]
+ },
+ {
+  "id": "playful-tr-038",
+  "topic": "playful",
+  "body": "Yılbaşı gecesi. {name} neden sorumlu?",
+  "options": [
+   "Hediyeler ve sırlardan",
+   "Mandalinanın bitmemesinden",
+   "Geri sayımdan",
+   "Havai fişeğe ilk çıkmaktan"
+  ],
+  "emojis": [
+   "🎅",
+   "🍊",
+   "⏳",
+   "🎆"
+  ]
+ },
+ {
+  "id": "playful-tr-039",
+  "topic": "playful",
+  "body": "{name} hangi süper gücü alır?",
+  "options": [
+   "Üç dilek, hemen",
+   "Zamanı geri almak",
+   "Görünmez olmak",
+   "Uykusuz yaşamak"
+  ],
+  "emojis": [
+   "🧞",
+   "⏪",
+   "🫥",
+   "🧬"
+  ]
+ },
+ {
+  "id": "playful-tr-040",
+  "topic": "playful",
+  "body": "{name} hakkında bir kitap yazılsa adı ne olur?",
+  "options": [
+   "\"Her Şey Kontrol Altında (Değil)\"",
+   "\"Birinci Olma Sanatı\"",
+   "\"Böylesi Sadece Filmlerde\"",
+   "\"Aynı Anda On İş\""
+  ],
+  "emojis": [
+   "📖",
+   "🏅",
+   "🎬",
+   "🤹"
+  ]
  }
 ]
