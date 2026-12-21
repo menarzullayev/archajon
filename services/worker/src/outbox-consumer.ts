@@ -1,7 +1,8 @@
 import { EventSchemas, consumeOutbox, type OutboxEvent, type OutboxSource } from '@archajon/shared';
 import { alertOwner, type AlertCtx } from './alerts.js';
 import { LedgerHttpError, type LedgerRefund } from './rewards.js';
-import type { MaintenancePort, Schema } from './scheduler.js';
+import { pgMaintenance, type MaintenancePort, type Schema } from './scheduler.js';
+import type postgres from 'postgres';
 
 const CONSUMER = 'worker';
 
@@ -112,6 +113,16 @@ export async function pumpOutboxes(o: { sources: OutboxSourceFactory; port: Main
     }
   }
   return total;
+}
+
+/**
+ * The outbox claim transaction holds its connection while the handler runs, and the handler queries the same schema through the shared
+ * maintenance port. With one-connection pools that was a self-deadlock: every core pass sat idle in its transaction until Postgres killed it
+ * (idle_in_transaction_session_timeout 30 s), so core events were never handled. The claim therefore gets its own pools.
+ */
+export function createOutboxSources(urls: Partial<Record<Schema, string>>, jobs: postgres.Sql, connect: (url: string) => postgres.Sql): { sources: OutboxSourceFactory; close(): Promise<void> } {
+  const own = pgMaintenance(urls, jobs, connect);
+  return { sources: (schema) => (schema === 'jobs' || urls[schema] ? { schema, tx: (fn) => own.tx(schema, fn) } : null), close: () => own.close() };
 }
 
 export function startOutboxLoop(o: Parameters<typeof pumpOutboxes>[0] & { everyMs?: number }) {
