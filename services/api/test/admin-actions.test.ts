@@ -12,7 +12,7 @@ let treeId = ''; let letterId = 0; let qid = 0;
 
 beforeEach(async () => {
   await reset(env);
-  await env.admin`truncate core.audit_log, core.rate_limit_counters, core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.admin_users, core.notifications, core.content_reports, core.user_reports, core.moderation_actions cascade`;
+  await env.admin`truncate core.audit_log, core.rate_limit_counters, core.admin_view_log, core.admin_pending, core.admin_broadcasts, bot.broadcasts, bot.broadcast_deliveries, core.admin_users, core.notifications, core.content_reports, core.user_reports, core.moderation_actions cascade`;
   tokens = await seedStaff(env);
   await seedQuestions(env, 12);
   await env.admin`insert into core.users(id, first_name, username) values (201, 'Zarina', 'zarina_u'), (202, 'Bobur', 'bobur_b'), (203, 'Dilnoza', null), (204, 'Eldor', null), (205, 'Farida', null)`;
@@ -109,7 +109,12 @@ const S: Record<string, Scenario> = {
   'extras.promo_list': { role: 'finance', input: {}, check: (r) => expect(r.promos).toEqual([]) },
   'extras.promo_create': { role: 'owner', input: { code: 'NEWYEAR27', rewardPoints: 5, maxUses: 100, validDays: 30 }, check: () => expect(fakes.ledger.calls.at(-1)).toMatchObject({ method: 'createPromo', args: [{ code: 'NEWYEAR27', rewardPoints: 5, maxUses: 100, by: STAFF_IDS.owner }] }) },
   'extras.promo_deactivate': { role: 'owner', input: { code: 'NEWYEAR27' }, check: () => expect(fakes.ledger.calls.at(-1)).toEqual({ method: 'deactivatePromo', args: ['NEWYEAR27', STAFF_IDS.owner] }) },
-  'extras.broadcast': { role: 'owner', input: { text: 'Happy new year!' }, check: async (r) => { expect(r.audience).toBeGreaterThanOrEqual(5); expect((await env.admin`select count(*)::int as n from core.notifications where kind = 'broadcast'`)[0]!.n).toBe(r.audience); } },
+  // B4 item 6: the action only approves; nothing is queued until core.broadcast_tick runs (the worker does it every minute)
+  'extras.broadcast': { role: 'owner', input: { text: 'Happy new year!' }, check: async (r) => {
+    expect(r.status).toBe('approved');
+    expect((await env.admin`select count(*)::int as n from core.notifications where kind = 'broadcast'`)[0]!.n).toBe(0);
+    expect((await env.admin`select status, approved_by from bot.broadcasts where admin_broadcast_id = ${r.id}`)[0]).toMatchObject({ status: 'approved' });
+  } },
   'extras.prices_apply': { role: 'owner', input: { pricesVersion: PRICES_VERSION }, check: () => expect(fakes.ledger.calls.at(-1)).toEqual({ method: 'syncPrices', args: [PRICES_VERSION, STAFF_IDS.owner] }) },
   'admin.view_log': { role: 'owner', input: {}, check: (r) => expect(r.entries).toEqual([]) },
   'admin.audit': { role: 'owner', input: {}, check: (r) => expect(Array.isArray(r.entries)).toBe(true) },

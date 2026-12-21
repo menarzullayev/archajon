@@ -167,7 +167,7 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { d
 
 export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.users, core.questions, core.outbox, core.groups restart identity cascade`;
-  await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.audit_log, core.notifications, core.rate_limit_counters, core.user_sources, core.source_purchases, core.app_news`;
+  await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, bot.broadcasts, bot.broadcast_deliveries, core.audit_log, core.notifications, core.rate_limit_counters, core.user_sources, core.source_purchases, core.app_news`;
   // decision 94: the worker reports every AI kind as available (tests of a missing key set one to false themselves)
   await env.admin`insert into jobs.kind_availability(kind, available) values ('poem', true), ('ai_image', true), ('ai_video', true), ('greeting_video', true) on conflict (kind) do update set available = excluded.available`;
   env.ledger.calls = [];

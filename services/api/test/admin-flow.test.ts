@@ -10,7 +10,7 @@ beforeAll(async () => { ({ env, fakes } = await makeAdminEnv()); });
 afterAll(async () => { await env.close(); });
 beforeEach(async () => {
   await reset(env);
-  await env.admin`truncate core.audit_log, core.rate_limit_counters, core.admin_view_log, core.admin_pending, core.admin_broadcasts, core.admin_users, core.notifications cascade`;
+  await env.admin`truncate core.audit_log, core.rate_limit_counters, core.admin_view_log, core.admin_pending, core.admin_broadcasts, bot.broadcasts, bot.broadcast_deliveries, core.admin_users, core.notifications cascade`;
   tokens = await seedStaff(env);
   await env.admin`insert into core.users(id, first_name) values (201, 'Target'), (202, 'Other')`;
   fakes.ledger.calls.length = 0; fakes.ledger.fail = null; fakes.ledger.adjustments.length = 0;

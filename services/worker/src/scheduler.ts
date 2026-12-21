@@ -52,6 +52,7 @@ export const HANDLERS: Record<string, Handler> = {
   },
   'inputs.scan_pending': { run: (c) => scanPendingInputs(c.sql, { mediaDir: c.mediaDir, options: { maxBytes: 10_000_000, allowedMime: new Set(['image/jpeg', 'image/png', 'image/webp']), ...(c.engine ? { engine: c.engine } : {}) } }) },
   'core.purge_soft_deleted': { schema: 'core', statement: 'select * from core.purge_soft_deleted()' },
+  'core.broadcast_tick': { schema: 'core', statement: 'select core.broadcast_tick(500)' },
   'core.ensure_audit_partitions': { schema: 'core', statement: 'select core.ensure_audit_partitions(1, 3)' },
   'analytics.ensure_event_partitions': { schema: 'analytics', statement: 'select analytics.ensure_event_partitions(1, 3)' },
   'analytics.drop_old_event_partitions': { run: async (c) => c.port.query('analytics', 'select analytics.drop_old_event_partitions($1)', [await windowDays(c, 'retention.analytics_events_days', 90)]) },

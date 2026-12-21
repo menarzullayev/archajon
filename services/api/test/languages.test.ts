@@ -43,7 +43,9 @@ describe('Kazakh and Tajik', () => {
     await env.admin`update core.users set language_code = 'kk' where id in (11, 12)`;
     const first = await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { name: 'extras.broadcast', input: { text: 'Жаңа жыл құтты болсын', lang: 'kk' }, reason: 'language test of the broadcast' } });
     const r = first.json?.status === 'pending' ? await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { confirm: first.json.token } }) : first;
-    expect([r.status, (r.json.result ?? r.json).audience]).toEqual([200, 2]);
+    expect([r.status, (r.json.result ?? r.json).status]).toEqual([200, 'approved']);
+    await env.admin`select core.broadcast_tick(500)`;   // B4 item 6: the worker's tick delivers it
+    expect((await env.admin`select count(*)::int as n from core.notifications where kind = 'broadcast'`)[0]!.n).toBe(2);
     expect((await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { name: 'extras.broadcast', input: { text: 'x', lang: 'de' }, reason: 'language test of the broadcast' } })).status).toBe(400);
   });
 });
@@ -64,7 +66,9 @@ describe('Turkish and Arabic', () => {
       await env.admin`update core.users set language_code = ${lang} where id in (11, 12)`;
       const first = await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { name: 'extras.broadcast', input: { text: lang === 'ar' ? 'كل عام وأنتم بخير' : 'Yeni yılınız kutlu olsun', lang }, reason: 'language test of the broadcast' } });
       const r = first.json?.status === 'pending' ? await call(env, 'POST', '/v1/admin/actions', { token: staff.owner, body: { confirm: first.json.token } }) : first;
-      expect([r.status, (r.json.result ?? r.json).audience]).toEqual([200, 2]);
+      expect([r.status, (r.json.result ?? r.json).status]).toEqual([200, 'approved']);
+      await env.admin`select core.broadcast_tick(500)`;   // B4 item 6: the worker's tick delivers it
+      expect((await env.admin`select count(*)::int as n from core.notifications where kind = 'broadcast'`)[0]!.n).toBe(2);
     });
   }
 });
