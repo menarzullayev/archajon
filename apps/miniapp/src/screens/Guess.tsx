@@ -84,7 +84,7 @@ export function Guess() {
           {daily.data && daily.data.gift.streak > 0 && <Chip name="guess-result.streak-chip" icon="bolt" tone="gold">{t('uiDailyStreak', { n: daily.data.gift.streak })}</Chip>}
         </div>
         {daily.data && <button type="button" data-name="guess-result.tasks-button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="glass-chip press min-h-12 rounded-full px-4 text-sm font-bold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
-        <Tree ornaments={tree.data!.ornaments} ribbon={owner} />
+        <Tree ornaments={tree.data!.ornaments} growth={submit.data.guessCount} ribbon={owner} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
         <div className="flex w-full flex-col gap-2">
           <Button name="guess-result.wish-button" variant="ghost" icon="mail" className="glass-chip" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
@@ -97,10 +97,10 @@ export function Guess() {
       </Screen>
     );
   }
-  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />} />;
+  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />} />;
   if (step < 0) {
     return (
-      <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} ribbon={owner} />}>
+      <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} hint={t('uiGuessIntro', { name: owner })} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />}>
         <GuessIntroPanel owner={owner} guessCount={data.guessCount} ornaments={data.ornaments} />
       </Screen>
     );

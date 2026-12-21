@@ -6,7 +6,7 @@ import { I18nProvider, useI18n } from '../i18n/index.tsx';
 import { Tree } from './Tree.tsx';
 
 const h = vi.hoisted(() => ({
-  scene: { setFriends: vi.fn(), setStars: vi.fn(), setRibbon: vi.fn(), setPlaceLabel: vi.fn(), celebrate: vi.fn(), skipIntro: vi.fn(), dispose: vi.fn() },
+  scene: { setFriends: vi.fn(), setGrowth: vi.fn(), setRibbon: vi.fn(), setPlaceLabel: vi.fn(), celebrate: vi.fn(), skipIntro: vi.fn(), dispose: vi.fn() },
   createGlowScene: vi.fn(),
 }));
 vi.mock('./glowScene.ts', () => ({ createGlowScene: h.createGlowScene }));

@@ -48,7 +48,7 @@ describe('achievements: tiles and the level celebration', () => {
   it('shows no celebration for a plain level', async () => {
     tree('plain', 1);
     mount();
-    await screen.findByText('Oddiy');
+    await screen.findByText('Oddiy', { selector: '[data-name="achievements.tile-name"]' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
@@ -63,7 +63,7 @@ describe('achievements: tiles and the level celebration', () => {
   it('never shows more friends than a locked level needs (current above goal)', async () => {
     tree('plain', 5); // the level lags the count: the silver tile (goal 3) is locked with 5 friends
     mount();
-    await screen.findByText('Oddiy');
+    await screen.findByText('Oddiy', { selector: '[data-name="achievements.tile-name"]' });
     expect(screen.getByText('3/3')).toBeTruthy(); // clamped to the goal
     expect(screen.getByText('5/10')).toBeTruthy(); // gold, goal 10: the real count
     expect(screen.queryByText('5/3')).toBeNull();
