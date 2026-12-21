@@ -30,7 +30,7 @@ describe('until the points rules ship: one tree per person, whatever way is trie
 
 describe('with the old index gone', () => {
   beforeEach(async () => { await env.admin`drop index if exists core.trees_one_personal_per_user`; });
-  afterAll(async () => { await env.admin`truncate core.users cascade`; await env.admin`create unique index if not exists trees_one_personal_per_user on core.trees(owner_id) where kind = 'personal' and deleted_at is null`; });
+  afterAll(async () => { await reset(env); await env.admin`create unique index if not exists trees_one_personal_per_user on core.trees(owner_id) where kind = 'personal' and deleted_at is null`; });
 
   it('one tree per topic; the list, the current tree and the switch; a stranger\'s tree cannot be chosen', async () => {
     const t = await mkUser(env, 1); const other = await mkUser(env, 2);
