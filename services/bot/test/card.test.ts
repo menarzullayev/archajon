@@ -52,7 +52,9 @@ class FakeCardApi implements CardApi {
     if (this.jobFails > 0) { this.jobFails--; throw new Error('timeout'); }
     return this.jobAnswer;
   }
-  async file() { if (this.fileDelayMs) await new Promise((r) => setTimeout(r, this.fileDelayMs)); if (this.fileFails) throw new Error('gone'); return new Uint8Array([1, 2, 3]); }
+  /** a test holds the drawing open here, so the second press is dispatched while the first is still drawing (no timing) */
+  fileGate: Promise<void> | undefined;
+  async file() { if (this.fileGate) await this.fileGate; if (this.fileDelayMs) await new Promise((r) => setTimeout(r, this.fileDelayMs)); if (this.fileFails) throw new Error('gone'); return new Uint8Array([1, 2, 3]); }
 }
 
 type Op = { op: string; chatId: number; id?: number; text?: string | undefined; buttons?: Button[][] | undefined; link?: { text: string; url: string } | undefined; fileId?: string | undefined };
@@ -93,6 +95,9 @@ const data = (b?: Button[][]) => flat(b).map((x) => ('callbackData' in x ? x.cal
 const urls = (b?: Button[][]) => flat(b).map((x) => ('url' in x ? x.url : undefined)).filter(Boolean) as string[];
 const label = (b: Button[][] | undefined, d: string) => flat(b).find((x) => 'callbackData' in x && x.callbackData === d)?.text;
 let n = 0;
+/** the same update as press(), without waiting for the background handling (the test decides when it may finish) */
+const pressUpdate = (d: string, from = U) => ({ update_id: uid(), callback_query: { id: `cq${++n}`, from, chat_instance: 'x', data: d, message: msg('x', { from }).message } });
+const waitUntil = async (cond: () => boolean, ms = 5000) => { const end = Date.now() + ms; while (!cond()) { if (Date.now() > end) throw new Error('waitUntil timed out'); await new Promise((r) => setTimeout(r, 2)); } };
 const press = (d: string, from = U) => h.deliver({ update_id: uid(), callback_query: { id: `cq${++n}`, from, chat_instance: 'x', data: d, message: msg('x', { from }).message } });
 const say = (text: string, from = U) => h.deliver(msg(text, { from }));
 const toast = () => h.tg.callbacks.at(-1)?.text;
@@ -629,9 +634,23 @@ describe('share, failures and limits', () => {
   });
   it('a second press while the card is being drawn is told to wait and starts nothing', async () => {
     await make();
-    api.fileDelayMs = 80;
     const before = api.starts.length;
-    await Promise.all([press('c:other'), press('c:other')]);
+    // the first press starts the drawing and stops inside file() until released: the drawing is provably in progress
+    let release!: () => void;
+    api.fileGate = new Promise<void>((r) => { release = r; });
+    const first = h.post(pressUpdate('c:other'));
+    await waitUntil(() => api.starts.length - before === 1);
+    // the second press is dispatched while the first is still drawing; it must be told to wait and start nothing.
+    // Its own answer is the next callback (the first press answered before it started the drawing)
+    const answersBefore = h.tg.callbacks.length;
+    await h.post(pressUpdate('c:other'));
+    await waitUntil(() => h.tg.callbacks.length > answersBefore);
+    // from its answer to the busy check there is no I/O, only promise steps: one macrotask lets them finish before the drawing ends
+    await new Promise((r) => setImmediate(r));
+    release();
+    await first;
+    await h.app.drain();
+    api.fileGate = undefined;
     expect(api.starts.length - before).toBe(1);
     expect(h.tg.callbacks.some((c) => c.text === T.rendering)).toBe(true);
   });
