@@ -29,6 +29,7 @@ import { NightHome, NightScene, PlacesCount } from './home/NightHome.tsx';
 import { noteSeenTier } from '../tree/celebration.ts';
 import type { CelebrateTier } from '../tree/tiers.ts';
 import { sfx } from '../audio/sfx.ts';
+import { questionsFor } from '@archajon/shared/quiz';
 
 const TierMoment = lazy(() => import('./home/TierMoment.tsx').then((m) => ({ default: m.TierMoment })));
 const TreeReady = lazy(() => import('./home/TreeReady.tsx').then((m) => ({ default: m.TreeReady })));
@@ -158,10 +159,10 @@ export function Home() {
             <div data-name="home.friend-card" className="flex items-center gap-4 rounded-(--radius-base) bg-surface p-4">
               <BaubleAvatar regName="home.friend-avatar" name={open.displayName} slot={open.slot} size={56} />
               <div className="min-w-0 flex-1">
-                <p data-name="home.friend-score" className="m-0 font-heading text-h4 font-bold tabular-nums">{t('uiOrnFound', { n: open.score })}</p>
-                <p data-name="home.friend-hint" className="m-0 text-sm text-muted">{t('uiOrnFoundHint')}</p>
+                <p data-name="home.friend-score" className="m-0 font-heading text-h4 font-bold tabular-nums">{t('uiOrnFound', { n: open.score, total: questionsFor(data.topic) })}</p>
+                <p data-name="home.friend-hint" className="m-0 text-sm text-muted">{t('uiOrnFoundHint', { total: questionsFor(data.topic) })}</p>
               </div>
-              <Ring name="home.friend-ring" percent={open.score * 10} />
+              <Ring name="home.friend-ring" percent={Math.round((open.score * 100) / questionsFor(data.topic))} />
             </div>
             {open.id !== undefined && <DeleteGuess key={open.id} id={open.id} name={open.displayName} onDeleted={(r) => { setRemoved((x) => [...x.filter((y) => y.id !== r.id), r]); setOpen(null); }} />}
           </>

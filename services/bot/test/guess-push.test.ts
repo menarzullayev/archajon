@@ -8,7 +8,7 @@ const note = (payload: Record<string, unknown>): QueuedNotification => ({ id: 1,
 describe('guess_received push (B3)', () => {
   it('says the score and how many balls the tree has now, in the person\'s language', () => {
     const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'en');
-    expect(r!.text).toBe(t('en', 'nGuessReceived').replace('{score}', '8').replace('{n}', '5'));
+    expect(r!.text).toBe(t('en', 'nGuessReceived').replace('{score}', '8').replace('{total}', '10').replace('{n}', '5'));
     expect(r!.text).toContain('8/10');
     expect(r!.text).toContain('5');
   });
@@ -16,6 +16,11 @@ describe('guess_received push (B3)', () => {
   it('the Uzbek text is the owner\'s wording: score out of 10 and "Archangda endi N ta shar"', () => {
     const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'uz');
     expect(r!.text).toBe("🎄 Do'sting archangga javob berdi: 8/10! Archangda endi 5 ta shar.");
+  });
+
+  it('idea 1: a quick tree says the true total, never a number scaled to 10', () => {
+    expect(render(note({ score: 7, total: 8, count: 2 }), 'https://x.test', 'uz')!.text).toBe("🎄 Do'sting archangga javob berdi: 7/8! Archangda endi 2 ta shar.");
+    expect(render(note({ score: 9, total: 8 }), 'https://x.test', 'uz')!.text).toBe("🎄 Do'sting archangga javob berdi: 8/8!");
   });
 
   it('never carries a name: the answerer stays anonymous', () => {
@@ -39,6 +44,8 @@ describe('guess_received push (B3)', () => {
       expect(t(l, 'nGuessReceived'), l).toContain('{score}');
       expect(t(l, 'nGuessReceived'), l).toContain('{n}');
       expect(t(l, 'nGuessReceivedShort'), l).toContain('{score}');
+      expect(t(l, 'nGuessReceived'), l).toContain('{total}');
+      expect(t(l, 'nGuessReceivedShort'), l).toContain('{total}');
     }
   });
 });

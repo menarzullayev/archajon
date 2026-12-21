@@ -27,3 +27,4 @@ export * from './load-test.js';
 export * from './compat.js';
 export * from './anon-secrets.js';
 export * from './name-suffix.js';
+export * from './quiz.js';

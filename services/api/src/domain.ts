@@ -4,7 +4,7 @@ import { pickLang, t } from '@archajon/shared';
 import type { Sql } from './db.ts';
 
 // followers, students, neighbours: question banks of their own; mixed: any built-in topic; own: the person writes all ten (owner decision 25, 2026-12-19)
-export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'playful', 'mixed', 'own', 'team'] as const;
+export const TREE_TOPICS = ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'playful', 'quick', 'mixed', 'own', 'team'] as const;
 /** A question of the playful bank says "{name}" where the tree's owner is meant (idea 24); the reader gets the name. Isolated in Arabic text, where a Latin or Cyrillic name would move the words around it. */
 export const nameQuestion = (body: string, name: string, lang?: string): string => body.split('{name}').join(lang === 'ar' ? `\u2068${name}\u2069` : name);
 /** Topics without a bank of their own: the questions come from every built-in topic. */
@@ -25,7 +25,7 @@ export async function anonLabel(sql: Sql, userId: number): Promise<string> {
   return t(pickLang(u?.language_code), 'uiAnonName');
 }
 
-export const QUESTIONS_PER_TREE = 10;
+export { QUESTIONS_PER_TREE, QUICK_QUESTIONS, QUICK_TOPIC, optionsFor, questionsFor } from '@archajon/shared';
 export const MAX_CUSTOM_QUESTIONS = 10;   // every question may be the person's own or an edited bank question (owner decisions 25-26)
 
 /** Tree level by number of DISTINCT guessers (guesses are unique per (tree, guesser)). */

@@ -1,6 +1,6 @@
 import type { Hono } from 'hono';
 import { z } from 'zod';
-import { QUESTIONS_PER_TREE } from '../domain.ts';
+import { QUESTIONS_PER_TREE, QUICK_QUESTIONS, optionsFor, questionsFor } from '../domain.ts';
 import { ApiError } from '../errors.ts';
 import { parseBody, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 import { signGuestToken, verifyGuestToken } from '../guest-token.ts';
@@ -18,7 +18,7 @@ import { creditReferral, recordGuessTx } from './trees.ts';
  * - Closed trees refuse both scoring and claims; a claim needs the normal consent and age gate (under 13 saves nothing).
  * The whole feature is off unless GUEST_TOKEN_KEY is set.
  */
-const Answers = z.object({ answers: z.array(z.number().int().min(0).max(3)).length(QUESTIONS_PER_TREE) }).strict();
+const Answers = z.object({ answers: z.array(z.number().int().min(0).max(3)).min(QUICK_QUESTIONS).max(QUESTIONS_PER_TREE) }).strict();
 const ClaimBody = z
   .strictObject({
     token: z.string().min(1).max(64),
@@ -49,11 +49,11 @@ export function registerGuest(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const [t] = await sql<{ title: string; visibility: string }[]>`select title, visibility from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
-    const qs = await sql<{ position: number; body: string; options: string[] }[]>`
-      select tq.position::int as position, q.body, q.options
+    const qs = await sql<{ position: number; body: string; options: string[]; emojis: string[] | null }[]>`
+      select tq.position::int as position, q.body, q.options, q.emojis
       from core.tree_questions tq join core.questions q on q.id = tq.question_id
       where tq.tree_id = ${id} order by tq.position`;
-    return c.json({ treeId: id, title: t.title, questions: qs.map((q) => ({ body: q.body, options: q.options })) });
+    return c.json({ treeId: id, title: t.title, questions: qs.map((q) => ({ body: q.body, options: q.options, emojis: q.emojis })) });
   });
 
   // scores an attempt and issues the token; writes nothing
@@ -64,12 +64,13 @@ export function registerGuest(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     if (!key) throw new ApiError(404, 'NOT_FOUND');
     await limited(`gs:${clientOf(c)}:${id}`, 86400, 3);
     await limited(`gs:all:${id}`, 3600, 300);
-    const [t] = await sql<{ visibility: string }[]>`select visibility from core.trees where id = ${id} and deleted_at is null`;
+    const [t] = await sql<{ visibility: string; topic: string }[]>`select visibility, topic from core.trees where id = ${id} and deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
     const correct = await sql<{ correct_option: number }[]>`
       select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
-    if (correct.length !== QUESTIONS_PER_TREE) throw new ApiError(404, 'NOT_FOUND');
+    if (correct.length !== questionsFor(t.topic)) throw new ApiError(404, 'NOT_FOUND');
+    if (b.answers.length !== correct.length || b.answers.some((a) => a >= optionsFor(t.topic))) throw new ApiError(400, 'INVALID_BODY');
     const score = b.answers.reduce((n, a, i) => n + (a === correct[i]!.correct_option ? 1 : 0), 0);
     const nowS = Math.floor(Date.now() / 1000);
     const token = signGuestToken(key, id, b.answers, nowS);
@@ -95,6 +96,6 @@ export function registerGuest(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       return recordGuessTx(tx, { treeId: v.treeId, uid, answers: v.answers, displayName: b.displayName, hidden });
     });
     await creditReferral(sql, ledger, uid, out.ownerId);
-    return c.json({ treeId: v.treeId, score: out.score, guessCount: out.guessCount }, 201);
+    return c.json({ treeId: v.treeId, score: out.score, total: out.correctAnswers.length, guessCount: out.guessCount }, 201);
   });
 }

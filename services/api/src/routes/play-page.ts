@@ -13,13 +13,13 @@ export const GUEST_BOT = 'archajon_game';
 
 type Strings = { intro: string; submit: string; scoreText: string; save: string; saveNote: string; again: string; tooMany: string; closed: string; notFound: string; loading: string; pick: string; error: string };
 const T: Record<'uz' | 'ru' | 'en' | 'kk' | 'tg' | 'tr' | 'ar', Strings> = {
-  uz: { intro: "Do'stlaring seni qanchalik biladi? 10 savolga javob ber.", submit: 'Yuborish', scoreText: 'Natija: {s}/10', save: 'Telegramga ulab saqlash', saveNote: "Hech narsa so'ramaymiz va saqlamaymiz. Natijang faqat shu yerda ko'rinadi; Telegramga ulansang, archaga osiladi.", again: "Qaytadan o'ynash", tooMany: "Juda ko'p urinish. Keyinroq urinib ko'r.", closed: 'Bu archa hozir yopiq.', notFound: 'Archa topilmadi.', loading: 'Yuklanmoqda…', pick: 'Hamma savollarga javob ber.', error: 'Xatolik yuz berdi.' },
-  ru: { intro: 'Насколько тебя знают друзья? Ответь на 10 вопросов.', submit: 'Отправить', scoreText: 'Результат: {s}/10', save: 'Сохранить в Telegram', saveNote: 'Ничего не спрашиваем и не сохраняем. Результат виден только здесь; подключишь Telegram, и он повиснет на ёлке.', again: 'Сыграть ещё раз', tooMany: 'Слишком много попыток. Попробуй позже.', closed: 'Эта ёлка сейчас закрыта.', notFound: 'Ёлка не найдена.', loading: 'Загрузка…', pick: 'Ответь на все вопросы.', error: 'Что-то пошло не так.' },
-  en: { intro: 'How well do your friends know you? Answer 10 questions.', submit: 'Send', scoreText: 'Score: {s}/10', save: 'Save in Telegram', saveNote: 'We ask for nothing and store nothing. Your result shows only here; connect Telegram and it is hung on the tree.', again: 'Play again', tooMany: 'Too many tries. Try later.', closed: 'This tree is closed.', notFound: 'Tree not found.', loading: 'Loading…', pick: 'Answer every question.', error: 'Something went wrong.' },
-  kk: { intro: 'Достарың сені қаншалықты біледі? 10 сұраққа жауап бер.', submit: 'Жіберу', scoreText: 'Нәтиже: {s}/10', save: 'Telegram-ға байлап сақтау', saveNote: 'Ештеңе сұрамаймыз, ештеңе сақтамаймыз. Нәтижең тек осы жерде көрінеді; Telegram-ға қосылсаң, шыршаға ілінеді.', again: 'Қайта ойнау', tooMany: 'Тым көп әрекет. Кейінірек көр.', closed: 'Бұл шырша жабық.', notFound: 'Шырша табылмады.', loading: 'Жүктелуде…', pick: 'Барлық сұраққа жауап бер.', error: 'Қате шықты.' },
-  tg: { intro: 'Дӯстонат туро чӣ қадар медонанд? Ба 10 савол ҷавоб деҳ.', submit: 'Фиристодан', scoreText: 'Натиҷа: {s}/10', save: 'Бо Telegram нигоҳ доштан', saveNote: 'Мо чизе напурсем ва нигоҳ намедорем. Натиҷаи ту танҳо дар ин ҷо менамояд; ба Telegram пайваст шавӣ, ба арча овезон мешавад.', again: 'Бозии дигар', tooMany: 'Кӯшиши зиёд. Баъдтар кӯшиш кун.', closed: 'Ин арча ҳоло баста аст.', notFound: 'Арча ёфт нашуд.', loading: 'Бор мешавад…', pick: 'Ба ҳамаи саволҳо ҷавоб деҳ.', error: 'Хатогӣ рух дод.' },
-  tr: { intro: 'Arkadaşların seni ne kadar iyi tanıyor? 10 soruya cevap ver.', submit: 'Gönder', scoreText: 'Skor: {s}/10', save: "Telegram'da kaydet", saveNote: "Hiçbir şey sormuyor ve hiçbir şey saklamıyoruz. Sonucun yalnızca burada görünür; Telegram'a bağlanırsan ağaca asılır.", again: 'Tekrar oyna', tooMany: 'Çok fazla deneme. Daha sonra dene.', closed: 'Bu ağaç şu an kapalı.', notFound: 'Ağaç bulunamadı.', loading: 'Yükleniyor…', pick: 'Tüm sorulara cevap ver.', error: 'Bir hata oluştu.' },
-  ar: { intro: 'كم يعرفك أصدقاؤك؟ أجب عن 10 أسئلة.', submit: 'إرسال', scoreText: 'النتيجة: {s}/10', save: 'احفظ في تلغرام', saveNote: 'لا نطلب شيئا ولا نحفظ شيئا. تظهر نتيجتك هنا فقط، وعند ربط تلغرام تُعلّق على الشجرة.', again: 'العب مرة أخرى', tooMany: 'محاولات كثيرة. حاول لاحقا.', closed: 'هذه الشجرة مغلقة الآن.', notFound: 'الشجرة غير موجودة.', loading: 'جار التحميل…', pick: 'أجب عن كل الأسئلة.', error: 'حدث خطأ.' },
+  uz: { intro: "Do'stlaring seni qanchalik biladi? {n} savolga javob ber.", submit: 'Yuborish', scoreText: 'Natija: {s}/{n}', save: 'Telegramga ulab saqlash', saveNote: "Hech narsa so'ramaymiz va saqlamaymiz. Natijang faqat shu yerda ko'rinadi; Telegramga ulansang, archaga osiladi.", again: "Qaytadan o'ynash", tooMany: "Juda ko'p urinish. Keyinroq urinib ko'r.", closed: 'Bu archa hozir yopiq.', notFound: 'Archa topilmadi.', loading: 'Yuklanmoqda…', pick: 'Hamma savollarga javob ber.', error: 'Xatolik yuz berdi.' },
+  ru: { intro: 'Насколько тебя знают друзья? Ответь на {n} вопросов.', submit: 'Отправить', scoreText: 'Результат: {s}/{n}', save: 'Сохранить в Telegram', saveNote: 'Ничего не спрашиваем и не сохраняем. Результат виден только здесь; подключишь Telegram, и он повиснет на ёлке.', again: 'Сыграть ещё раз', tooMany: 'Слишком много попыток. Попробуй позже.', closed: 'Эта ёлка сейчас закрыта.', notFound: 'Ёлка не найдена.', loading: 'Загрузка…', pick: 'Ответь на все вопросы.', error: 'Что-то пошло не так.' },
+  en: { intro: 'How well do your friends know you? Answer {n} questions.', submit: 'Send', scoreText: 'Score: {s}/{n}', save: 'Save in Telegram', saveNote: 'We ask for nothing and store nothing. Your result shows only here; connect Telegram and it is hung on the tree.', again: 'Play again', tooMany: 'Too many tries. Try later.', closed: 'This tree is closed.', notFound: 'Tree not found.', loading: 'Loading…', pick: 'Answer every question.', error: 'Something went wrong.' },
+  kk: { intro: 'Достарың сені қаншалықты біледі? {n} сұраққа жауап бер.', submit: 'Жіберу', scoreText: 'Нәтиже: {s}/{n}', save: 'Telegram-ға байлап сақтау', saveNote: 'Ештеңе сұрамаймыз, ештеңе сақтамаймыз. Нәтижең тек осы жерде көрінеді; Telegram-ға қосылсаң, шыршаға ілінеді.', again: 'Қайта ойнау', tooMany: 'Тым көп әрекет. Кейінірек көр.', closed: 'Бұл шырша жабық.', notFound: 'Шырша табылмады.', loading: 'Жүктелуде…', pick: 'Барлық сұраққа жауап бер.', error: 'Қате шықты.' },
+  tg: { intro: 'Дӯстонат туро чӣ қадар медонанд? Ба {n} савол ҷавоб деҳ.', submit: 'Фиристодан', scoreText: 'Натиҷа: {s}/{n}', save: 'Бо Telegram нигоҳ доштан', saveNote: 'Мо чизе напурсем ва нигоҳ намедорем. Натиҷаи ту танҳо дар ин ҷо менамояд; ба Telegram пайваст шавӣ, ба арча овезон мешавад.', again: 'Бозии дигар', tooMany: 'Кӯшиши зиёд. Баъдтар кӯшиш кун.', closed: 'Ин арча ҳоло баста аст.', notFound: 'Арча ёфт нашуд.', loading: 'Бор мешавад…', pick: 'Ба ҳамаи саволҳо ҷавоб деҳ.', error: 'Хатогӣ рух дод.' },
+  tr: { intro: 'Arkadaşların seni ne kadar iyi tanıyor? {n} soruya cevap ver.', submit: 'Gönder', scoreText: 'Skor: {s}/{n}', save: "Telegram'da kaydet", saveNote: "Hiçbir şey sormuyor ve hiçbir şey saklamıyoruz. Sonucun yalnızca burada görünür; Telegram'a bağlanırsan ağaca asılır.", again: 'Tekrar oyna', tooMany: 'Çok fazla deneme. Daha sonra dene.', closed: 'Bu ağaç şu an kapalı.', notFound: 'Ağaç bulunamadı.', loading: 'Yükleniyor…', pick: 'Tüm sorulara cevap ver.', error: 'Bir hata oluştu.' },
+  ar: { intro: 'كم يعرفك أصدقاؤك؟ أجب عن {n} أسئلة.', submit: 'إرسال', scoreText: 'النتيجة: {s}/{n}', save: 'احفظ في تلغرام', saveNote: 'لا نطلب شيئا ولا نحفظ شيئا. تظهر نتيجتك هنا فقط، وعند ربط تلغرام تُعلّق على الشجرة.', again: 'العب مرة أخرى', tooMany: 'محاولات كثيرة. حاول لاحقا.', closed: 'هذه الشجرة مغلقة الآن.', notFound: 'الشجرة غير موجودة.', loading: 'جار التحميل…', pick: 'أجب عن كل الأسئلة.', error: 'حدث خطأ.' },
 };
 
 const SCRIPT = `
@@ -31,7 +31,7 @@ const pick = (navigator.language || 'uz').slice(0, 2).toLowerCase();
 let lang = LANGS.includes(pick) ? pick : 'uz';
 const app = document.getElementById('app');
 const el = (tag, attrs, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (k === 'text') n.textContent = v; else n.setAttribute(k, v); } for (const k of kids) n.append(k); return n; };
-const say = (k, s) => T[lang][k].replace('{s}', String(s ?? ''));
+const say = (k, s, n) => T[lang][k].replace('{s}', String(s ?? '')).replace('{n}', String(n ?? ''));   // n: the tree's question count (10, or 8 in quick mode)
 function setDir() { document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; }
 function langSelect() {
   const s = el('select', { 'aria-label': 'Language' });
@@ -52,13 +52,13 @@ async function load() {
 }
 async function play(tree) {
   const form = el('form', { 'aria-label': tree.title });
-  form.append(el('h1', { text: tree.title }), el('p', { text: say('intro') }));
+  form.append(el('h1', { text: tree.title }), el('p', { text: say('intro', '', tree.questions.length) }));
   tree.questions.forEach((q, i) => {
     const fs = el('fieldset');
     fs.append(el('legend', { text: (i + 1) + '. ' + q.body }));
     q.options.forEach((opt, j) => {
       const id2 = 'q' + i + '_' + j;
-      fs.append(el('label', { for: id2 }, el('input', { type: 'radio', name: 'q' + i, value: String(j), id: id2 }), document.createTextNode(' ' + opt)));
+      fs.append(el('label', { for: id2 }, el('input', { type: 'radio', name: 'q' + i, value: String(j), id: id2 }), document.createTextNode(' ' + (q.emojis && q.emojis[j] ? q.emojis[j] + ' ' : '') + opt)));
     });
     form.append(fs);
   });
@@ -77,16 +77,16 @@ async function play(tree) {
     if (r.status === 403) return fail('closed');
     if (!r.ok) return (status.textContent = say('error'));
     const res = await r.json();
-    result(res);
+    result(res, answers.length);
   });
   shell(form);
 }
-function result(res) {
+function result(res, total) {
   const again = el('button', { type: 'button', text: say('again') });
   again.addEventListener('click', () => location.reload());
   const tg = 'https://t.me/' + BOT + '?start=p_' + res.token;
   shell(
-    el('h1', { text: say('scoreText', res.score) }),
+    el('h1', { text: say('scoreText', res.score, total) }),
     el('p', { text: T[lang].saveNote }),
     el('a', { href: tg, rel: 'noopener', class: 'btn', text: say('save') }),
     again,

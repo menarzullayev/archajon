@@ -156,7 +156,7 @@ export const Responses = {
   treeSummary: z.object({ treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable() }),
   treeSummaryOwn: z.object({
     treeId, title: z.string(), guessCount: z.number().int(), ownerId: z.number().int(), ownerName: z.string().nullable(),
-    top: z.object({ name: z.string().nullable().describe('The display name already shown on the tree; null when the guesser hid it'), score: z.number().int() }).nullable().describe('Decision 58: the best guesser (best score, then the earliest); null without guesses'),
+    top: z.object({ name: z.string().nullable().describe('The display name already shown on the tree; null when the guesser hid it'), score: z.number().int(), total: z.number().int().describe('Idea 1: the questions the score is out of (10, or 8 on a quick tree)') }).nullable().describe('Decision 58: the best guesser (best score, then the earliest); null without guesses'),
     next: z.object({ level: z.enum(['silver', 'gold', 'diamond']), left: z.number().int() }).nullable().describe('Decision 58: the next level and how many more friends it needs; null at the top level'),
     trees: z.number().int().describe('Idea 43: how many own trees the person has'),
     friends: z.number().int().describe('Idea 43: distinct friends who guessed any of the own trees'),
@@ -232,7 +232,7 @@ export const Responses = {
       /** rewards: pending (claim in Tasks), completed or expired; everything else none */
       actionStatus: z.enum(['none', 'pending', 'completed', 'expired']),
       /** friend_guessed: the guesser's name (their anonymous label when hidden) and score */
-      name: z.string().optional(), score: z.number().int().optional(),
+      name: z.string().optional(), score: z.number().int().optional(), total: z.number().int().optional().describe('friend_guessed: the questions the score is out of (10, or 8 on a quick tree)'),
       treeId: z.string().uuid().optional(),
       /** gift_ready: points; task_ready: tasks ready; tier_up: the new number of places; rank_up: the new rank */
       value: z.number().int().optional(),
@@ -320,15 +320,15 @@ export const OPS: Op[] = [
   { method: 'post', path: '/v1/trees/:id/guess', tag: 'guesses', summary: 'Submit answers; the server scores them. hideName=true: the name is not stored and readers see a localized "Anonim"', auth: 'session', params: { id: 'uuid' }, body: GuessBody, status: 201, response: Responses.guess,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'TREE_CLOSED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED') } },
   { method: 'get', path: '/v1/guest/trees/:id', tag: 'guesses', summary: 'Browser play (idea 31): the questions of a tree without correct answers; 404 unless GUEST_TOKEN_KEY is set', auth: 'none', params: { id: 'uuid' }, status: 200,
-    response: z.object({ treeId: z.string().uuid(), title: z.string(), questions: z.array(z.object({ body: z.string(), options: z.array(z.string()) })) }),
+    response: z.object({ treeId: z.string().uuid(), title: z.string(), questions: z.array(z.object({ body: z.string(), options: z.array(z.string()), emojis: z.array(z.string()).nullable().describe('One emoji per option (playful and quick questions), else null') })) }),
     errors: { ...idErr, ...E(403, 'TREE_CLOSED'), ...E(429, 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/guest/trees/:id/score', tag: 'guesses', summary: 'Browser play (idea 31): scores one attempt and issues a guest token (24 h, one use). Stores nothing; 3 attempts per client and tree a day', auth: 'none', params: { id: 'uuid' },
-    body: z.object({ answers: z.array(z.number().int().min(0).max(3)).length(10) }), status: 200,
+    body: z.object({ answers: z.array(z.number().int().min(0).max(3)).min(8).max(10).describe('One per question of the tree: 10, or 8 on a quick tree (options 0..1)') }), status: 200,
     response: z.object({ treeId: z.string().uuid(), score: z.number().int(), token: z.string(), expiresInSeconds: z.number().int() }),
-    errors: { ...idErr, ...E(403, 'TREE_CLOSED'), ...E(429, 'RATE_LIMITED') } },
+    errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'TREE_CLOSED'), ...E(429, 'RATE_LIMITED') } },
   { method: 'post', path: '/v1/me/guest-claim', tag: 'guesses', summary: 'Connected person saves a guest token\'s answers on the tree (once per token; same rules as a guess; no referral until connected)', auth: 'session',
     body: z.object({ token: z.string(), displayName: z.string().optional(), hideName: z.boolean().optional() }), status: 201,
-    response: z.object({ treeId: z.string().uuid(), score: z.number().int(), guessCount: z.number().int() }),
+    response: z.object({ treeId: z.string().uuid(), score: z.number().int(), total: z.number().int().describe('Idea 1: the questions the score is out of (10, or 8 on a quick tree)'), guessCount: z.number().int() }),
     errors: { ...E(400, 'GUEST_TOKEN_INVALID', 'INVALID_BODY'), ...E(403, 'OWN_TREE', 'TREE_CLOSED'), ...E(404, 'NOT_FOUND'), ...E(409, 'ALREADY_GUESSED', 'GUEST_TOKEN_USED') } },
   { method: 'get', path: '/v1/trees/:id/ornaments', tag: 'guesses', summary: 'Ornaments (guesses) of a tree, best first', auth: 'session', params: { id: 'uuid' }, query: OrnamentsQuery, status: 200, response: Responses.ornaments,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_QUERY'), ...E(404, 'NOT_FOUND') } },

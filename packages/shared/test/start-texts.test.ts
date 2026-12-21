@@ -4,7 +4,7 @@ import { DICTS, LANGS, PLURALS, t, tn, type Key, type Lang } from '../src/index.
 // Decisions 56-63 (MUHOKAMA-2026-12-19.md): the /start texts per state, the menu button names and "How it works". The behaviour is tested in services/bot/test/first-start.test.ts.
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort();
 const NEW: Record<string, string[]> = {
-  startContinueK: ['{n}'], startTreeReady: [], startHasFriends: ['{n}'], startBest: ['{ball}', '{top}'], startNextLevel: ['{level}', '{n}'], startAnonFriend: [], howText: [],
+  startContinueK: ['{n}'], startTreeReady: [], startHasFriends: ['{n}'], startBest: ['{ball}', '{top}', '{total}'], startNextLevel: ['{level}', '{n}'], startAnonFriend: [], howText: [],
 };
 
 describe('decisions 56-63: the new /start texts exist in all 7 languages, really translated, with the right placeholders', () => {
@@ -19,7 +19,7 @@ describe('decisions 56-63: the new /start texts exist in all 7 languages, really
   it('the uz source is the decision text, word for word', () => {
     expect(t('uz', 'startContinueK').replace('{n}', '4')).toBe("✍️ Archang deyarli tayyor: yana 4 ta savol qoldi. Tugatsang, do'stlaringga yubora olasan.");
     expect(t('uz', 'startTreeReady')).toBe("🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor.");
-    expect(`${t('uz', 'startHasFriends').replace('{n}', '7')} ${t('uz', 'startBest').replace('{top}', 'Jasur').replace('{ball}', '8')} ${t('uz', 'startNextLevel').replace('{n}', '3').replace('{level}', t('uz', 'uiLevelGold'))}`)
+    expect(`${t('uz', 'startHasFriends').replace('{n}', '7')} ${t('uz', 'startBest').replace('{top}', 'Jasur').replace('{ball}', '8').replace('{total}', '10')} ${t('uz', 'startNextLevel').replace('{n}', '3').replace('{level}', t('uz', 'uiLevelGold'))}`)
       .toBe("🎄 Archangda 7 ta shar! Seni eng yaxshi bilgan: Jasur (8/10). Yana 3 ta do'st — va archang Oltin bo'ladi.");
     expect(t('uz', 'startAnonFriend')).toBe("anonim do'st");
   });

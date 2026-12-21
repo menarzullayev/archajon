@@ -22,7 +22,7 @@ export function registerGroupGameInternal(app: Hono<AppEnv>, deps: Deps): void {
   };
 
   // One question per round, in the order of `userIds` (the person each round is about). A person with a tree is asked one of their own tree's questions
-  // (the answers stay secret: only the text and the four options leave); everyone else, and anyone whose tree questions ran out, gets a random question of the bank in `lang`.
+  // (the answers stay secret: only the text and the four options leave; quick questions, with two, are never used); everyone else, and anyone whose tree questions ran out, gets a random question of the bank in `lang`.
   // No question repeats inside one game.
   app.post('/internal/group-game/questions', async (c) => {
     const b = await body(c, GroupGameQuestionsBody);
@@ -32,10 +32,10 @@ export function registerGroupGameInternal(app: Hono<AppEnv>, deps: Deps): void {
       const [own] = await sql<Q[]>`
         select q.id, q.body, q.options from core.trees t
           join core.tree_questions tq on tq.tree_id = t.id join core.questions q on q.id = tq.question_id
-         where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null and not t.removed_by_moderation and q.active and q.id <> all(${used}::int[])
+         where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null and not t.removed_by_moderation and q.active and q.topic <> 'quick' and q.id <> all(${used}::int[])
          order by random() limit 1`;
       const q = own ?? (await sql<Q[]>`
-        select id, body, options from core.questions where active and author_id is null and lang = ${b.lang} and id <> all(${used}::int[])
+        select id, body, options from core.questions where active and author_id is null and lang = ${b.lang} and topic <> 'quick' and id <> all(${used}::int[])
           and (emojis is null or exists (select 1 from core.users where id = ${uid})) order by random() limit 1`)[0];
       if (!q) throw new ApiError(503, 'NOT_CONFIGURED');
       used.push(q.id);

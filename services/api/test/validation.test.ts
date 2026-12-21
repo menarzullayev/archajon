@@ -67,7 +67,7 @@ describe('request bodies', () => {
     const guess = o('post /v1/trees/:id/guess'), letters = o('post /v1/trees/:id/letters'), tree = o('post /v1/trees');
     const g = VALID_BODY['post /v1/trees/:id/guess'] as { answers: number[]; displayName: string };
     const code = async (op: Op, body: unknown) => (await send(op, { body })).json?.error;
-    expect(await code(guess, { ...g, answers: g.answers.slice(1) })).toBe('INVALID_BODY');          // 9 answers
+    expect(await code(guess, { ...g, answers: g.answers.slice(3) })).toBe('INVALID_BODY');          // 7 answers (a quick tree has 8, the rest 10: the count per tree is checked when scored)
     expect(await code(guess, { ...g, answers: [...g.answers, 0] })).toBe('INVALID_BODY');           // 11 answers
     expect(await code(guess, { ...g, answers: g.answers.map(() => 4) })).toBe('INVALID_BODY');      // option 4
     expect(await code(guess, { ...g, answers: g.answers.map(() => -1) })).toBe('INVALID_BODY');

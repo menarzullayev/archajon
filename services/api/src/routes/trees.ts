@@ -4,6 +4,7 @@ import type postgres from 'postgres';
 import type { Sql } from '../db.ts';
 import {
   HIDDEN_NAME, LANGS, MAX_CUSTOM_QUESTIONS, MAX_LIST_LIMIT, MAX_ORNAMENTS_IN_TREE_VIEW, PERSONAL_TOPICS, QUESTIONS_PER_TREE,
+  QUICK_QUESTIONS, QUICK_TOPIC, optionsFor, questionsFor,
   TREE_TOPICS, VISIBILITIES, ANY_TOPIC, anonLabel, emit, levelFor, nameQuestion,
 } from '../domain.ts';
 import { ApiError } from '../errors.ts';
@@ -25,8 +26,10 @@ export const CreateTree = z
     title: z.string().trim().min(1).max(32),
     topic: z.enum(PERSONAL_TOPICS),
     visibility: z.enum(VISIBILITIES).optional(),
-    questions: z.array(z.union([QuestionRef, CustomQuestion])).length(QUESTIONS_PER_TREE),
+    questions: z.array(z.union([QuestionRef, CustomQuestion])).min(QUICK_QUESTIONS).max(QUESTIONS_PER_TREE),
   })
+  // idea 1: a quick tree has 8 bank questions (two options each), every other tree 10
+  .refine((t) => t.questions.length === questionsFor(t.topic) && (t.topic !== QUICK_TOPIC || t.questions.every((q) => 'questionId' in q)))
   .refine((t) => t.questions.filter((q) => 'body' in q).length <= MAX_CUSTOM_QUESTIONS)
   .refine((t) => {
     const ids = t.questions.flatMap((q) => ('questionId' in q ? [q.questionId] : []));
@@ -48,7 +51,7 @@ export const QuestionsQuery = z.object({
 /** hideName: the guess keeps the guesser's id but every reader sees "Anonim" instead of a name; the name is then not needed and not stored. */
 export const GuessBody = z
   .strictObject({
-    answers: z.array(option).length(QUESTIONS_PER_TREE),
+    answers: z.array(option).min(QUICK_QUESTIONS).max(QUESTIONS_PER_TREE),   // one per question of the tree: checked against it when scored
     displayName: z.string().trim().min(1).max(32).optional(),
     hideName: z.boolean().optional(),
   })
@@ -100,14 +103,15 @@ export interface GuessRecord { treeId: string; uid: number; answers: number[]; d
 export async function recordGuessTx(tx: postgres.TransactionSql, g: GuessRecord) {
   const { treeId: id, uid, answers, displayName, hidden } = g;
   // Row lock serialises guesses per tree so the level is computed from every committed guess.
-  const [t] = await tx<{ owner_id: number; visibility: string; level: string }[]>`select owner_id, visibility, level from core.trees where id = ${id} and deleted_at is null for update`;
+  const [t] = await tx<{ owner_id: number; visibility: string; level: string; topic: string }[]>`select owner_id, visibility, level, topic from core.trees where id = ${id} and deleted_at is null for update`;
   if (!t) throw new ApiError(404, 'NOT_FOUND');
   if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
   if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
 
   const correct = await tx<{ correct_option: number }[]>`
     select correct_option::int as correct_option from core.tree_questions where tree_id = ${id} order by position`;
-  if (correct.length !== QUESTIONS_PER_TREE) throw new ApiError(404, 'NOT_FOUND');
+  if (correct.length !== questionsFor(t.topic)) throw new ApiError(404, 'NOT_FOUND');
+  if (answers.length !== correct.length || answers.some((a) => a >= optionsFor(t.topic))) throw new ApiError(400, 'INVALID_BODY');
   const correctAnswers = correct.map((r) => r.correct_option);
   const score = answers.reduce((n, a, i) => n + (a === correctAnswers[i] ? 1 : 0), 0);
 
@@ -139,7 +143,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     // ARCHA.64 request: restricted questions are not offered in the person's country (answer stats are shown to admins only)
     const rows = await sql<{ id: number; body: string; options: string[]; emojis: string[] | null }[]>`
       select id, body, options, emojis from core.questions
-      where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql``}
+      where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql`and topic <> ${QUICK_TOPIC}`}
         and not core.is_restricted('question', id::text, ${me?.country_code ?? '*'})
       order by random() limit ${q.limit}`;
     return c.json({ questions: rows.map((r) => ({ ...r, body: nameQuestion(r.body, me?.first_name ?? '', lang) })) });
@@ -166,8 +170,12 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
 
       if (refs.length > 0) {
         // only built-in, active questions: another user's custom question must not be referenced
-        const ok = await tx<{ id: number }[]>`select id from core.questions where id in ${tx(refs)} and author_id is null and active`;
+        // a quick tree takes quick questions only, every other tree none of them (two options against four)
+        const ok = await tx<{ id: number; n: number }[]>`
+          select id, jsonb_array_length(options)::int as n from core.questions where id in ${tx(refs)} and author_id is null and active and (topic = ${QUICK_TOPIC}) = ${b.topic === QUICK_TOPIC}`;
         if (ok.length !== refs.length) throw new ApiError(400, 'UNKNOWN_QUESTION');
+        const n = new Map(ok.map((r) => [r.id, r.n]));
+        if (b.questions.some((q) => 'questionId' in q && q.correct >= n.get(q.questionId)!)) throw new ApiError(400, 'INVALID_BODY');
       }
       const [me] = await tx<{ language_code: string }[]>`select language_code from core.users where id = ${uid}`;
       const rows: { tree_id: string; position: number; question_id: number; correct_option: number }[] = [];

@@ -77,7 +77,7 @@ export function Guess() {
     const hasTree = me.data?.hasTree === true;
     const mine = () => navigate(hasTree ? '/home' : '/create', { replace: true });
     return (
-      <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={mine}>{t(hasTree ? 'uiOfferGoMine' : 'uiMakeMine')}</Button>}
+      <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score, total: answers.length })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={mine}>{t(hasTree ? 'uiOfferGoMine' : 'uiMakeMine')}</Button>}
         art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden data-name="guess-result.score" className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/10</p></div>}>
         <GuessOfferCard owner={owner} hasTree={hasTree} />
         <div className="flex flex-wrap items-center justify-center gap-2">

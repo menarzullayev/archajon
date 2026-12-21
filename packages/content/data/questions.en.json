@@ -5628,5 +5628,317 @@
    "🎬",
    "🤹"
   ]
+ },
+ {
+  "id": "quick-en-001",
+  "topic": "quick",
+  "body": "What does {name} drink in the morning?",
+  "options": [
+   "Tea",
+   "Coffee"
+  ],
+  "emojis": [
+   "🍵",
+   "☕"
+  ]
+ },
+ {
+  "id": "quick-en-002",
+  "topic": "quick",
+  "body": "Which season does {name} love more?",
+  "options": [
+   "Summer",
+   "Winter"
+  ],
+  "emojis": [
+   "☀️",
+   "❄️"
+  ]
+ },
+ {
+  "id": "quick-en-003",
+  "topic": "quick",
+  "body": "Which pet would {name} keep at home?",
+  "options": [
+   "A cat",
+   "A dog"
+  ],
+  "emojis": [
+   "🐈",
+   "🐕"
+  ]
+ },
+ {
+  "id": "quick-en-004",
+  "topic": "quick",
+  "body": "When is {name} most awake?",
+  "options": [
+   "Early morning",
+   "Late at night"
+  ],
+  "emojis": [
+   "🌅",
+   "🦉"
+  ]
+ },
+ {
+  "id": "quick-en-005",
+  "topic": "quick",
+  "body": "Where would {name} spend a holiday?",
+  "options": [
+   "By the sea",
+   "In the mountains"
+  ],
+  "emojis": [
+   "🏖️",
+   "🏔️"
+  ]
+ },
+ {
+  "id": "quick-en-006",
+  "topic": "quick",
+  "body": "Which treat does {name} pick?",
+  "options": [
+   "Chocolate",
+   "Ice cream"
+  ],
+  "emojis": [
+   "🍫",
+   "🍦"
+  ]
+ },
+ {
+  "id": "quick-en-007",
+  "topic": "quick",
+  "body": "Where does {name} watch films?",
+  "options": [
+   "On the sofa at home",
+   "At the cinema"
+  ],
+  "emojis": [
+   "🛋️",
+   "🎬"
+  ]
+ },
+ {
+  "id": "quick-en-008",
+  "topic": "quick",
+  "body": "What does {name} pick for dinner?",
+  "options": [
+   "Plov",
+   "Pizza"
+  ],
+  "emojis": [
+   "🍚",
+   "🍕"
+  ]
+ },
+ {
+  "id": "quick-en-009",
+  "topic": "quick",
+  "body": "How does {name} send messages?",
+  "options": [
+   "Voice notes",
+   "Text"
+  ],
+  "emojis": [
+   "🎙️",
+   "💬"
+  ]
+ },
+ {
+  "id": "quick-en-010",
+  "topic": "quick",
+  "body": "How does {name} take a long trip?",
+  "options": [
+   "By plane",
+   "By train"
+  ],
+  "emojis": [
+   "✈️",
+   "🚆"
+  ]
+ },
+ {
+  "id": "quick-en-011",
+  "topic": "quick",
+  "body": "What does {name} do at a wedding?",
+  "options": [
+   "Dances",
+   "Chats at the table"
+  ],
+  "emojis": [
+   "💃",
+   "🗣️"
+  ]
+ },
+ {
+  "id": "quick-en-012",
+  "topic": "quick",
+  "body": "How does {name} spend a free evening?",
+  "options": [
+   "Reading a book",
+   "Watching a series"
+  ],
+  "emojis": [
+   "📖",
+   "📺"
+  ]
+ },
+ {
+  "id": "quick-en-013",
+  "topic": "quick",
+  "body": "Where does {name} dream of living?",
+  "options": [
+   "In a big city",
+   "In a village"
+  ],
+  "emojis": [
+   "🏙️",
+   "🏡"
+  ]
+ },
+ {
+  "id": "quick-en-014",
+  "topic": "quick",
+  "body": "What weather does {name} like on a day off?",
+  "options": [
+   "Rainy",
+   "Sunny"
+  ],
+  "emojis": [
+   "🌧️",
+   "🌞"
+  ]
+ },
+ {
+  "id": "quick-en-015",
+  "topic": "quick",
+  "body": "Which taste does {name} choose?",
+  "options": [
+   "Sweet",
+   "Salty"
+  ],
+  "emojis": [
+   "🍰",
+   "🍟"
+  ]
+ },
+ {
+  "id": "quick-en-016",
+  "topic": "quick",
+  "body": "How does {name} like to talk?",
+  "options": [
+   "On the phone",
+   "Face to face"
+  ],
+  "emojis": [
+   "📞",
+   "🤝"
+  ]
+ },
+ {
+  "id": "quick-en-017",
+  "topic": "quick",
+  "body": "Which game does {name} pick?",
+  "options": [
+   "Football",
+   "Chess"
+  ],
+  "emojis": [
+   "⚽",
+   "♟️"
+  ]
+ },
+ {
+  "id": "quick-en-018",
+  "topic": "quick",
+  "body": "Where does {name} eat more often?",
+  "options": [
+   "Cooks at home",
+   "At a café"
+  ],
+  "emojis": [
+   "🍳",
+   "🍽️"
+  ]
+ },
+ {
+  "id": "quick-en-019",
+  "topic": "quick",
+  "body": "Which gift makes {name} happier?",
+  "options": [
+   "Flowers",
+   "A surprise box"
+  ],
+  "emojis": [
+   "💐",
+   "🎁"
+  ]
+ },
+ {
+  "id": "quick-en-020",
+  "topic": "quick",
+  "body": "How does {name} listen to music?",
+  "options": [
+   "Loud on a speaker",
+   "In headphones"
+  ],
+  "emojis": [
+   "🔊",
+   "🎧"
+  ]
+ },
+ {
+  "id": "quick-en-021",
+  "topic": "quick",
+  "body": "How does {name} get ready for a trip?",
+  "options": [
+   "Everything planned",
+   "On a whim"
+  ],
+  "emojis": [
+   "📋",
+   "🎲"
+  ]
+ },
+ {
+  "id": "quick-en-022",
+  "topic": "quick",
+  "body": "Which photos does {name} take most?",
+  "options": [
+   "Selfies",
+   "Landscapes"
+  ],
+  "emojis": [
+   "🤳",
+   "🌄"
+  ]
+ },
+ {
+  "id": "quick-en-023",
+  "topic": "quick",
+  "body": "How does {name} celebrate a birthday?",
+  "options": [
+   "A big party",
+   "With close people"
+  ],
+  "emojis": [
+   "🎉",
+   "🕯️"
+  ]
+ },
+ {
+  "id": "quick-en-024",
+  "topic": "quick",
+  "body": "What does {name} pick in summer?",
+  "options": [
+   "Watermelon",
+   "Melon"
+  ],
+  "emojis": [
+   "🍉",
+   "🍈"
+  ]
  }
 ]

@@ -273,7 +273,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
           className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-xs font-extrabold text-ink backdrop-blur-md disabled:cursor-default">
           <Icon name="sparkles" size={15} className="text-accent-text" />{t('uiSampleCta')}
         </button>
-        <Button key={hint} name="night-home.create-button" variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{draftAnswered == null ? t('uiHomeCreate') : t('uiHomeContinue', { n: draftAnswered })}</Button>
+        <Button key={hint} name="night-home.create-button" variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{draftAnswered == null ? t('uiHomeCreate') : t('uiHomeContinue', { n: draftAnswered, total: 10 })}</Button>
         <ul data-name="night-home.promises" className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
           {([['time', 'uiPromiseTime'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
             <li key={k} data-name="night-home.promise" className="inline-flex list-none items-center gap-1 whitespace-nowrap">

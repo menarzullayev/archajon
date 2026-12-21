@@ -6673,5 +6673,317 @@
    "🎬",
    "🤹"
   ]
+ },
+ {
+  "id": "quick-uz-001",
+  "topic": "quick",
+  "body": "{name} ertalab nima ichadi?",
+  "options": [
+   "Choy",
+   "Kofe"
+  ],
+  "emojis": [
+   "🍵",
+   "☕"
+  ]
+ },
+ {
+  "id": "quick-uz-002",
+  "topic": "quick",
+  "body": "{name} yilning qaysi faslini yaxshi ko'radi?",
+  "options": [
+   "Yoz",
+   "Qish"
+  ],
+  "emojis": [
+   "☀️",
+   "❄️"
+  ]
+ },
+ {
+  "id": "quick-uz-003",
+  "topic": "quick",
+  "body": "{name} uyda qaysi birini boqadi?",
+  "options": [
+   "Mushuk",
+   "It"
+  ],
+  "emojis": [
+   "🐈",
+   "🐕"
+  ]
+ },
+ {
+  "id": "quick-uz-004",
+  "topic": "quick",
+  "body": "{name} qachon eng tetik bo'ladi?",
+  "options": [
+   "Erta tongda",
+   "Yarim tunda"
+  ],
+  "emojis": [
+   "🌅",
+   "🦉"
+  ]
+ },
+ {
+  "id": "quick-uz-005",
+  "topic": "quick",
+  "body": "{name} ta'tilni qayerda o'tkazadi?",
+  "options": [
+   "Dengiz bo'yida",
+   "Tog'da"
+  ],
+  "emojis": [
+   "🏖️",
+   "🏔️"
+  ]
+ },
+ {
+  "id": "quick-uz-006",
+  "topic": "quick",
+  "body": "{name} qaysi shirinlikni tanlaydi?",
+  "options": [
+   "Shokolad",
+   "Muzqaymoq"
+  ],
+  "emojis": [
+   "🍫",
+   "🍦"
+  ]
+ },
+ {
+  "id": "quick-uz-007",
+  "topic": "quick",
+  "body": "{name} kinoni qayerda ko'radi?",
+  "options": [
+   "Uyda, divanda",
+   "Kinoteatrda"
+  ],
+  "emojis": [
+   "🛋️",
+   "🎬"
+  ]
+ },
+ {
+  "id": "quick-uz-008",
+  "topic": "quick",
+  "body": "{name} kechki ovqatga nimani tanlaydi?",
+  "options": [
+   "Osh",
+   "Pitsa"
+  ],
+  "emojis": [
+   "🍚",
+   "🍕"
+  ]
+ },
+ {
+  "id": "quick-uz-009",
+  "topic": "quick",
+  "body": "{name} xabarni qanday yuboradi?",
+  "options": [
+   "Ovozli xabar",
+   "Matn"
+  ],
+  "emojis": [
+   "🎙️",
+   "💬"
+  ]
+ },
+ {
+  "id": "quick-uz-010",
+  "topic": "quick",
+  "body": "{name} uzoq yo'lga nima bilan chiqadi?",
+  "options": [
+   "Samolyotda",
+   "Poyezdda"
+  ],
+  "emojis": [
+   "✈️",
+   "🚆"
+  ]
+ },
+ {
+  "id": "quick-uz-011",
+  "topic": "quick",
+  "body": "To'yda {name} nima qiladi?",
+  "options": [
+   "Raqsga tushadi",
+   "Stolda suhbatlashadi"
+  ],
+  "emojis": [
+   "💃",
+   "🗣️"
+  ]
+ },
+ {
+  "id": "quick-uz-012",
+  "topic": "quick",
+  "body": "{name} bo'sh kechani qanday o'tkazadi?",
+  "options": [
+   "Kitob o'qiydi",
+   "Serial ko'radi"
+  ],
+  "emojis": [
+   "📖",
+   "📺"
+  ]
+ },
+ {
+  "id": "quick-uz-013",
+  "topic": "quick",
+  "body": "{name} qayerda yashashni orzu qiladi?",
+  "options": [
+   "Katta shaharda",
+   "Qishloqda"
+  ],
+  "emojis": [
+   "🏙️",
+   "🏡"
+  ]
+ },
+ {
+  "id": "quick-uz-014",
+  "topic": "quick",
+  "body": "{name} dam olish kuni qanday havoni yoqtiradi?",
+  "options": [
+   "Yomg'irli",
+   "Quyoshli"
+  ],
+  "emojis": [
+   "🌧️",
+   "🌞"
+  ]
+ },
+ {
+  "id": "quick-uz-015",
+  "topic": "quick",
+  "body": "{name} qaysi ta'mni tanlaydi?",
+  "options": [
+   "Shirin",
+   "Sho'r"
+  ],
+  "emojis": [
+   "🍰",
+   "🍟"
+  ]
+ },
+ {
+  "id": "quick-uz-016",
+  "topic": "quick",
+  "body": "{name} qanday gaplashishni yoqtiradi?",
+  "options": [
+   "Telefonda",
+   "Yuzma-yuz"
+  ],
+  "emojis": [
+   "📞",
+   "🤝"
+  ]
+ },
+ {
+  "id": "quick-uz-017",
+  "topic": "quick",
+  "body": "{name} qaysi o'yinni tanlaydi?",
+  "options": [
+   "Futbol",
+   "Shaxmat"
+  ],
+  "emojis": [
+   "⚽",
+   "♟️"
+  ]
+ },
+ {
+  "id": "quick-uz-018",
+  "topic": "quick",
+  "body": "{name} ko'proq qayerda ovqatlanadi?",
+  "options": [
+   "Uyda pishiradi",
+   "Kafeda"
+  ],
+  "emojis": [
+   "🍳",
+   "🍽️"
+  ]
+ },
+ {
+  "id": "quick-uz-019",
+  "topic": "quick",
+  "body": "{name} qaysi sovg'aga ko'proq quvonadi?",
+  "options": [
+   "Gulga",
+   "Sirli qutiga"
+  ],
+  "emojis": [
+   "💐",
+   "🎁"
+  ]
+ },
+ {
+  "id": "quick-uz-020",
+  "topic": "quick",
+  "body": "{name} musiqani qanday tinglaydi?",
+  "options": [
+   "Karnayda baland",
+   "Quloqchinda"
+  ],
+  "emojis": [
+   "🔊",
+   "🎧"
+  ]
+ },
+ {
+  "id": "quick-uz-021",
+  "topic": "quick",
+  "body": "{name} safarga qanday tayyorlanadi?",
+  "options": [
+   "Hammasi rejali",
+   "Bir zumda, rejasiz"
+  ],
+  "emojis": [
+   "📋",
+   "🎲"
+  ]
+ },
+ {
+  "id": "quick-uz-022",
+  "topic": "quick",
+  "body": "{name} telefonida qaysi rasmlar ko'p?",
+  "options": [
+   "Selfi",
+   "Manzara"
+  ],
+  "emojis": [
+   "🤳",
+   "🌄"
+  ]
+ },
+ {
+  "id": "quick-uz-023",
+  "topic": "quick",
+  "body": "{name} tug'ilgan kunini qanday nishonlaydi?",
+  "options": [
+   "Katta bazm",
+   "Yaqinlar davrasida"
+  ],
+  "emojis": [
+   "🎉",
+   "🕯️"
+  ]
+ },
+ {
+  "id": "quick-uz-024",
+  "topic": "quick",
+  "body": "{name} yozda qaysi birini tanlaydi?",
+  "options": [
+   "Tarvuz",
+   "Qovun"
+  ],
+  "emojis": [
+   "🍉",
+   "🍈"
+  ]
  }
 ]

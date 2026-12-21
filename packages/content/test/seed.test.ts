@@ -38,7 +38,7 @@ describe('seed against real PostgreSQL', () => {
 
     const [{ bad }] = (await db.sql`
       select count(*)::int as bad from core.questions
-      where author_id is not null or not active or jsonb_array_length(options) <> 4
+      where author_id is not null or not active or jsonb_array_length(options) <> case when topic = 'quick' then 2 else 4 end
          or char_length(body) not between 5 and 200 or lang !~ '^[a-z]{2,3}$'`) as unknown as [{ bad: number }];
     expect(bad).toBe(0);
 

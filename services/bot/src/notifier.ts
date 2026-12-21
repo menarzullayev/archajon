@@ -57,13 +57,14 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
       return { text: t(l, 'nGiftReceived'), buttons: [...open(t(l, 'btnOpen')), ...(order ? [[{ text: t(l, 'btnGiftReply'), callbackData: `gr:${order}` }]] : [])] };
     }
     case 'gift_reply': return { text: t(l, 'nGiftReply').replace('{text}', [...String(p['body'] ?? '')].slice(0, 200).join('')), buttons: open(t(l, 'btnOpen')) };   // decision 53: the receiver's answer, shown to the sender
-    // B3: the score out of 10 and the balls on the tree; no name (the answerer stays anonymous). An older push has no count.
+    // B3: the score out of the tree's questions (10, 8 on a quick tree; an older push has no total: 10) and the balls on the tree; no name (the answerer stays anonymous). An older push has no count.
     case 'guess_received': {
-      const score = Math.max(0, Math.min(10, Math.trunc(Number(p['score'])) || 0));
+      const total = Math.max(1, Math.min(10, Math.trunc(Number(p['total'])) || 10));
+      const score = Math.max(0, Math.min(total, Math.trunc(Number(p['score'])) || 0));
       const count = Math.trunc(Number(p['count']));
       const text = Number.isFinite(count) && count > 0
-        ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{n}', String(count))
-        : t(l, 'nGuessReceivedShort').replace('{score}', String(score));
+        ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{total}', String(total)).replace('{n}', String(count))
+        : t(l, 'nGuessReceivedShort').replace('{score}', String(score)).replace('{total}', String(total));
       return { text, buttons: open(t(l, 'btnOpen')) };
     }
     // ARCHA.28: the friend (a named answerer) made their first tree; the button opens that tree to be answered. Only named answers reach here.
