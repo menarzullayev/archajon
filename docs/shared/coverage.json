@@ -1124,14 +1124,14 @@
           "status": "ok",
           "evidence": [
             "grep:packages/shared/src/errors.ts::readonly i18n: Key",
-            "grep:packages/shared/src/i18n/uz.ts::errNotFound"
+            "grep:packages/shared/src/i18n/errors/uz.ts::errNotFound"
           ]
         },
         "producer": {
           "status": "ok",
           "evidence": [
-            "grep:packages/shared/src/i18n/ru.ts::errNotFound",
-            "grep:packages/shared/src/i18n/en.ts::errNotFound"
+            "grep:packages/shared/src/i18n/errors/ru.ts::errNotFound",
+            "grep:packages/shared/src/i18n/errors/en.ts::errNotFound"
           ]
         },
         "consumer": {
