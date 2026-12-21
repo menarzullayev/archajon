@@ -104,6 +104,9 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
   app.post('/v1/trees', async (c) => {
     const uid = c.get('userId');
     const b = await parseBody(c, CreateTree);
+    // B4 item 4: a country may switch tree creation off (blocked, or limited)
+    const [allowed] = await sql<{ ok: boolean }[]>`select core.feature_allowed(${uid}, 'create_tree') as ok`;
+    if (!allowed?.ok) throw new ApiError(403, 'FEATURE_BLOCKED');
     const refs = b.questions.flatMap((q) => ('questionId' in q ? [q.questionId] : []));
 
     const id = await sql.begin(async (tx) => {
@@ -227,6 +230,8 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       const [t] = await tx<{ owner_id: number; visibility: string; level: string }[]>`select owner_id, visibility, level from core.trees where id = ${id} and deleted_at is null for update`;
       if (!t) throw new ApiError(404, 'NOT_FOUND');
       if (t.owner_id === uid) throw new ApiError(403, 'OWN_TREE');
+      const [canAnswer] = await tx<{ ok: boolean }[]>`select core.feature_allowed(${uid}, 'answer') as ok`;
+      if (!canAnswer?.ok) throw new ApiError(403, 'FEATURE_BLOCKED');
       if (t.visibility === 'closed') throw new ApiError(403, 'TREE_CLOSED');
 
       const correct = await tx<{ correct_option: number }[]>`
