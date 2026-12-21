@@ -30,6 +30,8 @@ export const views = {
   santaGroup: (l: Lang, botLink: string, code: string): View => ({ text: t(l, 'santaGroup'), buttons: [[{ text: t(l, 'btnSantaJoin'), url: `${botLink}?start=santa_${code}`, style: 'primary' }]] }),
   /** `/start santa_<code>` in private: the invitation and the Mini App button that joins the room. */
   santaJoin: (l: Lang, open: OpenFn, code: string): View => ({ text: t(l, 'santaJoin'), buttons: [[open(t(l, 'btnSantaJoin'), `santa_${code}`)]] }),
+  /** idea 31: the guest's result, saved after the normal consent and age steps in the Mini App (the token travels in the start parameter) */
+  guestSave: (l: Lang, open: OpenFn, token: string): View => ({ text: t(l, 'guestIntro'), buttons: [[open(t(l, 'btnGuestSave'), `p_${token}`)]] }),
   /** /sovga in private: what Qorbobo is and how to start it (the Mini App button). */
   santaPrivate: (l: Lang, open: OpenFn): View => ({ text: t(l, 'santaPrivate'), buttons: [[open(t(l, 'btnSantaOpen'))]] }),
   /** /archa */

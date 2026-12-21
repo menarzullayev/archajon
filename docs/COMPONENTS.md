@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 64 |
+| screen | 65 |
 | sheet | 20 |
-| button | 234 |
+| button | 236 |
 | link | 9 |
-| input | 53 |
+| input | 55 |
 | switch | 9 |
 | tab | 1 |
-| text | 677 |
+| text | 679 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1386** |
+| **total** | **1393** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -748,6 +748,13 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-review.section` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReviewTitle |
 | `guess-review.title` | text | apps/miniapp/src/screens/GuessExtras.tsx | uiReviewTitle |
 | `guess-review.wrong-icon` | image | apps/miniapp/src/screens/GuessExtras.tsx |  |
+| `guest.claim.hint` | text | apps/miniapp/src/screens/GuestClaim.tsx |  |
+| `guest.claim.screen` | screen | apps/miniapp/src/screens/GuestClaim.tsx |  |
+| `guest.claim.title` | text | apps/miniapp/src/screens/GuestClaim.tsx |  |
+| `guest.hide` | input | apps/miniapp/src/screens/GuestClaim.tsx |  |
+| `guest.name` | input | apps/miniapp/src/screens/GuestClaim.tsx |  |
+| `guest.open-tree` | button | apps/miniapp/src/screens/GuestClaim.tsx | btnGuestSave |
+| `guest.save` | button | apps/miniapp/src/screens/GuestClaim.tsx | guestSave |
 | `help.actions` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.bot-help-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpOpenBot |
 | `help.faq` | text | apps/miniapp/src/screens/Account.tsx |  |

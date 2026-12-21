@@ -100,4 +100,18 @@ describe('guest play', () => {
       expect((await call(off, 'GET', `/v1/guest/trees/${treeId}`, { headers: IP })).status).toBe(404);
     } finally { await off.close(); }
   });
+  it('the browser page: strict CSP with a nonce, no framework, the script parses, and it is 404 when the key is unset', async () => {
+    const r = await env.app.request(`/play/${treeId}`, { headers: IP });
+    expect(r.status).toBe(200);
+    const csp = r.headers.get('content-security-policy') ?? '';
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toMatch(/script-src 'nonce-[^']+'/);
+    expect(csp).not.toContain('unsafe-inline');
+    const html = await r.text();
+    const script = /<script nonce="[^"]+">([\s\S]*?)<\/script>/.exec(html)![1]!;
+    expect(() => new Function(script)).not.toThrow();
+    expect(script).not.toContain('innerHTML');
+    const off = await makeEnv({});
+    try { expect((await off.app.request(`/play/${treeId}`)).status).toBe(404); } finally { await off.close(); }
+  });
 });

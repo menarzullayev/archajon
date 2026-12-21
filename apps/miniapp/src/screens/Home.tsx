@@ -4,6 +4,7 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBalance, useDaily, useExperiments, useGate, useMe, useMyTree, useStats } from '../api/hooks.ts';
 import { useBoot } from '../boot.tsx';
 import { parseTreeParam } from '../flows/guess.ts';
+import { parseGuestParam } from '../flows/guest.ts';
 import { parseCompatParam } from '../flows/compat.ts';
 import { parseGroupParam } from '../flows/secrets.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -56,7 +57,9 @@ export function Home() {
   const compatTest = parseCompatParam(launch.startParam);
   // Kim bu? (B2): `g_<chatId>` from the bot's group button opens that group's secrets
   const groupChat = parseGroupParam(launch.startParam);
-  const compatPath = compatTest ? `/compat/${compatTest}` : launch.startParam === 'moslik' ? '/compat' : groupChat ? `/groups/${groupChat}/secrets` : null;
+  // idea 31: a browser guest's result (p_<token>) is saved here, after the gate above (terms, privacy, age) has opened
+  const guestToken = parseGuestParam(launch.startParam);
+  const compatPath = compatTest ? `/compat/${compatTest}` : launch.startParam === 'moslik' ? '/compat' : groupChat ? `/groups/${groupChat}/secrets` : guestToken ? `/guest-claim/${guestToken}` : null;
   useEffect(() => { if (compatPath) navigate(compatPath, { replace: true }); }, [compatPath, navigate]);
   const daily = useDaily(ready && gateOpen && !tree.error);
   const balance = useBalance(ready && gateOpen && !tree.error);

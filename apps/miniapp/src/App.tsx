@@ -32,6 +32,7 @@ const LinkLetterMine = page(() => import('./screens/LinkLetter.tsx').then((m) =>
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
 const CompatList = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatList })));
 const CompatTest = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatTest })));
+const GuestClaim = page(() => import('./screens/GuestClaim.tsx').then((m) => ({ default: m.GuestClaim })));
 const GroupSecrets = page(() => import('./screens/Secrets.tsx').then((m) => ({ default: m.GroupSecrets })));
 const LetterView = page(() => import('./screens/letters/LetterView.tsx').then((m) => ({ default: m.LetterView })));
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
@@ -70,6 +71,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/letters', element: <Letters /> },
       { path: '/compat', element: <CompatList /> },
       { path: '/compat/:id', element: <CompatTest /> },
+      { path: '/guest-claim/:token', element: <GuestClaim /> },
       { path: '/groups/:chatId/secrets', element: <GroupSecrets /> },
       { path: '/letters/link/new', element: <LinkLetterWrite /> },
       { path: '/letters/link', element: <LinkLetterMine /> },
