@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '@hono/node-server';
-import { Bot } from 'grammy';
+import { Bot, InputFile } from 'grammy';
 import postgres from 'postgres';
 import { createApp } from './app.js';
 import { createBot } from './bot.js';
@@ -55,7 +55,7 @@ installFatalHandlers('bot');
 const menuApi = httpApi(env.API_URL, env.INTERNAL_HMAC_KEY);
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton,
   menuButton: async (userId, lang) => { const tree = await menuApi.getTreeByOwner(userId).catch(() => null); await tg.setMenuButton(userId, t(lang, tree ? 'menuButton' : 'menuButtonNew'), links.miniApp(env.PUBLIC_BASE_URL)); }, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
-const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
+const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, picture: { fetch: (uid, jobId) => httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY).file(uid, jobId), send: async (chatId, bytes, caption) => { await botApi.sendPhoto(chatId, new InputFile(bytes, 'archa.png'), { caption }); } }, log: (m) => console.log(`[notifier] ${m}`), isOff: (id) => state.get(id).then((s) => s.notifyOff), langOf: (id) => state.get(id).then((s) => s.lang) });
 notifier.start();
 groupGame.start();
 createPayWorker({

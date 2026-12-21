@@ -5,6 +5,8 @@ export const en: Record<Key, string> = {
   ...errorsEn,
   nGuessReceivedShort: "🎄 A friend answered your tree: {score}/{total}!",
   nYourTurn: '🎄 {name} made their own tree! Your turn to answer it.', btnYourTurn: '🎯 Answer',
+  nResultPicture: '🎄 Your tree is updated with your friends on it. The best are at the top.',
+  resultAnon: 'Anonymous',
   btnGuestSave: '🎄 Save my result',
   guestIntro: 'Your result will hang on the tree. Now your name.',
   guestTitle: 'Save your result',

@@ -2,6 +2,7 @@ import { Composition } from 'remotion';
 import { CARD_CLIP, CARD_DEFAULTS, CARD_DESIGNS_DEFAULTS, CARD_DESIGNS_SHEET, CARD_FONTS, CARD_PREVIEW, CARD_FONTS_DEFAULTS, CARD_STILL, DEFAULT_PROPS, GREETING } from './brand.js';
 import { Card, CardDesigns, CardFonts, CardPreview, CardVideo } from './Card.js';
 import { Greeting } from './Greeting.js';
+import { RESULT_PICTURE_DEFAULTS, ResultPicture } from './ResultPicture.js';
 
 export const Root = () => (
   <>
@@ -19,5 +20,6 @@ export const Root = () => (
     <Composition id={CARD_PREVIEW.id} component={CardPreview} width={CARD_PREVIEW.width} height={CARD_PREVIEW.height} fps={CARD_PREVIEW.fps} durationInFrames={CARD_PREVIEW.durationInFrames} defaultProps={CARD_DEFAULTS} />
     <Composition id={CARD_DESIGNS_SHEET.id} component={CardDesigns} width={CARD_DESIGNS_SHEET.width} height={CARD_DESIGNS_SHEET.height} fps={CARD_DESIGNS_SHEET.fps} durationInFrames={CARD_DESIGNS_SHEET.durationInFrames} defaultProps={CARD_DESIGNS_DEFAULTS} />
     <Composition id={CARD_FONTS.id} component={CardFonts} width={CARD_FONTS.width} height={CARD_FONTS.height} fps={CARD_FONTS.fps} durationInFrames={CARD_FONTS.durationInFrames} defaultProps={CARD_FONTS_DEFAULTS} />
+    <Composition id="ResultPicture" component={ResultPicture} width={1080} height={1350} fps={30} durationInFrames={1} defaultProps={RESULT_PICTURE_DEFAULTS} />
   </>
 );

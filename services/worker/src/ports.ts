@@ -32,10 +32,17 @@ export interface CardPort {
   /** A PNG of the 12 designs with their numbers (no words: one picture for every language). */
   designs(req: CardDesignsRequest): Promise<void>;
 }
+// idea 2+3: the owner's result picture (a PNG from Remotion's ResultPicture composition) and the numbers it draws (names already resolved, hidden ones as the label)
+export interface ResultSnapshot { title: string; lang: string; total: number; url: string; ornaments: Array<{ name: string; score: number }> }
+export interface ResultSource { snapshot(treeId: string): Promise<ResultSnapshot | null> }
+export interface PicturePort { render(req: ResultSnapshot & { outPath: string }): Promise<void> }
 export interface Ports {
   llm: LlmPort;
   image: ImagePort;
   video: VideoPort;
   greeting: GreetingPort;
   card: CardPort;
+  /** optional so that the existing fakes and deployments without them still work; a result_picture job fails permanently without them */
+  picture?: PicturePort;
+  results?: ResultSource;
 }

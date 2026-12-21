@@ -7,7 +7,7 @@ export const EventSchemas = {
   'guess.submitted.v1': z.object({ treeId: z.string().uuid(), ownerId: z.number().int(), guesserId: z.number().int(), score: z.number().int().min(0).max(10) }),
   'points.changed.v1': z.object({ userId: z.number().int(), delta: z.number().int(), balance: z.number().int().min(0), reason: z.string() }),
   'payment.paid.v1': z.object({ userId: z.number().int(), kind: z.enum(['points_pack', 'subscription', 'item']), stars: z.number().int().positive(), chargeId: z.string() }),
-  'job.requested.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), kind: z.enum(['ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_designs', 'card_preview', 'card_portrait']) }),
+  'job.requested.v1': z.object({ jobId: z.string().uuid(), userId: z.number().int(), kind: z.enum(['ai_image', 'ai_video', 'greeting_video', 'poem', 'card_image', 'card_video', 'card_wish', 'card_fonts', 'card_designs', 'card_preview', 'card_portrait', 'result_picture']) }),
   'user.deletion_requested.v1': z.object({ userId: z.number().int() }),
   'user.deleted.v1': z.object({ userId: z.number().int() }),
   'gift.paid.v1': z.object({ orderId: z.string().uuid(), treeId: z.string().uuid(), senderId: z.number().int(), ownerId: z.number().int(), giftId: z.string(), stars: z.number().int().positive() }),

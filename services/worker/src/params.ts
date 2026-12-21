@@ -38,6 +38,8 @@ export const ParamSchemas = {
   card_fonts: z.strictObject({ name: Name, design: z.enum(CARD_DESIGN_IDS), language: Language }),
   /** decision 82: the 12-design preview sheet; no params (the designs and their prices are the constants of the shared package) */
   card_designs: z.strictObject({}),
+  /** idea 2+3: the owner's picture of one tree (the worker reads its numbers; no names in the job) */
+  result_picture: z.strictObject({ treeId: z.string().uuid() }),
 } as const;
 
 export type JobKind = keyof typeof ParamSchemas;

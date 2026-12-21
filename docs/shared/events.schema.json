@@ -173,7 +173,8 @@
           "card_fonts",
           "card_designs",
           "card_preview",
-          "card_portrait"
+          "card_portrait",
+          "result_picture"
         ]
       }
     },

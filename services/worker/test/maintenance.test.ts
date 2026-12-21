@@ -38,9 +38,13 @@ describe('outbox reactions', () => {
     expect(calls[1]!.sql).toContain('deleted_at is null');
     expect(calls[1]!.sql).toContain('core.tree_questions');   // idea 1: the score is out of the tree's own question count
     expect(calls[2]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9, total: 8, count: 4 }), `guess:${ID}:8`]);
-    expect(calls[3]).toMatchObject({ schema: 'jobs', params: [ID] });   // ARCHA.61: the kind is read first (a card job sends no push)
-    expect(calls[4]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
-    expect(calls[5]!.params).toEqual([ID, ID, 8, 'star', 50]);
+    // idea 2+3: the owner's picture of the tree is queued in a 5-minute window, unless the friend-answer switch mutes it
+    expect(calls[3]!.params).toEqual([7, 'result_picture']);
+    expect(calls[4]!.sql).toContain('jobs.enqueue');
+    expect(calls[4]!.params).toEqual([7, 'result_picture', JSON.stringify({ treeId: ID }), `rp:${ID}:${Math.floor(Date.now() / (5 * 60_000))}`]);
+    expect(calls[5]).toMatchObject({ schema: 'jobs', params: [ID] });   // ARCHA.61: the kind is read first (a card job sends no push)
+    expect(calls[6]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
+    expect(calls[7]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.filter((c) => c.schema !== 'jobs').every((c) => c.schema === 'core')).toBe(true);
   });
   it('a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused', async () => {

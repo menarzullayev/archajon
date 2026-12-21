@@ -21,6 +21,8 @@ export interface OutboxDeps {
 /** A job ended failed: give the points back (exactly once: the spend key is the ledger's idempotency key), tell the user, tell the owner. */
 async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => Promise<Record<string, unknown>[]>, j: { jobId: string; userId: number }, d: OutboxDeps): Promise<void> {
   const [job] = await q('jobs', 'select kind, spend_key from jobs.jobs where id = $1', [j.jobId]);
+  // idea 2+3: a failed result picture is not an alert and has nothing to refund (no spend key); the queue retries it
+  if (job?.['kind'] === 'result_picture') return;
   const spendKey = job?.['spend_key'] ? String(job['spend_key']) : null;
   let refunded: { credited: number } | null = null;
   let refundNote = spendKey ? 'qaytarish kutilmoqda' : "to'lov olinmagan";
@@ -81,10 +83,18 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
       // idea 1: the score is out of the tree's own question count (10, or 8 on a quick tree)
       const [cnt] = await q('core', 'select count(*)::int as n, (select count(*)::int from core.tree_questions where tree_id = $1::uuid) as total from core.guesses where tree_id = $1::uuid and deleted_at is null', [g.treeId]);
       await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score, total: Number(cnt?.['total'] ?? 10), count: Number(cnt?.['n'] ?? 0) }), `guess:${g.treeId}:${g.guesserId}`]);
+      // idea 2+3: the owner's picture of the tree, one job per tree per 5-minute window (a burst of answers shares one picture); muted with the friend-answer switch
+      const [mute] = await q('core', 'select core.push_muted($1::bigint, $2, false) as m', [g.ownerId, 'result_picture']);
+      if (mute?.['m'] !== true) await q('core', 'select job_id from jobs.enqueue($1, $2, $3::text::jsonb, $4, null, gen_random_uuid())', [g.ownerId, 'result_picture', JSON.stringify({ treeId: g.treeId }), `rp:${g.treeId}:${Math.floor(Date.now() / (5 * 60_000))}`]);
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
       if (!j.ok) return jobFailed(q, j, deps);
       const [row] = await q('jobs', 'select kind from jobs.jobs where id = $1', [j.jobId]);
+      // idea 2+3: the owner's result picture is a push of its own (a failed one: see jobFailed)
+      if (String(row?.['kind'] ?? '') === 'result_picture') {
+        await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [j.userId, 'result_picture', JSON.stringify({ jobId: j.jobId }), `rp-push:${j.jobId}`]);
+        return;
+      }
       if (String(row?.['kind'] ?? '').startsWith('card_')) return;   // ARCHA.61: a card job is answered in the chat by the bot, no extra "order ready" push
       await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4, true)', [j.userId, 'job_done', JSON.stringify({ jobId: j.jobId, ok: j.ok }), `job:${j.jobId}`]);
     } else if (source === 'ledger' && e.topic === 'payment.paid.v1') {

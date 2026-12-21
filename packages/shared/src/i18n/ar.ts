@@ -5,6 +5,8 @@ export const ar: Record<Key, string> = {
   ...errorsAr,
   nGuessReceivedShort: "🎄 أجاب صديق على شجرتك: {score}/{total}!",
   nYourTurn: '🎄 {name} صنع شجرته الخاصة! دورك الآن للإجابة.', btnYourTurn: '🎯 أجب',
+  nResultPicture: '🎄 تم تحديث شجرتك وعليها أصدقاؤك. الأفضل في الأعلى.',
+  resultAnon: 'مجهول',
   btnGuestSave: '🎄 احفظ نتيجتي',
   guestIntro: 'ستُعلّق نتيجتك على الشجرة. الآن اسمك.',
   guestTitle: 'احفظ نتيجتك',

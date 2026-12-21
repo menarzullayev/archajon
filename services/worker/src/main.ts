@@ -15,6 +15,8 @@ import { httpLedgerCredit, httpLedgerRefund } from './rewards.js';
 import { createScheduler, pgMaintenance } from './scheduler.js';
 import type { ImagePort, LlmPort, Ports, VideoPort } from './ports.js';
 import { AI_KINDS, availability, reportAvailability } from './kind-availability.js';
+import { remotionPicture } from './render.js';
+import { resultSource } from './result-source.js';
 
 const env = loadEnv(process.env);
 const config = toConfig(env);
@@ -59,6 +61,9 @@ const janitorTimer = setInterval(janitor, 3600_000);
 
 runner.start();
 const maintenance = pgMaintenance(config.maintenanceUrls, sql, (url) => postgres(url, { max: 1 }));
+// idea 2+3: the owner's result picture (job kind result_picture): the PNG renderer and the numbers it draws, read through the core role
+ports.picture = remotionPicture({ browserExecutable: env.CHROME_EXECUTABLE });
+ports.results = resultSource(maintenance);
 const scheduler = createScheduler({ sql, port: maintenance, workerId: config.workerId, log, mediaDir: config.mediaDir, ring, botToken: env.BOT_TOKEN, ownerChatId: env.OWNER_CHAT_ID, credit: env.INTERNAL_HMAC_KEY ? httpLedgerCredit(env.LEDGER_URL, env.INTERNAL_HMAC_KEY) : undefined, engine });
 scheduler.start();
 // events that need a reaction in another schema: account deletion cascade, guess/job notifications, paid gifts
