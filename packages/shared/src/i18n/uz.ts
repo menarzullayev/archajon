@@ -3,7 +3,7 @@ export const uz = {
   nGuessReceivedShort: "🎄 Do'sting archangga javob berdi: {score}/10!",
   nYourTurn: "🎄 {name} o'z archasini yasadi! Endi navbat sende, unga javob ber.", btnYourTurn: '🎯 Javob berish',
   btnGuestSave: '🎄 Natijani saqlash',
-  guestIntro: "Brauzerda o'ynagan natijang shu yerda saqlanadi va archangga osiladi. Endi ismingni so'raymiz.",
+  guestIntro: "Natijang archangga osiladi. Endi ismingni so'raymiz.",
   guestTitle: 'Natijangni saqlash',
   guestNameLabel: "Isming (archada ko'rinadi)",
   guestHide: 'Ismimni yashir',

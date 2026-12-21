@@ -6,7 +6,7 @@ export const kk: Record<Key, string> = {
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/10!",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.', btnYourTurn: '🎯 Жауап беру',
   btnGuestSave: '🎄 Нәтижені сақтау',
-  guestIntro: 'Браузерде ойнаған нәтижең осы жерде сақталып, шыршаға ілінеді. Енді атыңды сұраймыз.',
+  guestIntro: 'Нәтижең шыршаға ілінеді. Енді атыңды сұраймыз.',
   guestTitle: 'Нәтижеңді сақтау',
   guestNameLabel: 'Атың (шыршада көрінеді)',
   guestHide: 'Атымды жасыру',

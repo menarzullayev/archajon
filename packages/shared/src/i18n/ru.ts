@@ -4,7 +4,7 @@ export const ru: Record<Key, string> = {
   nGuessReceivedShort: "🎄 Друг ответил на твою ёлку: {score}/10!",
   nYourTurn: '🎄 У {name} теперь тоже есть ёлка! Твоя очередь ответить.', btnYourTurn: '🎯 Ответить',
   btnGuestSave: '🎄 Сохранить результат',
-  guestIntro: 'Твой результат из браузера сохранится здесь и повиснет на ёлке. Сейчас спросим имя.',
+  guestIntro: 'Результат повиснет на ёлке. Сейчас спросим имя.',
   guestTitle: 'Сохраним результат',
   guestNameLabel: 'Твоё имя (видно на ёлке)',
   guestHide: 'Скрыть моё имя',

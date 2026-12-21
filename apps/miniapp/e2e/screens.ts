@@ -174,6 +174,8 @@ export const MORE_SCREENS: ShotScreen[] = [
     await byName(p, 'santa.room-open').waitFor(); } },
   { name: 'compat-list', open: deepLink('moslik', '[data-name="compat.row"]', { 'GET /v1/compat': { json: { tests: [{ id: ROOM_ID, state: 'done', score: 80, isInviter: true, createdAt: '2026-12-20T09:00:00Z' }, { id: TREE_ID, state: 'invited', score: null, isInviter: true, createdAt: '2026-12-20T09:00:00Z' }] } } }) },
   { name: 'compat-question', open: deepLink(`moslik_${TREE_ID}`, '[data-name="compat.question"]', { [`GET /v1/compat/${TREE_ID}`]: { json: { ...COMPAT, id: TREE_ID } } }) },
+  // idea 31: the claim screen after the browser play (the token is a shape-valid placeholder; nothing is sent until the button)
+  { name: 'guest-claim', open: deepLink(`p_${'A'.repeat(59)}`, '[data-name="guest.save"]', {}) },
   { name: 'compat-result', open: deepLink(`moslik_${TREE_ID}`, '[data-name="compat.result"]', { [`GET /v1/compat/${TREE_ID}`]: { json: { ...COMPAT, id: TREE_ID, state: 'done', score: 80, labels: ['same', 'same', 'close', 'apart'] } } }) },
   { name: 'group-secrets', open: async (p) => { await deepLink('g_-100123', '[data-name="secrets.card"]', { 'GET /v1/groups/-100123/secrets': { json: SECRETS }, 'GET /v1/groups/-100123/members': { json: { members: [{ id: 8, name: LONG_NAME }, { id: 9, name: 'Dilnoza' }] } } })(p); await byName(p, 'secrets.guess-button').click(); await byName(p, 'secrets.pick-member').first().waitFor(); } },
   { name: 'letters-no-tree', open: noTreeLetters },

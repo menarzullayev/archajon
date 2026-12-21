@@ -4,7 +4,7 @@ export const en: Record<Key, string> = {
   nGuessReceivedShort: "🎄 A friend answered your tree: {score}/10!",
   nYourTurn: '🎄 {name} made their own tree! Your turn to answer it.', btnYourTurn: '🎯 Answer',
   btnGuestSave: '🎄 Save my result',
-  guestIntro: 'Your result from the browser is saved here and hung on the tree. Now we ask for your name.',
+  guestIntro: 'Your result will hang on the tree. Now your name.',
   guestTitle: 'Save your result',
   guestNameLabel: 'Your name (shown on the tree)',
   guestHide: 'Hide my name',
