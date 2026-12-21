@@ -43,6 +43,7 @@ const Create = page(() => loadCreate().then((m) => ({ default: m.Create })));
 if (typeof window !== 'undefined') window.setTimeout(() => { void loadCreate().catch(() => {}); }, 2500);
 const TreeSettings = page(() => import('./screens/TreeSettings.tsx').then((m) => ({ default: m.TreeSettings })));
 const Workshop = page(() => import('./screens/Workshop.tsx').then((m) => ({ default: m.Workshop })));
+const Devices = page(() => import('./screens/Devices.tsx').then((m) => ({ default: m.Devices })));
 const SantaList = page(() => import('./screens/Santa.tsx').then((m) => ({ default: m.SantaList })));
 const SantaRoom = page(() => import('./screens/Santa.tsx').then((m) => ({ default: m.SantaRoom })));
 
@@ -63,6 +64,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/store', element: <Store /> },
       { path: '/tree/settings', element: <TreeSettings /> },
       { path: '/workshop', element: <Workshop /> },
+      { path: '/devices', element: <Devices /> },
       { path: '/qorbobo', element: <SantaList /> },
       { path: '/qorbobo/:id', element: <SantaRoom /> },
       { path: '/letters', element: <Letters /> },

@@ -160,6 +160,7 @@ erDiagram
     timestamptz issued_at
     timestamptz expires_at
     timestamptz revoked_at
+    text platform
   }
   CORE_USER_BANS {
     bigserial id PK
@@ -808,6 +809,13 @@ erDiagram
     text item_key PK
     timestamptz read_at
   }
+  CORE_FRIEND_REQUESTS {
+    bigint from_user PK,FK
+    bigint to_user PK,FK
+    text status
+    timestamptz created_at
+    timestamptz responded_at
+  }
   CORE_USERS ||--o{ CORE_USERS : "referrer_id"
   CORE_COUNTRIES ||--o{ CORE_USERS : "country_code"
   CORE_ADMIN_AREAS ||--o{ CORE_USERS : "region"
@@ -935,3 +943,5 @@ erDiagram
   CORE_TREE_GIFTS ||--o{ CORE_GIFT_REPLIES : "gift_id"
   CORE_USERS ||--o{ CORE_GIFT_REPLIES : "author_id"
   CORE_USERS ||--o{ CORE_INBOX_READS : "user_id"
+  CORE_USERS ||--o{ CORE_FRIEND_REQUESTS : "from_user"
+  CORE_USERS ||--o{ CORE_FRIEND_REQUESTS : "to_user"

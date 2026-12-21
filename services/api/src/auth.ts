@@ -100,22 +100,23 @@ export function normalizeLang(code: string | undefined): string {
 
 const b64 = (b: Buffer | string) => Buffer.from(b).toString('base64url');
 
-export function signSession(uid: number, nowMs: number, ttlSeconds: number, key: string): string {
+/** `jti`: the id of the core.user_sessions row of this sign-in (tokens without one, issued before the Qurilmalar list, keep working until they expire). */
+export function signSession(uid: number, nowMs: number, ttlSeconds: number, key: string, jti?: string): string {
   const iat = Math.floor(nowMs / 1000);
-  const body = b64(JSON.stringify({ uid, iat, exp: iat + ttlSeconds }));
+  const body = b64(JSON.stringify({ uid, iat, exp: iat + ttlSeconds, ...(jti ? { jti } : {}) }));
   return `${body}.${b64(hmac(key, body))}`;
 }
 
-const SessionPayload = z.object({ uid: z.number().int().positive(), iat: z.number().int(), exp: z.number().int() });
+const SessionPayload = z.object({ uid: z.number().int().positive(), iat: z.number().int(), exp: z.number().int(), jti: z.uuid().optional() });
 
 /** Returns the user id and issue time (seconds) or null for any malformed, forged or expired token. */
-export function verifySessionToken(token: string, nowMs: number, key: string): { uid: number; iat: number } | null {
+export function verifySessionToken(token: string, nowMs: number, key: string): { uid: number; iat: number; jti: string | null } | null {
   const parts = token.split('.');
   if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
   if (!safeEqual(b64(hmac(key, parts[0])), parts[1])) return null;
   try {
     const p = SessionPayload.parse(JSON.parse(Buffer.from(parts[0], 'base64url').toString('utf8')));
-    return Math.floor(nowMs / 1000) < p.exp ? { uid: p.uid, iat: p.iat } : null;
+    return Math.floor(nowMs / 1000) < p.exp ? { uid: p.uid, iat: p.iat, jti: p.jti ?? null } : null;
   } catch {
     return null;
   }

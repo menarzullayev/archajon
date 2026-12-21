@@ -1,6 +1,20 @@
 import type { Key } from './uz.js';
 
 export const ru: Record<Key, string> = {
+  errSessionNotTracked: "Этот сеанс не отслеживается. Войди заново и попробуй ещё раз.",
+  uiDevicesTitle: "Устройства",
+  uiDevicesHint: "Здесь видны устройства, на которых открыт Archajon. Незнакомое можно завершить.",
+  uiDevicesCurrent: "Это устройство",
+  uiDevicesRevokeOthers: "Выйти на других устройствах",
+  uiDevicesRevoked: "Вышли на {n} устройствах.",
+  uiDevicesEmpty: "Активных сеансов не найдено.",
+  uiDevicesOpen: "Устройства",
+  uiPlatformIos: "Устройство iOS",
+  uiPlatformAndroid: "Устройство на Android",
+  uiPlatformTdesktop: "Telegram на компьютере",
+  uiPlatformMacos: "Мак",
+  uiPlatformWeb: "Браузер",
+  uiPlatformOther: "Другое устройство",
   errCountryBlocked: "В этой стране приложение пока не работает.",
   errCountryLimited: "В этой стране покупки за Stars недоступны.",
   errAgePurchase: "Для покупки тебе пока не хватает возраста.",

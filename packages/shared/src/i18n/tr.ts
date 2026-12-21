@@ -1,6 +1,20 @@
 import type { Key } from './uz.js';
 
 export const tr: Record<Key, string> = {
+  errSessionNotTracked: "Bu oturum takip edilmiyor. Yeniden giriş yapıp tekrar dene.",
+  uiDevicesTitle: "Cihazlar",
+  uiDevicesHint: "Archajon'a giriş yaptığın cihazlar. Tanımadığın bir cihaz varsa oturumunu kapat.",
+  uiDevicesCurrent: "Bu cihaz",
+  uiDevicesRevokeOthers: "Diğer cihazlardan çıkış yap",
+  uiDevicesRevoked: "{n} cihazdan çıkış yapıldı.",
+  uiDevicesEmpty: "Etkin oturum yok.",
+  uiDevicesOpen: "Cihazlar",
+  uiPlatformIos: "iOS cihazı",
+  uiPlatformAndroid: "Android cihazı",
+  uiPlatformTdesktop: "Bilgisayardaki Telegram",
+  uiPlatformMacos: "Mac bilgisayar",
+  uiPlatformWeb: "Tarayıcı",
+  uiPlatformOther: "Diğer cihaz",
   errCountryBlocked: "Uygulama bu ülkede şimdilik kullanılamıyor.",
   errCountryLimited: "Bu ülkede Stars ile satın alma kullanılamıyor.",
   errAgePurchase: "Satın alma için yaşın yeterli değil.",

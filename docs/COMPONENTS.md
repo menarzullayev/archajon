@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 61 |
+| screen | 62 |
 | sheet | 20 |
-| button | 228 |
+| button | 230 |
 | link | 9 |
 | input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 634 |
+| text | 640 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1334** |
+| **total** | **1343** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -570,6 +570,14 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `data.export-send-button` | button | apps/miniapp/src/screens/Account.tsx | uiExportSendButton |
 | `data.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `data.title` | text | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
+| `devices.current` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesCurrent |
+| `devices.empty` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesEmpty |
+| `devices.hint` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesHint |
+| `devices.item` | text | apps/miniapp/src/screens/Devices.tsx |  |
+| `devices.list` | text | apps/miniapp/src/screens/Devices.tsx |  |
+| `devices.revoke-others` | button | apps/miniapp/src/screens/Devices.tsx | uiDevicesRevokeOthers |
+| `devices.screen` | screen | apps/miniapp/src/screens/Devices.tsx |  |
+| `devices.title` | text | apps/miniapp/src/screens/Devices.tsx | uiDevicesTitle |
 | `error.art` | image | apps/miniapp/src/ui/States.tsx |  |
 | `error.footer` | text | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `error.help-button` | button | apps/miniapp/src/ui/States.tsx | uiErrorHelp |
@@ -1070,6 +1078,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `send.to-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiRecipientId |
 | `settings.bot-messages-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `settings.bot-messages-title` | text | apps/miniapp/src/screens/Account.tsx | uiBotMessagesTitle |
+| `settings.devices-row` | button | apps/miniapp/src/screens/Account.tsx | uiDevicesOpen |
 | `settings.hide-photo-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiHidePhotoHint |
 | `settings.hide-photo-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiHidePhotoTitle |
 | `settings.hide-photo-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |

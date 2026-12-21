@@ -3,6 +3,20 @@ import type { Key } from './uz.js';
 // Tajik (Cyrillic). Full parity with uz/ru/en: no fallback spread. Tajik nouns stay singular after numerals, so "{n} тӯб" needs no plural forms.
 // AI-written: a native speaker still has to read it (packages/content/REVIEW.md, "Open items for the native editor").
 export const tg: Record<Key, string> = {
+  errSessionNotTracked: "Ин сеанс дар рӯйхат нест. Бори дигар ворид шавед ва кӯшиш кунед.",
+  uiDevicesTitle: "Дастгоҳҳо",
+  uiDevicesHint: "Дастгоҳҳое, ки шумо ба Archajon ворид шудаед. Дастгоҳи ношиносро баровардан мумкин аст.",
+  uiDevicesCurrent: "Ин дастгоҳ",
+  uiDevicesRevokeOthers: "Аз дастгоҳҳои дигар баромадан",
+  uiDevicesRevoked: "Аз {n} дастгоҳ баромада шуд.",
+  uiDevicesEmpty: "Сеанси фаъол ёфт нашуд.",
+  uiDevicesOpen: "Дастгоҳҳо",
+  uiPlatformIos: "Дастгоҳи iOS",
+  uiPlatformAndroid: "Дастгоҳи Андроид",
+  uiPlatformTdesktop: "Телеграм дар компютер",
+  uiPlatformMacos: "Мак компютер",
+  uiPlatformWeb: "Браузер",
+  uiPlatformOther: "Дастгоҳи дигар",
   errCountryBlocked: "Дар ин кишвар барнома фаъол нест.",
   errCountryLimited: "Дар ин кишвар харид бо Stars дастрас нест.",
   errAgePurchase: "Барои харид синну соли ту намерасад.",

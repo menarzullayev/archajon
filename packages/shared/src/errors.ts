@@ -20,6 +20,14 @@ export const ERRORS = {
   PROMO_INVALID: e(404, 'errPromoInvalid', 'ledger', 'api'),
   PROMO_EXHAUSTED: e(409, 'errPromoUnavailable', 'ledger', 'api'),
   PROMO_REGION: e(403, 'errPromoUnavailable', 'ledger', 'api'),
+  SELF_REQUEST: e(422, 'errInvalid', 'api'),
+  REQUEST_COOLDOWN: e(409, 'errConflict', 'api'),
+  SELF_BLOCK: e(422, 'errInvalid', 'api'),
+  TOO_MANY_LINKS: e(429, 'errRateLimited', 'api'),
+  TEAM_LIMIT: e(429, 'errRateLimited', 'api'),
+  TOO_MANY_INVITES: e(429, 'errRateLimited', 'api'),
+  OWNER_CANNOT_LEAVE: e(409, 'errConflict', 'api'),
+  USE_LEAVE: e(422, 'errInvalid', 'api'),
   EARN_LIMIT: e(429, 'errDailyLimit', 'ledger', 'api'),
   TRANSFER_DAILY_LIMIT: e(429, 'errDailyLimit', 'ledger', 'api'),
   // decision 92 A: gift links (AJ018-AJ021)
@@ -61,6 +69,8 @@ export const ERRORS = {
   RATE_LIMITED: e(429, 'errRateLimited', 'api'),
   // G17 country policy and the purchase age (services/api/src/policy.ts)
   COUNTRY_BLOCKED: e(403, 'errCountryBlocked', 'api'),
+  // Qurilmalar: a token from before the list cannot say which sign-in is this one
+  SESSION_NOT_TRACKED: e(409, 'errSessionNotTracked', 'api'),
   COUNTRY_LIMITED: e(403, 'errCountryLimited', 'api'),
   AGE_PURCHASE: e(403, 'errAgePurchase', 'api'),
   // Qorbobo (Secret Santa): a room's own answers; the draw's refusals have their own texts (uiSanta*), the rest share errSantaRoom

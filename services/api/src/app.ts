@@ -11,6 +11,9 @@ import { dbCall } from './db-errors.ts';
 import { ApiError } from './errors.ts';
 import { assertGate, consentedSql } from './gate.ts';
 import { policyRefusal, type CountryMode } from './policy.ts';
+import { platformOf } from './devices.ts';
+import { registerDevices } from './routes/devices.ts';
+import { randomUUID } from 'node:crypto';
 import { daysToNewYear, playersReader, shownPlayers } from './public-stats.ts';
 import { featureReader } from './features.ts';
 import { guardLedger, maintenanceReader } from './maintenance.ts';
@@ -32,6 +35,7 @@ import { registerDaily } from './routes/daily.ts';
 import { registerInbox } from './routes/inbox.ts';
 import { registerConsent } from './routes/consent.ts';
 import { registerContentReports } from './routes/content-reports.ts';
+import { registerSocial } from './routes/social.ts';
 import { registerJobs } from './routes/jobs.ts';
 import { registerLanding } from './routes/landing.ts';
 import { registerLegal } from './routes/legal.ts';
@@ -183,7 +187,13 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // ARCHA.62 B5: the referral point is no longer paid for opening the app; it is paid when the newcomer creates a tree or guesses on the inviter's tree (routes/trees.ts)
 
     if (!result.restricted) await trackSafe(sql, config.ANON_PEPPER, user.id, 'miniapp_opened', {});
-    const token = signSession(user.id, now(), config.SESSION_TTL_SECONDS, config.SESSION_KEY);
+    // Qurilmalar: every sign-in is a session row with the client's platform (initData carries none: the User-Agent decides, best effort)
+    const issuedMs = now();
+    const jti = randomUUID();
+    const platform = platformOf(c.req.header('user-agent'));
+    await sql`insert into core.user_sessions(jti, user_id, issued_at, expires_at, platform) values (${jti}::uuid, ${user.id}, to_timestamp(${issuedMs / 1000}), to_timestamp(${issuedMs / 1000 + config.SESSION_TTL_SECONDS}), ${platform})`;
+    await sql`insert into core.user_clients(user_id, platform, last_seen) values (${user.id}, ${platform}, now()) on conflict (user_id) do update set platform = excluded.platform, last_seen = now()`;
+    const token = signSession(user.id, issuedMs, config.SESSION_TTL_SECONDS, config.SESSION_KEY, jti);
     return c.json({
       token,
       expiresIn: config.SESSION_TTL_SECONDS,
@@ -231,12 +241,12 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     const session = m ? verifySessionToken(m[1]!, now(), config.SESSION_KEY) : null;
     if (session === null) throw new ApiError(401, 'UNAUTHORIZED');
     const uid = session.uid;
-    const [u] = await sql<{ banned_at: Date | null; revoked: boolean; age_band: string | null; age_ok: boolean; purchase_ok: boolean; country_mode: CountryMode; consented: boolean }[]>`
-      select banned_at, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok, core.age_ok(id, true) as purchase_ok, core.country_mode(u.country_code) as country_mode,
+    const [u] = await sql<{ banned_at: Date | null; revoked: boolean; session_ok: boolean; age_band: string | null; age_ok: boolean; purchase_ok: boolean; country_mode: CountryMode; consented: boolean }[]>`
+      select banned_at, (${session.jti}::uuid is null or exists (select 1 from core.user_sessions s where s.jti = ${session.jti}::uuid and s.revoked_at is null)) as session_ok, (sessions_revoked_at is not null and ${session.iat} <= extract(epoch from sessions_revoked_at)::bigint) as revoked, age_band, core.age_ok(id) as age_ok, core.age_ok(id, true) as purchase_ok, core.country_mode(u.country_code) as country_mode,
              ${consentedSql(sql, config)} as consented
       from core.users u where id = ${uid}`;
     // ARCHA.30 "revoke sessions": a token issued at or before the moment staff revoked them is dead (a fresh login after it works)
-    if (!u || u.revoked) throw new ApiError(401, 'UNAUTHORIZED');
+    if (!u || u.revoked || !u.session_ok) throw new ApiError(401, 'UNAUTHORIZED');
     // a banned user must still be able to see the decision, appeal it and use the data rights (deletion, export)
     if (u.banned_at && !BANNED_MAY.test(c.req.path)) throw new ApiError(403, 'BANNED');
     // FLOWS-2: the API itself refuses everything else until terms + privacy (at the required version) and an allowed age exist
@@ -252,6 +262,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // G17: the country's policy (blocked: every gated route; limited: no Stars purchases) and the purchase age; after the gate, so a missing age still says AGE_REQUIRED
     if (!BANNED_MAY.test(c.req.path)) { const refused = policyRefusal({ mode: u.country_mode, purchaseOk: u.purchase_ok }, c.req.method, c.req.path); if (refused) throw refused; }
     c.set('userId', uid);
+    c.set('sessionJti', session.jti);
     c.set('gateOpen', gateOpen);
     await hit(c, `u:${uid}`, limits.perUser);
     if (c.req.method !== 'GET' && c.req.method !== 'HEAD') await hit(c, `w:${uid}`, limits.writesPerUser);
@@ -319,6 +330,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerLeaderboard(app, deps);
   registerContent(app, deps);
   registerContentReports(app, deps);
+  registerSocial(app, deps);
   registerAccount(app, deps);
   registerModeration(app, deps);
   registerSecrets(app, deps);
@@ -335,6 +347,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerPointsInternal(app, deps);
   registerGroupGameInternal(app, deps);
   registerGifts(app, deps);
+  registerDevices(app, deps);
   registerSanta(app, deps);
   registerStatic(app, deps);
   registerLegal(app, deps);

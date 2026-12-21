@@ -25,6 +25,15 @@ export function internalCall(env: Env, method: string, path: string, body?: unkn
 
 /** A body every strict schema accepts (the request passes validation; whether the action then succeeds is not the point). */
 export const VALID_BODY: Record<string, unknown> = {
+  'post /v1/me/friend-requests': { userId: 2 },
+  'post /v1/me/blocks': { userId: 2 },
+  'post /v1/me/invite-links': { source: 'story' },
+  'post /v1/teams': { title: 'Sinf' },
+  'post /v1/teams/:id/invites': {},
+  'post /v1/invite/accept': { code: 'SAMPLE0001' },
+  'post /v1/me/invite-links/revoke': { code: 'SAMPLE0001' },
+  'post /v1/team-invites/join': { code: 'SAMPLE0001' },
+  'patch /v1/teams/:id/members/:userId': { role: 'admin' },
   'post /v1/auth': { initData: 'x' },
   'post /v1/auth/oidc': { code: 'auth-code-0001', codeVerifier: 'v'.repeat(43), redirectUri: 'https://admin.example.org/', nonce: 'n'.repeat(16) },
   'put /v1/me': { region: 'samarqand' },
