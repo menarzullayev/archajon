@@ -77,7 +77,7 @@ export function pointsScreens(c: Pick<PointsCtx, 'points' | 'app' | 'botLink' | 
       buttons: [
         // decision 72: at 0 points the green invite button is the first row, otherwise it stays above "back"
         ...(empty ? [[{ ...invite(l), style: 'success' as const }]] : []),
-        [b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [b('btnPtsSend', 'pts:send'), b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')],
+        [b('btnPtsSpend', 'pts:spend'), b('btnPtsBuy', 'pts:packs')], [{ text: fill(t(l, 'btnPtsSendBal'), { n: String(h.balance) }), callbackData: 'pts:send' }, b('btnPtsMarathon', 'pts:mar')], [b('btnPtsRating', 'pts:rate:g:1'), b('btnPtsRules', 'pts:rules')],
         ...(empty ? [] : [[invite(l)]]), [back(l, 'pts:back')]],
     };
   }

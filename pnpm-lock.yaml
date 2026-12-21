@@ -453,6 +453,9 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@5.0.2)
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       hono:
         specifier: ^5.0.2
         version: 5.0.2

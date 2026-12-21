@@ -1,0 +1,44 @@
+// B3: the push for a friend's answer says the score out of 10 and the balls on the tree; it never names the answerer.
+import { describe, expect, it } from 'vitest';
+import { t } from '../src/i18n.js';
+import { render, type QueuedNotification } from '../src/notifier.js';
+
+const note = (payload: Record<string, unknown>): QueuedNotification => ({ id: 1, userId: 2, kind: 'guess_received', payload: { treeId: '5a000000-0000-4000-8000-000000000001', ...payload } });
+
+describe('guess_received push (B3)', () => {
+  it('says the score and how many balls the tree has now, in the person\'s language', () => {
+    const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'en');
+    expect(r!.text).toBe(t('en', 'nGuessReceived').replace('{score}', '8').replace('{n}', '5'));
+    expect(r!.text).toContain('8/10');
+    expect(r!.text).toContain('5');
+  });
+
+  it('the Uzbek text is the owner\'s wording: score out of 10 and "Archangda endi N ta shar"', () => {
+    const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'uz');
+    expect(r!.text).toBe("🎄 Do'sting archangga javob berdi: 8/10! Archangda endi 5 ta shar.");
+  });
+
+  it('never carries a name: the answerer stays anonymous', () => {
+    const r = render(note({ score: 9, count: 3, name: 'Aziza', guesserName: 'Aziza' }), 'https://x.test', 'ru');
+    expect(r!.text).not.toContain('Aziza');
+  });
+
+  it('an older push without a count falls back to the score alone', () => {
+    const r = render(note({ score: 7 }), 'https://x.test', 'uz');
+    expect(r!.text).toBe("🎄 Do'sting archangga javob berdi: 7/10!");
+  });
+
+  it('the score is kept inside 0..10 and the button still opens the Mini App', () => {
+    const r = render(note({ score: 14, count: 2 }), 'https://x.test', 'uz');
+    expect(r!.text).toContain('10/10');
+    expect(r!.buttons?.[0]?.[0]).toMatchObject({ text: t('uz', 'btnOpen') });
+  });
+
+  it('every language has the count and score placeholders', () => {
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) {
+      expect(t(l, 'nGuessReceived'), l).toContain('{score}');
+      expect(t(l, 'nGuessReceived'), l).toContain('{n}');
+      expect(t(l, 'nGuessReceivedShort'), l).toContain('{score}');
+    }
+  });
+});

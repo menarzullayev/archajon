@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Hono } from 'hono';
+import { DICTS, pickLang } from '@archajon/shared';
+import { exportArchive } from '../export-archive.ts';
 import { dbCall } from '../db-errors.ts';
 import { ApiError } from '../errors.ts';
 import type { AppEnv, Deps } from '../http.ts';
@@ -63,7 +65,11 @@ export function registerAccount(app: Hono<AppEnv>, { sql, config, documents }: D
     if (!lim!.ok) { c.header('retry-after', '3600'); throw new ApiError(429, 'RATE_LIMITED'); }
     const body = await readExport(uid, c.req.param('id') ?? '');
     if (!documents) throw new ApiError(503, 'NOT_CONFIGURED');
-    const r = await documents.send(uid, body, 'archajon-data.json');
+    // B4: a ZIP (the data + README.txt) with a caption that says what is inside, how long it works and not to share it
+    const [who] = await sql<{ language_code: string | null }[]>`select language_code from core.users where id = ${uid}`;
+    const lang = pickLang(who?.language_code);
+    const date = new Date().toISOString().slice(0, 10);
+    const r = await documents.send(uid, exportArchive(body, lang, date), `archajon-data-${date}.zip`, { caption: DICTS[lang].exportCaption, mime: 'application/zip' });
     if (r === 'blocked') throw new ApiError(409, 'BOT_CHAT_UNAVAILABLE');
     if (r === 'failed') throw new ApiError(502, 'SEND_FAILED');
     return c.json({ sent: true });

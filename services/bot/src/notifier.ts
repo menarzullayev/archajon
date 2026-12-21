@@ -57,7 +57,15 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
       return { text: t(l, 'nGiftReceived'), buttons: [...open(t(l, 'btnOpen')), ...(order ? [[{ text: t(l, 'btnGiftReply'), callbackData: `gr:${order}` }]] : [])] };
     }
     case 'gift_reply': return { text: t(l, 'nGiftReply').replace('{text}', [...String(p['body'] ?? '')].slice(0, 200).join('')), buttons: open(t(l, 'btnOpen')) };   // decision 53: the receiver's answer, shown to the sender
-    case 'guess_received': return { text: t(l, 'nGuessReceived'), buttons: open(t(l, 'btnOpen')) };
+    // B3: the score out of 10 and the balls on the tree; no name (the answerer stays anonymous). An older push has no count.
+    case 'guess_received': {
+      const score = Math.max(0, Math.min(10, Math.trunc(Number(p['score'])) || 0));
+      const count = Math.trunc(Number(p['count']));
+      const text = Number.isFinite(count) && count > 0
+        ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{n}', String(count))
+        : t(l, 'nGuessReceivedShort').replace('{score}', String(score));
+      return { text, buttons: open(t(l, 'btnOpen')) };
+    }
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest); 55a: with a button
       return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? ''), buttons: open(t(l, 'btnOpen')) };

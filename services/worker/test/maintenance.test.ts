@@ -28,15 +28,18 @@ describe('outbox reactions', () => {
     expect(calls.every((c) => c.params[0] === 42)).toBe(true);
   });
   it('guess, job and gift events become notifications / gifts with idempotent keys', async () => {
-    const { port, calls } = fakePort();
+    const { port, calls } = fakePort((c) => (c.sql.includes('count(*)') ? [{ n: 4 }] : undefined));
     await outboxHandler('core', port)({ id: 2, topic: 'guess.submitted.v1', payload: { treeId: ID, ownerId: 7, guesserId: 8, score: 9 } });
     await outboxHandler('jobs', port)({ id: 3, topic: 'job.finished.v1', payload: { jobId: ID, userId: 7, ok: true } });
     await outboxHandler('ledger', port)({ id: 4, topic: 'gift.paid.v1', payload: { orderId: ID, treeId: ID, senderId: 8, ownerId: 7, giftId: 'star', stars: 50 } });
     expect(calls[0]!.params).toEqual(['guess.submitted.v1', 7, ID, 8]);   // FLOWS-1: the achievements first, then the notification
-    expect(calls[1]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9 }), `guess:${ID}:8`]);
-    expect(calls[2]).toMatchObject({ schema: 'jobs', params: [ID] });   // ARCHA.61: the kind is read first (a card job sends no push)
-    expect(calls[3]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
-    expect(calls[4]!.params).toEqual([ID, ID, 8, 'star', 50]);
+    // B3: the push carries the score and the balls on the tree (the count of its answers, deleted ones not counted)
+    expect(calls[1]).toMatchObject({ schema: 'core', params: [ID] });
+    expect(calls[1]!.sql).toContain('deleted_at is null');
+    expect(calls[2]!.params).toEqual([7, 'guess_received', JSON.stringify({ treeId: ID, score: 9, count: 4 }), `guess:${ID}:8`]);
+    expect(calls[3]).toMatchObject({ schema: 'jobs', params: [ID] });   // ARCHA.61: the kind is read first (a card job sends no push)
+    expect(calls[4]!.params).toEqual([7, 'job_done', JSON.stringify({ jobId: ID, ok: true }), `job:${ID}`]);
+    expect(calls[5]!.params).toEqual([ID, ID, 8, 'star', 50]);
     expect(calls.filter((c) => c.schema !== 'jobs').every((c) => c.schema === 'core')).toBe(true);
   });
   it('a paid Stars unlock opens the letter (or the whole box) for its owner, keyed by the charge; a bad payload is refused', async () => {

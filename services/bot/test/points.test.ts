@@ -40,6 +40,7 @@ describe('entry and shape of every screen', () => {
     expect(e.text).not.toContain('💡');   // the earning hint is only for an empty balance
     expect(all(e.buttons).find((b) => 'switchInline' in b)).not.toHaveProperty('style');
     expect(data(e.buttons)).toEqual(['pts:spend', 'pts:packs', 'pts:send', 'pts:mar', 'pts:rate:g:1', 'pts:rules', 'pts:back']);
+    expect(all(e.buttons).find((b) => 'callbackData' in b && b.callbackData === 'pts:send')!.text).toBe(t('uz', 'btnPtsSendBal').replace('{n}', '12'));   // B7: the balance is on the send button
     expect(all(e.buttons).some((b) => 'switchInline' in b)).toBe(true);
     pts.homeAnswer = { ...pts.homeAnswer, pro: { active: true, until: '2031-02-01T10:00:00.000Z' } };
     await h.deliver(press(person(), 'pts:home'));

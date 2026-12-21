@@ -79,7 +79,7 @@ describe('Ballar (/store)', () => {
     h.handler = route({ 'GET /v1/me/balance': balance(12) });
     mount('/store');
     expect(await screen.findByText("Ball yig'ish")).toBeTruthy();
-    expect(screen.getByText("Do'stingni taklif qil: har bir do'sting uchun +1 ball.")).toBeTruthy();
+    expect(screen.getByText("Do'stingni taklif qil: u archa yaratsa yoki archangga javob bersa, +1 ball olasan.")).toBeTruthy();
     expect(screen.getByText(/Kunlik marafon: 1-o'rin \+50 ball/)).toBeTruthy();
     expect(screen.getByText("Narxlar Telegram Stars'da")).toBeTruthy();
     expect(document.querySelector('[data-name="store.tab-pro"]')).toBeNull();

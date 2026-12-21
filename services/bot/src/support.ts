@@ -10,8 +10,8 @@ export type SupportTopic = keyof typeof STEPS;
 const PENDING_WINDOW_MINUTES = 30;
 
 export interface SupportPort {
-  /** The next private text message of this user becomes a support message. */
-  begin(userId: number, topic?: SupportTopic): Promise<void>;
+  /** The next private text message of this user becomes a support message. B6: one open intake per person, so this closes the other one; returns the topic that was open (null when none, or it had expired). */
+  begin(userId: number, topic?: SupportTopic): Promise<SupportTopic | null>;
   /** True while the user is in the "write your problem" step (expires after 30 minutes). */
   pending(userId: number): Promise<boolean>;
   cancel(userId: number): Promise<boolean>;
@@ -30,8 +30,13 @@ export function pgSupport(sql: Sql, ring: KeyRing) {
   return {
     async begin(userId: number, topic: SupportTopic = 'payment') {
       const step = STEPS[topic];
-      await sql`insert into bot.user_state(user_id, step, updated_at) values (${userId}, ${step}, now())
-                on conflict (user_id) do update set step = ${step}, updated_at = now()`;
+      return sql.begin(async (tx) => {
+        const [prev] = await tx<{ step: string | null; fresh: boolean }[]>`select step, updated_at > now() - make_interval(mins => ${PENDING_WINDOW_MINUTES}) as fresh from bot.user_state where user_id = ${userId} for update`;
+        await tx`insert into bot.user_state(user_id, step, updated_at) values (${userId}, ${step}, now())
+                 on conflict (user_id) do update set step = ${step}, updated_at = now()`;
+        if (!prev?.fresh || (prev.step !== STEPS.payment && prev.step !== STEPS.feedback)) return null;
+        return prev.step === STEPS.feedback ? 'feedback' : 'payment';
+      });
     },
     async pending(userId: number) {
       const [r] = await sql`select 1 from bot.user_state where user_id = ${userId} and step in (${STEPS.payment}, ${STEPS.feedback}) and updated_at > now() - make_interval(mins => ${PENDING_WINDOW_MINUTES})`;
