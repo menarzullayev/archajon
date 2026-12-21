@@ -74,6 +74,13 @@ describe('commands', () => {
     await h.deliver(msg('/start'));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'success' });
   });
+  it('/start p_<token> (idea 31) -> the guest result button opens the Mini App with the token; a wrong length is the plain start', async () => {
+    const token = 'A'.repeat(59);
+    await h.deliver(msg(`/start p_${token}`));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: `${links.miniApp(BASE)}?startapp=p_${token}` });
+    await h.deliver(msg('/start p_' + 'A'.repeat(58)));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE) });
+  });
   it('/start tree_<uuid> -> web_app button with startapp param', async () => {
     const id = newTreeId();
     h.api.byId.set(id, { treeId: id, title: 't', guessCount: 0, ownerId: 7 });

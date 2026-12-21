@@ -69,6 +69,7 @@ const START_SANTA = /^santa_([A-Za-z0-9]{10})$/;
 const START_LINK_LETTER = /^mk_([A-Za-z0-9_-]{16})$/;
 const START_GIFT = /^g_([A-Za-z0-9_-]{12})$/;   // decision 92 A: a points gift link, opened by a friend
 const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
+const START_GUEST = /^p_([A-Za-z0-9_-]{59})$/;   // idea 31: a browser guest's result token (services/api guest-token)
 /** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
 export const COMMANDS_PER_MINUTE = 10;
 const START_REF = /^ref_(\d{1,20})$/;
@@ -402,6 +403,8 @@ export function createBot(d: BotDeps): Bot {
     const sir = START_SIR.exec(arg);
     const sv = START_SANTA.exec(arg);
     if (sv && isPrivate(ctx)) return say(ctx, views.santaJoin(l, openFor(ctx), sv[1]!));
+    const gp = START_GUEST.exec(arg);
+    if (gp && isPrivate(ctx)) return say(ctx, views.guestSave(l, openFor(ctx), gp[1]!));
     const uid = ctx.from?.id;
     if (sir && isPrivate(ctx)) {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });

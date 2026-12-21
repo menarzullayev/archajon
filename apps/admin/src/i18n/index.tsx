@@ -1,4 +1,5 @@
-import { dirOf, dictOf, isLoaded, loadLang, pickLang } from '@archajon/shared/i18n/lazy';
+import { dirOf, pickLang } from '@archajon/shared/i18n/core';
+import { errorsOf, isErrorsLoaded, loadErrors, type ErrKey } from '@archajon/shared/i18n/errors-lazy';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { errorKey } from '../api/errors.ts';
 import { ADMIN_DICTS, type AdminLang, type AKey } from './dict.ts';
@@ -17,13 +18,13 @@ const Ctx = createContext<I18n | null>(null);
 export function I18nProvider({ telegramLang, children }: { telegramLang: string | null; children: ReactNode }) {
   const [stored, setStored] = useState(get);
   const lang = toAdminLang(stored ?? telegramLang ?? (typeof navigator === 'undefined' ? null : navigator.language));
-  const [shown, setShown] = useState<AdminLang | null>(() => (isLoaded(lang) ? lang : null));
+  const [shown, setShown] = useState<AdminLang | null>(() => (isErrorsLoaded(lang) ? lang : null));
   const warned = useRef(false);
   // keep showing the old texts while a new dictionary loads; block the first render until its dictionary is in
   useEffect(() => {
-    if (isLoaded(lang)) { setShown(lang); return; }
+    if (isErrorsLoaded(lang)) { setShown(lang); return; }
     let alive = true;
-    loadLang(lang).then(() => { if (alive) setShown(lang); }, () => {
+    loadErrors(lang).then(() => { if (alive) setShown(lang); }, () => {
       if (!alive) return;
       if (!warned.current) { warned.current = true; console.warn(`i18n: could not load "${lang}", falling back to uz`); }
       setShown('uz');
@@ -35,7 +36,7 @@ export function I18nProvider({ telegramLang, children }: { telegramLang: string 
     lang: shown,
     setLang: (l) => { try { localStorage.setItem(LANG_KEY, l); } catch { /* ignore */ } setStored(l); },
     t: (k, vars) => fill(ADMIN_DICTS[shown][k], vars),
-    err: (code) => dictOf(shown)[errorKey(code)],
+    err: (code) => errorsOf(shown)[errorKey(code) as ErrKey],
   }), [shown]);
   if (!value) return null;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
