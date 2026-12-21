@@ -140,3 +140,20 @@ test('a 600 ms long press on the home tree opens the workshop; a short tap does 
   await expect(page.getByTestId('workshop-preview')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Archa ustaxonasi' })).toBeVisible();
 });
+
+test('idea 46: trying on the light look shows the daylight scene at once, the night look the night', async ({ page }) => {
+  await mockApi(page, {
+    ...AUTH, 'GET /v1/trees/me': { json: TREE }, 'GET /v1/me': { json: { ...ME, look: LOOK_DEFAULTS } }, 'GET /v1/me/balance': { json: { balance: 20 } },
+    'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': { json: { events: [] } },
+    'GET /v1/looks': { json: { items: catalog(new Set(), false), look: LOOK_DEFAULTS, pro: false } },
+  });
+  await openFromSettings(page);
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-daylight', 'night');
+  await page.getByTestId('look-theme-light').click();
+  await expect(html).toHaveAttribute('data-daylight', 'day');
+  await expect(html).toHaveAttribute('data-theme', 'light');
+  await expect(page.getByTestId('workshop-preview').getByTestId('tree')).toHaveAttribute('data-daylight', 'day');
+  await page.getByTestId('look-theme-night').click();
+  await expect(html).toHaveAttribute('data-daylight', 'night');
+});
