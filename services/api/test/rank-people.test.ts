@@ -7,7 +7,7 @@ let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
 beforeEach(async () => { await env.admin`drop index if exists core.trees_one_personal_per_user`; await reset(env); await seedQuestions(env, 30); });
 afterAll(async () => {
-  await env.admin`truncate core.users cascade`;
+  await reset(env);   // also restarts the question ids: later files count on 1..10
   await env.admin`create unique index if not exists trees_one_personal_per_user on core.trees(owner_id) where kind = 'personal' and deleted_at is null`;
   await env.close();
 });
