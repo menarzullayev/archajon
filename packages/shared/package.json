@@ -12,6 +12,7 @@
     "./prices": "./src/prices.ts",
     "./looks": "./src/looks.ts",
     "./topic-examples": "./src/topic-examples.ts",
+    "./name-suffix": "./src/name-suffix.ts",
     "./incidents": "./src/incidents.ts"
   },
   "scripts": {

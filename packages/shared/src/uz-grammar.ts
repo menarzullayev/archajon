@@ -3,10 +3,10 @@
  * (Ishoq -> Ishoqqa); everything else takes "-ga". Names are taken as typed; only the last letter decides.
  * shortcut: no vowel-harmony or apostrophe rules (g', o'), upgrade when a real name needs them.
  */
+import { joinSuffix } from './name-suffix.js';
+
 export function uzDative(name: string): string {
   const n = name.trimEnd();
   const last = [...n].at(-1)?.toLowerCase();
-  if (last === 'k') return `${n}ka`;
-  if (last === 'q') return `${n}qa`;
-  return `${n}ga`;
+  return joinSuffix(n, last === 'k' ? 'ka' : last === 'q' ? 'qa' : 'ga');   // a name that does not end in a Latin letter gets a hyphen (idea 45)
 }

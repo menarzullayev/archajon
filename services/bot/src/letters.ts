@@ -1,3 +1,4 @@
+import { fillNamed } from '@archajon/shared';
 import type { Bot, Context } from 'grammy';
 import { DEFAULT_ZONE, countdown, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
@@ -33,7 +34,7 @@ export interface LettersDeps {
   baseUrl: string;
 }
 
-const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+const fill = (s: string, vars: Record<string, string | number>) => fillNamed(s, vars);
 const clip = (s: string, n: number) => { const c = [...s.replace(/\s+/g, ' ').trim()]; return c.length > n ? c.slice(0, n).join('') + '…' : c.join(''); };
 const hintOf = (letter: string | null, words: string[]): string | null => (letter || words.length ? [letter ? `${letter}…` : null, ...words].filter(Boolean).join(' · ') : null);
 

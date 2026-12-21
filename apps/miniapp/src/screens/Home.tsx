@@ -13,6 +13,7 @@ import { asLevel, LEVEL_KEYS } from '../flows/levels.ts';
 import { Chip } from '../ui/Chip.tsx';
 import { GateSheet } from '../ui/GateSheetLazy.tsx';
 import { Icon } from '../ui/icons.tsx';
+import { Named } from '../ui/Named.tsx';
 import { LevelProgress } from '../ui/LevelProgress.tsx';
 import { Ring } from '../ui/Progress.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
@@ -111,7 +112,7 @@ export function Home() {
       <NightScene name="home.screen" tree={{ ornaments: data.ornaments, growth: data.guessCount, placeholders: data.ornaments.length === 0, owner: data.ownerName, celebrate: moment?.tier ?? null, onPlace: () => setSharing(true) }} onLongPress={() => navigate('/workshop')} band={<><HomeHud ready name={data.ownerName} photo={telegramPhotoUrl(launch.initData)} onCreate={() => navigate('/create')} /><PlacesCount name="home.places-count" n={data.ornaments.length} at="bottom-2" /></>} top={<>
         <header data-name="home.header" className="relative z-10 flex items-center gap-3 px-edge pt-2 text-start">
           <BaubleAvatar regName="home.avatar" name={data.ownerName} size={40} />
-          <p data-name="home.hello" dir="auto" className="m-0 min-w-0 flex-1 truncate font-heading text-h4 font-bold text-snow">{t('uiHomeHello', { name: data.ownerName })}</p>
+          <p data-name="home.hello" dir="auto" className="m-0 line-clamp-2 min-w-0 flex-1 font-heading text-h4 font-bold text-snow"><Named text={t('uiHomeHello', { name: data.ownerName })} names={[data.ownerName]} /></p>
           <IconButton name="home.workshop-button" icon="palette" label={t('uiWorkshopTitle')} onClick={() => navigate('/workshop')} className="shrink-0" />
         </header>
         <h1 data-name="home.title" className="pointer-events-none relative z-10 m-0 mt-3 line-clamp-2 px-edge text-center font-heading text-h1 leading-tight font-black text-snow">{data.title || t('uiHomeTree')}</h1>
