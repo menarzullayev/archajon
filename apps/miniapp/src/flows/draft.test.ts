@@ -110,3 +110,23 @@ describe('the review before the tree is made', () => {
   });
 });
 
+
+describe('quick mode (idea 1)', () => {
+  const quick: Question[] = Array.from({ length: 12 }, (_, i) => ({ id: 500 + i, body: `Tez ${i + 1}?`, options: ['Choy', 'Kofe'], emojis: ['🍵', '☕'] }));
+  const filled = () => { let d = withQuestions(emptyDraft, 'quick', quick); for (let i = 0; i < 8; i++) d = next(answer(d, i % 2)); return d; };
+  it('takes 8 questions and keeps the rest for swapping; the 8th answer opens the review', () => {
+    const d = withQuestions(emptyDraft, 'quick', quick);
+    expect(d.questions).toHaveLength(8);
+    expect(d.pool).toHaveLength(4);
+    const f = filled();
+    expect(f.index).toBe(8);
+    expect(isComplete(f)).toBe(true);
+    expect(toRequest({ ...f, title: 'Tez' })).toMatchObject({ topic: 'quick', questions: quick.slice(0, 8).map((q, i) => ({ questionId: q.id, correct: i % 2 })) });
+  });
+  it('a reload resumes a quick draft; negative: a quick draft with four-option questions or 10 questions is dropped', () => {
+    saveDraft(filled());
+    expect(loadDraft().topic).toBe('quick');
+    saveDraft({ ...withQuestions(emptyDraft, 'friends', qs), topic: 'quick' });
+    expect(loadDraft()).toEqual(emptyDraft);
+  });
+});

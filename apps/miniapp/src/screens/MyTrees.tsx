@@ -39,7 +39,9 @@ export function MyTrees() {
               {d.trees.map((x) => (
                 <li key={x.id}>
                   <button type="button" data-name="my-trees.item-button" aria-current={x.current} disabled={pick.isPending} onClick={() => (x.current ? navigate('/home', { replace: true }) : pick.mutate(x.id))} className={`glass-panel press flex w-full items-center gap-3 p-3 text-start ${x.current ? 'rank-me' : ''}`}>
-                    <img src={picture(x.topic)} alt="" width={44} height={44} className="shrink-0" />
+                    {x.topic === 'quick'   // quick mode (idea 1) has no topic picture: its bolt, as on the topic screen
+                      ? <span aria-hidden data-name="my-trees.item-quick-icon" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent/25 text-2xl leading-none">⚡</span>
+                      : <img src={picture(x.topic)} alt="" width={44} height={44} className="shrink-0" />}
                     <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                       <span data-name="my-trees.item-title" className="font-heading text-base leading-snug font-black [overflow-wrap:anywhere]"><bdi>{x.title}</bdi></span>
                       <span data-name="my-trees.item-facts" className="text-sm font-semibold text-muted">{(TOPICS as readonly string[]).includes(x.topic) ? t(TOPIC_KEYS[x.topic as Topic]) : ''} · {t('uiHomeFriendsN', { n: x.guessCount })} · {t(LEVEL_KEYS[asLevel(x.level)])}</span>

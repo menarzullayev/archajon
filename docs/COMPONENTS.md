@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 66 |
+| screen | 68 |
 | sheet | 20 |
-| button | 239 |
+| button | 242 |
 | link | 9 |
-| input | 55 |
+| input | 57 |
 | switch | 9 |
 | tab | 1 |
-| text | 685 |
-| image | 70 |
+| text | 704 |
+| image | 71 |
 | bot-command | 19 |
 | bot-response | 86 |
 | bot-button | 145 |
-| **total** | **1404** |
+| **total** | **1431** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -535,6 +535,22 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.question-progress` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.question-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
 | `create.question-title` | text | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
+| `create.quick-back-button` | button | apps/miniapp/src/screens/Create.tsx | uiBack |
+| `create.quick-body` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-button` | button | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-card` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-desc` | text | apps/miniapp/src/screens/Create.tsx | uiTopicDescQuick |
+| `create.quick-hint` | text | apps/miniapp/src/screens/Create.tsx | uiQuickHint |
+| `create.quick-name` | text | apps/miniapp/src/screens/Create.tsx | uiTopicQuick |
+| `create.quick-new-badge` | text | apps/miniapp/src/screens/Create.tsx | uiNewBadge |
+| `create.quick-offer` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-option-{i}` | input | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-options` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-progress` | text | apps/miniapp/src/screens/Create.tsx |  |
+| `create.quick-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
+| `create.quick-taken-badge` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTaken |
+| `create.quick-title` | text | apps/miniapp/src/screens/Create.tsx | uiQuestionOf |
 | `create.review-answers-title` | text | apps/miniapp/src/screens/Create.tsx | uiCheckAnswers |
 | `create.review-hint` | text | apps/miniapp/src/screens/Create.tsx | uiCheckHint |
 | `create.review-item-answer` | text | apps/miniapp/src/screens/Create.tsx | uiCheckMissing |
@@ -723,6 +739,16 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-question.streak-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiDailyStreak |
 | `guess-question.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-question.tree-title` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.back-button` | button | apps/miniapp/src/screens/Guess.tsx | uiBack |
+| `guess-quick.footer` | text | apps/miniapp/src/screens/Guess.tsx | uiBack |
+| `guess-quick.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.question-body` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.question-card` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.question-option-{i}` | input | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.question-options` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.question-progress` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-quick.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-report.reason-button` | button | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.reasons` | text | apps/miniapp/src/screens/GuessExtras.tsx |  |
 | `guess-report.sheet` | sheet | apps/miniapp/src/screens/GuessExtras.tsx | uiReport |
@@ -941,6 +967,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `my-trees.hint` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-button` | button | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-facts` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
+| `my-trees.item-quick-icon` | image | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.item-title` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.list` | text | apps/miniapp/src/screens/MyTrees.tsx |  |
 | `my-trees.new-button` | button | apps/miniapp/src/screens/MyTrees.tsx | uiMyTreesNew |

@@ -10,7 +10,7 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { answer, back, clearDraft, countOf, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
 import { myTreesQuery, useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
@@ -19,6 +19,8 @@ import { useBackButton } from '../telegram/useBackButton.ts';
 import { Button } from '../ui/Button.tsx';
 import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
+import { QuickPick } from '../ui/QuickPick.tsx';
+import { questionsFor } from '@archajon/shared/quiz';
 import { Sheet } from '../ui/Sheet.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
 import { NightScene } from './home/NightHome.tsx';
@@ -27,11 +29,11 @@ import type { Ornament } from '../tree/layout.ts';
 import { ANSWER_SPOTS } from '../tree/tiers.ts';
 
 export const TOPIC_KEYS: Record<Topic, Key> = {
-  playful: 'uiTopicPlayful', friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
+  quick: 'uiTopicQuick', playful: 'uiTopicPlayful', friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
   followers: 'uiTopicFollowers', students: 'uiTopicStudents', neighbours: 'uiTopicNeighbours', mixed: 'uiTopicMixed', own: 'uiTopicOwn',
 };
 const TOPIC_DESC: Record<Topic, Key> = {
-  playful: 'uiTopicDescPlayful', friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
+  quick: 'uiTopicDescQuick', playful: 'uiTopicDescPlayful', friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
   followers: 'uiTopicDescFollowers', students: 'uiTopicDescStudents', neighbours: 'uiTopicDescNeighbours', mixed: 'uiTopicDescMixed', own: 'uiTopicDescOwn',
 };
 /** The actions pinned to the bottom of a panel: frosted, so what scrolls under them does not show through their text buttons. */
@@ -40,7 +42,10 @@ const POOL = 50;   // the API's list limit: ten questions + forty for "another q
 const emoji = (topic: Topic) => `${import.meta.env.BASE_URL}emoji/topic-${topic}.webp`;
 const PANEL = 'glass-panel glass-panel-strong relative z-10 mx-edge mb-2 flex flex-col gap-3 p-4';
 
-/** Topic -> 10 questions (answers saved per step) -> name -> POST /v1/trees, all on the night scene with the tree on top (owner decisions 24-28). */
+/** quick mode: a picked picture card shows its pop before the next question opens */
+const QUICK_NEXT_MS = 380;
+
+/** Topic -> 10 questions (8 picture pairs in quick mode, idea 1) (answers saved per step) -> name -> POST /v1/trees, all on the night scene with the tree on top (owner decisions 24-28). */
 export function Create() {
   const { t, lang } = useI18n();
   const { launch } = useBoot();
@@ -55,7 +60,8 @@ export function Create() {
   const suggested = (n: string) => [...t('uiTitleSuggest', { name: n })].slice(0, 32).join('');
   useEffect(() => { saveDraft(d); }, [d]);
   // the review opens with a ready name, so the tree is one tap away; a name the person cleared stays cleared
-  const review = d.index >= QUESTION_COUNT;
+  const total = countOf(d);
+  const review = d.index >= total;
   useEffect(() => { const n = telegramFirstName(launch.initData); if (review && n) update((x) => (x.title ? x : { ...x, title: suggested(n) })); }, [review]);
   useEffect(() => { setEditing(d.topic === 'own' && !!d.questions[d.index] && !d.questions[d.index]!.own); }, [d.index, d.topic]);   // "own": the editor opens on every question
   useBackButton(() => { if (own) setOwn(false); else if (editing) setEditing(false); else if (d.questions.length && (d.index > 0 || d.fixing)) update(back); else if (d.questions.length) update((x) => ({ ...x, questions: [], answers: [], pool: [], topic: null, index: 0 })); else navigate('/home', { replace: true }); });
@@ -67,7 +73,7 @@ export function Create() {
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
       const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: POOL } } }));
-      if (r.questions.length < QUESTION_COUNT) throw new ApiFailure(503, 'NOT_CONFIGURED'); // the bank has too few questions for this topic yet
+      if (r.questions.length < questionsFor(topic)) throw new ApiFailure(503, 'NOT_CONFIGURED'); // the bank has too few questions for this topic yet
       return { topic, questions: r.questions };
     },
     onSuccess: ({ topic, questions }) => update((x) => withQuestions(x, topic, questions)),
@@ -85,7 +91,10 @@ export function Create() {
   // every answer hangs an ornament, from the bottom of the tree up; only the last one says its answer, so the small tree stays readable
   const [fresh, setFresh] = useState<number | null>(null);
   const hung = d.answers.flatMap((a, i) => (a == null ? [] : [{ slot: i, displayName: d.questions[i]!.options[a]!, score: i, glyph: ornamentOf(d.questions[i]!, i, a), spot: ANSWER_SPOTS[i], quiet: i !== fresh || i !== d.index }]));
-  useDraftProgress(d.questions.length > 0 ? answered : 0);   // decision 56
+  useDraftProgress(d.questions.length > 0 && d.topic !== 'quick' ? answered : 0);   // decision 56 (the bot's "N left" counts classic trees; a quick tree takes 90 s)
+  // quick mode: a tap answers and the next question opens by itself
+  const advance = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(advance.current), []);
 
   if (load.isPending) return <Skeleton rows={4} />;
   if (load.error) return <ErrorState error={load.error} onRetry={() => load.reset()} />;
@@ -93,10 +102,13 @@ export function Create() {
   if (d.questions.length === 0) {
     return (
       <Scene name="create.topic-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.topic" text={t('uiTopicTitle')} />}>
+        <div data-name="create.quick-offer" className="relative z-10 mx-edge mb-2">
+          <QuickCard taken={taken.has('quick')} isNew={isNewTopic('quick', me.data?.createdAt, Date.now())} onPick={() => { haptic.select(); load.mutate('quick'); }} />
+        </div>
         <section data-name="create.topic-panel" className={PANEL} data-testid="topic-list">
           <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
           <ul data-name="create.topic-list" className="m-0 grid grid-cols-2 gap-2 p-0">
-            {TOPICS.map((tp) => {
+            {TOPICS.filter((tp) => tp !== 'quick').map((tp) => {
               const example = TOPIC_EXAMPLE[lang]?.[tp]?.replace('{name}', () => name ?? t('uiTopicPlayfulYou'));   // a real question of this topic in this language (checked in CI)
               const isNew = isNewTopic(tp, me.data?.createdAt, Date.now());
               return (
@@ -118,7 +130,7 @@ export function Create() {
     );
   }
 
-  if (own && d.index < QUESTION_COUNT) {
+  if (own && d.index < total) {
     return <OwnQuestion onBack={() => setOwn(false)} onUse={(q) => { update((x) => withOwn(x, q)); setOwn(false); }} />;
   }
 
@@ -163,14 +175,29 @@ export function Create() {
   const q = d.questions[d.index]!;
   const picked = d.answers[d.index];
   const pool = d.pool ?? [];
+  if (d.topic === 'quick') {
+    const pick = (i: number) => {
+      sfx.answer(); setFresh(d.index); update((x) => answer(x, i));
+      clearTimeout(advance.current);
+      advance.current = setTimeout(() => { sfx.next(); update(next); }, QUICK_NEXT_MS);
+    };
+    return (
+      <Scene name="create.quick-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.quick" text={t('uiQuestionOf', { n: d.index + 1, total })} hint={t('uiQuickHint')} />}>
+        <section data-name="create.quick-panel" className={PANEL} data-testid="quick-step">
+          <QuickPick name="create.quick" n={d.index + 1} total={total} label={t('uiQuestionOf', { n: d.index + 1, total })} body={q.body} options={q.options} emojis={q.emojis} value={picked} onPick={pick} />
+          {!d.fixing && d.index > 0 && <Button name="create.quick-back-button" variant="text" className="!min-h-11" onClick={() => { clearTimeout(advance.current); update(back); }}>{t('uiBack')}</Button>}
+        </section>
+      </Scene>
+    );
+  }
   return (
-    <Scene name="create.question-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.question" text={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')} />}>
+    <Scene name="create.question-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.question" text={t('uiQuestionOf', { n: d.index + 1, total })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')} />}>
       <section data-name="create.question-panel" className={PANEL} data-testid="question-step">
         {editing ? (
           <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
         ) : (
           <>
-            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} emojis={q.emojis} value={picked} onPick={(i) => { sfx.answer(); setFresh(d.index); update((x) => answer(x, i)); }} />
+            <Question name="create.question" n={d.index + 1} total={total} label={t('uiQuestionOf', { n: d.index + 1, total })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} emojis={q.emojis} value={picked} onPick={(i) => { sfx.answer(); setFresh(d.index); update((x) => answer(x, i)); }} />
             <div className="grid grid-cols-2 gap-2">
               <Tool name="create.shuffle-button" label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
               <Tool name="create.edit-button" label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
@@ -192,7 +219,7 @@ export function Create() {
         )}
         {!editing && (
           <div className={`${PINNED} flex flex-col gap-2 pt-3`}>
-            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => { sfx.next(); update(next); }}>{d.fixing ? t('uiCheckReturn') : d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
+            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => { sfx.next(); update(next); }}>{d.fixing ? t('uiCheckReturn') : d.index === total - 1 ? t('uiDone') : t('uiNext')}</Button>
             <div className="flex gap-2">
               <Button name="create.own-button" variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
               {!d.fixing && d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
@@ -271,5 +298,24 @@ function BankSheet({ open, onOpenChange, pool, onPick }: { open: boolean; onOpen
         </ul>
       )}
     </Sheet>
+  );
+}
+
+/** Quick mode's own card on the topic screen (idea 1): full width above the topics, a bolt and "8 questions · 90 seconds". */
+function QuickCard({ taken, isNew, onPick }: { taken: boolean; isNew: boolean; onPick: () => void }) {
+  const { t } = useI18n();
+  return (
+    <button type="button" data-name="create.quick-button" data-testid="topic-quick" disabled={taken} onClick={onPick}
+      className="glass-panel glass-panel-strong press flex min-h-20 w-full items-center gap-3 border-2 border-accent/60 p-3 text-start disabled:opacity-60">
+      <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent/25 text-[32px] leading-none">⚡</span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex items-center gap-2">
+          <span data-name="create.quick-name" className="font-heading text-lg leading-tight font-black">{t('uiTopicQuick')}</span>
+          {taken ? <span data-name="create.quick-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-ink">{t('uiTopicTaken')}</span>
+            : isNew && <span data-name="create.quick-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
+        </span>
+        <span data-name="create.quick-desc" className="text-sm leading-snug font-bold text-muted">{t('uiTopicDescQuick')}</span>
+      </span>
+    </button>
   );
 }

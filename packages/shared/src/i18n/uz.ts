@@ -266,6 +266,7 @@ export const uz = {
   uiMyTreesCurrent: "Hozir tanlangan",
   uiMyTreesNew: "Yangi archa yasash",
   uiTopicTaken: "Bor",
+  uiTopicQuick: "Tezkor", uiTopicDescQuick: "8 ta savol · 90 soniya", uiQuickHint: "Bittasini bos — keyingisi o'zi ochiladi",
   uiTopicPlayful: "Hazil-mutoyiba",
   uiTopicDescPlayful: "Sen haqingda qiziq savollar, har javobda emoji",
   uiTopicPlayfulYou: "Sen",

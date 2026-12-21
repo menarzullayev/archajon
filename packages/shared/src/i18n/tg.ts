@@ -261,6 +261,7 @@ export const tg: Record<Key, string> = {
   uiMyTreesCurrent: "Ҳоло интихобшуда",
   uiMyTreesNew: "Сохтани арчаи нав",
   uiTopicTaken: "Ҳаст",
+  uiTopicQuick: "Тезкор", uiTopicDescQuick: "8 савол · 90 сония", uiQuickHint: "Яктоашро пахш кун — навбатӣ худаш мекушояд",
   uiTopicPlayful: "Шӯхиомез",
   uiTopicDescPlayful: "Саволҳои хандаовар дар бораи ту, дар ҳар ҷавоб эмодзӣ",
   uiTopicPlayfulYou: "Ту",

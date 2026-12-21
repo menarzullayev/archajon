@@ -2,7 +2,7 @@ import '../styles/lazy.css';
 import { Radio } from '../ui/Radio.tsx';
 import { Check } from '@phosphor-icons/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
@@ -22,6 +22,7 @@ import { GuessIntroPanel, GuessOfferCard } from './GuessIntro.tsx';
 import { GiftReveal } from './GiftReveal.tsx';
 import { Button } from '../ui/Button.tsx';
 import { DotProgress } from '../ui/Progress.tsx';
+import { QuickPick } from '../ui/QuickPick.tsx';
 import { CheckRow } from '../ui/Option.tsx';
 import { Named } from '../ui/Named.tsx';
 import { Screen } from '../ui/Screen.tsx';
@@ -29,6 +30,9 @@ import { ShareSheet } from '../ui/ShareSheetLazy.tsx';
 import { BootError, ErrorState, Skeleton } from '../ui/States.tsx';
 
 const LETTERS = 'ABCDEFGH';
+
+/** quick mode: a picked picture card shows its pop before the next question opens */
+const QUICK_NEXT_MS = 380;
 
 /** A friend's deep link: greeting -> 10 questions -> name (or hidden) -> bauble hung, score shown. */
 export function Guess() {
@@ -41,8 +45,13 @@ export function Guess() {
   const tree = useTree(id ?? '', ready);
   const quiz = useQuiz(id ?? '', ready);
   const me = useMe(ready);
-  const [step, setStep] = useState(-1); // -1 greeting, 0-9 questions, 10 name
-  const [answers, setAnswers] = useState<(number | null)[]>(Array(10).fill(null));
+  const [step, setStep] = useState(-1); // -1 greeting, then one step per question, then the name
+  const [answers, setAnswers] = useState<(number | null)[]>([]);
+  // one answer per question of this tree: 10, or 8 on a quick tree (idea 1)
+  const count = quiz.data?.questions.length ?? 0;
+  useEffect(() => { if (count > 0 && answers.length !== count) setAnswers(Array<number | null>(count).fill(null)); }, [count]);
+  const advance = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(advance.current), []);
   const [name, setName] = useState<string | null>(null);
   const [hide, setHide] = useState(false);
   const [gift, setGift] = useState(false);
@@ -73,12 +82,12 @@ export function Guess() {
   const owner = data.ownerName;
 
   if (submit.data) {
-    if (!opened) return <GiftReveal owner={owner} score={submit.data.score} onDone={() => setOpened(true)} />;
+    if (!opened) return <GiftReveal owner={owner} score={submit.data.score} total={answers.length} onDone={() => setOpened(true)} />;
     const hasTree = me.data?.hasTree === true;
     const mine = () => navigate(hasTree ? '/home' : '/create', { replace: true });
     return (
       <Screen name="guess-result" align="center" title={t('uiGuessResult', { score: submit.data.score, total: answers.length })} hint={t('uiGuessHung')} footer={<Button name="guess-result.make-mine-button" variant="accent" icon="sparkles" onClick={mine}>{t(hasTree ? 'uiOfferGoMine' : 'uiMakeMine')}</Button>}
-        art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden data-name="guess-result.score" className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/10</p></div>}>
+        art={<div className="relative flex w-full flex-col items-center pt-2"><Confetti /><p aria-hidden data-name="guess-result.score" className="relative m-0 font-heading text-display font-black leading-none text-accent-text [text-shadow:0_0_28px_var(--c-glow)]">{submit.data.score}/{answers.length}</p></div>}>
         <GuessOfferCard owner={owner} hasTree={hasTree} />
         <div className="flex flex-wrap items-center justify-center gap-2">
           <Chip name="guess-result.level-chip" icon="trophy" tone="gold">{t('uiLevelNow', { level: t(LEVEL_KEYS[asLevel(submit.data.level)]) })}</Chip>
@@ -107,7 +116,21 @@ export function Guess() {
     );
   }
   const questions = [...qz.questions].sort((a, b) => a.position - b.position);
+  const quick = questions.length > 0 && questions.every((q) => q.options.length === 2);   // quick mode: two picture cards
   const nextLabel = step === questions.length - 1 ? t('uiDone') : t('uiNext');   // the last question hands over to the name step
+  if (step < questions.length && quick) {
+    const q = questions[step]!;
+    const pick = (i: number) => {
+      setAnswers(answers.map((a, k) => (k === step ? i : a)));
+      clearTimeout(advance.current);
+      advance.current = setTimeout(() => setStep(step + 1), QUICK_NEXT_MS);   // quick mode: the tap answers and moves on
+    };
+    return (
+      <Screen name="guess-quick" step title={t('uiQuestionOf', { n: step + 1, total: questions.length })} hint={t('uiQuickHint')} footer={step > 0 ? <Button name="guess-quick.back-button" variant="text" onClick={() => { clearTimeout(advance.current); setStep(step - 1); }}>{t('uiBack')}</Button> : undefined}>
+        <QuickPick name="guess-quick.question" n={step + 1} total={questions.length} label={t('uiQuestionOf', { n: step + 1, total: questions.length })} body={q.body} options={q.options} emojis={q.emojis} value={answers[step]} onPick={pick} />
+      </Screen>
+    );
+  }
   if (step < questions.length) {
     const q = questions[step]!, picked = answers[step];
     return (

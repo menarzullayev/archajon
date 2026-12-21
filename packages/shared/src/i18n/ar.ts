@@ -262,6 +262,7 @@ export const ar: Record<Key, string> = {
   uiMyTreesCurrent: "المختارة الآن",
   uiMyTreesNew: "اصنع شجرة جديدة",
   uiTopicTaken: "موجودة",
+  uiTopicQuick: "سريع", uiTopicDescQuick: "ثمانية أسئلة · دقيقة ونصف", uiQuickHint: "اضغط على واحدة، والتالي يفتح تلقائياً",
   uiTopicPlayful: "مرح",
   uiTopicDescPlayful: "أسئلة طريفة عنك، ومع كل إجابة رمز تعبيري",
   uiTopicPlayfulYou: "أنت",
