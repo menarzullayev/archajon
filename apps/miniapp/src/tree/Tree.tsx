@@ -21,12 +21,11 @@ export function canRunGlow(): boolean {
 
 /** The 3D scene in `host`; it is created once, then follows `friends` (newcomers fly in). Falls back through `onFail`. */
 /** `wide`: the scene spills past its box (the glow fades out in the open, it is not cut at a card edge) and the tree fits the box (`frame`). */
-function Glow({ friends, ribbon, places, stars, celebrate, onPlace, intro, skip, frame, wide, sky, onReady, onFail }: { friends: readonly Friend[]; ribbon?: string | undefined; places: boolean; stars?: number | undefined; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; sky: { star: StarStyle; sky: SkyStyle }; onReady?: (() => void) | undefined; onFail: () => void }) {
+function Glow({ friends, ribbon, places, celebrate, onPlace, intro, skip, frame, wide, sky, onReady, onFail }: { friends: readonly Friend[]; ribbon?: string | undefined; places: boolean; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro: number; skip: boolean; frame?: RefObject<HTMLElement | null> | undefined; wide: boolean; sky: { star: StarStyle; sky: SkyStyle }; onReady?: (() => void) | undefined; onFail: () => void }) {
   const { t } = useI18n();
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<GlowScene | null>(null);
   const tap = useRef(onPlace); tap.current = onPlace;
-  const starsNow = useRef(stars); starsNow.current = stars;
   const ribbonNow = useRef(ribbon); ribbonNow.current = ribbon;
   const placeLabel = t('uiPlaceEmpty');
   const placeLabelNow = useRef(placeLabel); placeLabelNow.current = placeLabel;
@@ -42,15 +41,14 @@ function Glow({ friends, ribbon, places, stars, celebrate, onPlace, intro, skip,
       if (dead || !host.current) return;
       try {
         s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, sky: skyNow.current, ...(tap.current ? { onPlace: () => { sfx.tap(); tap.current?.(); } } : {}), /* without it the "?" are signs, not buttons: no focus, no tap */ onLand: () => { sfx.chime(); sfx.sparkle(); } });
-        scene.current = s; if (starsNow.current !== undefined) s.setStars(starsNow.current); if (celebrateNow.current != null) { celebrated.current = celebrateNow.current; s.celebrate(celebrateNow.current); } ready?.();
+        scene.current = s; if (celebrateNow.current != null) { celebrated.current = celebrateNow.current; s.celebrate(celebrateNow.current); } ready?.();
       } catch { fail(); }
     }, fail);
     return () => { dead = true; s?.dispose(); scene.current = null; };
   }, []);
-  const key = friends.map((f) => `${f.key}:${f.label}:${f.score}:${f.photo ?? ''}:${f.hidden ? 'h' : ''}`).join('\u0000');
+  const key = friends.map((f) => `${f.key}:${f.label}:${f.score}:${f.photo ?? ''}:${f.hidden ? 'h' : ''}:${f.glyph ?? ''}:${f.quiet ? 'q' : ''}`).join('\u0000');
   useEffect(() => { scene.current?.setFriends(friends); }, [key]); // `friends` is a new array on every render: its contents are the key
   useEffect(() => { if (skip) scene.current?.skipIntro(); }, [skip]);
-  useEffect(() => { if (stars !== undefined) scene.current?.setStars(stars); }, [stars]);
   useEffect(() => { scene.current?.setRibbon(ribbon); }, [ribbon]);
   useEffect(() => { scene.current?.setPlaceLabel(placeLabel); }, [placeLabel]);
   useEffect(() => {
@@ -67,13 +65,13 @@ function Glow({ friends, ribbon, places, stars, celebrate, onPlace, intro, skip,
  *  a tap on one calls `onPlace`; `intro` is the build-up animation in seconds, `skip` ends it at once;
  *  `frame`: the band the tree must fit when the scene is larger than it (the first screen draws the scene behind its texts);
  *  `onReady`: the tree is on screen (the 3D scene started, or the flat tree is shown), so timed texts can start with it. */
-export function Tree({ ornaments, newest, placeholders = false, fill = false, owner, ribbon: ribbonText, places = true, stars, celebrate, onPlace, intro = 0, skip = false, frame, sky, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; owner?: string | null | undefined; ribbon?: string | undefined; places?: boolean; stars?: number | undefined; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; sky?: { star?: string; sky?: string } | undefined; onReady?: () => void }) {
+export function Tree({ ornaments, newest, placeholders = false, fill = false, owner, ribbon: ribbonText, places = true, celebrate, onPlace, intro = 0, skip = false, frame, sky, onReady }: { ornaments: readonly Ornament[]; newest?: number | undefined; placeholders?: boolean; fill?: boolean; owner?: string | null | undefined; ribbon?: string | undefined; places?: boolean; celebrate?: CelebrateTier | null | undefined; onPlace?: (() => void) | undefined; intro?: number; skip?: boolean; frame?: RefObject<HTMLElement | null> | undefined; sky?: { star?: string; sky?: string } | undefined; onReady?: () => void }) {
   const { t } = useI18n();
   const { look } = useLook();
   const [glow, setGlow] = useState(canRunGlow);
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!glow) onReady?.(); }, [glow]); // the flat tree is there at once
-  const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score, photo: o.photo ?? null, hidden: o.hidden === true }));
+  const friends = ornaments.map((o) => ({ key: String(o.slot), label: o.displayName, score: o.score, photo: o.photo ?? null, hidden: o.hidden === true, glyph: o.glyph, spot: o.spot, quiet: o.quiet }));
   const ribbon = ribbonText ?? (owner ? t('uiTreeYou', { name: owner }) : undefined);
   // the look's star and sky styles (workshop try-on passes them explicitly; every other tree follows the saved look)
   const skyOpts = { star: (sky?.star ?? look.star) as StarStyle, sky: (sky?.sky ?? look.sky) as SkyStyle };
@@ -81,9 +79,9 @@ export function Tree({ ornaments, newest, placeholders = false, fill = false, ow
   return (
     <div ref={box} data-testid="tree" data-glow={glow ? '1' : '0'} data-sky={skyOpts.sky} data-star={skyOpts.star} className={fill ? 'absolute inset-0' : 'glow-card relative mx-auto h-72 w-full max-w-xs'}>
       {glow
-        ? <Glow key={skyKey} friends={friends} ribbon={ribbon} places={places} stars={stars} celebrate={celebrate} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} sky={skyOpts} onReady={onReady} onFail={() => setGlow(false)} />
+        ? <Glow key={skyKey} friends={friends} ribbon={ribbon} places={places} celebrate={celebrate} onPlace={onPlace} intro={intro} skip={skip} frame={frame ?? (fill ? undefined : box)} wide={!fill} sky={skyOpts} onReady={onReady} onFail={() => setGlow(false)} />
         : <>
-          <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-2' : 'mx-auto h-full'} />
+          <TreeArt slots={ornaments.map((o) => o.slot)} names={Object.fromEntries(ornaments.map((o) => [o.slot, o.displayName]))} glyphs={Object.fromEntries(ornaments.flatMap((o) => (o.glyph ? [[o.slot, o.glyph]] : [])))} spots={Object.fromEntries(ornaments.flatMap((o) => (o.spot ? [[o.slot, o.spot]] : [])))} newest={newest} placeholders={placeholders} className={fill ? 'mx-auto h-full max-h-[60vh] pt-2' : 'mx-auto h-full'} />
           {ribbon && <div data-testid="tree-ribbon" className={`orn-ribbon absolute left-1/2 -translate-x-1/2 ${fill ? 'top-[calc(0.5rem+0.15*min(100%,60vh))]' : 'top-11'}`}><span>{ribbon}</span></div>}
         </>}
     </div>

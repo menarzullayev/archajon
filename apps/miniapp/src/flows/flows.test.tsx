@@ -60,13 +60,19 @@ describe('A2 create-tree flow', () => {
     await screen.findByRole('heading', { name: 'Savol 2 / 10' });
     expect(screen.getByRole('button', { name: 'Keyingi' }).hasAttribute('disabled')).toBe(true); // nothing picked on question 2 yet
     for (let n = 2; n <= 10; n++) await answerAndNext(n);
-    await screen.findByRole('heading', { name: 'Archangga nom ber' });
+    await screen.findByRole('heading', { name: 'Tekshirib chiq' });
+    fireEvent.click(screen.getByRole('button', { name: /Savol 3\?/ })); // an answer is changed from the review
+    await screen.findByRole('heading', { name: 'Savol 3 / 10' });
+    fireEvent.click(screen.getAllByRole('radio')[2]!);
+    click('Tayyor, tekshiruvga qaytish');
+    await screen.findByRole('heading', { name: 'Tekshirib chiq' });
+    fireEvent.change(screen.getByLabelText('Archa nomi'), { target: { value: '' } });
     const submit = screen.getByRole('button', { name: 'Archani yaratish' });
     expect(submit.hasAttribute('disabled')).toBe(true); // a title is required
     fireEvent.change(screen.getByLabelText('Archa nomi'), { target: { value: 'Anvarning archasi' } });
     fireEvent.click(submit);
     await waitFor(() => expect(router.state.location.pathname).toBe('/home'));
-    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ title: 'Anvarning archasi', topic: 'friends', questions: bank.map((q) => ({ questionId: q.id, correct: 0 })) });
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ title: 'Anvarning archasi', topic: 'friends', questions: bank.map((q, i) => ({ questionId: q.id, correct: i === 2 ? 2 : 0 })) });
     expect(localStorage.getItem('archajon.draft')).toBeNull();
   });
   it('shows maintenance when the question bank cannot serve 10 questions, and offers a retry', async () => {

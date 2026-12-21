@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { answer, back, clearDraft, editCurrent, emptyDraft, isComplete, loadDraft, next, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, withQuestions, type Question } from './draft.ts';
+import { answer, back, clearDraft, editCurrent, emptyDraft, isComplete, loadDraft, next, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, withQuestions, type Draft, type Question, QUESTION_COUNT, fixAnswer, ornamentOf } from './draft.ts';
 
 const qs: Question[] = Array.from({ length: 10 }, (_, i) => ({ id: i + 1, body: `Savol ${i + 1}?`, options: ['a', 'b', 'c', 'd'] }));
 beforeEach(() => localStorage.clear());
@@ -79,3 +79,26 @@ describe('question step: pool, another question, edit (owner decisions 25-27)', 
     expect(loadDraft()).toEqual(emptyDraft);
   });
 });
+
+describe('the review before the tree is made', () => {
+  const done = (): Draft => ({ ...withQuestions(emptyDraft, 'friends', Array.from({ length: 11 }, (_, i) => ({ id: i + 1, body: `Q${i + 1}?`, options: ['a', 'b', 'c', 'd'] }))), answers: Array(QUESTION_COUNT).fill(1), index: QUESTION_COUNT });
+  it('an answer opened from the review returns to the review, from "next" and from "back"', () => {
+    const open = fixAnswer(done(), 3);
+    expect(open).toMatchObject({ index: 3, fixing: true });
+    const changed = next(answer(open, 2));
+    expect(changed.index).toBe(QUESTION_COUNT);
+    expect(changed.fixing).toBeUndefined();
+    expect(changed.answers[3]).toBe(2);
+    expect(back(open).index).toBe(QUESTION_COUNT);
+    expect(back(done()).index).toBe(QUESTION_COUNT - 1);
+  });
+  it('a question replaced there has no answer: "next" waits for one, "back" shows the review and the tree cannot be made', () => {
+    const swapped = shuffleCurrent(fixAnswer(done(), 3));
+    expect(next(swapped)).toBe(swapped);
+    expect(toRequest({ ...back(swapped), title: 'x' })).toBeNull();
+  });
+  it('another answer hangs another ornament', () => {
+    for (let q = 0; q < QUESTION_COUNT; q++) expect(new Set([0, 1, 2, 3].map((a) => ornamentOf(q, a))).size).toBe(4);
+  });
+});
+

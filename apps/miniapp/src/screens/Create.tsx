@@ -10,7 +10,7 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, editCurrent, isNewTopic, loadDraft, next, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { answer, back, clearDraft, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, QUESTION_COUNT, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
 import { useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
@@ -23,6 +23,8 @@ import { Sheet } from '../ui/Sheet.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
 import { NightScene } from './home/NightHome.tsx';
 import { OwnQuestion } from './OwnQuestion.tsx';
+import type { Ornament } from '../tree/layout.ts';
+import { ANSWER_SPOTS } from '../tree/tiers.ts';
 
 export const TOPIC_KEYS: Record<Topic, Key> = {
   friends: 'uiTopicFriends', sweetheart: 'uiTopicSweetheart', family: 'uiTopicFamily', colleagues: 'uiTopicColleagues', classmates: 'uiTopicClassmates', sport: 'uiTopicSport',
@@ -32,6 +34,8 @@ const TOPIC_DESC: Record<Topic, Key> = {
   friends: 'uiTopicDescFriends', sweetheart: 'uiTopicDescSweetheart', family: 'uiTopicDescFamily', colleagues: 'uiTopicDescColleagues', classmates: 'uiTopicDescClassmates', sport: 'uiTopicDescSport',
   followers: 'uiTopicDescFollowers', students: 'uiTopicDescStudents', neighbours: 'uiTopicDescNeighbours', mixed: 'uiTopicDescMixed', own: 'uiTopicDescOwn',
 };
+/** The actions pinned to the bottom of a panel: frosted, so what scrolls under them does not show through their text buttons. */
+const PINNED = 'sticky bottom-0 z-20 -mx-4 -mb-4 rounded-t-2xl rounded-b-(--radius-dialog) bg-bg/85 px-4 pb-4 backdrop-blur-xl';
 const POOL = 50;   // the API's list limit: ten questions + forty for "another question" and the bank
 const emoji = (topic: Topic) => `${import.meta.env.BASE_URL}emoji/topic-${topic}.webp`;
 const PANEL = 'glass-panel glass-panel-strong relative z-10 mx-edge mb-2 flex flex-col gap-3 p-4';
@@ -48,9 +52,13 @@ export function Create() {
   const [editing, setEditing] = useState(false);
   const [bank, setBank] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
+  const suggested = (n: string) => [...t('uiTitleSuggest', { name: n })].slice(0, 32).join('');
   useEffect(() => { saveDraft(d); }, [d]);
+  // the review opens with a ready name, so the tree is one tap away; a name the person cleared stays cleared
+  const review = d.index >= QUESTION_COUNT;
+  useEffect(() => { const n = telegramFirstName(launch.initData); if (review && n) update((x) => (x.title ? x : { ...x, title: suggested(n) })); }, [review]);
   useEffect(() => { setEditing(d.topic === 'own' && !!d.questions[d.index] && !d.questions[d.index]!.own); }, [d.index, d.topic]);   // "own": the editor opens on every question
-  useBackButton(() => { if (own) setOwn(false); else if (editing) setEditing(false); else if (d.questions.length && d.index > 0) update(back); else if (d.questions.length) update((x) => ({ ...x, questions: [], answers: [], pool: [], topic: null, index: 0 })); else navigate('/home', { replace: true }); });
+  useBackButton(() => { if (own) setOwn(false); else if (editing) setEditing(false); else if (d.questions.length && (d.index > 0 || d.fixing)) update(back); else if (d.questions.length) update((x) => ({ ...x, questions: [], answers: [], pool: [], topic: null, index: 0 })); else navigate('/home', { replace: true }); });
 
   const me = useMe(d.questions.length === 0);   // the join date decides who sees the "Yangi" badge (decision 101)
 
@@ -72,6 +80,9 @@ export function Create() {
   // every step moves the focus to its title, as Screen does (screen readers hear the new step)
   useEffect(() => { heading.current?.focus(); }, [d.index, d.questions.length, editing]);
   const answered = d.answers.filter((a) => a != null).length;
+  // every answer hangs an ornament, from the bottom of the tree up; only the last one says its answer, so the small tree stays readable
+  const [fresh, setFresh] = useState<number | null>(null);
+  const hung = d.answers.flatMap((a, i) => (a == null ? [] : [{ slot: i, displayName: d.questions[i]!.options[a]!, score: i, glyph: ornamentOf(i, a), spot: ANSWER_SPOTS[i], quiet: i !== fresh || i !== d.index }]));
   useDraftProgress(d.questions.length > 0 ? answered : 0);   // decision 56
 
   if (load.isPending) return <Skeleton rows={4} />;
@@ -79,7 +90,7 @@ export function Create() {
 
   if (d.questions.length === 0) {
     return (
-      <Scene name="create.topic-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.topic" text={t('uiTopicTitle')} />}>
+      <Scene name="create.topic-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.topic" text={t('uiTopicTitle')} />}>
         <section data-name="create.topic-panel" className={PANEL} data-testid="topic-list">
           <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
           <ul data-name="create.topic-list" className="m-0 grid grid-cols-2 gap-2 p-0">
@@ -109,18 +120,39 @@ export function Create() {
     return <OwnQuestion onBack={() => setOwn(false)} onUse={(q) => { update((x) => withOwn(x, q)); setOwn(false); }} />;
   }
 
-  if (d.index >= QUESTION_COUNT) {
+  if (review) {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
-      <Scene name="create.name-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.name" text={t('uiCreateNameTitle')} />}>
+      <Scene name="create.review-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.review" text={t('uiCheckTitle')} hint={t('uiCheckHint')} />}>
         <section data-name="create.name-panel" className={PANEL}>
           <Field name="create.title-input" id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
           {name && !d.title.trim() && (
-            <button type="button" data-name="create.title-suggest-button" onClick={() => update((x) => ({ ...x, title: [...t('uiTitleSuggest', { name })].slice(0, 32).join('') }))} className="glass-chip press min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-start font-bold">{t('uiTitleSuggest', { name })}</button>
+            <button type="button" data-name="create.title-suggest-button" onClick={() => update((x) => ({ ...x, title: suggested(name) }))} className="glass-chip press min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-start font-bold">{t('uiTitleSuggest', { name })}</button>
           )}
-          <Button name="create.submit-button" variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
-          <Button name="create.name-back-button" variant="text" onClick={() => update(back)}>{t('uiBack')}</Button>
+        </section>
+        <section data-name="create.review-panel" className={PANEL}>
+          <h2 data-name="create.review-answers-title" className="m-0 font-heading text-h4 font-black">{t('uiCheckAnswers')}</h2>
+          <ol data-name="create.review-list" className="m-0 flex list-none flex-col gap-2 p-0">
+            {d.questions.map((x, i) => {
+              const a = d.answers[i];
+              return (
+                <li key={i}>
+                  <button type="button" data-name="create.review-item-button" onClick={() => { haptic.select(); update((y) => fixAnswer(y, i)); }} className="press flex min-h-16 w-full items-center gap-3 rounded-(--radius-base) border border-white/10 bg-white/6 p-3 text-start">
+                    <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/20 text-xl">{a == null ? '?' : ornamentOf(i, a)}</span>
+                    <span className="min-w-0 flex-1">
+                      <span data-name="create.review-item-question" className="line-clamp-2 text-sm font-bold text-muted">{i + 1}. {x.body}</span>
+                      <span data-name="create.review-item-answer" className={`line-clamp-2 font-heading font-black ${a == null ? 'text-danger' : ''}`}>{a == null ? t('uiCheckMissing') : x.options[a]}</span>
+                    </span>
+                    <PencilSimpleLine size={20} aria-hidden className="shrink-0 text-accent-text" />
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+          <div className={`${PINNED} pt-3`}>
+            <Button name="create.submit-button" variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
+          </div>
         </section>
       </Scene>
     );
@@ -130,13 +162,13 @@ export function Create() {
   const picked = d.answers[d.index];
   const pool = d.pool ?? [];
   return (
-    <Scene name="create.question-screen" owner={name} stars={answered} top={<StepTitle ref={heading} name="create.question" text={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')} />}>
+    <Scene name="create.question-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.question" text={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} hint={d.index === 0 && resumed && d.answers.some((a) => a != null) ? t('uiResumed') : t('uiPickYours')} />}>
       <section data-name="create.question-panel" className={PANEL} data-testid="question-step">
         {editing ? (
           <Editor key={`${d.index}:${q.body}`} q={q} onCancel={() => setEditing(false)} onSave={(b, o) => { update((x) => editCurrent(x, b, o)); setEditing(false); haptic.notify('success'); }} />
         ) : (
           <>
-            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => { sfx.answer(); update((x) => answer(x, i)); }} />
+            <Question name="create.question" n={d.index + 1} total={QUESTION_COUNT} label={t('uiQuestionOf', { n: d.index + 1, total: QUESTION_COUNT })} chip={d.topic ? t(TOPIC_KEYS[d.topic]) : undefined} body={q.body} options={q.options} value={picked} onPick={(i) => { sfx.answer(); setFresh(d.index); update((x) => answer(x, i)); }} />
             <div className="grid grid-cols-2 gap-2">
               <Tool name="create.shuffle-button" label={t('uiQShuffle')} disabled={pool.length === 0} onClick={() => { haptic.select(); update(shuffleCurrent); }} testId="q-shuffle"><Shuffle size={22} aria-hidden /></Tool>
               <Tool name="create.edit-button" label={t('uiQEdit')} onClick={() => setEditing(true)} testId="q-edit"><PencilSimpleLine size={22} aria-hidden /></Tool>
@@ -157,11 +189,11 @@ export function Create() {
           </>
         )}
         {!editing && (
-          <div className="sticky bottom-0 z-20 flex flex-col gap-2 pt-2">
-            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => { sfx.next(); update(next); }}>{d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
+          <div className={`${PINNED} flex flex-col gap-2 pt-3`}>
+            <Button name="create.next-button" variant="accent" disabled={picked == null} onClick={() => { sfx.next(); update(next); }}>{d.fixing ? t('uiCheckReturn') : d.index === QUESTION_COUNT - 1 ? t('uiDone') : t('uiNext')}</Button>
             <div className="flex gap-2">
               <Button name="create.own-button" variant="text" icon="sparkles" className="!min-h-11 !w-auto flex-1" onClick={() => setOwn(true)}>{t('uiOwnQuestion')}</Button>
-              {d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
+              {!d.fixing && d.index > 0 && <Button name="create.back-button" variant="text" className="!min-h-11 !w-auto flex-1" onClick={() => update(back)}>{t('uiBack')}</Button>}
             </div>
           </div>
         )}
@@ -172,8 +204,8 @@ export function Create() {
 }
 
 /** The night scene around every step (decision 51: `name` is the registry name of the scene). */
-function Scene({ name, owner, stars, top, children }: { name: string; owner: string | null; stars: number; top: ReactNode; children: ReactNode }) {
-  return <><div aria-hidden className="top-scrim" /><NightScene name={name} testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments: [], owner, places: false, stars }} top={top}>{children}</NightScene></>;
+function Scene({ name, owner, ornaments, top, children }: { name: string; owner: string | null; ornaments: Ornament[]; top: ReactNode; children: ReactNode }) {
+  return <><div aria-hidden className="top-scrim" /><NightScene name={name} testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments, owner, places: false }} top={top}>{children}</NightScene></>;
 }
 
 /** The step title (focused on every step) and its optional hint. */

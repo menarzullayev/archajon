@@ -21,7 +21,13 @@ export function dressFor(n: number): Dress {
   return { garland: n >= 5, snow: n >= 15, starRays: n >= 25, full: n >= 40 };
 }
 
-export interface Friend { key: string; label: string; score: number; photo?: string | null; hidden?: boolean }
+/** A place on the front of the tree: `f` the height (0 the foot, 1 the top), `a` the angle to the side in radians. */
+export interface Spot { f: number; a: number }
+/** Where the person's ten own answers hang while they make the tree: a pyramid of 4, 3, 2 and 1, from the foot up, so no ball covers another. */
+export const ANSWER_SPOTS: readonly Spot[] = ([[0.18, [-1.1, -0.36, 0.36, 1.1]], [0.37, [-0.95, 0, 0.95]], [0.55, [-0.5, 0.5]], [0.73, [0]]] as const).flatMap(([f, as]) => as.map((a) => ({ f, a })));
+
+/** `glyph`: an emoji on the ball instead of the first letter; `spot`: a fixed place on the side the person sees instead of one by score (the tree then sways and does not turn); `quiet`: a ball without a name tag. */
+export interface Friend { key: string; label: string; score: number; photo?: string | null; hidden?: boolean; glyph?: string | undefined; spot?: Spot | undefined; quiet?: boolean | undefined }
 /** The friends in hanging order: highest score first (it hangs at the top, under the owner's ribbon); a tie keeps the given order. At most 40. */
 export function hangingOrder<T extends { score: number }>(friends: readonly T[]): T[] {
   return friends.map((f, i) => ({ f, i })).sort((a, b) => b.f.score - a.f.score || a.i - b.i).slice(0, MAX_PLACES).map((x) => x.f);

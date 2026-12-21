@@ -17,8 +17,9 @@ export const QUESTION_COUNT = 10;
 /** `own`: written by the user (id 0); the API stores it with the tree. */
 export interface Question { id: number; body: string; options: string[]; own?: true }
 /** The tree being made; saved after every step so a reload resumes at the same question. */
+/** `fixing`: the current question was opened from the review (every answer listed before the tree is made); moving on returns there. */
 /** `pool`: more questions of the topic for "another question" and the bank (owner decisions 26-27); the ten in use are not in it. */
-export interface Draft { topic: Topic | null; questions: Question[]; answers: (number | null)[]; index: number; title: string; pool?: Question[] }
+export interface Draft { topic: Topic | null; questions: Question[]; answers: (number | null)[]; index: number; title: string; pool?: Question[]; fixing?: true }
 
 const KEY = 'archajon.draft';
 export const emptyDraft: Draft = { topic: null, questions: [], answers: [], index: 0, title: '' };
@@ -40,8 +41,14 @@ export const editCurrent = (d: Draft, body: string, options: string[]): Draft =>
 export const answer = (d: Draft, choice: number): Draft =>
   ({ ...d, answers: d.answers.map((a, i) => (i === d.index ? choice : a)) });
 /** index === QUESTION_COUNT is the preview step; an unanswered question blocks moving on. */
-export const next = (d: Draft): Draft => (d.answers[d.index] == null ? d : { ...d, index: Math.min(d.index + 1, QUESTION_COUNT) });
-export const back = (d: Draft): Draft => ({ ...d, index: Math.max(d.index - 1, 0) });
+export const next = (d: Draft): Draft => (d.answers[d.index] == null ? d : d.fixing ? toReview(d) : { ...d, index: Math.min(d.index + 1, QUESTION_COUNT) });
+export const back = (d: Draft): Draft => (d.fixing ? toReview(d) : { ...d, index: Math.max(d.index - 1, 0) });
+/** Opens question `i` from the review. */
+export const fixAnswer = (d: Draft, i: number): Draft => ({ ...d, index: i, fixing: true });
+const toReview = ({ fixing: _, ...d }: Draft): Draft => ({ ...d, index: QUESTION_COUNT });
+/** The ornament an answer hangs on the person's own tree: another answer to the same question hangs another one. */
+const ORNAMENTS = ['🔔', '⭐', '🎁', '🍬', '🧸', '🍊', '🎀', '🍪', '🦌', '🍎', '🧦', '🎈'];
+export const ornamentOf = (question: number, choice: number): string => ORNAMENTS[(question + choice * 5) % ORNAMENTS.length]!;
 export const isComplete = (d: Draft) => d.questions.length === QUESTION_COUNT && d.answers.length === QUESTION_COUNT && d.answers.every((a) => a != null);
 /** Replaces the current question with the user's own, with its correct option already chosen. */
 export const withOwn = (d: Draft, q: { body: string; options: string[]; correct: number }): Draft =>
