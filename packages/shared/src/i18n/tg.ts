@@ -7,6 +7,8 @@ export const tg: Record<Key, string> = {
   ...errorsTg,
   nGuessReceivedShort: "🎄 Дӯстат ба арчаи ту ҷавоб дод: {score}/{total}!",
   nYourTurn: '🎄 {name} ҳам арчаи худро сохт! Навбати ту, ҷавоб деҳ.', btnYourTurn: '🎯 Ҷавоб додан',
+  nResultPicture: '🎄 Арчаи ту нав шуд: дӯстон овезонанд. Беҳтаринҳо боло.',
+  resultAnon: 'Ношинос',
   btnGuestSave: '🎄 Натиҷаро нигоҳ доштан',
   guestIntro: 'Натиҷа ба арча овезон мешавад. Акнун номатро мепурсем.',
   guestTitle: 'Натиҷаро нигоҳ доштан',

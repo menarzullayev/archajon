@@ -5,6 +5,8 @@ export const tr: Record<Key, string> = {
   ...errorsTr,
   nGuessReceivedShort: "🎄 Bir arkadaşın ağacını yanıtladı: {score}/{total}!",
   nYourTurn: '🎄 {name} kendi ağacını yaptı! Sıra sende, ona cevap ver.', btnYourTurn: '🎯 Cevapla',
+  nResultPicture: '🎄 Ağacın güncellendi: arkadaşların üzerinde. En iyiler en üstte.',
+  resultAnon: 'Gizli',
   btnGuestSave: '🎄 Sonucumu kaydet',
   guestIntro: 'Sonucun ağaca asılacak. Şimdi adını soracağız.',
   guestTitle: 'Sonucunu kaydet',

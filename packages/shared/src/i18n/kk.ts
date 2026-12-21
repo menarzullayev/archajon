@@ -7,6 +7,8 @@ export const kk: Record<Key, string> = {
   ...errorsKk,
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/{total}!",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.', btnYourTurn: '🎯 Жауап беру',
+  nResultPicture: '🎄 Шыршаң жаңарды: достарың ілінді. Ең үздігі — жоғарыда.',
+  resultAnon: 'Анонимді',
   btnGuestSave: '🎄 Нәтижені сақтау',
   guestIntro: 'Нәтижең шыршаға ілінеді. Енді атыңды сұраймыз.',
   guestTitle: 'Нәтижеңді сақтау',

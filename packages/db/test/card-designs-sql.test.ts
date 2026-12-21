@@ -29,7 +29,8 @@ describe('0057 card_designs job kind', () => {
     const sql = await migrated('mig_card_designs');
     const [row] = await sql<{ def: string }[]>`select pg_get_constraintdef(c.oid) as def from pg_constraint c where c.conname = 'jobs_kind_check'`;
     for (const k of [...KINDS_BEFORE, 'card_designs']) expect(row!.def).toContain(`'${k}'`);
-    expect(row!.def.match(/'[a-z_]+'/g)!.length).toBe(KINDS_BEFORE.length + 1);
+    // 0097 (idea 2+3) adds result_picture after this migration
+    expect(row!.def.match(/'[a-z_]+'/g)!.length).toBe(KINDS_BEFORE.length + 2);
     await sql.end();
   }, 120_000);
 

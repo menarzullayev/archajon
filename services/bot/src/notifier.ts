@@ -24,7 +24,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
-  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'your_turn', 'broadcast', 'admin_alert',
+  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'your_turn', 'result_picture', 'broadcast', 'admin_alert',
   'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done', 'secret_revealed',
 ];
 
@@ -73,6 +73,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
       const name = String(p['name'] ?? '').slice(0, 32);
       return { text: t(l, 'nYourTurn').replace('{name}', name), buttons: open(t(l, 'btnYourTurn'), tree ? `tree_${tree}` : undefined) };
     }
+    case 'result_picture': return { text: t(l, 'nResultPicture'), buttons: open(t(l, 'btnOpen')) };   // the photo itself is sent by createNotifier's picture path
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest); 55a: with a button
       return { text: p['code'] === 'limit_hit' ? t(l, 'nAdminLimit').replace('{action}', String(p['action'] ?? '')).replace('{actor}', String(p['actor'] ?? '')).replace('{limit}', String(p['limit'] ?? '')) : String(p['code'] ?? ''), buttons: open(t(l, 'btnOpen')) };
@@ -108,7 +109,7 @@ export const SILENT_KINDS: readonly string[] = ['letters_opened', 'link_letter_o
 const PACE_MS = 40;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null> }) {
+export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null>; /** idea 2+3: the owner's picture: the PNG of a finished result_picture job (fetched by the job id) and its photo send */ picture?: { fetch: (userId: number, jobId: string) => Promise<Uint8Array>; send: (chatId: number, bytes: Uint8Array, caption: string) => Promise<void> } }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
@@ -120,6 +121,15 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
       for (const n of batch) {
         try {
           const lang = o.langOf ? await o.langOf(n.userId).catch(() => null) : null;
+          if (n.kind === 'result_picture') {   // idea 2+3: a photo, not a text; the PNG is fetched by job id (the owner's own job)
+            const lp = pickLang(lang ?? String(n.payload['lang'] ?? 'uz'));
+            if (!o.picture || typeof n.payload['jobId'] !== 'string') { await o.store.finish(n.id, 'failed', 'picture not configured'); continue; }
+            const bytes = await o.picture.fetch(n.userId, n.payload['jobId']);
+            await o.picture.send(n.userId, bytes, t(lp, 'nResultPicture'));
+            await o.store.finish(n.id, 'sent');
+            sent++;
+            continue;
+          }
           const r = render(n, o.baseUrl, lang);
           if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
           if (o.isOff && STOP_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }

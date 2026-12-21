@@ -21,6 +21,7 @@ export const COST_MICRO_USD = {
   card_preview: 2_000,  // ARCHA.64 K3: 3.5 s small silent clip, CPU only
   card_fonts: 3_000,    // ARCHA.64: the lettering collage, a still like a card
   card_designs: 3_000,  // decision 82: the 12-design preview sheet, a still
+  result_picture: 3_000,  // idea 2+3: the owner's tree picture, a still (CPU time of the Chromium render)
   card_wish: 1_500,     // ARCHA.61: one short completion, like a poem
 } as const satisfies Record<EventPayload<'job.requested.v1'>['kind'], number>;
 

@@ -66,8 +66,11 @@ describe('jobs.enqueue: the door the API uses', () => {
     ['card_fonts', { name: 'Aziza', design: 'diamond', language: 'ar' }], ['card_designs', {}], ['card_preview', { ...CARD, design: 'neon', signature: 'Hurmat bilan, Ali' }], ['card_preview', CARD],
     ['card_portrait', { prompt: 'a portrait', inputPath: 'sf-1-a.jpg' }], ['card_portrait', { prompt: 'x'.repeat(500), inputPath: 'a'.repeat(260) }],
     ['card_wish', { recipientKind: 'family', language: 'tr' }], ['card_wish', { recipientKind: 'colleague', language: 'ar' }],
+    // idea 2+3: the owner's picture of one tree
+    ['result_picture', { treeId: '11111111-2222-4333-8444-555555555555' }],
   ] as const;
   const BAD = [
+    ['result_picture', { treeId: 'not-a-uuid' }], ['result_picture', {}], ['result_picture', { treeId: '11111111-2222-4333-8444-555555555555', name: 'Ali' }],
     ['poem', {}], ['poem', { prompt: 'x' }], ['poem', { language: 'uz' }], ['poem', { prompt: '   ', language: 'uz' }], ['poem', { prompt: 'a'.repeat(501), language: 'uz' }],
     ['poem', { prompt: 5, language: 'uz' }], ['poem', { prompt: 'x', language: 'de' }], ['poem', { prompt: 'x', language: 'uz', extra: 1 }],
     ['ai_image', { prompt: 'x', inputPath: '' }], ['ai_image', { prompt: 'x', inputPath: 7 }], ['ai_image', { prompt: 'x', inputPath: 'p'.repeat(261) }], ['ai_image', {}],
@@ -95,7 +98,7 @@ describe('jobs.enqueue: the door the API uses', () => {
       expect(await sqlState(enq(uid(), kind, params)), JSON.stringify([kind, params]).slice(0, 80)).toBe('AJ020');
       expect(() => parseParams(kind as JobKind, params), JSON.stringify([kind, params]).slice(0, 80)).toThrow('invalid params');
     }
-    expect(Object.keys(ParamSchemas).sort()).toEqual(['ai_image', 'ai_video', 'card_designs', 'card_fonts', 'card_image', 'card_portrait', 'card_preview', 'card_video', 'card_wish', 'greeting_video', 'poem']);
+    expect(Object.keys(ParamSchemas).sort()).toEqual(['ai_image', 'ai_video', 'card_designs', 'card_fonts', 'card_image', 'card_portrait', 'card_preview', 'card_video', 'card_wish', 'greeting_video', 'poem', 'result_picture']);
   });
   it('structural refusals: unknown kind, bad user, bad key, params that are not an object, oversized params', async () => {
     const ok = { prompt: 'x', language: 'uz' };

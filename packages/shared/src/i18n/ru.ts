@@ -5,6 +5,8 @@ export const ru: Record<Key, string> = {
   ...errorsRu,
   nGuessReceivedShort: "🎄 Друг ответил на твою ёлку: {score}/{total}!",
   nYourTurn: '🎄 У {name} теперь тоже есть ёлка! Твоя очередь ответить.', btnYourTurn: '🎯 Ответить',
+  nResultPicture: '🎄 Твоя ёлка обновилась: друзья на ней. Лучшие — наверху.',
+  resultAnon: 'Аноним',
   btnGuestSave: '🎄 Сохранить результат',
   guestIntro: 'Результат повиснет на ёлке. Сейчас спросим имя.',
   guestTitle: 'Сохраним результат',

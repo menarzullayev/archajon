@@ -109,6 +109,21 @@ export async function handle(job: { id: string; kind: JobKind; params: unknown }
         await rm(o.tmp, { force: true });
       }
     }
+    case 'result_picture': {
+      // idea 2+3: one PNG of the tree with its friends, the numbers read now (a burst shows the answers at render time)
+      const p = parseParams('result_picture', job.params);
+      if (!ports.picture || !ports.results) throw new Error('result picture port not configured');
+      const snap = await ports.results.snapshot(p.treeId);
+      if (!snap) throw new PermanentError('tree not found');
+      const o = outPaths(mediaDir, job.id, 'png');
+      try {
+        await ports.picture.render({ ...snap, outPath: o.tmp });
+        await rename(o.tmp, o.final);
+        return { result: { file: o.rel, bytes: (await stat(o.final)).size, renderMs: ms() } };
+      } finally {
+        await rm(o.tmp, { force: true });
+      }
+    }
     case 'card_fonts': {
       const p = parseParams('card_fonts', job.params);
       const o = outPaths(mediaDir, job.id, 'png');

@@ -1,5 +1,5 @@
 import { bundleVideo } from './bundle.js';
-import type { CardPort, CardRequest, GreetingPort } from './ports.js';
+import type { CardPort, CardRequest, GreetingPort, PicturePort } from './ports.js';
 
 const COMPOSITION = 'Greeting';
 
@@ -67,6 +67,20 @@ export function remotionCard(opts: { browserExecutable?: string | undefined; con
       const c = await common('CardVideo', r);
       await renderMedia({ composition: c.composition, serveUrl: c.serveUrl, codec: 'h264', outputLocation: r.outPath, inputProps: c.inputProps, browserExecutable: c.browserExecutable, chromiumOptions: c.chromiumOptions, ...(opts.concurrency ? { concurrency: opts.concurrency } : {}) });
       return { frames: c.composition.durationInFrames, fps: c.composition.fps };
+    },
+  };
+}
+
+/** idea 2+3: the owner's result picture as a PNG still (Remotion composition ResultPicture, apps/video). */
+export function remotionPicture(opts: { browserExecutable?: string | undefined } = {}): PicturePort {
+  return {
+    async render({ outPath, ...inputProps }) {
+      const { renderStill, selectComposition } = await import('@remotion/renderer');
+      const serveUrl = await bundleOnce();
+      const browserExecutable = opts.browserExecutable ?? null;
+      const chromiumOptions = { gl: 'swangle' as const };
+      const composition = await selectComposition({ serveUrl, id: 'ResultPicture', inputProps, browserExecutable, chromiumOptions });
+      await renderStill({ composition, serveUrl, output: outPath, inputProps, imageFormat: 'png', browserExecutable, chromiumOptions });
     },
   };
 }
