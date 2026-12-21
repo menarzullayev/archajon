@@ -44,6 +44,7 @@ const homeButtons = (l: Lang, back = true): Button[][] => [
   [{ text: t(l, 'btnLtInbox'), callbackData: 'lt:in:0' }, { text: t(l, 'btnLtWrite'), callbackData: 'lt:w' }],
   [{ text: t(l, 'btnLtSent'), callbackData: 'lt:s:0' }, { text: t(l, 'btnLtShare'), switchInline: '' }],
   [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }, { text: t(l, 'btnLkMine'), callbackData: 'lk:l:0' }],
+  [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }],   // ideas 16-18: a greeting is found from the box, the tree owner's place
   ...(back ? [[{ text: t(l, 'btnBack'), callbackData: 'how:back' }]] : []),
 ];
 export const backHome = (l: Lang): Button[] => [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }];
@@ -119,7 +120,7 @@ export function linkHomeView(l: Lang, remaining: number, create: Button): View {
 /** The lists of link letters: what came to me (№1 = the first I took) and what I wrote, both newest first; one page shows PAGE_ROWS rows across both (pager.ts). */
 export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: LinkSent[] }, zone: string | null, pageNo: number, botLink: string): View {
   const { received, sent } = data;
-  if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
+  if (received.length === 0 && sent.length === 0) return { text: `${t(l, 'lkListHead')}\n\n${t(l, 'lkListEmpty')}`, buttons: [[{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], [{ text: t(l, 'btnBack'), callbackData: 'lt:home' }]] };
   // one list, one page counter: what came to me first (newest first), then what I wrote (newest first); 10 rows a page across both
   type Entry = { dir: 'in'; x: LinkReceived; k: number } | { dir: 'out'; x: LinkSent; k: number };
   const entries: Entry[] = [
@@ -152,7 +153,7 @@ export function linkListView(l: Lang, data: { received: LinkReceived[]; sent: Li
     if (x.canDelete) dels.push({ text: fill(t(l, 'btnLtDelete'), { k }), callbackData: `lk:d:${x.id}:${page}` });
   }
   const nav = pagerRow(l, page, pages, (p) => `lk:l:${p}`);
-  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...chunk(dels, 5), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], backHome(l)] };
+  return { text: lines.join('\n').trimEnd(), buttons: [...rows, ...chunk(dels, 5), ...(nav.length ? [nav] : []), [{ text: t(l, 'btnLkNew'), callbackData: 'lk:new' }], [{ text: t(l, 'btnGrNew'), callbackData: 'gr:k' }], backHome(l)] };
 }
 
 /** "Who do you want to write to?": the friends who guessed (10 a page), then "to myself" and back. */

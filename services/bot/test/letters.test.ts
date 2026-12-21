@@ -49,6 +49,7 @@ describe('M2: /maktub is the status message', () => {
       [{ text: T('btnLtInbox'), callbackData: 'lt:in:0' }, { text: T('btnLtWrite'), callbackData: 'lt:w' }],
       [{ text: T('btnLtSent'), callbackData: 'lt:s:0' }, { text: T('btnLtShare'), switchInline: '' }],
       [{ text: T('btnLkNew'), callbackData: 'lk:new' }, { text: T('btnLkMine'), callbackData: 'lk:l:0' }],
+      [{ text: T('btnGrNew'), callbackData: 'gr:k' }],
       [{ text: T('btnBack'), callbackData: 'how:back' }],
     ]);
   });
@@ -489,5 +490,18 @@ describe('M3: the letter_received push', () => {
   it('a body or an author smuggled into the payload never reaches the text', () => {
     const r = render({ id: 1, userId: 1, kind: 'letter_received', payload: { hint: 'S', body: 'SECRET-BODY', authorName: 'Ali', lang: 'en' } }, BASE)!;
     expect(JSON.stringify(r)).not.toMatch(/SECRET|Ali/);
+  });
+});
+
+describe('greetings are found by a tree owner (the phone test of 2026-12-21)', () => {
+  const callbacks = (rows: unknown) => (rows as { callbackData?: string }[][]).flat().map((b) => b.callbackData);
+  it('the box of a tree owner has the greeting button (gr:k)', async () => {
+    await say('/maktub');
+    expect(callbacks(last().buttons)).toContain('gr:k');
+  });
+  it('the "Havola maktublari" list of a tree owner, empty, has the greeting button', async () => {
+    await say('/maktub');
+    await press('lk:l:0');
+    expect(callbacks(last().buttons)).toContain('gr:k');
   });
 });
