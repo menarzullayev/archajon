@@ -3,6 +3,20 @@ import type { Key } from './uz.js';
 // Kazakh (Cyrillic). Full parity with uz/ru/en: no fallback spread. Kazakh nouns stay singular after numerals, so "{n} шар" needs no plural forms.
 // AI-written: a native speaker still has to read it (packages/content/REVIEW.md, "Open items for the native editor").
 export const kk: Record<Key, string> = {
+  errSessionNotTracked: "Бұл сеанс тізімде жоқ. Қайта кіріп, қайтадан байқап көр.",
+  uiDevicesTitle: "Құрылғылар",
+  uiDevicesHint: "Archajon-ға кірген құрылғылар. Танымайтын құрылғыны шығарып жібер.",
+  uiDevicesCurrent: "Осы құрылғы",
+  uiDevicesRevokeOthers: "Басқа құрылғылардан шығу",
+  uiDevicesRevoked: "{n} құрылғыдан шықтыңыз.",
+  uiDevicesEmpty: "Белсенді сеанс табылмады.",
+  uiDevicesOpen: "Құрылғылар",
+  uiPlatformIos: "iOS құрылғы",
+  uiPlatformAndroid: "Андроид құрылғысы",
+  uiPlatformTdesktop: "Компьютердегі Телеграм",
+  uiPlatformMacos: "Мак компьютер",
+  uiPlatformWeb: "Браузер",
+  uiPlatformOther: "Басқа құрылғы",
   errCountryBlocked: "Бұл елде қолданба әзірге жұмыс істемейді.",
   errCountryLimited: "Бұл елде Stars арқылы сатып алу қолжетімсіз.",
   errAgePurchase: "Сатып алу үшін жасың жетпейді.",

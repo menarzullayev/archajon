@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { LEGAL_VERSION, parseKeyRing } from '@archajon/shared';
 import { OPS } from '../src/openapi.ts';
-import { CORRECT, FakeAvatars, call, guessBody, initDataFor, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { CORRECT, FakeAvatars, call, guessBody, initDataFor, login, makeEnv, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
 import { internalCall, opKey, urlOf } from './matrix.ts';
 import { FakeOidc, NONCE, REDIRECT, VERIFIER, goodClaims, oidcOverrides, signJwt } from './oidc-fixture.ts';
 
@@ -133,6 +133,11 @@ describe('response contract', () => {
     await hit('get', '/v1/me/gifts', { token: owner });
     await hit('post', '/v1/me/gifts/:id/reply', { token: owner, path: { id: gifts[0]! }, body: { text: 'Rahmat!' } });
     await hit('post', '/internal/users/:id/gifts/reply', { internal: true, path: { id: '1' }, body: { giftId: gifts[1], text: 'Rahmat, juda yoqdi!' } });
+
+    // Qurilmalar: a sign-in with its own session row lists itself and ends the others
+    const sessUser = await login(env, { id: 77, first_name: 'Sessions' });
+    await hit('get', '/v1/me/sessions', { token: sessUser.token });
+    await hit('post', '/v1/me/sessions/revoke-others', { token: sessUser.token });
 
     // Qorbobo (Secret Santa): a room by link, joined by a second and a third person, wishes, exclusions, the draw, and the bot's group room
     const third = await mkUser(env, 3, 'Third');

@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 172 * kB], // raised 171 -> 172 (Qorbobo, docs/admin/STATUS.md); raised 170 -> 171 (decision 101); lowered 263 -> 170 (one language's shared dictionary in the entry, the other six are lazy chunks; measured 166.1 kB)
+  ['index-', '.js', 173 * kB], // raised 172 -> 173 (Qurilmalar, docs/admin/STATUS.md); raised 171 -> 172 (Qorbobo); raised 170 -> 171 (decision 101); lowered 263 -> 170 (one language's shared dictionary in the entry, the other six are lazy chunks; measured 166.1 kB)
   ['*', '.js', 40 * kB], // every lazy screen chunk
   ['index-', '.css', 10 * kB],
 ];
