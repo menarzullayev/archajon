@@ -4,6 +4,7 @@ import type { Key } from './uz.js';
 // AI-written: a native speaker still has to read it (packages/content/REVIEW.md, "Open items for the native editor").
 export const tg: Record<Key, string> = {
   nGuessReceivedShort: "🎄 Дӯстат ба арчаи ту ҷавоб дод: {score}/10!",
+  nYourTurn: '🎄 {name} ҳам арчаи худро сохт! Навбати ту, ҷавоб деҳ.', btnYourTurn: '🎯 Ҷавоб додан',
   btnPtsSendBal: "🎁 Фиристодани хол (баланс: {n})",
   intakeSwitched: "Дархости «{prev}» баста шуд. Ҳоло фаъол: «{now}».",
   topicSupport: "Кӯмак",
