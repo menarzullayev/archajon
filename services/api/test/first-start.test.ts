@@ -1,3 +1,5 @@
+import { LOAD_TEST_MIN_USER_ID } from '@archajon/shared';
+import { playersReader } from '../src/public-stats.ts';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { FUNNEL_EVENT_NAMES } from '@archajon/shared';
 import { funnelHash } from '../src/funnel.ts';
@@ -152,6 +154,10 @@ describe('ARCHA.57: what the bot may ask about the players and the time zone', (
     expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 2 });
     await env.admin`update core.trees set deleted_at = now() where owner_id = 52`;
     expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 1 });
+    // the load test's synthetic people never count: this number is shown to the public
+    await mkTree(env, await mkUser(env, LOAD_TEST_MIN_USER_ID)); await mkTree(env, await mkUser(env, LOAD_TEST_MIN_USER_ID + 200_000));
+    expect((await internalCall(env, 'GET', '/internal/stats/players')).json).toEqual({ players: 1 });
+    expect(await playersReader(env.admin, () => 0)()).toBe(1);
   });
   it('the players route is signed like every internal call: no signature -> 401', async () => {
     expect((await call(env, 'GET', '/internal/stats/players')).status).toBe(401);
