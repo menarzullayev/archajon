@@ -1,6 +1,7 @@
-import { createHmac, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { decryptField, encryptField, type KeyRing } from '@archajon/shared';
 import type { Sql } from './db.ts';
+import { authorHashOf, guess, members, roundState } from './anon-guess.ts';
 
 export const SECRET_MIN_CHARS = 3;
 export const SECRET_MAX_CHARS = 300;
@@ -13,9 +14,13 @@ export const SECRETS_PER_DAY = 10;
  */
 export function pgSecrets(sql: Sql, ring: KeyRing, pepper: string) {
   if (pepper.length < 32) throw new Error('ANON_PEPPER must be at least 32 characters');
-  const authorHash = (chatId: number, userId: number) => createHmac('sha256', pepper).update(`anon:${chatId}:${userId}`).digest('hex');
+  const authorHash = (chatId: number, userId: number) => authorHashOf(pepper, chatId, userId);
   const aad = (id: string) => `core.anon_secrets:${id}`;
   return {
+    /** Kim bu? (B2): the members, the guess of one person, and the round state of a list of secrets (the pepper stays in here). */
+    members: (chatId: number) => members(sql, chatId),
+    guess: (chatId: number, secretId: string, guesser: number, guessed: number) => guess(sql, pepper, chatId, secretId, guesser, guessed),
+    round: (chatId: number, viewer: number, ids: string[]) => roundState(sql, pepper, chatId, viewer, ids),
     /** Returns the new secret id, or null when this author already posted SECRETS_PER_DAY secrets in this chat in the last 24 hours. */
     async create(chatId: number, userId: number, body: string): Promise<string | null> {
       if (body.length < SECRET_MIN_CHARS || body.length > SECRET_MAX_CHARS) throw new Error('secret length out of range');

@@ -147,6 +147,8 @@ describe('render', () => {
     expect(joined.text).toContain('присоединился');
     expect((joined.buttons![0]![0] as { webApp?: string }).webApp).toContain('startapp=moslik_abc');
     expect(render(n('compat_done', { id: 'abc', score: 67, lang: 'en' }), BASE)!.text).toContain('67%');
+    // Kim bu? (B2): the author's name, in the reader's language
+    expect(render(n('secret_revealed', { id: 'abc', name: 'Ali', lang: 'ru' }), BASE)!.text).toContain('Ali');
   });
   it('a refund notice exists in every language and carries only the plain open button (decision 55a)', () => {
     for (const lang of ['uz', 'ru', 'en']) expect(render(n('payment_refunded', { lang, kind: 'points_pack', stars: 19 }), BASE)!.buttons).toHaveLength(1);

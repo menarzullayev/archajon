@@ -1,5 +1,5 @@
 import type { Sql } from 'postgres';
-import { compatUi, links } from '@archajon/shared';
+import { anonUi, compatUi, links } from '@archajon/shared';
 import { pickLang, t, type Lang } from './i18n.js';
 import { BlockedError, type Button, type TelegramPort } from './ports.js';
 
@@ -25,7 +25,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
   'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'broadcast', 'admin_alert',
-  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done',
+  'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done', 'secret_revealed',
 ];
 
 /** Text and buttons for one notification: in `lang` (the person's language in the bot, ARCHA.56) when given, else the language stored with it. Unknown kinds render nothing and are dropped. */
@@ -49,6 +49,8 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
     case 'export_failed': return { text: t(l, 'nExportFailed'), buttons: open(t(l, 'btnYourData'), 'export') };
     // Moslik testi (B2): the inviter learns the partner joined; both learn the score. The link opens the test in the Mini App.
     case 'compat_joined': return { text: compatUi(l).joined, buttons: open(compatUi(l).btnOpen, `moslik_${String(p['id'])}`) };
+    // Kim bu? (B2): the round is over; the person who guessed right learns who wrote it (the name is the author's first name)
+    case 'secret_revealed': return { text: anonUi(l).notice.replace('{name}', String(p['name'] ?? '')), buttons: open(t(l, 'btnOpen'), `g_${String(p['chatId'])}`) };
     case 'compat_done': return { text: compatUi(l).done.replace('{score}', String(Number(p['score']))), buttons: open(compatUi(l).btnOpen, `moslik_${String(p['id'])}`) };
     case 'gift_received': {   // decision 53: the order id lets the receiver answer from the chat; an older push has none (no such button). The sender is never part of it.
       const order = typeof p['orderId'] === 'string' && ORDER_ID.test(p['orderId']) ? p['orderId'] : null;

@@ -112,6 +112,7 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'link-letter-claimed', kind: 'link_letter_claimed' },
   { id: 'compat-joined', kind: 'compat_joined', payload: { id: '0f0e0d0c-0b0a-4908-8706-050403020100' } },
   { id: 'compat-done', kind: 'compat_done', payload: { id: '0f0e0d0c-0b0a-4908-8706-050403020100', score: 80 } },
+  { id: 'secret-revealed', kind: 'secret_revealed', payload: { id: '0f0e0d0c-0b0a-4908-8706-050403020100', chatId: -1001234567890, name: 'Ali' } },
   { id: 'link-letter-opened-reader', kind: 'link_letter_opened', payload: { role: 'reader' } },
   { id: 'link-letter-opened-author', kind: 'link_letter_opened', payload: { role: 'author' } },
   { id: 'archa-reminder-draft', kind: 'archa_reminder', payload: { draft: true } },

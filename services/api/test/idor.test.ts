@@ -93,6 +93,8 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/admin/appeals/:id/decision': { ...forbidden('NOT_MODERATOR'), run: () => call(env, 'POST', '/v1/admin/appeals/1/decision', { token: b, body: { accept: true } }) },
   'post /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: () => call(env, 'POST', '/v1/groups/-1001/secrets', { token: b, body: { body: 'let me in please' } }),
     after: async () => expect((await env.admin`select count(*)::int as n from core.anon_secrets`)[0]!.n).toBe(0) },
+  'get /v1/groups/:chatId/members': { ...forbidden('NOT_MEMBER'), run: () => call(env, 'GET', '/v1/groups/-1001/members', { token: b }) },
+  'post /v1/groups/:chatId/secrets/:id/guess': { ...forbidden('NOT_MEMBER'), run: () => call(env, 'POST', '/v1/groups/-1001/secrets/00000000-0000-4000-8000-000000000001/guess', { token: b, body: { guessedUserId: 1 } }) },
   'get /v1/groups/:chatId/secrets': { ...forbidden('NOT_MEMBER'), run: async () => { await internalCall(env, 'POST', '/internal/groups/-1001/members', { userId: 1, title: 'A group', present: true }); return call(env, 'GET', '/v1/groups/-1001/secrets', { token: b }); } },
   'post /v1/me/notifications/:id/read': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/me/notifications/e${inboxId}/read`, { token: b }) },
   // Qorbobo: a room is read and changed only by its members (and its organiser for the organiser's acts): a stranger gets 404 everywhere

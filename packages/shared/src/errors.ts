@@ -100,6 +100,10 @@ export const ERRORS = {
   NOT_ANSWERING: e(409, 'errInvalid', 'api'),
   ALREADY_ANSWERED: e(409, 'errInvalid', 'api'),
   EXPIRED: e(410, 'errExpired', 'api'),
+  // Kim bu? (B2)
+  OWN_SECRET: e(409, 'errInvalid', 'api'),
+  ROUND_OVER: e(410, 'errExpired', 'api'),
+  GUESS_NOT_MEMBER: e(422, 'errInvalid', 'api'),
   INVALID_QUERY: e(400, 'errInvalid', 'api'),
   UNKNOWN_QUESTION: e(400, 'errInvalid', 'api'),
   ALREADY_EXISTS: e(409, 'errAlreadyDone', 'api', 'db'),

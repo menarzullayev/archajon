@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 60 |
+| screen | 61 |
 | sheet | 20 |
-| button | 225 |
+| button | 228 |
 | link | 9 |
-| input | 52 |
+| input | 53 |
 | switch | 9 |
 | tab | 1 |
-| text | 628 |
+| text | 634 |
 | image | 70 |
 | bot-command | 19 |
 | bot-response | 85 |
 | bot-button | 145 |
-| **total** | **1323** |
+| **total** | **1334** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1042,6 +1042,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `santa.wish` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.wish-save` | button | apps/miniapp/src/screens/Santa.tsx | uiSantaSave |
 | `santa.wish-text` | input | apps/miniapp/src/screens/Santa.tsx | uiSantaWishPh |
+| `secrets.card` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.compose` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.guess-button` | button | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.list` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.pick` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.pick-member` | button | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.post-button` | button | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.screen.hint` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.screen.screen` | screen | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.screen.title` | text | apps/miniapp/src/screens/Secrets.tsx |  |
+| `secrets.text` | input | apps/miniapp/src/screens/Secrets.tsx |  |
 | `send.amount-input` | input | apps/miniapp/src/screens/Money.tsx | uiAmount |
 | `send.amount-input-hint` | text | apps/miniapp/src/screens/Money.tsx | uiSendLimit |
 | `send.amount-input-label` | text | apps/miniapp/src/screens/Money.tsx | uiAmount |
