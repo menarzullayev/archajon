@@ -41,7 +41,7 @@ function Glow({ friends, ribbon, places, stars, celebrate, onPlace, intro, skip,
     import('./glowScene.ts').then((m) => {
       if (dead || !host.current) return;
       try {
-        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, sky: skyNow.current, onPlace: () => { sfx.tap(); tap.current?.(); }, onLand: () => { sfx.chime(); sfx.sparkle(); } });
+        s = m.createGlowScene(host.current, f, { bg: '#000000', intro: i, frame: fr?.current ?? null, ...(ribbonNow.current ? { ribbon: ribbonNow.current } : {}), places: p, placeLabel: placeLabelNow.current, sky: skyNow.current, ...(tap.current ? { onPlace: () => { sfx.tap(); tap.current?.(); } } : {}), /* without it the "?" are signs, not buttons: no focus, no tap */ onLand: () => { sfx.chime(); sfx.sparkle(); } });
         scene.current = s; if (starsNow.current !== undefined) s.setStars(starsNow.current); if (celebrateNow.current != null) { celebrated.current = celebrateNow.current; s.celebrate(celebrateNow.current); } ready?.();
       } catch { fail(); }
     }, fail);
