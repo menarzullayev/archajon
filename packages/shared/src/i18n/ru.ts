@@ -683,6 +683,7 @@ export const ru: Record<UiKey, string> = {
   uiShareImage: "Картинка для историй",
   uiShareImageHint: "Сохрани картинку и добавь её в историю Instagram, TikTok или WhatsApp сами: Telegram не может опубликовать туда сам.",
   uiShareImageFail: "Не удалось создать картинку",
+  uiShareGreeting: 'Поздравление',
   uiGuideTitle: 'Как поставить в историю',
   uiGuideIntro: 'Картинка и ссылка готовы. Добавь их в приложении так:',
   uiGuideIg1: 'Нажми «+» для истории и выбери картинку.',
