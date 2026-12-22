@@ -1,3 +1,4 @@
+import { applyMigrationFile } from '../../../packages/db/src/migrate.js';
 import { randomBytes } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
@@ -61,7 +62,7 @@ export default async function setup(project: TestProject) {
     await boot.end();
     const admin = conn('archajon');
     const migDir = resolve(import.meta.dirname, '../../../packages/db/migrations');
-    for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) await admin.unsafe(readFileSync(join(migDir, f), 'utf8'));
+    for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) await applyMigrationFile(admin, readFileSync(join(migDir, f), 'utf8'));
     for (const role of ['core', 'ledger', 'jobs', 'bot', 'analytics']) await admin.unsafe(`alter role archajon_${role} password '${rolePassword}'`);
     await admin.end();
     const url = (role: string) => `postgres://archajon_${role}:${rolePassword}@127.0.0.1:${port}/archajon`;
