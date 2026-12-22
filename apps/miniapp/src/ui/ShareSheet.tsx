@@ -1,6 +1,7 @@
 import '../styles/lazy.css';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
+import { STORY_PLATFORMS } from '../flows/storyGuide.ts';
 import { canShareStory, copyText, saveImage, shareToChannel, shareToChat, shareToStory, treeLink } from '../flows/share.ts';
 import { Button } from './Button.tsx';
 import { Icon, type IconName } from './icons.tsx';
@@ -71,6 +72,18 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
         </figure>
       )}
       <p data-name="share.image-hint" className="m-0 text-sm text-muted">{t('uiShareImageHint')}</p>
+      <section data-name="share.guide-section" aria-label={t('uiGuideTitle')} className="flex flex-col gap-3 rounded-(--radius-base) border border-line bg-surface p-3">
+        <h3 data-name="share.guide-title" className="m-0 font-heading text-base font-bold">{t('uiGuideTitle')}</h3>
+        <p data-name="share.guide-intro" className="m-0 text-sm text-muted">{t('uiGuideIntro')}</p>
+        {STORY_PLATFORMS.map((p) => (
+          <div key={p.id} data-name={`share.guide-${p.id}`} className="flex flex-col gap-1">
+            <p className="m-0 text-sm font-semibold">{p.name}</p>
+            <ol className="m-0 flex list-decimal flex-col gap-1 ps-5 text-sm">
+              {p.steps.map((k) => <li key={k}>{t(k)}</li>)}
+            </ol>
+          </div>
+        ))}
+      </section>
 
       {quiet
         ? <Button name="share.send-button" variant="ghost" icon="share" className="glass-chip" onClick={sendChat}>{t('uiShareSend')}</Button>
