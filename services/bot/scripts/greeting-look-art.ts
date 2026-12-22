@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { treeArtSvg, type TreePalette } from '../../../packages/shared/src/tree-art.ts';
+import { treeArtSvg, type TreePalette } from '@archajon/shared/tree-art';
 
 const W = 1080, H = 1350;
 const OUT = resolve(import.meta.dirname, '../assets/greeting-looks');
