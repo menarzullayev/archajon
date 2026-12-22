@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 727 |
+| text | 728 |
 | image | 73 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1479** |
+| **total** | **1480** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -748,6 +748,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-name.name-input` | input | apps/miniapp/src/screens/Guess.tsx | uiAnonymous |
 | `guess-name.name-label` | text | apps/miniapp/src/screens/Guess.tsx | uiYourName |
 | `guess-name.panel` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-name.preview` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.screen` | screen | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-name.title` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-offer.body` | text | apps/miniapp/src/screens/GuessIntro.tsx | uiOfferSend |
