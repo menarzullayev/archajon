@@ -1,5 +1,7 @@
 import '../styles/lazy.css';
 import { uzGenitive } from '@archajon/shared/uz-grammar';
+import { kkGenitive } from '@archajon/shared/kk-grammar';
+import { trGenitive } from '@archajon/shared/tr-grammar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TOPIC_EXAMPLE } from '@archajon/shared/topic-examples';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
@@ -58,8 +60,12 @@ export function Create() {
   const [editing, setEditing] = useState(false);
   const [bank, setBank] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
-  // uz: the owner's name in the genitive ("Alining archasi"); the other languages take the name as it is
-  const suggested = (n: string) => [...t('uiTitleSuggest', { name: lang === 'uz' ? uzGenitive(n) : n })].slice(0, 32).join('');
+  // the name in the owner's language's genitive (uz: "Alining archasi", tr: "Ali'nin ağacı", kk: "Әлінің шыршасы"); when the rule cannot read the name, the neutral form: "Ali — ağaç"
+  const suggested = (n: string) => {
+    const g = lang === 'uz' ? uzGenitive(n) : lang === 'tr' ? trGenitive(n) : lang === 'kk' ? kkGenitive(n) : null;
+    const title = g ? t('uiTitleSuggest', { name: g }) : lang === 'tr' ? `${n} — ağaç` : lang === 'kk' ? `${n} — шырша` : t('uiTitleSuggest', { name: n });
+    return [...title].slice(0, 32).join('');
+  };
   useEffect(() => { saveDraft(d); }, [d]);
   // the review opens with a ready name, so the tree is one tap away; a name the person cleared stays cleared
   const total = countOf(d);
