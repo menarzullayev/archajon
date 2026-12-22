@@ -301,6 +301,14 @@ export const botEn: Record<BotKey, string> = {
   elonOwnerOnly: "This button is for the tree's owner only.",
   elonAlready: 'This tree was already announced in this group.',
   elonCancelled: 'Cancelled.',
+  botAllTrees: '🌲 Trees: {trees} · friends in all: {friends}',
+  botToDigest: '📥 Send as a digest',
+  botToEach: '🔔 Each one separately',
+  botDigest: '🎄 {n} friends answered your tree!',
+  botDigestDone: 'Friend answers now come as a digest: once every 3 hours.',
+  botEachDone: 'Each friend answer now comes on its own.',
+  botTreeTopic: '🌲 Tree: {topic}',
+  botElonOff: '🔕 Announcements are off in this group. Send /elon to turn them on again.',
 };
 
 export const botPluralsEn: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

@@ -298,6 +298,14 @@ export const botTr: Record<BotKey, string> = {
   elonOwnerOnly: 'Bu düğme yalnızca ağacın sahibi içindir.',
   elonAlready: 'Bu ağaç bu gruba zaten duyuruldu.',
   elonCancelled: 'İptal edildi.',
+  botAllTrees: '🌲 Ağaçların: {trees} · toplam arkadaş: {friends}',
+  botToDigest: '📥 Toplu gönder',
+  botToEach: '🔔 Her biri ayrı',
+  botDigest: '🎄 {n} arkadaşın ağacına cevap verdi!',
+  botDigestDone: 'Arkadaş cevapları artık toplu geliyor: 3 saatte bir.',
+  botEachDone: 'Artık her arkadaş cevabı ayrı geliyor.',
+  botTreeTopic: '🌲 Ağaç: {topic}',
+  botElonOff: '🔕 Bu grupta duyurular kapatıldı. Yeniden açmak için /elon yaz.',
 };
 
 export const botPluralsTr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {
