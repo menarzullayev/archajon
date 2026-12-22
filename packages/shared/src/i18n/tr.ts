@@ -4,7 +4,9 @@ import type { Key } from './uz.js';
 export const tr: Record<Key, string> = {
   ...errorsTr,
   nGuessReceivedShort: "🎄 Bir arkadaşın ağacını yanıtladı: {score}/{total}!",
-  nTreeTopic: "🌲 Ağaç: {topic}",
+  uiFriendModeEach: "Her seferinde",
+  uiFriendModeDigest: "Toplu",
+  uiFriendModeDigestHint: "3 saatte bir, tek mesajda",
   nYourTurn: '🎄 {name} kendi ağacını yaptı! Sıra sende, ona cevap ver.', btnYourTurn: '🎯 Cevapla',
   nResultPicture: '🎄 Ağacın güncellendi: arkadaşların üzerinde. En iyiler en üstte.',
   resultAnon: 'Gizli',
@@ -911,7 +913,6 @@ export const tr: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Ağacınız hazır ama henüz boş. Bağlantıyı 3 yakın arkadaşınıza veya bir gruba gönderin.",
   startHasFriends: "🎄 Ağacınızda {n} süs topu var!",
-  startAllTrees: "🌲 Ağaçların: {trees} · toplam arkadaş: {friends}",
   startBest: "Sizi en iyi tanıyan: {top} ({ball}/{total}).",
   startNextLevel: "{n} arkadaş daha — ve ağacınız {level} olacak.",
   startAnonFriend: "isimsiz bir arkadaş",

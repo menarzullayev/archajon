@@ -122,6 +122,9 @@ export function HidePhotoRow() {
   );
 }
 
+type FriendMode = 'each' | 'digest' | 'off';
+type Prefs = { friendAnswers: boolean; friendMode: FriendMode; letters: boolean; reminders: boolean };
+const FRIEND_MODE_LABEL = { each: 'uiFriendModeEach', digest: 'uiFriendModeDigest', off: 'uiScreenModeOff' } as const;   // the same "O'chiq" as the full-screen setting (the first bundle is at its size budget)
 /** Decision 98: "Bot xabarlari" — the two push switches (friend answers, new letters). Stored on the server (notify_guess, notify_letters); the bot checks them before it sends. The in-app inbox is not affected. */
 export function BotMessagesRows() {
   const { t } = useI18n();
@@ -129,11 +132,11 @@ export function BotMessagesRows() {
   const qc = useQueryClient();
   const prefs = useQuery({ queryKey: ['me', 'notification-prefs'] as const, queryFn: () => unwrap(api.GET('/v1/me/notification-prefs')), retry: false });
   const set = useMutation({
-    mutationFn: (body: { friendAnswers: boolean } | { letters: boolean } | { reminders: boolean }) => unwrap(api.PUT('/v1/me/notification-prefs', { body })),
+    mutationFn: (body: { friendMode: FriendMode } | { letters: boolean } | { reminders: boolean }) => unwrap(api.PUT('/v1/me/notification-prefs', { body })),
     onMutate: async (body) => {
       await qc.cancelQueries({ queryKey: ['me', 'notification-prefs'], exact: true });
-      const prev = qc.getQueryData<{ friendAnswers: boolean; letters: boolean; reminders: boolean }>(['me', 'notification-prefs']);
-      qc.setQueryData<{ friendAnswers: boolean; letters: boolean; reminders: boolean }>(['me', 'notification-prefs'], (p) => (p ? { ...p, ...body } : p));
+      const prev = qc.getQueryData<Prefs>(['me', 'notification-prefs']);
+      qc.setQueryData<Prefs>(['me', 'notification-prefs'], (p) => (p ? { ...p, ...body, ...('friendMode' in body ? { friendAnswers: body.friendMode !== 'off' } : {}) } : p));
       return { prev };
     },
     onError: (_e, _v, ctx) => { qc.setQueryData(['me', 'notification-prefs'], ctx?.prev); toast(t('uiErrorTitle'), 'error'); },
@@ -142,13 +145,18 @@ export function BotMessagesRows() {
   const data = prefs.data;
   return (
     <>
-      <div data-name="settings.push-friend-row" className={GLASS_ROW}>
+      <div data-name="settings.push-friend-row" className={`${GLASS_ROW} flex-wrap`}>
         <RowIcon icon={Bell} />
         <div className="min-w-0 flex-1">
-          <label htmlFor="push-friend" data-name="settings.push-friend-label" className="block">{t('uiPushFriendTitle')}</label>
-          <p data-name="settings.push-friend-hint" className="m-0 text-sm font-normal text-muted">{t('uiPushFriendHint')}</p>
+          <p id="push-friend" data-name="settings.push-friend-label" className="m-0 block">{t('uiPushFriendTitle')}</p>
+          <p data-name="settings.push-friend-hint" className="m-0 text-sm font-normal text-muted">{data?.friendMode === 'digest' ? t('uiFriendModeDigestHint') : t('uiPushFriendHint')}</p>
         </div>
-        <Switch.Root id="push-friend" data-name="settings.push-friend-switch" disabled={!data} checked={data?.friendAnswers ?? true} onCheckedChange={(v) => { haptic.select(); set.mutate({ friendAnswers: v }); }} className={SWITCH}><Switch.Thumb className={THUMB} /></Switch.Root>
+        {/* idea 47: every time (default) / one digest at most every 3 hours / off */}
+        <Radio.Root value={data?.friendMode ?? 'each'} disabled={!data} onValueChange={(v) => { haptic.select(); set.mutate({ friendMode: v as FriendMode }); }} aria-labelledby="push-friend" data-name="settings.push-friend-mode" className="glass-chip grid w-full grid-cols-3 gap-1 rounded-full p-1">
+          {(['each', 'digest', 'off'] as const).map((m) => (
+            <Radio.Item key={m} value={m} data-name={`settings.push-friend-${m}`} className="press min-h-11 rounded-full px-1 text-sm font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(FRIEND_MODE_LABEL[m])}</Radio.Item>
+          ))}
+        </Radio.Root>
       </div>
       <div data-name="settings.push-letters-row" className={GLASS_ROW}>
         <RowIcon icon={EnvelopeSimple} />

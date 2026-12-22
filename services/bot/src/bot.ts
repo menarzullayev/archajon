@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { reportBotError } from './error-report.js';
 import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, countdownParts, countdownText, ct, links, newYearMs, nextWish, safeZone, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, pickLang, t, type Key, type Lang } from './i18n.js';
+import { botText } from './bot-texts.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type SantaApi, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
@@ -302,7 +303,7 @@ export function createBot(d: BotDeps): Bot {
       if (tree.next) parts.push(tn(l, 'startNextLevel', tree.next.left).replace('{n}', String(tree.next.left)).replace('{level}', t(l, LEVEL_KEY[tree.next.level])));
       body = parts.join(' ');
       // idea 43: several trees: the totals under the current tree's numbers
-      if ((tree.trees ?? 1) > 1) body += `\n${t(l, 'startAllTrees').replace('{trees}', String(tree.trees)).replace('{friends}', String(tree.friends ?? 0))}`;
+      if ((tree.trees ?? 1) > 1) body += `\n${botText(l, 'allTrees').replace('{trees}', String(tree.trees)).replace('{friends}', String(tree.friends ?? 0))}`;
       main = [[{ ...open(ctx, t(l, 'btnOpenMyTree')), style: 'success' }], [invite]];
       howMain = { text: t(l, 'btnHowResults'), webApp: app() };
     } else if (treeKnown && tree) {
@@ -610,6 +611,11 @@ export function createBot(d: BotDeps): Bot {
         await d.support.cancel(cb.from.id).catch(() => false);
         const v = views.info(langOf(ctx), openFor(ctx), 'supportCancelled');
         if (!cb.message || !(await editHere(ctx, v.text, v.buttons))) await say(ctx, v);
+      } else if (cb.data === 'gm:digest' || cb.data === 'gm:each') {
+        // idea 47: the button under a friend-answer push; the account keeps the choice (the Mini App's Sozlamalar shows the same)
+        const mode = cb.data === 'gm:digest' ? 'digest' : 'each';
+        const ok = await d.api.setFriendMode(cb.from.id, mode).catch(() => false);
+        text = ok ? botText(langOf(ctx), mode === 'digest' ? 'digestDone' : 'eachDone') : t(langOf(ctx), 'uiErrorTitle');
       } else if (cb.data === 'notif:on') {
         await state.setNotifyOff(cb.from.id, false);
         void d.api.setNotifications(cb.from.id, true).catch(() => {});

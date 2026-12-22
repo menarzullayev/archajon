@@ -82,6 +82,7 @@ export const VALID_BODY: Record<string, unknown> = {
   'post /v1/me/refund-requests': { chargeId: 'charge-1' },
   'post /internal/users/:id/language': { lang: 'ru' },
   'post /internal/users/:id/notifications': { on: false },
+  'post /internal/users/:id/friend-mode': { mode: 'digest' },
   'post /internal/users/:id/source': { src: 'tg' },
   'post /internal/users/:id/card/unlock': { design: 'gold', lang: 'uz' },
   'post /internal/users/:id/card/unlock-points': { key: 'card-pts-0001' },

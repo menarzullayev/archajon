@@ -4,7 +4,9 @@ import type { Key } from './uz.js';
 export const en: Record<Key, string> = {
   ...errorsEn,
   nGuessReceivedShort: "🎄 A friend answered your tree: {score}/{total}!",
-  nTreeTopic: "🌲 Tree: {topic}",
+  uiFriendModeEach: "Every time",
+  uiFriendModeDigest: "Digest",
+  uiFriendModeDigestHint: "Once every 3 hours, in one message",
   nYourTurn: '🎄 {name} made their own tree! Your turn to answer it.', btnYourTurn: '🎯 Answer',
   nResultPicture: '🎄 Your tree is updated with your friends on it. The best are at the top.',
   resultAnon: 'Anonymous',
@@ -914,7 +916,6 @@ export const en: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Your tree is ready, but still empty. Send the link to 3 close friends or to a group.",
   startHasFriends: "🎄 Your tree has {n} baubles!",
-  startAllTrees: "🌲 Trees: {trees} · friends in all: {friends}",
   startBest: "Who knows you best: {top} ({ball}/{total}).",
   startNextLevel: "{n} more friends — and your tree becomes {level}.",
   startAnonFriend: "an anonymous friend",

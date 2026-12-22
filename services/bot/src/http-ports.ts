@@ -197,6 +197,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     async setNotifications(userId, on) {
       return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/notifications`, { on }, 3000)).updated;
     },
+    async setFriendMode(userId, mode) {
+      return Updated.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/friend-mode`, { mode }, 3000)).updated;
+    },
     async recordSource(userId, src, referrerId) {
       return z.object({ recorded: z.boolean() }).parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/source`, { src, ...(referrerId ? { referrerId } : {}) }, 2000)).recorded;
     },

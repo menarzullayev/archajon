@@ -6,7 +6,9 @@ import type { Key } from './uz.js';
 export const kk: Record<Key, string> = {
   ...errorsKk,
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/{total}!",
-  nTreeTopic: "🌲 Шырша: {topic}",
+  uiFriendModeEach: "Әр жолы",
+  uiFriendModeDigest: "Жинақтап",
+  uiFriendModeDigestHint: "3 сағатта бір рет, бір хабарда",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.', btnYourTurn: '🎯 Жауап беру',
   nResultPicture: '🎄 Шыршаң жаңарды: достарың ілінді. Ең үздігі — жоғарыда.',
   resultAnon: 'Анонимді',
@@ -913,7 +915,6 @@ export const kk: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Шыршаң дайын, бірақ әзірге бос. Сілтемені 3 жақын досыңа немесе топқа жібер.",
   startHasFriends: "🎄 Шыршаңда {n} шар бар!",
-  startAllTrees: "🌲 Шыршаларың: {trees} · барлық дос: {friends}",
   startBest: "Сені ең жақсы білетін: {top} ({ball}/{total}).",
   startNextLevel: "Тағы {n} дос — және шыршаң «{level}» деңгейіне жетеді.",
   startAnonFriend: "анонимді дос",

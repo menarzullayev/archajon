@@ -15,6 +15,8 @@ export const NotificationPrefs = z.union([
   z.strictObject({ friendAnswers: z.boolean(), reminders: z.boolean() }),
   z.strictObject({ letters: z.boolean(), reminders: z.boolean() }),
   z.strictObject({ friendAnswers: z.boolean(), letters: z.boolean(), reminders: z.boolean() }),
+  // idea 47: how friend answers arrive: each one (default), one digest at most every 3 hours, or none
+  z.strictObject({ friendMode: z.enum(['each', 'digest', 'off']) }),
 ]);
 
 interface FeedItem { id: string; kind: string; at: string; value: number | null; name: string | null; hidden: boolean | null; score: number | null; treeId: string | null; read: boolean; actionStatus: string }
@@ -84,18 +86,19 @@ export function registerInbox(app: Hono<AppEnv>, { sql }: Deps): void {
 
   // decisions 98 and 100: read and change the three push switches. Defaults are on (no settings row = on).
   const readPrefs = async (uid: number) => {
-    const [r] = await dbCall(() => sql<{ notify_guess: boolean; notify_letters: boolean; notify_reminders: boolean }[]>`
+    const [r] = await dbCall(() => sql<{ notify_guess: boolean; notify_letters: boolean; notify_reminders: boolean; guess_mode: 'each' | 'digest' | 'off' }[]>`
       select coalesce((select us.notify_guess from core.user_settings us where us.user_id = ${uid}), true) as notify_guess,
+             coalesce((select us.guess_mode from core.user_settings us where us.user_id = ${uid}), 'each') as guess_mode,
              coalesce((select us.notify_letters from core.user_settings us where us.user_id = ${uid}), true) as notify_letters,
              coalesce((select us.notify_reminders from core.user_settings us where us.user_id = ${uid}), true) as notify_reminders`);
-    return { friendAnswers: r!.notify_guess, letters: r!.notify_letters, reminders: r!.notify_reminders };
+    return { friendAnswers: r!.notify_guess, friendMode: r!.guess_mode, letters: r!.notify_letters, reminders: r!.notify_reminders };
   };
   app.get('/v1/me/notification-prefs', async (c) => c.json(await readPrefs(c.get('userId'))));
   app.put('/v1/me/notification-prefs', async (c) => {
-    const b: { friendAnswers?: boolean; letters?: boolean; reminders?: boolean } = await parseBody(c, NotificationPrefs);
+    const b: { friendAnswers?: boolean; friendMode?: 'each' | 'digest' | 'off'; letters?: boolean; reminders?: boolean } = await parseBody(c, NotificationPrefs);
     const uid = c.get('userId');
     await dbCall(() => sql`insert into core.user_settings(user_id) values (${uid}) on conflict (user_id) do nothing`);
-    await dbCall(() => sql`update core.user_settings set notify_guess = coalesce(${b.friendAnswers ?? null}::boolean, notify_guess), notify_letters = coalesce(${b.letters ?? null}::boolean, notify_letters), notify_reminders = coalesce(${b.reminders ?? null}::boolean, notify_reminders), updated_at = now() where user_id = ${uid}`);
+    await dbCall(() => sql`update core.user_settings set guess_mode = coalesce(${b.friendMode ?? null}::text, guess_mode), notify_guess = coalesce(${b.friendAnswers ?? null}::boolean, notify_guess), notify_letters = coalesce(${b.letters ?? null}::boolean, notify_letters), notify_reminders = coalesce(${b.reminders ?? null}::boolean, notify_reminders), updated_at = now() where user_id = ${uid}`);
     return c.json(await readPrefs(uid));
   });
 }

@@ -138,6 +138,8 @@ export interface ApiPort {
   setLanguage(userId: number, lang: string): Promise<boolean>;
   /** /stop and turn-back-on; returns false when they have no account yet (the bot keeps its own copy of the switch). */
   setNotifications(userId: number, on: boolean): Promise<boolean>;
+  /** Idea 47: how friend answers arrive; false when they have no account yet. */
+  setFriendMode(userId: number, mode: 'each' | 'digest' | 'off'): Promise<boolean>;
   /** The marketing source code of a first /start (src_<code>, or 'ref' for ref_<id>); the API keeps only the first one and creates no account. */
   recordSource(userId: number, src: string, referrerId?: number): Promise<boolean>;
   /** ARCHA.57 G2: people who made a tree (real players); the bot caches it. */

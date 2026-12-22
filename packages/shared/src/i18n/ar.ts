@@ -4,7 +4,9 @@ import type { Key } from './uz.js';
 export const ar: Record<Key, string> = {
   ...errorsAr,
   nGuessReceivedShort: "🎄 أجاب صديق على شجرتك: {score}/{total}!",
-  nTreeTopic: "🌲 الشجرة: {topic}",
+  uiFriendModeEach: "كل مرة",
+  uiFriendModeDigest: "مجمّعة",
+  uiFriendModeDigestHint: "مرة كل 3 ساعات، في رسالة واحدة",
   nYourTurn: '🎄 {name} صنع شجرته الخاصة! دورك الآن للإجابة.', btnYourTurn: '🎯 أجب',
   nResultPicture: '🎄 تم تحديث شجرتك وعليها أصدقاؤك. الأفضل في الأعلى.',
   resultAnon: 'مجهول',
@@ -911,7 +913,6 @@ export const ar: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 شجرتك جاهزة، لكنها ما زالت فارغة. أرسل الرابط إلى 3 من أصدقائك المقرّبين أو إلى مجموعة.",
   startHasFriends: "🎄 على شجرتك {n} كرة زينة!",
-  startAllTrees: "🌲 أشجارك: {trees} · الأصدقاء معًا: {friends}",
   startBest: "أكثر من يعرفك: {top} ({ball}/{total}).",
   startNextLevel: "بقي {n} صديقًا — وترتقي شجرتك إلى مستوى «{level}».",
   startAnonFriend: "صديق مجهول",

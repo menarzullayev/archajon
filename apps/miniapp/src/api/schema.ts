@@ -1817,6 +1817,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/users/{id}/friend-mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Idea 47: how friend answers arrive (each / digest / off), from the buttons under a friend-answer push (HMAC; updated=false without an account) */
+        post: operations["postInternalUsersIdFriendMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/users/{id}/source": {
         parameters: {
             query?: never;
@@ -12228,6 +12245,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         friendAnswers: boolean;
+                        /**
+                         * @description Idea 47: each friend answer as its own push (default), one digest at most every 3 hours, or none; friendAnswers = friendMode is not off
+                         * @enum {string}
+                         */
+                        friendMode: "each" | "digest" | "off";
                         letters: boolean;
                         reminders: boolean;
                     };
@@ -12307,6 +12329,9 @@ export interface operations {
                     friendAnswers: boolean;
                     letters: boolean;
                     reminders: boolean;
+                } | {
+                    /** @enum {string} */
+                    friendMode: "each" | "digest" | "off";
                 };
             };
         };
@@ -12319,6 +12344,11 @@ export interface operations {
                 content: {
                     "application/json": {
                         friendAnswers: boolean;
+                        /**
+                         * @description Idea 47: each friend answer as its own push (default), one digest at most every 3 hours, or none; friendAnswers = friendMode is not off
+                         * @enum {string}
+                         */
+                        friendMode: "each" | "digest" | "off";
                         letters: boolean;
                         reminders: boolean;
                     };
@@ -14253,6 +14283,70 @@ export interface operations {
             content: {
                 "application/json": {
                     on: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        updated: boolean;
+                    };
+                };
+            };
+            /** @description error codes: INVALID_ID, INVALID_BODY */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: UNAUTHORIZED */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+            /** @description error codes: PAYLOAD_TOO_LARGE */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        error: string;
+                    };
+                };
+            };
+        };
+    };
+    postInternalUsersIdFriendMode: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    mode: "each" | "digest" | "off";
                 };
             };
         };

@@ -134,6 +134,8 @@ export class FakeApi implements ApiPort {
   events: { userId: number; name: string; props: Record<string, unknown> }[] = [];
   async setLanguage(userId: number, lang: string) { this.languages.push({ userId, lang }); return this.status.has(userId); }
   async setNotifications(userId: number, on: boolean) { this.switches.push({ userId, on }); return this.status.has(userId); }
+  friendModes: { userId: number; mode: string }[] = [];
+  async setFriendMode(userId: number, mode: 'each' | 'digest' | 'off') { this.friendModes.push({ userId, mode }); return true; }
   sources: { userId: number; src: string; referrerId?: number }[] = [];
   failSource = false;
   async recordSource(userId: number, src: string, referrerId?: number) { if (this.failSource) throw new Error('api down'); this.sources.push({ userId, src, ...(referrerId !== undefined ? { referrerId } : {}) }); return true; }

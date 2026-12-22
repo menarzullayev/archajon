@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { ADMIN_ROLES } from './admin/types.ts';
 import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
-import { FunnelBody, LanguageBody, Member, NotificationsBody, SourceBody } from './routes/internal.ts';
+import { FunnelBody, LanguageBody, Member, NotificationsBody, FriendModeBody, SourceBody } from './routes/internal.ts';
 import { CardJobBody, PackInvoiceBody, PortraitBody, SelfieBody, StatusQuery, UnlockBody, UnlockPointsBody } from './routes/card-internal.ts';
 import { GiftBody, MarathonQuery, PointsInvoiceBody, PointsSpendBody, PointsTransferBody } from './routes/points-internal.ts';
 import { GroupGameQuestionsBody, GroupGameRewardBody } from './routes/group-game-internal.ts';
@@ -182,7 +182,7 @@ export const Responses = {
   cardState: z.object({ pro: z.boolean(), designs: z.array(z.string()), videoFree: z.boolean() }),
   cardUnlock: z.object({ link: z.string().url(), stars: z.number().int().positive() }),
   cardJob: z.object({ state: z.enum(['queued', 'running', 'done', 'failed', 'rejected']), text: z.string().nullable(), hasFile: z.boolean(), refunded: z.boolean() }),
-  notificationPrefs: z.object({ friendAnswers: z.boolean(), letters: z.boolean(), reminders: z.boolean() }),
+  notificationPrefs: z.object({ friendAnswers: z.boolean(), friendMode: z.enum(['each', 'digest', 'off']).describe('Idea 47: each friend answer as its own push (default), one digest at most every 3 hours, or none; friendAnswers = friendMode is not off'), letters: z.boolean(), reminders: z.boolean() }),
   jobsAvailability: z.object({ kinds: z.object({ poem: z.boolean(), ai_image: z.boolean(), ai_video: z.boolean(), greeting_video: z.boolean() }) }),
   jobAccepted: z.object({ jobId: z.string().uuid(), created: z.boolean(), charged: z.number().int() }),
   job: z.object({
@@ -452,6 +452,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/internal/users/:id/status', tag: 'internal', summary: 'Ban, language and notification switch of a user, without creating one (bot, HMAC)', auth: 'hmac', params: { id: 'integer' }, status: 200, response: Responses.userStatus, errors: { ...E(400, 'INVALID_ID'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/language', tag: 'internal', summary: 'The language the person chose in the bot (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: LanguageBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/notifications', tag: 'internal', summary: '/stop and turn-back-on: the notification master switch (HMAC; updated=false when the person has no account yet)', auth: 'hmac', params: { id: 'integer' }, body: NotificationsBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
+  { method: 'post', path: '/internal/users/:id/friend-mode', tag: 'internal', summary: 'Idea 47: how friend answers arrive (each / digest / off), from the buttons under a friend-answer push (HMAC; updated=false without an account)', auth: 'hmac', params: { id: 'integer' }, body: FriendModeBody, status: 200, response: Responses.updated, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'post', path: '/internal/users/:id/source', tag: 'internal', summary: 'The first marketing source of a person, from /start src_<code> (bot, HMAC; recorded=false when the person already has one; no account needed)', auth: 'hmac', params: { id: 'integer' }, body: SourceBody, status: 200, response: Responses.sourceRecorded, errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(401, 'UNAUTHORIZED') } },
   { method: 'get', path: '/internal/stats/players', tag: 'internal', summary: 'Real players: people with a personal tree, not deleted (bot, HMAC; the bot shows it above 1 000 and caches it)', auth: 'hmac', status: 200, response: z.object({ players: z.number().int().nonnegative() }), errors: { ...E(401, 'UNAUTHORIZED') } },
   // ARCHA.61: the chat card (bot, HMAC)

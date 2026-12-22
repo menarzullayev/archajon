@@ -228,6 +228,7 @@ describe('response contract', () => {
     await hit('post', '/internal/group-game/reward', { internal: true, body: { gameId: '0b6f1c1e-3f0e-4c58-9a57-2a0d7c1e9f10', userId: 2, place: 1 } });
     await hit('post', '/internal/users/:id/language', { internal: true, path: { id: '2' }, body: { lang: 'ru' } });
     await hit('post', '/internal/users/:id/notifications', { internal: true, path: { id: '2' }, body: { on: false } });
+    await hit('post', '/internal/users/:id/friend-mode', { internal: true, path: { id: '2' }, body: { mode: 'digest' } });
     await hit('post', '/internal/users/:id/source', { internal: true, path: { id: '2' }, body: { src: 'tg' } });
     // ARCHA.61: the chat card (a job that is made, shown and its file fetched)
     await hit('get', '/internal/users/:id/card', { internal: true, path: { id: '2' } });
