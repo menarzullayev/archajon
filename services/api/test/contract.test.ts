@@ -328,6 +328,11 @@ describe('response contract', () => {
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/restore', { token: owner, path: { id: treeId } });
+    // idea 49: three friends answer the tree; the owner's rounds, the switch, and a second round (new questions) once they did
+    for (let i = 0; i < 3; i++) await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: await mkUser(env, 300 + i, 'Round' + i), body: guessBody(CORRECT) });
+    await hit('get', '/v1/trees/:id/rounds', { token: owner, path: { id: treeId } });
+    await hit('put', '/v1/trees/:id/round', { token: owner, path: { id: treeId }, body: { round: 1 } });
+    await hit('post', '/v1/trees/:id/rounds', { token: owner, path: { id: treeId }, body: { questions: Array.from({ length: 10 }, (_, i) => ({ body: 'Savol contract ' + (i + 1) + ' qanday?', options: ['a', 'b', 'c', 'd'], correct: i % 4 })) }, status: 201 });
   });
 
   it('every documented operation was exercised by the contract scenario', () => {

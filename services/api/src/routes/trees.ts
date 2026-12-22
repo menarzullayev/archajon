@@ -13,8 +13,8 @@ import { trackSafe } from '../funnel.ts';
 import { parseBody, parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
 
 const option = z.number().int().min(0).max(3);
-const QuestionRef = z.strictObject({ questionId: z.number().int().positive(), correct: option });
-const CustomQuestion = z
+export const QuestionRef = z.strictObject({ questionId: z.number().int().positive(), correct: option });
+export const CustomQuestion = z
   .strictObject({
     body: z.string().trim().min(5).max(200),
     options: z.array(z.string().trim().min(1).max(100)).length(4),
@@ -107,6 +107,11 @@ export interface GuessRecord { treeId: string; uid: number; answers: number[]; d
  */
 /** idea 34: how many people the guesser invited who really played: they answered a guess or made a tree (no banned or load-test people) */
 export const RETRY_INVITES = 3;
+/** idea 49: the tree a link points at: the current round of its series, or the tree itself */
+export async function currentRound(q: postgres.Sql | postgres.TransactionSql, id: string): Promise<string> {
+  const [r] = await q<{ id: string }[]>`select coalesce((select current_id from core.tree_series where origin_id = ${id}), ${id}) as id`;
+  return r?.id ?? id;
+}
 export async function retryInvites(q: postgres.Sql | postgres.TransactionSql, uid: number): Promise<number> {
   const [r] = await q<{ n: number }[]>`
     select count(*)::int as n from core.users u
@@ -355,7 +360,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
 
   app.get('/v1/trees/:id/quiz', async (c) => {
     const uid = c.get('userId');
-    const id = treeIdParam(c);
+    const id = await currentRound(sql, treeIdParam(c));   // idea 49: a link to the series answers its current round
     const [t] = await sql<{ title: string; visibility: string; guessed: boolean; owner_name: string }[]>`
       select title, visibility, (select first_name from core.users where id = owner_id) as owner_name, exists(select 1 from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null) as guessed
       from core.trees where id = ${id} and deleted_at is null`;
@@ -371,7 +376,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
 
   app.post('/v1/trees/:id/guess', async (c) => {
     const uid = c.get('userId');
-    const id = treeIdParam(c);
+    const id = await currentRound(sql, treeIdParam(c));   // idea 49: a guess on the series answers its current round
     const b = await parseBody(c, GuessBody);
     const hidden = b.hideName === true;
 

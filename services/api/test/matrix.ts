@@ -55,6 +55,8 @@ export const VALID_BODY: Record<string, unknown> = {
   'put /v1/trees/:id/ornament': { slot: 1, branch: 1, color: '#e53935' },
   'put /v1/trees/:id/visibility': { visibility: 'unlisted' },
   'put /v1/trees/:id/find-number': { on: true },
+  'put /v1/trees/:id/round': { round: 1 },
+  'post /v1/trees/:id/rounds': { questions: Array.from({ length: 10 }, (_, i) => ({ body: 'Savol matrix ' + (i + 1) + ' qanday?', options: ['a', 'b', 'c', 'd'], correct: i % 4 })) },
   'post /v1/spin': { key: '00000000-0000-4000-8000-0000000000b1' },
   'post /v1/trees/:id/prepared-share': { link: 'https://t.me/archajon_game?startapp=tree_00000000-0000-4000-8000-000000000000' },
   'post /v1/trees': { title: 'Archa', topic: 'friends', questions: Array.from({ length: 10 }, (_, i) => ({ questionId: i + 1, correct: i % 4 })) },

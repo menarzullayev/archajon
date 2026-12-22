@@ -94,6 +94,10 @@ export const ERRORS = {
   NO_VIDEO: e(404, 'errNotFound', 'api'),
   // idea 19: no free spin today and no bonus spin earned
   NO_SPIN: e(409, 'errAlreadyDone', 'api'),
+  // idea 49 (a second round): the current round has too few answers yet; no such round; a built-in question is used in the series already
+  ROUND_LOCKED: e(409, 'errNotReady', 'api'),
+  NO_ROUND: e(404, 'errNotFound', 'api'),
+  QUESTIONS_REUSED: e(409, 'errAlreadyDone', 'api'),
   // idea 44: the admin has no tree yet, or the channel already belongs to another admin
   NO_TREE: e(404, 'errNotFound', 'api'),
   CHANNEL_TAKEN: e(409, 'errAlreadyDone', 'api'),

@@ -54,6 +54,7 @@ import { registerFindNumber } from './routes/find-number.ts';
 import { registerPreparedShare } from './routes/prepared-share.ts';
 import { registerChannelTrees } from './routes/channel-trees.ts';
 import { registerSpin } from './routes/spin.ts';
+import { registerRounds } from './routes/rounds.ts';
 import { registerPlayPage } from './routes/play-page.ts';
 import { registerOrnaments } from './routes/ornaments.ts';
 import { registerShareCards } from './routes/share-cards.ts';
@@ -334,6 +335,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerPreparedShare(app, deps);
   registerChannelTrees(app, deps);
   registerSpin(app, deps);
+  registerRounds(app, deps);
   registerPlayPage(app, deps);
   registerOrnaments(app, deps);
   registerShareCards(app, deps);
