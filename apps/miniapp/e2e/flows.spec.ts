@@ -97,7 +97,7 @@ test('guess flow from a friend deep link: greeting, questions, hidden name, resu
   await expect(page.getByRole('heading', { name: 'Natija: 8 / 10' })).toBeVisible();
   expect(seen.posts.find((p) => p.path.endsWith('/guess'))!.body).toEqual({ answers: Array(10).fill(3), displayName: 'Anonim' });
   // straight to making a tree, not to the home screen first
-  await page.getByRole('button', { name: 'Men ham archa yasayman' }).click();
+  await page.getByRole('button', { name: "O'z archangni yarat" }).click();
   await expect(page.getByTestId('topic-list')).toBeVisible();
 });
 
