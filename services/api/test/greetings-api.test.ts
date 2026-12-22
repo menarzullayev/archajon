@@ -79,3 +79,40 @@ describe('the bot talks to the same greeting (internal operations)', () => {
     expect(r.status).toBe(422);
   });
 });
+
+describe('the greeting look (ARCHA.64 PR 1): stored, shown to the recipient, default night', () => {
+  it('a look is stored with the greeting and comes back in the claim; an old or look-less greeting is night', async () => {
+    const who = { firstName: 'Writer' };
+    await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'consent', profile: who });
+    await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'age', band: '18plus', profile: who });
+    const real = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'linkCreate', body: TEXT, anonymous: false, profile: who, greeting: { kind: 'mother', name: 'Onajonim', opensNow: false, look: 'real' } });
+    const plain = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'linkCreate', body: TEXT, anonymous: false, profile: who, greeting: { kind: 'mother', name: 'Onajonim', opensNow: false } });
+    expect(real.status).toBe(201);
+    expect(plain.status).toBe(201);
+    const p = { firstName: 'Taker' };
+    await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'consent', profile: p });
+    await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'age', band: '18plus', profile: p });
+    const c1 = await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'linkClaim', code: real.json.code, profile: p });
+    expect(c1.json.greeting).toMatchObject({ kind: 'mother', look: 'real' });
+    const c2 = await internalCall(env, 'POST', `/internal/users/${TAKER}/letters`, { op: 'linkClaim', code: plain.json.code, profile: p });
+    expect(c2.json.greeting).toMatchObject({ look: 'night' });
+  });
+
+  it('an unknown look is refused by the bot operation (nothing is created)', async () => {
+    const who = { firstName: 'Writer' };
+    const bad = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'linkCreate', body: TEXT, anonymous: false, profile: who, greeting: { kind: 'mother', name: 'Onajonim', opensNow: false, look: 'boss' } });
+    expect(bad.status).toBe(400);
+  });
+
+  it('the look step switch: the bot asks the API and gets the switch state (off here, then on)', async () => {
+    await env.admin`delete from core.feature_flags where key = 'greeting_look'`;
+    await env.admin`insert into core.feature_flags(key, enabled) values ('greeting_look', false)`;
+    env.clock.ms += 3_600_000;   // the switch reader caches for a while: move past it
+    const off = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'greetingLookOn' });
+    expect(off.json).toEqual({ on: false });
+    await env.admin`update core.feature_flags set enabled = true where key = 'greeting_look'`;
+    env.clock.ms += 3_600_000;
+    const on = await internalCall(env, 'POST', `/internal/users/1/letters`, { op: 'greetingLookOn' });
+    expect(on.json).toEqual({ on: true });
+  });
+});

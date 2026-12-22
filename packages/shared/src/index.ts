@@ -30,3 +30,4 @@ export * from './compat.js';
 export * from './anon-secrets.js';
 export * from './name-suffix.js';
 export * from './quiz.js';
+export * from './greeting-look.js';

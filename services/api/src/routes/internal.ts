@@ -7,7 +7,7 @@ import { ApiError } from '../errors.ts';
 import { internalBody } from '../internal-auth.ts';
 import { track } from '../funnel.ts';
 import type { AppEnv, Ctx, Deps } from '../http.ts';
-import { FunnelEvents, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
+import { FunnelEvents, GREETING_LOOKS, SOURCE_CODE, type FunnelEventName } from '@archajon/shared';
 import * as L from '../letters-core.ts';
 import * as K from '../link-letters.ts';
 import { assertGate, consentedSql } from '../gate.ts';
@@ -19,7 +19,7 @@ export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
 export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE), referrerId: z.number().int().positive().optional() });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
-const GreetingIn = z.strictObject({ kind: z.enum(['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other']), name: z.string().min(1).max(24), opensNow: z.boolean() });
+const GreetingIn = z.strictObject({ kind: z.enum(['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other']), name: z.string().min(1).max(24), opensNow: z.boolean(), look: z.enum(GREETING_LOOKS).optional() });
 const Id = z.number().int().positive().max(Number.MAX_SAFE_INTEGER);
 /** ARCHA.63: what the bot may ask about a person's letters (one door, one op per call; the person is named in the path, the HMAC says the bot is asking). */
 const Profile = z.strictObject({ firstName: z.string().max(200), username: z.string().max(64).optional() });
@@ -34,6 +34,7 @@ export const LettersOp = z.discriminatedUnion('op', [
   z.strictObject({ op: z.literal('linkCreate'), body: z.string().trim().min(1).max(2000), anonymous: z.boolean(), profile: Profile, greeting: GreetingIn.optional() }),
   z.strictObject({ op: z.literal('linkClaim'), code: z.string().min(1).max(64), profile: Profile }),
   z.strictObject({ op: z.literal('greetingReminder'), id: Id }),
+  z.strictObject({ op: z.literal('greetingLookOn') }),
   z.strictObject({ op: z.literal('linkList') }),
   // the same terms + age gate the Mini App has, for a person who only ever used the chat: what is missing, accepting the terms, declaring an age band
   z.strictObject({ op: z.literal('gate'), profile: Profile }), z.strictObject({ op: z.literal('consent'), profile: Profile }),
@@ -228,6 +229,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
         if (b.greeting && b.anonymous) return c.json({ error: 'GREETING_NOT_ANONYMOUS' }, 422);
         return c.json(await K.create(deps, uid, b.body, b.anonymous, b.greeting ?? null), 201);
       }
+      case 'greetingLookOn': return c.json({ on: deps.featureOn ? await deps.featureOn('greeting_look') : false });
       case 'linkClaim': {
         const r = await K.claim(deps, uid, b.code);
         return c.json({ ...r, greeting: await K.greetingInfo(deps, r.id) });

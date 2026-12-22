@@ -10720,6 +10720,14 @@
                           },
                           "opensNow": {
                             "type": "boolean"
+                          },
+                          "look": {
+                            "type": "string",
+                            "enum": [
+                              "night",
+                              "real",
+                              "aurora"
+                            ]
                           }
                         },
                         "required": [
@@ -10791,6 +10799,19 @@
                     "required": [
                       "op",
                       "id"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "const": "greetingLookOn"
+                      }
+                    },
+                    "required": [
+                      "op"
                     ],
                     "additionalProperties": false
                   },

@@ -144,6 +144,7 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       remove: async (u, letterId) => { await op(u, { op: 'delete', letterId }); },
       linkCreate: async (u, body, anonymous, profile, greeting) => z.object({ id: z.number().int(), code: z.string(), expiresAt: IsoDate, remaining: z.number().int() }).parse(await op(u, { op: 'linkCreate', body, anonymous, profile, ...(greeting ? { greeting } : {}) })),
       greetingReminder: async (u, id) => z.object({ ok: z.boolean() }).parse(await op(u, { op: 'greetingReminder', id })),
+      greetingLookOn: async (u) => z.object({ on: z.boolean() }).parse(await op(u, { op: 'greetingLookOn' })).on,
       linkClaim: async (u, code, profile) => z.object({ status: z.enum(['claimed', 'again']), id: z.number().int(), anonymous: z.boolean(), opensAt: IsoDate, greeting: z.object({ kind: z.string(), name: z.string().nullable(), opensNow: z.boolean(), reminderRequested: z.boolean(), sender: z.string() }).nullable() }).parse(await op(u, { op: 'linkClaim', code, profile })),
       linkList: async (u) => LinkListSchema.parse(await op(u, { op: 'linkList' })),
       linkUnlock: async (u, id) => z.object({ opened: z.literal(true), charged: z.number().int() }).parse(await op(u, { op: 'linkUnlock', id })),

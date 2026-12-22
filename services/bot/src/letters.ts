@@ -1,4 +1,4 @@
-import { fillNamed } from '@archajon/shared';
+import { GREETING_LOOKS, fillNamed, isGreetingLook, type GreetingLook } from '@archajon/shared';
 import type { Bot, Context } from 'grammy';
 import { cardName } from '@archajon/shared';
 import { defaultName, envelopeText, greetingOf, isGreetingKind, kindButtons, readyTexts, textsView, whenLine, type GreetingKindId } from './greetings.js';
@@ -497,14 +497,28 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   // The text of the letter: a plain private message while a draft waits for it. Commands and everything else go on to the other handlers.
   /** Greetings (ideas 16-18): kind -> name -> text -> when -> the link. The draft holds the step: target 'greet:<kind>' (text = the chosen wish),
    *  'greetname:<kind>' (the typed name), 'greetown:<kind>' (the person's own text). */
-  const whenView = (l: Lang, kind: GreetingKindId) => ({
-    text: t(l, 'grWhenAsk'),
-    buttons: [[{ text: t(l, 'grWhenNy'), callbackData: `tb:w:${kind}:ny` }], [{ text: t(l, 'grWhenNow'), callbackData: `tb:w:${kind}:now` }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
+  const whenView = (l: Lang, kind: GreetingKindId, look?: GreetingLook) => {
+    const suffix = look ? `:${look}` : '';
+    return {
+      text: t(l, 'grWhenAsk'),
+      buttons: [[{ text: t(l, 'grWhenNy'), callbackData: `tb:w:${kind}:ny${suffix}` }], [{ text: t(l, 'grWhenNow'), callbackData: `tb:w:${kind}:now${suffix}` }], [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
+    };
+  };
+  /** the look step (behind the greeting_look switch): three looks, then the when-step carries the chosen one */
+  const lookView = (l: Lang, kind: GreetingKindId) => ({
+    text: t(l, 'grLookAsk'),
+    buttons: [GREETING_LOOKS.map((look) => ({ text: t(l, `grLook_${look}`), callbackData: `tb:l:${kind}:${look}` })), [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
   });
+  /** after the text: the look step when its switch is on, else straight to the when-step (the default look). A switch that cannot be read counts as off. */
+  const afterText = async (ctx: Context, l: Lang, uid: number, kind: GreetingKindId) => {
+    const on = await d.api.greetingLookOn(uid).catch(() => false);
+    const v = on ? lookView(l, kind) : whenView(l, kind);
+    return show(ctx, v);
+  };
   bot.callbackQuery(/^tb:/, async (ctx) => {
     const l = d.langOf(ctx);
     const uid = uidOf(ctx);
-    const [, op, a = '', b = ''] = ctx.callbackQuery.data.split(':');   // tb:<op>:<kind>:<arg>
+    const [, op, a = '', b = '', c = ''] = ctx.callbackQuery.data.split(':');   // tb:<op>:<kind>:<arg>[:<look>]
     const cancel: Button[] = [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }];
     let toast: string | undefined;
     try {
@@ -540,7 +554,12 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           if (!isGreetingKind(a) || !txt) return stale(ctx, l);
           await d.drafts.begin(uid, `greet:${a}`, dr?.name ?? defaultName(l, a));
           await d.drafts.setText(uid, txt);
-          await show(ctx, whenView(l, a));
+          await afterText(ctx, l, uid, a);
+          break;
+        }
+        case 'l': {   // the look is chosen: the when-step, which keeps it
+          if (!isGreetingKind(a) || !isGreetingLook(b)) return stale(ctx, l);
+          await show(ctx, whenView(l, a, b));
           break;
         }
         case 'own': {   // the sender writes the text: the next text message is it
@@ -555,7 +574,8 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           const kind = dr?.target.startsWith('greet:') ? dr.target.slice(6) : '';
           if (!isGreetingKind(kind) || !dr?.text) return stale(ctx, l);
           try {
-            const r = await d.api.linkCreate(uid, dr.text, false, profileOf(ctx), greetingOf(kind, dr.name, b === 'now'));
+            const look = isGreetingLook(c) ? c : undefined;   // no look chosen (switch off, or a button of the old step): the default look
+          const r = await d.api.linkCreate(uid, dr.text, false, profileOf(ctx), greetingOf(kind, dr.name, b === 'now', look));
             await d.drafts.clear(uid);
             const link = `${d.botLink}?start=mk_${r.code}`;
             await show(ctx, {
@@ -603,7 +623,8 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       if (problem || !isGreetingKind(kind)) return d.reply(ctx, t(l, problem === 'TOO_SHORT' ? 'lkTooShort' : problem === 'TOO_LONG' ? 'lkTooLong' : 'lkHasLink'), cancelRow(l));
       await d.drafts.begin(ctx.from.id, `greet:${kind}`, dr.name);
       await d.drafts.setText(ctx.from.id, text);
-      const wv = whenView(l, kind);
+      const on = await d.api.greetingLookOn(ctx.from.id).catch(() => false);
+      const wv = on ? lookView(l, kind) : whenView(l, kind);
       return d.reply(ctx, wv.text, wv.buttons);
     }
     if (dr.target === 'link') {   // letter by link: the text is checked here for a friendly answer; the API checks again

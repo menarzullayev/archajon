@@ -1,4 +1,4 @@
-import { CARD_WISHES, fillNamed, type CardKind, type Lang } from '@archajon/shared';
+import { CARD_WISHES, fillNamed, type CardKind, type GreetingLook, type Lang } from '@archajon/shared';
 import { t } from './i18n.js';
 import type { Button } from './ports.js';
 import type { LinkGreeting } from './ports.js';
@@ -53,6 +53,6 @@ export function envelopeText(l: Lang, o: { name: string; sender: string }): stri
 }
 
 /** A greeting being made, in one place for the create step. */
-export function greetingOf(kind: GreetingKindId, name: string, opensNow: boolean): LinkGreeting {
-  return { kind, name, opensNow };
+export function greetingOf(kind: GreetingKindId, name: string, opensNow: boolean, look?: GreetingLook): LinkGreeting {
+  return look ? { kind, name, opensNow, look } : { kind, name, opensNow };
 }
