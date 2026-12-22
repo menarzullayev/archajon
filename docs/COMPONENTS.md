@@ -15,7 +15,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 58 |
 | switch | 10 |
 | tab | 1 |
-| text | 718 |
+| text | 719 |
 | image | 73 |
 | bot-command | 20 |
 | bot-response | 87 |
@@ -779,6 +779,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guess-result.footer` | text | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.gift-button` | button | apps/miniapp/src/screens/Guess.tsx | uiGiftTitle |
 | `guess-result.hint` | text | apps/miniapp/src/screens/Guess.tsx |  |
+| `guess-result.keep-spot` | text | apps/miniapp/src/screens/Guess.tsx | uiKeepSpot |
 | `guess-result.level-chip` | text | apps/miniapp/src/screens/Guess.tsx | uiLevelNow |
 | `guess-result.make-mine-button` | button | apps/miniapp/src/screens/Guess.tsx |  |
 | `guess-result.report-button` | button | apps/miniapp/src/screens/Guess.tsx | uiReport |
