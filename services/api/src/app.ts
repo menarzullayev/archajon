@@ -50,6 +50,7 @@ import { registerFeed } from './routes/feed.ts';
 import { registerTrees } from './routes/trees.ts';
 import { registerGuest } from './routes/guest.ts';
 import { registerFriendsTrees } from './routes/friends-trees.ts';
+import { registerFindNumber } from './routes/find-number.ts';
 import { registerPlayPage } from './routes/play-page.ts';
 import { registerOrnaments } from './routes/ornaments.ts';
 import { registerShareCards } from './routes/share-cards.ts';
@@ -326,6 +327,7 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
   registerTrees(app, deps);
   registerGuest(app, deps);
   registerFriendsTrees(app, deps);
+  registerFindNumber(app, deps);
   registerPlayPage(app, deps);
   registerOrnaments(app, deps);
   registerShareCards(app, deps);
