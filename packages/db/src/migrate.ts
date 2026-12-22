@@ -73,3 +73,9 @@ export async function migrate(sql: Sql, dir: string): Promise<MigrationResult> {
   }
   return { applied, skipped };
 }
+
+/** Applies one migration file body the way migrate() does, for the test databases: a no-transaction file runs statement by statement, any other file as one query. */
+export async function applyMigrationFile(sql: Sql, body: string): Promise<void> {
+  if (NO_TX.test(body)) { for (const statement of statementsOf(body)) await sql.unsafe(statement); return; }
+  await sql.unsafe(body);
+}
