@@ -1,4 +1,5 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { countdownText } from '@archajon/shared';
 import { t, POINT_COSTS, LETTER_UNLOCK_STARS, LANGS, type Lang } from '@archajon/shared';
 import { memoryDrafts, pgDrafts } from '../src/drafts.js';
 import { httpApi } from '../src/http-ports.js';
@@ -44,7 +45,7 @@ describe('M2: /maktub is the status message', () => {
   it('empty box: the text, the days and hours to New Year (and the date), what is left today, the buttons', async () => {
     await say('/maktub');
     expect(last().chatId).toBe(me.id);
-    expect(last().text).toBe([T('ltHead'), '', T('ltStateNone'), T('ltCountdown', { d: 5, h: 7, date: '2027-01-01' }), '', T('ltHowTo'), '', T('ltLeft', { n: 20 })].join('\n'));
+    expect(last().text).toBe([T('ltHead'), '', T('ltStateNone'), T('ltCountdown', { cd: countdownText('uz', { d: 5, h: 7, m: 0, s: 0 }), date: '2027-01-01' }), '', T('ltHowTo'), '', T('ltLeft', { n: 20 })].join('\n'));
     expect(last().buttons).toEqual([
       [{ text: T('btnLtInbox'), callbackData: 'lt:in:0' }, { text: T('btnLtWrite'), callbackData: 'lt:w' }],
       [{ text: T('btnLtSent'), callbackData: 'lt:s:0' }, { text: T('btnLtShare'), switchInline: '' }],

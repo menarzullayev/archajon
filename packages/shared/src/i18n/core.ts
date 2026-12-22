@@ -26,6 +26,10 @@ export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
  */
 export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<PluralCategory, string>>>>>> = {
   ar: {
+    cdDay: { zero: 'لا أيام', one: 'يوم واحد', two: 'يومان', few: '{n} أيام', many: '{n} يومًا', other: '{n} يوم' },
+    cdHour: { zero: 'لا ساعات', one: 'ساعة واحدة', two: 'ساعتان', few: '{n} ساعات', many: '{n} ساعة', other: '{n} ساعة' },
+    cdMin: { zero: 'لا دقائق', one: 'دقيقة واحدة', two: 'دقيقتان', few: '{n} دقائق', many: '{n} دقيقة', other: '{n} دقيقة' },
+    cdSec: { zero: 'لا ثوان', one: 'ثانية واحدة', two: 'ثانيتان', few: '{n} ثوان', many: '{n} ثانية', other: '{n} ثانية' },
     uiPlacesCount: { zero: 'لا أصدقاء من {cap}', one: 'صديق واحد من {cap}', two: 'صديقان من {cap}', few: '{n} أصدقاء من {cap}', many: '{n} صديقًا من {cap}', other: '{n} صديق من {cap}' },
     uiBaubles: { zero: 'لا كرات زينة', one: 'كرة زينة واحدة', two: 'كرتا زينة', few: '{n} كرات زينة', many: '{n} كرة زينة', other: '{n} كرة زينة' },
     uiBalance: { zero: 'لا نقاط', one: 'نقطة واحدة', two: 'نقطتان', few: '{n} نقاط', many: '{n} نقطة', other: '{n} نقطة' },
@@ -65,7 +69,6 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiTaskGot: { one: '+{n} point' },
     uiHomeFriendsN: { one: '{n} friend' },
     startPlayers: { one: '👥 {n} person has already played' },
-    startCountdown: { one: '⏳ {n} day until New Year' },
     ltStateWaiting: { one: '{n} letter in the box, sealed.' },
     ltStateOpening: { one: '🎉 The letters are opening! {n} letter in the box.' },
     ltStateOpened: { one: '{n} letter in the box, {o} opened.' },

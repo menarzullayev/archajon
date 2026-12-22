@@ -897,7 +897,11 @@ export const uz = {
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "Salom, {name}! 🎄",
   startPlayers: "👥 Allaqachon {n} kishi o'ynadi",
-  startCountdown: "⏳ Yangi yilgacha {n} kun",
+  startCountdown: "⏳ Yangi yilgacha: {cd}",
+  cdDay: "{n} kun",
+  cdHour: "{n} soat",
+  cdMin: "{n} daqiqa",
+  cdSec: "{n} soniya",
   btnMenuLetters: "💌 Maktublar",
   btnMenuPoints: "⭐ Ballarim",   // decision 61: 🎯 is kept for guessing
   btnMenuGroup: "🎅 Guruhda o'ynash",
@@ -1005,7 +1009,7 @@ export const uz = {
   ltStateWaiting: "Qutida {n} ta maktub bor, hammasi yopiq.",
   ltStateOpening: "🎉 Maktublar ochilmoqda! Qutida {n} ta maktub.",
   ltStateOpened: "Qutida {n} ta maktub, ochilgani: {o}.",
-  ltCountdown: "⏳ Yangi yilgacha: {d} kun {h} soat ({date})",
+  ltCountdown: "⏳ Yangi yilgacha: {cd} ({date})",
   ltHintLine: "💡 Oxirgi ishora: {hint}",
   ltHowTo: "Maktub yozish: do'sting archasini o'yna yoki «✍️ Maktub yozish» tugmasini bos. Maktublar Yangi yilda ochiladi.",
   ltLeft: "✍️ Bugun yana {n} ta maktub yoza olasan.",

@@ -2,7 +2,7 @@ import { fillNamed } from '@archajon/shared';
 import type { Bot, Context } from 'grammy';
 import { cardName } from '@archajon/shared';
 import { defaultName, envelopeText, greetingOf, isGreetingKind, kindButtons, readyTexts, textsView, whenLine, type GreetingKindId } from './greetings.js';
-import { DEFAULT_ZONE, countdown, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
+import { DEFAULT_ZONE, countdown, countdownParts, countdownText, dateIn, whenIn, LETTER_LIMITS, LETTER_UNLOCK_STARS, POINT_COSTS, linkLetterProblem, tn, uzDative } from '@archajon/shared';
 import { t, type Lang } from './i18n.js';
 import { paginate, pagerRow } from './pager.js';
 import { LettersError, type Button, type DraftPort, type InboxLetter, type LettersApi, type LettersStatus, type LinkProfile, type LinkReceived, type LinkSent, type SentLetter, type TelegramPort } from './ports.js';
@@ -56,8 +56,8 @@ export function homeView(l: Lang, s: LettersStatus, now: Date, zone: string | nu
   const lines = [t(l, 'ltHead'), ''];
   lines.push(s.state === 'none' ? t(l, 'ltStateNone') : s.state === 'waiting' ? fill(tn(l, 'ltStateWaiting', s.total), { n: s.total }) : s.state === 'openingDay' ? fill(tn(l, 'ltStateOpening', s.total), { n: s.total }) : fill(tn(l, 'ltStateOpened', s.total), { n: s.total, o: s.opened }));
   if ((s.state === 'none' || s.state === 'waiting') && s.opensAt) {
-    const c = countdown(s.opensAt, now);
-    lines.push(fill(t(l, 'ltCountdown'), { d: c.d, h: c.h, date: dateIn(s.opensAt, zone) }));
+    const c = countdownParts(new Date(s.opensAt).getTime(), now.getTime());
+    lines.push(fill(t(l, 'ltCountdown'), { cd: countdownText(l, c), date: dateIn(s.opensAt, zone) }));
   }
   const hint = s.latestHint ? hintOf(s.latestHint.letter, s.latestHint.words) : null;
   if (hint) lines.push(fill(t(l, 'ltHintLine'), { hint }));

@@ -892,7 +892,11 @@ export const ar: Record<Key, string> = {
   // ARCHA.57: greeting, players count, New Year countdown, full /start menu
   startHello: "مرحبًا، {name}! 🎄",
   startPlayers: "👥 لعب {n} شخصًا بالفعل",
-  startCountdown: "⏳ {n} يومًا حتى رأس السنة",
+  startCountdown: "⏳ حتى رأس السنة: {cd}",
+  cdDay: "{n} يوم",
+  cdHour: "{n} ساعة",
+  cdMin: "{n} دقيقة",
+  cdSec: "{n} ثانية",
   btnMenuLetters: "💌 الرسائل",
   btnMenuPoints: "⭐ نقاطي",
   btnMenuGroup: "🎉 العب في مجموعة",   // decisions 44, 61: not 🎅 (Arabic market)
@@ -1000,7 +1004,7 @@ export const ar: Record<Key, string> = {
   ltStateWaiting: "عدد الرسائل في الصندوق: {n}. جميعها مغلقة.",
   ltStateOpening: "🎉 الرسائل تُفتح الآن! في الصندوق {n} رسائل.",
   ltStateOpened: "عدد الرسائل في الصندوق: {n}. عدد الرسائل المفتوحة: {o}.",
-  ltCountdown: "⏳ حتى رأس السنة: {d} يومًا {h} ساعة ({date})",
+  ltCountdown: "⏳ حتى رأس السنة: {cd} ({date})",
   ltHintLine: "💡 آخر تلميح: {hint}",
   ltHowTo: "للكتابة: العب شجرة صديق أو اضغط «✍️ اكتب رسالة». تُفتح الرسائل في رأس السنة.",
   ltLeft: "✍️ يمكنك اليوم كتابة {n} من الرسائل الأخرى.",
