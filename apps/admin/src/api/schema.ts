@@ -7973,6 +7973,8 @@ export interface operations {
                         kind: "mother" | "father" | "sweetheart" | "friend" | "teacher" | "other";
                         name: string;
                         opensNow: boolean;
+                        /** @enum {string} */
+                        look?: "night" | "real" | "aurora";
                     };
                 } | {
                     /** @constant */
@@ -7986,6 +7988,9 @@ export interface operations {
                     /** @constant */
                     op: "greetingReminder";
                     id: number;
+                } | {
+                    /** @constant */
+                    op: "greetingLookOn";
                 } | {
                     /** @constant */
                     op: "linkList";

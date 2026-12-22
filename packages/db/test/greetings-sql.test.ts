@@ -86,3 +86,19 @@ describe('greetings: reminders and the New Year push (0091)', () => {
     } finally { await sql.end(); }
   });
 });
+
+// 0092 (ARCHA.64 look step): a letter's look is one of three, 'night' by default; the switch starts OFF
+const BODY = "Yangi yilingiz muborak bo'lsin, do'stim!";
+describe('greeting look (0092)', () => {
+  it('the default is night, a bad look is refused, and the switch is off', async () => {
+    const sql = await migrated('greeting_look_0092');
+    try {
+      const [u] = await sql<{ id: number }[]>`insert into core.users (id, first_name) values (1, 'A') returning id`;
+      const [l] = await sql<{ greeting_look: string }[]>`insert into core.link_letters (code, author_id, body, anonymous, expires_at) values ('aaaaaaaaaaaaaaaa', ${u!.id}, ${BODY}, false, now() + interval '1 day') returning greeting_look`;
+      expect(l!.greeting_look).toBe('night');
+      await expect(sql`insert into core.link_letters (code, author_id, body, anonymous, expires_at, greeting_look) values ('bbbbbbbbbbbbbbbb', ${u!.id}, ${BODY}, false, now() + interval '1 day', 'boss')`).rejects.toThrow();
+      const [f] = await sql<{ enabled: boolean }[]>`select enabled from core.feature_flags where key = 'greeting_look'`;
+      expect(f!.enabled).toBe(false);
+    } finally { await sql.end(); }
+  });
+});

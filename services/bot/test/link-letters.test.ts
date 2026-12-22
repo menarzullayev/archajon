@@ -39,7 +39,7 @@ describe('writing', () => {
     expect(last().text).toBe(T('lkPickName', { text: TEXT }));
     expect(last().buttons?.[0]).toEqual([{ text: T('btnLkName'), callbackData: 'lk:go:1' }, { text: T('btnLkAnon'), callbackData: 'lk:go:0' }]);
     await press('lk:go:0');
-    expect(calls('linkCreate')[0]!.args).toEqual([TEXT, true, { firstName: 'Aziz', username: 'aziz' }]);
+    expect(calls('linkCreate')[0]!.args).toEqual([TEXT, true, { firstName: 'Aziz', username: 'aziz' }, undefined]);
     const link = `https://t.me/archajon_test_bot?start=mk_${CODE}`;
     expect(lastEdit().text).toBe(T('lkReady', { link, left: T('ltLeft', { n: 19 }) }));
     expect(JSON.stringify(lastEdit().buttons)).toContain(encodeURIComponent(link));

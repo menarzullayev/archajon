@@ -1,6 +1,6 @@
 import { needFeature } from './features.ts';
 import { randomBytes } from 'node:crypto';
-import { LANGS, LINK_LETTER, linkLetterProblem, type GreetingKind } from '@archajon/shared';
+import { DEFAULT_GREETING_LOOK, LANGS, LINK_LETTER, linkLetterProblem, type GreetingKind, type GreetingLook } from '@archajon/shared';
 import { ApiError } from './errors.ts';
 import type { Deps } from './http.ts';
 import { LedgerError } from './ledger-client.ts';
@@ -22,7 +22,7 @@ export async function ensureUser(d: Pick<Deps, 'sql'>, uid: number, p: Profile):
 }
 
 /** ArchaYasaBot-style: the author's text, sealed behind a link. Counts toward the daily letter limit (usage() counts both tables). */
-export type Greeting = { kind: GreetingKind; name: string; opensNow: boolean };
+export type Greeting = { kind: GreetingKind; name: string; opensNow: boolean; look?: GreetingLook | undefined };
 export async function create(d: Deps, uid: number, body: string, anonymous: boolean, greeting: Greeting | null = null) {
   await needFeature(d, 'link_letters');
   const text = body.trim();
@@ -43,8 +43,8 @@ export async function create(d: Deps, uid: number, body: string, anonymous: bool
     if (c!.pending >= LINK_LETTER.maxPending) throw new ApiError(429, 'LINK_PENDING_LIMIT');
     const code = randomBytes(12).toString('base64url');   // 16 url-safe characters
     const [row] = await tx<{ id: number; expires_at: Date }[]>`
-      insert into core.link_letters (code, author_id, body, anonymous, expires_at, greeting_kind, greeting_name, opens_now)
-      values (${code}, ${uid}, ${text}, ${anonymous}, now() + make_interval(days => ${LINK_LETTER.ttlDays}), ${greeting?.kind ?? null}, ${greeting?.name ?? null}, ${greeting?.opensNow ?? false})
+      insert into core.link_letters (code, author_id, body, anonymous, expires_at, greeting_kind, greeting_name, opens_now, greeting_look)
+      values (${code}, ${uid}, ${text}, ${anonymous}, now() + make_interval(days => ${LINK_LETTER.ttlDays}), ${greeting?.kind ?? null}, ${greeting?.name ?? null}, ${greeting?.opensNow ?? false}, ${greeting?.look ?? DEFAULT_GREETING_LOOK})
       returning id, expires_at`;
     return { id: row!.id, code, expiresAt: row!.expires_at, remaining: Math.max(0, u0.limit - c!.total - 1) };
   });
@@ -80,18 +80,18 @@ export async function claim(d: Deps, uid: number, code: string) {
   throw new ApiError(404, 'LINK_NOT_FOUND');
 }
 
-type Row = { id: number; code: string; body: string; anonymous: boolean; created_at: Date; claimed_at: Date | null; opens_at: Date | null; expires_at: Date; opened: boolean; early: boolean; name: string | null; greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean };
+type Row = { id: number; code: string; body: string; anonymous: boolean; created_at: Date; claimed_at: Date | null; opens_at: Date | null; expires_at: Date; opened: boolean; early: boolean; name: string | null; greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean; greeting_look: string };
 
 /** Both directions in one call. A received letter's text and the author's name leave the server only once it is open (SQL clock); early words are computed here, like for tree letters. */
 export async function list(d: Deps, uid: number) {
   const received = await d.sql<(Row & { blocked: boolean })[]>`
     select l.id, l.code, l.body, l.anonymous, l.created_at, l.claimed_at, l.opens_at, l.expires_at, core.link_letter_is_open(l.id) as opened, l.unlocked_at is not null as early,
-           l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, u.first_name as name, exists (select 1 from core.user_blocks b where b.blocker = ${uid} and b.blocked = l.author_id) as blocked
+           l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, l.greeting_look, u.first_name as name, exists (select 1 from core.user_blocks b where b.blocker = ${uid} and b.blocked = l.author_id) as blocked
       from core.link_letters l join core.users u on u.id = l.author_id
      where l.recipient_id = ${uid} and l.deleted_at is null order by l.claimed_at, l.id limit 200`;
   const sent = await d.sql<Row[]>`
     select l.id, l.code, l.body, l.anonymous, l.created_at, l.claimed_at, l.opens_at, l.expires_at, core.link_letter_is_open(l.id) as opened, l.unlocked_at is not null as early,
-           l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, null::text as name
+           l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, l.greeting_look, null::text as name
       from core.link_letters l where l.author_id = ${uid} and l.deleted_at is null order by l.created_at desc, l.id desc limit 100`;
   const now = d.now();
   return {
@@ -107,16 +107,16 @@ export async function list(d: Deps, uid: number) {
 }
 
 /** A greeting's shape for the Mini App and the bot; null for an ordinary link letter. */
-function greetingOf(r: { greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean }) {
-  return r.greeting_kind ? { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested } : null;
+function greetingOf(r: { greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean; greeting_look: string }) {
+  return r.greeting_kind ? { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested, look: r.greeting_look } : null;
 }
 
 /** The greeting of one letter for the bot's claim answer: the envelope's name, the sender's name, the choice of time and the reminder; null for an ordinary letter. */
 export async function greetingInfo(d: Deps, id: number) {
-  const [r] = await d.sql<{ greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean; sender: string }[]>`
-    select l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, u.first_name as sender from core.link_letters l join core.users u on u.id = l.author_id where l.id = ${id}`;
+  const [r] = await d.sql<{ greeting_kind: string | null; greeting_name: string | null; opens_now: boolean; reminder_requested: boolean; greeting_look: string; sender: string }[]>`
+    select l.greeting_kind, l.greeting_name, l.opens_now, l.reminder_requested, l.greeting_look, u.first_name as sender from core.link_letters l join core.users u on u.id = l.author_id where l.id = ${id}`;
   if (!r || !r.greeting_kind) return null;
-  return { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested, sender: r.sender };
+  return { kind: r.greeting_kind, name: r.greeting_name, opensNow: r.opens_now, reminderRequested: r.reminder_requested, look: r.greeting_look, sender: r.sender };
 }
 
 /** "Eslatib qo'yish" on a sealed greeting: only its recipient, only before it opens; the push comes at the opening (notify_opened_link_letters). */

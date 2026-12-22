@@ -36,7 +36,7 @@ afterEach(() => {
 });
 beforeEach(async () => {
   h.tg.sent.length = 0; h.tg.textEdits.length = 0; h.tg.callbacks.length = 0;
-  Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersTargets: [], lettersError: null, lettersCalls: [], invoiceFail: false, fail: false });
+  Object.assign(h.api, { lettersInbox: [], lettersSent: [], lettersTargets: [], lettersError: null, lettersCalls: [], invoiceFail: false, fail: false, greetingLookOnFlag: false });
   h.api.lettersStatus = status({ hasTree: true, state: 'none', total: 0, opened: 0, closed: 0, treeId: 'tree-own', opensAt: OPENS, latestHint: null });
   await h.sql`delete from bot.user_state where user_id = ${me.id}`;
 });
@@ -522,5 +522,47 @@ describe('the greeting runs from the box to the link through the whole bot (2026
     await press('tb:w:friend:now');
     expect(lastEdit().text).toContain('AbCdEfGhIjKlMnOp');
     expect(toast()).not.toBe(T('uiStaleButton'));
+  });
+});
+
+describe('greeting look step (ARCHA.64 PR 1): behind the greeting_look switch', () => {
+  const lastCreate = () => h.api.lettersCalls.filter((c) => c.op === 'linkCreate').at(-1)!;
+  const greetingSent = () => (lastCreate().args[3] as { look?: string }) ;
+  it('switch off (the default): no look step, the greeting is made with the default look', async () => {
+    await say('/maktub');
+    await press('tb:k');
+    await press('tb:n:friend');
+    await press('tb:t:friend');
+    await press('tb:x:friend:0');
+    expect(lastEdit().text).toBe(T('grWhenAsk'));
+    expect(lastEdit().buttons.flat().map((b) => (b as { callbackData: string }).callbackData)).not.toContain('tb:l:friend:night');
+    await press('tb:w:friend:now');
+    expect(greetingSent().look).toBeUndefined();
+  });
+  it('switch on: the look step comes between the text and the when-step; the chosen look is sent with the greeting', async () => {
+    h.api.greetingLookOnFlag = true;
+    await say('/maktub');
+    await press('tb:k');
+    await press('tb:n:friend');
+    await press('tb:t:friend');
+    await press('tb:x:friend:0');
+    expect(lastEdit().text).toBe(T('grLookAsk'));
+    expect(lastEdit().buttons.flat().map((b) => (b as { callbackData: string }).callbackData)).toEqual(['tb:l:friend:night', 'tb:l:friend:real', 'tb:l:friend:aurora', 'lt:x']);
+    await press('tb:l:friend:real');
+    expect(lastEdit().text).toBe(T('grWhenAsk'));
+    await press('tb:w:friend:ny:real');
+    expect(greetingSent().look).toBe('real');
+  });
+  it('a look the bot does not know is never sent (the default look instead)', async () => {
+    h.api.greetingLookOnFlag = true;
+    await say('/maktub');
+    await press('tb:k');
+    await press('tb:n:friend');
+    await press('tb:t:friend');
+    await press('tb:x:friend:0');
+    await press('tb:l:friend:boss');
+    expect(h.api.lettersCalls.some((c) => c.op === 'linkCreate')).toBe(false);   // an unknown look is refused: nothing is created
+    await press('tb:w:friend:now:boss');
+    expect(greetingSent().look).toBeUndefined();
   });
 });

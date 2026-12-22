@@ -1,4 +1,4 @@
-import type { FunnelEventName } from '@archajon/shared';
+import type { FunnelEventName, GreetingLook } from '@archajon/shared';
 import type { Lang } from './i18n.js';
 
 export interface PreCheckoutInput { userId: number; invoicePayload: string; totalAmount: number; currency: string }
@@ -58,7 +58,7 @@ export class LettersError extends Error {
   constructor(readonly status: number, readonly code: string) { super(code); this.name = 'LettersError'; }
 }
 /** A greeting being written: a recipient type, the envelope's name, and "now" or the New Year (ideas 16-18). */
-export interface LinkGreeting { kind: 'mother' | 'father' | 'sweetheart' | 'friend' | 'teacher' | 'other'; name: string; opensNow: boolean }
+export interface LinkGreeting { kind: 'mother' | 'father' | 'sweetheart' | 'friend' | 'teacher' | 'other'; name: string; opensNow: boolean; look?: GreetingLook | undefined }
 /** What a claimed greeting says: the envelope, who sent it, and whether the reminder was asked for. */
 export interface LinkGreetingInfo { kind: string; name: string | null; opensNow: boolean; reminderRequested: boolean; sender: string }
 
@@ -78,6 +78,8 @@ export interface LettersApi {
   linkClaim(userId: number, code: string, profile: LinkProfile): Promise<{ status: 'claimed' | 'again'; id: number; anonymous: boolean; opensAt: string; greeting?: LinkGreetingInfo | null }>;
   /** the recipient of a sealed greeting asks for the reminder at its opening (only the recipient, once) */
   greetingReminder(userId: number, id: number): Promise<{ ok: boolean }>;
+  /** the greeting_look switch: when off the bot shows no look step (every greeting is the default look) */
+  greetingLookOn(userId: number): Promise<boolean>;
   linkList(userId: number): Promise<{ received: LinkReceived[]; sent: LinkSent[] }>;
   linkUnlock(userId: number, id: number): Promise<{ opened: true; charged: number }>;
   linkBlock(userId: number, id: number, on: boolean): Promise<void>;
