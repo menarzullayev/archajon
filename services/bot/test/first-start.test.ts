@@ -10,7 +10,7 @@ import { memoryState, pgState } from '../src/state.js';
 import { BASE, FakeLedger, HMAC_KEY, U, USERNAME, FakeApi, FakeTelegram, SUMMER, connect, msg, newTreeId, setup, uid } from './helpers.js';
 
 // lang: null = nobody is given a language beforehand: this file tests what a brand-new person sees
-const h = setup({ lang: null, commandsPerMinute: COMMANDS_PER_MINUTE });
+const h = setup({ lang: null, commandsPerMinute: COMMANDS_PER_MINUTE, commandWindowSeconds: 3600 });
 const anim = setup({ lang: null, startAnimation: 'AgACAgIAAxkBAAIB-file-id', commandsPerMinute: 1000 });
 afterAll(async () => { await h.sql.end(); await anim.sql.end(); });
 const last = (x = h) => x.tg.sent.at(-1)!;
