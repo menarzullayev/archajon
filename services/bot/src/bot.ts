@@ -1,7 +1,7 @@
 import { Bot, type Context } from 'grammy';
 import { z } from 'zod';
 import { reportBotError } from './error-report.js';
-import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, ct, links, nextWish, tn, type FunnelEventName } from '@archajon/shared';
+import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, countdownParts, countdownText, ct, links, newYearMs, nextWish, safeZone, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, pickLang, t, type Key, type Lang } from './i18n.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type SantaApi, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
@@ -328,7 +328,10 @@ export function createBot(d: BotDeps): Bot {
     const shown = n === null ? null : roundedPlayers(n);   // decision 59
     if (shown !== null) extra.push(tn(l, 'startPlayers', shown).replace('{n}', `${String(shown).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}+`));
     const days = sample ? sample.days : daysToNewYear(now(), statusSeen.get(ctx.update)?.timezone);
-    if (days !== null) extra.push(tn(l, 'startCountdown', days).replace('{n}', String(days)));
+    if (days !== null) {   // the same four parts as the letters: the moment is 1 January 00:00 in the person's zone
+      const t0 = now().getTime(), z = safeZone(statusSeen.get(ctx.update)?.timezone);
+      extra.push(t(l, 'startCountdown').replace('{cd}', countdownText(l, countdownParts(newYearMs(z, t0), t0))));
+    }
     if (extra.length) lines.push('', ...extra);
     return { text: lines.join('\n'), buttons: menu(l, main), howMain, hasTree: !!tree, days };
   }

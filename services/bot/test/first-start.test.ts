@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { GrammyError } from 'grammy';
-import { links, t, tn, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
+import { countdownText, links, t, tn, LANG_NAMES, LANG_FLAGS, LANGS, type Lang } from '@archajon/shared';
 import { COMMANDS_PER_MINUTE, NEWS_URL, PLAYERS_CACHE_MS, createBot, daysToNewYear, greetingName, newYearLeft, roundedPlayers } from '../src/bot.js';
 import { grammyTelegram, httpApi } from '../src/http-ports.js';
 import { signInternal } from '../src/hmac.js';
@@ -59,7 +59,7 @@ describe('ARCHA.32: the first /start message', () => {
       const pitch = t(l, 'startPitch');
       expect(pitch.split('\n'), l).toHaveLength(3);
       expect(pitch.split('\n')[1], l).toBe('');
-      const longest = [hello(l, pitch, 'W'.repeat(32)), '', t(l, 'startPlayers').replace('{n}', '999 999 999'), t(l, 'startCountdown').replace('{n}', '45')].join('\n');
+      const longest = [hello(l, pitch, 'W'.repeat(32)), '', t(l, 'startPlayers').replace('{n}', '999 999 999'), t(l, 'startCountdown').replace('{cd}', countdownText(l, { d: 45, h: 23, m: 59, s: 59 }))].join('\n');
       expect(longest.length, l).toBeLessThanOrEqual(1024);
     }
     // ARCHA.57: the primary button, then the same full menu for everybody; the 7 languages sit behind one button that names the current one
@@ -985,11 +985,11 @@ describe('ARCHA.57 G3: days to New Year, by the person\'s time zone', () => {
     api.status.set(ny.id, { exists: true, banned: false, language: null, notificationsOn: true, timezone: 'America/New_York' });
     const at = (iso: string) => createBot({ token: '123:t', username: USERNAME, baseUrl: BASE, ledger: new FakeLedger(), api, tg, state: memoryState(), now: () => new Date(iso) });
     await at('2026-12-16T05:00:00Z').handleUpdate(msg('/start', { from: me }) as never);
-    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{n}', '16'));
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{cd}', countdownText('uz', { d: 15, h: 14, m: 0, s: 0 })));   // 10:00 on 16 Dec in Tashkent to 1 Jan 00:00
     await at('2026-12-30T20:00:00Z').handleUpdate(msg('/start', { from: me }) as never);
     expect(tg.sent.at(-1)!.text).not.toContain('⏳');
     await at('2026-12-30T20:00:00Z').handleUpdate(msg('/start', { from: ny }) as never);
-    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{n}', '2'));
+    expect(tg.sent.at(-1)!.text).toContain(t('uz', 'startCountdown').replace('{cd}', countdownText('uz', { d: 1, h: 9, m: 0, s: 0 })));   // 15:00 on 30 Dec in New York to 1 Jan 00:00 there
   });
 });
 
@@ -1043,7 +1043,7 @@ describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
     const name = 'W'.repeat(32);
     const level = (l: Lang) => [t(l, 'uiLevelSilver'), t(l, 'uiLevelGold'), t(l, 'uiLevelDiamond')].sort((a, b) => b.length - a.length)[0]!;
     for (const l of LANGS) {
-      const tail = [t(l, 'startPlayers').replace('{n}', '999 999+'), t(l, 'startCountdown').replace('{n}', '45')];
+      const tail = [t(l, 'startPlayers').replace('{n}', '999 999+'), t(l, 'startCountdown').replace('{cd}', countdownText(l, { d: 45, h: 23, m: 59, s: 59 }))];
       const answers = [tn(l, 'startHasFriends', 100).replace('{n}', '100'), t(l, 'startBest').replace('{ball}', '10').replace('{top}', name), tn(l, 'startNextLevel', 22).replace('{n}', '22').replace('{level}', level(l))].join(' ');
       for (const body of [t(l, 'startPitch'), t(l, 'startContinue'), tn(l, 'startContinueK', 10).replace('{n}', '10'), t(l, 'startTreeReady'), answers, `${answers} ${t(l, 'startAnonFriend')}`]) {
         const longest = [hello(l, body, name), '', ...tail].join('\n');
@@ -1062,7 +1062,7 @@ describe('ARCHA.57 G4+G5: the same full menu for everybody', () => {
     for (const k of ['startPlayers', 'startCountdown', 'btnMenuLetters', 'btnMenuPoints', 'btnMenuGroup', 'btnMenuNews'] as const) {
       for (const l of ['ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, k), `${l}.${k}`).not.toBe(t('uz', k));
     }
-    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) { expect(t(l, 'startPlayers')).toContain('{n}'); expect(t(l, 'startCountdown')).toContain('{n}'); }
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) { expect(t(l, 'startPlayers')).toContain('{n}'); expect(t(l, 'startCountdown')).toContain('{cd}'); }
   });
 });
 
