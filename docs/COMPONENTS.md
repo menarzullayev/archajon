@@ -17,10 +17,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | tab | 1 |
 | text | 718 |
 | image | 73 |
-| bot-command | 19 |
+| bot-command | 20 |
 | bot-response | 87 |
 | bot-button | 145 |
-| **total** | **1459** |
+| **total** | **1460** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -285,6 +285,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.paysupport` | bot-command | services/bot/src/bot.ts | `supportAsk` |
 | `bot.cmd.privacy` | bot-command | services/bot/src/bot.ts | `privacy` |
 | `bot.cmd.qorbobo` | bot-command | services/bot/src/bot.ts | `qorbobo` |
+| `bot.cmd.raqam` | bot-command | services/bot/src/bot.ts | `botFindAsk` |
 | `bot.cmd.sir` | bot-command | services/bot/src/bot.ts | `sirOpen` |
 | `bot.cmd.sovga` | bot-command | services/bot/src/bot.ts | `santaPrivate` |
 | `bot.cmd.start` | bot-command | services/bot/src/bot.ts | `startPitch` |

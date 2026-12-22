@@ -74,6 +74,20 @@ describe('commands', () => {
     await h.deliver(msg('/start'));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'success' });
   });
+  it('/raqam <6 digits> (idea 13): found -> the tree button; a miss and a refusal read as their own texts; no number -> the prompt', async () => {
+    const api = h.api as { findTreeByNumber?: unknown };
+    api.findTreeByNumber = async () => ({ result: 'found', tree: { treeId: newTreeId(), title: 'Archa', guessCount: 3, ownerName: 'Dilshod' } });
+    await h.deliver(msg('/raqam 123456'));
+    expect(last().text).toContain('Archa');
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: expect.stringContaining('?startapp=tree_') });
+    api.findTreeByNumber = async () => ({ result: 'notfound' });
+    await h.deliver(msg('/raqam 123456'));
+    api.findTreeByNumber = async () => ({ result: 'limited' });
+    await h.deliver(msg('/raqam 123456'));
+    api.findTreeByNumber = undefined;
+    await h.deliver(msg('/raqam'));
+    expect(last().buttons![0]![0]).toMatchObject({ webApp: expect.stringContaining('?startapp=find') });
+  });
   it('/start p_<token> names the owner of the tree (uz genitive); without a name the plain text', async () => {
     const token = 'A'.repeat(59);
     (h.api as { getGuestTree?: unknown }).getGuestTree = async () => ({ title: 'Archa', ownerName: 'Dilshod' });

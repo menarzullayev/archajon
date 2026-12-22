@@ -77,6 +77,11 @@ export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
   };
 }
 
+const FindResult = z.discriminatedUnion('result', [
+  z.object({ result: z.literal('found'), tree: z.object({ treeId: z.string().uuid(), title: z.string(), guessCount: z.number().int(), ownerName: z.string().nullable() }) }),
+  z.object({ result: z.literal('notfound') }),
+  z.object({ result: z.literal('limited') }),
+]);
 const GuestTree = z.object({ title: z.string(), ownerName: z.string().nullable() });
 const Tree = z.object({
   treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional(),
@@ -167,6 +172,9 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
       return j === null ? null : Tree.parse(j);
+    },
+    async findTreeByNumber(uid, n) {
+      return FindResult.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/find-number`, { uid, n }, 7000));
     },
     async getGuestTree(token) {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/guest-trees/${encodeURIComponent(token)}`);

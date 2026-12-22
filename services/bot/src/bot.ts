@@ -456,6 +456,16 @@ export function createBot(d: BotDeps): Bot {
   });
 
   // /sir in a group: the bot confirms with Telegram's own update that this person is here, then points them to the Mini App.
+  // idea 13: /raqam <6 digits> finds a tree whose owner switched its number on (private chat; the Mini App search is the same search)
+  bot.command('raqam', async (ctx) => {
+    const l = langOf(ctx);
+    if (!isPrivate(ctx) || !ctx.from) return say(ctx, views.findAsk(l, openFor(ctx)));
+    const n = String(ctx.match ?? '').trim();
+    if (!/^\d{6}$/.test(n)) return say(ctx, views.findAsk(l, openFor(ctx)));
+    const r = d.api.findTreeByNumber ? await withTimeout(d.api.findTreeByNumber(ctx.from.id, n), 7000).catch(() => null) : null;
+    if (r?.result === 'found') return say(ctx, views.findFound(l, openFor(ctx), r.tree.title, r.tree.guessCount, r.tree.treeId));
+    return say(ctx, views.findResult(l, openFor(ctx), r?.result === 'limited' ? 'botFindLimited' : 'botFindNotFound'));
+  });
   bot.command('sir', async (ctx) => {
     const l = langOf(ctx);
     if (isPrivate(ctx) || !ctx.from || !ctx.chat) return say(ctx, views.sirPrivate(l, openFor(ctx)));

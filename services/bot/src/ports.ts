@@ -114,6 +114,7 @@ export interface DraftPort {
 }
 
 /** Port to services/api. Needs internal endpoints that do not exist yet: see REQUESTED CHANGES. */
+export type FindResult = { result: 'found'; tree: { treeId: string; title: string; guessCount: number; ownerName: string | null } } | { result: 'notfound' } | { result: 'limited' };
 export interface ApiPort {
   /** ARCHA.63: the chat's letters. */
   letters: LettersApi;
@@ -127,6 +128,8 @@ export interface ApiPort {
   getTree(treeId: string): Promise<(TreeSummary & { ownerId: number }) | null>;
   /** the guest's p_ link: the tree's title and the owner's public name (null when hidden); null for a token that is not valid any more. Optional so that older fakes still compile. */
   getGuestTree?(token: string): Promise<{ title: string; ownerName: string | null } | null>;
+  /** idea 13: a tree by its number for this person (the same 30-an-hour limit as the Mini App). Optional for older fakes. */
+  findTreeByNumber?(uid: number, n: string): Promise<FindResult>;
   /** The bot saw this person in the group (or saw them leave). Only the bot can know this: it is what lets them read the group's secrets. */
   confirmMember(chatId: number, userId: number, title: string | undefined, present: boolean): Promise<void>;
   /** ARCHA.32: ban and settings of a person; never creates an account (exists=false for someone who has not opened the Mini App). */
