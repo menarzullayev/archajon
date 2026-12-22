@@ -13,6 +13,13 @@ export function pgState(sql: Sql): StatePort {
     async setPicture(userId, fileId) {
       await sql`insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('picture', ${fileId}::text)) on conflict (user_id) do update set data = jsonb_set(coalesce(bot.user_state.data, '{}'::jsonb), '{picture}', to_jsonb(${fileId}::text))`;
     },
+    async elonOf(userId, chatId) {
+      const [r] = await sql<{ tree: string | null }[]>`select data -> 'elon' ->> ${String(chatId)} as tree from bot.user_state where user_id = ${userId}`;
+      return r?.tree ?? null;
+    },
+    async setElon(userId, chatId, treeId) {
+      await sql`insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('elon', jsonb_build_object(${String(chatId)}::text, ${treeId}::text))) on conflict (user_id) do update set data = bot.user_state.data || jsonb_build_object('elon', coalesce(bot.user_state.data -> 'elon', '{}'::jsonb) || jsonb_build_object(${String(chatId)}::text, ${treeId}::text))`;
+    },
     async pictureOf(userId) {
       const [r] = await sql<{ pic: string | null }[]>`select data ->> 'picture' as pic from bot.user_state where user_id = ${userId}`;
       return r?.pic ?? null;
@@ -40,9 +47,12 @@ export function memoryState(now: () => number = Date.now): StatePort {
   const users = new Map<number, { lang: Lang | null; notifyOff: boolean }>();
   const hits = new Map<string, { start: number; n: number }>();
   const pictures = new Map<number, string>();
+  const elon = new Map<string, string>();
   return {
     async setPicture(id, fileId) { pictures.set(id, fileId); },
     async pictureOf(id) { return pictures.get(id) ?? null; },
+    async elonOf(id, chatId) { return elon.get(id + ':' + chatId) ?? null; },
+    async setElon(id, chatId, treeId) { elon.set(id + ':' + chatId, treeId); },
     async get(id) { return { ...(users.get(id) ?? { lang: null, notifyOff: false }) }; },
     async setLang(id, lang) { users.set(id, { ...(users.get(id) ?? { lang: null, notifyOff: false }), lang }); },
     async setNotifyOff(id, off) { const u = users.get(id) ?? { lang: null, notifyOff: false }; users.set(id, { ...u, notifyOff: off }); return u.notifyOff !== off; },

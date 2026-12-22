@@ -477,6 +477,34 @@ export function createBot(d: BotDeps): Bot {
     }
     return say(ctx, views.sirGroup(l, botLink, ctx.chat.id));
   });
+  // idea 51: the owner announces the finished archa in THIS group, only on the owner's own yes, once per tree and group. Nothing is sent by itself.
+  bot.command('elon', async (ctx) => {
+    const l = langOf(ctx);
+    if (isPrivate(ctx) || !ctx.from || !ctx.chat) return say(ctx, views.info(l, openFor(ctx), 'elonGroupOnly'));
+    const tree = await withTimeout(d.api.getTreeByOwner(ctx.from.id), 3000).catch(() => null);
+    if (!tree) return say(ctx, views.info(l, openFor(ctx), 'elonNoTree'));
+    if (state.elonOf && (await state.elonOf(ctx.from.id, ctx.chat.id)) === tree.treeId) return say(ctx, views.info(l, openFor(ctx), 'elonAlready'));
+    return say(ctx, views.elonAsk(l, ctx.from.id, tree.treeId));
+  });
+  bot.callbackQuery(/^elon:[yn]:\d{1,15}:[0-9a-f-]{36}$/, async (ctx) => {
+    const cb = ctx.callbackQuery;
+    const m = /^elon:([yn]):(\d{1,15}):([0-9a-f-]{36})$/.exec(cb.data)!;
+    const l = langOf(ctx);
+    const ownerId = Number(m[2]);
+    if (cb.from.id !== ownerId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonOwnerOnly')));
+    const chatId = cb.message?.chat.id;
+    if (chatId === undefined) return void (await d.tg.answerCallbackQuery(cb.id));
+    if (m[1] === 'n') return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonCancelled')));
+    const treeId = m[3]!;
+    const tree = await withTimeout(d.api.getTreeByOwner(ownerId), 3000).catch(() => null);
+    if (!tree || tree.treeId !== treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonNoTree')));
+    if (state.elonOf && (await state.elonOf(ownerId, chatId)) === treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonAlready')));
+    const ol = (await state.get(ownerId)).lang ?? l;
+    const v = views.elonPost(ol, openFor(ctx), tree.ownerName);
+    await d.tg.sendMessage(chatId, v.text, v.buttons);
+    if (state.setElon) await state.setElon(ownerId, chatId, treeId);
+    await d.tg.answerCallbackQuery(cb.id);
+  });
   // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (ALLOWED_UPDATES in webhook.ts).
   bot.on('chat_member', async (ctx) => {
     const u = ctx.chatMember;

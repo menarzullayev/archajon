@@ -17,10 +17,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | tab | 1 |
 | text | 720 |
 | image | 73 |
-| bot-command | 20 |
+| bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1467** |
+| **total** | **1468** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -277,6 +277,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.ballar` | bot-command | services/bot/src/points.ts | `ptsHome` |
 | `bot.cmd.cancel` | bot-command | services/bot/src/bot.ts | `supportCancelled` |
 | `bot.cmd.demo` | bot-command | services/bot/src/demo.ts |  |
+| `bot.cmd.elon` | bot-command | services/bot/src/bot.ts | `elonAsk` |
 | `bot.cmd.feedback` | bot-command | services/bot/src/bot.ts | `feedbackAsk` |
 | `bot.cmd.help` | bot-command | services/bot/src/bot.ts | `help` |
 | `bot.cmd.karta` | bot-command | services/bot/src/card.ts | `karta` |

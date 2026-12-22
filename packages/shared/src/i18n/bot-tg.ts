@@ -288,6 +288,16 @@ export const botTg: Record<BotKey, string> = {
   demoBack: '‹ Менюи демо',
   demoSecStart: '🚀 Оғоз',
   demoSecGroup: '👥 Гурӯҳ',
+  elonGroupOnly: 'Ин фармон дар гурӯҳ кор мекунад: арчаатро ба гурӯҳ нависед.',
+  elonNoTree: 'Аввал арчаи худро созед.',
+  elonAsk: '📣 Арчаатро ба ин гурӯҳ эълон кунем? Танҳо соҳиби арча интихоб карда метавонад.',
+  elonYes: '✅ Ҳа, эълон кун',
+  elonNo: '❌ Не',
+  elonPost: '🎄 {name} арчаашро тайёр кард! Кушоед ва худатон ҳам бозӣ кунед.',
+  elonPostAnon: '🎄 Арчаи нав тайёр аст! Кушоед ва худатон ҳам бозӣ кунед.',
+  elonOwnerOnly: 'Ин тугма танҳо барои соҳиби арча аст.',
+  elonAlready: 'Ин арча ба ин гурӯҳ аллакай эълон шудааст.',
+  elonCancelled: 'Бекор шуд.',
 };
 
 export const botPluralsTg: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

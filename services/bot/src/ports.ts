@@ -209,6 +209,9 @@ export interface StatePort {
   /** idea 2+3 sharing: the Telegram file id of the owner's latest result picture (an opaque id, no tree and no name). Optional for older fakes. */
   setPicture?(userId: number, fileId: string): Promise<void>;
   pictureOf?(userId: number): Promise<string | null>;
+  /** idea 51: the tree an owner already announced in a group (null = none yet). */
+  elonOf?(userId: number, chatId: number): Promise<string | null>;
+  setElon?(userId: number, chatId: number, treeId: string): Promise<void>;
   /** True when the call is allowed (counted in fixed windows; bot.hit_rate_limit in production). */
   hit(key: string, windowSeconds: number, max: number): Promise<boolean>;
 }

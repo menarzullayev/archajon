@@ -288,6 +288,16 @@ export const botKk: Record<BotKey, string> = {
   demoBack: '‹ Демо мәзірі',
   demoSecStart: '🚀 Бастау',
   demoSecGroup: '👥 Топ',
+  elonGroupOnly: 'Бұл команда топта жұмыс істейді: шыршаңды топқа жаз.',
+  elonNoTree: 'Алдымен өз шыршаңды жаса.',
+  elonAsk: '📣 Шыршаңды осы топқа хабарлайық па? Тек шырша иесі таңдай алады.',
+  elonYes: '✅ Иә, хабарла',
+  elonNo: '❌ Жоқ',
+  elonPost: '🎄 {name} шыршасын дайындады! Аш та, өзің де ойна.',
+  elonPostAnon: '🎄 Жаңа шырша дайын! Аш та, өзің де ойна.',
+  elonOwnerOnly: 'Бұл түйме тек шырша иесіне арналған.',
+  elonAlready: 'Бұл шырша осы топқа бұрын хабарланған.',
+  elonCancelled: 'Бас тартылды.',
 };
 
 export const botPluralsKk: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

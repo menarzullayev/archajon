@@ -291,6 +291,16 @@ export const botRu: Record<BotKey, string> = {
   demoBack: '‹ Меню демо',
   demoSecStart: '🚀 Старт',
   demoSecGroup: '👥 Группа',
+  elonGroupOnly: 'Эта команда работает в группе: напиши ёлку в группу.',
+  elonNoTree: 'Сначала создай свою ёлку.',
+  elonAsk: '📣 Объявить твою ёлку в этой группе? Решает только владелец ёлки.',
+  elonYes: '✅ Да, объявить',
+  elonNo: '❌ Нет',
+  elonPost: '🎄 {name} создал(а) ёлку! Открой и сыграй сам.',
+  elonPostAnon: '🎄 Новая ёлка готова! Открой и сыграй сам.',
+  elonOwnerOnly: 'Эта кнопка только для владельца ёлки.',
+  elonAlready: 'Эта ёлка уже объявлена в этой группе.',
+  elonCancelled: 'Отменено.',
 };
 
 export const botPluralsRu: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {
