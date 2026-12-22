@@ -291,6 +291,16 @@ export const botUz = {
   demoBack: '‹ Demo menyusi',
   demoSecStart: '🚀 Boshlash',
   demoSecGroup: '👥 Guruh',
+  elonGroupOnly: 'Bu buyruq guruhda ishlaydi: archani guruh chatiga yoz.',
+  elonNoTree: "Avval o'zing archa yarat.",
+  elonAsk: "📣 Archangizni bu guruhga e'lon qilaymizmi? Faqat archa egasi tanlay oladi.",
+  elonYes: "✅ Ha, e'lon qil",
+  elonNo: "❌ Yo'q",
+  elonPost: "🎄 {name} archasini tayyorladi! Ochib, sen ham o'yna.",
+  elonPostAnon: "🎄 Yangi archa tayyor! Ochib, sen ham o'yna.",
+  elonOwnerOnly: 'Bu tugma faqat archa egasi uchun.',
+  elonAlready: "Bu archa bu guruhga allaqachon e'lon qilingan.",
+  elonCancelled: 'Bekor qilindi.',
 };
 
 export type BotKey = keyof typeof botUz;

@@ -288,6 +288,16 @@ export const botAr: Record<BotKey, string> = {
   demoBack: '‹ قائمة التجريب',
   demoSecStart: '🚀 البداية',
   demoSecGroup: '👥 المجموعة',
+  elonGroupOnly: 'هذا الأمر يعمل في المجموعة: أرسل شجرتك في المجموعة.',
+  elonNoTree: 'أنشئ شجرتك أولًا.',
+  elonAsk: '📣 نعلن شجرتك في هذه المجموعة؟ صاحب الشجرة وحده يختار.',
+  elonYes: '✅ نعم، أعلن',
+  elonNo: '❌ لا',
+  elonPost: '🎄 {name} أنهى شجرته! افتحها والعب أنت أيضًا.',
+  elonPostAnon: '🎄 شجرة جديدة جاهزة! افتحها والعب أنت أيضًا.',
+  elonOwnerOnly: 'هذا الزر لصاحب الشجرة فقط.',
+  elonAlready: 'أُعلنت هذه الشجرة في هذه المجموعة من قبل.',
+  elonCancelled: 'أُلغي.',
 };
 
 export const botPluralsAr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

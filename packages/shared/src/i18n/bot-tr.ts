@@ -288,6 +288,16 @@ export const botTr: Record<BotKey, string> = {
   demoBack: '‹ Demo menüsü',
   demoSecStart: '🚀 Başlangıç',
   demoSecGroup: '👥 Grup',
+  elonGroupOnly: 'Bu komut grupta çalışır: ağacını grup sohbetine yaz.',
+  elonNoTree: 'Önce kendi ağacını oluştur.',
+  elonAsk: '📣 Ağacını bu gruba duyuralım mı? Yalnızca ağacın sahibi seçebilir.',
+  elonYes: '✅ Evet, duyur',
+  elonNo: '❌ Hayır',
+  elonPost: '🎄 {name} ağacını tamamladı! Aç, sen de oyna.',
+  elonPostAnon: '🎄 Yeni bir ağaç hazır! Aç, sen de oyna.',
+  elonOwnerOnly: 'Bu düğme yalnızca ağacın sahibi içindir.',
+  elonAlready: 'Bu ağaç bu gruba zaten duyuruldu.',
+  elonCancelled: 'İptal edildi.',
 };
 
 export const botPluralsTr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

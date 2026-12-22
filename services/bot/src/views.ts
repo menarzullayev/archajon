@@ -69,6 +69,10 @@ export const views = {
   intake: (l: Lang, key: 'supportAsk' | 'feedbackAsk'): View => ({ text: t(l, key), buttons: [[{ text: t(l, 'btnLtCancel'), callbackData: 'sup:x' }]] }),
   /** A short text and the way on: "open the Mini App". */
   info: (l: Lang, open: OpenFn, key: InfoKey | Key): View => ({ text: t(l, key), buttons: [[open(t(l, 'btnOpen'))]] }),
+  /** idea 51: the owner's yes or no, asked in the group; only the owner's press counts (the callback carries the owner id). */
+  elonAsk: (l: Lang, ownerId: number, treeId: string): View => ({ text: t(l, 'elonAsk'), buttons: [[{ text: t(l, 'elonYes'), callbackData: `elon:y:${ownerId}:${treeId}`, style: 'success' }, { text: t(l, 'elonNo'), callbackData: `elon:n:${ownerId}:${treeId}` }]] }),
+  /** the announcement: the owner's first name when shown publicly, else the anonymous line */
+  elonPost: (l: Lang, open: OpenFn, name: string | null | undefined): View => ({ text: name ? t(l, 'elonPost').replace('{name}', name) : t(l, 'elonPostAnon'), buttons: [[open(t(l, 'btnOpen'))]] }),
   /** A payment was taken: "Archani ochish" under the thanks. */
   /** decision 55b: what an old message becomes when its button can no longer be served */
   stale: (l: Lang, open: OpenFn): View => ({ text: t(l, 'uiStaleButton'), buttons: [[open(t(l, 'btnOpen'))]] }),

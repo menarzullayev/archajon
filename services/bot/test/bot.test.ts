@@ -439,3 +439,45 @@ describe('HTTP port implementations (no network: fakes only)', () => {
     await expect(rawCall('SECRETTOKEN', 'm', {}, f2)).rejects.not.toThrow(/SECRETTOKEN/);
   });
 });
+
+// idea 51: /elon in a group asks the tree's owner; only the owner's yes posts it, once per tree and group
+describe('/elon: the owner announces the finished archa in a group (idea 51)', () => {
+  const STRANGER = { ...U, id: 777, first_name: 'Bob' };
+  const pressed = (id: string, from: typeof U, data: string) => ({
+    update_id: uid(), callback_query: { id, from, chat_instance: 'x', data, message: msg('/elon', { chat: 'group' }).message },
+  });
+  it('asks, refuses a stranger, posts on the owner\'s yes once, and marks the tree as announced', async () => {
+    const tid = newTreeId();
+    (h.api as unknown as { trees: Map<number, unknown> }).trees.set(U.id, { treeId: tid, title: 'Archa', guessCount: 1, ownerName: 'Ali' });
+    await h.deliver(msg('/elon', { chat: 'group' }));
+    expect(last().text).toBe(t('en', 'elonAsk'));
+    const before = h.tg.sent.length;
+    await h.deliver(pressed('e1', STRANGER, `elon:y:${U.id}:${tid}`));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'e1', text: t('en', 'elonOwnerOnly') });
+    expect(h.tg.sent.length).toBe(before);
+    await h.deliver(pressed('e2', U, `elon:y:${U.id}:${tid}`));
+    expect(h.tg.sent.length).toBe(before + 1);
+    expect(last().chatId).toBe(-1001);
+    expect(last().text).toContain('Ali');
+    await h.deliver(pressed('e3', U, `elon:y:${U.id}:${tid}`));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'e3', text: t('en', 'elonAlready') });
+    expect(h.tg.sent.length).toBe(before + 1);
+    await h.deliver(msg('/elon', { chat: 'group' }));
+    expect(last().text).toBe(t('en', 'elonAlready'));
+  });
+  it('a tampered tree id, a no, a private chat and no tree each get their own answer; nothing is posted', async () => {
+    const tid = newTreeId();
+    (h.api as unknown as { trees: Map<number, unknown> }).trees.set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: null });
+    const before = h.tg.sent.length;
+    await h.deliver(pressed('t1', U, `elon:y:${U.id}:${newTreeId()}`));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 't1', text: t('en', 'elonNoTree') });
+    await h.deliver(pressed('t2', U, `elon:n:${U.id}:${tid}`));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 't2', text: t('en', 'elonCancelled') });
+    await h.deliver(msg('/elon'));
+    expect(last().text).toBe(t('en', 'elonGroupOnly'));
+    (h.api as unknown as { trees: Map<number, unknown> }).trees.delete(U.id);
+    await h.deliver(msg('/elon', { chat: 'group' }));
+    expect(last().text).toBe(t('en', 'elonNoTree'));
+    expect(h.tg.sent.length).toBe(before + 2);
+  });
+});
