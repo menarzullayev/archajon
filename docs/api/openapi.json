@@ -6739,6 +6739,34 @@
                     "alreadyGuessed": {
                       "type": "boolean"
                     },
+                    "retry": {
+                      "type": "object",
+                      "properties": {
+                        "used": {
+                          "type": "boolean"
+                        },
+                        "invites": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "need": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "available": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "used",
+                        "invites",
+                        "need",
+                        "available"
+                      ],
+                      "additionalProperties": false
+                    },
                     "questions": {
                       "type": "array",
                       "items": {

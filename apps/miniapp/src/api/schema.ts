@@ -6144,6 +6144,12 @@ export interface operations {
                         treeId: string;
                         title: string;
                         alreadyGuessed: boolean;
+                        retry?: {
+                            used: boolean;
+                            invites: number;
+                            need: number;
+                            available: boolean;
+                        };
                         questions: {
                             position: number;
                             id: number;
