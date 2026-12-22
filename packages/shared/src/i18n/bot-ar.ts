@@ -298,6 +298,14 @@ export const botAr: Record<BotKey, string> = {
   elonOwnerOnly: 'هذا الزر لصاحب الشجرة فقط.',
   elonAlready: 'أُعلنت هذه الشجرة في هذه المجموعة من قبل.',
   elonCancelled: 'أُلغي.',
+  botAllTrees: '🌲 أشجارك: {trees} · الأصدقاء معًا: {friends}',
+  botToDigest: '📥 أرسلها مجمّعة',
+  botToEach: '🔔 كل واحدة على حدة',
+  botDigest: '🎄 {n} من الأصدقاء أجابوا عن شجرتك!',
+  botDigestDone: 'ستصلك إجابات الأصدقاء مجمّعة: مرة كل 3 ساعات.',
+  botEachDone: 'ستصلك كل إجابة صديق على حدة.',
+  botTreeTopic: '🌲 الشجرة: {topic}',
+  botElonOff: '🔕 الإعلانات متوقفة في هذه المجموعة. أرسل /elon لتشغيلها من جديد.',
 };
 
 export const botPluralsAr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

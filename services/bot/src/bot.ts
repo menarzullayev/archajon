@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { reportBotError } from './error-report.js';
 import { DEFAULT_ZONE, GROUP_GAME_PAYLOAD, countdownParts, countdownText, ct, links, newYearMs, nextWish, safeZone, tn, type FunnelEventName } from '@archajon/shared';
 import { LANGS, LANG_FLAGS, LANG_NAMES, pickLang, t, type Key, type Lang } from './i18n.js';
-import { botText } from './bot-texts.js';
 import { SUPPORT_MAX_CHARS, type SupportPort } from './support.js';
 import { BlockedError, type SantaApi, type ApiPort, type Button, type InlineResult, type LedgerPort, type PaidInput, type DraftPort, type PayQueuePort, type PointsPort, type StatePort, type TelegramPort, type UserStatus } from './ports.js';
 import { registerPoints } from './points.js';
@@ -303,7 +302,7 @@ export function createBot(d: BotDeps): Bot {
       if (tree.next) parts.push(tn(l, 'startNextLevel', tree.next.left).replace('{n}', String(tree.next.left)).replace('{level}', t(l, LEVEL_KEY[tree.next.level])));
       body = parts.join(' ');
       // idea 43: several trees: the totals under the current tree's numbers
-      if ((tree.trees ?? 1) > 1) body += `\n${botText(l, 'allTrees').replace('{trees}', String(tree.trees)).replace('{friends}', String(tree.friends ?? 0))}`;
+      if ((tree.trees ?? 1) > 1) body += `\n${t(l, 'botAllTrees').replace('{trees}', String(tree.trees)).replace('{friends}', String(tree.friends ?? 0))}`;
       main = [[{ ...open(ctx, t(l, 'btnOpenMyTree')), style: 'success' }], [invite]];
       howMain = { text: t(l, 'btnHowResults'), webApp: app() };
     } else if (treeKnown && tree) {
@@ -477,14 +476,31 @@ export function createBot(d: BotDeps): Bot {
     }
     return say(ctx, views.sirGroup(l, botLink, ctx.chat.id));
   });
-  // idea 51: the owner announces the finished archa in THIS group, only on the owner's own yes, once per tree and group. Nothing is sent by itself.
+  // idea 51: the owner announces the finished archa in THIS group. Consent is per group (bot.user_state data.elon),
+  // given by the owner's yes and revoked by /elon off. An announcement goes out only where consent is on, once per tree.
+  const announceTo = async (ownerId: number, chatId: number, tree: { treeId: string; ownerName?: string | null | undefined }, lang: Lang, open: OpenFn): Promise<boolean> => {
+    const g = await state.elonGet?.(ownerId, chatId) ?? { on: false, tree: null };
+    if (!g.on || g.tree === tree.treeId) return false;
+    const v = views.elonPost(lang, open, tree.ownerName);
+    await d.tg.sendMessage(chatId, v.text, v.buttons);
+    await state.elonSet?.(ownerId, chatId, { tree: tree.treeId });
+    return true;
+  };
   bot.command('elon', async (ctx) => {
     const l = langOf(ctx);
     if (isPrivate(ctx) || !ctx.from || !ctx.chat) return say(ctx, views.info(l, openFor(ctx), 'elonGroupOnly'));
-    const tree = await withTimeout(d.api.getTreeByOwner(ctx.from.id), 3000).catch(() => null);
+    const uid = ctx.from.id;
+    const chatId = ctx.chat.id;
+    if (String(ctx.match ?? '').trim().toLowerCase() === 'off') {
+      await state.elonSet?.(uid, chatId, { on: false });
+      return say(ctx, views.info(l, openFor(ctx), 'botElonOff'));
+    }
+    const tree = await withTimeout(d.api.getTreeByOwner(uid), 3000).catch(() => null);
     if (!tree) return say(ctx, views.info(l, openFor(ctx), 'elonNoTree'));
-    if (state.elonOf && (await state.elonOf(ctx.from.id, ctx.chat.id)) === tree.treeId) return say(ctx, views.info(l, openFor(ctx), 'elonAlready'));
-    return say(ctx, views.elonAsk(l, ctx.from.id, tree.treeId));
+    const g = await state.elonGet?.(uid, chatId) ?? { on: false, tree: null };
+    if (!g.on) return say(ctx, views.elonAsk(l, uid, tree.treeId));
+    if (g.tree === tree.treeId) return say(ctx, views.info(l, openFor(ctx), 'elonAlready'));
+    await announceTo(uid, chatId, tree, (await state.get(uid)).lang ?? l, openFor(ctx));
   });
   bot.callbackQuery(/^elon:[yn]:\d{1,15}:[0-9a-f-]{36}$/, async (ctx) => {
     const cb = ctx.callbackQuery;
@@ -498,12 +514,9 @@ export function createBot(d: BotDeps): Bot {
     const treeId = m[3]!;
     const tree = await withTimeout(d.api.getTreeByOwner(ownerId), 3000).catch(() => null);
     if (!tree || tree.treeId !== treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonNoTree')));
-    if (state.elonOf && (await state.elonOf(ownerId, chatId)) === treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonAlready')));
-    const ol = (await state.get(ownerId)).lang ?? l;
-    const v = views.elonPost(ol, openFor(ctx), tree.ownerName);
-    await d.tg.sendMessage(chatId, v.text, v.buttons);
-    if (state.setElon) await state.setElon(ownerId, chatId, treeId);
-    await d.tg.answerCallbackQuery(cb.id);
+    await state.elonSet?.(ownerId, chatId, { on: true });
+    const posted = await announceTo(ownerId, chatId, tree, (await state.get(ownerId)).lang ?? l, openFor(ctx));
+    await d.tg.answerCallbackQuery(cb.id, posted ? undefined : t(l, 'elonAlready'));
   });
   // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (ALLOWED_UPDATES in webhook.ts).
   bot.on('chat_member', async (ctx) => {
@@ -643,7 +656,7 @@ export function createBot(d: BotDeps): Bot {
         // idea 47: the button under a friend-answer push; the account keeps the choice (the Mini App's Sozlamalar shows the same)
         const mode = cb.data === 'gm:digest' ? 'digest' : 'each';
         const ok = await d.api.setFriendMode(cb.from.id, mode).catch(() => false);
-        text = ok ? botText(langOf(ctx), mode === 'digest' ? 'digestDone' : 'eachDone') : t(langOf(ctx), 'uiErrorTitle');
+        text = ok ? t(langOf(ctx), mode === 'digest' ? 'botDigestDone' : 'botEachDone') : t(langOf(ctx), 'uiErrorTitle');
       } else if (cb.data === 'notif:on') {
         await state.setNotifyOff(cb.from.id, false);
         void d.api.setNotifications(cb.from.id, true).catch(() => {});

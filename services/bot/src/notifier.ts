@@ -3,7 +3,6 @@ import type { LookPictures } from './look-pictures.js';
 import type { Sql } from 'postgres';
 import { anonUi, compatUi, links } from '@archajon/shared';
 import { pickLang, t, type Key, type Lang } from './i18n.js';
-import { botText } from './bot-texts.js';
 import { BlockedError, type Button, type TelegramPort } from './ports.js';
 
 export interface QueuedNotification { id: number; userId: number; kind: string; payload: Record<string, unknown> }
@@ -38,7 +37,7 @@ export function render(n: QueuedNotification, baseUrl: string, lang?: Lang | nul
   const key = TOPIC_KINDS.has(n.kind) ? TREE_TOPIC_KEYS.get(String(n.payload['treeTopic'] ?? '')) : undefined;
   if (!r || !key) return r;
   const l: Lang = lang ?? pickLang(String(n.payload['lang'] ?? 'uz'));
-  return { ...r, text: `${r.text}\n${botText(l, 'treeTopic').replace('{topic}', t(l, key))}` };
+  return { ...r, text: `${r.text}\n${t(l, 'botTreeTopic').replace('{topic}', t(l, key))}` };
 }
 
 /** Pushes about one of the person's own trees (their payload carries its treeId). */
@@ -85,12 +84,12 @@ function renderKind(n: QueuedNotification, baseUrl: string, lang?: Lang | null):
         ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{total}', String(total)).replace('{n}', String(count))
         : t(l, 'nGuessReceivedShort').replace('{score}', String(score)).replace('{total}', String(total));
       // idea 47: one tap turns a stream of these into one digest every 3 hours
-      return { text, buttons: [...open(t(l, 'btnOpen')), [{ text: botText(l, 'toDigest'), callbackData: 'gm:digest' }]] };
+      return { text, buttons: [...open(t(l, 'btnOpen')), [{ text: t(l, 'botToDigest'), callbackData: 'gm:digest' }]] };
     }
     // idea 47: the answers of a period in one push (anonymous: only how many); one tap brings back a push per answer
     case 'guess_digest': {
       const n = Math.max(1, Math.trunc(Number(p['count'])) || 1);
-      return { text: botText(l, 'digest').replace('{n}', String(n)), buttons: [...open(t(l, 'btnOpen')), [{ text: botText(l, 'toEach'), callbackData: 'gm:each' }]] };
+      return { text: t(l, 'botDigest').replace('{n}', String(n)), buttons: [...open(t(l, 'btnOpen')), [{ text: t(l, 'botToEach'), callbackData: 'gm:each' }]] };
     }
     // ARCHA.28: the friend (a named answerer) made their first tree; the button opens that tree to be answered. Only named answers reach here.
     case 'your_turn': {

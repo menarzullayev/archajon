@@ -301,6 +301,14 @@ export const botUz = {
   elonOwnerOnly: 'Bu tugma faqat archa egasi uchun.',
   elonAlready: "Bu archa bu guruhga allaqachon e'lon qilingan.",
   elonCancelled: 'Bekor qilindi.',
+  botAllTrees: "🌲 Archalaring: {trees} · do'stlar jami: {friends}",
+  botToDigest: '📥 Jamlab yuborilsin',
+  botToEach: '🔔 Har biri alohida',
+  botDigest: "🎄 {n} ta do'st archangga javob berdi!",
+  botDigestDone: "Endi do'st javoblari jamlab keladi: 3 soatda bir marta.",
+  botEachDone: "Endi har bir do'st javobi alohida keladi.",
+  botTreeTopic: '🌲 Archa: {topic}',
+  botElonOff: "🔕 E'lon bu guruhda o'chirildi. Yana yoqish uchun /elon yoz.",
 };
 
 export type BotKey = keyof typeof botUz;

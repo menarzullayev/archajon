@@ -298,6 +298,14 @@ export const botKk: Record<BotKey, string> = {
   elonOwnerOnly: 'Бұл түйме тек шырша иесіне арналған.',
   elonAlready: 'Бұл шырша осы топқа бұрын хабарланған.',
   elonCancelled: 'Бас тартылды.',
+  botAllTrees: '🌲 Шыршаларың: {trees} · барлық дос: {friends}',
+  botToDigest: '📥 Жинақтап жіберу',
+  botToEach: '🔔 Әрқайсысы бөлек',
+  botDigest: '🎄 {n} дос шыршаңа жауап берді!',
+  botDigestDone: 'Енді достардың жауаптары жинақталып келеді: 3 сағатта бір рет.',
+  botEachDone: 'Енді әр достың жауабы бөлек келеді.',
+  botTreeTopic: '🌲 Шырша: {topic}',
+  botElonOff: '🔕 Бұл топта хабарлау өшірілді. Қайта қосу үшін /elon жаз.',
 };
 
 export const botPluralsKk: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

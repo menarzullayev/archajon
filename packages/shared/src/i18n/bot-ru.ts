@@ -301,6 +301,14 @@ export const botRu: Record<BotKey, string> = {
   elonOwnerOnly: 'Эта кнопка только для владельца ёлки.',
   elonAlready: 'Эта ёлка уже объявлена в этой группе.',
   elonCancelled: 'Отменено.',
+  botAllTrees: '🌲 Ёлок: {trees} · друзей всего: {friends}',
+  botToDigest: '📥 Присылать сводкой',
+  botToEach: '🔔 Каждый отдельно',
+  botDigest: '🎄 {n} друзей ответили на твою ёлку!',
+  botDigestDone: 'Теперь ответы друзей приходят сводкой: раз в 3 часа.',
+  botEachDone: 'Теперь каждый ответ друга приходит отдельно.',
+  botTreeTopic: '🌲 Ёлка: {topic}',
+  botElonOff: '🔕 Объявления в этой группе выключены. Чтобы снова включить, напиши /elon.',
 };
 
 export const botPluralsRu: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {
