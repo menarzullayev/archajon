@@ -7,7 +7,7 @@ import { gzipSync } from 'node:zlib';
 const kB = 1000;
 /** [file prefix, extension, max gzip bytes] */
 export const BUDGETS = [
-  ['index-', '.js', 210 * kB], // lowered 304 -> 209 (one language's shared dictionary in the entry, the other six are lazy chunks; measured 205.4 kB); raised 209 -> 210 (2026-12-22 live countdown in the saved zone: shared time helpers in the entry, measured 209.1 kB)
+  ['index-', '.js', 211 * kB], // lowered 304 -> 209 (one language's shared dictionary in the entry, the other six are lazy chunks; measured 205.4 kB); raised 210 -> 211 (2026-12-22 /raqam bot search: the bot's find strings in the shared dictionary, measured 210.06 kB; raised 209 -> 210 (2026-12-22 live countdown in the saved zone: shared time helpers in the entry, measured 209.1 kB)
   ['glowScene-', '.js', 170 * kB], // lazy: three.js + bloom postprocessing, the glowing tree (2026-12-19; replaced the r3f TreeScene, 242.6 -> 150.8 kB measured)
   ['index-', '.css', 13 * kB], // raised 12 -> 13 (Stitch P1-P10, measured 12.0 kB)
 ];
