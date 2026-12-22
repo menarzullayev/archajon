@@ -40,7 +40,7 @@ export const CreateTree = z
 export const DraftProgressBody = z.strictObject({ answered: z.number().int().min(0).max(QUESTIONS_PER_TREE) });
 export const VisibilityBody = z.strictObject({ visibility: z.enum(VISIBILITIES) });
 /** idea 20: the portrait needs this many friends' answers before anything is shown (anonymous answers count). */
-export const PORTRAIT_MIN_ANSWERS = 3;
+export const PORTRAIT_MIN_ANSWERS = 5;
 export const CurrentTree = z.strictObject({ treeId: z.uuid() });
 export const EditTree = z.strictObject({ title: z.string().trim().min(1).max(32) });
 
@@ -267,19 +267,25 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
     const questions = await sql<{ position: number; body: string; options: string[]; correct: number }[]>`
       select tq.position::int as position, q.body, q.options, tq.correct_option::int as correct
         from core.tree_questions tq join core.questions q on q.id = tq.question_id where tq.tree_id = ${id} order by tq.position`;
-    return c.json({ ready: true, answers: n, questions: questions.map((q) => {
+    // the friends' answers are seen only in aggregate: each question's most common pick, and one overall bucket over all answers.
+    // No per-question count or share is returned: with the named friends' totals known, those could be subtracted to a single friend's answers.
+    let matches = 0, picks = 0;
+    const perQuestion = questions.map((q) => {
       const counts = new Map<number, number>();
-      let same = 0;
       for (const g of guesses) {
         const a = g.answers[q.position - 1];
         if (typeof a !== 'number') continue;
         counts.set(a, (counts.get(a) ?? 0) + 1);
-        if (a === q.correct) same++;
+        picks++;
+        if (a === q.correct) matches++;
       }
       let top = q.correct, best = -1;
       for (const [opt, k] of [...counts].sort((x, y) => x[0] - y[0])) if (k > best) { best = k; top = opt; }   // ties: the lower option
-      return { position: q.position, body: q.body, options: q.options, ownerOption: q.correct, friendsTopOption: top, sharePct: Math.round((100 * same) / n) };
-    }) });
+      return { position: q.position, body: q.body, options: q.options, ownerOption: q.correct, friendsTopOption: top };
+    });
+    const share = picks ? matches / picks : 0;
+    const overall = share >= 0.6 ? 'majority' : share >= 0.4 ? 'half' : 'minority';   // ko'pchilik / yarmi / ozchilik
+    return c.json({ ready: true, answers: n, overall, questions: perQuestion });
   });
 
   app.get('/v1/trees/:id', async (c) => {
