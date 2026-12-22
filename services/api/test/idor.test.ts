@@ -62,6 +62,8 @@ const MATRIX: Record<string, Attempt> = {
   'post /v1/link-letters/:id/reminder': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', '/v1/link-letters/999999/reminder', { token: b }) },
   'get /v1/compat/:id': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'GET', `/v1/compat/${compatId}`, { token: b }) },
   'post /v1/compat/:id/answers': { status: 404, error: 'NOT_FOUND', run: () => call(env, 'POST', `/v1/compat/${compatId}/answers`, { token: b, body: { position: 1, answer: 0 } }) },
+  // idea 20: the owner's friends' portrait; a stranger is refused (403) for the owner's tree
+  'get /v1/trees/:id/portrait': { ...forbidden('NOT_OWNER'), run: () => call(env, 'GET', `/v1/trees/${treeId}/portrait`, { token: b }) },
   'patch /v1/trees/:id': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PATCH', `/v1/trees/${treeId}`, { token: b, body: { title: 'hijacked' } }),
     after: async () => expect((await env.admin`select title from core.trees where id = ${treeId}`)[0]!.title).toBe(MARK.title) },
   'put /v1/trees/:id/ornament': { ...forbidden('NOT_GUESSED'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/ornament`, { token: b, body: { slot: 1, branch: 1, color: '#e53935' } }) },

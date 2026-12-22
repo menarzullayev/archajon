@@ -86,6 +86,7 @@ describe('response contract', () => {
     await hit('put', '/v1/me/current-tree', { token: owner, body: { treeId } });   // idea 43
     await hit('get', '/v1/trees/:id', { token: guest, path: { id: treeId } });
     await hit('patch', '/v1/trees/:id', { token: owner, path: { id: treeId }, body: { title: 'Archa 2027' } });
+    await hit('get', '/v1/trees/:id/portrait', { token: owner, path: { id: treeId } });   // idea 20: the owner's portrait (not ready yet: under 3 answers)
     await hit('put', '/v1/trees/:id/visibility', { token: owner, path: { id: treeId }, body: { visibility: 'unlisted' } });
     await hit('get', '/v1/trees/:id/quiz', { token: guest, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/guess', { token: guest, path: { id: treeId }, body: guessBody([...CORRECT], 'Guest') });
