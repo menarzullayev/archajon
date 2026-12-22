@@ -11,6 +11,7 @@ export const ru: Record<Key, string> = {
   btnGuestSave: '🎄 Сохранить результат',
   guestIntro: 'Результат повиснет на ёлке друга. Сейчас спросим имя.',
   guestIntroNamed: 'Твой результат повиснет на ёлке {name}. Сейчас спросим имя.',
+  btnGuestOpen: '🎄 Открыть ёлку',
   btnResultShare: '📤 Отправить другу',
   inlineResultTitle: 'Результат ёлки: друзья',
   inlineResultText: 'Моя ёлка: друзья на ней. Ответь и ты:',

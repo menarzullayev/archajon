@@ -782,7 +782,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `guest.claim.title` | text | apps/miniapp/src/screens/GuestClaim.tsx |  |
 | `guest.hide` | input | apps/miniapp/src/screens/GuestClaim.tsx |  |
 | `guest.name` | input | apps/miniapp/src/screens/GuestClaim.tsx |  |
-| `guest.open-tree` | button | apps/miniapp/src/screens/GuestClaim.tsx | btnGuestSave |
+| `guest.open-tree` | button | apps/miniapp/src/screens/GuestClaim.tsx | btnGuestOpen |
 | `guest.save` | button | apps/miniapp/src/screens/GuestClaim.tsx | guestSave |
 | `help.actions` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `help.bot-help-button` | button | apps/miniapp/src/screens/Account.tsx | uiHelpOpenBot |

@@ -35,11 +35,11 @@ export function GuestClaim() {
   return (
     <Authed>
       <Back to="/home" />
-      <Screen name="guest.claim" title={t('guestTitle')} hint={t('guestIntro')}>
+      <Screen name="guest.claim" title={t('guestTitle')} hint={done ? '' : t('guestIntro')}>
         {!valid ? <p role="alert">{t('guestInvalid')}</p> : done ? (
           <div className="flex flex-col gap-3">
             <p role="status">{t('guestDone').replace('{score}', String(done.score)).replace('{total}', String(done.total))}</p>
-            <Button name="guest.open-tree" variant="accent" onClick={() => navigate(`/g/${done.treeId}`)}>{t('btnGuestSave')}</Button>
+            <Button name="guest.open-tree" variant="accent" onClick={() => navigate(`/g/${done.treeId}`)}>{t('btnGuestOpen')}</Button>
           </div>
         ) : (
           <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); if (canSave) claim.mutate(); }}>
