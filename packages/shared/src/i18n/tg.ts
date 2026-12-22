@@ -686,6 +686,7 @@ export const tg: Record<UiKey, string> = {
   uiShareImageHint: "Расмро захира карда, ба ҳикояи Инстаграм, ТикТок ё ВатсАп худатон гузоред: Telegram худаш ба онҷо гузошта наметавонад.",
   uiShareImageFail: "Расмро сохтан натавонистем",
   uiShareGreeting: 'Табрикнома',
+  uiShareVideo: 'Видео',
   uiGuideTitle: 'Дохил кардан ба ҳикоя',
   uiGuideIntro: 'Тасвир ва пайванд омодаанд. Дар барнома чунин гузоред:',
   uiGuideIg1: 'Барои ҳикоя «+»-ро пахш кунед ва тасвирро интихоб кунед.',

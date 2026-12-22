@@ -24,6 +24,15 @@ export function shareToGreeting(): ShareResult {
   try { if (openTelegramLink.isAvailable()) { openTelegramLink(url); return 'shared'; } } catch { /* fall through to a plain tab */ }
   try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
 }
+/** idea 23: the card / video flow in the bot (its existing start link). Pure, so it can be tested. */
+export const cardLink = (bot: string = BOT_USERNAME): string | null => (bot ? `https://t.me/${bot}?start=card` : null);
+/** Opens the bot's card / video flow; 'unavailable' when there is no bot name or no way to open a link. */
+export function shareToVideo(): ShareResult {
+  const url = cardLink();
+  if (!url) return 'unavailable';
+  try { if (openTelegramLink.isAvailable()) { openTelegramLink(url); return 'shared'; } } catch { /* fall through to a plain tab */ }
+  try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
+}
 /** Story needs a media file we host; without VITE_STORY_MEDIA_URL (or an old client) the button is hidden. */
 /** idea 12: Telegram's own share of a message the bot prepared. false = not available; a refusal after that is not shown. */
 export function sharePrepared(id: string): boolean {

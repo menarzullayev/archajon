@@ -684,6 +684,7 @@ export const en: Record<UiKey, string> = {
   uiShareImageHint: "Save the picture and add it to your Instagram, TikTok or WhatsApp story yourself: Telegram cannot post there for you.",
   uiShareImageFail: "Could not make the picture",
   uiShareGreeting: 'Greeting',
+  uiShareVideo: 'Video card',
   uiGuideTitle: 'How to post it to a story',
   uiGuideIntro: 'The picture and the link are ready. Post them in your app like this:',
   uiGuideIg1: 'Tap + for a story and pick the picture.',
