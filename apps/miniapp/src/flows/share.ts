@@ -15,6 +15,15 @@ export function shareToChannel(link: string, text: string): ShareResult {
   try { if (openTelegramLink.isAvailable()) { openTelegramLink(url); return 'shared'; } } catch { /* fall through to a plain tab */ }
   try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
 }
+/** idea 15: the greeting entry (Mini App startapp=letters, the greeting writer). Pure, so it can be tested. */
+export const greetingLink = (bot: string = BOT_USERNAME): string | null => (bot ? `https://t.me/${bot}?startapp=letters` : null);
+/** Opens the greeting flow; 'unavailable' when there is no bot username or no way to open a link. */
+export function shareToGreeting(): ShareResult {
+  const url = greetingLink();
+  if (!url) return 'unavailable';
+  try { if (openTelegramLink.isAvailable()) { openTelegramLink(url); return 'shared'; } } catch { /* fall through to a plain tab */ }
+  try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
+}
 /** Story needs a media file we host; without VITE_STORY_MEDIA_URL (or an old client) the button is hidden. */
 /** idea 12: Telegram's own share of a message the bot prepared. false = not available; a refusal after that is not shown. */
 export function sharePrepared(id: string): boolean {

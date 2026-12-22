@@ -683,6 +683,7 @@ export const ar: Record<UiKey, string> = {
   uiShareImage: "صورة للقصص",
   uiShareImageHint: "احفظ الصورة وأضفها بنفسك إلى قصة إنستغرام أو تيك توك أو واتساب: لا يستطيع Telegram النشر هناك نيابةً عنك.",
   uiShareImageFail: "تعذّر إنشاء الصورة",
+  uiShareGreeting: 'تهنئة',
   uiGuideTitle: 'كيف تضعها في القصة',
   uiGuideIntro: 'الصورة والرابط جاهزان. ضعهما في تطبيقك هكذا:',
   uiGuideIg1: 'اضغط «+» للقصة واختر الصورة.',

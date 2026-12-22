@@ -10,7 +10,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 70 |
 | sheet | 20 |
-| button | 249 |
+| button | 250 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
@@ -20,7 +20,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1475** |
+| **total** | **1476** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1234,6 +1234,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.workshop-row` | button | apps/miniapp/src/screens/Account.tsx | uiWorkshopTitle |
 | `share.channel-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareChannel |
 | `share.copy-button` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiCopyLink |
+| `share.greeting-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareGreeting |
 | `share.guide-intro` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideIntro |
 | `share.guide-section` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
 | `share.guide-title` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
