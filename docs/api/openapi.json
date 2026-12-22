@@ -7878,6 +7878,13 @@
                   "link": {
                     "type": "string",
                     "maxLength": 200
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "article",
+                      "video"
+                    ]
                   }
                 },
                 "required": [
@@ -7969,7 +7976,7 @@
             }
           },
           "404": {
-            "description": "error codes: NOT_FOUND",
+            "description": "error codes: NO_VIDEO",
             "content": {
               "application/json": {
                 "schema": {

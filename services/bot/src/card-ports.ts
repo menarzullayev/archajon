@@ -75,6 +75,8 @@ export interface CardTelegram {
   /** replaces the picture of a message the bot sent; null when that message is gone */
   editPhoto(chatId: number, messageId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<{ fileId: string } | null>;
   sendVideo(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<number>;
+  /** idea 23: the same send, with the Telegram file_id of the video (kept for the Video share tile) */
+  sendVideoKeep(chatId: number, bytes: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: CaptionLink): Promise<{ messageId: number; fileId: string | null }>;
   deleteMessage(chatId: number, messageId: number): Promise<void>;
   /** ARCHA.64 K7: the sample pictures of the portrait styles, as one album (ids of its messages). */
   sendAlbum(chatId: number, items: Array<{ bytes: Uint8Array; caption?: string }>): Promise<number[]>;
@@ -105,6 +107,8 @@ export interface CardDeps {
   aiWish: boolean;
   /** Milliseconds between two looks at a running job (tests: 0). */
   pollMs?: number;
+  /** idea 23: the latest rendered card video of a person is remembered by its file_id (bot.user_state) */
+  rememberVideo?: (userId: number, fileId: string) => Promise<void>;
   /** Longest wait for a picture / for an animation / for a wish / for a portrait, ms. */
   timeouts?: { image: number; video: number; wish: number; portrait?: number };
   /** The AI portrait exists only when the worker has an image-model key (env CARD_AI_PORTRAIT=1); the four sample pictures are given here. Without it the button is hidden. */

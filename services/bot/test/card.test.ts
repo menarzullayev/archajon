@@ -69,6 +69,7 @@ class FakeCardTelegram implements CardTelegram {
   async sendPhoto(chatId: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: { text: string; url: string }) { const id = ++this.next; const fileId = `file-${++this.fileSeq}`; this.ops.push({ op: 'sendPhoto', chatId, id, text: caption, buttons, link, fileId }); return { messageId: id, fileId }; }
   async editPhoto(chatId: number, id: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: { text: string; url: string }) { if (this.gone.has(id)) return null; this.ops.push({ op: 'editPhoto', chatId, id, text: caption, buttons, link }); return { fileId: `file-${++this.fileSeq}` }; }
   async sendVideo(chatId: number, _b: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: { text: string; url: string }) { const id = ++this.next; this.ops.push({ op: 'sendVideo', chatId, id, text: caption, buttons, link }); return id; }
+  async sendVideoKeep(chatId: number, b: Uint8Array, caption: string | undefined, buttons?: Button[][], link?: { text: string; url: string }) { const messageId = await this.sendVideo(chatId, b, caption, buttons, link); return { messageId, fileId: 'vid-' + messageId }; }
   async deleteMessage(chatId: number, id: number) { this.ops.push({ op: 'delete', chatId, id }); }
   async sendPhotoById(chatId: number, fileId: string, text: string | undefined, buttons?: Button[][]) { const id = ++this.next; this.ops.push({ op: 'sendPhotoById', chatId, id, text, buttons, fileId }); return id; }
   async editButtons(chatId: number, id: number, buttons: Button[][]) { this.ops.push({ op: 'editButtons', chatId, id, buttons }); }
@@ -83,7 +84,8 @@ class FakeCardTelegram implements CardTelegram {
 const api = new FakeCardApi();
 const ctg = new FakeCardTelegram();
 const store = memoryCardStore();
-const deps: CardDeps = { api, tg: ctg, store, aiWish: true, pollMs: 0, timeouts: { image: 50, video: 50, wish: 50 } };
+const remembered = new Map<number, string>();
+const deps: CardDeps = { api, tg: ctg, store, aiWish: true, pollMs: 0, timeouts: { image: 50, video: 50, wish: 50 }, rememberVideo: async (u, f) => { remembered.set(u, f); } };
 const h = setup({ card: deps, lang: 'en' });
 afterAll(() => h.sql.end());
 const T = ct('en');
@@ -489,6 +491,7 @@ describe('the animation: first free, then 2 points, Pro unlimited', () => {
     expect(toast()).toBe(T.videoFree);
     const v = ctg.of('sendVideo')[0]!;
     expect(v.text).toBe(T.caption);
+    expect([...remembered.values()]).toEqual(['vid-' + v.id]);   // idea 23: the card video's file id is kept
     expect(ctg.of('delete').map((o) => o.id)).toContain(ctg.of('sendText').find((o) => o.text === T.animating)!.id);
     const note = ctg.of('sendText').at(-1)!;
     expect(note.text).toBe(T.freeUsedNote.replace('{points}', '2').replace('{stars}', '8'));

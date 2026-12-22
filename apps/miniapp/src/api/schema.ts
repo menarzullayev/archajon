@@ -6696,6 +6696,8 @@ export interface operations {
             content: {
                 "application/json": {
                     link: string;
+                    /** @enum {string} */
+                    kind?: "article" | "video";
                 };
             };
         };
@@ -6745,7 +6747,7 @@ export interface operations {
                     };
                 };
             };
-            /** @description error codes: NOT_FOUND */
+            /** @description error codes: NO_VIDEO */
             404: {
                 headers: {
                     [name: string]: unknown;

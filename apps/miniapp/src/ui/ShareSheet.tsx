@@ -36,6 +36,16 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
   if (!link) return null; // no bot username configured: nothing valid to share
   const text = t('uiShareText', { name: ownerName });
   const copy = async () => { if (await copyText(link)) toast(t('uiCopied')); };
+  // idea 23: the person's stored card video, fetched when the sheet opens (the tap must call Telegram's share at once); none = the card flow
+  const [preparedVideo, setPreparedVideo] = useState<string | null>(null);
+  useEffect(() => {
+    if (!link) return;
+    let live = true;
+    void unwrap(api.POST('/v1/trees/{id}/prepared-share', { params: { path: { id: treeId } }, body: { link, kind: 'video' } }))
+      .then((r) => { if (live) setPreparedVideo(r.id); }, () => undefined);
+    return () => { live = false; };
+  }, [treeId, link]);
+  const videoTile = () => { if (!(preparedVideo && sharePrepared(preparedVideo))) shareToVideo(); };
   const sendChat = () => {
     if (prepared && sharePrepared(prepared)) return;
     if (shareToChat(link, text) === 'unavailable') void copy();
@@ -68,7 +78,7 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
         <Tile name="share.link-tile" icon="link" label={t('uiCopyLink')} onClick={() => void copy()} />
         <Tile name="share.qr-tile" glyph={<QrGlyph />} label={t('uiShareQr')} onClick={showQr} />
         <Tile name="share.channel-tile" icon="globe" label={t('uiShareChannel')} onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }} />
-        <Tile name="share.video-tile" icon="sparkles" label={t('uiShareVideo')} onClick={() => shareToVideo()} />
+        <Tile name="share.video-tile" icon="sparkles" label={t('uiShareVideo')} onClick={videoTile} />
         <Tile name="share.greeting-tile" icon="mail" label={t('uiShareGreeting')} onClick={() => shareToGreeting()} />
         <Tile name="share.image-tile" icon="story" label={t('uiShareImage')} busy={busy} onClick={() => void makePicture()} />
       </div>

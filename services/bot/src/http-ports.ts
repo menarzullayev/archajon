@@ -577,6 +577,10 @@ export function grammyCardTelegram(api: CardApiSubset, opts: { customEmoji?: boo
       const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), ...linked(caption, link), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
       return m.message_id;
     },
+    async sendVideoKeep(chatId, bytes, caption, buttons, link) {
+      const m = await rich(buttons, caption, (r) => api.sendVideo(chatId, new InputFile(bytes, 'card.mp4'), { ...(caption ? { caption } : {}), ...linked(caption, link), supports_streaming: true, width: 720, height: 1080, ...kb(buttons, r) }));
+      return { messageId: m.message_id, fileId: m.video?.file_id ?? null };
+    },
     async sendAlbum(chatId, items) {
       const ms = await api.sendMediaGroup(chatId, items.map((it, i) => ({ type: 'photo' as const, media: new InputFile(it.bytes, `portrait-${i}.jpg`), ...(it.caption ? { caption: it.caption } : {}) })));
       return ms.map((m) => m.message_id);
