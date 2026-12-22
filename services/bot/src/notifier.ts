@@ -125,7 +125,7 @@ export const SILENT_KINDS: readonly string[] = ['letters_opened', 'link_letter_o
 const PACE_MS = 40;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null>; /** idea 2+3: the owner's picture: the PNG of a finished result_picture job (fetched by the job id) and its photo send */ picture?: { fetch: (userId: number, jobId: string) => Promise<Uint8Array>; send: (chatId: number, bytes: Uint8Array, caption: string) => Promise<void> } }) {
+export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null>; /** idea 2+3: the owner's picture: the PNG of a finished result_picture job (fetched by the job id) and its photo send */ picture?: { fetch: (userId: number, jobId: string) => Promise<Uint8Array>; send: (chatId: number, bytes: Uint8Array, caption: string, shareLabel: string) => Promise<void> } }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
@@ -141,7 +141,7 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
             const lp = pickLang(lang ?? String(n.payload['lang'] ?? 'uz'));
             if (!o.picture || typeof n.payload['jobId'] !== 'string') { await o.store.finish(n.id, 'failed', 'picture not configured'); continue; }
             const bytes = await o.picture.fetch(n.userId, n.payload['jobId']);
-            await o.picture.send(n.userId, bytes, t(lp, 'nResultPicture'));
+            await o.picture.send(n.userId, bytes, t(lp, 'nResultPicture'), t(lp, 'btnResultShare'));
             await o.store.finish(n.id, 'sent');
             sent++;
             continue;

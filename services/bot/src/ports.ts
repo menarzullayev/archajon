@@ -195,6 +195,9 @@ export interface StatePort {
   setLang(userId: number, lang: Lang): Promise<void>;
   /** Returns true when the value changed. */
   setNotifyOff(userId: number, off: boolean): Promise<boolean>;
+  /** idea 2+3 sharing: the Telegram file id of the owner's latest result picture (an opaque id, no tree and no name). Optional for older fakes. */
+  setPicture?(userId: number, fileId: string): Promise<void>;
+  pictureOf?(userId: number): Promise<string | null>;
   /** True when the call is allowed (counted in fixed windows; bot.hit_rate_limit in production). */
   hit(key: string, windowSeconds: number, max: number): Promise<boolean>;
 }

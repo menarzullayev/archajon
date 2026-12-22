@@ -279,6 +279,25 @@ describe('payments', () => {
 
 describe('inline mode', () => {
   const iq = (from: typeof U) => ({ update_id: uid(), inline_query: { id: `iq${uid()}`, from, query: '', offset: '' } });
+  it('query result: the owner latest picture is the result (its file id, the text, the play button); without a picture the usual results', async () => {
+    const me = { ...U, id: uid() };
+    const { memoryState } = await import('../src/state.js');
+    const st = memoryState();
+    await st.setPicture!(me.id, 'FILE-42');
+    const hh = setup({ state: st });
+    await hh.deliver({ update_id: uid(), inline_query: { id: 'iqr1', from: me, query: 'result', offset: '' } });
+    expect(hh.tg.inline.at(-1)!.results?.[0]).toMatchObject({ photo: { fileId: 'FILE-42' } });
+    await hh.deliver({ update_id: uid(), inline_query: { id: 'iqr2', from: { ...U, id: uid() }, query: 'result', offset: '' } });
+    expect(JSON.stringify(hh.tg.inline.at(-1))).not.toContain('FILE-42');
+  });
+  it('the owner picture file id is kept in Postgres (bot.user_state) and replaced by the next one', async () => {
+    const st = h.state!;
+    const id = uid();
+    await st.setPicture!(id, 'first');
+    await st.setPicture!(id, 'second');
+    expect(await st.pictureOf!(id)).toBe('second');
+    expect(await st.pictureOf!(uid())).toBeNull();
+  });
   it('user with a tree -> share result with links.tree, small cache', async () => {
     const me = { ...U, id: uid() };
     const treeId = newTreeId();

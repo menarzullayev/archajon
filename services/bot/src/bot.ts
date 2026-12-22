@@ -676,6 +676,11 @@ export function createBot(d: BotDeps): Bot {
       const draft = await d.card.store.get(q.from.id).catch(() => null);
       if (draft?.fileId) return void (await d.tg.answerInlineQuery(q.id, [{ id: 'card', title: ct(l).inlineTitle, description: ct(l).inlineDesc, text: '', photo: { fileId: draft.fileId, ...(draft.caption ? { caption: draft.caption } : {}) } }], 5));
     }
+    // idea 2+3 sharing: the owner's latest result picture, shown as the result before it is sent to a friend (what the friend gets: the picture, the text, the button)
+    if (q.query.trim() === 'result') {
+      const fileId = await state.pictureOf?.(q.from.id).catch(() => null);
+      if (fileId) return void (await d.tg.answerInlineQuery(q.id, [{ id: 'result', title: t(l, 'inlineResultTitle'), text: '', photo: { fileId, caption: `${t(l, 'inlineResultText')}\n${botLink}` }, buttons: [[{ text: t(l, 'btnCreate'), url: botLink, style: 'primary' as const }]] }], 5));
+    }
     if (q.query.trim() === 'invite') {
       const url = `${botLink}?start=ref_${q.from.id}`;
       return void (await d.tg.answerInlineQuery(q.id, [{ id: 'invite', title: t(l, 'inlineInviteTitle'), description: t(l, 'inlineInviteHow'), text: `${t(l, 'inlineInviteText')}\n${url}`,

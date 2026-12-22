@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { createBot } from '../src/bot.js';
 import type { Lang } from '../src/i18n.js';
 import { memoryState, pgState } from '../src/state.js';
+import type { StatePort } from '../src/ports.js';
 import { pgDrafts } from '../src/drafts.js';
 import { signedHeaders } from '../src/hmac.js';
 import type { SupportPort } from '../src/support.js';
@@ -222,12 +223,12 @@ export function connect() {
 }
 
 /** Since ARCHA.32 everybody sees Uzbek until they choose a language. Most older tests were written against English, so `setup()` stores English for the default user U unless `lang: null` is given. */
-export function setup(o: { points?: PointsPort; support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; banners?: import('../src/banner.js').BannerStore; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps; groupGame?: (tg: FakeTelegram) => import('../src/group-game.js').GroupGame } = {}) {
+export function setup(o: { state?: StatePort; points?: PointsPort; support?: SupportPort; ledger?: LedgerPort; payRetryDelaysMs?: number[]; payQueue?: PayQueuePort; startAnimation?: string; banners?: import('../src/banner.js').BannerStore; memoryState?: boolean; lang?: Lang | null; commandsPerMinute?: number; now?: Date; card?: import('../src/card-ports.js').CardDeps; groupGame?: (tg: FakeTelegram) => import('../src/group-game.js').GroupGame } = {}) {
   const sql = connect();
   const tg = new FakeTelegram();
   const ledger = (o.ledger ?? new FakeLedger()) as FakeLedger;
   const api = new FakeApi();
-  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), ...(o.banners ? { banners: o.banners } : {}), state: o.memoryState ? memoryState() : pgState(sql), ...(o.memoryState ? {} : { drafts: pgDrafts(sql) }), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}), ...(o.groupGame ? { groupGame: o.groupGame(tg) } : {}) });
+  const bot = createBot({ token: '123:test-token', username: USERNAME, baseUrl: BASE, ledger, api, tg, payRetryDelaysMs: o.payRetryDelaysMs ?? [0, 0], ...(o.payQueue ? { payQueue: o.payQueue } : {}), ...(o.support ? { support: o.support } : {}), ...(o.points ? { points: o.points } : {}), ...(o.startAnimation ? { startAnimation: o.startAnimation } : {}), ...(o.banners ? { banners: o.banners } : {}), state: o.state ?? (o.memoryState ? memoryState() : pgState(sql)), ...(o.memoryState ? {} : { drafts: pgDrafts(sql) }), commandsPerMinute: o.commandsPerMinute ?? 1_000_000, now: () => o.now ?? SUMMER, ...(o.card ? { card: o.card } : {}), ...(o.groupGame ? { groupGame: o.groupGame(tg) } : {}) });
   const app = createApp({ sql, bot, tg, hmacKey: HMAC_KEY, webhookSecret: WEBHOOK_SECRET, webhookPathSecret: PATH_SECRET, ...(o.payQueue ? { payQueue: o.payQueue } : {}) });
   // every test starts with a clean memory of U (language, /stop, support step); the file's shared database would otherwise leak them from one test to the next
   // Any other person is given the same language the first time this file's bot sees them (they never chose one: the old tests expected English). `lang: null` turns all of it off.
