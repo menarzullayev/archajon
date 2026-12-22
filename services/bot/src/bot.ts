@@ -75,6 +75,9 @@ const START_TREE = /^tree_([0-9a-fA-F-]{36})$/;
 const START_GUEST = /^p_([A-Za-z0-9_-]{59})$/;   // idea 31: a browser guest's result token (services/api guest-token)
 /** ARCHA.32: commands one person may send per minute; the rest are ignored without an answer. */
 export const COMMANDS_PER_MINUTE = 10;
+/** idea 51: an /elon ask is valid for a day; the consent record starts at generation 0 with no tree */
+export const ELON_ASK_TTL_S = 24 * 3600;
+const ELON_NONE = { on: false, tree: null, gen: 0 };
 const START_REF = /^ref_(\d{1,20})$/;
 /** Marketing source (shared SOURCE_CODE rule, lowercase only): /start src_<code>. ref_<id> counts as the source 'ref' (the id is never stored). */
 const START_SRC = /^src_([a-z0-9_]{1,32})$/;
@@ -494,30 +497,37 @@ export function createBot(d: BotDeps): Bot {
     const uid = ctx.from.id;
     const chatId = ctx.chat.id;
     if (String(ctx.match ?? '').trim().toLowerCase() === 'off') {
-      await state.elonSet?.(uid, chatId, { on: false });
+      // revoking bumps the generation: every ask made before this moment is refused
+      const cur = await state.elonGet?.(uid, chatId) ?? ELON_NONE;
+      await state.elonSet?.(uid, chatId, { on: false, gen: cur.gen + 1 });
       return say(ctx, views.info(l, openFor(ctx), 'botElonOff'));
     }
     const tree = await withTimeout(d.api.getTreeByOwner(uid), 3000).catch(() => null);
     if (!tree) return say(ctx, views.info(l, openFor(ctx), 'elonNoTree'));
-    const g = await state.elonGet?.(uid, chatId) ?? { on: false, tree: null };
-    if (!g.on) return say(ctx, views.elonAsk(l, uid, tree.treeId));
+    const g = await state.elonGet?.(uid, chatId) ?? ELON_NONE;
+    if (!g.on) return say(ctx, views.elonAsk(l, tree.treeId, g.gen, Math.floor(Date.now() / 1000)));
     if (g.tree === tree.treeId) return say(ctx, views.info(l, openFor(ctx), 'elonAlready'));
     await announceTo(uid, chatId, tree, (await state.get(uid)).lang ?? l, openFor(ctx));
   });
-  bot.callbackQuery(/^elon:[yn]:\d{1,15}:[0-9a-f-]{36}$/, async (ctx) => {
+  bot.callbackQuery(/^elon:[yn]:[0-9a-f-]{36}:\d{1,6}:[0-9a-z]{1,8}$/, async (ctx) => {
     const cb = ctx.callbackQuery;
-    const m = /^elon:([yn]):(\d{1,15}):([0-9a-f-]{36})$/.exec(cb.data)!;
+    const m = /^elon:([yn]):([0-9a-f-]{36}):(\d{1,6}):([0-9a-z]{1,8})$/.exec(cb.data)!;
     const l = langOf(ctx);
-    const ownerId = Number(m[2]);
-    if (cb.from.id !== ownerId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonOwnerOnly')));
+    const treeId = m[2]!;
+    const gen = Number(m[3]);
+    const askedAt = parseInt(m[4]!, 36);
     const chatId = cb.message?.chat.id;
     if (chatId === undefined) return void (await d.tg.answerCallbackQuery(cb.id));
+    // only the tree's owner can answer: the presser must own this very tree
+    const tree = await withTimeout(d.api.getTreeByOwner(cb.from.id), 3000).catch(() => null);
+    if (!tree || tree.treeId !== treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonOwnerOnly')));
+    const g = await state.elonGet?.(cb.from.id, chatId) ?? ELON_NONE;
+    const now = Math.floor(Date.now() / 1000);
+    // stale: made before the latest /elon off, older than 24 h, or stamped in the future
+    if (gen !== g.gen || now - askedAt > ELON_ASK_TTL_S || askedAt > now + 60) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'botElonExpired')));
     if (m[1] === 'n') return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonCancelled')));
-    const treeId = m[3]!;
-    const tree = await withTimeout(d.api.getTreeByOwner(ownerId), 3000).catch(() => null);
-    if (!tree || tree.treeId !== treeId) return void (await d.tg.answerCallbackQuery(cb.id, t(l, 'elonNoTree')));
-    await state.elonSet?.(ownerId, chatId, { on: true });
-    const posted = await announceTo(ownerId, chatId, tree, (await state.get(ownerId)).lang ?? l, openFor(ctx));
+    await state.elonSet?.(cb.from.id, chatId, { on: true });
+    const posted = await announceTo(cb.from.id, chatId, tree, (await state.get(cb.from.id)).lang ?? l, openFor(ctx));
     await d.tg.answerCallbackQuery(cb.id, posted ? undefined : t(l, 'elonAlready'));
   });
   // Joins and leaves reach the bot only when the webhook allows `chat_member` updates (ALLOWED_UPDATES in webhook.ts).

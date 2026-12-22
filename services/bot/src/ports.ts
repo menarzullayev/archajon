@@ -210,8 +210,8 @@ export interface StatePort {
   setPicture?(userId: number, fileId: string): Promise<void>;
   pictureOf?(userId: number): Promise<string | null>;
   /** idea 51: per-group consent of the owner (on) and the tree last announced there (tree). Off by default. */
-  elonGet?(userId: number, chatId: number): Promise<{ on: boolean; tree: string | null }>;
-  elonSet?(userId: number, chatId: number, patch: { on?: boolean; tree?: string | null }): Promise<void>;
+  elonGet?(userId: number, chatId: number): Promise<{ on: boolean; tree: string | null; gen: number }>;
+  elonSet?(userId: number, chatId: number, patch: { on?: boolean; tree?: string | null; gen?: number }): Promise<void>;
   /** True when the call is allowed (counted in fixed windows; bot.hit_rate_limit in production). */
   hit(key: string, windowSeconds: number, max: number): Promise<boolean>;
 }

@@ -311,6 +311,7 @@ export const botTr: Record<BotKey, string> = {
   botPreparedBtn: '🎄 Ağacı aç',
   botPreparedText: '🎄 {name} ağacını tamamladı! Aç, sen de oyna.',
   botPreparedTextAnon: '🎄 Yeni bir ağaç hazır! Aç, sen de oyna.',
+  botElonExpired: 'Bu istek eskidi. /elon komutunu yeniden yaz.',
 };
 
 export const botPluralsTr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

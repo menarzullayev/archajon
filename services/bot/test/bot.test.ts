@@ -452,14 +452,14 @@ describe('/elon: the owner announces the finished archa in a group (idea 51)', (
     await h.deliver(msg('/elon', { chat: 'group' }));
     expect(last().text).toBe(t('en', 'elonAsk'));
     const before = h.tg.sent.length;
-    await h.deliver(pressed('e1', STRANGER, `elon:y:${U.id}:${tid}`));
+    await h.deliver(pressed('e1', STRANGER, `${askData('y', tid)}`));
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'e1', text: t('en', 'elonOwnerOnly') });
     expect(h.tg.sent.length).toBe(before);
-    await h.deliver(pressed('e2', U, `elon:y:${U.id}:${tid}`));
+    await h.deliver(pressed('e2', U, `${askData('y', tid)}`));
     expect(h.tg.sent.length).toBe(before + 1);
     expect(last().chatId).toBe(-1001);
     expect(last().text).toContain('Ali');
-    await h.deliver(pressed('e3', U, `elon:y:${U.id}:${tid}`));
+    await h.deliver(pressed('e3', U, `${askData('y', tid)}`));
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'e3', text: t('en', 'elonAlready') });
     expect(h.tg.sent.length).toBe(before + 1);
     await h.deliver(msg('/elon', { chat: 'group' }));
@@ -469,9 +469,9 @@ describe('/elon: the owner announces the finished archa in a group (idea 51)', (
     const tid = newTreeId();
     (h.api as unknown as { trees: Map<number, unknown> }).trees.set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: null });
     const before = h.tg.sent.length;
-    await h.deliver(pressed('t1', U, `elon:y:${U.id}:${newTreeId()}`));
-    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 't1', text: t('en', 'elonNoTree') });
-    await h.deliver(pressed('t2', U, `elon:n:${U.id}:${tid}`));
+    await h.deliver(pressed('t1', U, `${askData('y', newTreeId())}`));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 't1', text: t('en', 'elonOwnerOnly') });
+    await h.deliver(pressed('t2', U, `${askData('n', tid)}`));
     expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 't2', text: t('en', 'elonCancelled') });
     await h.deliver(msg('/elon'));
     expect(last().text).toBe(t('en', 'elonGroupOnly'));
@@ -495,12 +495,12 @@ describe('/elon consent: per group, revocable, no announcement without it (idea 
     await h.deliver(msg('/elon', { chat: 'group' }));
     expect(last().text).toBe(t('en', 'elonAsk'));
     expect(h.tg.sent.length).toBe(before + 1);
-    await h.deliver(press('c1', { ...U, id: 888, first_name: 'Eve' }, `elon:y:${U.id}:${tid}`));
+    await h.deliver(press('c1', { ...U, id: 888, first_name: 'Eve' }, `${askData('y', tid)}`));
     expect(h.tg.sent.length).toBe(before + 1);
-    await h.deliver(press('c2', U, `elon:y:${U.id}:${tid}`));
+    await h.deliver(press('c2', U, `${askData('y', tid)}`));
     expect(h.tg.sent.length).toBe(before + 2);
     expect(last().text).toContain('Ali');
-    await h.deliver(press('c3', U, `elon:y:${U.id}:${tid}`));
+    await h.deliver(press('c3', U, `${askData('y', tid)}`));
     expect(h.tg.sent.length).toBe(before + 2);
   });
   it('consent on: a new tree is announced by /elon without another ask; the same tree is not announced twice', async () => {
@@ -508,7 +508,7 @@ describe('/elon consent: per group, revocable, no announcement without it (idea 
     const g0 = newTreeId();
     apiTrees().set(U.id, { treeId: g0, title: 'Archa', guessCount: 0, ownerName: 'Ali' });
     await h.deliver(msg('/elon', { chat: 'group' }));
-    await h.deliver(press('g0', U, 'elon:y:' + U.id + ':' + g0));
+    await h.deliver(press('g0', U, askData('y', g0)));
     const tid = newTreeId();
     apiTrees().set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: null });
     const before = h.tg.sent.length;
@@ -528,5 +528,50 @@ describe('/elon consent: per group, revocable, no announcement without it (idea 
     await h.deliver(msg('/elon', { chat: 'group' }));
     expect(last().text).toBe(t('en', 'elonAsk'));
     expect(h.tg.sent.length).toBe(before + 2);
+  });
+});
+
+// the ask's stamp: the revoke generation and the time (base 36 seconds); a press on an older generation or a day-old ask is refused
+const askData = (kind: 'y' | 'n', tree: string, gen = 0, at = Math.floor(Date.now() / 1000)) => `elon:${kind}:${tree}:${gen}:${at.toString(36)}`;
+describe('/elon asks expire and die with a revoke (idea 51)', () => {
+  const apiTrees = () => (h.api as unknown as { trees: Map<number, unknown> }).trees;
+  const press = (id: string, data: string) => ({
+    update_id: uid(), callback_query: { id, from: U, chat_instance: 'x', data, message: msg('/elon', { chat: 'group' }).message },
+  });
+  it('an ask made before /elon off is refused after the revoke: no announcement, consent stays off, and a new /elon asks again', async () => {
+    const tid = newTreeId();
+    apiTrees().set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: 'Ali' });
+    await h.deliver(msg('/elon', { chat: 'group' }));   // the ask, generation 0
+    const oldAsk = askData('y', tid, 0);
+    await h.deliver(msg('/elon off', { chat: 'group' }));   // revoke: generation 1
+    const before = h.tg.sent.length;
+    await h.deliver(press('r1', oldAsk));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'r1', text: t('en', 'botElonExpired') });
+    expect(h.tg.sent.length).toBe(before);
+    await h.deliver(msg('/elon', { chat: 'group' }));
+    expect(last().text).toBe(t('en', 'elonAsk'));   // still no consent: the old yes did not grant it
+    expect(h.tg.sent.length).toBe(before + 1);
+  });
+  it('an ask older than 24 hours is refused, even with the current generation', async () => {
+    const tid = newTreeId();
+    apiTrees().set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: 'Ali' });
+    const before = h.tg.sent.length;
+    const old = askData('y', tid, 0, Math.floor(Date.now() / 1000) - 24 * 3600 - 5);
+    await h.deliver(press('o1', old));
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'o1', text: t('en', 'botElonExpired') });
+    expect(h.tg.sent.length).toBe(before);
+  });
+  it('a fresh ask after a revoke works: the owner\'s yes grants consent and posts once', async () => {
+    const tid = newTreeId();
+    apiTrees().set(U.id, { treeId: tid, title: 'Archa', guessCount: 0, ownerName: 'Ali' });
+    await h.deliver(msg('/elon off', { chat: 'group' }));   // generation 1
+    await h.deliver(msg('/elon', { chat: 'group' }));       // the ask carries generation 1
+    const before = h.tg.sent.length;
+    await h.deliver(press('f1', askData('y', tid, 1)));
+    expect(h.tg.sent.length).toBe(before + 1);
+    expect(last().text).toContain('Ali');
+    await h.deliver(press('f2', askData('y', tid, 1)));    // a second press: already announced
+    expect(h.tg.callbacks.at(-1)).toMatchObject({ id: 'f2', text: t('en', 'elonAlready') });
+    expect(h.tg.sent.length).toBe(before + 1);
   });
 });

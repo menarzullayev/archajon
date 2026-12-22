@@ -314,6 +314,7 @@ export const botRu: Record<BotKey, string> = {
   botPreparedBtn: '🎄 Открыть ёлку',
   botPreparedText: '🎄 {name} создал(а) ёлку! Открой и сыграй сам.',
   botPreparedTextAnon: '🎄 Новая ёлка готова! Открой и сыграй сам.',
+  botElonExpired: 'Этот запрос устарел. Напиши /elon ещё раз.',
 };
 
 export const botPluralsRu: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

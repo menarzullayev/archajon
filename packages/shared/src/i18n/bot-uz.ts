@@ -314,6 +314,7 @@ export const botUz = {
   botPreparedBtn: '🎄 Archani ochish',
   botPreparedText: "🎄 {name} archasini tayyorladi! Ochib, sen ham o'yna.",
   botPreparedTextAnon: "🎄 Yangi archa tayyor! Ochib, sen ham o'yna.",
+  botElonExpired: "Bu so'rov eskirdi. /elon ni qayta yoz.",
 };
 
 export type BotKey = keyof typeof botUz;
