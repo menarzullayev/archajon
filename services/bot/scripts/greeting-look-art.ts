@@ -1,37 +1,84 @@
-// The greeting look pictures (ARCHA.64): a festive tree in each look, drawn with the shared tree art (packages/shared/src/tree-art.ts).
-// No names, no scores, no text but the brand mark, so one picture serves every language. Run from the repo root:
+// The greeting look pictures (ARCHA.64): a festive tree in each look: needle-green tiers with snow on their edges, baubles that stay
+// inside the tier they hang on, a trunk that meets the bottom tier, ground snow, snow and a brand mark. No names, no scores, no text but
+// the brand mark, so one picture serves every language. Run from the repo root:
 //   node node_modules/.pnpm/tsx@4.23.16/node_modules/tsx/dist/cli.mjs services/bot/scripts/greeting-look-art.ts
-// The PNGs are then rendered with headless Chrome (CHROME_EXECUTABLE) into services/bot/assets/greeting-looks.
+// The PNGs are rendered with headless Chrome (CHROME_EXECUTABLE) into services/bot/assets/greeting-looks.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import { treeArtSvg, type TreePalette } from '@archajon/shared/tree-art';
 
 const W = 1080, H = 1350;
+const CX = W / 2;
+const TOP = 330, BOTTOM = 1120, TIERS = 5, HALF = 330;
+const TIER_H = (BOTTOM - TOP) / TIERS;
 const OUT = resolve(import.meta.dirname, '../assets/greeting-looks');
 const CHROME = process.env.CHROME_EXECUTABLE ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
-interface Look { id: string; bg: [string, string]; snow: string; aurora?: string; tree: TreePalette; brand: string }
+interface Look {
+  id: string;
+  bgTop: string; bgBottom: string;
+  needleLight: string; needleDark: string;
+  trunk: string; star: string; brand: string;
+  ornaments: string[];
+  ground: string;            // the ground snow
+  aurora?: [string, string]; // a soft band: green to violet
+}
 const LOOKS: Look[] = [
-  { // lights: the night sky over a green hill, warm baubles
-    id: 'night', bg: ['#0b2a4a', '#1b5e3b'], snow: '#ffffff', brand: '#fdd835',
-    tree: { leaf: '#1f7a4d', leafShade: '#165c39', trunk: '#5b3a1e', star: '#fdd835', ballTop: '#fdd835', ballRest: '#d9434e', ballText: '#1b5e3b', label: '#fdd835' },
-  },
-  { // realistic: a pale winter day, snow on the ground
-    id: 'real', bg: ['#eef6fc', '#c9e0f1'], snow: '#ffffff', brand: '#0b2a4a',
-    tree: { leaf: '#2e8b57', leafShade: '#1f6b40', trunk: '#7a4f2a', star: '#f0b400', ballTop: '#f0b400', ballRest: '#d9434e', ballText: '#0b2a4a', label: '#0b2a4a' },
-  },
-  { // aurora: a dark sky with a green-violet band
-    id: 'aurora', bg: ['#05101f', '#2a1f5c'], snow: '#e6f7ff', aurora: '#6ee7b7', brand: '#6ee7b7',
-    tree: { leaf: '#14806a', leafShade: '#0e5c4c', trunk: '#8a6bb0', star: '#6ee7b7', ballTop: '#6ee7b7', ballRest: '#c4b5fd', ballText: '#05101f', label: '#e6f7ff' },
-  },
+  { id: 'night', bgTop: '#0b2a4a', bgBottom: '#1b5e3b', needleLight: '#2a8a58', needleDark: '#165c39', trunk: '#5b3a1e', star: '#fdd835', brand: '#fdd835',
+    ornaments: ['#fdd835', '#d9434e', '#fdd835', '#d9434e', '#ffffff'], ground: '#e8f3f5' },
+  { id: 'real', bgTop: '#eaf4fb', bgBottom: '#cfe3f2', needleLight: '#3f9a5f', needleDark: '#1f6b40', trunk: '#6b4426', star: '#f0b400', brand: '#0b2a4a',
+    ornaments: ['#f0b400', '#d9434e', '#e8862a', '#f0b400', '#ffffff'], ground: '#ffffff' },
+  { id: 'aurora', bgTop: '#05101f', bgBottom: '#2a1f5c', needleLight: '#1f9a80', needleDark: '#0e5c4c', trunk: '#8a6bb0', star: '#6ee7b7', brand: '#6ee7b7',
+    ornaments: ['#6ee7b7', '#c4b5fd', '#6ee7b7', '#c4b5fd', '#ffffff'], ground: '#dbe9f2', aurora: ['#6ee7b7', '#a78bfa'] },
 ];
 
-/** Deterministic snow (the same picture every render). */
-function snow(color: string, n: number): string {
-  let seed = 7;
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+/** Deterministic random (the same picture every render). */
+function rng(seed: number): () => number {
+  let s = seed;
+  return () => ((s = (s * 16807) % 2147483647) / 2147483647);
+}
+
+/** The tier triangle: the top of tier t, its bottom edge, and the half-width at a height. Tiers overlap a little, as a real tree does. */
+function tier(t: number) {
+  const y0 = TOP + TIER_H * t;
+  const y1 = TOP + TIER_H * (t + 1) + TIER_H * 0.25;
+  const wBot = HALF * ((t + 1) / TIERS);
+  const wTop = t === 0 ? 0 : HALF * (t / TIERS) * 0.85;
+  const halfAt = (y: number) => wTop + (wBot - wTop) * ((y - y0) / (y1 - y0));
+  return { y0, y1, wBot, wTop, halfAt };
+}
+
+/** Baubles inside their tier: each one's whole circle is within the triangle at its own bottom edge. */
+function baubles(look: Look, seed: number): string {
+  const rnd = rng(seed);
+  const out: string[] = [];
+  for (let t = 0; t < TIERS; t++) {
+    const g = tier(t);
+    for (const frac of [0.3, 0.55, 0.8]) {
+      const y = g.y0 + (g.y1 - g.y0) * frac;
+      const base = 26 + rnd() * 3;   // about 30% smaller than the first pass, with variation per bauble
+      const r = base * (0.85 + rnd() * 0.3);
+      const room = g.halfAt(y + r) - r - 8;   // the half-width left for the centre, at the bauble's lower edge
+      if (room < 0) continue;
+      const count = Math.max(1, Math.floor(room / (r * 1.7)) + 1);
+      for (let i = 0; i < count; i++) {
+        const x = count === 1 ? CX : CX - room + (2 * room * i) / (count - 1);
+        const colour = look.ornaments[Math.floor(rnd() * look.ornaments.length)]!;
+        const rr = r * (0.9 + rnd() * 0.2);
+        out.push(
+          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${colour}"/>`
+          + `<circle cx="${(x - rr * 0.32).toFixed(1)}" cy="${(y - rr * 0.32).toFixed(1)}" r="${(rr * 0.28).toFixed(1)}" fill="#ffffff" opacity="0.55"/>`,
+        );
+      }
+    }
+  }
+  return out.join('\n');
+}
+
+/** Snow dots (deterministic). */
+function snow(color: string, n: number, seed: number): string {
+  const rnd = rng(seed);
   const out: string[] = [];
   for (let i = 0; i < n; i++) {
     const x = rnd() * W, y = rnd() * H, r = 2 + rnd() * 5;
@@ -40,21 +87,52 @@ function snow(color: string, n: number): string {
   return out.join('');
 }
 
-/** The decorative baubles: no text, so no score or name can show. */
-const BALLS = Array.from({ length: 18 }, (_, i) => ({ top: i % 5 === 0 }));
+function tierShapes(look: Look): { defs: string; body: string } {
+  const defs: string[] = [];
+  const body: string[] = [];
+  for (let t = 0; t < TIERS; t++) {
+    const g = tier(t);
+    const pts = `${CX},${g.y0} ${CX + g.wBot},${g.y1} ${CX - g.wBot},${g.y1}`;
+    defs.push(
+      `<linearGradient id="n${look.id}${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${look.needleLight}"/><stop offset="1" stop-color="${look.needleDark}"/></linearGradient>`,
+      `<clipPath id="c${look.id}${t}"><polygon points="${pts}"/></clipPath>`,
+    );
+    body.push(`<polygon points="${pts}" fill="url(#n${look.id}${t})"/>`);
+    // snow on the tier's lower edge, clipped to the tier so it never leaves the silhouette
+    body.push(`<rect x="${CX - g.wBot}" y="${g.y1 - 22}" width="${g.wBot * 2}" height="22" fill="#ffffff" opacity="0.9" clip-path="url(#c${look.id}${t})"/>`);
+  }
+  return { defs: defs.join('\n'), body: body.join('\n') };
+}
 
-function svgFor(l: Look): string {
-  const tree = treeArtSvg({ cx: W / 2, top: 330, bottom: 1120, halfWidth: 330, palette: l.tree, balls: BALLS, labels: false, fontFamily: 'sans-serif' });
-  const aurora = l.aurora
-    ? `<path d="M0 260 Q 270 180 540 260 T 1080 240 L 1080 330 Q 810 290 540 350 T 0 330 Z" fill="${l.aurora}" opacity="0.18"/>`
+function svgFor(look: Look): string {
+  const shapes = tierShapes(look);
+  const bottom = tier(TIERS - 1);
+  // trunk: its top sits inside the bottom tier, its foot below the tree (it meets the tier, not a tab under it)
+  const trunk = `<rect x="${CX - 24}" y="${bottom.y1 - 40}" width="48" height="110" rx="8" fill="${look.trunk}"/>`;
+  // star: a five-point star at the top
+  const s = 58, cx = CX, cy = TOP - 18;
+  const star: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rad = i % 2 ? s * 0.46 : s;
+    star.push(`${(cx + rad * Math.cos(a)).toFixed(1)},${(cy + rad * Math.sin(a)).toFixed(1)}`);
+  }
+  const aurora = look.aurora
+    ? `<defs><linearGradient id="aur" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${look.aurora[0]}"/><stop offset="1" stop-color="${look.aurora[1]}"/></linearGradient>`
+      + `<filter id="soft" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="22"/></filter></defs>`
+      + `<path d="M-40 230 Q 270 130 540 250 T 1120 200 L 1120 360 Q 810 300 540 380 T -40 340 Z" fill="url(#aur)" opacity="0.42" filter="url(#soft)"/>`
     : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${l.bg[0]}"/><stop offset="1" stop-color="${l.bg[1]}"/></linearGradient></defs>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${look.bgTop}"/><stop offset="1" stop-color="${look.bgBottom}"/></linearGradient>
+${shapes.defs}</defs>
 <rect width="${W}" height="${H}" fill="url(#bg)"/>
 ${aurora}
-${snow(l.snow, 140)}
-${tree.svg}
-<text x="${W / 2}" y="1275" text-anchor="middle" font-family="monospace" font-size="40" letter-spacing="10" fill="${l.brand}">ARCHAJON</text>
+${snow('#ffffff', 130, 7)}
+${trunk}
+${shapes.body}
+${baubles(look, 11)}
+<polygon points="${star.join(' ')}" fill="${look.star}"/>
+<ellipse cx="${CX}" cy="1262" rx="${HALF * 1.15}" ry="30" fill="${look.ground}"/>
+<text x="${CX}" y="1322" text-anchor="middle" font-family="monospace" font-size="40" letter-spacing="10" fill="${look.brand}">ARCHAJON</text>
 </svg>`;
 }
 
@@ -62,12 +140,12 @@ function main() {
   mkdirSync(OUT, { recursive: true });
   const tmp = resolve(tmpdir(), 'archa-look-art');
   mkdirSync(tmp, { recursive: true });
-  for (const l of LOOKS) {
-    const html = resolve(tmp, `${l.id}.html`);
-    writeFileSync(html, `<!doctype html><html><body style="margin:0;background:#000">${svgFor(l)}</body></html>`);
-    const png = resolve(OUT, `${l.id}.png`);
+  for (const look of LOOKS) {
+    const html = resolve(tmp, `${look.id}.html`);
+    writeFileSync(html, `<!doctype html><html><body style="margin:0;background:#000">${svgFor(look)}</body></html>`);
+    const png = resolve(OUT, `${look.id}.png`);
     execFileSync(CHROME, ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--window-size=${W},${H}`, `--screenshot=${png}`, `file:///${html.replace(/\\/g, '/')}`], { stdio: 'ignore' });
-    console.log('rendered', l.id, png);
+    console.log('rendered', look.id, png);
   }
 }
 main();
