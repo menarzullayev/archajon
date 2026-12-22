@@ -92,6 +92,9 @@ export const ERRORS = {
   LINK_MISMATCH: e(400, 'errInvalid', 'api'),
   SHARE_UNAVAILABLE: e(503, 'tempError', 'api'),
   NO_VIDEO: e(404, 'errNotFound', 'api'),
+  // idea 44: the admin has no tree yet, or the channel already belongs to another admin
+  NO_TREE: e(404, 'errNotFound', 'api'),
+  CHANNEL_TAKEN: e(409, 'errAlreadyDone', 'api'),
   // ARCHA.61: the chat card (the bot shows its own texts for these; the keys are the nearest general ones)
   DESIGN_LOCKED: e(403, 'errForbidden', 'api'),
   TEXT_BLOCKED: e(422, 'errInvalid', 'api'),

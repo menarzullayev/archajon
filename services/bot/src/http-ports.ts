@@ -173,6 +173,17 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
       return j === null ? null : Tree.parse(j);
     },
+    async linkChannel(channelId, ownerId) {
+      // idea 44: the signed PUT; the answers NO_TREE (404) and CHANNEL_TAKEN (409) are the outcomes, anything else is FAILED
+      const raw = JSON.stringify({ ownerId });
+      const res = await fetchImpl(`${baseUrl}/internal/channel-trees/${channelId}`, { method: 'PUT', headers: signedHeaders(hmacKey, raw), body: raw, signal: AbortSignal.timeout(5000) }).catch(() => null);
+      if (!res) return { error: 'FAILED' as const };
+      if (res.status === 409) return { error: 'CHANNEL_TAKEN' as const };
+      if (res.status === 404) return { error: 'NO_TREE' as const };
+      if (!res.ok) return { error: 'FAILED' as const };
+      const j = z.object({ treeId: z.string().uuid() }).parse(await res.json());
+      return { treeId: j.treeId };
+    },
     async findTreeByNumber(uid, n) {
       return FindResult.parse(await signedPost(fetchImpl, hmacKey, `${baseUrl}/internal/find-number`, { uid, n }, 7000));
     },
@@ -236,10 +247,21 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'sendPhoto' | 'sendMediaGroup' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
+type ApiSubset = Pick<Api, 'getChatAdministrators' | 'getChatMember' | 'getMe' | 'sendMessage' | 'sendAnimation' | 'sendPhoto' | 'sendMediaGroup' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
+  // idea 44: who may post the channel tree (the admins of the channel; the bot itself must be able to post)
+  const chatAdminIds = async (chatId: number): Promise<number[] | null> => {
+    try { return (await api.getChatAdministrators(chatId)).map((m) => m.user.id); } catch { return null; }
+  };
+  const botCanPost = async (chatId: number): Promise<boolean> => {
+    try {
+      const me = await api.getMe();
+      const m = await api.getChatMember(chatId, me.id);
+      return m.status === 'creator' || (m.status === 'administrator' && m.can_post_messages !== false);
+    } catch { return false; }
+  };
   const emoji = opts.customEmoji === true;
   // `style` is newer than grammY's types; cast, and retry without style/custom emoji if Telegram rejects the request.
   const sendRaw = async (chatId: number, text: string, buttons?: Button[][], opts?: { silent?: boolean }): Promise<number> => {
@@ -265,7 +287,8 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
     }
   };
   return {
-    async sendMessage(chatId, text, buttons, opts) { await sendRaw(chatId, text, buttons, opts); },
+    chatAdminIds,
+    botCanPost,    async sendMessage(chatId, text, buttons, opts) { await sendRaw(chatId, text, buttons, opts); },
     sendMessageWithId: (chatId, text, buttons) => sendRaw(chatId, text, buttons),
     async isChatAdmin(chatId, userId) {
       try {

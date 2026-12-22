@@ -315,6 +315,14 @@ export const botRu: Record<BotKey, string> = {
   botPreparedText: '🎄 {name} создал(а) ёлку! Открой и сыграй сам.',
   botPreparedTextAnon: '🎄 Новая ёлка готова! Открой и сыграй сам.',
   botElonExpired: 'Этот запрос устарел. Напиши /elon ещё раз.',
+  channelHowTo: '📣 Ёлка канала: перешли сюда любой пост канала. Бот проверит, что ты админ канала и что он может писать посты, и привяжет твою ёлку к каналу.',
+  channelNotAdmin: 'Ты не админ этого канала, поэтому привязать его не могу.',
+  channelNoPost: 'Сделай бота админом канала с правом писать посты и перешли пост ещё раз.',
+  channelNeedTree: 'Сначала создай свою ёлку, потом привяжи канал.',
+  channelTaken: 'Этот канал уже привязан другим админом.',
+  channelLinked: '✅ Ёлка канала привязана: в канал поставлена кнопка «Открыть».',
+  channelPost: '🎄 Ёлка канала готова! Открой и сыграй.',
+  channelPlay: '🎄 Открыть ёлку',
 };
 
 export const botPluralsRu: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

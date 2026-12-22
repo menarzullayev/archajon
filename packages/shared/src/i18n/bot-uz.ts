@@ -315,6 +315,14 @@ export const botUz = {
   botPreparedText: "🎄 {name} archasini tayyorladi! Ochib, sen ham o'yna.",
   botPreparedTextAnon: "🎄 Yangi archa tayyor! Ochib, sen ham o'yna.",
   botElonExpired: "Bu so'rov eskirdi. /elon ni qayta yoz.",
+  channelHowTo: "📣 Kanal archasi: kanalingdan istalgan postni shu botga yo'naltir (forward). Bot kanalda admin ekanligingni va post yozish huquqini tekshiradi, keyin kanal uchun archangni ulaydi.",
+  channelNotAdmin: 'Sen bu kanalning admini emassan, shuning uchun uni ulay olmayman.',
+  channelNoPost: "Botni kanalga admin qilib, post yozish huquqini ber, keyin qayta yo'naltir.",
+  channelNeedTree: "Avval o'zing archa yarat, keyin kanalni ulagin.",
+  channelTaken: 'Bu kanal boshqa admin tomonidan ulangan.',
+  channelLinked: "✅ Kanal archasi ulandi: kanalga o'ynash tugmasi qo'yildi.",
+  channelPost: "🎄 Kanal archasi tayyor! Ochib, sen ham o'yna.",
+  channelPlay: '🎄 Archani ochish',
 };
 
 export type BotKey = keyof typeof botUz;

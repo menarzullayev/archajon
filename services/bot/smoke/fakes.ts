@@ -6,6 +6,7 @@ export class FakeLedgerForSmoke implements LedgerPort {
   async paid() { return { duplicate: true }; }
 }
 export class FakeApiForSmoke implements ApiPort {
+  async linkChannel(_channelId: number, _ownerId: number) { return { error: 'FAILED' as const }; }
   /** one known tree for the deep-link scenario */
   constructor(private tree?: TreeSummary & { ownerId: number }) {}
   async maintenance() { return false; }

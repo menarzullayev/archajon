@@ -17,10 +17,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | tab | 1 |
 | text | 727 |
 | image | 73 |
-| bot-command | 21 |
+| bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1478** |
+| **total** | **1479** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -280,6 +280,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.elon` | bot-command | services/bot/src/bot.ts | `elonAsk` |
 | `bot.cmd.feedback` | bot-command | services/bot/src/bot.ts | `feedbackAsk` |
 | `bot.cmd.help` | bot-command | services/bot/src/bot.ts | `help` |
+| `bot.cmd.kanal` | bot-command | services/bot/src/bot.ts | `channelHowTo` |
 | `bot.cmd.karta` | bot-command | services/bot/src/card.ts | `karta` |
 | `bot.cmd.lang` | bot-command | services/bot/src/bot.ts | `lang` |
 | `bot.cmd.maktub` | bot-command | services/bot/src/letters.ts | `maktub` |

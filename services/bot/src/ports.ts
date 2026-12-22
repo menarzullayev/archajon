@@ -116,6 +116,8 @@ export interface DraftPort {
 /** Port to services/api. Needs internal endpoints that do not exist yet: see REQUESTED CHANGES. */
 export type FindResult = { result: 'found'; tree: { treeId: string; title: string; guessCount: number; ownerName: string | null } } | { result: 'notfound' } | { result: 'limited' };
 export interface ApiPort {
+  /** idea 44: ties the channel to the admin's own tree. NO_TREE: the admin has none; CHANNEL_TAKEN: another admin has the channel */
+  linkChannel(channelId: number, ownerId: number): Promise<{ treeId: string } | { error: 'NO_TREE' | 'CHANNEL_TAKEN' | 'FAILED' }>;
   /** ARCHA.63: the chat's letters. */
   letters: LettersApi;
   /** Decision 53: the reply to a gift written in the chat. */
@@ -179,6 +181,10 @@ export interface TelegramPort {
   /** several photos as one album (one message): each `photo` as in sendPhoto, its own caption. Resolves to each photo's file_id, in order. */
   sendAlbum(chatId: number, photos: { photo: string; caption: string }[]): Promise<(string | undefined)[]>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;
+  /** idea 44: the user ids of a chat's administrators; null when Telegram does not answer */
+  chatAdminIds(chatId: number): Promise<number[] | null>;
+  /** idea 44: the bot is an administrator of the chat with the right to post there */
+  botCanPost(chatId: number): Promise<boolean>;
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;
   /** ARCHA.58: replaces the text (or, for a media message, the caption) and the buttons of a message the bot sent. false = Telegram refuses (too old, not found): the caller sends a new message. */

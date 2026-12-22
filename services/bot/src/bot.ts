@@ -400,6 +400,26 @@ export function createBot(d: BotDeps): Bot {
     return say(ctx, intakeNow(langOf(ctx), 'feedback', prev));
   };
 
+  // idea 44: a channel admin forwards a channel post to the bot in private: the channel is tied to their tree
+  const linkChannel = async (ctx: Context, channelId: number) => {
+    const l = langOf(ctx);
+    const uid = ctx.from!.id;
+    const admins = await d.tg.chatAdminIds(channelId);
+    if (!admins || !admins.includes(uid)) return say(ctx, views.info(l, openFor(ctx), 'channelNotAdmin'));
+    if (!(await d.tg.botCanPost(channelId))) return say(ctx, views.info(l, openFor(ctx), 'channelNoPost'));
+    const r = await withTimeout(d.api.linkChannel(channelId, uid), 5000).catch(() => ({ error: 'FAILED' as const }));
+    if ('error' in r) return say(ctx, views.info(l, openFor(ctx), r.error === 'NO_TREE' ? 'channelNeedTree' : r.error === 'CHANNEL_TAKEN' ? 'channelTaken' : 'tempError'));
+    // the post names no person: subscribers play the tree from the button
+    await d.tg.sendMessage(channelId, t(l, 'channelPost'), [[{ text: t(l, 'channelPlay'), url: `${botLink}?startapp=tree_${r.treeId}`, style: 'primary' }]]);
+    return say(ctx, views.info(l, openFor(ctx), 'channelLinked'));
+  };
+  bot.on('message', async (ctx, next) => {
+    const m = ctx.message as { forward_origin?: { type: string; chat?: { id: number } }; forward_from_chat?: { type: string; id: number } };
+    const channelId = m.forward_origin?.type === 'channel' ? m.forward_origin.chat?.id : m.forward_from_chat?.type === 'channel' ? m.forward_from_chat.id : undefined;
+    if (isPrivate(ctx) && ctx.from && channelId !== undefined) return linkChannel(ctx, channelId);
+    return next();
+  });
+  bot.command('kanal', (ctx) => say(ctx, views.info(langOf(ctx), openFor(ctx), 'channelHowTo')));
   bot.command('start', async (ctx) => {
     const l = langOf(ctx);
     const arg = String(ctx.match ?? '').trim();

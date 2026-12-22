@@ -312,6 +312,14 @@ export const botAr: Record<BotKey, string> = {
   botPreparedText: '🎄 {name} أنهى شجرته! افتحها والعب أنت أيضًا.',
   botPreparedTextAnon: '🎄 شجرة جديدة جاهزة! افتحها والعب أنت أيضًا.',
   botElonExpired: 'انتهى هذا الطلب. أرسل /elon من جديد.',
+  channelHowTo: '📣 شجرة القناة: أعد توجيه أي منشور من قناتك إلى هذا البوت. يتحقق البوت من أنك مشرف القناة ومن أنه يستطيع النشر فيها، ثم يربط شجرتك بالقناة.',
+  channelNotAdmin: 'أنت لست مشرفًا على هذه القناة، لذلك لا أستطيع ربطها.',
+  channelNoPost: 'اجعل البوت مشرفًا في القناة مع صلاحية النشر، ثم أعد توجيه المنشور.',
+  channelNeedTree: 'أنشئ شجرتك أولًا، ثم اربط القناة.',
+  channelTaken: 'هذه القناة مربوطة بالفعل من قبل مشرف آخر.',
+  channelLinked: '✅ تم ربط شجرة القناة: وُضع زر اللعب في القناة.',
+  channelPost: '🎄 شجرة القناة جاهزة! افتحها والعب.',
+  channelPlay: '🎄 افتح الشجرة',
 };
 
 export const botPluralsAr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

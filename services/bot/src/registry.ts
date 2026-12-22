@@ -36,6 +36,7 @@ export const BOT_REGISTRY: Readonly<Record<string, BotRegistryEntry>> = {
   'bot.cmd.sovga': cmd(B, 'santaPrivate'),
   'bot.cmd.sir': cmd(B, 'sirOpen'),
   'bot.cmd.elon': cmd(B, 'elonAsk'),
+  'bot.cmd.kanal': cmd(B, 'channelHowTo'),
   'bot.cmd.raqam': cmd(B, 'botFindAsk'),
   'bot.cmd.feedback': cmd(B, 'feedbackAsk'),
   'bot.cmd.cancel': cmd(B, 'supportCancelled'),
