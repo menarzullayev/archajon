@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 72 |
+| screen | 73 |
 | sheet | 20 |
 | button | 255 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 746 |
-| image | 73 |
+| text | 753 |
+| image | 74 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1504** |
+| **total** | **1513** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1054,6 +1054,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `owner-guess.removed-list` | text | apps/miniapp/src/screens/OwnerGuess.tsx |  |
 | `owner-guess.removed-text` | text | apps/miniapp/src/screens/OwnerGuess.tsx | uiGuessDeleted |
 | `owner-guess.restore-button` | button | apps/miniapp/src/screens/OwnerGuess.tsx | uiGuessRestore |
+| `portrait.empty` | text | apps/miniapp/src/screens/Portrait.tsx | uiPortraitTitle |
+| `portrait.empty-art` | image | apps/miniapp/src/screens/Portrait.tsx |  |
+| `portrait.empty-text` | text | apps/miniapp/src/screens/Portrait.tsx | uiPortraitTitle |
+| `portrait.hint` | text | apps/miniapp/src/screens/Portrait.tsx |  |
+| `portrait.need` | text | apps/miniapp/src/screens/Portrait.tsx | uiPortraitNeed |
+| `portrait.overall` | text | apps/miniapp/src/screens/Portrait.tsx |  |
+| `portrait.question` | text | apps/miniapp/src/screens/Portrait.tsx |  |
+| `portrait.screen` | screen | apps/miniapp/src/screens/Portrait.tsx |  |
+| `portrait.title` | text | apps/miniapp/src/screens/Portrait.tsx |  |
 | `pro.active` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.benefit` | text | apps/miniapp/src/screens/Money.tsx |  |
 | `pro.benefits` | text | apps/miniapp/src/screens/Money.tsx |  |

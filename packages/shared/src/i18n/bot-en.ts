@@ -5,6 +5,8 @@ export const botEn: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 A friend answered your tree: {score}/{total}!",
   nYourTurn: '🎄 {name} made their own tree! Your turn to answer it.',
   nResultPicture: '🎄 Your tree is updated with your friends on it. The best are at the top.',
+  nPortraitReady: "🔮 What your friends think of you: open and see",
+  btnPortrait: "🔮 See",
   btnGuestSave: '🎄 Save my result',
   guestIntroNamed: "Your result hangs on {name}'s tree. Now your name.",
   botFindAsk: 'Send a tree number: /raqam 123456 (six digits). Or search in the Mini App.',

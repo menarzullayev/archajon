@@ -41,6 +41,7 @@ const GroupSecrets = page(() => import('./screens/Secrets.tsx').then((m) => ({ d
 const LetterView = page(() => import('./screens/letters/LetterView.tsx').then((m) => ({ default: m.LetterView })));
 const RegionPick = page(() => import('./screens/Region.tsx').then((m) => ({ default: m.RegionPick })));
 const Tasks = page(() => import('./screens/Tasks.tsx').then((m) => ({ default: m.Tasks })));
+const Portrait = page(() => import('./screens/Portrait.tsx').then((m) => ({ default: m.Portrait })));
 const Achievements = page(() => import('./screens/Achievements.tsx').then((m) => ({ default: m.Achievements })));
 // the making of the tree grew with the topic list, the bank and the editor (owner decisions 24-28): its own chunk, fetched shortly after start so "make my tree" opens at once
 const loadCreate = () => import('./screens/Create.tsx');
@@ -71,6 +72,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/tree/settings', element: <TreeSettings /> },
       { path: '/tree/rounds', element: <Rounds /> },
       { path: '/trees', element: <MyTrees /> },
+      { path: '/portrait', element: <Portrait /> },
       { path: '/workshop', element: <Workshop /> },
       { path: '/devices', element: <Devices /> },
       { path: '/qorbobo', element: <SantaList /> },

@@ -5,6 +5,8 @@ export const botTr: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 Bir arkadaşın ağacını yanıtladı: {score}/{total}!",
   nYourTurn: '🎄 {name} kendi ağacını yaptı! Sıra sende, ona cevap ver.',
   nResultPicture: '🎄 Ağacın güncellendi: arkadaşların üzerinde. En iyiler en üstte.',
+  nPortraitReady: "🔮 Arkadaşlarının seni nasıl gördüğü: aç ve bak",
+  btnPortrait: "🔮 Bak",
   btnGuestSave: '🎄 Sonucumu kaydet',
   guestIntroNamed: 'Sonucun {name} ağacına asılacak. Şimdi adını soracağız.',
   botFindAsk: "Ağaç numarasını gönder: /raqam 123456 (6 haneli). Ya da Mini App'te ara.",
