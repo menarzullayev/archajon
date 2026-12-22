@@ -303,6 +303,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/me/trees', tag: 'trees', summary: 'The caller\'s personal trees, oldest first ("Archalarim"); empty without one', auth: 'session', status: 200, response: Responses.myTrees },
   { method: 'put', path: '/v1/me/current-tree', tag: 'trees', summary: 'The tree /v1/trees/me shows; 404 for a tree that is not the caller\'s', auth: 'session', status: 200, body: CurrentTree, response: Responses.currentTree, errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/trees/me', tag: 'trees', summary: 'The caller\'s own tree', auth: 'session', status: 200, response: Responses.tree, errors: E(404, 'NOT_FOUND') },
+  { method: 'get', path: '/v1/trees/:id/portrait', tag: 'trees', summary: 'idea 20: the owner only: the friends\' portrait (nothing under 3 answers; aggregates only)', auth: 'session', params: { id: 'uuid' }, status: 200, errors: { ...idErr, ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
   { method: 'get', path: '/v1/trees/:id', tag: 'trees', summary: 'Public tree view', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.tree, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
   { method: 'patch', path: '/v1/trees/:id', tag: 'trees', summary: 'Rename the caller\'s tree', auth: 'session', params: { id: 'uuid' }, body: EditTree, status: 200, response: Responses.treeEdited,
     errors: { ...E(400, 'INVALID_ID', 'INVALID_BODY'), ...E(403, 'NOT_OWNER'), ...E(404, 'NOT_FOUND') } },
