@@ -232,3 +232,19 @@ describe('a switched-off feature', () => {
     expect(lastEdit().text === T('errFeatureOff') || toast() === T('errFeatureOff')).toBe(true);
   });
 });
+
+describe('an opened greeting sends the look the sender chose (ARCHA.64 PR 2)', () => {
+  it('"now" greeting: the chosen picture is sent before the greeting text; an old greeting gets the night picture', async () => {
+    const orig = h.api.letters.linkClaim;
+    try {
+      h.api.letters.linkClaim = async () => ({ status: 'claimed' as const, id: 9, anonymous: false, opensAt: OPENS, greeting: { kind: 'mother', name: 'Onajonim', opensNow: true, reminderRequested: false, look: 'real', sender: 'Aziz' } });
+      h.tg.photos.length = 0;
+      await say(`/start mk_${CODE}`);
+      expect(h.tg.photos.map((p) => p.photo.split(/[\\/]/).pop())).toEqual(['real.png']);
+      h.api.letters.linkClaim = async () => ({ status: 'claimed' as const, id: 10, anonymous: false, opensAt: OPENS, greeting: { kind: 'mother', name: 'Onajonim', opensNow: true, reminderRequested: false, sender: 'Aziz' } });
+      h.tg.photos.length = 0;
+      await say(`/start mk_${CODE}`);
+      expect(h.tg.photos.map((p) => p.photo.split(/[\\/]/).pop())).toEqual(['night.png']);
+    } finally { h.api.letters.linkClaim = orig; }
+  });
+});

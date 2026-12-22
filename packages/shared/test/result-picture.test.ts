@@ -23,3 +23,21 @@ describe('result picture (idea 2+3)', () => {
     expect((svg.match(/<circle/g) ?? []).length).toBe(RESULT_PICTURE_MAX);
   });
 });
+
+describe('result picture looks (ARCHA.64 PR 2)', () => {
+  const base = { title: 'Archa', lang: 'uz', total: 2, url: 'https://t.me/x', ornaments: [{ name: 'Ali', score: 9 }, { name: 'Dilnoza', score: 4 }] };
+  it('night (and no look at all) is the picture trees have always had', () => {
+    const svg = renderResultPicture(base);
+    expect(svg).toContain('stop-color="#0b2a4a"');
+    expect(svg).toContain('fill="#fdd835"');
+    expect(renderResultPicture({ ...base, look: 'night' })).toBe(svg);
+  });
+  it('real is a light picture with dark text; aurora a dark one with a green accent', () => {
+    const real = renderResultPicture({ ...base, look: 'real' });
+    expect(real).toContain('stop-color="#eef6fc"');
+    expect(real).not.toContain('stop-color="#0b2a4a"');
+    const aurora = renderResultPicture({ ...base, look: 'aurora' });
+    expect(aurora).toContain('fill="#6ee7b7"');
+    expect(aurora).not.toContain('fill="#fdd835"');
+  });
+});

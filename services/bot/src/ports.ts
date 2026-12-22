@@ -60,7 +60,7 @@ export class LettersError extends Error {
 /** A greeting being written: a recipient type, the envelope's name, and "now" or the New Year (ideas 16-18). */
 export interface LinkGreeting { kind: 'mother' | 'father' | 'sweetheart' | 'friend' | 'teacher' | 'other'; name: string; opensNow: boolean; look?: GreetingLook | undefined }
 /** What a claimed greeting says: the envelope, who sent it, and whether the reminder was asked for. */
-export interface LinkGreetingInfo { kind: string; name: string | null; opensNow: boolean; reminderRequested: boolean; sender: string }
+export interface LinkGreetingInfo { kind: string; name: string | null; opensNow: boolean; reminderRequested: boolean; look?: string | undefined; sender: string }
 
 export interface LettersApi {
   status(userId: number): Promise<LettersStatus>;
@@ -169,6 +169,8 @@ export interface TelegramPort {
   /** ARCHA.32 first message: an animation (file_id, https URL or `file:<local path>`, uploaded) with the text as caption.
    *  Resolves to Telegram's file_id of the sent animation when the transport knows it. */
   sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<string | void>;
+  /** a photo: `file:<local path>` (uploaded) or a Telegram file_id (sent again, no upload). Resolves to the file_id of the sent photo when the transport knows it. */
+  sendPhoto(chatId: number, photo: string, caption: string, buttons?: Button[][]): Promise<string | void>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;

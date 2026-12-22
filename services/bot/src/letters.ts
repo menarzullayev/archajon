@@ -1,4 +1,5 @@
 import { GREETING_LOOKS, fillNamed, isGreetingLook, type GreetingLook } from '@archajon/shared';
+import type { LookPictures } from './look-pictures.js';
 import type { Bot, Context } from 'grammy';
 import { cardName } from '@archajon/shared';
 import { defaultName, envelopeText, greetingOf, isGreetingKind, kindButtons, readyTexts, textsView, whenLine, type GreetingKindId } from './greetings.js';
@@ -16,6 +17,8 @@ const chunk = <T>(a: T[], n: number): T[][] => Array.from({ length: Math.ceil(a.
 export { countdown, dateIn, whenIn };
 export interface View { text: string; buttons: Button[][] }
 export interface LettersDeps {
+  /** the greeting look pictures (PR 2); absent in tests that do not use them */
+  looks?: LookPictures;
   api: LettersApi;
   drafts: DraftPort;
   tg: TelegramPort;
@@ -419,6 +422,8 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
         if (g.opensNow) {
           const mine = (await d.api.linkList(uid).catch(() => null))?.received.find((x) => x.id === r.id);
           body = `${fillNamed(t(l, 'grOpened'), { sender: g.sender })}\n\n${mine && mine.opened ? mine.body : ''}`;
+          const look = isGreetingLook(g.look) ? g.look : 'night';   // the picture the sender chose; an old greeting is the night one
+          if (d.looks && ctx.chat) await d.looks.send(ctx.chat.id, look, '').catch(() => {});
         } else {
           body += `\n\n${fillNamed(t(l, 'grSealed'), { cd: countdownText(l, countdownParts(new Date(r.opensAt).getTime(), Date.now())) })}`;
         }
@@ -512,8 +517,14 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   /** after the text: the look step when its switch is on, else straight to the when-step (the default look). A switch that cannot be read counts as off. */
   const afterText = async (ctx: Context, l: Lang, uid: number, kind: GreetingKindId) => {
     const on = await d.api.greetingLookOn(uid).catch(() => false);
-    const v = on ? lookView(l, kind) : whenView(l, kind);
-    return show(ctx, v);
+    if (!on) return show(ctx, whenView(l, kind));
+    await previews(ctx, l);
+    return d.reply(ctx, lookView(l, kind).text, lookView(l, kind).buttons);
+  };
+  /** the three pictures of the look step, each with its name (the chat shows them before the question) */
+  const previews = async (ctx: Context, l: Lang) => {
+    if (!d.looks || !ctx.chat) return;
+    for (const look of GREETING_LOOKS) await d.looks.send(ctx.chat.id, look, t(l, `grLook_${look}`)).catch(() => {});
   };
   bot.callbackQuery(/^tb:/, async (ctx) => {
     const l = d.langOf(ctx);
@@ -624,8 +635,10 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
       await d.drafts.begin(ctx.from.id, `greet:${kind}`, dr.name);
       await d.drafts.setText(ctx.from.id, text);
       const on = await d.api.greetingLookOn(ctx.from.id).catch(() => false);
-      const wv = on ? lookView(l, kind) : whenView(l, kind);
-      return d.reply(ctx, wv.text, wv.buttons);
+      if (!on) { const wv = whenView(l, kind); return d.reply(ctx, wv.text, wv.buttons); }
+      await previews(ctx, l);
+      const lv = lookView(l, kind);
+      return d.reply(ctx, lv.text, lv.buttons);
     }
     if (dr.target === 'link') {   // letter by link: the text is checked here for a friendly answer; the API checks again
       const problem = linkLetterProblem(text);

@@ -35,6 +35,12 @@ export class FakeTelegram implements TelegramPort {
   }
   animations: { chatId: number; animation: string; caption: string; buttons?: Button[][] | undefined }[] = [];
   failAnimation: Error | null = null;
+  /** the photos the bot sent: the picture (a file: path or a file_id), its caption, and the file_id the fake gives it */
+  photos: { chatId: number; photo: string; caption: string }[] = [];
+  async sendPhoto(chatId: number, photo: string, caption: string, _buttons?: Button[][]) {
+    this.photos.push({ chatId, photo, caption });
+    return photo.startsWith('file:') ? `FID-${photo.split('/').pop()}` : photo;
+  }
   async sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]) {
     if (this.blocked.has(chatId)) throw new BlockedError();
     if (this.failAnimation) throw this.failAnimation;
