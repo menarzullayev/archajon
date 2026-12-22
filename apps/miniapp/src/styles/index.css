@@ -269,6 +269,9 @@ h1, h2, h3 { font-family: var(--font-heading); font-weight: 700; margin: 0; lett
 /* on a light page the screen blend would wash the glow out: the tree gets its own night window there */
 [data-theme='light'] .glow-host, html[data-look-theme='light'] .glow-host { inset: 0; background: #012727; border-radius: var(--radius-dialog); }
 html[data-look-theme='light'] .workshop-stage .glow-host { inset: -6rem -5rem; background: transparent; border-radius: 0; }
+/* idea 53 (outside @layer base, so it wins over the min-h utility): the HUD's icon column (px, about 216px) must stay above the panel's 7.5rem overlap: with large text the first screen scrolls instead; normal text keeps its one-screen fit */
+html[data-text-size='large'] .night-band-fill { min-height: calc(216px + 7.5rem); }
+
 /* Idea 46, the daylight scene: tree scenes by day (data-daylight on <html>, by the person's time zone unless they chose a look).
    A bright winter sky with a low sun and snow on the ground; the canvas draws with normal blending over it (no screen blend, no night window);
    the light theme styles the panels, and the texts that sit on the sky itself (text-snow) turn deep green. */

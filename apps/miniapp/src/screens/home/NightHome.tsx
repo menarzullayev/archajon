@@ -200,9 +200,8 @@ export function NightScene({ name, top, band, tree, fill = false, bandClass = 'h
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
         {top}
-        {/* idea 53: on a full-screen scene the band keeps room for the HUD's icon column (about 13.5rem tall) above the panel's 7.5rem overlap,
-            so large text makes the page scroll instead of the panel running into the HUD */}
-        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-[calc(13.5rem+7.5rem)] flex-1 -mb-30' : bandClass}`}>
+        {/* idea 53: with large text the full-screen band keeps room for the HUD's icon column above the panel's overlap (index.css: .night-band-fill) */}
+        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'night-band-fill min-h-40 flex-1 -mb-30' : bandClass}`}>
           {!glow && el}
           {band}
         </div>
