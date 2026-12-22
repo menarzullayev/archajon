@@ -1,6 +1,7 @@
 // Idea 13: a tree is found by its number only when its owner switched it on; closed, deleted and opted-out trees look the same as a miss.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { call, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { signedHeaders as signedHeadersImport } from './matrix.ts';
 
 let env: Env; let owner: string; let other: string; let tree: string;
 beforeAll(async () => { env = await makeEnv({}); });
@@ -59,3 +60,33 @@ describe('find by number (idea 13)', () => {
     expect(statuses[30]).toBe(429);
   });
 });
+
+// the bot's internal search: the body is signed as a whole, and it shares the same hourly limit as the Mini App search
+describe('find by number from the bot (internal, signed)', () => {
+  const signedHeaders = signedHeadersImport;
+  it('a signed call finds the opted-in tree for the person named in it; a tampered body is refused', async () => {
+    const num = (await put(true)).json.findNumber as string;
+    const raw = JSON.stringify({ uid: 2, n: num });
+    const ok = await call(env, 'POST', '/internal/find-number', { raw, headers: signedHeaders(raw, { nowMs: env.clock.ms }) });
+    expect(ok.status).toBe(200);
+    expect(ok.json).toMatchObject({ result: 'found', tree: { treeId: tree } });
+    const other = JSON.stringify({ uid: 2, n: '999999' });
+    const tampered = await call(env, 'POST', '/internal/find-number', { raw: other, headers: signedHeaders(raw, { nowMs: env.clock.ms }) });
+    expect(tampered.status).toBe(401);
+    const unsigned = await call(env, 'POST', '/internal/find-number', { raw });
+    expect(unsigned.status).toBe(401);
+  });
+  it('a bad body is refused; a miss reads notfound', async () => {
+    const bad = JSON.stringify({ uid: 'x', n: '123456' });
+    expect((await call(env, 'POST', '/internal/find-number', { raw: bad, headers: signedHeaders(bad, { nowMs: env.clock.ms }) })).status).toBe(400);
+    const miss = JSON.stringify({ uid: 2, n: '999999' });
+    expect((await call(env, 'POST', '/internal/find-number', { raw: miss, headers: signedHeaders(miss, { nowMs: env.clock.ms }) })).json).toEqual({ result: 'notfound' });
+  });
+  it('the bot and the Mini App share one limit: 30 searches an hour, the 31st from either is limited', async () => {
+    const raw = (n: string) => JSON.stringify({ uid: 2, n });
+    for (let i = 0; i < 30; i++) await call(env, 'POST', '/internal/find-number', { raw: raw('100001'), headers: signedHeaders(raw('100001'), { nowMs: env.clock.ms }) });
+    expect((await find('100001')).status).toBe(429);
+    expect((await call(env, 'POST', '/internal/find-number', { raw: raw('100001'), headers: signedHeaders(raw('100001'), { nowMs: env.clock.ms }) })).json).toEqual({ result: 'limited' });
+  });
+});
+

@@ -33,6 +33,10 @@ export const views = {
   santaJoin: (l: Lang, open: OpenFn, code: string): View => ({ text: t(l, 'santaJoin'), buttons: [[open(t(l, 'btnSantaJoin'), `santa_${code}`)]] }),
   /** idea 31: the guest's result, saved after the normal consent and age steps in the Mini App (the token travels in the start parameter) */
   /** the owner's name (a public one) makes the reply say whose tree the result goes on; without it the plain text */
+  /** idea 13: the bot's search: the prompt (opens the Mini App search), the found tree, or the refusal texts */
+  findAsk: (l: Lang, open: OpenFn): View => ({ text: t(l, 'botFindAsk'), buttons: [[open(t(l, 'btnFindOpen'), 'find')]] }),
+  findFound: (l: Lang, open: OpenFn, title: string, n: number, treeId: string): View => ({ text: t(l, 'botFindFound').replace('{title}', title).replace('{n}', String(n)), buttons: [[open(t(l, 'btnOpen'), `tree_${treeId}`)]] }),
+  findResult: (l: Lang, open: OpenFn, key: 'botFindNotFound' | 'botFindLimited'): View => ({ text: t(l, key), buttons: [[open(t(l, 'btnFindOpen'), 'find')]] }),
   guestSave: (l: Lang, open: OpenFn, token: string, ownerName?: string | null): View => ({
     text: ownerName ? t(l, 'guestIntroNamed').replace('{name}', l === 'uz' ? uzGenitive(ownerName) : ownerName) : t(l, 'guestIntro'),
     buttons: [[open(t(l, 'btnGuestSave'), `p_${token}`)]],
