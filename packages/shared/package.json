@@ -21,7 +21,9 @@
     "./testing/reap-pg": "./src/testing/reap-pg.ts",
     "./countdown-math": "./src/countdown-math.ts",
     "./time": "./src/time.ts",
-    "./uz-grammar": "./src/uz-grammar.ts"
+    "./uz-grammar": "./src/uz-grammar.ts",
+    "./tr-grammar": "./src/tr-grammar.ts",
+    "./kk-grammar": "./src/kk-grammar.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
