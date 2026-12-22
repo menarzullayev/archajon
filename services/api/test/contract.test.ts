@@ -265,6 +265,7 @@ describe('response contract', () => {
     await hit('post', '/v1/invoices', { token: guest, body: { itemId: 'pack_5' } });
     // tree workshop looks (owner decisions 30, 31)
     await hit('get', '/v1/looks', { token: guest });
+    await hit('get', '/v1/social-proof', { token: guest });
     await hit('put', '/v1/me/look', { token: guest, body: { theme: 'glass' } });
     await hit('post', '/v1/looks/invoice', { token: guest, body: { item: 'look_theme_aurora' }, status: 201 });
     await hit('post', '/v1/looks/buy-with-points', { token: guest, body: { item: 'look_theme_aurora' } });

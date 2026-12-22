@@ -10,6 +10,7 @@
     "./errors": "./src/errors.ts",
     "./error-digest": "./src/error-digest.ts",
     "./prices": "./src/prices.ts",
+    "./social-proof": "./src/social-proof.ts",
     "./looks": "./src/looks.ts",
     "./topic-examples": "./src/topic-examples.ts",
     "./name-suffix": "./src/name-suffix.ts",

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ADMIN_ROLES } from './admin/types.ts';
 import { AdminActionBody, InternalAdminBody } from './routes/admin.ts';
+import { SocialProofBody } from './routes/social-proof.ts';
 import { AuthBody, MeBody, OidcBody } from './app.ts';
 import { FunnelBody, LanguageBody, Member, NotificationsBody, FriendModeBody, SourceBody } from './routes/internal.ts';
 import { CardJobBody, PackInvoiceBody, PortraitBody, SelfieBody, StatusQuery, UnlockBody, UnlockPointsBody } from './routes/card-internal.ts';
@@ -268,6 +269,7 @@ const E = (status: number, ...codes: string[]) => ({ [status]: codes });
 const idErr = E(400, 'INVALID_ID');
 
 export const OPS: Op[] = [
+  { method: 'get', path: '/v1/social-proof', tag: 'trees', summary: 'Idea 6: real people\'s tree choices (topics, designs, looks) and the count of real trees; cached 5 min; no ids, no answers', auth: 'session', status: 200, response: SocialProofBody, errors: {} },
   { method: 'get', path: '/health', tag: 'platform', summary: 'Liveness and database check', auth: 'none', status: 200, response: Responses.health, errors: { 503: ['db down'] } },
   { method: 'post', path: '/v1/auth', tag: 'auth', summary: 'Exchange signed Telegram initData for a session token', auth: 'none', body: AuthBody, status: 200, response: Responses.auth,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY'), ...E(401, 'INVALID_INIT_DATA', 'INIT_DATA_EXPIRED'), ...E(403, 'AGE_RESTRICTED'), ...E(429, 'RATE_LIMITED') } },

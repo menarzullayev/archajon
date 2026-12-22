@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 728 |
+| text | 731 |
 | image | 73 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1480** |
+| **total** | **1483** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -570,6 +570,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.review-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiCheckTitle |
 | `create.review-title` | text | apps/miniapp/src/screens/Create.tsx | uiCheckTitle |
 | `create.shuffle-button` | button | apps/miniapp/src/screens/Create.tsx | uiQShuffle |
+| `create.social-counter` | text | apps/miniapp/src/screens/Create.tsx | uiSocialCreated |
 | `create.strip` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.strip-button` | button | apps/miniapp/src/screens/Create.tsx |  |
 | `create.submit-button` | button | apps/miniapp/src/screens/Create.tsx | uiCreateSubmit |
@@ -578,6 +579,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.title-input-label` | text | apps/miniapp/src/screens/Create.tsx | uiTitleLabel |
 | `create.title-suggest-button` | button | apps/miniapp/src/screens/Create.tsx | uiTitleSuggest |
 | `create.topic-button` | button | apps/miniapp/src/screens/Create.tsx |  |
+| `create.topic-count` | text | apps/miniapp/src/screens/Create.tsx | uiSocialPicked |
 | `create.topic-desc` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-image` | image | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-list` | text | apps/miniapp/src/screens/Create.tsx |  |
@@ -585,6 +587,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `create.topic-new-badge` | text | apps/miniapp/src/screens/Create.tsx | uiNewBadge |
 | `create.topic-panel` | text | apps/miniapp/src/screens/Create.tsx |  |
 | `create.topic-pick` | text | apps/miniapp/src/screens/Create.tsx | uiTopicPick |
+| `create.topic-popular` | text | apps/miniapp/src/screens/Create.tsx | uiSocialPopular |
 | `create.topic-screen` | screen | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
 | `create.topic-taken-badge` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTaken |
 | `create.topic-title` | text | apps/miniapp/src/screens/Create.tsx | uiTopicTitle |
