@@ -64,8 +64,11 @@ test('finance: cancelling the second step sends the token back to the API', asyn
   await page.getByRole('button', { name: 'Tasdiqlash' }).first().click();
   await page.getByLabel('Sabab (3–300 belgi)').fill('checked');
   await page.getByRole('button', { name: 'Tasdiqlashga tayyorlash' }).click();
+  // the first step keeps its own "Bekor qilish" (close, no API call) while the prepare request is busy: wait for the second step first
+  await expect(page.getByRole('button', { name: 'Bajarish' })).toBeVisible();
   await page.getByRole('button', { name: 'Bekor qilish' }).click();
-  expect(calls.actions.filter((a) => a['cancel'])).toEqual([{ cancel: TOKEN }]);
+  // the cancel request is sent after the click returns
+  await expect.poll(() => calls.actions.filter((a) => a['cancel'])).toEqual([{ cancel: TOKEN }]);
 });
 
 test('users: personal data stays masked until "Ko\'rsatish" with a reason (medium risk, reveals)', async ({ page }) => {
