@@ -81,7 +81,7 @@ function FeedTicker() {
   const text = e.kind === 'friends_milestone'
     ? (region ? t('uiFeedMilestoneFrom', { who, n: e.count ?? 0, region }) : t('uiFeedMilestone', { who, n: e.count ?? 0 }))
     : (region ? t('uiFeedTreeFrom', { who, region }) : t('uiFeedTree', { who }));
-  return <p key={i} data-testid="feed-ticker" data-name="night-home.feed-ticker" className="feed-in m-0 min-h-5 w-full truncate text-center text-[13px] leading-tight font-extrabold text-ink/90">{text}</p>;
+  return <p key={i} data-testid="feed-ticker" data-name="night-home.feed-ticker" className="feed-in m-0 min-h-5 w-full truncate text-center text-[0.8125rem] leading-tight font-extrabold text-ink/90">{text}</p>;
 }
 
 /** The friend who invited the person through a tree link (owner decision 35): name only when the inviter is public by name. */
@@ -94,7 +94,7 @@ function InvitedBanner({ invited, onOpen }: { invited: { name: string | null; tr
     <div data-testid="invited-banner" data-name="night-home.invited-banner" className="relative z-10 mx-edge mb-2 flex items-center gap-2.5 rounded-[22px] border border-accent/35 bg-bg/60 px-3 py-2 shadow-sheet backdrop-blur-xl">
       <BaubleAvatar regName="night-home.invited-avatar" name={name ?? '?'} size={30} />
       <div className="min-w-0 flex-1">
-        <p data-name="night-home.invited-text" className="m-0 text-[13px] leading-tight font-extrabold">{name ? <Named text={t('uiInvitedBy', { name })} names={[name]} /> : t('uiInvitedByAnon')}</p>
+        <p data-name="night-home.invited-text" className="m-0 text-[0.8125rem] leading-tight font-extrabold">{name ? <Named text={t('uiInvitedBy', { name })} names={[name]} /> : t('uiInvitedByAnon')}</p>
         {treeId && onOpen && (
           <button type="button" data-testid="invited-open" data-name="night-home.invited-open-button" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
             {name ? t('uiInvitedOpen', { name }) : t('uiInvitedOpenAnon')}
@@ -127,7 +127,7 @@ function Countdown({ now, zone }: { now: number; zone: string | null | undefined
         {parts.map((n, i) => (
           <div key={units[i]} className={`flex flex-col items-center rounded-2xl border px-2 py-1.5 ${final ? 'min-w-20 border-accent/60 bg-accent/10' : 'min-w-15 border-white/15 bg-white/8'}`}>
             <span key={n} className={`tick font-heading leading-none font-black tabular-nums ${final ? 'text-3xl text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]' : 'text-xl'}`}>{String(n).padStart(2, '0')}</span>
-            <span className={`text-[11px] font-bold ${final ? 'text-accent-text' : 'text-muted'}`}>{t(units[i]!)}</span>
+            <span className={`text-[0.6875rem] font-bold ${final ? 'text-accent-text' : 'text-muted'}`}>{t(units[i]!)}</span>
           </div>
         ))}
       </div>
@@ -155,7 +155,7 @@ function OneLine({ className, children, name }: { className: string; children: s
 export function PlacesCount({ n, at = 'bottom-[8.5rem]', className = '', name }: { n: number; at?: string; className?: string; name: string }) {
   const { t } = useI18n();
   const cap = placesFor(n);
-  return <p data-testid="places-count" data-tree-clear data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="auto" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[13px] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
+  return <p data-testid="places-count" data-tree-clear data-name={name} className={`pointer-events-none absolute inset-x-0 ${at} z-20 m-0 flex justify-center ${className}`}><span dir="auto" className="rounded-full border border-accent/40 bg-bg/70 px-3 py-1 text-[0.8125rem] font-extrabold backdrop-blur-md">{n >= MAX_PLACES ? t('uiPlacesFull', { n }) : t('uiPlacesCount', { n, cap })}</span></p>;
 }
 
 const emoji = (name: string) => `${import.meta.env.BASE_URL}emoji/${name}.webp`;
@@ -200,7 +200,8 @@ export function NightScene({ name, top, band, tree, fill = false, bandClass = 'h
       <div className={`relative flex flex-col ${fill ? 'flex-1' : ''}`}>
         {!fill && canvas}
         {top}
-        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'min-h-40 flex-1 -mb-30' : bandClass}`}>
+        {/* idea 53: with large text the full-screen band keeps room for the HUD's icon column above the panel's overlap (index.css: .night-band-fill) */}
+        <div ref={area} className={`pointer-events-none relative z-10 ${fill ? 'night-band-fill min-h-40 flex-1 -mb-30' : bandClass}`}>
           {!glow && el}
           {band}
         </div>
@@ -255,7 +256,7 @@ export function NightHome({ players, days, zone, onCreate, ready = false, invite
       top={<>
         {/* in full screen the badge sits in Telegram's own top bar, between Close and the menu (owner 2026-12-19); elsewhere it is the first row */}
         <div className="relative z-10 flex items-center justify-center px-24" style={{ marginTop: 'calc(-1 * var(--tg-viewport-content-safe-area-inset-top, 0px))', minHeight: 'max(var(--tg-viewport-content-safe-area-inset-top, 0px), 2.75rem)' }}>
-          <span data-name="night-home.badge" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[13px] font-extrabold whitespace-nowrap text-snow backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
+          <span data-name="night-home.badge" className="inline-flex min-h-8 items-center gap-1 rounded-full border border-white/15 bg-white/8 px-2.5 text-[0.8125rem] font-extrabold whitespace-nowrap text-snow backdrop-blur-md">✨ {t('uiHomeBadge', { year: newYear(now).year })}</span>
         </div>
         <OneLine name="night-home.title" className="scene-in pointer-events-none relative z-10 m-0 mt-1 px-edge text-center font-heading leading-tight font-black text-snow">{t('uiHomeHook')}</OneLine>
       </>}
@@ -274,7 +275,7 @@ export function NightHome({ players, days, zone, onCreate, ready = false, invite
           <Icon name="sparkles" size={15} className="text-accent-text" />{t('uiSampleCta')}
         </button>
         <Button key={hint} name="night-home.create-button" variant="accent" trailing="arrowRight" onClick={onCreate} className={`cta-shine ${hint > 0 ? 'cta-flash' : ''}`}>{draftAnswered == null ? t('uiHomeCreate') : t('uiHomeContinue', { n: draftAnswered, total: 10 })}</Button>
-        <ul data-name="night-home.promises" className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[13px] font-extrabold">
+        <ul data-name="night-home.promises" className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 p-0 text-[0.8125rem] font-extrabold">
           {([['time', 'uiPromiseTime'], ['anon', 'uiPromiseAnon']] as const).map(([img, k]) => (
             <li key={k} data-name="night-home.promise" className="inline-flex list-none items-center gap-1 whitespace-nowrap">
               <img data-name="night-home.promise-icon" src={emoji(img)} alt="" width={18} height={18} />{t(k)}

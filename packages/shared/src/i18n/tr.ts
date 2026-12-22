@@ -571,6 +571,7 @@ export const tr: Record<UiKey, string> = {
   uiLegalTerms: "Kullanım koşulları",
   uiVersion: "Sürüm {v}",
   uiThemeAuto: "Otomatik", uiThemeAutoHint: "Ağaç gündüz aydınlık, akşam gece sahnesi: saatine göre.",
+  uiTextSizeSection: "Yazı boyutu", uiTextSizeNormal: "Normal", uiTextSizeLarge: "Büyük",
   uiThemeDark: "Koyu",
   uiThemeLight: "Açık",
   uiConfirmDeleteYes: "Evet, sil",

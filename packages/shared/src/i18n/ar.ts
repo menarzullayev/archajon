@@ -571,6 +571,7 @@ export const ar: Record<UiKey, string> = {
   uiLegalTerms: "شروط الاستخدام",
   uiVersion: "الإصدار {v}",
   uiThemeAuto: "تلقائي", uiThemeAutoHint: "الشجرة مضيئة في النهار وليلية في المساء، حسب ساعتك.",
+  uiTextSizeSection: "حجم النص", uiTextSizeNormal: "عادي", uiTextSizeLarge: "كبير",
   uiThemeDark: "داكن",
   uiThemeLight: "فاتح",
   uiConfirmDeleteYes: "نعم، احذف",

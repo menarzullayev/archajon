@@ -571,6 +571,7 @@ export const uz = {
   uiLegalTerms: "Foydalanish shartlari",
   uiVersion: "Versiya {v}",
   uiThemeAuto: "Avto", uiThemeAutoHint: "Archa kunduzi yorug', kechqurun tungi: soatingga qarab.",
+  uiTextSizeSection: "Matn o'lchami", uiTextSizeNormal: "Oddiy", uiTextSizeLarge: "Katta",
   uiThemeDark: "Qorong'i",
   uiThemeLight: "Yorug'",
   uiConfirmDeleteYes: "Ha, o'chirish",

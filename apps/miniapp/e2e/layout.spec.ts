@@ -162,6 +162,19 @@ for (const lang of LANGS) {
     });
   });
 
+  // idea 53: the "Katta" text setting (a larger root font size) must not break any screen; checked in Uzbek and Arabic (right to left)
+  if (lang === 'uz' || lang === 'ar') test.describe(`layout, large text, ${lang}`, () => {
+    test.use({ viewport: PHONE, reducedMotion: 'reduce' });
+    for (const s of [...SCREENS, ...MORE_SCREENS, ...SHEETS.map((x): ShotScreen => ({ ...x, name: `sheet ${x.name}` }))]) test(s.name, async ({ page }) => {
+      await chooseLook(page, 'dark', lang);
+      await page.addInitScript(() => localStorage.setItem('archajon.text-size', 'large'));
+      await s.open(page);
+      await settle(page, s.pending);
+      await expect(page.locator('html')).toHaveAttribute('data-text-size', 'large');
+      expect(await problems(page)).toEqual([]);
+    });
+  });
+
   // motion on: the glowing 3D tree with its HTML name tags, ribbon and "?" places; the tree turns, so it is measured several times
   test.describe(`3D tree, ${lang}`, () => {
     test.use({ viewport: PHONE, reducedMotion: 'no-preference' });

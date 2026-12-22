@@ -12,6 +12,7 @@ import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
 import { MusicPanel } from '../../ui/AudioControls.tsx';
 import { store } from '../../state/storage.ts';
 import { pickScheme, THEME_KEY } from '../../ui/scheme.ts';
+import { readTextSize, setTextSize, type TextSize } from '../../ui/textSize.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
@@ -214,6 +215,23 @@ export function ThemeRow() {
         ))}
       </Radio.Root>
       {mode === 'auto' && <p data-name="settings.theme-auto-hint" className="m-0 text-sm text-muted">{t('uiThemeAutoHint')}</p>}
+    </div>
+  );
+}
+
+/** Idea 53: text size, normal or large, stored on this device and applied at once to the whole app. */
+export function TextSizeRow() {
+  const { t } = useI18n();
+  const [size, setSize] = useState<TextSize>(() => readTextSize());
+  const pick = (v: TextSize) => { setSize(v); haptic.select(); setTextSize(v); };
+  return (
+    <div className="flex flex-col gap-2 px-4 py-3">
+      <h2 data-name="settings.text-size-title" className="m-0 text-h4">{t('uiTextSizeSection')}</h2>
+      <Radio.Root value={size} onValueChange={(v) => pick(v as TextSize)} aria-label={t('uiTextSizeSection')} data-name="settings.text-size-toggle" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
+        {(['normal', 'large'] as const).map((v) => (
+          <Radio.Item key={v} value={v} data-name={`settings.text-size-${v}`} className={`press min-h-12 rounded-full px-1 font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink ${v === 'large' ? 'text-lg' : ''}`}>{t(v === 'large' ? 'uiTextSizeLarge' : 'uiTextSizeNormal')}</Radio.Item>
+        ))}
+      </Radio.Root>
     </div>
   );
 }

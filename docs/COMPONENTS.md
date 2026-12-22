@@ -12,15 +12,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | sheet | 20 |
 | button | 249 |
 | link | 9 |
-| input | 59 |
+| input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 720 |
+| text | 722 |
 | image | 73 |
 | bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1468** |
+| **total** | **1471** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1223,6 +1223,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.screen-mode-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen-mode-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.sound-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.text-size-title` | text | apps/miniapp/src/screens/profile/parts.tsx | uiTextSizeSection |
+| `settings.text-size-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx | uiTextSizeSection |
+| `settings.text-size-{v}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.theme-auto-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeAutoHint |
 | `settings.theme-title` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeSection |
 | `settings.theme-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeToggle |

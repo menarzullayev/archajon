@@ -573,6 +573,7 @@ export const kk: Record<UiKey, string> = {
   uiLegalTerms: "Пайдалану шарттары",
   uiVersion: "Нұсқа {v}",
   uiThemeAuto: "Авто", uiThemeAutoHint: "Шырша күндіз жарық, кешке түнгі: сағатыңа қарай.",
+  uiTextSizeSection: "Мәтін өлшемі", uiTextSizeNormal: "Қалыпты", uiTextSizeLarge: "Үлкен",
   uiThemeDark: "Қараңғы",
   uiThemeLight: "Жарық",
   uiConfirmDeleteYes: "Иә, жою",
