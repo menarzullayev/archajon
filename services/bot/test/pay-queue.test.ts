@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import { afterAll, afterEach, describe, expect, inject, it, vi } from 'vitest';
-import { POINT_PACKS } from '@archajon/shared';
+import { LOAD_TEST_MIN_USER_ID, POINT_PACKS } from '@archajon/shared';
 import { createApp as createLedgerApp } from '../../ledger/src/app.js';
 import { httpLedger } from '../src/http-ports.js';
 import { BACKOFF, createPayWorker, memoryPayQueue, pgPayQueue } from '../src/pay-queue.js';
@@ -211,6 +211,33 @@ describe('/health shows the queue', () => {
     expect(j.paymentQueue.pending).toBeGreaterThanOrEqual(1);
     expect(j.paymentQueue.oldestPendingSeconds).toBeGreaterThanOrEqual(0);
     expect(j.paymentQueue.failed).toBeGreaterThanOrEqual(0);
+  });
+});
+
+describe('load-test (synthetic) people never reach the ledger or the owner alerts, and never count in /health', () => {
+  const synth = () => { const id = LOAD_TEST_MIN_USER_ID + uid(); mine.add(id); return id; };
+  it('the retry worker does not call the ledger for a synthetic row and leaves it unfinished', async () => {
+    const id = synth(); const c = `synth_retry_${id}`;
+    await queue.enqueuePaid({ userId: id, telegramChargeId: c, invoicePayload: 'x', totalAmount: 1 }, 0);
+    expect(await worker().drain()).toBe(0);
+    expect(ledger.calls).toBe(0);
+    expect((await row(c))?.status).not.toBe('done');
+  });
+  it('a failed synthetic row raises no owner alert and stays unalerted', async () => {
+    const id = synth(); const c = `synth_alert_${id}`;
+    await queue.enqueuePaid({ userId: id, telegramChargeId: c, invoicePayload: 'x', totalAmount: 1 }, 0);
+    await qsql`update bot.pending_payments set status = 'failed' where key = ${`paid:${c}`}`;
+    const alert = vi.fn(async () => {});
+    await worker(alert).drain();
+    expect(alert).not.toHaveBeenCalledWith(expect.objectContaining({ userId: id }));
+    expect((await qsql<{ alerted_at: Date | null }[]>`select alerted_at from bot.pending_payments where key = ${`paid:${c}`}`)[0]?.alerted_at).toBeNull();
+  });
+  it('/health counts (stats) ignore synthetic rows and still count real ones', async () => {
+    const before = await queue.stats();
+    const sid = synth(); await queue.enqueuePaid({ userId: sid, telegramChargeId: `synth_stat_${sid}`, invoicePayload: 'x', totalAmount: 1 }, 0);
+    expect(await queue.stats()).toEqual(before);
+    const me = person(); await queue.enqueuePaid({ userId: me.id, telegramChargeId: `real_stat_${me.id}`, invoicePayload: 'x', totalAmount: 1 }, 0);
+    expect((await queue.stats()).pending).toBe(before.pending + 1);
   });
 });
 
