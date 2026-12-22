@@ -407,7 +407,11 @@ export function createBot(d: BotDeps): Bot {
     const sv = START_SANTA.exec(arg);
     if (sv && isPrivate(ctx)) return say(ctx, views.santaJoin(l, openFor(ctx), sv[1]!));
     const gp = START_GUEST.exec(arg);
-    if (gp && isPrivate(ctx)) return say(ctx, views.guestSave(l, openFor(ctx), gp[1]!));
+    if (gp && isPrivate(ctx)) {
+      // the owner's name for the reply; a slow or failed lookup keeps the plain text
+      const info = await withTimeout(d.api.getGuestTree?.(gp[1]!) ?? Promise.resolve(null), 700).catch(() => null);
+      return say(ctx, views.guestSave(l, openFor(ctx), gp[1]!, info?.ownerName ?? null));
+    }
     const uid = ctx.from?.id;
     if (sir && isPrivate(ctx)) {
       if (uid) track(uid, 'start_pressed', { source: 'deep_link' });

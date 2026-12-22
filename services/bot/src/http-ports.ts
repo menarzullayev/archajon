@@ -77,6 +77,7 @@ export function httpPoints(baseUrl: string, hmacKey: string, fetchImpl: Fetch = 
   };
 }
 
+const GuestTree = z.object({ title: z.string(), ownerName: z.string().nullable() });
 const Tree = z.object({
   treeId: z.string().uuid(), title: z.string().nullable(), guessCount: z.number().int().min(0), ownerId: z.number().int(), ownerName: z.string().nullable().optional(),
   // decision 58: only the own-tree route sends these
@@ -165,6 +166,10 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
     async getTreeByOwner(userId): Promise<TreeSummary | null> {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/users/${userId}/tree`);
       return j === null ? null : Tree.parse(j);
+    },
+    async getGuestTree(token) {
+      const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/guest-trees/${encodeURIComponent(token)}`);
+      return j === null ? null : GuestTree.parse(j);
     },
     async getTree(treeId) {
       const j = await signedGet(fetchImpl, hmacKey, `${baseUrl}/internal/trees/${encodeURIComponent(treeId)}`);

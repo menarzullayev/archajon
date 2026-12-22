@@ -10,6 +10,7 @@ export const tr: Record<Key, string> = {
   resultAnon: 'Gizli',
   btnGuestSave: '🎄 Sonucumu kaydet',
   guestIntro: 'Sonucun arkadaşının ağacına asılacak. Şimdi adını soracağız.',
+  guestIntroNamed: 'Sonucun {name} ağacına asılacak. Şimdi adını soracağız.',
   guestTitle: 'Sonucunu kaydet',
   guestNameLabel: 'Adın (ağaçta görünür)',
   guestHide: 'Adımı gizle',

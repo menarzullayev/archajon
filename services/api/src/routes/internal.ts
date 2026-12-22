@@ -12,6 +12,7 @@ import * as L from '../letters-core.ts';
 import * as K from '../link-letters.ts';
 import { assertGate, consentedSql } from '../gate.ts';
 import { AGE_BANDS } from './consent.ts';
+import { verifyGuestToken } from '../guest-token.ts';
 
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
@@ -93,6 +94,22 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       where t.id = ${id.toLowerCase()} and t.deleted_at is null`;
     if (!t) throw new ApiError(404, 'NOT_FOUND');
     return c.json(summary(t));
+  });
+
+  // ARCHA.guest: the bot names the tree owner in the reply to a guest's p_ link. Only a valid, unexpired token of this server's key is read;
+  // nothing is written and the token is not claimed (that is the Mini App's job, after the person connects).
+  app.get('/internal/guest-trees/:token', async (c) => {
+    await guard(c);
+    const key = config.GUEST_TOKEN_KEY ? Buffer.from(config.GUEST_TOKEN_KEY, 'base64') : null;
+    const v = key && key.length >= 32 ? verifyGuestToken(key, c.req.param('token') ?? '', Math.floor(Date.now() / 1000)) : null;
+    if (!v) throw new ApiError(404, 'NOT_FOUND');
+    const [t] = await sql<{ id: string; title: string; owner_id: number; n: number; owner_name: string | null }[]>`
+      select t.id, t.title, t.owner_id, t.guess_count::int as n,
+             case when coalesce(us.show_name_publicly, true) then u.first_name end as owner_name
+      from core.trees t join core.users u on u.id = t.owner_id left join core.user_settings us on us.user_id = t.owner_id
+      where t.id = ${v.treeId} and t.deleted_at is null`;
+    if (!t) throw new ApiError(404, 'NOT_FOUND');
+    return c.json({ treeId: t.id, title: t.title, ownerName: t.owner_name });
   });
 
   // The bot saw this person in the group (getChatMember / a command in the group) or saw them leave.

@@ -12,6 +12,7 @@ export const kk: Record<Key, string> = {
   resultAnon: 'Анонимді',
   btnGuestSave: '🎄 Нәтижені сақтау',
   guestIntro: 'Нәтижең досыңның шыршасына ілінеді. Енді атыңды сұраймыз.',
+  guestIntroNamed: 'Нәтижең {name} шыршасына ілінеді. Енді атыңды сұраймыз.',
   guestTitle: 'Нәтижеңді сақтау',
   guestNameLabel: 'Атың (шыршада көрінеді)',
   guestHide: 'Атымды жасыру',

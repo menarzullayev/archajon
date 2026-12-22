@@ -12,6 +12,7 @@ export const tg: Record<Key, string> = {
   resultAnon: 'Ношинос',
   btnGuestSave: '🎄 Натиҷаро нигоҳ доштан',
   guestIntro: 'Натиҷа ба арчаи дӯсти ту овезон мешавад. Акнун номатро мепурсем.',
+  guestIntroNamed: 'Натиҷа ба арчаи {name} овезон мешавад. Акнун номатро мепурсем.',
   guestTitle: 'Натиҷаро нигоҳ доштан',
   guestNameLabel: 'Номи ту (дар арча намоён)',
   guestHide: 'Номамро пинҳон кун',

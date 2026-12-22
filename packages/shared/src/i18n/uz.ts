@@ -9,6 +9,7 @@ export const uz = {
   resultAnon: 'Anonim',
   btnGuestSave: '🎄 Natijani saqlash',
   guestIntro: "Natijang do'stingning archasiga osiladi. Endi ismingni so'raymiz.",
+  guestIntroNamed: "Natijang {name} archasiga osiladi. Endi ismingni so'raymiz.",
   guestTitle: 'Natijangni saqlash',
   guestNameLabel: "Isming (archada ko'rinadi)",
   guestHide: 'Ismimni yashir',

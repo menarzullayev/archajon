@@ -74,6 +74,16 @@ describe('commands', () => {
     await h.deliver(msg('/start'));
     expect(last().buttons![0]![0]).toMatchObject({ webApp: links.miniApp(BASE), style: 'success' });
   });
+  it('/start p_<token> names the owner of the tree (uz genitive); without a name the plain text', async () => {
+    const token = 'A'.repeat(59);
+    (h.api as { getGuestTree?: unknown }).getGuestTree = async () => ({ title: 'Archa', ownerName: 'Dilshod' });
+    await h.deliver(msg(`/start p_${token}`));
+    expect(last().text).toContain("Dilshod's tree");
+    (h.api as { getGuestTree?: unknown }).getGuestTree = async () => ({ title: 'Archa', ownerName: null });
+    await h.deliver(msg(`/start p_${token}`));
+    expect(last().text).not.toContain('Dilshod');
+    expect(last().text).toContain('Your result hangs on your friend'); 
+  });
   it('/start p_<token> (idea 31) -> the guest result button opens the Mini App with the token; a wrong length is the plain start', async () => {
     const token = 'A'.repeat(59);
     await h.deliver(msg(`/start p_${token}`));
