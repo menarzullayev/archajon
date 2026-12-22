@@ -57,6 +57,8 @@ export interface BotDeps {
   santa?: SantaApi;
   /** Commands one person may send per minute (default COMMANDS_PER_MINUTE = 10). Only tests change it. */
   commandsPerMinute?: number;
+  /** Length of the command-limit window in seconds (default 60). Only tests change it: a test that counts commands must not straddle a window edge. */
+  commandWindowSeconds?: number;
   /** Clock for the New Year countdown and the players cache. Only tests change it. */
   now?: () => Date;
   /** Pause between the messages of one /demo section (default 150 ms: Telegram's per-chat pace). Only tests change it. */
@@ -170,7 +172,7 @@ export function createBot(d: BotDeps): Bot {
     const isOwner = ctx.from?.id === d.admin?.ownerId;   // the owner is not rate limited or ban-checked in chat: the API decides what the owner may do
     if (ctx.from && text?.startsWith('/') && !isOwner) {
       // fail open: a broken rate-limit table must not silence the bot
-      const ok = await state.hit(`cmd:${ctx.from.id}`, 60, d.commandsPerMinute ?? COMMANDS_PER_MINUTE).catch(() => true);
+      const ok = await state.hit(`cmd:${ctx.from.id}`, d.commandWindowSeconds ?? 60, d.commandsPerMinute ?? COMMANDS_PER_MINUTE).catch(() => true);
       if (!ok) return;   // the 11th command in a minute: ignored, no answer
     }
     if (ctx.from) loaded.set(ctx.update, await state.get(ctx.from.id).then((s) => s.lang ?? 'uz', () => 'uz' as Lang));

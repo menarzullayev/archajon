@@ -88,6 +88,9 @@ export const ERRORS = {
   DRAW_IMPOSSIBLE: e(409, 'uiSantaImpossible', 'api'),
   GROUP_UNKNOWN: e(404, 'errNotFound', 'api'),
   TRY_AGAIN: e(503, 'tempError', 'api'),
+  // idea 12: the prepared share (the link is not the tree's own, or Telegram refused the prepared message)
+  LINK_MISMATCH: e(400, 'errInvalid', 'api'),
+  SHARE_UNAVAILABLE: e(503, 'tempError', 'api'),
   // ARCHA.61: the chat card (the bot shows its own texts for these; the keys are the nearest general ones)
   DESIGN_LOCKED: e(403, 'errForbidden', 'api'),
   TEXT_BLOCKED: e(422, 'errInvalid', 'api'),

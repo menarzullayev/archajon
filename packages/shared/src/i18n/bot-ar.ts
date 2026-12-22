@@ -306,6 +306,11 @@ export const botAr: Record<BotKey, string> = {
   botEachDone: 'ستصلك كل إجابة صديق على حدة.',
   botTreeTopic: '🌲 الشجرة: {topic}',
   botElonOff: '🔕 الإعلانات متوقفة في هذه المجموعة. أرسل /elon لتشغيلها من جديد.',
+  botPreparedTitle: 'مشاركة الشجرة',
+  botPreparedDesc: 'تُرسل مع رابط الشجرة',
+  botPreparedBtn: '🎄 افتح الشجرة',
+  botPreparedText: '🎄 {name} أنهى شجرته! افتحها والعب أنت أيضًا.',
+  botPreparedTextAnon: '🎄 شجرة جديدة جاهزة! افتحها والعب أنت أيضًا.',
 };
 
 export const botPluralsAr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

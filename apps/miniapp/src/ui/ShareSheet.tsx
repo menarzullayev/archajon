@@ -2,7 +2,9 @@ import '../styles/lazy.css';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { STORY_PLATFORMS } from '../flows/storyGuide.ts';
-import { canShareStory, copyText, saveImage, shareToChannel, shareToChat, shareToStory, treeLink } from '../flows/share.ts';
+import { api } from '../api/index.ts';
+import { unwrap } from '../api/client.ts';
+import { canShareStory, copyText, saveImage, sharePrepared, shareToChannel, shareToChat, shareToStory, treeLink } from '../flows/share.ts';
 import { Button } from './Button.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { useToast } from './Toast.tsx';
@@ -18,10 +20,22 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
   const [busy, setBusy] = useState(false);
   const [picture, setPicture] = useState<string | null>(null);
   useEffect(() => () => { if (picture) URL.revokeObjectURL(picture); }, [picture]);
+  // idea 12: the owner's prepared message is fetched when the sheet opens, so the tap calls Telegram's share at once
+  const [prepared, setPrepared] = useState<string | null>(null);
+  useEffect(() => {
+    if (!link) return;
+    let live = true;
+    void unwrap(api.POST('/v1/trees/{id}/prepared-share', { params: { path: { id: treeId } }, body: { link } }))
+      .then((r) => { if (live) setPrepared(r.id); }, () => undefined);
+    return () => { live = false; };
+  }, [treeId, link]);
   if (!link) return null; // no bot username configured: nothing valid to share
   const text = t('uiShareText', { name: ownerName });
   const copy = async () => { if (await copyText(link)) toast(t('uiCopied')); };
-  const sendChat = () => { if (shareToChat(link, text) === 'unavailable') void copy(); };
+  const sendChat = () => {
+    if (prepared && sharePrepared(prepared)) return;
+    if (shareToChat(link, text) === 'unavailable') void copy();
+  };
   const makePicture = async () => {
     setBusy(true);
     try {

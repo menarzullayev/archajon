@@ -306,6 +306,11 @@ export const botTr: Record<BotKey, string> = {
   botEachDone: 'Artık her arkadaş cevabı ayrı geliyor.',
   botTreeTopic: '🌲 Ağaç: {topic}',
   botElonOff: '🔕 Bu grupta duyurular kapatıldı. Yeniden açmak için /elon yaz.',
+  botPreparedTitle: 'Ağacı paylaş',
+  botPreparedDesc: 'Ağaç bağlantısıyla gönderilir',
+  botPreparedBtn: '🎄 Ağacı aç',
+  botPreparedText: '🎄 {name} ağacını tamamladı! Aç, sen de oyna.',
+  botPreparedTextAnon: '🎄 Yeni bir ağaç hazır! Aç, sen de oyna.',
 };
 
 export const botPluralsTr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {
