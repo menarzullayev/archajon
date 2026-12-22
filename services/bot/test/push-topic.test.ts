@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANGS, t } from '../src/i18n.js';
 import { render } from '../src/notifier.js';
+import { botText } from '../src/bot-texts.js';
 
 const text = (kind: string, payload: Record<string, unknown>, lang: 'uz' | 'ar' = 'uz') => render({ id: 1, userId: 2, kind, payload }, 'https://x.test', lang)!.text;
 
@@ -23,5 +24,5 @@ describe('the tree topic line', () => {
     for (const topic of ['friends', 'sweetheart', 'family', 'colleagues', 'classmates', 'sport', 'followers', 'students', 'neighbours', 'playful', 'quick', 'mixed', 'own']) expect(text('gift_received', { treeTopic: topic }), topic).toContain('\n🌲 Archa: ');
     expect(text('gift_received', { treeTopic: 'quick' })).toContain('🌲 Archa: Tezkor');
   });
-  it('every language has the line', () => { for (const l of LANGS) expect(t(l, 'nTreeTopic'), l).toContain('{topic}'); });
+  it('every language has the line', () => { for (const l of LANGS) expect(botText(l, 'treeTopic'), l).toContain('{topic}'); });
 });

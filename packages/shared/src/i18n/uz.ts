@@ -3,15 +3,8 @@ import { errorsUz } from './errors/uz.js';
 export const uz = {
   ...errorsUz,
   nGuessReceivedShort: "🎄 Do'sting archangga javob berdi: {score}/{total}!",
-  nTreeTopic: "🌲 Archa: {topic}",
-  nGuessDigest: "🎄 {n} ta do'st archangga javob berdi!",
-  btnFriendDigest: "📥 Jamlab yuborilsin",
-  btnFriendEach: "🔔 Har biri alohida",
-  friendModeDigest: "Endi do'st javoblari jamlab keladi: 3 soatda bir marta.",
-  friendModeEach: "Endi har bir do'st javobi alohida keladi.",
   uiFriendModeEach: "Har safar",
   uiFriendModeDigest: "Jamlab",
-  uiFriendModeOff: "O'chiq",
   uiFriendModeDigestHint: "3 soatda bir marta, bitta xabarda",
   nYourTurn: "🎄 {name} o'z archasini yasadi! Endi navbat sende, unga javob ber.", btnYourTurn: '🎯 Javob berish',
   nResultPicture: "🎄 Archang yangilandi: do'stlaring unda. Eng yaxshi bilganlar tepada.",
@@ -925,7 +918,6 @@ export const uz = {
   // decisions 56-58: what /start says in each state. startContinue = the unfinished tree when the number of answered questions is unknown
   startTreeReady: "🎄 Archang tayyor, lekin hali bo'sh. Havolani 3 ta yaqin do'stingga yoki guruhga yubor.",
   startHasFriends: "🎄 Archangda {n} ta shar!",
-  startAllTrees: "🌲 Archalaring: {trees} · do'stlar jami: {friends}",
   startBest: "Seni eng yaxshi bilgan: {top} ({ball}/{total}).",
   startNextLevel: "Yana {n} ta do'st — va archang {level} bo'ladi.",
   startAnonFriend: "anonim do'st",

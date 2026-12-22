@@ -4,15 +4,8 @@ import type { Key } from './uz.js';
 export const ru: Record<Key, string> = {
   ...errorsRu,
   nGuessReceivedShort: "🎄 Друг ответил на твою ёлку: {score}/{total}!",
-  nTreeTopic: "🌲 Ёлка: {topic}",
-  nGuessDigest: "🎄 {n} друзей ответили на твою ёлку!",
-  btnFriendDigest: "📥 Присылать сводкой",
-  btnFriendEach: "🔔 Каждый отдельно",
-  friendModeDigest: "Теперь ответы друзей приходят сводкой: раз в 3 часа.",
-  friendModeEach: "Теперь каждый ответ друга приходит отдельно.",
   uiFriendModeEach: "Каждый раз",
   uiFriendModeDigest: "Сводкой",
-  uiFriendModeOff: "Выкл",
   uiFriendModeDigestHint: "Раз в 3 часа, одним сообщением",
   nYourTurn: '🎄 У {name} теперь тоже есть ёлка! Твоя очередь ответить.', btnYourTurn: '🎯 Ответить',
   nResultPicture: '🎄 Твоя ёлка обновилась: друзья на ней. Лучшие — наверху.',
@@ -923,7 +916,6 @@ export const ru: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Ёлка готова, но пока пустая. Отправь ссылку трём близким друзьям или в группу.",
   startHasFriends: "🎄 На твоей ёлке {n} шаров!",
-  startAllTrees: "🌲 Ёлок: {trees} · друзей всего: {friends}",
   startBest: "Лучше всех тебя знает: {top} ({ball}/{total}).",
   startNextLevel: "Ещё {n} друзей — и твоя ёлка получит уровень «{level}».",
   startAnonFriend: "анонимный друг",

@@ -124,7 +124,7 @@ export function HidePhotoRow() {
 
 type FriendMode = 'each' | 'digest' | 'off';
 type Prefs = { friendAnswers: boolean; friendMode: FriendMode; letters: boolean; reminders: boolean };
-const FRIEND_MODE_LABEL = { each: 'uiFriendModeEach', digest: 'uiFriendModeDigest', off: 'uiFriendModeOff' } as const;
+const FRIEND_MODE_LABEL = { each: 'uiFriendModeEach', digest: 'uiFriendModeDigest', off: 'uiScreenModeOff' } as const;   // the same "O'chiq" as the full-screen setting (the first bundle is at its size budget)
 /** Decision 98: "Bot xabarlari" — the two push switches (friend answers, new letters). Stored on the server (notify_guess, notify_letters); the bot checks them before it sends. The in-app inbox is not affected. */
 export function BotMessagesRows() {
   const { t } = useI18n();

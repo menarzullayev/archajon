@@ -6,15 +6,8 @@ import type { Key } from './uz.js';
 export const tg: Record<Key, string> = {
   ...errorsTg,
   nGuessReceivedShort: "🎄 Дӯстат ба арчаи ту ҷавоб дод: {score}/{total}!",
-  nTreeTopic: "🌲 Арча: {topic}",
-  nGuessDigest: "🎄 {n} дӯст ба арчаат ҷавоб доданд!",
-  btnFriendDigest: "📥 Ҷамъ карда фиристед",
-  btnFriendEach: "🔔 Ҳар кадомаш алоҳида",
-  friendModeDigest: "Акнун ҷавобҳои дӯстон ҷамъ шуда меоянд: ҳар 3 соат як бор.",
-  friendModeEach: "Акнун ҳар ҷавоби дӯст алоҳида меояд.",
   uiFriendModeEach: "Ҳар бор",
   uiFriendModeDigest: "Ҷамъ карда",
-  uiFriendModeOff: "Хомӯш",
   uiFriendModeDigestHint: "Ҳар 3 соат як бор, дар як паём",
   nYourTurn: '🎄 {name} ҳам арчаи худро сохт! Навбати ту, ҷавоб деҳ.', btnYourTurn: '🎯 Ҷавоб додан',
   nResultPicture: '🎄 Арчаи ту нав шуд: дӯстон овезонанд. Беҳтаринҳо боло.',
@@ -922,7 +915,6 @@ export const tg: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Арчаат тайёр аст, аммо ҳоло холист. Пайвандро ба 3 дӯсти наздикат ё ба гурӯҳ фирист.",
   startHasFriends: "🎄 Дар арчаат {n} саққо ҳаст!",
-  startAllTrees: "🌲 Арчаҳоят: {trees} · ҳамаи дӯстон: {friends}",
   startBest: "Туро беҳтар аз ҳама мешиносад: {top} ({ball}/{total}).",
   startNextLevel: "Боз {n} дӯст — ва арчаат «{level}» мешавад.",
   startAnonFriend: "дӯсти номаълум",

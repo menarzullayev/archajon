@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '../src/i18n.js';
 import { render, type QueuedNotification } from '../src/notifier.js';
+import { BOT_TEXT_LANGS, botText } from '../src/bot-texts.js';
 
 const note = (payload: Record<string, unknown>): QueuedNotification => ({ id: 1, userId: 2, kind: 'guess_received', payload: { treeId: '5a000000-0000-4000-8000-000000000001', ...payload } });
 
@@ -25,12 +26,13 @@ describe('guess_received push (B3)', () => {
 
   it('idea 47: a friend-answer push offers the digest; the digest says how many friends answered (no names) and offers "each one" back', () => {
     const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'uz')!;
-    expect(r.buttons!.at(-1)).toEqual([{ text: t('uz', 'btnFriendDigest'), callbackData: 'gm:digest' }]);
+    expect(r.buttons!.at(-1)).toEqual([{ text: botText('uz', 'toDigest'), callbackData: 'gm:digest' }]);
     const d = render({ id: 2, userId: 2, kind: 'guess_digest', payload: { count: 9, lang: 'uz' } }, 'https://x.test', 'uz')!;
     expect(d.text).toBe("🎄 9 ta do'st archangga javob berdi!");
-    expect(d.buttons!.at(-1)).toEqual([{ text: t('uz', 'btnFriendEach'), callbackData: 'gm:each' }]);
+    expect(d.buttons!.at(-1)).toEqual([{ text: botText('uz', 'toEach'), callbackData: 'gm:each' }]);
     expect(render({ id: 3, userId: 2, kind: 'guess_digest', payload: { count: 'x' } }, 'https://x.test', 'en')!.text).toContain('1 friends');
-    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, 'nGuessDigest'), l).toContain('{n}');
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(botText(l, 'digest'), l).toContain('{n}');
+    expect([...BOT_TEXT_LANGS].sort()).toEqual(['ar', 'en', 'kk', 'ru', 'tg', 'tr', 'uz']);
   });
 
   it('never carries a name: the answerer stays anonymous', () => {

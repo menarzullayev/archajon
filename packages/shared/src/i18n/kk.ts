@@ -6,15 +6,8 @@ import type { Key } from './uz.js';
 export const kk: Record<Key, string> = {
   ...errorsKk,
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/{total}!",
-  nTreeTopic: "🌲 Шырша: {topic}",
-  nGuessDigest: "🎄 {n} дос шыршаңа жауап берді!",
-  btnFriendDigest: "📥 Жинақтап жіберу",
-  btnFriendEach: "🔔 Әрқайсысы бөлек",
-  friendModeDigest: "Енді достардың жауаптары жинақталып келеді: 3 сағатта бір рет.",
-  friendModeEach: "Енді әр достың жауабы бөлек келеді.",
   uiFriendModeEach: "Әр жолы",
   uiFriendModeDigest: "Жинақтап",
-  uiFriendModeOff: "Өшірулі",
   uiFriendModeDigestHint: "3 сағатта бір рет, бір хабарда",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.', btnYourTurn: '🎯 Жауап беру',
   nResultPicture: '🎄 Шыршаң жаңарды: достарың ілінді. Ең үздігі — жоғарыда.',
@@ -922,7 +915,6 @@ export const kk: Record<Key, string> = {
   // ARCHA.56: state-aware /start
   startTreeReady: "🎄 Шыршаң дайын, бірақ әзірге бос. Сілтемені 3 жақын досыңа немесе топқа жібер.",
   startHasFriends: "🎄 Шыршаңда {n} шар бар!",
-  startAllTrees: "🌲 Шыршаларың: {trees} · барлық дос: {friends}",
   startBest: "Сені ең жақсы білетін: {top} ({ball}/{total}).",
   startNextLevel: "Тағы {n} дос — және шыршаң «{level}» деңгейіне жетеді.",
   startAnonFriend: "анонимді дос",

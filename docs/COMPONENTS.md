@@ -294,8 +294,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.video` | bot-command | services/bot/src/bot.ts | `video` |
 | `bot.demo.button.menu` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:menu` |
 | `bot.demo.button.section` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:` |
-| `bot.friend-mode.digest` | bot-response | services/bot/src/bot.ts | `friendModeDigest` |
-| `bot.friend-mode.each` | bot-response | services/bot/src/bot.ts | `friendModeEach` |
+| `bot.friend-mode.digest` | bot-response | services/bot/src/bot.ts | `botTexts.digestDone` |
+| `bot.friend-mode.each` | bot-response | services/bot/src/bot.ts | `botTexts.eachDone` |
 | `bot.gift.button.cancel` | bot-button | services/bot/src/gifts.ts | `btnLtCancel` · cb `gr:x` |
 | `bot.group-game.button.begin` | bot-button | services/bot/src/group-game.ts | cb `gg:b:` |
 | `bot.group-game.button.join` | bot-button | services/bot/src/group-game.ts | cb `gg:j:` |
@@ -373,10 +373,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.notify.export-ready` | bot-response | services/bot/src/notifier.ts | `nExportReady` |
 | `bot.notify.gift-received` | bot-response | services/bot/src/notifier.ts | `nGiftReceived` |
 | `bot.notify.gift-reply` | bot-response | services/bot/src/notifier.ts | `nGiftReply` |
-| `bot.notify.guess-digest` | bot-response | services/bot/src/notifier.ts | `nGuessDigest` |
-| `bot.notify.guess-digest.button.each` | bot-button | services/bot/src/notifier.ts | `btnFriendEach` · cb `gm:each` |
+| `bot.notify.guess-digest` | bot-response | services/bot/src/notifier.ts | `botTexts.digest` |
+| `bot.notify.guess-digest.button.each` | bot-button | services/bot/src/notifier.ts | `botTexts.toEach` · cb `gm:each` |
 | `bot.notify.guess-received` | bot-response | services/bot/src/notifier.ts | `nGuessReceived` |
-| `bot.notify.guess-received.button.digest` | bot-button | services/bot/src/notifier.ts | `btnFriendDigest` · cb `gm:digest` |
+| `bot.notify.guess-received.button.digest` | bot-button | services/bot/src/notifier.ts | `botTexts.toDigest` · cb `gm:digest` |
 | `bot.notify.job-done` | bot-response | services/bot/src/notifier.ts | `nJobDone` |
 | `bot.notify.job-failed` | bot-response | services/bot/src/notifier.ts | `nJobFailed` |
 | `bot.notify.letter-received` | bot-response | services/bot/src/notifier.ts | `nLetterReceived` |
@@ -389,7 +389,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.notify.moderation-restrict` | bot-response | services/bot/src/notifier.ts | `nModRestrict` |
 | `bot.notify.payment-refunded` | bot-response | services/bot/src/notifier.ts | `nPaymentRefunded` |
 | `bot.notify.refund-rejected` | bot-response | services/bot/src/notifier.ts | `nRefundRejected` |
-| `bot.notify.tree-topic` | bot-response | services/bot/src/notifier.ts | `nTreeTopic` |
+| `bot.notify.tree-topic` | bot-response | services/bot/src/notifier.ts | `botTexts.treeTopic` |
 | `bot.open.button.open` | bot-button | services/bot/src/bot.ts | `btnOpen` |
 | `bot.pager.button.next` | bot-button | services/bot/src/pager.ts | `btnPgNext` |
 | `bot.pager.button.prev` | bot-button | services/bot/src/pager.ts | `btnPgPrev` |
@@ -455,7 +455,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.sir.private` | bot-response | services/bot/src/views.ts | `sirPrivate` |
 | `bot.stale.button.open` | bot-button | services/bot/src/views.ts | `btnOpen` |
 | `bot.stale.text` | bot-response | services/bot/src/views.ts | `uiStaleButton` |
-| `bot.start.all-trees` | bot-response | services/bot/src/bot.ts | `startAllTrees` |
+| `bot.start.all-trees` | bot-response | services/bot/src/bot.ts | `botTexts.allTrees` |
 | `bot.start.best` | bot-response | services/bot/src/bot.ts | `startBest` |
 | `bot.start.button.card` | bot-button | services/bot/src/bot.ts | `menuCard` · cb `c:new` |
 | `bot.start.button.continue` | bot-button | services/bot/src/bot.ts | `btnContinue` |
