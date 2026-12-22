@@ -13,6 +13,7 @@ export const kk: Record<Key, string> = {
   btnGuestSave: '🎄 Нәтижені сақтау',
   guestIntro: 'Нәтижең досыңның шыршасына ілінеді. Енді атыңды сұраймыз.',
   guestIntroNamed: 'Нәтижең {name} шыршасына ілінеді. Енді атыңды сұраймыз.',
+  btnGuestOpen: '🎄 Шыршаға өту',
   btnResultShare: '📤 Досқа жіберу',
   inlineResultTitle: 'Шырша нәтижесі: достарым',
   inlineResultText: 'Менің шыршам: достарым ілінді. Сен де жауап бер:',

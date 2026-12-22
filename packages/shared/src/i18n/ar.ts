@@ -11,6 +11,7 @@ export const ar: Record<Key, string> = {
   btnGuestSave: '🎄 احفظ نتيجتي',
   guestIntro: 'ستُعلّق نتيجتك على شجرة صديقك. الآن اسمك.',
   guestIntroNamed: 'ستُعلّق نتيجتك على شجرة {name}. الآن اسمك.',
+  btnGuestOpen: '🎄 افتح الشجرة',
   btnResultShare: '📤 أرسل إلى صديق',
   inlineResultTitle: 'نتيجة الشجرة: أصدقائي',
   inlineResultText: 'شجرتي: أصدقائي عليها. أجب أنت أيضا:',

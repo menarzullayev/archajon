@@ -11,6 +11,7 @@ export const tr: Record<Key, string> = {
   btnGuestSave: '🎄 Sonucumu kaydet',
   guestIntro: 'Sonucun arkadaşının ağacına asılacak. Şimdi adını soracağız.',
   guestIntroNamed: 'Sonucun {name} ağacına asılacak. Şimdi adını soracağız.',
+  btnGuestOpen: '🎄 Ağaca git',
   btnResultShare: '📤 Arkadaşa gönder',
   inlineResultTitle: 'Ağaç sonucu: arkadaşlarım',
   inlineResultText: 'Benim ağacım: arkadaşlarım üzerinde. Sen de cevap ver:',

@@ -13,6 +13,7 @@ export const tg: Record<Key, string> = {
   btnGuestSave: '🎄 Натиҷаро нигоҳ доштан',
   guestIntro: 'Натиҷа ба арчаи дӯсти ту овезон мешавад. Акнун номатро мепурсем.',
   guestIntroNamed: 'Натиҷа ба арчаи {name} овезон мешавад. Акнун номатро мепурсем.',
+  btnGuestOpen: '🎄 Ба арча гузаштан',
   btnResultShare: '📤 Ба дӯст фиристодан',
   inlineResultTitle: 'Натиҷаи арча: дӯстон',
   inlineResultText: 'Арчаи ман: дӯстонам овезонанд. Ту ҳам ҷавоб деҳ:',
