@@ -1,3 +1,5 @@
+import { isGreetingLook } from '@archajon/shared';
+import type { LookPictures } from './look-pictures.js';
 import type { Sql } from 'postgres';
 import { anonUi, compatUi, links } from '@archajon/shared';
 import { pickLang, t, type Key, type Lang } from './i18n.js';
@@ -125,7 +127,7 @@ export const SILENT_KINDS: readonly string[] = ['letters_opened', 'link_letter_o
 const PACE_MS = 40;
 const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null>; /** idea 2+3: the owner's picture: the PNG of a finished result_picture job (fetched by the job id) and its photo send */ picture?: { fetch: (userId: number, jobId: string) => Promise<Uint8Array>; send: (chatId: number, bytes: Uint8Array, caption: string, shareLabel: string) => Promise<void> } }) {
+export function createNotifier(o: { looks?: LookPictures; store: NotificationsPort; tg: TelegramPort; baseUrl: string; log?: (m: string) => void; batch?: number; /** wait between two silent sends (default 40 ms + 0-10 ms jitter) */ pace?: () => Promise<void>; /** true when the person pressed /stop (checked at send time, so a /stop after queueing still counts) */ isOff?: (userId: number) => Promise<boolean>; /** ARCHA.56: the language the person chose in the bot (null: never chose); a failing lookup falls back to the payload's language */ langOf?: (userId: number) => Promise<Lang | null>; /** idea 2+3: the owner's picture: the PNG of a finished result_picture job (fetched by the job id) and its photo send */ picture?: { fetch: (userId: number, jobId: string) => Promise<Uint8Array>; send: (chatId: number, bytes: Uint8Array, caption: string, shareLabel: string) => Promise<void> } }) {
   const log = o.log ?? (() => {});
   /** Sends everything that is due; returns how many were sent. A user who blocked the bot is marked, not retried. */
   async function drain(): Promise<number> {
@@ -150,6 +152,8 @@ export function createNotifier(o: { store: NotificationsPort; tg: TelegramPort; 
           if (!r) { await o.store.finish(n.id, 'failed', `unknown kind ${n.kind}`); continue; }
           if (o.isOff && STOP_KINDS.includes(n.kind) && await o.isOff(n.userId)) { await o.store.finish(n.id, 'cancelled', 'user pressed /stop'); continue; }
           const silent = SILENT_KINDS.includes(n.kind);
+          // a greeting that opens at New Year: its look picture first (ARCHA.64), then the push text
+          if (n.kind === 'link_letter_opened' && n.payload['role'] === 'recipient' && o.looks && isGreetingLook(n.payload['look'])) await o.looks.send(n.userId, n.payload['look'], '').catch(() => {});
           await o.tg.sendMessage(n.userId, r.text, r.buttons, silent ? { silent: true } : undefined);
           await o.store.finish(n.id, 'sent');
           sent++;

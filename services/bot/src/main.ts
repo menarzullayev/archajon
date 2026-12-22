@@ -1,3 +1,4 @@
+import { createLookPictures } from './look-pictures.js';
 import { readFileSync } from 'node:fs';
 import { serve } from '@hono/node-server';
 import { Bot, InputFile } from 'grammy';
@@ -55,7 +56,7 @@ installFatalHandlers('bot');
 const menuApi = httpApi(env.API_URL, env.INTERNAL_HMAC_KEY);
 const app = createApp({ sql, bot, tg, hmacKey: env.INTERNAL_HMAC_KEY, webhookSecret: env.WEBHOOK_SECRET, webhookPathSecret: env.WEBHOOK_PATH_SECRET, state, payQueue, openButton,
   menuButton: async (userId, lang) => { const tree = await menuApi.getTreeByOwner(userId).catch(() => null); await tg.setMenuButton(userId, t(lang, tree ? 'menuButton' : 'menuButtonNew'), links.miniApp(env.PUBLIC_BASE_URL)); }, ...(env.FIELD_KEYS ? { supportStaff: pgSupport(sql, parseKeyRing(env.FIELD_KEYS)) } : {}) });
-const notifier = createNotifier({ store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, picture: { fetch: (uid, jobId) => httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY).file(uid, jobId), send: async (chatId, bytes, caption, shareLabel) => {
+const notifier = createNotifier({ looks: createLookPictures(tg), store: pgNotifications(sql), tg, baseUrl: env.PUBLIC_BASE_URL, picture: { fetch: (uid, jobId) => httpCardApi(env.API_URL, env.INTERNAL_HMAC_KEY).file(uid, jobId), send: async (chatId, bytes, caption, shareLabel) => {
       const msg = await botApi.sendPhoto(chatId, new InputFile(bytes, 'archa.png'), { caption, reply_markup: { inline_keyboard: [[{ text: shareLabel, switch_inline_query: 'result' }]] } });
       const fileId = msg.photo.at(-1)?.file_id;   // the inline query 'result' sends this picture to a friend (the friend sees it before it is sent)
       if (fileId) await state.setPicture?.(chatId, fileId);
