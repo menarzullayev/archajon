@@ -13,6 +13,7 @@ import { guessBody, parseTreeParam } from '../flows/guess.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { haptic } from '../telegram/index.ts';
 import { Tree } from '../tree/Tree.tsx';
+import { ANSWER_SPOTS } from '../tree/tiers.ts';
 import { Confetti, ScenePine } from '../ui/art.tsx';
 import { Chip } from '../ui/Chip.tsx';
 import { GateSheet } from '../ui/GateSheet.tsx';
@@ -146,6 +147,10 @@ export function Guess() {
   return (
     <>
       <Screen name="guess-name" title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button name="guess-name.hang-button" variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button name="guess-name.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
+        {/* idea 42: the friend's ball on a small tree, its name updating while they type ("Anonim" when hidden) */}
+        <div data-name="guess-name.preview" className="h-56 w-full" aria-hidden>
+          <Tree ornaments={[{ slot: 0, displayName: hide ? t('uiAnonymous') : shown, score: answers.filter((x) => x != null).length, spot: ANSWER_SPOTS[0] }]} places={false} />
+        </div>
         <div data-name="guess-name.panel" className="glass-panel flex flex-col gap-4 p-4">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="guess-name" data-name="guess-name.name-label" className="sr-only">{t('uiYourName')}</label>
