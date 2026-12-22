@@ -27,6 +27,12 @@ describe('outbox reactions', () => {
     expect(calls.map((c) => `${c.schema}:${c.sql.match(/\w+\.\w+/)![0]}`)).toEqual(['bot:bot.anonymize_user', 'jobs:jobs.erase_user_files', 'ledger:ledger.record_user_deletion']);
     expect(calls.every((c) => c.params[0] === 42)).toBe(true);
   });
+  it('idea 47: a synthetic (load-test) guesser makes no push and no picture for the owner; the achievements still run', async () => {
+    const { port, calls } = fakePort((c) => (c.sql.includes('count(*)') ? [{ n: 4, total: 8 }] : undefined));
+    await outboxHandler('core', port)({ id: 9, topic: 'guess.submitted.v1', payload: { treeId: ID, ownerId: 7, guesserId: 9_000_000_000_123, score: 9 } });
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.sql).toContain('grant_achievements');
+  });
   it('guess, job and gift events become notifications / gifts with idempotent keys', async () => {
     const { port, calls } = fakePort((c) => (c.sql.includes('count(*)') ? [{ n: 4, total: 8 }] : undefined));
     await outboxHandler('core', port)({ id: 2, topic: 'guess.submitted.v1', payload: { treeId: ID, ownerId: 7, guesserId: 8, score: 9 } });

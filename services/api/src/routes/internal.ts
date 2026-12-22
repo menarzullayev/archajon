@@ -17,6 +17,8 @@ import { verifyGuestToken } from '../guest-token.ts';
 export const Member = z.strictObject({ userId: z.number().int().positive(), title: z.string().max(100).optional(), present: z.boolean() });
 export const LanguageBody = z.strictObject({ lang: z.enum(BOT_LANGS) });
 export const NotificationsBody = z.strictObject({ on: z.boolean() });
+/** Idea 47: the buttons under a friend-answer push switch how friend answers arrive. */
+export const FriendModeBody = z.strictObject({ mode: z.enum(['each', 'digest', 'off']) });
 export const SourceBody = z.strictObject({ src: z.string().regex(SOURCE_CODE), referrerId: z.number().int().positive().optional() });
 export const FunnelBody = z.strictObject({ userId: z.number().int().positive(), name: z.string(), props: z.record(z.string(), z.unknown()).default({}) });
 const GreetingIn = z.strictObject({ kind: z.enum(['mother', 'father', 'sweetheart', 'friend', 'teacher', 'other']), name: z.string().min(1).max(24), opensNow: z.boolean(), look: z.enum(GREETING_LOOKS).optional() });
@@ -165,6 +167,17 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       insert into core.user_settings(user_id, notify_all, language)
         select u.id, ${b.on}, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz') from core.users u where u.id = ${uid} and u.deleted_at is null
       on conflict (user_id) do update set notify_all = ${b.on}, updated_at = now() returning 1`;
+    return c.json({ updated: r.length > 0 });
+  });
+
+  // idea 47: "Jamlab yuborilsin" / "Har biri alohida" under a friend-answer push (the trigger of 0120 keeps notify_guess in step)
+  app.post('/internal/users/:id/friend-mode', async (c) => {
+    const uid = userId(c);
+    const b = await json(c, FriendModeBody);
+    const r = await sql`
+      insert into core.user_settings(user_id, guess_mode, language)
+        select u.id, ${b.mode}, coalesce((select l.code from core.languages l where l.code = u.language_code), 'uz') from core.users u where u.id = ${uid} and u.deleted_at is null
+      on conflict (user_id) do update set guess_mode = ${b.mode}, updated_at = now() returning 1`;
     return c.json({ updated: r.length > 0 });
   });
 

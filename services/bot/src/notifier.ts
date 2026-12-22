@@ -26,7 +26,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
-  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'your_turn', 'result_picture', 'broadcast', 'admin_alert',
+  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'guess_digest', 'your_turn', 'result_picture', 'broadcast', 'admin_alert',
   'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done', 'secret_revealed',
 ];
 
@@ -83,7 +83,13 @@ function renderKind(n: QueuedNotification, baseUrl: string, lang?: Lang | null):
       const text = Number.isFinite(count) && count > 0
         ? t(l, 'nGuessReceived').replace('{score}', String(score)).replace('{total}', String(total)).replace('{n}', String(count))
         : t(l, 'nGuessReceivedShort').replace('{score}', String(score)).replace('{total}', String(total));
-      return { text, buttons: open(t(l, 'btnOpen')) };
+      // idea 47: one tap turns a stream of these into one digest every 3 hours
+      return { text, buttons: [...open(t(l, 'btnOpen')), [{ text: t(l, 'btnFriendDigest'), callbackData: 'gm:digest' }]] };
+    }
+    // idea 47: the answers of a period in one push (anonymous: only how many); one tap brings back a push per answer
+    case 'guess_digest': {
+      const n = Math.max(1, Math.trunc(Number(p['count'])) || 1);
+      return { text: t(l, 'nGuessDigest').replace('{n}', String(n)), buttons: [...open(t(l, 'btnOpen')), [{ text: t(l, 'btnFriendEach'), callbackData: 'gm:each' }]] };
     }
     // ARCHA.28: the friend (a named answerer) made their first tree; the button opens that tree to be answered. Only named answers reach here.
     case 'your_turn': {
@@ -119,7 +125,7 @@ function renderKind(n: QueuedNotification, baseUrl: string, lang?: Lang | null):
 }
 
 /** Kinds that are NOT transactional (core.enqueue_notification): /stop silences them. Moderation, export and payment messages always arrive. */
-export const VALUE_KINDS: readonly string[] = ['guess_received', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed', 'gift_claimed'];
+export const VALUE_KINDS: readonly string[] = ['guess_received', 'guess_digest', 'gift_received', 'gift_reply', 'job_done', 'broadcast', 'letter_received', 'link_letter_claimed', 'gift_claimed'];
 /** W2: the wishes-opened push is queued as transactional (quiet hours and the daily limit do not apply, ARCHA.42) but /stop still silences it: checked at send time too. */
 export const STOP_KINDS: readonly string[] = [...VALUE_KINDS, 'letters_opened', 'link_letter_opened', 'archa_reminder'];
 /** Sent without sound (ARCHA.42) and paced: about 25 messages a second with a little jitter (Telegram allows ~30/s to different chats). */

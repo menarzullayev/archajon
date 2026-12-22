@@ -18842,6 +18842,15 @@
                     "friendAnswers": {
                       "type": "boolean"
                     },
+                    "friendMode": {
+                      "type": "string",
+                      "enum": [
+                        "each",
+                        "digest",
+                        "off"
+                      ],
+                      "description": "Idea 47: each friend answer as its own push (default), one digest at most every 3 hours, or none; friendAnswers = friendMode is not off"
+                    },
                     "letters": {
                       "type": "boolean"
                     },
@@ -18851,6 +18860,7 @@
                   },
                   "required": [
                     "friendAnswers",
+                    "friendMode",
                     "letters",
                     "reminders"
                   ],
@@ -19053,6 +19063,23 @@
                       "reminders"
                     ],
                     "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "friendMode": {
+                        "type": "string",
+                        "enum": [
+                          "each",
+                          "digest",
+                          "off"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "friendMode"
+                    ],
+                    "additionalProperties": false
                   }
                 ]
               }
@@ -19070,6 +19097,15 @@
                     "friendAnswers": {
                       "type": "boolean"
                     },
+                    "friendMode": {
+                      "type": "string",
+                      "enum": [
+                        "each",
+                        "digest",
+                        "off"
+                      ],
+                      "description": "Idea 47: each friend answer as its own push (default), one digest at most every 3 hours, or none; friendAnswers = friendMode is not off"
+                    },
                     "letters": {
                       "type": "boolean"
                     },
@@ -19079,6 +19115,7 @@
                   },
                   "required": [
                     "friendAnswers",
+                    "friendMode",
                     "letters",
                     "reminders"
                   ],
@@ -22808,6 +22845,129 @@
                 },
                 "required": [
                   "on"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "updated": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "updated"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "error codes: INVALID_ID, INVALID_BODY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "error codes: UNAUTHORIZED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "error codes: PAYLOAD_TOO_LARGE",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "error"
+                  ],
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/internal/users/{id}/friend-mode": {
+      "post": {
+        "tags": [
+          "internal"
+        ],
+        "summary": "Idea 47: how friend answers arrive (each / digest / off), from the buttons under a friend-answer push (HMAC; updated=false without an account)",
+        "operationId": "postInternalUsersIdFriendMode",
+        "security": [
+          {
+            "internalHmac": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "each",
+                      "digest",
+                      "off"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode"
                 ],
                 "additionalProperties": false
               }

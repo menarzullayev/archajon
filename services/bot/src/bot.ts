@@ -610,6 +610,11 @@ export function createBot(d: BotDeps): Bot {
         await d.support.cancel(cb.from.id).catch(() => false);
         const v = views.info(langOf(ctx), openFor(ctx), 'supportCancelled');
         if (!cb.message || !(await editHere(ctx, v.text, v.buttons))) await say(ctx, v);
+      } else if (cb.data === 'gm:digest' || cb.data === 'gm:each') {
+        // idea 47: the button under a friend-answer push; the account keeps the choice (the Mini App's Sozlamalar shows the same)
+        const mode = cb.data === 'gm:digest' ? 'digest' : 'each';
+        const ok = await d.api.setFriendMode(cb.from.id, mode).catch(() => false);
+        text = ok ? t(langOf(ctx), mode === 'digest' ? 'friendModeDigest' : 'friendModeEach') : t(langOf(ctx), 'uiErrorTitle');
       } else if (cb.data === 'notif:on') {
         await state.setNotifyOff(cb.from.id, false);
         void d.api.setNotifications(cb.from.id, true).catch(() => {});

@@ -739,6 +739,18 @@ describe('ARCHA.32: /stop switches every value notification off, one button swit
     expect(t('uz', 'resumeDone')).toMatch(/3/);
     expect(t('uz', 'resumeDone')).toContain('22:00-08:00');
   });
+  it('idea 47: the buttons under friend-answer pushes switch to a digest and back; the account keeps it; a failing API says so', async () => {
+    const me = person();
+    await h.deliver(callback(me, 'gm:digest', { id: 'gm1' }));
+    expect(h.api.friendModes).toEqual([{ userId: me.id, mode: 'digest' }]);
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'gm1', text: t('uz', 'friendModeDigest') });
+    await h.deliver(callback(me, 'gm:each', { id: 'gm2' }));
+    expect(h.api.friendModes.at(-1)).toEqual({ userId: me.id, mode: 'each' });
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'gm2', text: t('uz', 'friendModeEach') });
+    h.api.setFriendMode = async () => { throw new Error('api down'); };
+    await h.deliver(callback(me, 'gm:digest', { id: 'gm3' }));
+    expect(h.tg.callbacks.at(-1)).toEqual({ id: 'gm3', text: t('uz', 'uiErrorTitle') });
+  });
   it('/stop works for a person who has no account yet (the API says updated=false: the bot keeps its own copy) and for a failing API', async () => {
     const me = person();
     h.api.setNotifications = async () => { throw new Error('api down'); };
@@ -779,7 +791,7 @@ describe('ARCHA.32: the notifier honours /stop at send time, but only for value 
     expect(s.done.filter((d) => d.status === 'cancelled').map((d) => d.id)).toEqual([1, 2, 3]);
     expect(s.done.filter((d) => d.status === 'sent').map((d) => d.id)).toEqual([4, 5, 6, 7]);
     expect(tg.sent).toHaveLength(4);
-    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_claimed', 'gift_received', 'gift_reply', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);   // decision 53: the answer to a gift is a value push too
+    expect([...VALUE_KINDS].sort()).toEqual(['broadcast', 'gift_claimed', 'gift_received', 'gift_reply', 'guess_digest', 'guess_received', 'job_done', 'letter_received', 'link_letter_claimed']);   // decision 53: the answer to a gift is a value push too
   });
   it('owner 2026-12-20: a delivered guess_received turns the menu button into "My tree" in the person\'s language; other kinds leave it', async () => {
     const tg = new FakeTelegram();

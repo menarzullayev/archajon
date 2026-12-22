@@ -12,15 +12,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | sheet | 20 |
 | button | 249 |
 | link | 9 |
-| input | 58 |
-| switch | 10 |
+| input | 59 |
+| switch | 9 |
 | tab | 1 |
-| text | 719 |
+| text | 720 |
 | image | 73 |
 | bot-command | 20 |
-| bot-response | 87 |
-| bot-button | 145 |
-| **total** | **1461** |
+| bot-response | 90 |
+| bot-button | 147 |
+| **total** | **1467** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -294,6 +294,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.cmd.video` | bot-command | services/bot/src/bot.ts | `video` |
 | `bot.demo.button.menu` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:menu` |
 | `bot.demo.button.section` | bot-button | services/bot/src/demo.ts | `btnOpen` · cb `demo:` |
+| `bot.friend-mode.digest` | bot-response | services/bot/src/bot.ts | `friendModeDigest` |
+| `bot.friend-mode.each` | bot-response | services/bot/src/bot.ts | `friendModeEach` |
 | `bot.gift.button.cancel` | bot-button | services/bot/src/gifts.ts | `btnLtCancel` · cb `gr:x` |
 | `bot.group-game.button.begin` | bot-button | services/bot/src/group-game.ts | cb `gg:b:` |
 | `bot.group-game.button.join` | bot-button | services/bot/src/group-game.ts | cb `gg:j:` |
@@ -371,7 +373,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.notify.export-ready` | bot-response | services/bot/src/notifier.ts | `nExportReady` |
 | `bot.notify.gift-received` | bot-response | services/bot/src/notifier.ts | `nGiftReceived` |
 | `bot.notify.gift-reply` | bot-response | services/bot/src/notifier.ts | `nGiftReply` |
+| `bot.notify.guess-digest` | bot-response | services/bot/src/notifier.ts | `nGuessDigest` |
+| `bot.notify.guess-digest.button.each` | bot-button | services/bot/src/notifier.ts | `btnFriendEach` · cb `gm:each` |
 | `bot.notify.guess-received` | bot-response | services/bot/src/notifier.ts | `nGuessReceived` |
+| `bot.notify.guess-received.button.digest` | bot-button | services/bot/src/notifier.ts | `btnFriendDigest` · cb `gm:digest` |
 | `bot.notify.job-done` | bot-response | services/bot/src/notifier.ts | `nJobDone` |
 | `bot.notify.job-failed` | bot-response | services/bot/src/notifier.ts | `nJobFailed` |
 | `bot.notify.letter-received` | bot-response | services/bot/src/notifier.ts | `nLetterReceived` |
@@ -1198,10 +1203,11 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.native-button-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiNativeButton |
 | `settings.native-button-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.privacy-group` | text | apps/miniapp/src/screens/Account.tsx |  |
-| `settings.push-friend-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushFriendHint |
+| `settings.push-friend-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiFriendModeDigestHint |
 | `settings.push-friend-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushFriendTitle |
+| `settings.push-friend-mode` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.push-friend-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
-| `settings.push-friend-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `settings.push-friend-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.push-letters-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushLettersHint |
 | `settings.push-letters-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiPushLettersTitle |
 | `settings.push-letters-row` | text | apps/miniapp/src/screens/profile/parts.tsx |  |

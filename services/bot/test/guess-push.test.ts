@@ -23,6 +23,16 @@ describe('guess_received push (B3)', () => {
     expect(render(note({ score: 9, total: 8 }), 'https://x.test', 'uz')!.text).toBe("🎄 Do'sting archangga javob berdi: 8/8!");
   });
 
+  it('idea 47: a friend-answer push offers the digest; the digest says how many friends answered (no names) and offers "each one" back', () => {
+    const r = render(note({ score: 8, count: 5 }), 'https://x.test', 'uz')!;
+    expect(r.buttons!.at(-1)).toEqual([{ text: t('uz', 'btnFriendDigest'), callbackData: 'gm:digest' }]);
+    const d = render({ id: 2, userId: 2, kind: 'guess_digest', payload: { count: 9, lang: 'uz' } }, 'https://x.test', 'uz')!;
+    expect(d.text).toBe("🎄 9 ta do'st archangga javob berdi!");
+    expect(d.buttons!.at(-1)).toEqual([{ text: t('uz', 'btnFriendEach'), callbackData: 'gm:each' }]);
+    expect(render({ id: 3, userId: 2, kind: 'guess_digest', payload: { count: 'x' } }, 'https://x.test', 'en')!.text).toContain('1 friends');
+    for (const l of ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const) expect(t(l, 'nGuessDigest'), l).toContain('{n}');
+  });
+
   it('never carries a name: the answerer stays anonymous', () => {
     const r = render(note({ score: 9, count: 3, name: 'Aziza', guesserName: 'Aziza' }), 'https://x.test', 'ru');
     expect(r!.text).not.toContain('Aziza');

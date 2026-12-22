@@ -104,6 +104,7 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'santa-revealed', kind: 'santa_revealed', payload: { roomId: TREE_ID } },
   { id: 'gift-reply', kind: 'gift_reply', payload: { giftId: 'candy', body: 'Rahmat, juda yoqdi!' } },
   { id: 'guess-received', kind: 'guess_received' },
+  { id: 'guess-digest', kind: 'guess_digest', payload: { count: 5 } },
   { id: 'result-picture', kind: 'result_picture', payload: { jobId: TREE_ID } },
   { id: 'your-turn', kind: 'your_turn', payload: { treeId: TREE_ID, name: 'Dilshod' } },
   { id: 'broadcast', kind: 'broadcast', payload: { text: 'Yangi yil muborak!' } },

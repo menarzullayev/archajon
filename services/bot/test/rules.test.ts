@@ -117,7 +117,7 @@ describe('50: every message the handlers send in 7 languages', () => {
   const seen: Seen[] = [];
   const callback = (from: typeof U, data: string) => ({ update_id: uid(), callback_query: { id: `cb${uid()}`, from, chat_instance: 'x', data, message: msg('/start', { from }).message } });
   const COMMANDS = ['/start', '/help', '/lang', '/privacy', '/stop', '/archa', '/maktub', '/ballar', '/top', '/paysupport', '/qorbobo', '/sir', '/start sir_-1001234567890'];
-  const CALLBACKS = ['how', 'how:back', 'how:help', 'how:helpback', 'lang:menu', 'lang:back', 'lang:close', 'group', 'lt:home', 'pts:home', 'notif:on'];
+  const CALLBACKS = ['how', 'how:back', 'how:help', 'how:helpback', 'lang:menu', 'lang:back', 'lang:close', 'group', 'lt:home', 'pts:home', 'notif:on', 'gm:digest', 'gm:each'];
 
   beforeAll(async () => {
     h.api.playersN = 25_000;   // the players line is part of the first message

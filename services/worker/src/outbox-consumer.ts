@@ -1,4 +1,4 @@
-import { EventSchemas, consumeOutbox, type OutboxEvent, type OutboxSource } from '@archajon/shared';
+import { EventSchemas, LOAD_TEST_MIN_USER_ID, consumeOutbox, type OutboxEvent, type OutboxSource } from '@archajon/shared';
 import { alertOwner, type AlertCtx } from './alerts.js';
 import { LedgerHttpError, type LedgerRefund } from './rewards.js';
 import { pgMaintenance, type MaintenancePort, type Schema } from './scheduler.js';
@@ -79,13 +79,17 @@ export function outboxHandler(source: Schema, port: MaintenancePort, deps: Outbo
     } else if (source === 'core' && e.topic === 'guess.submitted.v1') {
       const g = EventSchemas['guess.submitted.v1'].parse(e.payload);
       await q('core', 'select core.grant_achievements($1, $2::bigint, $3::uuid, $4::bigint)', [e.topic, g.ownerId, g.treeId, g.guesserId]);
-      // B3: the push says the score and how many balls the tree has now (answers not deleted)
-      // idea 1: the score is out of the tree's own question count (10, or 8 on a quick tree)
-      const [cnt] = await q('core', 'select count(*)::int as n, (select count(*)::int from core.tree_questions where tree_id = $1::uuid) as total from core.guesses where tree_id = $1::uuid and deleted_at is null', [g.treeId]);
-      await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score, total: Number(cnt?.['total'] ?? 10), count: Number(cnt?.['n'] ?? 0) }), `guess:${g.treeId}:${g.guesserId}`]);
-      // idea 2+3: the owner's picture of the tree, one job per tree per 5-minute window (a burst of answers shares one picture); muted with the friend-answer switch
-      const [mute] = await q('core', 'select core.push_muted($1::bigint, $2, false) as m', [g.ownerId, 'result_picture']);
-      if (mute?.['m'] !== true) await q('core', 'select job_id from jobs.enqueue($1, $2, $3::text::jsonb, $4, null, gen_random_uuid())', [g.ownerId, 'result_picture', JSON.stringify({ treeId: g.treeId }), `rp:${g.treeId}:${Math.floor(Date.now() / (5 * 60_000))}`]);
+      // idea 47: a synthetic (load-test) guesser never makes a push or a digest line for a real owner
+      if (g.guesserId < LOAD_TEST_MIN_USER_ID) {
+        // B3: the push says the score and how many balls the tree has now (answers not deleted)
+        // idea 1: the score is out of the tree's own question count (10, or 8 on a quick tree)
+        const [cnt] = await q('core', 'select count(*)::int as n, (select count(*)::int from core.tree_questions where tree_id = $1::uuid) as total from core.guesses where tree_id = $1::uuid and deleted_at is null', [g.treeId]);
+        await q('core', 'select core.enqueue_notification($1, $2, $3::text::jsonb, $4)', [g.ownerId, 'guess_received', JSON.stringify({ treeId: g.treeId, score: g.score, total: Number(cnt?.['total'] ?? 10), count: Number(cnt?.['n'] ?? 0) }), `guess:${g.treeId}:${g.guesserId}`]);
+        // idea 2+3: the owner's picture of the tree, one job per tree per 5-minute window (a burst of answers shares one picture); muted with the friend-answer switch
+        // idea 47: in digest mode the picture would be one more push per burst, so it is skipped like a muted one
+        const [mute] = await q('core', "select core.push_muted($1::bigint, $2, false) or coalesce((select us.guess_mode from core.user_settings us where us.user_id = $1::bigint), 'each') = 'digest' as m", [g.ownerId, 'result_picture']);
+        if (mute?.['m'] !== true) await q('core', 'select job_id from jobs.enqueue($1, $2, $3::text::jsonb, $4, null, gen_random_uuid())', [g.ownerId, 'result_picture', JSON.stringify({ treeId: g.treeId }), `rp:${g.treeId}:${Math.floor(Date.now() / (5 * 60_000))}`]);
+      }
     } else if (source === 'jobs' && e.topic === 'job.finished.v1') {
       const j = EventSchemas['job.finished.v1'].parse(e.payload);
       if (!j.ok) return jobFailed(q, j, deps);
