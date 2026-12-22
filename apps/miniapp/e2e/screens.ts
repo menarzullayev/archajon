@@ -113,6 +113,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('heading', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiAiHistory, level: 1 }).waitFor(); await p.getByRole('listitem').first().waitFor(); } }, // the hub's cards are list items too: wait for the history title first
   { name: 'achievements', open: profileRow(2, 'main ul li', ACH_TREE) },
+  { name: 'find', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA, 'GET /v1/trees/by-number/:id': { json: { treeId: '11111111-2222-4333-8444-555555555556', title: 'Do\'stimning archasi', guessCount: 4, ownerName: 'Dilshod' } } }); await p.goto(`/${launchHash('find')}`); await byName(p, 'find.screen').waitFor(); } },
   { name: 'friends-trees', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA }); await p.goto(`/${launchHash('friends')}`); await byName(p, 'friends.screen').waitFor(); } },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },

@@ -5024,6 +5024,7 @@ export interface operations {
                         isOwner: boolean;
                         visibility: ("link" | "unlisted" | "closed") | null;
                         acceptsGuesses: boolean;
+                        findNumber: string | null;
                         guessCount: number;
                         ornaments: {
                             /** @description Guess id, only for the tree owner */
@@ -5129,6 +5130,7 @@ export interface operations {
                         isOwner: boolean;
                         visibility: ("link" | "unlisted" | "closed") | null;
                         acceptsGuesses: boolean;
+                        findNumber: string | null;
                         guessCount: number;
                         ornaments: {
                             /** @description Guess id, only for the tree owner */

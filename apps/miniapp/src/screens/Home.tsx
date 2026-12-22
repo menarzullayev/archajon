@@ -83,7 +83,7 @@ export function Home() {
     // `startapp=letters` is the "open the wishes" button of the wish-opening push (W2); `startapp=wallet` is the "My points" button of /start (ARCHA.57)
     // `startapp=santa_<code>` (the group's Qorbobo button) joins that room; `startapp=santa_<room id>` opens a room the person is in
     const santa = /^santa_([A-Za-z0-9]{10})$/.exec(launch.startParam ?? '') ? `/qorbobo?join=${launch.startParam!.slice(6)}` : /^santa_([0-9a-f-]{36})$/i.test(launch.startParam ?? '') ? `/qorbobo/${launch.startParam!.slice(6)}` : null;
-    const target = friendTree ? `/g/${friendTree}` : santa ?? (launch.startParam === 'letters' ? '/letters' : launch.startParam === 'wallet' ? '/wallet' : launch.startParam === 'friends' ? '/friends' : null);
+    const target = friendTree ? `/g/${friendTree}` : santa ?? (launch.startParam === 'letters' ? '/letters' : launch.startParam === 'wallet' ? '/wallet' : launch.startParam === 'friends' ? '/friends' : launch.startParam === 'find' ? '/find' : null);
     if (boot.status === 'ready' && target && !deepLinkHandled) { deepLinkHandled = true; navigate(target, { replace: true }); }
   }, [boot.status, friendTree, launch.startParam, navigate]);
   if (tree.error instanceof ApiFailure && tree.error.code === 'NOT_FOUND') treeWasMissing = true;

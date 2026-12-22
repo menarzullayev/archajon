@@ -1,6 +1,7 @@
 import '../styles/lazy.css';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import * as Switch from '@radix-ui/react-switch';
 import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { ApiFailure } from '../api/errors.ts';
@@ -42,6 +43,13 @@ export function TreeSettings() {
     onSuccess: (v) => { setVis(v); toast(t('uiSaved'), 'success'); },
     onError: (e) => toast(t(e instanceof ApiFailure && (e.status === 404 || e.status === 405) ? 'uiVisUnavailable' : 'uiErrorTitle'), 'error'),
   });
+  const [findOn, setFindOn] = useState<boolean | null>(null);
+  const [copied, setCopied] = useState(false);
+  const find = useMutation({
+    mutationFn: (on: boolean) => unwrap(api.PUT('/v1/trees/{id}/find-number', { params: { path: { id } }, body: { on } })),
+    onSuccess: async (r) => { setFindOn(r.findNumber !== null); haptic.notify('success'); toast(t('uiSaved'), 'success'); await qc.invalidateQueries({ queryKey: ['trees'] }); },
+    onError: () => toast(t('uiErrorTitle'), 'error'),
+  });
   const remove = useMutation({
     mutationFn: () => unwrap(api.DELETE('/v1/trees/{id}', { params: { path: { id } } })),
     onSuccess: async () => { toast(t('uiTreeDeleted'), 'success'); qc.removeQueries({ queryKey: ['trees'] }); navigate('/home', { replace: true }); },
@@ -63,6 +71,21 @@ export function TreeSettings() {
               <GlassChoiceGroup name="tree-settings.visibility-list" label={t('uiVisibility')} value={vis ?? ''} onValueChange={(v) => visibility.mutate(v as Visibility)}>
                 {VISIBILITIES.map((v) => <GlassChoice key={v} name={`tree-settings.visibility-${v}`} value={v}>{t(VIS_KEYS[v])}</GlassChoice>)}
               </GlassChoiceGroup>
+              <section data-name="tree-settings.find-panel" className="glass-panel mt-3 flex flex-col gap-2 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <label htmlFor="find-number" className="font-semibold">{t('uiFindNumber')}</label>
+                  <Switch.Root id="find-number" data-name="tree-settings.find-switch" checked={findOn ?? d.findNumber !== null} disabled={find.isPending} onCheckedChange={(on) => find.mutate(on)} className="relative h-7 w-12 rounded-full bg-surface-2 data-[state=checked]:bg-primary">
+                    <Switch.Thumb className="block h-6 w-6 translate-x-0.5 rounded-full bg-surface shadow transition-transform data-[state=checked]:translate-x-[22px]" />
+                  </Switch.Root>
+                </div>
+                <p className="m-0 text-sm text-muted">{t('uiFindNumberHint')}</p>
+                {(findOn ?? d.findNumber !== null) && d.findNumber ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <span data-name="tree-settings.find-number" className="font-mono text-2xl font-bold tracking-widest">{d.findNumber}</span>
+                    <Button name="tree-settings.find-copy" variant="ghost" onClick={() => { void navigator.clipboard.writeText(d.findNumber!).then(() => { setCopied(true); toast(t('uiFindNumberCopied'), 'success'); }).catch(() => toast(t('uiErrorTitle'), 'error')); }}>{copied ? t('uiFindNumberCopied') : t('uiFindNumberCopy')}</Button>
+                  </div>
+                ) : null}
+              </section>
               <div className="mt-3"><DangerButton name="tree-settings.delete-button" onClick={() => setAsk(true)}>{t('uiDeleteTree')}</DangerButton></div>
               <ConfirmDialog name="tree-settings.delete-dialog" open={ask} onOpenChange={setAsk} title={t('uiDeleteTree')} description={t('uiDeleteTreeAsk')} warn={t('uiDeleteTreeWarn', { n: d.guessCount })} onConfirm={() => remove.mutate()} busy={remove.isPending} />
             </>
