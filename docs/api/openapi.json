@@ -4753,6 +4753,12 @@
                     "acceptsGuesses": {
                       "type": "boolean"
                     },
+                    "findNumber": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "guessCount": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -4838,6 +4844,7 @@
                     "isOwner",
                     "visibility",
                     "acceptsGuesses",
+                    "findNumber",
                     "guessCount",
                     "ornaments"
                   ],
@@ -5014,6 +5021,12 @@
                     "acceptsGuesses": {
                       "type": "boolean"
                     },
+                    "findNumber": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "guessCount": {
                       "type": "integer",
                       "minimum": -9007199254740991,
@@ -5099,6 +5112,7 @@
                     "isOwner",
                     "visibility",
                     "acceptsGuesses",
+                    "findNumber",
                     "guessCount",
                     "ornaments"
                   ],

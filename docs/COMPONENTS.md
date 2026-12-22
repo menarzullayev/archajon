@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 69 |
+| screen | 70 |
 | sheet | 20 |
-| button | 245 |
+| button | 249 |
 | link | 9 |
-| input | 57 |
-| switch | 9 |
+| input | 58 |
+| switch | 10 |
 | tab | 1 |
-| text | 711 |
+| text | 718 |
 | image | 73 |
 | bot-command | 19 |
 | bot-response | 87 |
 | bot-button | 145 |
-| **total** | **1445** |
+| **total** | **1459** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -619,6 +619,15 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `error.retry-button` | button | apps/miniapp/src/ui/States.tsx | uiRetry |
 | `error.screen` | screen | apps/miniapp/src/ui/States.tsx |  |
 | `error.title` | text | apps/miniapp/src/ui/States.tsx |  |
+| `find.error` | text | apps/miniapp/src/screens/FindTree.tsx |  |
+| `find.hint` | text | apps/miniapp/src/screens/FindTree.tsx |  |
+| `find.number-input` | input | apps/miniapp/src/screens/FindTree.tsx | uiFindNumberLabel |
+| `find.number-input-label` | text | apps/miniapp/src/screens/FindTree.tsx | uiFindNumberLabel |
+| `find.open` | button | apps/miniapp/src/screens/FindTree.tsx | uiFindOpen |
+| `find.result` | text | apps/miniapp/src/screens/FindTree.tsx |  |
+| `find.screen` | screen | apps/miniapp/src/screens/FindTree.tsx |  |
+| `find.submit` | button | apps/miniapp/src/screens/FindTree.tsx | uiFindSubmit |
+| `find.title` | text | apps/miniapp/src/screens/FindTree.tsx |  |
 | `first-share.hint` | text | apps/miniapp/src/screens/home/FirstShare.tsx | uiNoGuesses |
 | `first-share.invite-button` | button | apps/miniapp/src/screens/home/FirstShare.tsx | uiTasksInvite |
 | `first-share.section` | text | apps/miniapp/src/screens/home/FirstShare.tsx |  |
@@ -1052,6 +1061,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.balance-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.blocked-row` | button | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
 | `profile.data-row` | button | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
+| `profile.find-row` | button | apps/miniapp/src/screens/Account.tsx | uiFindTitle |
 | `profile.friends-row` | button | apps/miniapp/src/screens/Account.tsx | uiFriendsTitle |
 | `profile.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `profile.hero` | text | apps/miniapp/src/screens/Account.tsx |  |
@@ -1393,6 +1403,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `tree-settings.delete-dialog-description` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTreeAsk |
 | `tree-settings.delete-dialog-title` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTree |
 | `tree-settings.delete-dialog-warning` | text | apps/miniapp/src/screens/TreeSettings.tsx | uiDeleteTreeWarn |
+| `tree-settings.find-copy` | button | apps/miniapp/src/screens/TreeSettings.tsx | uiFindNumberCopied |
+| `tree-settings.find-number` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
+| `tree-settings.find-panel` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
+| `tree-settings.find-switch` | switch | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.hint` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.rename-panel` | text | apps/miniapp/src/screens/TreeSettings.tsx |  |
 | `tree-settings.save-button` | button | apps/miniapp/src/screens/TreeSettings.tsx | uiSave |

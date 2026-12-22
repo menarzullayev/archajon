@@ -57,7 +57,7 @@ export const GuessBody = z
   })
   .refine((b) => b.hideName === true || b.displayName !== undefined);
 
-interface TreeRow { id: string; title: string; topic: string; level: string; owner_id: number; owner_name: string; visibility: string }
+interface TreeRow { id: string; title: string; topic: string; level: string; owner_id: number; owner_name: string; visibility: string; find_number: string | null }
 
 /** Public tree view. Never contains correct answers or the owner's id. */
 async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
@@ -75,13 +75,15 @@ async function treeView(sql: Sql, t: TreeRow, viewerId: number) {
     id: t.id, title: t.title, topic: t.topic, level: t.level, ownerName: t.owner_name, isOwner: t.owner_id === viewerId,
     // the privacy setting is the owner's business; everybody else only learns whether guesses are open
     visibility: t.owner_id === viewerId ? t.visibility : null, acceptsGuesses: t.visibility !== 'closed',
+    // idea 13: the number is the owner's own (null unless switched on); nobody else sees it
+    findNumber: t.owner_id === viewerId ? t.find_number : null,
     guessCount: n,
     // `id` (to delete or restore a guess) only for the tree's owner; nobody else learns guess ids
     ornaments: ornaments.map((o) => ({ ...(t.owner_id === viewerId ? { id: o.id } : {}), displayName: o.name_hidden ? anon : o.display_name, hidden: o.name_hidden, score: o.score, slot: o.slot, photo: o.name_hidden || o.hide_photo ? null : `/v1/trees/${t.id}/avatars/${o.id}`, ...(o.placed_slot === null ? {} : { placement: { slot: o.placed_slot, branch: o.placed_branch!, color: o.placed_color! } }) })),
   };
 }
 
-const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, t.visibility, u.first_name as owner_name`;
+const TREE_SELECT = (sql: Sql) => sql`t.id, t.title, t.topic, t.level, t.owner_id, t.visibility, t.find_number, u.first_name as owner_name`;
 
 /** ARCHA.62 B5: pays the inviter's referral point once the newcomer did something real. Idempotent in the ledger (one point per friend, anti-fraud there); never fails the request. */
 export async function creditReferral(sql: Sql, ledger: Deps['ledger'], userId: number, onlyInviter?: number): Promise<void> {
