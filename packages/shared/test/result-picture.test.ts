@@ -20,7 +20,8 @@ describe('result picture (idea 2+3)', () => {
     const svg = renderResultPicture({ title: '<script>', lang: 'uz', total: 80, url: '"x"', ornaments: many });
     expect(svg).not.toContain('<script>');
     expect(svg).not.toContain('<b>');
-    expect((svg.match(/<circle/g) ?? []).length).toBe(RESULT_PICTURE_MAX);
+    // the balls only: snowflakes are circles too, drawn with an opacity
+    expect((svg.match(/<circle(?![^>]*opacity)/g) ?? []).length).toBe(RESULT_PICTURE_MAX);
   });
 });
 

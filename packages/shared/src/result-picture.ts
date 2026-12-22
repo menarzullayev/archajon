@@ -51,7 +51,7 @@ export function renderResultPicture(p: ResultPictureInput): string {
     return { text: String(score), ...(labels ? { label: escapeXml(o.name.slice(0, 16)) } : {}), top: i === 0 || score >= 8 };
   });
   const tree = treeArtSvg({
-    cx: w / 2, top: 360, bottom: 1120, halfWidth: 330, labels,
+    cx: w / 2, top: 430, bottom: 1120, halfWidth: 330, labels, snow: true, fontFamily: "'Noto Sans', 'Noto Sans Arabic', sans-serif",
     palette: { leaf: pal.leaf, leafShade: pal.leafShade, trunk: pal.trunk, star: pal.star, ballTop: pal.ornamentTop, ballRest: pal.ornamentRest, ballText: pal.ornamentText, label: pal.name },
     balls,
   });
