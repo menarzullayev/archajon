@@ -56,6 +56,11 @@ export class FakeTelegram implements TelegramPort {
   pickers: { chatId: number; text: string; buttonText: string; requestId: number }[] = [];
   async sendUserPicker(chatId: number, text: string, buttonText: string, requestId: number) { this.pickers.push({ chatId, text, buttonText, requestId }); }
   async answerCallbackQuery(id: string, text?: string) { this.callbacks.push({ id, text }); }
+  /** idea 44: the channel admins and whether the bot may post (tests set them) */
+  channelAdmins: number[] = [];
+  botMayPost = true;
+  async chatAdminIds(_chatId: number) { return this.channelAdmins; }
+  async botCanPost(_chatId: number) { return this.botMayPost; }
   edits: { chatId: number; messageId: number; buttons: Button[][] }[] = [];
   async editButtons(chatId: number, messageId: number, buttons: Button[][]) { this.edits.push({ chatId, messageId, buttons }); const m = this.shown.get(`${chatId}:${messageId}`); if (m) m.buttons = buttons; }
   textEdits: { chatId: number; messageId: number; text: string; buttons: Button[][]; media: boolean; bold?: true }[] = [];
@@ -105,6 +110,10 @@ export class FakeLedger implements LedgerPort {
 }
 
 export class FakeApi implements ApiPort {
+  /** idea 44: the answer of linkChannel (tests set it) */
+  linkAnswer: { treeId: string } | { error: 'NO_TREE' | 'CHANNEL_TAKEN' | 'FAILED' } = { treeId: '00000000-0000-4000-8000-0000000000aa' };
+  linked: Array<{ channelId: number; ownerId: number }> = [];
+  async linkChannel(channelId: number, ownerId: number) { this.linked.push({ channelId, ownerId }); return this.linkAnswer; }
   trees = new Map<number, TreeSummary>();
   byId = new Map<string, TreeSummary & { ownerId: number }>();
   fail = false;

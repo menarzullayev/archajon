@@ -312,6 +312,14 @@ export const botTr: Record<BotKey, string> = {
   botPreparedText: '🎄 {name} ağacını tamamladı! Aç, sen de oyna.',
   botPreparedTextAnon: '🎄 Yeni bir ağaç hazır! Aç, sen de oyna.',
   botElonExpired: 'Bu istek eskidi. /elon komutunu yeniden yaz.',
+  channelHowTo: '📣 Kanal ağacı: kanalınızdan herhangi bir gönderiyi bu bota iletin. Bot, kanalın yöneticisi olduğunuzu ve orada yazabildiğini kontrol eder, sonra ağacınızı kanala bağlar.',
+  channelNotAdmin: 'Bu kanalın yöneticisi değilsiniz, bu yüzden bağlayamam.',
+  channelNoPost: 'Botu kanala gönderi yazma yetkisiyle yönetici yapın, sonra gönderiyi yeniden iletin.',
+  channelNeedTree: 'Önce kendi ağacınızı oluşturun, sonra kanalı bağlayın.',
+  channelTaken: 'Bu kanal başka bir yönetici tarafından zaten bağlı.',
+  channelLinked: '✅ Kanal ağacı bağlandı: kanala bir oynama düğmesi eklendi.',
+  channelPost: '🎄 Kanalın ağacı hazır! Aç ve oyna.',
+  channelPlay: '🎄 Ağacı aç',
 };
 
 export const botPluralsTr: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

@@ -97,6 +97,7 @@ describe('response contract', () => {
     await hit('post', '/v1/me/guest-claim', { token: claimer, body: { token: scored.json.token, displayName: 'Gost' } });
     await hit('get', '/internal/guest-trees/:token', { internal: true, path: { token: scored.json.token } });   // the bot's owner-name lookup
     await hit('post', '/internal/find-number', { internal: true, body: { uid: 2, n: '100001' } });   // the bot's /raqam search
+    await hit('put', '/internal/channel-trees/:chatId', { internal: true, path: { chatId: '-1001234567890' }, body: { ownerId: 1 } });   // idea 44: the bot links a channel to the admin's tree
     await hit('get', '/v1/me/friends-trees', { token: guest });
     const fn = await hit('put', '/v1/trees/:id/find-number', { token: owner, path: { id: treeId }, body: { on: true } });
     // idea 12: Telegram's savePreparedInlineMessage is answered by a stub (no network in tests); other URLs stay real

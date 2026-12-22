@@ -585,3 +585,62 @@ describe('/start tabrik opens the greeting kinds (idea 15)', () => {
     expect(JSON.stringify(last().buttons)).toContain('lt:x');
   });
 });
+
+// idea 44: a channel admin forwards a channel post to the bot; the bot checks the admin and its posting right, ties the channel, and posts the play button
+describe('channel tree (idea 44)', () => {
+  const CH = -1001234567890;
+  const fromChannel = (from = U) => ({
+    update_id: uid(), message: { message_id: 5, date: 1, chat: { id: from.id, type: 'private', first_name: 'Ali' }, from,
+      forward_origin: { type: 'channel', chat: { id: CH, type: 'channel', title: 'Kanal' }, message_id: 9, date: 1 }, text: 'post' },
+  });
+  it('a person who is not an admin of the channel is refused; nothing is linked or posted', async () => {
+    h.tg.channelAdmins = [];
+    const before = h.tg.sent.length;
+    const api = h.api as unknown as { linked: unknown[] };
+    api.linked.length = 0;
+    await h.deliver(fromChannel());
+    expect(last().text).toBe(t('en', 'channelNotAdmin'));
+    expect(h.tg.sent.length).toBe(before + 1);
+    expect(api.linked).toEqual([]);
+  });
+  it('an admin with the bot able to post: the channel is linked and the play button is posted in the channel', async () => {
+    h.tg.channelAdmins = [U.id]; h.tg.botMayPost = true;
+    const api = h.api as unknown as { linked: { channelId: number; ownerId: number }[]; linkAnswer: unknown };
+    api.linkAnswer = { treeId: '00000000-0000-4000-8000-0000000000aa' };
+    api.linked.length = 0;
+    await h.deliver(fromChannel());
+    expect(api.linked).toEqual([{ channelId: CH, ownerId: U.id }]);
+    const post = h.tg.sent.find((s) => s.chatId === CH)!;
+    expect(post.text).toBe(t('en', 'channelPost'));
+    expect(JSON.stringify(post.buttons)).toContain('startapp=tree_00000000-0000-4000-8000-0000000000aa');
+    expect(last().text).toBe(t('en', 'channelLinked'));
+  });
+  it('the bot cannot post there: refused before anything is linked', async () => {
+    h.tg.channelAdmins = [U.id]; h.tg.botMayPost = false;
+    const api = h.api as unknown as { linked: unknown[] };
+    api.linked.length = 0;
+    await h.deliver(fromChannel());
+    expect(last().text).toBe(t('en', 'channelNoPost'));
+    expect(api.linked).toEqual([]);
+    h.tg.botMayPost = true;
+  });
+  it('no tree of their own, or a channel that belongs to another admin: the reason is said, nothing is posted', async () => {
+    h.tg.channelAdmins = [U.id]; h.tg.botMayPost = true;
+    const api = h.api as unknown as { linkAnswer: unknown };
+    api.linkAnswer = { error: 'NO_TREE' };
+    const before = h.tg.sent.length;
+    const postsBefore = h.tg.sent.filter((x) => x.chatId === CH).length;
+    await h.deliver(fromChannel());
+    expect(last().text).toBe(t('en', 'channelNeedTree'));
+    api.linkAnswer = { error: 'CHANNEL_TAKEN' };
+    await h.deliver(fromChannel());
+    expect(last().text).toBe(t('en', 'channelTaken'));
+    expect(h.tg.sent.filter((x) => x.chatId === CH).length).toBe(postsBefore);
+    expect(h.tg.sent.length).toBe(before + 2);
+    api.linkAnswer = { treeId: '00000000-0000-4000-8000-0000000000aa' };
+  });
+  it('/kanal explains how to link a channel', async () => {
+    await h.deliver(msg('/kanal'));
+    expect(last().text).toBe(t('en', 'channelHowTo'));
+  });
+});

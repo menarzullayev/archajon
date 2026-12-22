@@ -315,6 +315,14 @@ export const botEn: Record<BotKey, string> = {
   botPreparedText: '🎄 {name} finished a tree! Open it and play too.',
   botPreparedTextAnon: '🎄 A new tree is ready! Open it and play too.',
   botElonExpired: 'This request has expired. Send /elon again.',
+  channelHowTo: "📣 Channel tree: forward any post from your channel to this bot. The bot checks that you are the channel's admin and that it can post there, then ties your tree to the channel.",
+  channelNotAdmin: 'You are not an admin of this channel, so I cannot link it.',
+  channelNoPost: 'Make the bot an admin of the channel with the right to post, then forward a post again.',
+  channelNeedTree: 'Create your own tree first, then link the channel.',
+  channelTaken: 'This channel is already linked by another admin.',
+  channelLinked: '✅ The channel tree is linked: a play button was posted in the channel.',
+  channelPost: "🎄 The channel's tree is ready! Open it and play.",
+  channelPlay: '🎄 Open the tree',
 };
 
 export const botPluralsEn: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {
