@@ -92,6 +92,8 @@ export const ERRORS = {
   LINK_MISMATCH: e(400, 'errInvalid', 'api'),
   SHARE_UNAVAILABLE: e(503, 'tempError', 'api'),
   NO_VIDEO: e(404, 'errNotFound', 'api'),
+  // idea 19: no free spin today and no bonus spin earned
+  NO_SPIN: e(409, 'errAlreadyDone', 'api'),
   // idea 44: the admin has no tree yet, or the channel already belongs to another admin
   NO_TREE: e(404, 'errNotFound', 'api'),
   CHANNEL_TAKEN: e(409, 'errAlreadyDone', 'api'),

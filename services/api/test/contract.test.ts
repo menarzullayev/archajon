@@ -55,6 +55,9 @@ describe('response contract', () => {
     oidc.token = signJwt(oidc.key, goodClaims(env.clock.ms, 9));
     await hit('post', '/v1/auth/oidc', { body: { code: 'code-1', codeVerifier: VERIFIER, redirectUri: REDIRECT, nonce: NONCE } });
     await hit('get', '/v1/me', { token: newbie });
+    // idea 19: the daily spin (a free spin, then the same key again: no second spin)
+    await hit('get', '/v1/spin', { token: guest });
+    await hit('post', '/v1/spin', { token: guest, body: { key: '00000000-0000-4000-8000-0000000000c1' } });
     await hit('get', '/v1/stats', { token: newbie });
     await hit('get', '/v1/feed/recent', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
