@@ -146,7 +146,7 @@ export function Create() {
     const body = toRequest(d);
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
-      <Scene name="create.review-screen" owner={name} ornaments={hung} top={<StepTitle ref={heading} name="create.review" text={t('uiCheckTitle')} hint={t('uiCheckHint')} />}>
+      <Scene name="create.review-screen" owner={name} ribbon={d.title.trim() || undefined} ornaments={hung} top={<StepTitle ref={heading} name="create.review" text={t('uiCheckTitle')} hint={t('uiCheckHint')} />}>
         <section data-name="create.name-panel" className={PANEL}>
           <Field name="create.title-input" id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
           {name && !d.title.trim() && (
@@ -241,8 +241,9 @@ export function Create() {
 }
 
 /** The night scene around every step (decision 51: `name` is the registry name of the scene). */
-function Scene({ name, owner, ornaments, top, children }: { name: string; owner: string | null; ornaments: Ornament[]; top: ReactNode; children: ReactNode }) {
-  return <><div aria-hidden className="top-scrim" /><NightScene name={name} testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments, owner, places: false }} top={top}>{children}</NightScene></>;
+/** idea 42: `ribbon` is the text on the gold ribbon while the person types the tree title; without it the ribbon names the owner */
+function Scene({ name, owner, ribbon, ornaments, top, children }: { name: string; owner: string | null; ribbon?: string | undefined; ornaments: Ornament[]; top: ReactNode; children: ReactNode }) {
+  return <><div aria-hidden className="top-scrim" /><NightScene name={name} testId="create-scene" bandClass="mt-3 h-[clamp(9rem,26vh,15rem)]" tree={{ ornaments, owner, ribbon, places: false }} top={top}>{children}</NightScene></>;
 }
 
 /** The step title (focused on every step) and its optional hint. */
