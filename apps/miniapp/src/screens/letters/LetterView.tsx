@@ -10,6 +10,7 @@ import { useI18n } from '../../i18n/index.tsx';
 import { Authed, Back, Q } from '../../ui/Authed.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { Screen } from '../../ui/Screen.tsx';
+import { Named } from '../../ui/Named.tsx';
 import { fmtDate, useLetterActions, type Letter } from './letters.ts';
 
 /** Stitch 40: one letter. Opened: the full text on a glass paper with a gold edge, author and date; delete is soft and can be restored from the box.
@@ -42,6 +43,7 @@ export function LetterView() {
           <Screen
             name="letter-view"
             title={t('uiLetterFrom', { name: l.authorName ?? '' })}
+            titleNode={<Named text={t('uiLetterFrom', { name: l.authorName ?? '' })} names={[l.authorName]} />}
             hint={fmtDate(lang, l.createdAt, { dateStyle: 'long', timeStyle: 'short' })}
             footer={<Button name="letter-view.delete-button" variant="ghost" className="glass-chip letter-chip" icon="close" disabled={del.isPending} onClick={() => { deleting.current = true; del.mutate(l.id, { onSuccess: () => navigate('/letters', { replace: true, state: { deleted: l.id } }), onError: () => { deleting.current = false; } }); }}>{t('uiDelete')}</Button>}
           >

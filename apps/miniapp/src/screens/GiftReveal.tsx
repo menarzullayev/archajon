@@ -6,6 +6,7 @@ import { haptic } from '../telegram/index.ts';
 import { Button } from '../ui/Button.tsx';
 import { Confetti } from '../ui/art.tsx';
 import { Screen } from '../ui/Screen.tsx';
+import { Named } from '../ui/Named.tsx';
 
 const OPEN_MS = 1500;   // the lid flies, the score rises out of the box; then the full result
 
@@ -25,7 +26,7 @@ export function GiftReveal({ owner, score, total = 10, onDone }: { owner: string
     if (typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) onDone(); else setOpen(true);
   };
   return (
-    <Screen name="guess-gift-box" align="center" title={t('uiBoxTitle')} hint={t('uiBoxHint', { name: owner })}
+    <Screen name="guess-gift-box" align="center" title={t('uiBoxTitle')} hint={t('uiBoxHint', { name: owner })} hintNode={<Named text={t('uiBoxHint', { name: owner })} names={[owner]} />}
       footer={<Button name="guess-gift-box.open-button" variant="accent" icon="sparkles" onClick={lift}>{t('uiBoxOpen')}</Button>}>
       <button type="button" tabIndex={-1} aria-hidden data-name="guess-gift-box.box" data-open={open} onClick={lift} className="gift-box relative my-auto w-full max-w-xs self-center border-0 bg-transparent p-0">
         {open && <Confetti />}

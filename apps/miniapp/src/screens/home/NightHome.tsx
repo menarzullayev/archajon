@@ -97,7 +97,7 @@ function InvitedBanner({ invited, onOpen }: { invited: { name: string | null; tr
         <p data-name="night-home.invited-text" className="m-0 text-[13px] leading-tight font-extrabold">{name ? <Named text={t('uiInvitedBy', { name })} names={[name]} /> : t('uiInvitedByAnon')}</p>
         {treeId && onOpen && (
           <button type="button" data-testid="invited-open" data-name="night-home.invited-open-button" onClick={() => onOpen(treeId)} className="press mt-1 inline-flex min-h-8 items-center rounded-full border border-accent/60 px-3 text-xs font-extrabold text-accent-text">
-            {name ? t('uiInvitedOpen', { name }) : t('uiInvitedOpenAnon')}
+            {name ? <Named text={t('uiInvitedOpen', { name })} names={[name]} /> : t('uiInvitedOpenAnon')}
           </button>
         )}
       </div>
