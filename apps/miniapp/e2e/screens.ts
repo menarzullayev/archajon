@@ -34,7 +34,7 @@ const lookCatalog = (owned: string[], pro = false) => LOOK_CATEGORIES.flatMap((c
 const LOOKS_API = { 'GET /v1/looks': { json: { items: lookCatalog(['look_star_beacon']), look: LOOK_DEFAULTS, pro: false } } };
 /** The night globe's dots (owner decision 38): city-level counts per region, the viewer's own region in `me`. */
 const PLACES = { json: { places: [{ region: 'toshkent_sh', trees: 120, score: 400 }, { region: 'samarqand', trees: 42, score: 130 }, { region: 'buxoro', trees: 3, score: 5 }], me: { region: 'samarqand' } } };
-const OWNED = { ...AUTH, 'GET /v1/jobs/availability': { json: { kinds: { poem: true, ai_image: true, ai_video: true, greeting_video: true } } }, ...LOOKS_API, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
+const OWNED = { ...AUTH, 'GET /v1/me/friends-trees': { json: { played: [{ treeId: '11111111-2222-4333-8444-555555555555', title: 'Do\'stimning archasi', myScore: 7, ownerName: 'Dilshod' }], answeredMe: [{ name: 'Gulnora', score: 9, treeId: '11111111-2222-4333-8444-555555555556' }, { name: 'Anonim', score: 4, treeId: null }] } }, 'GET /v1/jobs/availability': { json: { kinds: { poem: true, ai_image: true, ai_video: true, greeting_video: true } } }, ...LOOKS_API, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
 /** Onboarding v2: the server has neither the terms nor an age (a new person); the first screen opens without them. */
 const GATE_CLOSED = { json: { required: { terms: '2026-12-16', privacy: '2026-12-16', marketing: 'v1' }, consents: { terms: null, privacy: null, marketing: null }, accepted: false, age: { band: null, allowed: false } } };
 const NEWBIE = { json: { id: 7, firstName: 'Anvar', username: null, region: null, languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: false } };
@@ -113,6 +113,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('heading', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiAiHistory, level: 1 }).waitFor(); await p.getByRole('listitem').first().waitFor(); } }, // the hub's cards are list items too: wait for the history title first
   { name: 'achievements', open: profileRow(2, 'main ul li', ACH_TREE) },
+  { name: 'friends-trees', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA }); await p.goto(`/${launchHash('friends')}`); await byName(p, 'friends.screen').waitFor(); } },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
   { name: 'workshop', night: true, open: async (p) => { await profileRow(4, '[role=radio]')(p); const lang = (await p.locator('html').getAttribute('lang')) as Lang; await p.locator('main').getByRole('button', { name: new RegExp(`^${DICTS[lang].uiWorkshopTitle}`) }).click(); await p.getByTestId('workshop-preview').waitFor(); } },
