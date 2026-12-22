@@ -131,6 +131,8 @@ Bot admin kuchiga ega emas: u egasining id'sini API'ga aytadi, **rolni, matritsa
 **B19 (kunlik hisobot):** `formatDailyReport` va watcher'ning bir martalik yuborilishi: mutatsiyalar B19-report-*.
 
 ## B31: /start to'liq menyu (ARCHA.57)
+
+> **ARCHA.57 G3 (kun soni): SUPERSEDED** 2026-12-21 owner qarori bilan (pastdagi "Kun+soat+daqiqa+soniya" yozuvi). Matn tarix sifatida saqlanadi.
 `/start` (shaxsiy chat) har holatda birinchi qatorda `Salom, {ism}!` deydi (Telegram `first_name`, boshqaruv belgilari va bo'shliqlar bitta bo'shliqqa, 32 belgigacha, oddiy matn: parse_mode ham, entity ham yo'q). Asosiy matndan keyin ixtiyoriy ikki qator: `👥` haqiqiy o'yinchilar soni (faqat > 1 000; manba `GET /internal/stats/players` = o'chirilmagan shaxsiy archalar soni; bot xotirasida 10 daqiqa keshlanadi, API yiqilsa oxirgi haqiqiy qiymat, qiymat bo'lmasa qator yo'q) va `⏳` Yangi yilgacha N kun (`status.timezone`, ARCHA.45; zona yo'q bo'lsa Asia/Tashkent; 31-dekabr 00:00 dan va 45 kundan uzoqda ko'rsatilmaydi). Menyu hammaga bir xil: holat tugmasi(lari) + 💌 Maktublar (`startapp=letters`) + 🎯 Ballarim (`startapp=wallet`) + 🎅 Guruhda o'ynash (`group` callback = /qorbobo javobi) + 📢 Yangiliklar (url, @archajon_news) + ❓ Qanday ishlaydi + 🌐 Til. Til ro'yxati va "Orqaga" butun klaviaturani qaytaradi. Mutatsiyalar B31-*.
 
 ## B32: til menyusi va "Qanday ishlaydi" o'sha xabarda (ARCHA.58, ARCHA.60)
@@ -192,4 +194,5 @@ G3 (kun soni, ARCHA.57) saqlanadi; ushbu qaror uni bekor qiladi: Yangi yilgacha 
 - 7 tilda so'z shakllari (`PLURALS`, arab tilida to'liq shakllar).
 - Bot: `/start` matni va maktub ro'yxati (`ltCountdown`) to'rt qismni yuboriladigan paytda aniq ko'rsatadi; taymer bilan xabar tahrirlanmaydi.
 - Sinovlar: `packages/shared/test/countdown.test.ts` (zona chegarasi, 1 kundan kam, 1 daqiqadan kam, Yangi yildan keyin).
-- Hali bajarilmagan: Mini App jonli sanog'i (`apps/miniapp/src/screens/home/countdown.ts`, hozir qurilma zonasi, qaror 35) va retsipient muhrlangan sahifasi (`grSealed`, hozir faqat sana). Ular alohida PR da.
+- Mini App jonli sanog'i: saqlangan zona bo'yicha, har soniyada yangilanadi (`apps/miniapp/src/screens/home/countdown.ts`; qaror 35 ning qurilma zonasi bekor).
+- Muhrlangan tabrik (`grSealed`): sana o'rniga ochilishigacha qolgan to'rt qism; bot matni yuborilgan paytda aniq (bot xabari jonli yangilanmaydi). Banner: kun raqami yo'q, vaqt izohda.

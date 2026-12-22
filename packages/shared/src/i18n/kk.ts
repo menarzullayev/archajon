@@ -182,7 +182,7 @@ export const kk: Record<Key, string> = {
   grLineNow: "Ашылады: қазір, сілтемені ашысымен.",
   grReady: "Құттықтау дайын! 💌\n{when}\nСілтемені жібер 👇",
   grEnvelope: "💌 {name}, саған {sender} жазған хат бар!",
-  grSealed: "🔒 Құттықтау мөрленген. {date} күні өзі ашылады.",
+  grSealed: "🔒 Құттықтау мөрленген. Ашылуына: {cd}. Өзі ашылады.",
   grRemind: "🔔 Еске салу",
   grRemindDone: "🔔 Ашылғанда жазамын.",
   grOpenBtn: "💌 Ашу",

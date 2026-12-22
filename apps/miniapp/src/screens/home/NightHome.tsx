@@ -112,9 +112,9 @@ function sampleFriends(t: ReturnType<typeof useI18n>['t']): Ornament[] {
     .map((displayName, slot) => ({ displayName, score: 10 - Math.floor(slot / 2), slot }));
 }
 
-function Countdown({ now }: { now: number }) {
+function Countdown({ now, zone }: { now: number; zone: string | null | undefined }) {
   const { t } = useI18n();
-  const p = countdownParts(new Date(now));
+  const p = countdownParts(new Date(now), zone);
   if (p.phase === 'congrats') {
     return <p data-testid="ny-congrats" data-name="night-home.countdown-congrats" role="status" className="m-0 py-1 text-center font-heading text-xl leading-tight font-black text-accent-text [text-shadow:0_0_12px_rgb(253_187_65/0.35)]">{t('uiNyCongrats')}</p>;
   }
@@ -214,7 +214,7 @@ export function NightScene({ name, top, band, tree, fill = false, bandClass = 'h
  *  with the live countdown (while the server says the New Year window is on), the gold button and the three promises.
  *  The tree builds itself up (long on the first visit), then greets the person by name; their name is on the gold ribbon under the star
  *  and 15 glass "?" places wait for friends (decisions 11-17): a tap on one explains it and flashes the main button once. */
-export function NightHome({ players, days, onCreate, ready = false, invitedBy = null, onOpenInviter, onLongPress, draftAnswered = null }: { players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean; invitedBy?: { name: string | null; treeId: string | null } | null | undefined; onOpenInviter?: ((treeId: string) => void) | undefined; onLongPress?: () => void; draftAnswered?: number | null | undefined }) {
+export function NightHome({ players, days, zone, onCreate, ready = false, invitedBy = null, onOpenInviter, onLongPress, draftAnswered = null }: {  zone?: string | null | undefined; players: number | null | undefined; days: number | null | undefined; onCreate: () => void; ready?: boolean; invitedBy?: { name: string | null; treeId: string | null } | null | undefined; onOpenInviter?: ((treeId: string) => void) | undefined; onLongPress?: () => void; draftAnswered?: number | null | undefined }) {
   const { t } = useI18n();
   const { launch } = useBoot();
   const now = useNow();
@@ -268,7 +268,7 @@ export function NightHome({ players, days, onCreate, ready = false, invitedBy = 
       <InvitedBanner invited={invitedBy} onOpen={onOpenInviter} />
       <section data-name="night-home.panel" className="scene-in glass-panel relative z-10 mx-edge mb-1 flex flex-col items-center gap-2.5 p-3">
         <FeedTicker />
-        {days != null && <Countdown now={now} />}
+        {days != null && <Countdown now={now} zone={zone} />}
         <button type="button" data-testid="sample-tree" data-name="night-home.sample-button" disabled={!introDone || sample} onPointerDown={(e) => e.stopPropagation()} onClick={startSample}
           className="press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 text-xs font-extrabold text-ink backdrop-blur-md disabled:cursor-default">
           <Icon name="sparkles" size={15} className="text-accent-text" />{t('uiSampleCta')}

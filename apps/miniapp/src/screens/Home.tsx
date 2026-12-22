@@ -98,7 +98,7 @@ export function Home() {
     treeWasMissing = true;
     return (
       <>
-        <NightHome players={stats.data?.players} days={stats.data?.days} onCreate={() => setAskGate(true)} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />
+        <NightHome players={stats.data?.players} days={stats.data?.days} zone={me.data?.timezone} onCreate={() => setAskGate(true)} invitedBy={me.data?.invitedBy ?? null} onOpenInviter={(id) => navigate(`/g/${id}`)} onLongPress={() => navigate('/workshop')} />
         <GateSheet open={askGate} onOpenChange={setAskGate} onDone={() => navigate('/create')} />
       </>
     );

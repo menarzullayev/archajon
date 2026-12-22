@@ -179,7 +179,7 @@ export const tr: Record<Key, string> = {
   grLineNow: "Açılır: hemen, bağlantıyı açar açmaz.",
   grReady: "Tebrik hazır! 💌\n{when}\nBağlantıyı gönder 👇",
   grEnvelope: "💌 {name}, {sender}'den bir mektubun var!",
-  grSealed: "🔒 Tebrik mühürlü. {date} tarihinde kendiliğinden açılır.",
+  grSealed: "🔒 Tebrik mühürlü. Açılmasına: {cd}. Kendiliğinden açılır.",
   grRemind: "🔔 Hatırlat",
   grRemindDone: "🔔 Açıldığında sana mesaj göndereceğim.",
   grOpenBtn: "💌 Aç",
