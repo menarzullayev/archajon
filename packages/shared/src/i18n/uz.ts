@@ -684,6 +684,7 @@ export const uz = {
   uiShareImageHint: "Rasmni saqlab, Instagram, TikTok yoki WhatsApp hikoyangga o'zing qo'y: Telegram uni u yerga o'zi joylay olmaydi.",
   uiShareImageFail: "Rasm yaratib bo'lmadi",
   uiShareGreeting: 'Tabriknoma',
+  uiShareVideo: 'Video',
   uiGuideTitle: "Hikoyaga qo'yish qo'llanmasi",
   uiGuideIntro: "Rasm va havola tayyor. Ilovangda shunday qo'y:",
   uiGuideIg1: 'Hikoya uchun (+) tugmasini bos va rasmni tanla.',

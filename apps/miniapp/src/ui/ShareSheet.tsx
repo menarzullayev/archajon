@@ -4,7 +4,7 @@ import { useI18n } from '../i18n/index.tsx';
 import { STORY_PLATFORMS } from '../flows/storyGuide.ts';
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
-import { canShareStory, copyText, saveImage, sharePrepared, shareToChannel, shareToChat, shareToGreeting, shareToStory, treeLink } from '../flows/share.ts';
+import { canShareStory, copyText, saveImage, sharePrepared, shareToChannel, shareToChat, shareToGreeting, shareToStory, shareToVideo, treeLink } from '../flows/share.ts';
 import { Button } from './Button.tsx';
 import { Icon, type IconName } from './icons.tsx';
 import { useToast } from './Toast.tsx';
@@ -64,6 +64,7 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
         <Tile name="share.link-tile" icon="link" label={t('uiCopyLink')} onClick={() => void copy()} />
         <Tile name="share.qr-tile" glyph={<QrGlyph />} label={t('uiShareQr')} onClick={showQr} />
         <Tile name="share.channel-tile" icon="globe" label={t('uiShareChannel')} onClick={() => { if (shareToChannel(link, text) === 'unavailable') void copy(); }} />
+        <Tile name="share.video-tile" icon="sparkles" label={t('uiShareVideo')} onClick={() => shareToVideo()} />
         <Tile name="share.greeting-tile" icon="mail" label={t('uiShareGreeting')} onClick={() => shareToGreeting()} />
         <Tile name="share.image-tile" icon="story" label={t('uiShareImage')} busy={busy} onClick={() => void makePicture()} />
       </div>

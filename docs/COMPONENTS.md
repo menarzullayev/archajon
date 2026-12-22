@@ -10,7 +10,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 70 |
 | sheet | 20 |
-| button | 250 |
+| button | 251 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
@@ -20,7 +20,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1476** |
+| **total** | **1477** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1258,6 +1258,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `share.send-button-gold` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareSend |
 | `share.story-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareStory |
 | `share.telegram-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareTelegram |
+| `share.video-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareVideo |
 | `shell.app-bar` | text | apps/miniapp/src/ui/Shell.tsx | uiBack |
 | `shell.back-button` | button | apps/miniapp/src/ui/Shell.tsx | uiBack |
 | `shell.inline-error` | text | apps/miniapp/src/ui/States.tsx |  |
