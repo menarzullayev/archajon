@@ -113,7 +113,7 @@ export const SCREENS: ShotScreen[] = [
   { name: 'ai-hub', open: profileRow(1, 'main ul button') },
   { name: 'ai-history', open: async (p) => { await profileRow(1, 'main ul button')(p); await p.locator('main > div > button').last().click(); await p.getByRole('heading', { name: DICTS[(await p.locator('html').getAttribute('lang')) as Lang].uiAiHistory, level: 1 }).waitFor(); await p.getByRole('listitem').first().waitFor(); } }, // the hub's cards are list items too: wait for the history title first
   { name: 'achievements', open: profileRow(2, 'main ul li', ACH_TREE) },
-  { name: 'friends-trees', open: profileRow(3, '[data-name="friends.screen"]') },
+  { name: 'friends-trees', open: async (p) => { await onboarded(p); await mockApi(p, { ...OWNED, ...EXTRA }); await p.goto(`/${launchHash('friends')}`); await byName(p, 'friends.screen').waitFor(); } },
   { name: 'region', open: profileRow(3, '[role=radio]') },
   { name: 'settings', open: profileRow(4, '[role=radio]') },
   { name: 'workshop', night: true, open: async (p) => { await profileRow(4, '[role=radio]')(p); const lang = (await p.locator('html').getAttribute('lang')) as Lang; await p.locator('main').getByRole('button', { name: new RegExp(`^${DICTS[lang].uiWorkshopTitle}`) }).click(); await p.getByTestId('workshop-preview').waitFor(); } },
