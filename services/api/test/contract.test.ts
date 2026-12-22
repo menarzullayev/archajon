@@ -95,6 +95,7 @@ describe('response contract', () => {
     const claimer = await mkUser(env, 77, 'Gost');   // a person who has not answered this tree yet
     await hit('post', '/v1/me/guest-claim', { token: claimer, body: { token: scored.json.token, displayName: 'Gost' } });
     await hit('get', '/internal/guest-trees/:token', { internal: true, path: { token: scored.json.token } });   // the bot's owner-name lookup
+    await hit('get', '/v1/me/friends-trees', { token: guest });
     await hit('put', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId }, body: { slot: 1, branch: 1, color: '#e53935' } });
     await hit('delete', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId } });
     await hit('get', '/v1/trees/:id/share-card/:kind', { token: guest, path: { id: treeId, kind: 'story' } });
