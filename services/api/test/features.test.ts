@@ -45,6 +45,8 @@ describe('migration 0048', () => {
     expect(back).toContain("set enabled = true where key = 'greeting_look'");
     const off2 = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0114_greeting_look_off.sql', import.meta.url), 'utf8');
     expect(off2).toContain("set enabled = false where key = 'greeting_look'");
+    const on3 = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0115_greeting_look_on.sql', import.meta.url), 'utf8');
+    expect(on3).toContain("set enabled = true where key = 'greeting_look'");
   });
 });
 
