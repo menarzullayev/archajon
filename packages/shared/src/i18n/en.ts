@@ -571,6 +571,7 @@ export const en: Record<UiKey, string> = {
   uiLegalTerms: "Terms of use",
   uiVersion: "Version {v}",
   uiThemeAuto: "Auto", uiThemeAutoHint: "The tree is bright by day and a night scene in the evening, by your clock.",
+  uiTextSizeSection: "Text size", uiTextSizeNormal: "Normal", uiTextSizeLarge: "Large",
   uiThemeDark: "Dark",
   uiThemeLight: "Light",
   uiConfirmDeleteYes: "Yes, delete",

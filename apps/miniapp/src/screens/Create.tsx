@@ -124,7 +124,7 @@ export function Create() {
                   <button type="button" data-name="create.topic-button" disabled={taken.has(tp)} onClick={() => { haptic.select(); load.mutate(tp); }} className="press flex h-full min-h-32 w-full flex-col items-start gap-1.5 rounded-(--radius-base) border border-white/10 bg-white/6 p-2.5 text-start disabled:opacity-60">
                     <span className="flex w-full items-center justify-between gap-1">
                       <img data-name="create.topic-image" src={emoji(tp)} alt="" width={36} height={36} className="shrink-0" />
-                      {taken.has(tp) ? <span data-name="create.topic-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-ink">{t('uiTopicTaken')}</span> : isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
+                      {taken.has(tp) ? <span data-name="create.topic-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[0.625rem] font-bold text-primary-ink">{t('uiTopicTaken')}</span> : isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
                     </span>
                     <span data-name="create.topic-name" className="font-heading text-sm leading-tight font-black">{t(TOPIC_KEYS[tp])}</span>
                     <span data-name="create.topic-desc" className="line-clamp-2 block text-xs leading-snug text-muted">{example ? `«${example}»` : t(TOPIC_DESC[tp])}</span>
@@ -315,12 +315,12 @@ function QuickCard({ taken, isNew, onPick }: { taken: boolean; isNew: boolean; o
   return (
     <button type="button" data-name="create.quick-button" data-testid="topic-quick" disabled={taken} onClick={onPick}
       className="glass-panel glass-panel-strong press flex min-h-20 w-full items-center gap-3 border-2 border-accent/60 p-3 text-start disabled:opacity-60">
-      <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent/25 text-[32px] leading-none">⚡</span>
+      <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-accent/25 text-[2rem] leading-none">⚡</span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="flex items-center gap-2">
           <span data-name="create.quick-name" className="font-heading text-lg leading-tight font-black">{t('uiTopicQuick')}</span>
-          {taken ? <span data-name="create.quick-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-ink">{t('uiTopicTaken')}</span>
-            : isNew && <span data-name="create.quick-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[10px] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
+          {taken ? <span data-name="create.quick-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[0.625rem] font-bold text-primary-ink">{t('uiTopicTaken')}</span>
+            : isNew && <span data-name="create.quick-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
         </span>
         <span data-name="create.quick-desc" className="text-sm leading-snug font-bold text-muted">{t('uiTopicDescQuick')}</span>
       </span>
