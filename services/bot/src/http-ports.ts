@@ -145,7 +145,7 @@ export function httpApi(baseUrl: string, hmacKey: string, fetchImpl: Fetch = fet
       linkCreate: async (u, body, anonymous, profile, greeting) => z.object({ id: z.number().int(), code: z.string(), expiresAt: IsoDate, remaining: z.number().int() }).parse(await op(u, { op: 'linkCreate', body, anonymous, profile, ...(greeting ? { greeting } : {}) })),
       greetingReminder: async (u, id) => z.object({ ok: z.boolean() }).parse(await op(u, { op: 'greetingReminder', id })),
       greetingLookOn: async (u) => z.object({ on: z.boolean() }).parse(await op(u, { op: 'greetingLookOn' })).on,
-      linkClaim: async (u, code, profile) => z.object({ status: z.enum(['claimed', 'again']), id: z.number().int(), anonymous: z.boolean(), opensAt: IsoDate, greeting: z.object({ kind: z.string(), name: z.string().nullable(), opensNow: z.boolean(), reminderRequested: z.boolean(), sender: z.string() }).nullable() }).parse(await op(u, { op: 'linkClaim', code, profile })),
+      linkClaim: async (u, code, profile) => z.object({ status: z.enum(['claimed', 'again']), id: z.number().int(), anonymous: z.boolean(), opensAt: IsoDate, greeting: z.object({ kind: z.string(), name: z.string().nullable(), opensNow: z.boolean(), reminderRequested: z.boolean(), look: z.string().optional(), sender: z.string() }).nullable() }).parse(await op(u, { op: 'linkClaim', code, profile })),
       linkList: async (u) => LinkListSchema.parse(await op(u, { op: 'linkList' })),
       linkUnlock: async (u, id) => z.object({ opened: z.literal(true), charged: z.number().int() }).parse(await op(u, { op: 'linkUnlock', id })),
       linkBlock: async (u, id, on) => { await op(u, { op: 'linkBlock', id, on }); },
@@ -225,7 +225,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'sendPhoto' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'sendPhoto' | 'sendMediaGroup' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -261,6 +261,11 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
         const m = await api.getChatMember(chatId, userId);
         return m.status === 'creator' || m.status === 'administrator';
       } catch { return false; }
+    },
+    async sendAlbum(chatId, photos) {
+      const media = photos.map((p) => ({ type: 'photo' as const, media: p.photo.startsWith('file:') ? new InputFile(p.photo.slice(5)) : p.photo, caption: p.caption }));
+      const msgs = await api.sendMediaGroup(chatId, media).catch((e) => mapError(e));
+      return msgs.map((m) => ('photo' in m ? m.photo.at(-1)?.file_id : undefined));
     },
     async sendPhoto(chatId, photo, caption, buttons) {
       const send = (rich: boolean) => {

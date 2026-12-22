@@ -197,7 +197,7 @@ describe('ARCHA.63 M3: letter_received', () => {
 describe('the New Year push of a greeting carries its look picture (ARCHA.64)', () => {
   it('the recipient gets the chosen look picture before the push text; a push without a look gets no picture', async () => {
     const sentPics: { user: number; look: string }[] = [];
-    const withLooks = createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, looks: { send: async (user, look) => { sentPics.push({ user, look }); } } });
+    const withLooks = createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, looks: { send: async (user, look) => { sentPics.push({ user, look }); }, album: async () => {} } });
     await enqueue(5101, 'link_letter_opened', { role: 'recipient', id: 1, look: 'real' }, 'n-look-real');
     await enqueue(5102, 'link_letter_opened', { role: 'recipient', id: 2 }, 'n-look-none');
     expect(await withLooks.drain()).toBe(2);
