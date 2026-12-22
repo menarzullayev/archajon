@@ -92,3 +92,20 @@ describe('daily spin (idea 19)', () => {
     expect(won[0]!.count).toBe(1);
   });
 });
+
+// the day is the person's own: a person in another time zone gets the free spin on their own date
+describe('daily spin day follows the person\'s time zone (idea 19)', () => {
+  it('the stored day is the local date of the person\'s zone; the next local day gives the free spin again', async () => {
+    await env.admin`update core.users set timezone = 'Pacific/Auckland' where id = ${meId}`;
+    const [localRow] = await env.admin<{ local: string }[]>`select (now() at time zone 'Pacific/Auckland')::date::text as local`;
+    const local = localRow!.local;
+    const r = await spin(KEY(31));
+    expect(r.json).toMatchObject({ kind: 'free', replayed: false });
+    const [row] = await env.admin<{ day: string }[]>`select day::text as day from core.spin_results where user_id = ${meId} and idem_key = ${KEY(31)}`;
+    expect(row!.day).toBe(local);
+    expect((await state()).json.today).toBe(local);
+    expect((await state()).json.freeAvailable).toBe(false);
+    await env.admin`update core.spin_results set day = day - 1 where user_id = ${meId}`;
+    expect((await state()).json.freeAvailable).toBe(true);
+  });
+});

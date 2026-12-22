@@ -7,7 +7,7 @@ import { parseBody, type AppEnv, type Deps } from '../http.ts';
 import { retryInvites } from './trees.ts';
 
 /**
- * Idea 19 (daily spin). One free spin per day (Asia/Tashkent). Extra spins: one per invited friend who really played (the same
+ * Idea 19 (daily spin). One free spin per day in the person's own time zone (core.users.timezone, default Asia/Tashkent): the local date is stored with the spin. Extra spins: one per invited friend who really played (the same
  * count as idea 34). The draw uses the server's randomness; the person's pity counter guarantees a rare-or-better prize on the
  * SPIN_PITY_N-th spin without one. Each request carries an idempotency key: the same key returns the same spin, never a second one.
  * Spins of one person are serialised by the pity row's lock.
@@ -18,7 +18,7 @@ const unit = (): number => randomInt(0, 2 ** 31) / 2 ** 31;   // [0, 1)
 export function registerSpin(app: Hono<AppEnv>, { sql }: Deps): void {
   app.get('/v1/spin', async (c) => {
     const uid = c.get('userId');
-    const [dayRow] = await sql<{ day: string }[]>`select (now() at time zone 'Asia/Tashkent')::date::text as day`;
+    const [dayRow] = await sql<{ day: string }[]>`select (now() at time zone coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent'))::date::text as day`;
     const day = dayRow!.day;
     const [free] = await sql`select 1 from core.spin_results where user_id = ${uid} and kind = 'free' and day = ${day}::date`;
     const invites = await retryInvites(sql, uid);
@@ -43,7 +43,7 @@ export function registerSpin(app: Hono<AppEnv>, { sql }: Deps): void {
       const [pity] = await tx<{ since_rare: number }[]>`select since_rare from core.spin_pity where user_id = ${uid} for update`;
       const [again] = await tx<{ kind: string; prize: string; rarity: string }[]>`select kind, prize, rarity from core.spin_results where user_id = ${uid} and idem_key = ${b.key}`;
       if (again) return { kind: again.kind as 'free' | 'bonus', prize: again.prize, rarity: again.rarity, replayed: true };
-      const [dayRow] = await tx<{ day: string }[]>`select (now() at time zone 'Asia/Tashkent')::date::text as day`;
+      const [dayRow] = await tx<{ day: string }[]>`select (now() at time zone coalesce((select timezone from core.users where id = ${uid}), 'Asia/Tashkent'))::date::text as day`;
       const day = dayRow!.day;
       const [free] = await tx`select 1 from core.spin_results where user_id = ${uid} and kind = 'free' and day = ${day}::date`;
       let kind: 'free' | 'bonus' = 'free';
