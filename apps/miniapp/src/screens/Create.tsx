@@ -1,4 +1,5 @@
 import '../styles/lazy.css';
+import { uzGenitive } from '@archajon/shared/uz-grammar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TOPIC_EXAMPLE } from '@archajon/shared/topic-examples';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
@@ -57,7 +58,8 @@ export function Create() {
   const [editing, setEditing] = useState(false);
   const [bank, setBank] = useState(false);
   const update = (f: (x: Draft) => Draft) => setD((x) => f(x));
-  const suggested = (n: string) => [...t('uiTitleSuggest', { name: n })].slice(0, 32).join('');
+  // uz: the owner's name in the genitive ("Alining archasi"); the other languages take the name as it is
+  const suggested = (n: string) => [...t('uiTitleSuggest', { name: lang === 'uz' ? uzGenitive(n) : n })].slice(0, 32).join('');
   useEffect(() => { saveDraft(d); }, [d]);
   // the review opens with a ready name, so the tree is one tap away; a name the person cleared stays cleared
   const total = countOf(d);

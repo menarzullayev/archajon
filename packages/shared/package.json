@@ -20,7 +20,8 @@
     "./result-picture": "./src/result-picture.ts",
     "./testing/reap-pg": "./src/testing/reap-pg.ts",
     "./countdown-math": "./src/countdown-math.ts",
-    "./time": "./src/time.ts"
+    "./time": "./src/time.ts",
+    "./uz-grammar": "./src/uz-grammar.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
