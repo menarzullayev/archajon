@@ -1,3 +1,4 @@
+import { applyMigrationFile } from '../../../packages/db/src/migrate.js';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -68,7 +69,7 @@ export default async function setup(project: TestProject): Promise<() => Promise
 
   const admin = postgres(`postgres://postgres:${adminPw}@127.0.0.1:${port}/archajon`, { max: 1, onnotice: () => {} });
   const files = (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql')).sort();
-  for (const f of files) await admin.unsafe(await readFile(join(MIGRATIONS, f), 'utf8'));
+  for (const f of files) await applyMigrationFile(admin, await readFile(join(MIGRATIONS, f), 'utf8'));
   await admin.unsafe(`alter role archajon_core password 'core-test-pw'`);
   await admin.unsafe(`alter role archajon_ledger password 'ledger-test-pw'`);
   await admin.end();

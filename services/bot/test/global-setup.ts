@@ -1,3 +1,4 @@
+import { applyMigrationFile } from '../../../packages/db/src/migrate.js';
 import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -59,7 +60,7 @@ export default async function setup(project: TestProject) {
     const admin = conn('archajon');
     const migDir = resolve(import.meta.dirname, '../../../packages/db/migrations');
     for (const f of readdirSync(migDir).filter((n) => n.endsWith('.sql')).sort()) {
-      await admin.unsafe(readFileSync(join(migDir, f), 'utf8'));
+      await applyMigrationFile(admin, readFileSync(join(migDir, f), 'utf8'));
     }
     for (const role of ['core', 'ledger', 'jobs', 'bot']) {
       await admin.unsafe(`alter role archajon_${role} password '${rolePassword}'`);

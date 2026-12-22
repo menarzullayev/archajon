@@ -1,3 +1,4 @@
+import { applyMigrationFile } from '../../db/src/migrate.js';
 import { spawn } from 'node:child_process';
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -56,7 +57,7 @@ export async function startDb(): Promise<ThrowawayDb> {
   await boot.end();
   const sql = postgres(`postgres://postgres:${pw}@127.0.0.1:${port}/archajon`, { max: 1, onnotice: () => {} });
   const files = (await readdir(MIGRATIONS)).filter((f) => f.endsWith('.sql')).sort();
-  for (const f of files) await sql.unsafe(await readFile(join(MIGRATIONS, f), 'utf8'));
+  for (const f of files) await applyMigrationFile(sql, await readFile(join(MIGRATIONS, f), 'utf8'));
   return {
     sql,
     stop: async () => {
