@@ -10,6 +10,13 @@ export function pgState(sql: Sql): StatePort {
       const lang = (LANGS as readonly string[]).includes(r?.lang ?? '') ? (r!.lang as Lang) : null;
       return { lang, notifyOff: r?.off === true };
     },
+    async setPicture(userId, fileId) {
+      await sql`insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('picture', ${fileId}::text)) on conflict (user_id) do update set data = jsonb_set(coalesce(bot.user_state.data, '{}'::jsonb), '{picture}', to_jsonb(${fileId}::text))`;
+    },
+    async pictureOf(userId) {
+      const [r] = await sql<{ pic: string | null }[]>`select data ->> 'picture' as pic from bot.user_state where user_id = ${userId}`;
+      return r?.pic ?? null;
+    },
     async setLang(userId, lang) {
       await sql`insert into bot.user_state(user_id, lang) values (${userId}, ${lang}) on conflict (user_id) do update set lang = excluded.lang`;
     },
@@ -32,7 +39,10 @@ export function pgState(sql: Sql): StatePort {
 export function memoryState(now: () => number = Date.now): StatePort {
   const users = new Map<number, { lang: Lang | null; notifyOff: boolean }>();
   const hits = new Map<string, { start: number; n: number }>();
+  const pictures = new Map<number, string>();
   return {
+    async setPicture(id, fileId) { pictures.set(id, fileId); },
+    async pictureOf(id) { return pictures.get(id) ?? null; },
     async get(id) { return { ...(users.get(id) ?? { lang: null, notifyOff: false }) }; },
     async setLang(id, lang) { users.set(id, { ...(users.get(id) ?? { lang: null, notifyOff: false }), lang }); },
     async setNotifyOff(id, off) { const u = users.get(id) ?? { lang: null, notifyOff: false }; users.set(id, { ...u, notifyOff: off }); return u.notifyOff !== off; },
