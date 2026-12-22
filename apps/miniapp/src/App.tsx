@@ -32,6 +32,7 @@ const LinkLetterMine = page(() => import('./screens/LinkLetter.tsx').then((m) =>
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
 const CompatList = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatList })));
 const FindTree = page(() => import('./screens/FindTree.tsx').then((m) => ({ default: m.FindTree })));
+const Spin = page(() => import('./screens/Spin.tsx').then((m) => ({ default: m.Spin })));
 const FriendsTrees = page(() => import('./screens/FriendsTrees.tsx').then((m) => ({ default: m.FriendsTrees })));
 const CompatTest = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatTest })));
 const GuestClaim = page(() => import('./screens/GuestClaim.tsx').then((m) => ({ default: m.GuestClaim })));
@@ -86,6 +87,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/achievements', element: <Achievements /> },
       { path: '/friends', element: <FriendsTrees /> },
       { path: '/find', element: <FindTree /> },
+      { path: '/spin', element: <Spin /> },
       { path: '/tasks', element: <Tasks /> },
       { path: '/wallet', element: <Wallet /> },
       { path: '/promo', element: <Promo /> },

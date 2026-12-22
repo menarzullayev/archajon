@@ -144,7 +144,7 @@ test('every route of the app is in the screen catalogue', () => {
 /** route -> the catalogue screen that shows it: a new route without a screen fails the test above. */
 const ROUTES: Record<string, string> = {
   '/': 'splash', '/consent': 'consent', '/age': 'age', '/under-13': 'under-13', '/home': 'home-tree', '/create': 'create-question', '/g/:id': 'guess-name', '/board': 'board', '/store': 'store',
-  '/tree/settings': 'tree-settings', '/workshop': 'workshop', '/trees': 'my-trees', '/qorbobo': 'santa-list', '/qorbobo/:id': 'santa-room', '/letters': 'letters', '/compat': 'compat-list', '/compat/:id': 'compat-question', '/guest-claim/:token': 'guest-claim', '/friends': 'friends-trees', '/find': 'find',
+  '/tree/settings': 'tree-settings', '/workshop': 'workshop', '/trees': 'my-trees', '/qorbobo': 'santa-list', '/qorbobo/:id': 'santa-room', '/letters': 'letters', '/compat': 'compat-list', '/compat/:id': 'compat-question', '/guest-claim/:token': 'guest-claim', '/friends': 'friends-trees', '/find': 'find', '/spin': 'spin',
   '/groups/:chatId/secrets': 'group-secrets', '/letters/link/new': 'link-letter-write', '/letters/link': 'link-letter-mine', '/letters/:id': 'letter-view', '/letter/new/:treeId': 'write-letter',
   '/profile': 'profile', '/region': 'region', '/achievements': 'achievements', '/tasks': 'tasks', '/wallet': 'wallet', '/promo': 'promo', '/send': 'send-points', '/refund': 'refund', '/pro': 'pro',
   '/transactions': 'transactions', '/settings': 'settings', '/data': 'data', '/devices': 'devices', '/help': 'help', '/about': 'about', '/blocked': 'blocked', '/ai': 'ai-hub', '/ai/new/:kind': 'ai-new', '/ai/job/:id': 'ai-job', '/ai/history': 'ai-history',
