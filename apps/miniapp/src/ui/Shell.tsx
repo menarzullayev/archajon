@@ -15,6 +15,8 @@ import { GateWall, OfflineBanner } from './States.tsx';
 import { ToastProvider } from './Toast.tsx';
 import { MusicChip } from './AudioControls.tsx';
 import { useApplyScheme } from './scheme.ts';
+import { newBuildWaiting } from '../freshBuild.ts';
+import { reloadForChunk } from '../lazyChunk.ts';
 
 /** The per-screen app bar (Stitch): the screen's title (+ a back arrow only where Telegram draws none). `Screen` portals its <h1> into `slot`; `Back` sets `setBack`.
  *  `tab`: the screen is one of the five tabs (the tab bar is shown, so a screen's action sits in its content, not pinned). */
@@ -32,6 +34,15 @@ export function Shell() {
   const showBar = pathname !== '/' && !treeScene; // the splash, the Archa tab and the making of the tree are full-bleed scenes with their own top row
   const tab = TAB_ROUTES.includes(pathname);
   useEffect(() => { if (boot.status === 'ready') applyFullscreen(wantsFullscreen(screenMode(), pathname)); }, [pathname, boot.status]);
+  // a Mini App left open in the background keeps its build: when it comes back to the front and the server has a newer one, it reloads on a tab screen
+  const [newBuild, setNewBuild] = useState(false);
+  useEffect(() => {
+    const check = () => { if (document.visibilityState === 'visible') void newBuildWaiting().then((w) => { if (w) setNewBuild(true); }); };
+    document.addEventListener('visibilitychange', check);
+    const id = window.setInterval(check, 15 * 60_000);
+    return () => { document.removeEventListener('visibilitychange', check); window.clearInterval(id); };
+  }, []);
+  useEffect(() => { if (newBuild && TAB_ROUTES.includes(pathname)) reloadForChunk(); }, [newBuild, pathname]);
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [back, setBack] = useState<string | null>(null);
   const backTo = back ?? backTarget(pathname);
