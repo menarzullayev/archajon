@@ -686,6 +686,8 @@ export const kk: Record<UiKey, string> = {
   uiShareImageHint: "Суретті сақтап, Инстаграм, ТикТок немесе ВатсАп тарихыңызға өзіңіз жариялаңыз: Telegram оны автоматты түрде жариялай алмайды.",
   uiShareImageFail: "Суретті жасау мүмкін болмады",
   uiShareGreeting: 'Құттықтау',
+  uiRetryProgress: 'Екінші әрекет: {need} досынан {n} шақырылды',
+  uiRetryUsed: 'Екінші әрекет пайдаланылды.',
   uiShareVideo: 'Бейне',
   uiGuideTitle: 'Хикаяға қою нұсқаулығы',
   uiGuideIntro: 'Сурет пен сілтеме дайын. Қосымшаңызда мынадай қойыңыз:',
