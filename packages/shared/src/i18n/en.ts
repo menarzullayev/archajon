@@ -10,6 +10,7 @@ export const en: Record<Key, string> = {
   resultAnon: 'Anonymous',
   btnGuestSave: '🎄 Save my result',
   guestIntro: "Your result hangs on your friend's tree. Now your name.",
+  guestIntroNamed: "Your result hangs on {name}'s tree. Now your name.",
   guestTitle: 'Save your result',
   guestNameLabel: 'Your name (shown on the tree)',
   guestHide: 'Hide my name',

@@ -1,5 +1,6 @@
 // The small reply screens of the bot as plain functions of (language, a ctx-bound "open the Mini App" button). The handlers in bot.ts and the admin's
 // /demo (decision 49) build them the same way, so the demo shows exactly what a person gets. Decision 55a: no screen here is without a button.
+import { uzGenitive } from '@archajon/shared';
 import { t, type Key, type Lang } from './i18n.js';
 import type { Button } from './ports.js';
 
@@ -31,7 +32,11 @@ export const views = {
   /** `/start santa_<code>` in private: the invitation and the Mini App button that joins the room. */
   santaJoin: (l: Lang, open: OpenFn, code: string): View => ({ text: t(l, 'santaJoin'), buttons: [[open(t(l, 'btnSantaJoin'), `santa_${code}`)]] }),
   /** idea 31: the guest's result, saved after the normal consent and age steps in the Mini App (the token travels in the start parameter) */
-  guestSave: (l: Lang, open: OpenFn, token: string): View => ({ text: t(l, 'guestIntro'), buttons: [[open(t(l, 'btnGuestSave'), `p_${token}`)]] }),
+  /** the owner's name (a public one) makes the reply say whose tree the result goes on; without it the plain text */
+  guestSave: (l: Lang, open: OpenFn, token: string, ownerName?: string | null): View => ({
+    text: ownerName ? t(l, 'guestIntroNamed').replace('{name}', l === 'uz' ? uzGenitive(ownerName) : ownerName) : t(l, 'guestIntro'),
+    buttons: [[open(t(l, 'btnGuestSave'), `p_${token}`)]],
+  }),
   /** /sovga in private: what Qorbobo is and how to start it (the Mini App button). */
   santaPrivate: (l: Lang, open: OpenFn): View => ({ text: t(l, 'santaPrivate'), buttons: [[open(t(l, 'btnSantaOpen'))]] }),
   /** /archa */

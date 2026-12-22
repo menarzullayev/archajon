@@ -10,6 +10,7 @@ export const ru: Record<Key, string> = {
   resultAnon: 'Аноним',
   btnGuestSave: '🎄 Сохранить результат',
   guestIntro: 'Результат повиснет на ёлке друга. Сейчас спросим имя.',
+  guestIntroNamed: 'Твой результат повиснет на ёлке {name}. Сейчас спросим имя.',
   guestTitle: 'Сохраним результат',
   guestNameLabel: 'Твоё имя (видно на ёлке)',
   guestHide: 'Скрыть моё имя',

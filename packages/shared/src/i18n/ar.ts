@@ -10,6 +10,7 @@ export const ar: Record<Key, string> = {
   resultAnon: 'مجهول',
   btnGuestSave: '🎄 احفظ نتيجتي',
   guestIntro: 'ستُعلّق نتيجتك على شجرة صديقك. الآن اسمك.',
+  guestIntroNamed: 'ستُعلّق نتيجتك على شجرة {name}. الآن اسمك.',
   guestTitle: 'احفظ نتيجتك',
   guestNameLabel: 'اسمك (يظهر على الشجرة)',
   guestHide: 'أخفِ اسمي',

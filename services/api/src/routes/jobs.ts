@@ -119,7 +119,7 @@ export function registerJobs(app: Hono<AppEnv>, deps: Deps): void {
     const [j] = await sql<{ job_id: string; kind: string; state: string; created_at: Date; finished_at: Date | null; result_text: string | null; has_file: boolean; refunded: boolean }[]>`
       select * from jobs.job_status(${c.get('userId')}, ${id}::uuid)`;
     if (!j) throw new ApiError(404, 'NOT_FOUND');
-    return c.json({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, text: j.result_text, hasFile: j.has_file, refunded: j.refunded });
+    return c.json({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, text: j.result_text, hasFile: j.has_file ?? false, refunded: j.refunded });
   });
 
   // API-GAPS #16: the caller's own jobs, newest first. `cursor` is the `nextCursor` of the previous page.
@@ -129,7 +129,7 @@ export function registerJobs(app: Hono<AppEnv>, deps: Deps): void {
       select * from jobs.job_list(${c.get('userId')}, ${q.limit + 1}, ${q.cursor ?? null}::uuid)`);
     const page = rows.slice(0, q.limit);
     return c.json({
-      jobs: page.map((j) => ({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, hasFile: j.has_file, refunded: j.refunded })),
+      jobs: page.map((j) => ({ id: j.job_id, kind: j.kind, state: j.state, createdAt: j.created_at, finishedAt: j.finished_at, hasFile: j.has_file ?? false, refunded: j.refunded })),
       nextCursor: rows.length > q.limit ? page[page.length - 1]!.job_id : null,
     });
   });

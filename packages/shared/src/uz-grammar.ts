@@ -10,3 +10,8 @@ export function uzDative(name: string): string {
   const last = [...n].at(-1)?.toLowerCase();
   return joinSuffix(n, last === 'k' ? 'ka' : last === 'q' ? 'qa' : 'ga');   // a name that does not end in a Latin letter gets a hyphen (idea 45)
 }
+
+/** The Uzbek genitive ("-ning") of a person's name: Alibek -> Alibekning. Same hyphen rule as uzDative (idea 45). */
+export function uzGenitive(name: string): string {
+  return joinSuffix(name.trimEnd(), 'ning');
+}

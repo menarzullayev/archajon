@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { signGuestToken, verifyGuestToken } from '../src/guest-token.ts';
 import { call, CORRECT, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { signedHeaders } from './matrix.ts';
 
 const KEY = randomBytes(32);
 const KEY_B64 = KEY.toString('base64');
@@ -115,5 +116,18 @@ describe('guest play', () => {
     expect(script).not.toContain('innerHTML');
     const off = await makeEnv({});
     try { expect((await off.app.request(`/play/${treeId}`)).status).toBe(404); } finally { await off.close(); }
+  });
+  it('the bot reads the owner name of a token through the signed internal route; a bad, expired or foreign token and a hidden name read as none', async () => {
+    const key = Buffer.from(KEY_B64, 'base64');
+    const s = await call(env, 'POST', `/v1/guest/trees/${treeId}/score`, { headers: IP, body: { answers: CORRECT } });
+    const get = (tok: string) => call(env, 'GET', `/internal/guest-trees/${tok}`, { headers: signedHeaders('', { nowMs: env.clock.ms }) });
+    const ok = await get(s.json.token);
+    expect(ok.status).toBe(200);
+    expect(ok.json).toMatchObject({ treeId, title: 'Mening archam', ownerName: 'Owner' });
+    expect((await get(signGuestToken(key, treeId, CORRECT, Math.floor(Date.now() / 1000) - 3 * 86400))).status).toBe(404);
+    expect((await get(s.json.token.slice(0, -1) + (s.json.token.endsWith('A') ? 'B' : 'A'))).status).toBe(404);
+    expect((await call(env, 'GET', `/internal/guest-trees/${s.json.token}`)).status).toBe(401);   // no signature, no answer
+    await env.admin`insert into core.user_settings(user_id, show_name_publicly) values (1, false) on conflict (user_id) do update set show_name_publicly = false`;
+    expect((await get(s.json.token)).json).toMatchObject({ ownerName: null });
   });
 });
