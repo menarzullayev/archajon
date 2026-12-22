@@ -49,28 +49,31 @@ function tier(t: number) {
   return { y0, y1, wBot, wTop, halfAt };
 }
 
-/** Baubles inside their tier: each one's whole circle is within the triangle at its own bottom edge. */
+/** ~16 baubles on the lower half, each placed so its whole circle is inside its tier (checked against the triangle at its own
+ *  lowest point); no two closer than two radii; white at most twice, in the whole picture. Throws if a bauble would leave its tier. */
 function baubles(look: Look, seed: number): string {
   const rnd = rng(seed);
+  const plan: [number, number][] = [[1, 2], [2, 3], [3, 3], [4, 4]];   // [tier, count]; the bottom tier gets the most
   const out: string[] = [];
-  for (let t = 0; t < TIERS; t++) {
+  const placed: [number, number, number][] = [];
+  let white = 0;
+  for (const [t, count] of plan) {
     const g = tier(t);
-    for (const frac of [0.3, 0.55, 0.8]) {
-      const y = g.y0 + (g.y1 - g.y0) * frac;
-      const base = 26 + rnd() * 3;   // about 30% smaller than the first pass, with variation per bauble
-      const r = base * (0.85 + rnd() * 0.3);
-      const room = g.halfAt(y + r) - r - 8;   // the half-width left for the centre, at the bauble's lower edge
-      if (room < 0) continue;
-      const count = Math.max(1, Math.floor(room / (r * 1.7)) + 1);
-      for (let i = 0; i < count; i++) {
-        const x = count === 1 ? CX : CX - room + (2 * room * i) / (count - 1);
-        const colour = look.ornaments[Math.floor(rnd() * look.ornaments.length)]!;
-        const rr = r * (0.9 + rnd() * 0.2);
-        out.push(
-          `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr.toFixed(1)}" fill="${colour}"/>`
-          + `<circle cx="${(x - rr * 0.32).toFixed(1)}" cy="${(y - rr * 0.32).toFixed(1)}" r="${(rr * 0.28).toFixed(1)}" fill="#ffffff" opacity="0.55"/>`,
-        );
-      }
+    const y = g.y0 + (g.y1 - g.y0) * 0.6;
+    const r = 21 + rnd() * 4;
+    const room = g.halfAt(y + r) - r - 6;
+    const fracs = count === 2 ? [-0.5, 0.5] : count === 3 ? [-0.6, 0, 0.6] : [-0.75, -0.25, 0.25, 0.75];
+    for (const k of fracs) {
+      const x = CX + room * k;
+      if (Math.abs(x - CX) + r + 6 > g.halfAt(y + r)) throw new Error(`bauble leaves tier ${t}`);
+      for (const [px, py, pr] of placed) if (Math.hypot(px - x, py - y) < pr + r + 14) throw new Error('baubles touch');
+      placed.push([x, y, r]);
+      let colour = look.ornaments[Math.floor(rnd() * look.ornaments.length)]!;
+      if (colour === '#ffffff') { if (white >= 2) colour = look.ornaments[0]!; else white++; }
+      out.push(
+        `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${colour}"/>`
+        + `<circle cx="${(x - r * 0.32).toFixed(1)}" cy="${(y - r * 0.32).toFixed(1)}" r="${(r * 0.27).toFixed(1)}" fill="#ffffff" opacity="0.55"/>`,
+      );
     }
   }
   return out.join('\n');
@@ -98,8 +101,11 @@ function tierShapes(look: Look): { defs: string; body: string } {
       `<clipPath id="c${look.id}${t}"><polygon points="${pts}"/></clipPath>`,
     );
     body.push(`<polygon points="${pts}" fill="url(#n${look.id}${t})"/>`);
-    // snow on the tier's lower edge, clipped to the tier so it never leaves the silhouette
-    body.push(`<rect x="${CX - g.wBot}" y="${g.y1 - 22}" width="${g.wBot * 2}" height="22" fill="#ffffff" opacity="0.9" clip-path="url(#c${look.id}${t})"/>`);
+    // a thin wavy snow cap along the tier's lower edge, clipped to the tier so it never leaves the silhouette
+    const pts2 = [];
+    for (let x = -g.wBot; x <= g.wBot; x += 12) pts2.push(`${(CX + x).toFixed(1)},${(g.y1 - 9 + 2.5 * Math.sin(x / 13)).toFixed(1)}`);
+    for (let x = g.wBot; x >= -g.wBot; x -= 12) pts2.push(`${(CX + x).toFixed(1)},${(g.y1 - 2 + 2.5 * Math.sin(x / 13)).toFixed(1)}`);
+    body.push(`<polygon points="${pts2.join(' ')}" fill="#ffffff" opacity="0.92" clip-path="url(#c${look.id}${t})"/>`);
   }
   return { defs: defs.join('\n'), body: body.join('\n') };
 }
@@ -108,7 +114,7 @@ function svgFor(look: Look): string {
   const shapes = tierShapes(look);
   const bottom = tier(TIERS - 1);
   // trunk: its top sits inside the bottom tier, its foot below the tree (it meets the tier, not a tab under it)
-  const trunk = `<rect x="${CX - 24}" y="${bottom.y1 - 40}" width="48" height="110" rx="8" fill="${look.trunk}"/>`;
+  const trunk = `<rect x="${CX - 24}" y="${bottom.y1 - 40}" width="48" height="100" rx="8" fill="${look.trunk}"/>`;
   // star: a five-point star at the top
   const s = 58, cx = CX, cy = TOP - 18;
   const star: string[] = [];
@@ -131,8 +137,8 @@ ${trunk}
 ${shapes.body}
 ${baubles(look, 11)}
 <polygon points="${star.join(' ')}" fill="${look.star}"/>
-<ellipse cx="${CX}" cy="1262" rx="${HALF * 1.15}" ry="30" fill="${look.ground}"/>
-<text x="${CX}" y="1322" text-anchor="middle" font-family="monospace" font-size="40" letter-spacing="10" fill="${look.brand}">ARCHAJON</text>
+<ellipse cx="${CX}" cy="1250" rx="${HALF * 1.15}" ry="26" fill="${look.ground}"/>
+<text x="${CX}" y="1334" text-anchor="middle" font-family="monospace" font-size="40" letter-spacing="10" fill="${look.brand}">ARCHAJON</text>
 </svg>`;
 }
 
