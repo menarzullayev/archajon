@@ -42,7 +42,7 @@ test('create flow: topic, 10 questions, resume after reload, name, tree appears 
   await page.getByRole('radio', { name: 'd' }).click();
   await page.getByRole('button', { name: 'Tayyor, tekshiruvga qaytish' }).click();
   await expect(page.locator('[data-name="create.review-item-answer"]').nth(3)).toHaveText('d');
-  await expect(page.getByLabel('Archa nomi')).toHaveValue('Anvar archasi'); // a ready name: the tree is one tap away
+  await expect(page.getByLabel('Archa nomi')).toHaveValue('Anvarning archasi'); // a ready name: the tree is one tap away
   await page.getByLabel('Archa nomi').fill('');
   await expect(page.getByRole('button', { name: 'Archani yaratish' })).toBeDisabled();
   await page.getByLabel('Archa nomi').fill('Anvarning archasi');
