@@ -311,6 +311,7 @@ export const botKk: Record<BotKey, string> = {
   botPreparedBtn: '🎄 Шыршаны ашу',
   botPreparedText: '🎄 {name} шыршасын дайындады! Аш та, өзің де ойна.',
   botPreparedTextAnon: '🎄 Жаңа шырша дайын! Аш та, өзің де ойна.',
+  botElonExpired: 'Бұл сұрау ескірді. /elon-ды қайта жаз.',
 };
 
 export const botPluralsKk: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

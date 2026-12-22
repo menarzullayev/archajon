@@ -311,6 +311,7 @@ export const botTg: Record<BotKey, string> = {
   botPreparedBtn: '🎄 Кушодани арча',
   botPreparedText: '🎄 {name} арчаашро тайёр кард! Кушоед ва худатон ҳам бозӣ кунед.',
   botPreparedTextAnon: '🎄 Арчаи нав тайёр аст! Кушоед ва худатон ҳам бозӣ кунед.',
+  botElonExpired: 'Ин дархост кӯҳна шуд. /elon-ро аз нав нависед.',
 };
 
 export const botPluralsTg: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

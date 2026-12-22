@@ -14,8 +14,8 @@ export function pgState(sql: Sql): StatePort {
       await sql`insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('picture', ${fileId}::text)) on conflict (user_id) do update set data = jsonb_set(coalesce(bot.user_state.data, '{}'::jsonb), '{picture}', to_jsonb(${fileId}::text))`;
     },
     async elonGet(userId, chatId) {
-      const [r] = await sql<{ is_on: boolean | null; tree: string | null }[]>`select (data -> 'elon' -> ${String(chatId)} ->> 'on')::boolean as is_on, data -> 'elon' -> ${String(chatId)} ->> 'tree' as tree from bot.user_state where user_id = ${userId}`;
-      return { on: r?.is_on === true, tree: r?.tree ?? null };
+      const [r] = await sql<{ is_on: boolean | null; tree: string | null; gen: number | null }[]>`select (data -> 'elon' -> ${String(chatId)} ->> 'on')::boolean as is_on, data -> 'elon' -> ${String(chatId)} ->> 'tree' as tree, (data -> 'elon' -> ${String(chatId)} ->> 'gen')::int as gen from bot.user_state where user_id = ${userId}`;
+      return { on: r?.is_on === true, tree: r?.tree ?? null, gen: r?.gen ?? 0 };
     },
     async elonSet(userId, chatId, patch) {
       await sql`insert into bot.user_state(user_id, data) values (${userId}, jsonb_build_object('elon', jsonb_build_object(${String(chatId)}::text, ${sql.json(patch as never)}))) on conflict (user_id) do update set data = jsonb_set(coalesce(bot.user_state.data, '{}'::jsonb), '{elon}', coalesce(bot.user_state.data -> 'elon', '{}'::jsonb) || jsonb_build_object(${String(chatId)}::text, coalesce(bot.user_state.data -> 'elon' -> ${String(chatId)}, '{}'::jsonb) || ${sql.json(patch as never)}), true)`;
@@ -47,11 +47,11 @@ export function memoryState(now: () => number = Date.now): StatePort {
   const users = new Map<number, { lang: Lang | null; notifyOff: boolean }>();
   const hits = new Map<string, { start: number; n: number }>();
   const pictures = new Map<number, string>();
-  const elon = new Map<string, { on: boolean; tree: string | null }>();
+  const elon = new Map<string, { on: boolean; tree: string | null; gen: number }>();
   return {
     async setPicture(id, fileId) { pictures.set(id, fileId); },
-    async elonGet(id, chatId) { return elon.get(id + ':' + chatId) ?? { on: false, tree: null }; },
-    async elonSet(id, chatId, patch) { const k = id + ':' + chatId; elon.set(k, { ...(elon.get(k) ?? { on: false, tree: null }), ...patch } as { on: boolean; tree: string | null }); },
+    async elonGet(id, chatId) { return elon.get(id + ':' + chatId) ?? { on: false, tree: null, gen: 0 }; },
+    async elonSet(id, chatId, patch) { const k = id + ':' + chatId; elon.set(k, { ...(elon.get(k) ?? { on: false, tree: null, gen: 0 }), ...patch } as { on: boolean; tree: string | null; gen: number }); },
     async pictureOf(id) { return pictures.get(id) ?? null; },
     async get(id) { return { ...(users.get(id) ?? { lang: null, notifyOff: false }) }; },
     async setLang(id, lang) { users.set(id, { ...(users.get(id) ?? { lang: null, notifyOff: false }), lang }); },
