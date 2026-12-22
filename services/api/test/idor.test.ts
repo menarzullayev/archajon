@@ -47,7 +47,7 @@ beforeEach(async () => {
 /** Operations that take an id and are open to ANY signed-in user on purpose: what they return must still be free of private data. */
 let compatId = '';
 // Moslik testi: an open invite is joinable by whoever holds its link (by design); the rest of the test is for its two people only
-const PUBLIC_BY_DESIGN = new Set(['get /v1/guest/trees/:id', 'post /v1/guest/trees/:id/score', 'get /v1/trees/:id','get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments', 'post /v1/compat/:id/join', 'get /v1/trees/:id/share-card/:kind', 'post /v1/trees/:id/share-card/:kind/shared', 'post /v1/compat/:id/join']);
+const PUBLIC_BY_DESIGN = new Set(['get /v1/trees/by-number/:id', 'get /v1/guest/trees/:id', 'post /v1/guest/trees/:id/score', 'get /v1/trees/:id','get /v1/trees/:id/quiz', 'post /v1/trees/:id/guess', 'post /v1/trees/:id/letters', 'get /v1/trees/:id/ornaments', 'post /v1/compat/:id/join', 'get /v1/trees/:id/share-card/:kind', 'post /v1/trees/:id/share-card/:kind/shared', 'post /v1/compat/:id/join']);
 /** Operations that never take a session, only the bot's HMAC: covered by the signature matrix in security.test.ts. */
 const HMAC_ONLY = new Set(OPS.filter((o) => o.auth === 'hmac').map(opKey));
 
@@ -67,6 +67,8 @@ const MATRIX: Record<string, Attempt> = {
   'put /v1/trees/:id/ornament': { ...forbidden('NOT_GUESSED'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/ornament`, { token: b, body: { slot: 1, branch: 1, color: '#e53935' } }) },
   'delete /v1/trees/:id/ornament': { status: 200, run: async () => { await env.admin`insert into core.tree_ornaments(tree_id, guess_id, slot, branch, color) values (${treeId}, ${guessId}, 30, 1, '#e53935') on conflict do nothing`; return call(env, 'DELETE', `/v1/trees/${treeId}/ornament`, { token: b }); },
     after: async () => { expect((await env.admin`select count(*)::int as n from core.tree_ornaments where guess_id = ${guessId}`)[0]!.n).toBe(1); await env.admin`delete from core.tree_ornaments where guess_id = ${guessId}`; } },
+  'put /v1/trees/:id/find-number': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/find-number`, { token: b, body: { on: true } }),
+  },
   'put /v1/trees/:id/visibility': { ...forbidden('NOT_OWNER'), run: () => call(env, 'PUT', `/v1/trees/${treeId}/visibility`, { token: b, body: { visibility: 'closed' } }),
     after: async () => expect((await env.admin`select visibility from core.trees where id = ${treeId}`)[0]!.visibility).toBe('link') },
   'delete /v1/trees/:id': { ...forbidden('FORBIDDEN'), run: () => call(env, 'DELETE', `/v1/trees/${treeId}`, { token: b }),

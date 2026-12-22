@@ -168,6 +168,8 @@ export async function makeEnv(overrides: Record<string, string> = {}, extra: { d
 export async function reset(env: Env): Promise<void> {
   await env.admin`truncate core.users, core.questions, core.outbox, core.groups, core.marathons, core.content_restrictions restart identity cascade`;
   await env.admin`truncate core.admin_view_log, core.admin_pending, core.admin_broadcasts, bot.broadcasts, bot.broadcast_deliveries, core.audit_log, core.notifications, core.rate_limit_counters, core.user_sources, core.source_purchases, core.app_news, ops.incidents, ops.incident_events`;
+  // idea 37/13 and the guest tokens: their tables are per test database too (the guest one was never cleared: a file that ran after another saw its rows)
+  await env.admin`truncate core.guest_tokens_used`;
   // decision 94: the worker reports every AI kind as available (tests of a missing key set one to false themselves)
   await env.admin`insert into jobs.kind_availability(kind, available) values ('poem', true), ('ai_image', true), ('ai_video', true), ('greeting_video', true) on conflict (kind) do update set available = excluded.available`;
   env.ledger.calls = [];

@@ -103,5 +103,7 @@
  "0105_marathon_units_and_lateral_balance.sql": "44059f7556e22aeaeca79cc8580dea0ca3c351967fb16406a16aedb8841d11cd",
  "0110_push_tree_topic.sql": "40eb8283db67c1e007d665637f81c1bc2dc052af688837db6cb17ccf975ad1ff",
  "0111_push_cap_friend_answers.sql": "7a11b82a9ac88796fb18c1207ffe4a1686c056311fe13fdd2dbbc32496da83b6",
- "0112_greeting_look_push.sql": "722d4d097378c1814b1ddf8a548591f2de9ca181d709434c9907a32a221474b6"
+ "0112_greeting_look_push.sql": "722d4d097378c1814b1ddf8a548591f2de9ca181d709434c9907a32a221474b6",
+ "0094_greeting_look_off.sql": "e7a12598e06720f336e091ee398af73a89de5c8887fe1f63b3d6f233b27cbc9c",
+ "0113_tree_find_number.sql": "49ff549688413259809220aabca928e201463557d666b086bb09ef051d5fd9c4"
 }
