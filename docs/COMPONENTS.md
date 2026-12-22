@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 722 |
+| text | 726 |
 | image | 73 |
 | bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1471** |
+| **total** | **1475** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1234,6 +1234,10 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.workshop-row` | button | apps/miniapp/src/screens/Account.tsx | uiWorkshopTitle |
 | `share.channel-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareChannel |
 | `share.copy-button` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiCopyLink |
+| `share.guide-intro` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideIntro |
+| `share.guide-section` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
+| `share.guide-title` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
+| `share.guide-{id}` | text | apps/miniapp/src/ui/ShareSheet.tsx |  |
 | `share.image-hint` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiShareImageHint |
 | `share.image-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareImage |
 | `share.link-input` | input | apps/miniapp/src/ui/ShareSheet.tsx | uiCopyLink |
