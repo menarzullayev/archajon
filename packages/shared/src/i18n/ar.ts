@@ -687,6 +687,7 @@ export const ar: Record<UiKey, string> = {
   uiShareVideo: 'فيديو',
   uiGuideTitle: 'كيف تضعها في القصة',
   uiGuideIntro: 'الصورة والرابط جاهزان. ضعهما في تطبيقك هكذا:',
+  uiGuideNumber: 'رقم شجرتي: {n}',
   uiGuideIg1: 'اضغط «+» للقصة واختر الصورة.',
   uiGuideIg2: 'أضف ملصق «الرابط» والصق رابط الشجرة.',
   uiGuideIg3: 'انشر القصة: يفتح أصدقاؤك الرابط.',

@@ -687,6 +687,7 @@ export const tr: Record<UiKey, string> = {
   uiShareVideo: 'Video kart',
   uiGuideTitle: 'Hikayeye koyma rehberi',
   uiGuideIntro: 'Resim ve bağlantı hazır. Uygulamanda şöyle ekle:',
+  uiGuideNumber: 'Ağacımın numarası: {n}',
   uiGuideIg1: 'Hikaye için (+) düğmesine bas ve resmi seç.',
   uiGuideIg2: '«Bağlantı» çıkartmasını ekle ve ağaç bağlantısını yapıştır.',
   uiGuideIg3: 'Hikayeyi paylaş: arkadaşların bağlantıyla açar.',

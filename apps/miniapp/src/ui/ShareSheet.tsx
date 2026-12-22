@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 import { STORY_PLATFORMS } from '../flows/storyGuide.ts';
 import { api } from '../api/index.ts';
+import { useMyTree } from '../api/hooks.ts';
 import { unwrap } from '../api/client.ts';
 import { canShareStory, copyText, saveImage, sharePrepared, shareToChannel, shareToChat, shareToGreeting, shareToStory, shareToVideo, treeLink } from '../flows/share.ts';
 import { Button } from './Button.tsx';
@@ -22,6 +23,9 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
   useEffect(() => () => { if (picture) URL.revokeObjectURL(picture); }, [picture]);
   // idea 12: the owner's prepared message is fetched when the sheet opens, so the tap calls Telegram's share at once
   const [prepared, setPrepared] = useState<string | null>(null);
+  // idea 32: the archa number goes into the story guide only when the owner has switched it on (findNumber set)
+  const mine = useMyTree(true).data;
+  const number = mine && mine.id === treeId ? mine.findNumber : null;
   useEffect(() => {
     if (!link) return;
     let live = true;
@@ -91,6 +95,7 @@ export function ShareSheet({ treeId, ownerName, title, quiet = false }: { treeId
       <section data-name="share.guide-section" aria-label={t('uiGuideTitle')} className="flex flex-col gap-3 rounded-(--radius-base) border border-line bg-surface p-3">
         <h3 data-name="share.guide-title" className="m-0 font-heading text-base font-bold">{t('uiGuideTitle')}</h3>
         <p data-name="share.guide-intro" className="m-0 text-sm text-muted">{t('uiGuideIntro')}</p>
+        {number ? <p data-name="share.guide-number" className="m-0 text-sm font-semibold">{t('uiGuideNumber', { n: number })}</p> : null}
         {STORY_PLATFORMS.map((p) => (
           <div key={p.id} data-name={`share.guide-${p.id}`} className="flex flex-col gap-1">
             <p className="m-0 text-sm font-semibold">{p.name}</p>
