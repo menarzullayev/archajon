@@ -1,6 +1,7 @@
 // Idea 49: a second round after 3 friends answered; the links answer the current round; the one-guess-per-person rule stays per tree.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { CORRECT, call, guessBody, makeEnv, mkTree, mkUser, reset, seedQuestions, type Env } from './helpers.ts';
+import { internalCall } from './matrix.ts';
 
 let env: Env;
 beforeAll(async () => { env = await makeEnv(); });
@@ -90,5 +91,20 @@ describe('a second round (idea 49)', () => {
     const other = await mkUser(env, 8, 'Other');
     expect((await newRound({ questions: customRound('a') }, other)).status).toBe(403);
     expect((await call(env, 'PUT', `/v1/trees/${origin}/round`, { token: owner, body: { round: 7 } })).status).toBe(404);
+  });
+});
+
+// the side effects of rounds: the trees list and the /start totals count a series once; a friend is one person
+describe('a series is one tree for the lists and the totals (idea 49)', () => {
+  it('Archalarim lists the series once, with the current round\'s answers; the /start totals count the series once and each friend once', async () => {
+    const friends = await threeFriends();
+    await newRound({ questions: customRound('a') });
+    // the first friend also answers round 2: one person still
+    expect((await guessOn(origin, friends[0]!)).status).toBe(201);
+    const mine = await call(env, 'GET', '/v1/me/trees', { token: owner });
+    expect(mine.json.trees).toHaveLength(1);
+    expect(mine.json.trees[0]).toMatchObject({ id: origin, guessCount: 1, current: true });
+    const totals = await internalCall(env, 'GET', '/internal/users/1/tree');
+    expect(totals.json).toMatchObject({ trees: 1, friends: 3 });
   });
 });

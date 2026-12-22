@@ -271,8 +271,10 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
   app.get('/v1/me/trees', async (c) => {
     const uid = c.get('userId');
     const rows = await sql<{ id: string; title: string; topic: string; level: string; visibility: string; created_at: Date; n: number; current: boolean }[]>`
-      select t.id, t.title, t.topic, t.level, t.visibility, t.created_at, (case when core.synthetic_visible() then t.guess_count else t.real_guess_count end)::int as n, t.id = core.current_tree(${uid}) as current
-      from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null order by t.created_at, t.id`;
+      select t.id, t.title, t.topic, t.level, t.visibility, t.created_at,
+        (select case when core.synthetic_visible() then r.guess_count else r.real_guess_count end from core.trees r where r.id = coalesce((select current_id from core.tree_series where origin_id = t.id), t.id))::int as n,
+        (t.id = core.current_tree(${uid}) or coalesce((select current_id from core.tree_series where origin_id = t.id), t.id) = core.current_tree(${uid})) as current
+      from core.trees t where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null and t.series_id is null order by t.created_at, t.id`;
     return c.json({ trees: rows.map((t) => ({ id: t.id, title: t.title, topic: t.topic, level: t.level, visibility: t.visibility, guessCount: t.n, createdAt: t.created_at, current: t.current })) });
   });
 

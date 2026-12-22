@@ -80,7 +80,7 @@ export function registerInternal(app: Hono<AppEnv>, deps: Deps): void {
       select display_name, name_hidden, score::int as score, jsonb_array_length(answers)::int as total from core.guesses where tree_id = ${t.id} and deleted_at is null and (core.synthetic_visible() or guesser_id < 9000000000000) order by score desc, created_at, id limit 1`;
     // idea 43: with several trees /start also gives the totals (one friend counted once)
     const [all] = await sql<{ trees: number; friends: number }[]>`
-      select count(distinct t.id)::int as trees, count(distinct g.guesser_id)::int as friends from core.trees t
+      select count(distinct coalesce(t.series_id, t.id))::int as trees, count(distinct g.guesser_id)::int as friends from core.trees t
       left join core.guesses g on g.tree_id = t.id and g.deleted_at is null and (core.synthetic_visible() or g.guesser_id < 9000000000000)
       where t.owner_id = ${uid} and t.kind = 'personal' and t.deleted_at is null`;
     return c.json({ ...summary(t), top: top ? { name: top.name_hidden ? null : top.display_name, score: top.score, total: top.total } : null, next: nextLevelFor(t.n), trees: all!.trees, friends: all!.friends });
