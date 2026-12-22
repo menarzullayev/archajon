@@ -405,6 +405,7 @@ export function createBot(d: BotDeps): Bot {
     const arg = String(ctx.match ?? '').trim();
     if (isPrivate(ctx) && arg === 'paysupport') return paysupportHandler(ctx);
     if (isPrivate(ctx) && arg === 'feedback') return feedbackHandler(ctx);
+    if (isPrivate(ctx) && arg === 'tabrik') return lettersUi.greeting(ctx);   // idea 15: the share sheet's Tabriknoma tile
     if (arg === GROUP_GAME_PAYLOAD) {   // ?startgroup=qorbobo (in the group) and ?start=qorbobo (an old group message's button, in the bot chat)
       if (inGroup(ctx)) return openGame(ctx);
       if (isPrivate(ctx)) return say(ctx, views.qorbobo(l, botLink, true));

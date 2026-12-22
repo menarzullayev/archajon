@@ -201,7 +201,7 @@ export function sealedView(l: Lang, opensAt: string | Date, zone: string | null,
 const numberOf = (all: { id: number }[], id: number): number => all.findIndex((x) => x.id === id) + 1;
 
 /** Wires the box into the bot; returns the entry point for /maktub and the menu button (`edit`: rewrite the pressed message instead of sending a new one). */
-export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context, edit: boolean) => Promise<void>; claim: (ctx: Context, code: string) => Promise<void> } {
+export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context, edit: boolean) => Promise<void>; claim: (ctx: Context, code: string) => Promise<void>; greeting: (ctx: Context) => Promise<void> } {
   const uidOf = (ctx: Context): number => ctx.from!.id;
   const zone = (ctx: Context) => d.zoneOf(ctx).catch(() => null);
 
@@ -236,6 +236,14 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   const GATE_CODES = ['CONSENT_REQUIRED', 'AGE_REQUIRED', 'AGE_RESTRICTED'];
   /** The first step of the gate for this person, or null when nothing is missing. */
   const gateFor = async (ctx: Context, arg: string): Promise<View | null> => gateView(d.langOf(ctx), await d.api.gate(uidOf(ctx), profileOf(ctx)), arg);
+  /** idea 15: the deep link ?start=tabrik: the kind picker as a new message (the same gate and screen as the tb:k button) */
+  const greeting = async (ctx: Context) => {
+    const l = d.langOf(ctx);
+    const cancel: Button[] = [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }];
+    const gv = await gateFor(ctx, 'gr');
+    if (gv) return show(ctx, gv, false);
+    await show(ctx, { text: t(l, 'grKindAsk'), buttons: [...kindButtons(l), cancel] }, false);
+  };
   const linkList = async (ctx: Context, page: number, toast?: string) => {
     const l = d.langOf(ctx);
     await show(ctx, linkListView(l, await d.api.linkList(uidOf(ctx)), await zone(ctx), page, d.botLink));
@@ -656,5 +664,5 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     await d.reply(ctx, pv.text, pv.buttons);
   });
 
-  return { open: home, claim };
+  return { open: home, claim, greeting };
 }

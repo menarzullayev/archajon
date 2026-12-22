@@ -16,7 +16,7 @@ export function shareToChannel(link: string, text: string): ShareResult {
   try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
 }
 /** idea 15: the greeting entry (Mini App startapp=letters, the greeting writer). Pure, so it can be tested. */
-export const greetingLink = (bot: string = BOT_USERNAME): string | null => (bot ? `https://t.me/${bot}?startapp=letters` : null);
+export const greetingLink = (bot: string = BOT_USERNAME): string | null => (bot ? `https://t.me/${bot}?start=tabrik` : null);
 /** Opens the greeting flow; 'unavailable' when there is no bot username or no way to open a link. */
 export function shareToGreeting(): ShareResult {
   const url = greetingLink();
