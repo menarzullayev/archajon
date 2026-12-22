@@ -687,6 +687,7 @@ export const uz = {
   uiShareVideo: 'Video',
   uiGuideTitle: "Hikoyaga qo'yish qo'llanmasi",
   uiGuideIntro: "Rasm va havola tayyor. Ilovangda shunday qo'y:",
+  uiGuideNumber: 'Archa raqamim: {n}',
   uiGuideIg1: 'Hikoya uchun (+) tugmasini bos va rasmni tanla.',
   uiGuideIg2: "«Havola» stikerini qo'sh va archa havolasini joyla.",
   uiGuideIg3: "Hikoyani joyla: do'stlaring havola orqali ochadi.",

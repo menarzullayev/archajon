@@ -687,6 +687,7 @@ export const en: Record<UiKey, string> = {
   uiShareVideo: 'Video card',
   uiGuideTitle: 'How to post it to a story',
   uiGuideIntro: 'The picture and the link are ready. Post them in your app like this:',
+  uiGuideNumber: 'My tree number: {n}',
   uiGuideIg1: 'Tap + for a story and pick the picture.',
   uiGuideIg2: 'Add a Link sticker and paste the tree link.',
   uiGuideIg3: 'Share the story: friends open the tree from the link.',

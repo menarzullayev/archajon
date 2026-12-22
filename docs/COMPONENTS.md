@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 726 |
+| text | 727 |
 | image | 73 |
 | bot-command | 21 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1477** |
+| **total** | **1478** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1236,6 +1236,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `share.copy-button` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiCopyLink |
 | `share.greeting-tile` | button | apps/miniapp/src/ui/ShareSheet.tsx | uiShareGreeting |
 | `share.guide-intro` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideIntro |
+| `share.guide-number` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideNumber |
 | `share.guide-section` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
 | `share.guide-title` | text | apps/miniapp/src/ui/ShareSheet.tsx | uiGuideTitle |
 | `share.guide-{id}` | text | apps/miniapp/src/ui/ShareSheet.tsx |  |
