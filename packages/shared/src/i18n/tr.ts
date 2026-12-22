@@ -11,6 +11,8 @@ export const tr: Record<Key, string> = {
   btnGuestSave: '🎄 Sonucumu kaydet',
   guestIntro: 'Sonucun arkadaşının ağacına asılacak. Şimdi adını soracağız.',
   guestIntroNamed: 'Sonucun {name} ağacına asılacak. Şimdi adını soracağız.',
+  resultCount: '{n} arkadaş',
+  resultEmpty: 'Henüz kimse cevap vermedi',
   btnGuestOpen: '🎄 Ağaca git',
   uiFriendsTitle: 'Arkadaşlarımın ağaçları',
   uiFriendsHint: 'Cevapladığın ağaçlar ve ağacını cevaplayanlar.',

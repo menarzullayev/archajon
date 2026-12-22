@@ -11,6 +11,8 @@ export const ru: Record<Key, string> = {
   btnGuestSave: '🎄 Сохранить результат',
   guestIntro: 'Результат повиснет на ёлке друга. Сейчас спросим имя.',
   guestIntroNamed: 'Твой результат повиснет на ёлке {name}. Сейчас спросим имя.',
+  resultCount: '{n} друзей',
+  resultEmpty: 'Пока никто не ответил',
   btnGuestOpen: '🎄 Открыть ёлку',
   uiFriendsTitle: 'Archa друзей',
   uiFriendsHint: 'Ёлки, в которые ты играл, и те, кто играл в твою.',
