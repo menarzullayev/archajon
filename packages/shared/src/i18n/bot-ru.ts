@@ -309,6 +309,11 @@ export const botRu: Record<BotKey, string> = {
   botEachDone: 'Теперь каждый ответ друга приходит отдельно.',
   botTreeTopic: '🌲 Ёлка: {topic}',
   botElonOff: '🔕 Объявления в этой группе выключены. Чтобы снова включить, напиши /elon.',
+  botPreparedTitle: 'Поделиться ёлкой',
+  botPreparedDesc: 'Отправится со ссылкой на ёлку',
+  botPreparedBtn: '🎄 Открыть ёлку',
+  botPreparedText: '🎄 {name} создал(а) ёлку! Открой и сыграй сам.',
+  botPreparedTextAnon: '🎄 Новая ёлка готова! Открой и сыграй сам.',
 };
 
 export const botPluralsRu: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

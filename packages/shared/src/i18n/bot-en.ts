@@ -309,6 +309,11 @@ export const botEn: Record<BotKey, string> = {
   botEachDone: 'Each friend answer now comes on its own.',
   botTreeTopic: '🌲 Tree: {topic}',
   botElonOff: '🔕 Announcements are off in this group. Send /elon to turn them on again.',
+  botPreparedTitle: 'Share the tree',
+  botPreparedDesc: 'Sent with the tree link',
+  botPreparedBtn: '🎄 Open the tree',
+  botPreparedText: '🎄 {name} finished a tree! Open it and play too.',
+  botPreparedTextAnon: '🎄 A new tree is ready! Open it and play too.',
 };
 
 export const botPluralsEn: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

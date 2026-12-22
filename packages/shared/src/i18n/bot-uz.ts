@@ -309,6 +309,11 @@ export const botUz = {
   botEachDone: "Endi har bir do'st javobi alohida keladi.",
   botTreeTopic: '🌲 Archa: {topic}',
   botElonOff: "🔕 E'lon bu guruhda o'chirildi. Yana yoqish uchun /elon yoz.",
+  botPreparedTitle: 'Archani ulashish',
+  botPreparedDesc: 'Archa havolasi bilan yuboriladi',
+  botPreparedBtn: '🎄 Archani ochish',
+  botPreparedText: "🎄 {name} archasini tayyorladi! Ochib, sen ham o'yna.",
+  botPreparedTextAnon: "🎄 Yangi archa tayyor! Ochib, sen ham o'yna.",
 };
 
 export type BotKey = keyof typeof botUz;

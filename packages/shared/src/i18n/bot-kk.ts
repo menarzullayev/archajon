@@ -306,6 +306,11 @@ export const botKk: Record<BotKey, string> = {
   botEachDone: 'Енді әр достың жауабы бөлек келеді.',
   botTreeTopic: '🌲 Шырша: {topic}',
   botElonOff: '🔕 Бұл топта хабарлау өшірілді. Қайта қосу үшін /elon жаз.',
+  botPreparedTitle: 'Шыршаны бөлісу',
+  botPreparedDesc: 'Шырша сілтемесімен жіберіледі',
+  botPreparedBtn: '🎄 Шыршаны ашу',
+  botPreparedText: '🎄 {name} шыршасын дайындады! Аш та, өзің де ойна.',
+  botPreparedTextAnon: '🎄 Жаңа шырша дайын! Аш та, өзің де ойна.',
 };
 
 export const botPluralsKk: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

@@ -99,6 +99,14 @@ describe('response contract', () => {
     await hit('post', '/internal/find-number', { internal: true, body: { uid: 2, n: '100001' } });   // the bot's /raqam search
     await hit('get', '/v1/me/friends-trees', { token: guest });
     const fn = await hit('put', '/v1/trees/:id/find-number', { token: owner, path: { id: treeId }, body: { on: true } });
+    // idea 12: Telegram's savePreparedInlineMessage is answered by a stub (no network in tests); other URLs stay real
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = ((u: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => (String(u).includes('savePreparedInlineMessage')
+      ? Promise.resolve(new Response(JSON.stringify({ ok: true, result: { id: 'prepared-1', expiration_date: 1 } }), { headers: { 'content-type': 'application/json' } }))
+      : realFetch(u, init))) as typeof fetch;
+    try {
+      await hit('post', '/v1/trees/:id/prepared-share', { token: owner, path: { id: treeId }, body: { link: `https://t.me/archajon_game?startapp=tree_${treeId}` } });
+    } finally { globalThis.fetch = realFetch; }
     await hit('get', '/v1/trees/by-number/:id', { token: guest, path: { id: fn.json.findNumber as string } });
     await hit('put', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId }, body: { slot: 1, branch: 1, color: '#e53935' } });
     await hit('delete', '/v1/trees/:id/ornament', { token: guest, path: { id: treeId } });

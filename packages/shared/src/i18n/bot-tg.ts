@@ -306,6 +306,11 @@ export const botTg: Record<BotKey, string> = {
   botEachDone: 'Акнун ҳар ҷавоби дӯст алоҳида меояд.',
   botTreeTopic: '🌲 Арча: {topic}',
   botElonOff: '🔕 Эълон дар ин гурӯҳ хомӯш шуд. Барои аз нав фаъол кардан /elon нависед.',
+  botPreparedTitle: 'Ба дигарон фиристед',
+  botPreparedDesc: 'Бо пайванди арча фиристода мешавад',
+  botPreparedBtn: '🎄 Кушодани арча',
+  botPreparedText: '🎄 {name} арчаашро тайёр кард! Кушоед ва худатон ҳам бозӣ кунед.',
+  botPreparedTextAnon: '🎄 Арчаи нав тайёр аст! Кушоед ва худатон ҳам бозӣ кунед.',
 };
 
 export const botPluralsTg: Partial<Record<BotKey, Partial<Record<'zero' | 'one' | 'two' | 'few' | 'many' | 'other', string>>>> = {

@@ -1,4 +1,4 @@
-import { openInvoice, openTelegramLink, shareStory, shareURL } from '@telegram-apps/sdk';
+import { openInvoice, openTelegramLink, shareMessage, shareStory, shareURL } from '@telegram-apps/sdk';
 import { BOT_USERNAME, STORY_MEDIA_URL } from '../config.ts';
 
 /** Same shape as packages/shared links.tree. Null when the bot username is not configured at build time. */
@@ -16,6 +16,11 @@ export function shareToChannel(link: string, text: string): ShareResult {
   try { return window.open(url, '_blank', 'noopener') ? 'shared' : 'unavailable'; } catch { return 'unavailable'; }
 }
 /** Story needs a media file we host; without VITE_STORY_MEDIA_URL (or an old client) the button is hidden. */
+/** idea 12: Telegram's own share of a message the bot prepared. false = not available; a refusal after that is not shown. */
+export function sharePrepared(id: string): boolean {
+  try { if (!shareMessage.isAvailable()) return false; void shareMessage(id).catch(() => undefined); return true; } catch { return false; }
+}
+
 export const canShareStory = (): boolean => { try { return !!STORY_MEDIA_URL && shareStory.isAvailable(); } catch { return false; } };
 export function shareToStory(link: string, text: string): ShareResult {
   try { if (canShareStory()) { shareStory(STORY_MEDIA_URL, { text, widgetLink: { url: link } }); return 'shared'; } } catch { /* ignore */ }
