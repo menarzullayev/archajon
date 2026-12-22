@@ -37,6 +37,31 @@ declare u record; m_id bigint; n integer; t0 timestamptz := clock_timestamp();
 begin
   if p_lookback is null or p_lookback < 1 or p_lookback > 30 then raise exception 'AJ_BAD_LOOKBACK' using errcode = 'AJ021'; end if;
   create temp table if not exists marathon_rank_tmp (owner_id bigint, score integer, rk integer) on commit delete rows;
+  -- marathons already open (made by hand or by an earlier run) whose day has ended: closed once, as before (row locks skip what another closer holds)
+  for u in select x.id as mid, x.day, x.timezone as tz, x.kind from core.marathons x
+            where x.status = 'open' and (x.day + 1)::timestamp at time zone x.timezone <= now()
+            order by x.day, x.id for update skip locked
+  loop
+    m_id := u.mid;
+    if u.kind = 'guesses' then
+      insert into core.marathon_results(marathon_id, user_id, rank, score, reward_points)
+        select m_id, r.owner_id, r.rk, r.score, core.marathon_reward(r.rk)
+          from (select s.owner_id, s.score, (row_number() over (order by s.score desc, s.tree_created, s.tree_id))::int as rk from core.marathon_scores(u.day, u.tz) s) r
+         where r.rk <= 100;
+      get diagnostics n = row_count;
+      perform core.flag_marathon(m_id);
+    else
+      insert into core.marathon_results(marathon_id, user_id, rank, score, reward_points)
+        select m_id, r.owner_id, r.rk, r.score, core.marathon_reward(r.rk)
+          from (select s.owner_id, s.score, (row_number() over (order by s.score desc, s.first_at, s.owner_id))::int as rk from core.marathon_invite_scores(u.day, u.tz) s) r
+         where r.rk <= 100;
+      get diagnostics n = row_count;
+    end if;
+    update core.marathons set status = 'closed' where id = m_id;
+    o_marathon_id := m_id; o_day := u.day; o_timezone := u.tz; o_winners := n;
+    return next;
+  end loop;
+
   for u in
     select x.tz, x.day, x.kind, c.checked_at
       from (select z.timezone as tz, ((now() at time zone z.timezone)::date - k) as day, kd.kind
