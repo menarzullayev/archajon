@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 71 |
+| screen | 72 |
 | sheet | 20 |
-| button | 253 |
+| button | 255 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 738 |
+| text | 743 |
 | image | 73 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1493** |
+| **total** | **1501** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1081,6 +1081,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.name` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.preferences-group` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.region-row` | button | apps/miniapp/src/screens/Account.tsx | uiRegionTitle |
+| `profile.rounds-row` | button | apps/miniapp/src/screens/Account.tsx | uiRoundsTitle |
 | `profile.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.settings-row` | button | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |
 | `profile.spin-row` | button | apps/miniapp/src/screens/Account.tsx | uiSpinTitle |
@@ -1133,6 +1134,13 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `region.zone-list` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-panel` | text | apps/miniapp/src/screens/Region.tsx |  |
 | `region.zone-search-input` | input | apps/miniapp/src/screens/Region.tsx | uiSearch |
+| `rounds.error` | text | apps/miniapp/src/screens/Rounds.tsx | uiErrorTitle |
+| `rounds.hint` | text | apps/miniapp/src/screens/Rounds.tsx |  |
+| `rounds.list` | text | apps/miniapp/src/screens/Rounds.tsx |  |
+| `rounds.round-{round}` | text | apps/miniapp/src/screens/Rounds.tsx |  |
+| `rounds.screen` | screen | apps/miniapp/src/screens/Rounds.tsx |  |
+| `rounds.switch-{round}` | button | apps/miniapp/src/screens/Rounds.tsx | uiRoundSwitch |
+| `rounds.title` | text | apps/miniapp/src/screens/Rounds.tsx |  |
 | `santa.body` | text | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.budget` | input | apps/miniapp/src/screens/Santa.tsx |  |
 | `santa.code` | input | apps/miniapp/src/screens/Santa.tsx |  |
