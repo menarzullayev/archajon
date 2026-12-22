@@ -575,3 +575,13 @@ describe('/elon asks expire and die with a revoke (idea 51)', () => {
     expect(h.tg.sent.length).toBe(before + 1);
   });
 });
+
+// idea 15: the share sheet's Tabriknoma tile opens the greeting kind picker in one tap (?start=tabrik)
+describe('/start tabrik opens the greeting kinds (idea 15)', () => {
+  it('the deep link sends the kind picker as a new message, with the greeting kinds and a cancel button', async () => {
+    await h.deliver(msg('/start tabrik'));
+    expect(last().text).toBe(t('en', 'grKindAsk'));
+    expect(JSON.stringify(last().buttons)).toContain('tb:n:');
+    expect(JSON.stringify(last().buttons)).toContain('lt:x');
+  });
+});
