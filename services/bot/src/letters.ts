@@ -510,10 +510,14 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
     };
   };
   /** the look step (behind the greeting_look switch): three looks, then the when-step carries the chosen one */
-  const lookView = (l: Lang, kind: GreetingKindId) => ({
-    text: t(l, 'grLookAsk'),
-    buttons: [GREETING_LOOKS.map((look) => ({ text: t(l, `grLook_${look}`), callbackData: `tb:l:${kind}:${look}` })), [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
-  });
+  // the three looks numbered in the album's order: the question lists them, the buttons carry the same numbers
+  const lookView = (l: Lang, kind: GreetingKindId) => {
+    const names = GREETING_LOOKS.map((look) => t(l, `grLook_${look}`));
+    return {
+      text: [t(l, 'grLookAsk'), ...names.map((n, i) => `${i + 1}) ${n}`)].join('\n'),
+      buttons: [GREETING_LOOKS.map((look, i) => ({ text: `${i + 1} · ${names[i]}`, callbackData: `tb:l:${kind}:${look}` })), [{ text: t(l, 'btnLtCancel'), callbackData: 'lt:x' }]],
+    };
+  };
   /** after the text: the look step when its switch is on, else straight to the when-step (the default look). A switch that cannot be read counts as off. */
   const afterText = async (ctx: Context, l: Lang, uid: number, kind: GreetingKindId) => {
     const on = await d.api.greetingLookOn(uid).catch(() => false);
