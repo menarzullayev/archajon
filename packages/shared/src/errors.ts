@@ -1,4 +1,4 @@
-import type { Key } from './i18n/index.js';
+import type { UiKey as Key } from './i18n/index.js';
 
 /**
  * Every error code that crosses a service boundary, in one list: the `error` string of services/ledger, the `code` of
