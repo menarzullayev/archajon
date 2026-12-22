@@ -11,6 +11,8 @@ export const en: Record<Key, string> = {
   btnGuestSave: '🎄 Save my result',
   guestIntro: "Your result hangs on your friend's tree. Now your name.",
   guestIntroNamed: "Your result hangs on {name}'s tree. Now your name.",
+  resultCount: '{n} friends',
+  resultEmpty: 'No friends answered yet',
   btnGuestOpen: '🎄 Open the tree',
   uiFriendsTitle: "My friends' trees",
   uiFriendsHint: 'The trees you answered, and the people who answered yours.',

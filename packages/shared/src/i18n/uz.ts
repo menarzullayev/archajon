@@ -10,6 +10,8 @@ export const uz = {
   btnGuestSave: '🎄 Natijani saqlash',
   guestIntro: "Natijang do'stingning archasiga osiladi. Endi ismingni so'raymiz.",
   guestIntroNamed: "Natijang {name} archasiga osiladi. Endi ismingni so'raymiz.",
+  resultCount: "{n} ta do'st",
+  resultEmpty: "Hali do'stlar javob bermadi",
   btnGuestOpen: "🎄 Archaga o'tish",
   uiFriendsTitle: "Do'stlarim archalari",
   uiFriendsHint: "Sen o'ynaganlar va seni o'ynaganlar.",
