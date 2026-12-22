@@ -1,5 +1,6 @@
 import type { Sql } from 'postgres';
 import { z } from 'zod';
+import { LOAD_TEST_MIN_USER_ID, isLoadTestUser } from '@archajon/shared';
 import type { LedgerPort, PaidInput, PayQueuePort, PayQueueStats, QueuedPayment } from './ports.js';
 
 /** Backoff 5 s, 10 s, 20 s ... capped at 1 h; after 12 attempts (about 5 hours) an item is 'failed' and the owner is told. */
@@ -36,8 +37,14 @@ export function pgPayQueue(sql: Sql): PayQueuePort {
     },
     async unalerted(n) { return (await sql<Row[]>`select key, user_id, attempts, payload from bot.payment_unalerted(${n})`).map(toItem); },
     async alerted(key) { await sql`select bot.payment_alerted(${key})`; },
+    // Real people only: load-test (synthetic) rows must not move the health alerts. Same counts as bot.payment_queue_stats(), filtered.
     async stats() {
-      const [r] = await sql<{ pending: number; failed: number; oldest_pending_seconds: number | null; expired_pre_checkout_24h: number }[]>`select * from bot.payment_queue_stats()`;
+      const [r] = await sql<{ pending: number; failed: number; oldest_pending_seconds: number | null; expired_pre_checkout_24h: number }[]>`
+        select count(*) filter (where status in ('pending', 'sending'))::int as pending,
+               count(*) filter (where status = 'failed')::int as failed,
+               (extract(epoch from now() - min(created_at) filter (where status in ('pending', 'sending'))))::int as oldest_pending_seconds,
+               count(*) filter (where status = 'expired' and created_at > now() - interval '24 hours')::int as expired_pre_checkout_24h
+          from bot.pending_payments where user_id < ${LOAD_TEST_MIN_USER_ID}`;
       return { pending: r!.pending, failed: r!.failed, oldestPendingSeconds: r!.oldest_pending_seconds, expiredPreCheckout24h: r!.expired_pre_checkout_24h };
     },
   };
@@ -85,6 +92,8 @@ export function createPayWorker(o: { queue: PayQueuePort; ledger: LedgerPort; /*
   async function drain(): Promise<number> {
     let ok = 0;
     for (const it of await o.queue.claim(o.batch ?? 10)) {
+      // load-test people never reach the ledger (or any Telegram call); their rows are left as they are
+      if (isLoadTestUser(it.userId)) { log(`payment ${it.key} skipped (load-test user)`); continue; }
       try {
         if (!it.input) throw new Error('unreadable payload');
         await o.ledger.paid(it.input);
@@ -99,6 +108,7 @@ export function createPayWorker(o: { queue: PayQueuePort; ledger: LedgerPort; /*
     }
     if (o.alert) {
       for (const it of await o.queue.unalerted(10)) {
+        if (isLoadTestUser(it.userId)) continue;   // no owner incident for a load-test person
         try { await o.alert(it); await o.queue.alerted(it.key); } catch (e) { log(`owner alert for ${it.key} not sent (${e instanceof Error ? e.name : 'error'})`); }
       }
     }
