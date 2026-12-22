@@ -1,6 +1,6 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CaretDown, CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trophy } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, Coins, Database, EnvelopeSimple, FileText, Gear, Megaphone, GlobeHemisphereWest, Info, LockKey, MapPin, Palette, Question, ShieldCheck, Sparkle, Storefront, Trophy, Users } from '@phosphor-icons/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useBackButton } from '../telegram/useBackButton.ts';
@@ -74,6 +74,7 @@ export function Profile() {
           <NavRow name="profile.wallet-row" icon={Storefront} label={t('uiWalletTitle')} onClick={() => navigate('/wallet')} />
           <NavRow name="profile.ai-row" icon={Sparkle} label={t('uiAiTitle')} onClick={() => navigate('/ai')} />
           <NavRow name="profile.achievements-row" icon={Trophy} label={t('uiAchTitle')} onClick={() => navigate('/achievements')} />
+          <NavRow name="profile.friends-row" icon={Users} label={t('uiFriendsTitle')} onClick={() => navigate('/friends')} />
           <NavRow name="profile.data-row" icon={Database} label={t('uiDataTitle')} onClick={() => navigate('/data')} />
           <NavRow name="profile.help-row" icon={Question} label={t('uiHelpTitle')} onClick={() => navigate('/help')} />
           <NavRow name="profile.about-row" icon={Info} label={t('uiAboutTitle')} onClick={() => navigate('/about')} />

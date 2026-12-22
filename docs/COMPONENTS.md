@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 68 |
+| screen | 69 |
 | sheet | 20 |
-| button | 242 |
+| button | 245 |
 | link | 9 |
 | input | 57 |
 | switch | 9 |
 | tab | 1 |
-| text | 705 |
-| image | 71 |
+| text | 711 |
+| image | 73 |
 | bot-command | 19 |
 | bot-response | 87 |
 | bot-button | 145 |
-| **total** | **1433** |
+| **total** | **1445** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -625,6 +625,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `first-share.step-{icon}` | button | apps/miniapp/src/screens/home/FirstShare.tsx |  |
 | `first-share.steps-card` | text | apps/miniapp/src/screens/home/FirstShare.tsx |  |
 | `first-share.title` | text | apps/miniapp/src/screens/home/FirstShare.tsx | uiHomeEmptyTitle |
+| `friends.answered-empty` | text | apps/miniapp/src/screens/FriendsTrees.tsx | uiFriendsNone |
+| `friends.answered-empty-art` | image | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.answered-empty-text` | text | apps/miniapp/src/screens/FriendsTrees.tsx | uiFriendsNone |
+| `friends.answered-row` | button | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.hint` | text | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.played-empty` | text | apps/miniapp/src/screens/FriendsTrees.tsx | uiFriendsNone |
+| `friends.played-empty-art` | image | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.played-empty-text` | text | apps/miniapp/src/screens/FriendsTrees.tsx | uiFriendsNone |
+| `friends.played-row` | button | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.screen` | screen | apps/miniapp/src/screens/FriendsTrees.tsx |  |
+| `friends.title` | text | apps/miniapp/src/screens/FriendsTrees.tsx |  |
 | `gate.age-lock-note` | text | apps/miniapp/src/ui/GateSheet.tsx |  |
 | `gate.age-title` | text | apps/miniapp/src/ui/GateSheet.tsx | uiAgeTitle |
 | `gate.age-{v}` | input | apps/miniapp/src/ui/GateSheet.tsx |  |
@@ -1041,6 +1052,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.balance-icon` | image | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.blocked-row` | button | apps/miniapp/src/screens/Account.tsx | uiBlockedTitle |
 | `profile.data-row` | button | apps/miniapp/src/screens/Account.tsx | uiDataTitle |
+| `profile.friends-row` | button | apps/miniapp/src/screens/Account.tsx | uiFriendsTitle |
 | `profile.help-row` | button | apps/miniapp/src/screens/Account.tsx | uiHelpTitle |
 | `profile.hero` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.hint` | text | apps/miniapp/src/screens/Account.tsx |  |

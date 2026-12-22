@@ -31,6 +31,7 @@ const LinkLetterWrite = page(() => import('./screens/LinkLetter.tsx').then((m) =
 const LinkLetterMine = page(() => import('./screens/LinkLetter.tsx').then((m) => ({ default: m.LinkLetterMine })));
 const WriteLetter = page(() => import('./screens/Letters.tsx').then((m) => ({ default: m.WriteLetter })));
 const CompatList = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatList })));
+const FriendsTrees = page(() => import('./screens/FriendsTrees.tsx').then((m) => ({ default: m.FriendsTrees })));
 const CompatTest = page(() => import('./screens/Compat.tsx').then((m) => ({ default: m.CompatTest })));
 const GuestClaim = page(() => import('./screens/GuestClaim.tsx').then((m) => ({ default: m.GuestClaim })));
 const GroupSecrets = page(() => import('./screens/Secrets.tsx').then((m) => ({ default: m.GroupSecrets })));
@@ -82,6 +83,7 @@ export function App({ launch }: { launch: TelegramLaunch }) {
       { path: '/profile', element: <Profile /> },
       { path: '/region', element: <RegionPick /> },
       { path: '/achievements', element: <Achievements /> },
+      { path: '/friends', element: <FriendsTrees /> },
       { path: '/tasks', element: <Tasks /> },
       { path: '/wallet', element: <Wallet /> },
       { path: '/promo', element: <Promo /> },
