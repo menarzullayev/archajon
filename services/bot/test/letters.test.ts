@@ -546,7 +546,7 @@ describe('greeting look step (ARCHA.64 PR 1): behind the greeting_look switch', 
     await press('tb:n:friend');
     await press('tb:t:friend');
     await press('tb:x:friend:0');
-    expect(h.tg.photos.map((p) => p.caption)).toEqual([T('grLook_night'), T('grLook_real'), T('grLook_aurora')]);   // the three previews, named
+    expect(h.tg.albums.at(-1)!.map((p) => p.caption)).toEqual([T('grLook_night'), T('grLook_real'), T('grLook_aurora')]);   // the three previews, one album, named
     expect(last().text).toBe(T('grLookAsk'));
     expect(last().buttons!.flat().map((b) => (b as { callbackData: string }).callbackData)).toEqual(['tb:l:friend:night', 'tb:l:friend:real', 'tb:l:friend:aurora', 'lt:x']);
     await press('tb:l:friend:real');

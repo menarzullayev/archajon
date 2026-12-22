@@ -171,6 +171,8 @@ export interface TelegramPort {
   sendAnimation(chatId: number, animation: string, caption: string, buttons?: Button[][]): Promise<string | void>;
   /** a photo: `file:<local path>` (uploaded) or a Telegram file_id (sent again, no upload). Resolves to the file_id of the sent photo when the transport knows it. */
   sendPhoto(chatId: number, photo: string, caption: string, buttons?: Button[][]): Promise<string | void>;
+  /** several photos as one album (one message): each `photo` as in sendPhoto, its own caption. Resolves to each photo's file_id, in order. */
+  sendAlbum(chatId: number, photos: { photo: string; caption: string }[]): Promise<(string | undefined)[]>;
   answerCallbackQuery(id: string, text?: string): Promise<void>;
   /** ARCHA.56: replaces the inline buttons of a message the bot sent (an empty list removes them). */
   editButtons(chatId: number, messageId: number, buttons: Button[][]): Promise<void>;

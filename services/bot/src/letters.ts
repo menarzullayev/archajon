@@ -524,7 +524,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
   /** the three pictures of the look step, each with its name (the chat shows them before the question) */
   const previews = async (ctx: Context, l: Lang) => {
     if (!d.looks || !ctx.chat) return;
-    for (const look of GREETING_LOOKS) await d.looks.send(ctx.chat.id, look, t(l, `grLook_${look}`)).catch(() => {});
+    await d.looks.album(ctx.chat.id, GREETING_LOOKS.map((look) => ({ look, caption: t(l, `grLook_${look}`) }))).catch(() => {});
   };
   bot.callbackQuery(/^tb:/, async (ctx) => {
     const l = d.langOf(ctx);

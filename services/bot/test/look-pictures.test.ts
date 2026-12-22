@@ -41,3 +41,34 @@ describe('look pictures', () => {
   });
 });
 
+
+describe('each look sends its own asset (ARCHA.64 fix: the picture was the night one)', () => {
+  it.each(['night', 'real', 'aurora'] as const)('%s uploads its own file, then reuses its own file_id', async (look) => {
+    const { tg, sent } = fakeTg();
+    const pics = createLookPictures(tg, '/assets');
+    await pics.send(1, look, '');
+    await pics.send(1, look, '');
+    expect(sent[0]).toMatch(new RegExp(`file:.*${look}\\.png$`));
+    expect(sent[1]).toBe('FID1');
+  });
+  it('the three looks never share one file_id', async () => {
+    const { tg, sent } = fakeTg();
+    const pics = createLookPictures(tg, '/assets');
+    await pics.send(1, 'night', ''); await pics.send(1, 'real', ''); await pics.send(1, 'aurora', '');
+    expect(new Set(sent.map((p) => p.split(/[\\/]/).pop())).size).toBe(3);
+  });
+});
+
+describe('the look step sends one album of the three looks', () => {
+  it('one sendAlbum call with the three assets, in order; the second time the cached file_ids', async () => {
+    const albums: { photo: string; caption: string }[][] = [];
+    const tg = { sendAlbum: async (_c: number, photos: { photo: string; caption: string }[]) => { albums.push(photos); return photos.map((p) => (p.photo.startsWith('file:') ? `FID-${p.photo.split(/[\\/]/).pop()}` : p.photo)); } } as unknown as TelegramPort;
+    const pics = createLookPictures(tg, '/assets');
+    const items = (['night', 'real', 'aurora'] as const).map((look) => ({ look, caption: look }));
+    await pics.album(1, items);
+    await pics.album(1, items);
+    expect(albums).toHaveLength(2);
+    expect(albums[0]!.map((p) => p.photo.split(/[\\/]/).pop())).toEqual(['night.png', 'real.png', 'aurora.png']);
+    expect(albums[1]!.every((p) => p.photo.startsWith('FID-'))).toBe(true);
+  });
+});
