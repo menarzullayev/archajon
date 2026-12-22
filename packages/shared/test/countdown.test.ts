@@ -20,7 +20,7 @@ describe('countdownParts: four parts, rounded down, never negative', () => {
 describe('newYearMs: 1 January 00:00 in the person\'s zone (the zone boundary)', () => {
   it('the same instant is 31 December in New York and already 1 January in Tashkent', () => {
     const instant = at('2026-12-31T19:00:00Z');   // 00:00 on 1 Jan in Tashkent, 14:00 on 31 Dec in New York
-    expect(newYearMs('Asia/Tashkent', instant)).toBe(at('2026-12-31T19:00:00Z'));   // already passed: zeros
+    expect(newYearMs('Asia/Tashkent', instant)).toBe(at('2027-12-31T19:00:00Z'));   // the NEXT 1 Jan: 1 Jan 2028 in Tashkent
     expect(newYearMs('America/New_York', instant)).toBe(at('2027-01-01T05:00:00Z'));   // 10 hours left
     expect(countdownParts(newYearMs('America/New_York', instant), instant)).toEqual({ d: 0, h: 10, m: 0, s: 0 });
   });

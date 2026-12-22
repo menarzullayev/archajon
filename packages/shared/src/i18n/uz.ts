@@ -183,7 +183,7 @@ export const uz = {
   grLineNow: "Ochiladi: hoziroq, havolani ochishi bilan.",
   grReady: "Tabrik tayyor! 💌\n{when}\nHavolani yubor 👇",
   grEnvelope: "💌 {name}, {sender} senga maktub yozdi!",
-  grSealed: "🔒 Tabrik muhrlangan. {date} da o'zi ochiladi.",
+  grSealed: "🔒 Tabrik muhrlangan. Ochilishiga: {cd}. O'zi ochiladi.",
   grRemind: "🔔 Eslatib qo'y",
   grRemindDone: "🔔 Ochilganda senga xabar yuboraman.",
   grOpenBtn: "💌 Ochish",

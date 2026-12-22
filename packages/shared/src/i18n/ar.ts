@@ -180,7 +180,7 @@ export const ar: Record<Key, string> = {
   grLineNow: "يُفتح: الآن، فور فتح الرابط.",
   grReady: "التهنئة جاهزة! 💌\n{when}\nأرسل الرابط 👇",
   grEnvelope: "💌 {name}، لديك رسالة من {sender}!",
-  grSealed: "🔒 التهنئة مختومة. تُفتح تلقائيا في {date}.",
+  grSealed: "🔒 التهنئة مختومة. تُفتح تلقائيا بعد {cd}.",
   grRemind: "🔔 ذكّرني",
   grRemindDone: "🔔 سأرسل لك رسالة عند فتحها.",
   grOpenBtn: "💌 افتح",

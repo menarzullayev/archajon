@@ -183,7 +183,7 @@ export const en: Record<Key, string> = {
   grLineNow: "Opens: now, as soon as the link is opened.",
   grReady: "Greeting ready! 💌\n{when}\nSend the link 👇",
   grEnvelope: "💌 {name}, you have a letter from {sender}!",
-  grSealed: "🔒 The greeting is sealed. It opens by itself on {date}.",
+  grSealed: "🔒 The greeting is sealed. It opens by itself in {cd}.",
   grRemind: "🔔 Remind me",
   grRemindDone: "🔔 I will message you when it opens.",
   grOpenBtn: "💌 Open",

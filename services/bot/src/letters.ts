@@ -420,7 +420,7 @@ export function registerLetters(bot: Bot, d: LettersDeps): { open: (ctx: Context
           const mine = (await d.api.linkList(uid).catch(() => null))?.received.find((x) => x.id === r.id);
           body = `${fillNamed(t(l, 'grOpened'), { sender: g.sender })}\n\n${mine && mine.opened ? mine.body : ''}`;
         } else {
-          body += `\n\n${fillNamed(t(l, 'grSealed'), { date: dateIn(r.opensAt, z0), tz: z0 ?? DEFAULT_ZONE })}`;
+          body += `\n\n${fillNamed(t(l, 'grSealed'), { cd: countdownText(l, countdownParts(new Date(r.opensAt).getTime(), Date.now())) })}`;
         }
         await d.reply(ctx, body.trim(), [...(reminderBtn.length ? [reminderBtn] : []), [{ text: t(l, 'grAgain'), callbackData: 'tb:k' }], [d.open(ctx, t(l, 'btnCreate'))]]);
         return;

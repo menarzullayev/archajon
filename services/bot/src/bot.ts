@@ -91,7 +91,7 @@ export function roundedPlayers(n: number): number | null {
 const LEVEL_KEY = { silver: 'uiLevelSilver', gold: 'uiLevelGold', diamond: 'uiLevelDiamond' } as const satisfies Record<string, Key>;
 /** Decision 56: a tree has this many questions (the Mini App's QUESTION_COUNT). */
 const QUESTIONS_PER_TREE = 10;
-/** ARCHA.57 G3: the countdown shows from 45 days out up to 30 Dec (hidden from 31 Dec 00:00); the zone of a person without a stored one is Tashkent. */
+/** ARCHA.57 G3 (SUPERSEDED 2026-12-21 by docs/bot/STATUS.md, the four-part countdown): the day count shows from 45 days out up to 30 Dec; the zone without a stored one is Tashkent. */
 export const COUNTDOWN_MAX_DAYS = 45;
 const DAY_MS = 86_400_000;
 
@@ -216,7 +216,7 @@ export function createBot(d: BotDeps): Bot {
   /** Owner 2026-12-20: a new language on the first message swaps the banner too (its text is in that language); false = not editable. */
   const editFirst = async (ctx: Context, l: Lang, v: { text: string; buttons: Button[][]; days: number | null }): Promise<boolean> => {
     const m = ctx.callbackQuery?.message;
-    const banner = m && 'animation' in m && m.animation && d.tg.editAnimation ? d.banners?.pick(l, v.days) ?? null : null;
+    const banner = m && 'animation' in m && m.animation && d.tg.editAnimation ? d.banners?.pick(l, null) ?? null : null;
     if (m && banner) {
       try {
         const r = await d.tg.editAnimation!(m.chat.id, m.message_id, banner.animation, v.text, v.buttons);
@@ -341,7 +341,7 @@ export function createBot(d: BotDeps): Bot {
     const chatId = ctx.chat!.id;
     // the menu button left of the composer: "Make a tree" until the person has one, then "My tree", in their language; cosmetic, so a failure is ignored
     void d.tg.setMenuButton(chatId, t(l, hasTree ? 'menuButton' : 'menuButtonNew'), app()).catch(() => {});
-    const banner = d.banners?.pick(l, days) ?? null;
+    const banner = d.banners?.pick(l, null) ?? null;   // no day number on the picture: the time is in the caption
     const animation = banner?.animation ?? d.startAnimation;
     if (animation) {
       try {

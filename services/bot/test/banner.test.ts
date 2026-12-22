@@ -45,7 +45,7 @@ describe('/start sends the day\'s banner', () => {
   it('uploads the file the first time, then reuses the file_id; a failed cached send drops the id and falls back to text', async () => {
     const a = { ...U, id: uid() };
     await h.deliver(msg('/start', { from: a }));
-    expect(h.tg.animations.at(-1)!.animation).toBe(`file:${join(d, 'banner-uz-12.mp4')}`);   // Tashkent: 12 days to New Year
+    expect(h.tg.animations.at(-1)!.animation).toBe(`file:${join(d, 'banner-uz.mp4')}`);   // no day number on the picture: the time is in the caption
     const b = { ...U, id: uid() };
     await h.deliver(msg('/start', { from: b }));
     expect(h.tg.animations.at(-1)!.animation).toMatch(/^uploaded-/);
@@ -54,7 +54,7 @@ describe('/start sends the day\'s banner', () => {
     await h.deliver(msg('/start', { from: c }));
     expect(h.tg.sent.at(-1)!.chatId).toBe(c.id);   // text only
     h.tg.failAnimation = null;
-    expect(bannerStore(d).pick('uz', 12)?.cached).toBe(false);
+    expect(bannerStore(d).pick('uz', null)?.cached).toBe(false);
   });
 });
 
