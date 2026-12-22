@@ -76,6 +76,7 @@ export function Profile() {
           <NavRow name="profile.achievements-row" icon={Trophy} label={t('uiAchTitle')} onClick={() => navigate('/achievements')} />
           <NavRow name="profile.friends-row" icon={Users} label={t('uiFriendsTitle')} onClick={() => navigate('/friends')} />
           <NavRow name="profile.find-row" icon={MagnifyingGlass} label={t('uiFindTitle')} onClick={() => navigate('/find')} />
+          <NavRow name="profile.spin-row" icon={Sparkle} label={t('uiSpinTitle')} onClick={() => navigate('/spin')} />
           <NavRow name="profile.data-row" icon={Database} label={t('uiDataTitle')} onClick={() => navigate('/data')} />
           <NavRow name="profile.help-row" icon={Question} label={t('uiHelpTitle')} onClick={() => navigate('/help')} />
           <NavRow name="profile.about-row" icon={Info} label={t('uiAboutTitle')} onClick={() => navigate('/about')} />

@@ -8,19 +8,19 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 
 | kind | count |
 |---|---|
-| screen | 70 |
+| screen | 71 |
 | sheet | 20 |
-| button | 251 |
+| button | 253 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 728 |
+| text | 738 |
 | image | 73 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1480** |
+| **total** | **1493** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1083,6 +1083,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `profile.region-row` | button | apps/miniapp/src/screens/Account.tsx | uiRegionTitle |
 | `profile.screen` | screen | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.settings-row` | button | apps/miniapp/src/screens/Account.tsx | uiSettingsTitle |
+| `profile.spin-row` | button | apps/miniapp/src/screens/Account.tsx | uiSpinTitle |
 | `profile.subtitle` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.title` | text | apps/miniapp/src/screens/Account.tsx |  |
 | `profile.wallet-row` | button | apps/miniapp/src/screens/Account.tsx | uiWalletTitle |
@@ -1277,6 +1278,18 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `sound.music-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `sound.sfx-label` | text | apps/miniapp/src/screens/profile/parts.tsx | uiSfxLabel |
 | `sound.sfx-switch` | switch | apps/miniapp/src/screens/profile/parts.tsx |  |
+| `spin.button` | button | apps/miniapp/src/screens/Spin.tsx | uiSpinButton |
+| `spin.collection` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.collection-list` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.error` | text | apps/miniapp/src/screens/Spin.tsx | uiSpinNone |
+| `spin.hint` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.panel` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.pity` | text | apps/miniapp/src/screens/Spin.tsx | uiSpinPity |
+| `spin.prize-{id}` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.result` | text | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.screen` | screen | apps/miniapp/src/screens/Spin.tsx |  |
+| `spin.status` | text | apps/miniapp/src/screens/Spin.tsx | uiSpinFree |
+| `spin.title` | text | apps/miniapp/src/screens/Spin.tsx |  |
 | `splash.icon` | image | apps/miniapp/src/screens/Splash.tsx |  |
 | `splash.loading-text` | text | apps/miniapp/src/screens/Splash.tsx | uiLoading |
 | `splash.screen` | screen | apps/miniapp/src/screens/Splash.tsx | uiLoading |
