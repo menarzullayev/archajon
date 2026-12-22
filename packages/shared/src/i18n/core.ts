@@ -1,7 +1,7 @@
 // Language metadata and plurals shared by the synchronous and lazy i18n entry points; no non-Uzbek dictionary is imported here.
-import type { Key } from './uz.js';
+import type { UiKey } from './uz.js';
 
-export type { Key };
+export type { UiKey };
 export const LANGS = ['uz', 'ru', 'en', 'kk', 'tg', 'tr', 'ar'] as const;
 export type Lang = (typeof LANGS)[number];
 export const LANG_NAMES: Record<Lang, string> = { uz: "O'zbekcha", ru: 'Русский', en: 'English', kk: 'Қазақша', tg: 'Тоҷикӣ', tr: 'Türkçe', ar: 'العربية' };
@@ -24,7 +24,7 @@ export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other';
  * Texts with a count whose noun changes with the number. Arabic needs all six categories, English two and Russian three (one, few, many); Turkish, uz, kk, tg use one form after a number;
  * Russian label-style texts such as "Шаров: {n}" need no form). `other` is the dictionary text itself, so a missing category falls back to it.
  */
-export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<PluralCategory, string>>>>>> = {
+export const PLURALS: Partial<Record<Lang, Partial<Record<UiKey, Partial<Record<PluralCategory, string>>>>>> = {
   ar: {
     cdDay: { zero: 'لا أيام', one: 'يوم واحد', two: 'يومان', few: '{n} أيام', many: '{n} يومًا', other: '{n} يوم' },
     cdHour: { zero: 'لا ساعات', one: 'ساعة واحدة', two: 'ساعتان', few: '{n} ساعات', many: '{n} ساعة', other: '{n} ساعة' },
@@ -40,17 +40,6 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiAchProgress: { zero: 'وصلت إلى مرحلة {level}', one: 'مرحلة {level}: بقي صديق واحد', two: 'مرحلة {level}: بقي صديقان', few: 'مرحلة {level}: بقي {n} أصدقاء', many: 'مرحلة {level}: بقي {n} صديقًا', other: 'مرحلة {level}: بقي {n} صديق' },
     uiFeedMilestone: { zero: '✨ {who}: لا أصدقاء', one: '✨ {who}: صديق واحد', two: '✨ {who}: صديقان', few: '✨ {who}: {n} أصدقاء', many: '✨ {who}: {n} صديقًا', other: '✨ {who}: {n} صديقًا' },
     uiFeedMilestoneFrom: { zero: '✨ {who}: لا أصدقاء · {region}', one: '✨ {who}: صديق واحد · {region}', two: '✨ {who}: صديقان · {region}', few: '✨ {who}: {n} أصدقاء · {region}', many: '✨ {who}: {n} صديقًا · {region}', other: '✨ {who}: {n} صديقًا · {region}' },
-    // decisions 56, 58: /start (k = questions or friends left, n = baubles)
-    startContinueK: {
-      zero: '✍️ شجرتك شبه جاهزة. أكملها وستتمكن من إرسالها إلى أصدقائك.', one: '✍️ شجرتك شبه جاهزة: بقي سؤال واحد. أكملها وستتمكن من إرسالها إلى أصدقائك.',
-      two: '✍️ شجرتك شبه جاهزة: بقي سؤالان. أكملها وستتمكن من إرسالها إلى أصدقائك.', few: '✍️ شجرتك شبه جاهزة: بقيت {n} أسئلة. أكملها وستتمكن من إرسالها إلى أصدقائك.',
-      many: '✍️ شجرتك شبه جاهزة: بقي {n} سؤالًا. أكملها وستتمكن من إرسالها إلى أصدقائك.', other: '✍️ شجرتك شبه جاهزة: بقي {n} سؤالًا. أكملها وستتمكن من إرسالها إلى أصدقائك.',
-    },
-    startHasFriends: { zero: '🎄 شجرتك بلا كرات زينة بعد!', one: '🎄 على شجرتك كرة زينة واحدة!', two: '🎄 على شجرتك كرتا زينة!', few: '🎄 على شجرتك {n} كرات زينة!', many: '🎄 على شجرتك {n} كرة زينة!', other: '🎄 على شجرتك {n} كرة زينة!' },
-    startNextLevel: {
-      zero: 'وترتقي شجرتك إلى مستوى «{level}».', one: 'بقي صديق واحد — وترتقي شجرتك إلى مستوى «{level}».', two: 'بقي صديقان — وترتقي شجرتك إلى مستوى «{level}».',
-      few: 'بقي {n} أصدقاء — وترتقي شجرتك إلى مستوى «{level}».', many: 'بقي {n} صديقًا — وترتقي شجرتك إلى مستوى «{level}».', other: 'بقي {n} صديقًا — وترتقي شجرتك إلى مستوى «{level}».',
-    },
   },
   en: {
     uiBaubles: { one: '{n} bauble' },
@@ -68,20 +57,9 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiDailyGot: { one: '+{n} point! Days in a row: {streak}' },
     uiTaskGot: { one: '+{n} point' },
     uiHomeFriendsN: { one: '{n} friend' },
-    startPlayers: { one: '👥 {n} person has already played' },
-    ltStateWaiting: { one: '{n} letter in the box, sealed.' },
-    ltStateOpening: { one: '🎉 The letters are opening! {n} letter in the box.' },
     ltStateOpened: { one: '{n} letter in the box, {o} opened.' },
-    ltLeft: { one: '✍️ You can write {n} more letter today.' },
-    ltInboxHead: { one: '📬 My box: {n} letter' },
-    ltLimitTree: { one: "You've already written {n} letter to this tree today. That's the limit. It resets at {when}." },
-    ltOpenAll: { one: '🔓 Open the {n} sealed letter in the box early? Price: {pts} pts or ⭐{stars}.' },
-    ltOpenedAll: { one: '🔓 {n} letter opened!' },
     uiFeedMilestone: { one: '✨ {who}: {n} friend' },
     uiFeedMilestoneFrom: { one: '✨ {who}: {n} friend · {region}' },
-    startContinueK: { one: '✍️ Your tree is almost ready: {n} more question to go. Finish and you can send it to your friends.' },
-    startHasFriends: { one: '🎄 Your tree has {n} bauble!' },
-    startNextLevel: { one: '{n} more friend — and your tree becomes {level}.' },
   },
   ru: {
     // the friends counter (owner decision 104): "1 друг из 15", "2 друга из 15", "5 друзей из 15"
@@ -92,11 +70,7 @@ export const PLURALS: Partial<Record<Lang, Partial<Record<Key, Partial<Record<Pl
     uiAiCost: { one: '{n} балл', few: '{n} балла' },
     uiSendLimit: { one: 'До {n} балла в сутки' },
     uiDeleteTreeWarn: { one: 'Внимание: {n} шар и все пожелания будут потеряны, ссылка у друзей перестанет работать.', few: 'Внимание: {n} шара и все пожелания будут потеряны, ссылка у друзей перестанет работать.' },
-    startPlayers: { one: '👥 Уже сыграл {n} человек', few: '👥 Уже сыграли {n} человека' },
     uiFeedMilestone: { one: '✨ {who}: {n} друг', few: '✨ {who}: {n} друга' },
     uiFeedMilestoneFrom: { one: '✨ {who}: {n} друг · {region}', few: '✨ {who}: {n} друга · {region}' },
-    startContinueK: { one: '✍️ Ёлка почти готова: остался ещё {n} вопрос. Закончишь — и сможешь отправить её друзьям.', few: '✍️ Ёлка почти готова: осталось ещё {n} вопроса. Закончишь — и сможешь отправить её друзьям.' },
-    startHasFriends: { one: '🎄 На твоей ёлке {n} шар!', few: '🎄 На твоей ёлке {n} шара!' },
-    startNextLevel: { one: 'Ещё {n} друг — и твоя ёлка получит уровень «{level}».', few: 'Ещё {n} друга — и твоя ёлка получит уровень «{level}».' },
   },
 };

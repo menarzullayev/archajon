@@ -1552,7 +1552,8 @@
           "status": "ok",
           "evidence": [
             "grep:packages/shared/src/i18n/index.ts::export const DICTS",
-            "grep:packages/shared/src/i18n/uz.ts::export type Key"
+            "grep:packages/shared/src/i18n/uz.ts::export type UiKey",
+            "grep:packages/shared/src/i18n/index.ts::export type Key"
           ]
         },
         "producer": {

@@ -1,11 +1,14 @@
 // Lazy shared dictionaries: uz is in the main bundle, the other six load as their own chunk only when chosen.
-import { uz, type Key } from './uz.js';
+import { uz, type UiKey } from './uz.js';
 import { PLURALS, type Lang, type PluralCategory } from './core.js';
 
 export * from './core.js';
 
-const loaded: Partial<Record<Lang, Record<Key, string>>> = { uz };
-const loaders: Record<Exclude<Lang, 'uz'>, () => Promise<Record<Key, string>>> = {
+/** The Mini App's keys: the UI texts only (the bot texts are in bot-*.ts and never loaded here). */
+export type Key = UiKey;
+
+const loaded: Partial<Record<Lang, Record<UiKey, string>>> = { uz };
+const loaders: Record<Exclude<Lang, 'uz'>, () => Promise<Record<UiKey, string>>> = {
   ru: () => import('./ru.js').then((m) => m.ru),
   en: () => import('./en.js').then((m) => m.en),
   kk: () => import('./kk.js').then((m) => m.kk),
@@ -24,10 +27,10 @@ export function loadLang(lang: Lang): Promise<void> {
   return p.catch((e: unknown) => { delete pending[lang]; throw e; });
 }
 
-export const dictOf = (lang: Lang): Record<Key, string> => loaded[lang] ?? uz;
+export const dictOf = (lang: Lang): Record<UiKey, string> => loaded[lang] ?? uz;
 
 /** Same as index.ts `tn`, reading through dictOf. */
-export function tnLazy(lang: Lang, key: Key, n: number): string {
+export function tnLazy(lang: Lang, key: UiKey, n: number): string {
   const dict = dictOf(lang);
   const forms = PLURALS[lang]?.[key];
   if (!forms) return dict[key];

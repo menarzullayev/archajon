@@ -803,7 +803,7 @@
     {
       "id": "I18N01-en-copy",
       "cap": "I18N01",
-      "file": "packages/shared/src/i18n/en.ts",
+      "file": "packages/shared/src/i18n/bot-en.ts",
       "find": "  paidThanks: '✅ Payment received, thank you!',",
       "replace": "  paidThanks: \"✅ To'lov qabul qilindi, rahmat!\",",
       "pkg": "packages/shared",
