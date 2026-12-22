@@ -106,6 +106,7 @@ export const DEMO_NOTES: { id: string; kind: string; payload?: Record<string, un
   { id: 'guess-received', kind: 'guess_received' },
   { id: 'guess-digest', kind: 'guess_digest', payload: { count: 5 } },
   { id: 'result-picture', kind: 'result_picture', payload: { jobId: TREE_ID } },
+  { id: 'portrait-ready', kind: 'portrait_ready', payload: { treeId: TREE_ID } },
   { id: 'your-turn', kind: 'your_turn', payload: { treeId: TREE_ID, name: 'Dilshod' } },
   { id: 'broadcast', kind: 'broadcast', payload: { text: 'Yangi yil muborak!' } },
   { id: 'admin-limit-alert', kind: 'admin_alert', payload: { code: 'limit_hit', action: 'users.ban', actor: 'sample', limit: '5/h' } },

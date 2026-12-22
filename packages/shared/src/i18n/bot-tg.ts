@@ -5,6 +5,8 @@ export const botTg: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 Дӯстат ба арчаи ту ҷавоб дод: {score}/{total}!",
   nYourTurn: '🎄 {name} ҳам арчаи худро сохт! Навбати ту, ҷавоб деҳ.',
   nResultPicture: '🎄 Арчаи ту нав шуд: дӯстон овезонанд. Беҳтаринҳо боло.',
+  nPortraitReady: "🔮 Дӯстонат туро чӣ гуна мебинанд: кушода бинед",
+  btnPortrait: "🔮 Дидан",
   btnGuestSave: '🎄 Натиҷаро нигоҳ доштан',
   guestIntroNamed: 'Натиҷа ба арчаи {name} овезон мешавад. Акнун номатро мепурсем.',
   botFindAsk: 'Рақами арчаро фиристед: /raqam 123456 (6 рақам). Ё дар барнома ҷустуҷӯ кунед.',

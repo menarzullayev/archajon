@@ -5,6 +5,8 @@ export const botAr: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 أجاب صديق على شجرتك: {score}/{total}!",
   nYourTurn: '🎄 {name} صنع شجرته الخاصة! دورك الآن للإجابة.',
   nResultPicture: '🎄 تم تحديث شجرتك وعليها أصدقاؤك. الأفضل في الأعلى.',
+  nPortraitReady: "🔮 ما يراك به أصدقاؤك: افتح وانظر",
+  btnPortrait: "🔮 شاهد",
   btnGuestSave: '🎄 احفظ نتيجتي',
   guestIntroNamed: 'ستُعلّق نتيجتك على شجرة {name}. الآن اسمك.',
   botFindAsk: 'أرسل رقم الشجرة: /raqam 123456 (6 أرقام). أو ابحث في التطبيق.',

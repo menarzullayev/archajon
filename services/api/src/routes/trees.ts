@@ -130,6 +130,8 @@ export async function recordGuessTx(tx: postgres.TransactionSql, g: GuessRecord)
   const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
   const level = levelFor(n);
   await tx`update core.trees set level = ${level} where id = ${id}`;
+  // idea 20: the owner's portrait can be shown from the 5th answer on; one push for it (the key makes a repeat a no-op)
+  if (n === PORTRAIT_MIN_ANSWERS) await tx`select core.enqueue_notification(${t.owner_id}, 'portrait_ready', ${tx.json({ treeId: id } as never)}, ${'portrait:' + id}, false)`;
   // B4 item 1: the activity feed (guess, level_up) and the tree's guess counter
   await tx`select core.tree_record_guess(${id}, ${uid}, ${score}, ${t.level}, ${level}, ${n})`;
   // ARCHA.64 request: per-question answer stats (migration 0078)

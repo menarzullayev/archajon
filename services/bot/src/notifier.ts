@@ -26,7 +26,7 @@ const ORDER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 
 /** Every kind `render` knows (decision 49: the admin's /demo shows each; a test keeps this list and the switch below in step). */
 export const NOTIFICATION_KINDS: readonly string[] = [
-  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'guess_digest', 'your_turn', 'result_picture', 'broadcast', 'admin_alert',
+  'moderation_action', 'moderation_appeal', 'export_ready', 'refund_rejected', 'payment_refunded', 'export_failed', 'gift_received', 'gift_reply', 'guess_received', 'guess_digest', 'your_turn', 'result_picture', 'portrait_ready', 'broadcast', 'admin_alert',
   'letter_received', 'letters_opened', 'link_letter_claimed', 'link_letter_opened', 'job_done', 'archa_reminder', 'gift_claimed', 'gift_refunded', 'santa_drawn', 'santa_revealed', 'compat_joined', 'compat_done', 'secret_revealed',
 ];
 
@@ -97,6 +97,7 @@ function renderKind(n: QueuedNotification, baseUrl: string, lang?: Lang | null):
       const name = String(p['name'] ?? '').slice(0, 32);
       return { text: t(l, 'nYourTurn').replace('{name}', name), buttons: open(t(l, 'btnYourTurn'), tree ? `tree_${tree}` : undefined) };
     }
+    case 'portrait_ready': return { text: t(l, 'nPortraitReady'), buttons: open(t(l, 'btnPortrait'), 'portrait') };   // idea 20
     case 'result_picture': return { text: t(l, 'nResultPicture'), buttons: open(t(l, 'btnOpen')) };   // the photo itself is sent by createNotifier's picture path
     case 'broadcast': return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // the owner's message, queued like any other notification
     case 'admin_alert': if (p['code'] === 'error_digest') return { text: String(p['text'] ?? '').slice(0, 3500), buttons: open(t(l, 'btnOpen')) };   // decision 47: the API's grouped error summary (counts and places only, built by @archajon/shared/error-digest); 55a: with a button
