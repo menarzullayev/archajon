@@ -228,7 +228,8 @@ export function registerCard(bot: Bot, env: CardEnv): { begin(ctx: Context): Pro
     const done = await wait(uid, started.jobId, to.video);
     const bytes = done?.state === 'done' ? await api.file(uid, started.jobId).catch(() => null) : null;
     if (!bytes) { await quiet(tg.editText(chatId, note, c.animFail, noteKb(l))); return; }   // the worker gives the points (or the free one) back
-    await tg.sendVideo(chatId, bytes, markOff ? undefined : c.caption, [[{ text: c.btnAnimate, callbackData: 'c:anim' }]], linkOf(markOff, c.caption));
+    const kept = await tg.sendVideoKeep(chatId, bytes, markOff ? undefined : c.caption, [[{ text: c.btnAnimate, callbackData: 'c:anim' }]], linkOf(markOff, c.caption));
+    if (kept.fileId) await deps.rememberVideo?.(uid, kept.fileId).catch(() => undefined);   // idea 23: the Video tile shares this one
     await quiet(tg.deleteMessage(chatId, note));
     if (!st.pro && started.charged === 0) {   // decision 40: after the free video, invite making one for a friend
       const stars = String(ACTION_PACKS.find((p) => p.id === 'card_video_pack')!.stars);

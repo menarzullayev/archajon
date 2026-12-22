@@ -22,6 +22,13 @@ export function registerLanguageSync(app: Hono, d: { state: StatePort; hmacKey: 
     if (!id.success) return c.json({ error: 'BAD_REQUEST' }, 400);
     return c.json({ lang: (await d.state.get(id.data)).lang });   // null: the person never chose in the bot
   });
+  // idea 23: the file_id of the person's latest card video (the Video share tile); null when there is none
+  app.get('/internal/users/:id/video', async (c) => {
+    if ((await guard(c)) === null) return c.json({ error: 'UNAUTHORIZED' }, 401);
+    const id = Id.safeParse(c.req.param('id'));
+    if (!id.success) return c.json({ error: 'BAD_REQUEST' }, 400);
+    return c.json({ fileId: d.state.videoOf ? await d.state.videoOf(id.data) : null });
+  });
   app.post('/internal/users/:id/language', async (c) => {
     const raw = await guard(c);
     if (raw === null) return c.json({ error: 'UNAUTHORIZED' }, 401);

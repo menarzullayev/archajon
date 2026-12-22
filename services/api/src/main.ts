@@ -1,5 +1,5 @@
 import { serve } from '@hono/node-server';
-import { httpBotAdmin, httpBotLanguage, httpLedgerAdmin } from './admin/ports.ts';
+import { httpBotAdmin, httpBotLanguage, httpBotVideo, httpLedgerAdmin } from './admin/ports.ts';
 import { createApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { connect } from './db.ts';
@@ -19,6 +19,7 @@ const app = createApp({ sql, config, ledger: new HttpLedgerClient(config.LEDGER_
   ...(config.TG_OIDC_CLIENT_ID && config.TG_OIDC_CLIENT_SECRET ? { oidc: telegramOidcPort({ clientId: config.TG_OIDC_CLIENT_ID, clientSecret: config.TG_OIDC_CLIENT_SECRET }) } : {}),
   admin: { ledger: httpLedgerAdmin(config.LEDGER_URL, config.INTERNAL_HMAC_KEY), bot: httpBotAdmin(config.BOT_URL, config.INTERNAL_HMAC_KEY) },
   botLanguage: httpBotLanguage(config.BOT_URL, config.INTERNAL_HMAC_KEY),
+  botVideo: httpBotVideo(config.BOT_URL, config.INTERNAL_HMAC_KEY),
   avatars: telegramAvatarPort(config.BOT_TOKEN), documents: telegramDocumentPort(config.BOT_TOKEN) });
 
 // Decision 47: unexpected errors reach the owner as one grouped summary per 15 minutes, as an info incident (ops.incident_report), which the bot dispatcher sends.

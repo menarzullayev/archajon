@@ -25,6 +25,8 @@ export interface Deps {
   admin?: { ledger: import('./admin/ports.ts').LedgerAdmin; bot: import('./admin/ports.ts').BotAdmin };
   /** Onboarding v2: the bot's language of a person (asked at login while none is chosen, told when the Mini App chooses). Absent = the two are not linked. */
   botLanguage?: import('./admin/ports.ts').BotLanguage;
+  /** idea 23: the person's stored card video (the prepared share of kind video) */
+  botVideo?: import('./admin/ports.ts').BotVideo;
   /** Owner decision 32: Telegram profile photos of guessers. Absent = every avatar answers 404 (no photo). */
   avatars?: import('./avatars.ts').AvatarPort;
   /** decision 90: the export file to the person's bot chat. Absent = POST .../send answers 503. */

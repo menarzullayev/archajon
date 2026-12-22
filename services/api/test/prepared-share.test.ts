@@ -11,7 +11,9 @@ const share = (token = owner, body: unknown = { link: link() }) => call(env, 'PO
 let sent: { url: string; body: Record<string, unknown> }[] = [];
 let answer: () => Response = () => new Response(JSON.stringify({ ok: true, result: { id: 'prepared-1', expiration_date: 1700000000 } }), { headers: { 'content-type': 'application/json' } });
 const realFetch = globalThis.fetch;
-beforeAll(async () => { env = await makeEnv({}); });
+// the bot's stored card video (idea 23): the test keeps it here
+const videos = new Map<number, string>();
+beforeAll(async () => { env = await makeEnv({}, { botVideo: { get: async (u: number) => videos.get(u) ?? null } }); });
 afterAll(async () => { await env.close(); });
 beforeEach(async () => {
   await reset(env);
@@ -76,5 +78,27 @@ describe('prepared share of the tree (idea 12)', () => {
     const anon = preparedArticle(id, 'uz', null, link());
     expect(anon.input_message_content.message_text).not.toContain('{name}');
     expect(anon.input_message_content.message_text.endsWith(link())).toBe(true);
+  });
+});
+
+// idea 23: the stored card video (bot.user_state data.video) is shared as a cached video result; without one, 404 NO_VIDEO
+describe('prepared share of the stored card video (idea 23)', () => {
+  it('kind video sends the stored file as a cached video result, with the same link and button', async () => {
+    videos.set(1, 'FILE-1');
+    const r = await call(env, 'POST', `/v1/trees/${tree}/prepared-share`, { token: owner, body: { link: link(), kind: 'video' } });
+    expect(r.status).toBe(200);
+    const body = sent.at(-1)!.body as { result: { type: string; video_file_id: string; caption: string; reply_markup: { inline_keyboard: { url: string }[][] } } };
+    expect(body.result.type).toBe('video');
+    expect(body.result.video_file_id).toBe('FILE-1');
+    expect(body.result.caption.endsWith(link())).toBe(true);
+    expect(body.result.reply_markup.inline_keyboard[0]![0]!.url).toBe(link());
+  });
+  it('no stored video: 404 NO_VIDEO and nothing is sent to Telegram', async () => {
+    videos.delete(1);
+    const before = sent.length;
+    const r = await call(env, 'POST', `/v1/trees/${tree}/prepared-share`, { token: owner, body: { link: link(), kind: 'video' } });
+    expect(r.status).toBe(404);
+    expect(r.json).toMatchObject({ error: 'NO_VIDEO' });
+    expect(sent.length).toBe(before);
   });
 });

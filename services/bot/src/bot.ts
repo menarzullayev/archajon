@@ -252,7 +252,7 @@ export function createBot(d: BotDeps): Bot {
   const now = () => (d.now ? d.now() : new Date());
   // ARCHA.61: the card flow (/karta, the menu button, the `start=card` link, its buttons and the name it waits for) is registered before the generic handlers below
   const card = d.card ? registerCard(bot, {
-    deps: d.card, langOf, botLink, now, rand: Math.random, sleep,
+    deps: { ...d.card, rememberVideo: d.card.rememberVideo ?? ((uid, fileId) => (state.setVideo ? state.setVideo(uid, fileId) : Promise.resolve())) }, langOf, botLink, now, rand: Math.random, sleep,
     answer: (id, text) => d.tg.answerCallbackQuery(id, text),
     walletButton: (l) => ({ text: ct(l).btnWallet, webApp: app('wallet') }),
     openButton: (l) => ({ text: t(l, 'btnOpen'), webApp: app() }),   // decision 55a

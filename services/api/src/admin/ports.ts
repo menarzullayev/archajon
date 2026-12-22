@@ -111,6 +111,13 @@ export interface BotLanguage {
   get(userId: number): Promise<string | null>;
   set(userId: number, lang: string): Promise<void>;
 }
+/** idea 23: the file_id of the person's latest card video, kept by the bot (the API never reads the bot's tables). */
+export interface BotVideo { get(userId: number): Promise<string | null>; }
+export function httpBotVideo(base: string, key: string, f: Fetch = fetch): BotVideo {
+  return {
+    async get(userId) { return ok(await signed(f, base, key, 'GET', `/internal/users/${userId}/video`, undefined, 700), z.object({ fileId: z.string().nullable() })).fileId; },
+  };
+}
 export function httpBotLanguage(base: string, key: string, f: Fetch = fetch): BotLanguage {
   return {
     async get(userId) { return ok(await signed(f, base, key, 'GET', `/internal/users/${userId}/language`, undefined, 700), z.object({ lang: z.string().nullable() })).lang; },

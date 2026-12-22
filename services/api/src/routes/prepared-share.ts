@@ -9,7 +9,7 @@ import { parseBody, treeIdParam, type AppEnv, type Deps } from '../http.ts';
  * Only the tree's owner can prepare it; the link must be the tree's own Mini App link (checked against the tree id), so the
  * route cannot be used to send any other link. The Telegram call sits behind this port so tests never reach the network.
  */
-export const PreparedShareBody = z.strictObject({ link: z.string().max(200).regex(/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?startapp=tree_[0-9a-f-]{36}$/) });
+export const PreparedShareBody = z.strictObject({ link: z.string().max(200).regex(/^https:\/\/t\.me\/[A-Za-z0-9_]{5,32}\?startapp=tree_[0-9a-f-]{36}$/), kind: z.enum(['article', 'video']).optional() });
 
 export function treeLinkPattern(treeId: string): RegExp {
   return new RegExp(`^https://t\\.me/[A-Za-z0-9_]{5,32}\\?startapp=tree_${treeId}$`);
@@ -24,6 +24,19 @@ export function preparedArticle(treeId: string, lang: Lang, name: string | null,
     title: t(lang, 'botPreparedTitle'),
     description: t(lang, 'botPreparedDesc'),
     input_message_content: { message_text: `${text}\n${link}` },
+    reply_markup: { inline_keyboard: [[{ text: t(lang, 'botPreparedBtn'), url: link }]] },
+  };
+}
+
+/** idea 23: the person's latest card video (file_id kept by the bot in bot.user_state), as a cached video result with the same text and button */
+export function preparedVideo(treeId: string, lang: Lang, name: string | null, link: string, fileId: string) {
+  const text = name ? t(lang, 'botPreparedText').replace('{name}', name) : t(lang, 'botPreparedTextAnon');
+  return {
+    type: 'video' as const,
+    id: `video-${treeId}`,
+    video_file_id: fileId,
+    title: t(lang, 'botPreparedTitle'),
+    caption: `${text}\n${link}`,
     reply_markup: { inline_keyboard: [[{ text: t(lang, 'botPreparedBtn'), url: link }]] },
   };
 }
@@ -43,7 +56,7 @@ export async function savePreparedMessage(botToken: string, userId: number, resu
   return j?.ok && j.result?.id ? j.result : null;
 }
 
-export function registerPreparedShare(app: Hono<AppEnv>, { sql, config }: Deps): void {
+export function registerPreparedShare(app: Hono<AppEnv>, { sql, config, botVideo }: Deps): void {
   app.post('/v1/trees/:id/prepared-share', async (c) => {
     const uid = c.get('userId');
     const id = treeIdParam(c);
@@ -57,7 +70,15 @@ export function registerPreparedShare(app: Hono<AppEnv>, { sql, config }: Deps):
     if (t0.owner_id !== uid) throw new ApiError(403, 'NOT_OWNER');
     const lang = pickLang(t0.lang);
     const name = t0.show === false ? null : t0.first_name;
-    const reply = await savePreparedMessage(config.BOT_TOKEN, uid, preparedArticle(id, lang, name, b.link));
+    let result: unknown;
+    if (b.kind === 'video') {
+      const fileId = botVideo ? await botVideo.get(uid).catch(() => null) : null;
+      if (!fileId) throw new ApiError(404, 'NO_VIDEO');
+      result = preparedVideo(id, lang, name, b.link, fileId);
+    } else {
+      result = preparedArticle(id, lang, name, b.link);
+    }
+    const reply = await savePreparedMessage(config.BOT_TOKEN, uid, result);
     if (!reply) throw new ApiError(503, 'SHARE_UNAVAILABLE');
     return c.json({ id: reply.id, expirationDate: reply.expiration_date });
   });
