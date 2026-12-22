@@ -148,7 +148,7 @@ export function Guess() {
     <>
       <Screen name="guess-name" title={t('uiYourName')} action={{ label: t('uiHang'), disabled: !body || submit.isPending, busy: submit.isPending, onClick: () => { if (body) submit.mutate(body); } }} footer={<><Button name="guess-name.hang-button" variant="accent" icon="sparkles" disabled={!body || submit.isPending} onClick={() => body && submit.mutate(body)}>{t('uiHang')}</Button><Button name="guess-name.back-button" variant="text" onClick={() => setStep(step - 1)}>{t('uiBack')}</Button></>}>
         {/* idea 42: the friend's ball on a small tree, its name updating while they type ("Anonim" when hidden) */}
-        <div data-name="guess-name.preview" className="h-56 w-full" aria-hidden>
+        <div data-name="guess-name.preview" className="pointer-events-none relative h-56 w-full overflow-hidden" aria-hidden>
           <Tree ornaments={[{ slot: 0, displayName: hide ? t('uiAnonymous') : shown, score: answers.filter((x) => x != null).length, spot: ANSWER_SPOTS[0] }]} places={false} />
         </div>
         <div data-name="guess-name.panel" className="glass-panel flex flex-col gap-4 p-4">
