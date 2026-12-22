@@ -684,6 +684,8 @@ export const tr: Record<UiKey, string> = {
   uiShareImageHint: "Görseli kaydedip Instagram, TikTok veya WhatsApp hikâyenize kendiniz ekleyin: Telegram oraya kendisi paylaşamaz.",
   uiShareImageFail: "Görsel oluşturulamadı",
   uiShareGreeting: 'Tebrik',
+  uiRetryProgress: 'İkinci deneme: {need} arkadaştan {n} tanesi davet edildi',
+  uiRetryUsed: 'İkinci deneme kullanıldı.',
   uiShareVideo: 'Video kart',
   uiGuideTitle: 'Hikayeye koyma rehberi',
   uiGuideIntro: 'Resim ve bağlantı hazır. Uygulamanda şöyle ekle:',

@@ -109,7 +109,8 @@ export function Guess() {
       </Screen>
     );
   }
-  if (qz.alreadyGuessed) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} titleNode={<Named text={t('uiGuessGreeting', { name: owner })} names={[owner]} />} hint={t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />} />;
+  // idea 34: an unlocked second attempt opens the quiz again; the screen shows the progress otherwise
+  if (qz.alreadyGuessed && !qz.retry?.available) return <Screen name="guess-already" align="center" title={t('uiGuessGreeting', { name: owner })} titleNode={<Named text={t('uiGuessGreeting', { name: owner })} names={[owner]} />} hint={qz.retry?.used ? t('uiRetryUsed') : qz.retry ? t('uiRetryProgress', { n: qz.retry.invites, need: qz.retry.need }) : t('uiGuessAlready')} footer={<Button name="guess-already.make-mine-button" variant="accent" icon="sparkles" onClick={() => navigate('/home', { replace: true })}>{t('uiMakeMine')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />} />;
   if (step < 0) {
     return (
       <Screen name="guess-intro" align="center" title={t('uiGuessGreeting', { name: owner })} titleNode={<Named text={t('uiGuessGreeting', { name: owner })} names={[owner]} />} hint={t('uiGuessIntro', { name: owner })} hintNode={<Named text={t('uiGuessIntro', { name: owner })} names={[owner]} />} footer={<Button name="guess-intro.start-button" variant="accent" trailing="arrowRight" onClick={() => setStep(0)}>{t('uiGuessStart')}</Button>} art={<Tree ornaments={data.ornaments} growth={data.guessCount} ribbon={owner} />}>
