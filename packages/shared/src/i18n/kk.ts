@@ -630,6 +630,7 @@ export const kk: Record<Key, string> = {
   uiLegalPrivacy: "Құпиялылық саясаты",
   uiLegalTerms: "Пайдалану шарттары",
   uiVersion: "Нұсқа {v}",
+  uiThemeAuto: "Авто", uiThemeAutoHint: "Шырша күндіз жарық, кешке түнгі: сағатыңа қарай.",
   uiThemeDark: "Қараңғы",
   uiThemeLight: "Жарық",
   uiConfirmDeleteYes: "Иә, жою",

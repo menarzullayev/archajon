@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { store } from '../state/storage.ts';
 
-const THEME_KEY = 'archajon.theme';
+export const THEME_KEY = 'archajon.theme';
 export type Scheme = 'dark' | 'light';
 /** Stored choice, else dark: the night scene is the default look for everyone (owner decision 2026-12-19), whatever Telegram's own scheme is. */
 export const pickScheme = (stored: string | null): Scheme => (stored === 'light' || stored === 'dark' ? stored : 'dark');

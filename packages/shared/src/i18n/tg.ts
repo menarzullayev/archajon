@@ -630,6 +630,7 @@ export const tg: Record<Key, string> = {
   uiLegalPrivacy: "Сиёсати махфият",
   uiLegalTerms: "Шартҳои истифода",
   uiVersion: "Версия {v}",
+  uiThemeAuto: "Худкор", uiThemeAutoHint: "Арча рӯзона равшан, шомгоҳ шабона: аз рӯи соати ту.",
   uiThemeDark: "Торик",
   uiThemeLight: "Равшан",
   uiConfirmDeleteYes: "Ҳа, нест кардан",

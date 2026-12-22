@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 57 |
 | switch | 9 |
 | tab | 1 |
-| text | 704 |
+| text | 705 |
 | image | 71 |
 | bot-command | 19 |
 | bot-response | 87 |
 | bot-button | 145 |
-| **total** | **1432** |
+| **total** | **1433** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1192,6 +1192,7 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `settings.screen-mode-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.screen-mode-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
 | `settings.sound-group` | text | apps/miniapp/src/screens/Account.tsx |  |
+| `settings.theme-auto-hint` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeAutoHint |
 | `settings.theme-title` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeSection |
 | `settings.theme-toggle` | text | apps/miniapp/src/screens/profile/parts.tsx | uiThemeToggle |
 | `settings.theme-{m}` | input | apps/miniapp/src/screens/profile/parts.tsx |  |
