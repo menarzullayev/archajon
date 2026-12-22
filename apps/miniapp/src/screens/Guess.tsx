@@ -96,6 +96,7 @@ export function Guess() {
         {daily.data && <button type="button" data-name="guess-result.tasks-button" onClick={() => navigate('/tasks')} data-testid="result-tasks" className="glass-chip press min-h-12 rounded-full px-4 text-sm font-bold">{t('uiResultTasks', { done: daily.data.tasks.filter((x) => x.state !== 'open').length, total: daily.data.tasks.length })}</button>}
         <Tree ornaments={tree.data!.ornaments} growth={submit.data.guessCount} ribbon={owner} />
         <ReviewList questions={[...qz.questions].sort((a, b) => a.position - b.position)} answers={answers} correct={submit.data.correctAnswers} />
+        <p data-name="guess-result.keep-spot" className="m-0 text-center text-sm font-bold text-muted">{t('uiKeepSpot')}</p>
         <div className="flex w-full flex-col gap-2">
           <Button name="guess-result.wish-button" variant="ghost" icon="mail" className="glass-chip" onClick={() => navigate(`/letter/new/${id}`)}>{t('uiWriteWish')}</Button>
           <Button name="guess-result.gift-button" variant="ghost" icon="star" className="glass-chip" onClick={() => setGift(true)}>{t('uiGiftTitle')}</Button>
