@@ -30,7 +30,7 @@ import { EmptyState } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 import { regionKey } from './Region.tsx';
 import { useOwnAvatar } from '../ui/ownAvatar.ts';
-import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, BotMessagesRows, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow } from './profile/parts.tsx';
+import { ConfirmDialog, DangerButton, GLASS_ROW, Group, GlassChoice, GlassChoiceGroup, GlassGroup, BotMessagesRows, HidePhotoRow, NativeButtonRow, NavRow, ROW, RowIcon, ScreenModeRow, SoundRow, ThemeRow, TextSizeRow } from './profile/parts.tsx';
 
 const botUrl = BOT_USERNAME ? `https://t.me/${BOT_USERNAME}` : undefined;
 
@@ -110,6 +110,7 @@ export function Settings() {
           <NativeButtonRow />
           <ScreenModeRow />
           <ThemeRow />
+          <TextSizeRow />
         </GlassGroup>
         <h2 id="settings-language" data-name="settings.language-title" className="text-h4">{t('uiLanguage')}</h2>
         <GlassChoiceGroup name="settings.language-list" label={t('uiLanguage')} value={lang} onValueChange={(v) => pick(v as Lang)}>

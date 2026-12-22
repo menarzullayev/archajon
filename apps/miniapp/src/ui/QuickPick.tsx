@@ -20,7 +20,7 @@ export function QuickPick({ name, n, total, label, body, options, emojis, value,
         {options.map((o, i) => (
           <Radio.Item key={i} value={String(i)} data-name={`${name}-option-${i}`}
             className="quick-card press flex min-h-44 flex-col items-center justify-center gap-3 rounded-(--radius-dialog) border-2 border-white/15 bg-white/8 p-3 text-center backdrop-blur-md data-[state=checked]:border-accent data-[state=checked]:bg-accent/20">
-            <span aria-hidden className="quick-art text-[64px] leading-none">{emojis?.[i] ?? (i === 0 ? '🅰️' : '🅱️')}</span>
+            <span aria-hidden className="quick-art text-[4rem] leading-none">{emojis?.[i] ?? (i === 0 ? '🅰️' : '🅱️')}</span>
             <span className="font-heading text-lg leading-tight font-black text-ink">{o}</span>
           </Radio.Item>
         ))}

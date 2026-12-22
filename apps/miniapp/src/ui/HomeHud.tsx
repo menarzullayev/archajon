@@ -29,11 +29,12 @@ import { markAllRead, markItemRead, timeAgo } from './inboxModel.ts';
 type Inbox = Awaited<ReturnType<ReturnType<typeof inboxQuery>['queryFn']>>;
 type Item = Inbox['items'][number];
 
+// idea 53: the HUD's round icon buttons and their gaps stay in px: large text grows the text, not the icon column beside the tree
 function Round({ name, label, onClick, badge, dot, children, testId }: { name: string; label: string; onClick: () => void; badge?: number | undefined; dot?: boolean; children: ReactNode; testId?: string }) {
   return (
     // the name is real (screen-reader-only) text, not aria-label: axe's label-content-name-mismatch flagged the visible badge digit against an aria-label
     <button type="button" title={label} data-testid={testId} data-name={name} onClick={() => { sfx.tap(); haptic.select(); onClick(); }}
-      className="press glass-chip relative grid h-11 w-11 place-items-center rounded-full text-ink">
+      className="press glass-chip relative grid h-[44px] w-[44px] place-items-center rounded-full text-ink">
       {children}
       <span className="sr-only">{badge ? `${label} (${badge})` : label}</span>
       {dot ? <span data-name="hud.inbox-reward-dot" aria-hidden className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full bg-accent ring-2 ring-bg" /> : null}
@@ -118,18 +119,18 @@ export function HomeHud({ ready, name, photo, onCreate, hasTree = true }: { read
 
   return (
     <>
-      <div data-testid="hud-left" data-tree-clear className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-2">
+      <div data-testid="hud-left" data-tree-clear className="pointer-events-auto absolute top-2 start-edge z-20 flex flex-col gap-[8px]">
         <Round name="hud.sfx-button" label={t('uiSfxLabel')} testId="hud-sfx" onClick={() => { sfx.toggle(); toast(t(sfx.isMuted() ? 'uiSfxOff' : 'uiSfxOn')); }}><G icon={sfxMuted ? SpeakerSlash : SpeakerHigh} /></Round>
         <Round name="hud.music-button" label={t('uiMusicLabel')} testId="hud-music" onClick={() => setOpen('music')}><G icon={musicMuted ? MusicNotesMinus : MusicNotes} /></Round>
-        <Round name="hud.lang-button" label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[13px] font-black">{lang.toUpperCase()}</span></Round>
+        <Round name="hud.lang-button" label={`${lang.toUpperCase()} · ${t('uiLanguage')}`} testId="hud-lang" onClick={() => setOpen('lang')}><span aria-hidden className="font-heading text-[0.8125rem] font-black">{lang.toUpperCase()}</span></Round>
       </div>
-      <div data-testid="hud-right" data-tree-clear className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-2">
+      <div data-testid="hud-right" data-tree-clear className="pointer-events-auto absolute top-2 end-edge z-20 flex flex-col items-end gap-[8px]">
         <div className="glass-chip flex h-11 items-center rounded-full p-1">
           <button type="button" aria-label={t('uiProfileHubTitle')} data-testid="hud-profile" data-name="hud.profile-button" onClick={() => { sfx.tap(); ready ? go('/profile') : setOpen('needTree'); }} className="press rounded-full">
             {photo && photoOk ? <img data-name="hud.profile-photo" src={photo} alt="" width={34} height={34} onError={() => setPhotoOk(false)} className="h-[34px] w-[34px] rounded-full object-cover" /> : <BaubleAvatar regName="hud.profile-avatar" name={name} size={34} />}
           </button>
           <button type="button" aria-label={`${t('uiWalletTitle')}: ${points}`} data-testid="hud-wallet" data-name="hud.wallet-button" onClick={() => { sfx.tap(); ready ? go('/wallet') : setOpen('needTree'); }}
-            className={`press flex h-9 items-center gap-1 rounded-full px-2 font-heading text-[15px] font-black tabular-nums ${flash ? 'text-accent-text' : ''}`}>
+            className={`press flex h-9 items-center gap-1 rounded-full px-2 font-heading text-[0.9375rem] font-black tabular-nums ${flash ? 'text-accent-text' : ''}`}>
             <Lightning size={18} aria-hidden className="text-accent-text" />{points}
           </button>
         </div>

@@ -665,6 +665,7 @@ export const ru: Record<Key, string> = {
   uiLegalTerms: "Условия использования",
   uiVersion: "Версия {v}",
   uiThemeAuto: "Авто", uiThemeAutoHint: "Ёлка днём светлая, вечером ночная: по твоему времени.",
+  uiTextSizeSection: "Размер текста", uiTextSizeNormal: "Обычный", uiTextSizeLarge: "Крупный",
   uiThemeDark: "Тёмная",
   uiThemeLight: "Светлая",
   uiConfirmDeleteYes: "Да, удалить",

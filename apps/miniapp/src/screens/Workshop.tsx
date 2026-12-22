@@ -253,28 +253,28 @@ export function Workshop() {
           </div>
           {noTree ? (
             <div data-testid="workshop-sample" data-name="workshop.sample-label" className="glass-chip pointer-events-none absolute inset-x-3 bottom-2 z-20 rounded-(--radius-base) px-3 py-2 text-center">
-              <p data-name="workshop.sample-title" className="m-0 text-[12px] font-black text-accent-text">{t('uiLookSampleLabel')}</p>
-              <p data-name="workshop.sample-hint" className="m-0 text-[12px] leading-tight font-semibold text-ink">{t('uiLookSampleHint')}</p>
+              <p data-name="workshop.sample-title" className="m-0 text-[0.75rem] font-black text-accent-text">{t('uiLookSampleLabel')}</p>
+              <p data-name="workshop.sample-hint" className="m-0 text-[0.75rem] leading-tight font-semibold text-ink">{t('uiLookSampleHint')}</p>
             </div>
           ) : mine && mine.ornaments.length > 0 ? (
-            <p data-testid="workshop-own" data-name="workshop.own-note" className="glass-chip pointer-events-none absolute inset-x-3 bottom-2 z-20 m-0 rounded-(--radius-base) px-3 py-2 text-center text-[12px] leading-tight font-bold text-ink" data-tree-clear>{t('uiLookFriendsStay')}</p>
+            <p data-testid="workshop-own" data-name="workshop.own-note" className="glass-chip pointer-events-none absolute inset-x-3 bottom-2 z-20 m-0 rounded-(--radius-base) px-3 py-2 text-center text-[0.75rem] leading-tight font-bold text-ink" data-tree-clear>{t('uiLookFriendsStay')}</p>
           ) : null}
         </section>
 
         <section data-name="workshop.panel" className="workshop-panel relative z-10 flex min-h-0 flex-1 flex-col justify-start gap-2 px-edge pt-2 pb-safe">
           {pro ? (
-            <div data-testid="look-pro-banner" data-name="workshop.pro-banner" className="glass-chip flex shrink-0 items-center justify-center gap-2 rounded-(--radius-base) px-3 py-2 text-[13px] font-bold text-accent-text">
+            <div data-testid="look-pro-banner" data-name="workshop.pro-banner" className="glass-chip flex shrink-0 items-center justify-center gap-2 rounded-(--radius-base) px-3 py-2 text-[0.8125rem] font-bold text-accent-text">
               <Crown size={18} aria-hidden />{t('uiLookProAll')}
             </div>
           ) : !allOwned ? (
             <div data-testid="look-bundle" data-name="workshop.bundle" className="glass-chip flex shrink-0 items-center gap-2 rounded-(--radius-base) px-2.5 py-1.5">
-              <span data-name="workshop.bundle-text" className="min-w-0 flex-1 truncate text-[12px] font-bold">{t('uiLookBundle', { stars: LOOK_PRICES.all.stars, points: LOOK_PRICES.all.points })}</span>
+              <span data-name="workshop.bundle-text" className="min-w-0 flex-1 truncate text-[0.75rem] font-bold">{t('uiLookBundle', { stars: LOOK_PRICES.all.stars, points: LOOK_PRICES.all.points })}</span>
               <button type="button" data-testid="look-bundle-stars" data-name="workshop.bundle-stars-button" disabled={busy} onClick={() => buyStars.mutate(LOOK_ALL_ITEM)}
                 aria-label={`${t('uiLookAll')}: ${t('uiLookBuyStars', { stars: LOOK_PRICES.all.stars })}`}
-                className="press shrink-0 rounded-full bg-accent px-2.5 py-1 text-[12px] leading-none font-black text-accent-ink disabled:opacity-50">⭐{LOOK_PRICES.all.stars}</button>
+                className="press shrink-0 rounded-full bg-accent px-2.5 py-1 text-[0.75rem] leading-none font-black text-accent-ink disabled:opacity-50">⭐{LOOK_PRICES.all.stars}</button>
               <button type="button" data-testid="look-bundle-points" data-name="workshop.bundle-points-button" disabled={busy} onClick={() => buyPoints.mutate(LOOK_ALL_ITEM)}
                 aria-label={`${t('uiLookAll')}: ${t('uiLookBuyPoints', { points: LOOK_PRICES.all.points })}`}
-                className="press shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[12px] leading-none font-black text-ink disabled:opacity-50">🪙{LOOK_PRICES.all.points}</button>
+                className="press shrink-0 rounded-full bg-surface-2 px-2.5 py-1 text-[0.75rem] leading-none font-black text-ink disabled:opacity-50">🪙{LOOK_PRICES.all.points}</button>
             </div>
           ) : null}
 
@@ -282,7 +282,7 @@ export function Workshop() {
             {TABS.map(({ category, key, icon: TabIcon }) => (
               <button key={category} type="button" role="tab" aria-selected={tab === category} data-testid={`workshop-tab-${category}`} data-name={`workshop.${category}-tab`}
                 onClick={() => { haptic.select(); setTab(category); }}
-                className={`press inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-1 text-[12px] font-bold ${tab === category ? 'bg-accent text-accent-ink' : 'text-muted'}`}>
+                className={`press inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full px-1 text-[0.75rem] font-bold ${tab === category ? 'bg-accent text-accent-ink' : 'text-muted'}`}>
                 <TabIcon size={15} aria-hidden /><span className="min-w-0 truncate">{t(key)}</span>
               </button>
             ))}
@@ -301,7 +301,7 @@ export function Workshop() {
                   onClick={() => { haptic.select(); setPreview({ ...selection, [tab]: def.id }); }}
                   className={`press relative flex w-[38%] min-w-[104px] max-w-[150px] shrink-0 flex-col items-center gap-1 rounded-(--radius-base) border p-2 text-center ${chosen ? 'border-accent bg-accent/10' : 'border-line bg-surface/80'}`}>
                   <Swatch category={tab} id={def.id} />
-                  <span data-name={`workshop.${tab}-${def.id}-name`} className="line-clamp-2 min-h-8 w-full text-[12px] leading-tight font-bold">{t(nameOf(tab, def.id))}</span>
+                  <span data-name={`workshop.${tab}-${def.id}-name`} className="line-clamp-2 min-h-8 w-full text-[0.75rem] leading-tight font-bold">{t(nameOf(tab, def.id))}</span>
                   <span data-testid={`look-badge-${tab}-${def.id}`} data-name={`workshop.${tab}-${def.id}-badge`} className={`flex items-center justify-center gap-1 text-[10.5px] leading-tight font-bold ${item.tier === 'free' ? 'text-success' : item.owned ? 'text-accent-text' : 'text-ink'}`}>
                     <span className="min-w-0 truncate">{badge}</span>
                     {!item.owned && <span data-testid="look-lock" data-name="workshop.lock-icon" aria-hidden className="inline-flex shrink-0"><LockSimple size={12} aria-hidden /></span>}
