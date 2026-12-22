@@ -10,6 +10,8 @@ import { useMe } from '../../api/hooks.ts';
 import { api } from '../../api/index.ts';
 import { audio, sfx, useMuted, useSfxMuted } from '../../audio/index.tsx';
 import { MusicPanel } from '../../ui/AudioControls.tsx';
+import { store } from '../../state/storage.ts';
+import { pickScheme, THEME_KEY } from '../../ui/scheme.ts';
 import { useI18n } from '../../i18n/index.tsx';
 import { nativeButtonAvailable, nativeButtonChosen, setNativeButtonChosen } from '../../telegram/bottomButton.ts';
 import { applyFullscreen, fullscreenAvailable, haptic, screenMode, setScreenMode, wantsFullscreen, type ScreenMode } from '../../telegram/index.ts';
@@ -182,23 +184,28 @@ export function NativeButtonRow() {
   );
 }
 
-/** Dark / light segment. The choice is stored on this device and applied at once. */
+/** Avto / dark / light segment, stored on this device and applied at once. Avto (idea 46, the default: nothing stored) clears the choice,
+ *  so the tree scenes are day or night by the person's time zone again; a chosen dark or light always wins. */
+type ThemeChoice = 'auto' | 'dark' | 'light';
+export const themeChoice = (stored: string | null): ThemeChoice => (stored === 'dark' || stored === 'light' ? stored : 'auto');
 export function ThemeRow() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<'dark' | 'light'>(() => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'));
-  const pick = (m: 'dark' | 'light') => {
+  const [mode, setMode] = useState<ThemeChoice>(() => themeChoice(store.get(THEME_KEY)));
+  const pick = (m: ThemeChoice) => {
     setMode(m); haptic.select();
-    document.documentElement.dataset.theme = m;
-    try { localStorage.setItem('archajon.theme', m); } catch { /* ignore: the theme still applies for this session */ }
+    if (m === 'auto') store.del(THEME_KEY); else store.set(THEME_KEY, m);
+    document.documentElement.dataset.theme = pickScheme(m === 'auto' ? null : m);   // Settings is a page: with no choice pages are dark
   };
+  const LABEL = { auto: 'uiThemeAuto', dark: 'uiThemeDark', light: 'uiThemeLight' } as const;
   return (
     <div className="flex flex-col gap-2 px-4 py-3">
       <h2 data-name="settings.theme-title" className="m-0 text-h4">{t('uiThemeSection')}</h2>
-      <Radio.Root value={mode} onValueChange={(v) => pick(v as 'dark' | 'light')} aria-label={t('uiThemeToggle')} data-name="settings.theme-toggle" className="glass-chip grid grid-cols-2 gap-1 rounded-full p-1">
-        {(['dark', 'light'] as const).map((m) => (
-          <Radio.Item key={m} value={m} data-name={`settings.theme-${m}`} className="press min-h-12 rounded-full font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(m === 'dark' ? 'uiThemeDark' : 'uiThemeLight')}</Radio.Item>
+      <Radio.Root value={mode} onValueChange={(v) => pick(v as ThemeChoice)} aria-label={t('uiThemeToggle')} data-name="settings.theme-toggle" className="glass-chip grid grid-cols-3 gap-1 rounded-full p-1">
+        {(['auto', 'dark', 'light'] as const).map((m) => (
+          <Radio.Item key={m} value={m} data-name={`settings.theme-${m}`} className="press min-h-12 rounded-full px-1 font-semibold text-muted data-[state=checked]:bg-primary data-[state=checked]:text-primary-ink">{t(LABEL[m])}</Radio.Item>
         ))}
       </Radio.Root>
+      {mode === 'auto' && <p data-name="settings.theme-auto-hint" className="m-0 text-sm text-muted">{t('uiThemeAutoHint')}</p>}
     </div>
   );
 }

@@ -88,6 +88,36 @@ describe('Sozlamalar sections and the Til anchor (decision 93)', () => {
   });
 });
 
+describe('theme: Avto, dark, light (idea 46)', () => {
+  const checked = () => document.querySelector('[data-name="settings.theme-toggle"] [data-state="checked"]')?.getAttribute('data-name');
+  it('no saved choice: Avto is on, with its hint, and the tree scenes follow the time zone', async () => {
+    mount(<ThemeRow />);
+    await waitFor(() => expect(checked()).toBe('settings.theme-auto'));
+    expect(document.querySelector('[data-name="settings.theme-auto-hint"]')?.textContent).toContain('kunduzi');
+    const { daylightFor } = await import('../../ui/scheme.ts');
+    expect(daylightFor({ stored: localStorage.getItem('archajon.theme'), timezone: 'Asia/Tashkent', now: new Date('2026-12-22T05:00:00Z') })).toBe('day');
+  });
+  it('dark saves the choice; Avto after dark clears it, so day and night follow the clock again', async () => {
+    mount(<ThemeRow />);
+    const seg = (m: string) => document.querySelector(`[data-name="settings.theme-${m}"]`) as HTMLElement;
+    await waitFor(() => expect(seg('dark')).not.toBeNull());
+    seg('dark').click();
+    await waitFor(() => expect(checked()).toBe('settings.theme-dark'));
+    expect(localStorage.getItem('archajon.theme')).toBe('dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    seg('auto').click();
+    await waitFor(() => expect(checked()).toBe('settings.theme-auto'));
+    expect(localStorage.getItem('archajon.theme')).toBeNull();
+    const { daylightFor } = await import('../../ui/scheme.ts');
+    expect(daylightFor({ stored: localStorage.getItem('archajon.theme'), timezone: 'Asia/Tashkent', now: new Date('2026-12-22T05:00:00Z') })).toBe('day');
+  });
+  it('a saved light choice is shown as light', async () => {
+    localStorage.setItem('archajon.theme', 'light');
+    mount(<ThemeRow />);
+    await waitFor(() => expect(checked()).toBe('settings.theme-light'));
+  });
+});
+
 describe('direction of the radio groups', () => {
   it('Arabic: the theme group carries dir="rtl" (the app direction), not the Radix default ltr', async () => {
     localStorage.setItem('archajon.lang', 'ar');

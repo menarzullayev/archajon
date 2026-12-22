@@ -18,9 +18,9 @@ test.describe('Arabic is a full right-to-left app', () => {
     // the checked language: the flag leads (right), the check mark sits on the left
     const row = page.locator('[data-name="settings.language-ar"]');
     expect(await centerX(row.locator(':scope > *').first())).toBeGreaterThan(await centerX(row.locator(':scope > *').last()));
-    // the theme segments (dark first in the DOM): the first segment sits on the right
+    // the theme segments (Avto first in the DOM): the first segment sits on the right
     const seg = page.locator('[data-name="settings.theme-toggle"] [role="radio"]');
-    expect(await seg.count()).toBe(2);
+    expect(await seg.count()).toBe(3);
     expect(await centerX(seg.first())).toBeGreaterThan(await centerX(seg.last()));
     await expect(page).toHaveScreenshot('rtl-settings-ar.png', { fullPage: true, maxDiffPixelRatio: 0.02 });
   });

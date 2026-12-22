@@ -632,6 +632,7 @@ export const uz = {
   uiLegalPrivacy: "Maxfiylik siyosati",
   uiLegalTerms: "Foydalanish shartlari",
   uiVersion: "Versiya {v}",
+  uiThemeAuto: "Avto", uiThemeAutoHint: "Archa kunduzi yorug', kechqurun tungi: soatingga qarab.",
   uiThemeDark: "Qorong'i",
   uiThemeLight: "Yorug'",
   uiConfirmDeleteYes: "Ha, o'chirish",
