@@ -193,3 +193,15 @@ describe('ARCHA.63 M3: letter_received', () => {
     expect(m.buttons![0]![0]).toMatchObject({ callbackData: 'lt:in:0', style: 'primary' });
   });
 });
+
+describe('the New Year push of a greeting carries its look picture (ARCHA.64)', () => {
+  it('the recipient gets the chosen look picture before the push text; a push without a look gets no picture', async () => {
+    const sentPics: { user: number; look: string }[] = [];
+    const withLooks = createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, looks: { send: async (user, look) => { sentPics.push({ user, look }); } } });
+    await enqueue(5101, 'link_letter_opened', { role: 'recipient', id: 1, look: 'real' }, 'n-look-real');
+    await enqueue(5102, 'link_letter_opened', { role: 'recipient', id: 2 }, 'n-look-none');
+    expect(await withLooks.drain()).toBe(2);
+    expect(sentPics).toEqual([{ user: 5101, look: 'real' }]);
+    expect(tg.sent.filter((s) => s.chatId === 5101 || s.chatId === 5102)).toHaveLength(2);
+  });
+});
