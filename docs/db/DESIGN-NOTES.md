@@ -62,3 +62,17 @@ Bot: `/paysupport` -> keyingi xabar `bot.support_messages.body_enc` ga (kalit ha
 - **API cheklovi va taym-autlar:** yuqoridagi `LIST-COVERAGE.md` ga qarang. Cheklov hisoblagichlari bazada (`core.rate_limit_counters`); yuk oshganda Redis'ga ko'chirish mumkin.
 - **Zaxira:** kunlik dump + har 7 kunda avtomatik tiklash sinovi (`verify-backup.sh`: scratch bazaga tiklash, jadval/migratsiya/ledger invarianti taqqoslash); natija `jobs.backup_runs`, holat `jobs.v_backup_status`. Skriptlar: `E:\telegram\archa-tahlil\ops\hsm\`.
 - **Yuk testi** (`LOAD=1 scripts/run-volume-test.sh`, pgbench, 32 mijoz): 1M foydalanuvchi bazasida `apply_entry` ~1500 tps tasodifiy hisoblarda, ~1100 tps 100 ta "issiq" hisobda, aralash o'qish/yozish ~2700 tps, xato 0, ledger invarianti saqlanadi (hsm umumiy server: raqamlar taxminiy).
+
+## 0111: pushlar uchun kunlik chegara (egasi qarori 2026-12-22; 0025 ning "kuniga 3 ta" qoidasini almashtiradi)
+- **Do'st javobi (`guess_received`):** faqat kunlik CHEGARADAN ozod, shu sabab boshqa kunga surilmaydi.
+  - Odamning o'z sozlamalari avvalgidek amal qiladi: tinch soatlar (22:00–08:00 yoki o'zi tanlagan oyna) uni oyna oxiriga suradi (`core.next_allowed_send`).
+  - /stop (`notify_all`) va "do'st javoblari" kaliti (`notify_guess`) uni to'xtatadi (`core.enqueue_notification`, claim paytida `core.push_muted`).
+- **Boshqa tranzaksion bo'lmagan pushlar:** mahalliy kunga 50 tagacha (oldin 3). 51-chisi ertangi kunga, tinch soatlardan keyinga suriladi, hech qachon tashlanmaydi. Do'st javoblari bu 50 tani band qilmaydi.
+- **Navbatdagi qatorlar:** eski chegara keyingi kunlarga surgan qatorlarni migratsiya qaytaradi:
+  - do'st javoblari hozirdan keyingi birinchi ruxsat etilgan vaqtga (tinch soat hisobga olinadi);
+  - qolganlari 50 lik chegara bilan qayta joylanadi;
+  - migratsiyani qayta yurgizish hech narsani o'zgartirmaydi.
+- **Testlar:**
+  - `packages/db/tests/v9_first_start_test.sql`: 51-chisi suriladi; do'st javobi to'la kunda surilmaydi, tinch soatda esa 08:00 ga suriladi.
+  - `packages/db/test/push-cap-sql.test.ts`: eski qatorlar qaytadi, tinch soat saqlanadi, takroriy yurgizish xavfsiz, o'chirib qo'ygan odamga yuborilmaydi.
+  - `services/bot/test/notifier.test.ts`: 50 tasi chiqqan kunda ham do'st javobi ketadi, tinch soatda kutadi, o'chirib qo'ygan odamga hech narsa.

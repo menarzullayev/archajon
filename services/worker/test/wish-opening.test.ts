@@ -65,10 +65,10 @@ describe('wish-opening push', () => {
     expect(await notified(late)).not.toBeNull();
   });
 
-  it('bypasses quiet hours and the 3 a day limit (ARCHA.42): it is due within the 30 s jitter', async () => {
+  it('bypasses quiet hours and the daily limit (ARCHA.42; 50 a day since 0111): it is due within the 30 s jitter', async () => {
     const o = await owner({ tz: 'Asia/Tashkent' });
     await admin`insert into core.user_settings(user_id, quiet_enabled, quiet_start, quiet_end) values (${o.id}, true, '00:00', '23:59')`;   // practically always quiet
-    for (let i = 0; i < 3; i++) await admin`insert into core.notifications(user_id, kind, dedupe_key) values (${o.id}, 'guess_received', ${'q-' + i + '-' + o.id})`;
+    for (let i = 0; i < 50; i++) await admin`insert into core.notifications(user_id, kind, dedupe_key) values (${o.id}, 'gift_received', ${'q-' + i + '-' + o.id})`;   // a full day (friend answers would not count)
     await wish(o.tree, await when(ago('1 minute')));
     await run();
     const [p] = await pushes(o.id);

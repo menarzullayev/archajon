@@ -85,6 +85,24 @@ describe('ARCHA.56: notifications speak the language the person chose in the bot
   });
 });
 
+describe('a friend\'s answer and the daily cap (owner 2026-12-22, migration 0111)', () => {
+  it('a full day of 50 ordinary pushes does not hold a friend answer back; quiet hours still do; a person who muted friend answers gets nothing', async () => {
+    await core`insert into core.user_settings(user_id, quiet_enabled) values (5101, false) on conflict (user_id) do update set quiet_enabled = false`;
+    await core`insert into core.user_settings(user_id, quiet_enabled, quiet_start, quiet_end) values (5103, true, '00:00', '23:59') on conflict (user_id) do update set quiet_enabled = true, quiet_start = '00:00', quiet_end = '23:59'`;
+    await core`insert into core.user_settings(user_id, quiet_enabled, notify_guess) values (5102, false, false) on conflict (user_id) do update set quiet_enabled = false, notify_guess = false`;
+    for (let i = 0; i < 50; i++) await enqueue(5101, 'gift_received', {}, `full-${i}`, false);
+    await core`update core.notifications set status = 'sent' where user_id = 5101`;   // the day's 50 are already out
+    expect(await enqueue(5101, 'guess_received', { score: 9, count: 3 }, 'g-day', false)).not.toBeNull();
+    expect(await enqueue(5103, 'guess_received', { score: 7, total: 8, count: 2 }, 'g-night', false)).not.toBeNull();
+    expect(await enqueue(5102, 'guess_received', { score: 5, count: 1 }, 'g-muted', false)).toBeNull();
+    await notifier.drain();
+    expect(tg.sent.find((x) => x.chatId === 5101)?.text).toContain('9/10');   // sent now, past the cap
+    expect(tg.sent.some((x) => x.chatId === 5103)).toBe(false);              // quiet hours: waits for the end of the window
+    expect(tg.sent.some((x) => x.chatId === 5102)).toBe(false);
+    await core`delete from core.user_settings where user_id in (5101, 5102, 5103)`;
+  });
+});
+
 describe('W2 wishes-opened push (ARCHA.42)', () => {
   const quick = () => createNotifier({ store: pgNotifications(botSql), tg, baseUrl: BASE, batch: 3, pace: async () => {}, isOff: async (u) => u === 5102 });
   it('is sent SILENTLY with an "open the wishes" Mini App button; other kinds keep their sound', async () => {
