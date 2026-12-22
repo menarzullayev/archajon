@@ -32,13 +32,15 @@ const letters = (uid: number, body: Record<string, unknown>) => internalCall(env
 const pass = async (uid: number) => { await letters(uid, { op: 'consent' }); await letters(uid, { op: 'age', band: '18plus' }); };
 
 describe('migration 0048', () => {
-  it('seeds the four switches on (the real migration file); the look-step switch: 0092 seeds it OFF, 0093 turns it on', async () => {
+  it('seeds the four switches on (the real migration file); the look-step switch: 0092 seeds it OFF, 0093 on, 0094 OFF again', async () => {
     const sql = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0048_feature_switches.sql', import.meta.url), 'utf8');
     for (const k of FEATURE_SWITCHES.filter((k) => k !== 'greeting_look')) expect(sql).toContain(`'${k}', true, 100`);
     const look = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0092_greeting_look.sql', import.meta.url), 'utf8');
     expect(look).toContain("('greeting_look', false, 100)");
     const on = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0093_greeting_look_on.sql', import.meta.url), 'utf8');
     expect(on).toContain("set enabled = true where key = 'greeting_look'");
+    const off = (await import('node:fs')).readFileSync(new URL('../../../packages/db/migrations/0094_greeting_look_off.sql', import.meta.url), 'utf8');
+    expect(off).toContain("set enabled = false where key = 'greeting_look'");
   });
 });
 
