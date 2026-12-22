@@ -105,7 +105,7 @@ export const Responses = {
   currentTree: z.object({ id: treeId }),
   treeEdited: z.object({ id: treeId, title: z.string() }),
   treeVisibility: z.object({ id: treeId, visibility: z.enum(VISIBILITIES) }),
-  quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()), emojis: z.array(z.string()).nullable() })) }),
+  quiz: z.object({ treeId, title: z.string(), alreadyGuessed: z.boolean(), retry: z.object({ used: z.boolean(), invites: z.number().int(), need: z.number().int(), available: z.boolean() }).optional(), questions: z.array(z.object({ position: z.number().int(), id: z.number().int(), body: z.string(), options: z.array(z.string()), emojis: z.array(z.string()).nullable() })) }),
   guess: z.object({ score: z.number().int(), correctAnswers: z.array(z.number().int()), level: z.string(), guessCount: z.number().int() }),
   ornaments: z.object({ ornaments: z.array(z.object({ id: z.number().int().optional().describe('Guess id, only for the tree owner'), displayName: z.string(), hidden: z.boolean(), score: z.number().int(), slot: z.number().int(), createdAt: date })), nextCursor: z.string().nullable() }),
   places: z.object({ places: z.array(z.object({ region: z.enum(REGIONS), trees: z.number().int(), score: z.number().int() })), me: z.object({ region: z.enum(REGIONS).nullable() }) }),

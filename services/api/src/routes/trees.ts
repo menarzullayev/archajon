@@ -7,6 +7,7 @@ import {
   QUICK_QUESTIONS, QUICK_TOPIC, optionsFor, questionsFor,
   TREE_TOPICS, VISIBILITIES, ANY_TOPIC, anonLabel, emit, levelFor, nameQuestion,
 } from '../domain.ts';
+import { LOAD_TEST_MIN_USER_ID } from '@archajon/shared';
 import { ApiError } from '../errors.ts';
 import { trackSafe } from '../funnel.ts';
 import { parseBody, parseQuery, treeIdParam, type AppEnv, type Deps } from '../http.ts';
@@ -104,6 +105,24 @@ export interface GuessRecord { treeId: string; uid: number; answers: number[]; d
  * One guess, inside the caller's transaction: the tree row lock, scoring against the correct answers, the insert (one per person and tree),
  * the level, the activity feed and the outbox event. Shared by the Telegram guess route and the guest claim (idea 31), so both score alike.
  */
+/** idea 34: how many people the guesser invited who really played: they answered a guess or made a tree (no banned or load-test people) */
+export const RETRY_INVITES = 3;
+export async function retryInvites(q: postgres.Sql | postgres.TransactionSql, uid: number): Promise<number> {
+  const [r] = await q<{ n: number }[]>`
+    select count(*)::int as n from core.users u
+    where u.referrer_id = ${uid} and u.banned_at is null and u.id < ${LOAD_TEST_MIN_USER_ID}
+      and (exists (select 1 from core.guesses g where g.guesser_id = u.id and g.deleted_at is null)
+           or exists (select 1 from core.trees t where t.owner_id = u.id and t.deleted_at is null))`;
+  return r?.n ?? 0;
+}
+/** the quiz screen: whether the one retry of this tree is used, and the progress to unlock it */
+export async function retryState(q: postgres.Sql, uid: number, treeId: string) {
+  const [g] = await q<{ retried: boolean }[]>`select retried from core.guesses where tree_id = ${treeId} and guesser_id = ${uid} and deleted_at is null`;
+  const invites = await retryInvites(q, uid);
+  const used = g?.retried ?? false;
+  return { used, invites: Math.min(invites, RETRY_INVITES), need: RETRY_INVITES, available: !used && invites >= RETRY_INVITES };
+}
+
 export async function recordGuessTx(tx: postgres.TransactionSql, g: GuessRecord) {
   const { treeId: id, uid, answers, displayName, hidden } = g;
   // Row lock serialises guesses per tree so the level is computed from every committed guess.
@@ -124,7 +143,17 @@ export async function recordGuessTx(tx: postgres.TransactionSql, g: GuessRecord)
     insert into core.guesses (tree_id, guesser_id, display_name, name_hidden, score, answers)
     values (${id}, ${uid}, ${hidden ? HIDDEN_NAME : displayName!}, ${hidden}, ${score}, ${tx.json(answers)})
     on conflict (tree_id, guesser_id) where deleted_at is null do nothing returning id`;
-  if (ins.length === 0) throw new ApiError(409, 'ALREADY_GUESSED');
+  if (ins.length === 0) {
+    // idea 34: the one retry, once RETRY_INVITES invitees really played. It adds no guess row, so no count, level, feed or stats change
+    const [prev] = await tx<{ score: number; retried: boolean }[]>`select score::int as score, retried from core.guesses where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null for update`;
+    if (!prev || prev.retried) throw new ApiError(409, 'ALREADY_GUESSED');
+    // not unlocked yet: the same answer as a repeat guess (the quiz screen shows the progress)
+    if ((await retryInvites(tx, uid)) < RETRY_INVITES) throw new ApiError(409, 'ALREADY_GUESSED');
+    if (score > prev.score) await tx`update core.guesses set answers = ${tx.json(answers)}, score = ${score}, retried = true where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null`;
+    else await tx`update core.guesses set retried = true where tree_id = ${id} and guesser_id = ${uid} and deleted_at is null`;
+    const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
+    return { score: Math.max(prev.score, score), correctAnswers, level: levelFor(n), guessCount: n, ownerId: t.owner_id };
+  }
 
   // core.trees.guess_count is kept exact by the guesses triggers (migration 0064); the insert above already counted this answer
   const [{ n } = { n: 0 }] = await tx<{ n: number }[]>`select guess_count as n from core.trees where id = ${id}`;
@@ -337,7 +366,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       select tq.position::int as position, q.id, q.body, q.options, q.emojis, q.lang
       from core.tree_questions tq join core.questions q on q.id = tq.question_id
       where tq.tree_id = ${id} order by tq.position`;
-    return c.json({ treeId: id, title: t.title, alreadyGuessed: t.guessed, questions: qs.map(({ lang, ...q }) => ({ ...q, body: nameQuestion(q.body, t.owner_name, lang) })) });
+    return c.json({ treeId: id, title: t.title, alreadyGuessed: t.guessed, ...(t.guessed ? { retry: await retryState(sql, uid, id) } : {}), questions: qs.map(({ lang, ...q }) => ({ ...q, body: nameQuestion(q.body, t.owner_name, lang) })) });
   });
 
   app.post('/v1/trees/:id/guess', async (c) => {
