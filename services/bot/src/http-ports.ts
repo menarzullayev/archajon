@@ -225,7 +225,7 @@ function mapError(e: unknown): never {
   throw e;
 }
 
-type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
+type ApiSubset = Pick<Api, 'sendMessage' | 'sendAnimation' | 'sendPhoto' | 'answerCallbackQuery' | 'answerPreCheckoutQuery' | 'answerInlineQuery' | 'editMessageReplyMarkup' | 'editMessageText' | 'editMessageCaption' | 'editMessageMedia' | 'deleteMessage' | 'setChatMenuButton' | 'getChatMember'>;
 
 /** `customEmoji` (env CUSTOM_EMOJI=1): send pack emoji as custom_emoji entities / button icons. Needs the bot owner to have Telegram Premium; otherwise Telegram shows the Unicode fallback that stays in the text. */
 export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } = {}): TelegramPort {
@@ -261,6 +261,28 @@ export function grammyTelegram(api: ApiSubset, opts: { customEmoji?: boolean } =
         const m = await api.getChatMember(chatId, userId);
         return m.status === 'creator' || m.status === 'administrator';
       } catch { return false; }
+    },
+    async sendPhoto(chatId, photo, caption, buttons) {
+      const send = (rich: boolean) => {
+        const entities = rich ? entitiesOf(caption, emoji) : [];
+        return api.sendPhoto(chatId, photo.startsWith('file:') ? new InputFile(photo.slice(5)) : photo, {
+          caption,
+          ...(entities.length ? { caption_entities: entities } : {}),
+          ...(buttons ? { reply_markup: markup(buttons, rich, emoji) as InlineKeyboardMarkup } : {}),
+        });
+      };
+      try {
+        return (await send(true)).photo?.at(-1)?.file_id;
+      } catch (e) {
+        if (e instanceof GrammyError && e.error_code === 400 && (hasRich(buttons, emoji) || entitiesOf(caption, emoji).length > 0)) {
+          try {
+            return (await send(false)).photo?.at(-1)?.file_id;
+          } catch (e2) {
+            mapError(e2);
+          }
+        }
+        mapError(e);
+      }
     },
     async sendAnimation(chatId, animation, caption, buttons) {
       const send = (rich: boolean) => {

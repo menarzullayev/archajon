@@ -8,6 +8,7 @@ import { BlockedError, type SantaApi, type ApiPort, type Button, type InlineResu
 import { registerPoints } from './points.js';
 import { memoryState } from './state.js';
 import { memoryDrafts } from './drafts.js';
+import { createLookPictures } from './look-pictures.js';
 import { registerLetters } from './letters.js';
 import { memoryPayQueue } from './pay-queue.js';
 import { registerAdminCommands } from './admin.js';
@@ -236,6 +237,7 @@ export function createBot(d: BotDeps): Bot {
   // decision 53: answering a gift from the chat; registered BEFORE the letters box so its text step is looked at first (it shares the draft with the letters)
   registerGiftReply(bot, { api: d.api.gifts, drafts, tg: d.tg, langOf, isPrivate, reply: (ctx, text, buttons) => reply(ctx, text, buttons), editHere, openFor });
   const lettersUi = registerLetters(bot, {
+    looks: createLookPictures(d.tg),
     api: d.api.letters, drafts, tg: d.tg, now: () => (d.now ? d.now() : new Date()), langOf, editHere, open, isPrivate, botLink, baseUrl: d.baseUrl,
     reply: (ctx, text, buttons) => reply(ctx, text, buttons),
     zoneOf: async (ctx) => (statusSeen.get(ctx.update) ?? (ctx.from ? await withTimeout(d.api.userStatus(ctx.from.id), STATUS_TIMEOUT_MS).catch(() => null) : null))?.timezone ?? null,
