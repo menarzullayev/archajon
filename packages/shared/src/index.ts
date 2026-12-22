@@ -12,6 +12,7 @@ export * from './legal.js';
 export * from './commands.js';
 export * from './bot-profile.js';
 export * from './card.js';
+export * from './spin.js';
 export * from './ornament.js';
 export * from './share-card.js';
 export * from './card-wishes.js';
