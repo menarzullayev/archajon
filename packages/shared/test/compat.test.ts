@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { COMPAT_QUESTION_COUNT, LANGS, compatItem, compatScale, compatScore, compatShareText } from '@archajon/shared';
+import { COMPAT_CATEGORIES, COMPAT_QUESTION_COUNT, LANGS, compatItem, compatScale, compatScore, compatShareText, compatUi } from '@archajon/shared';
 
 const same = Array(10).fill(1);
 
 describe('compatScore', () => {
   it('identical sheets score 100 and every question is "same"', () => {
-    expect(compatScore(same, same)).toEqual({ score: 100, labels: Array(10).fill('same') });
+    expect(compatScore(same, same)).toMatchObject({ score: 100, labels: Array(10).fill('same') });
   });
   it('opposite poles on every question score 0 and every question is "apart"', () => {
-    expect(compatScore(Array(10).fill(0), Array(10).fill(3))).toEqual({ score: 0, labels: Array(10).fill('apart') });
+    expect(compatScore(Array(10).fill(0), Array(10).fill(3))).toMatchObject({ score: 0, labels: Array(10).fill('apart') });
   });
   it('next door (one step) is "close" and worth 2 of 3 points', () => {
     const r = compatScore(Array(10).fill(1), Array(10).fill(2));
@@ -26,6 +26,16 @@ describe('compatScore', () => {
     const a = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1];
     const b = [3, 1, 0, 2, 1, 1, 2, 0, 3, 0];
     expect(compatScore(a, b)).toEqual(compatScore(b, a));
+  });
+  it('idea 48: four categories cover the ten questions once each; each is its own share of the 3/2/1/0 points', () => {
+    expect(Object.values(COMPAT_CATEGORIES).flat().sort((x, y) => x - y)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(compatScore(same, same).categories).toEqual([{ key: 'rhythm', score: 100 }, { key: 'talk', score: 100 }, { key: 'home', score: 100 }, { key: 'choices', score: 100 }]);
+    const r = compatScore([0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 3, 0, 0, 0, 0]);
+    expect(r.categories).toEqual([{ key: 'rhythm', score: 100 }, { key: 'talk', score: 100 }, { key: 'home', score: 100 }, { key: 'choices', score: 50 }]);   // 3 of 6 points
+    expect(r.score).toBe(90);
+  });
+  it('every language names the four categories and their heading', () => {
+    for (const l of LANGS) { const ui = compatUi(l); for (const k of ['byCategory', 'catRhythm', 'catTalk', 'catHome', 'catChoices'] as const) expect(ui[k], `${l}.${k}`).toBeTruthy(); }
   });
   it('refuses a sheet that is not exactly ten answers', () => {
     expect(() => compatScore([1, 2], same)).toThrow(RangeError);

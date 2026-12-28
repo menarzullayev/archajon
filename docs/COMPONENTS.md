@@ -15,12 +15,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 743 |
+| text | 748 |
 | image | 73 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1501** |
+| **total** | **1506** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -487,7 +487,12 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `bot.stop.button.resume` | bot-button | services/bot/src/views.ts | `btnResume` · cb `notif:on` |
 | `bot.stop.done` | bot-response | services/bot/src/views.ts | `stopDone` |
 | `bot.stop.resumed` | bot-response | services/bot/src/bot.ts | `resumeDone` |
+| `compat.answer-row` | text | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.answer-{value}` | button | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.answers` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.categories` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.categories-title` | text | apps/miniapp/src/screens/Compat.tsx |  |
+| `compat.category` | text | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.create-button` | button | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.join-button` | button | apps/miniapp/src/screens/Compat.tsx |  |
 | `compat.list` | text | apps/miniapp/src/screens/Compat.tsx |  |
