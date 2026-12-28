@@ -19,6 +19,8 @@ export interface CompatUi {
   /** bot notices: the inviter is told the partner joined; both are told the score ("{score}" is the percentage) */
   joined: string; done: string; btnOpen: string;
   same: string; close: string; apart: string;
+  /** idea 48: the four categories the result is shown by, and the heading above them */
+  byCategory: string; catRhythm: string; catTalk: string; catHome: string; catChoices: string;
   definitely: string; rather: string;
   /** the share text: "{score}" and "{same}" */
   shareText: string;
@@ -47,6 +49,7 @@ const COPY: Record<Lang, Copy> = {
       progress: "Do'sting {n}/10 savolga javob berdi", answer: 'Javob ber', result: 'Natija', share: 'Ulashish', open: 'Ochish', expired: 'Bu taklif muddati tugagan',
       joinTitle: "Do'sting seni moslik testiga taklif qildi", join: 'Qo\'shilish',
       joined: "👫 Do'sting moslik testiga qo'shildi. Endi sen ham javob ber!", done: '💞 Moslik natijang tayyor: {score}%', btnOpen: 'Ochish',
+      byCategory: "Toifalar bo'yicha", catRhythm: "Kun tartibi", catTalk: "Muloqot", catHome: "Uy va dam olish", catChoices: "Qarorlar va pul",
       same: 'bir xil', close: 'yaqin', apart: 'boshqacha', definitely: 'Aniq', rather: "Ko'proq",
       shareText: "Moslik: {score}% · {same}/10 bir xil javob. Sen ham sinab ko'r!",
     },
@@ -70,6 +73,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'Your friend answered {n}/10', answer: 'Answer', result: 'Result', share: 'Share', open: 'Open', expired: 'This invite has expired',
       joinTitle: 'Your friend invited you to a compatibility test', join: 'Join',
       joined: '👫 Your friend joined the compatibility test. Now answer too!', done: '💞 Your compatibility result is ready: {score}%', btnOpen: 'Open',
+      byCategory: "By category", catRhythm: "Daily rhythm", catTalk: "Communication", catHome: "Home and leisure", catChoices: "Decisions and money",
       same: 'the same', close: 'close', apart: 'opposite', definitely: 'Definitely', rather: 'Rather',
       shareText: 'Compatibility: {score}% · {same}/10 the same. Try it too!',
     },
@@ -93,6 +97,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'Друг ответил на {n}/10', answer: 'Ответить', result: 'Результат', share: 'Поделиться', open: 'Открыть', expired: 'Приглашение истекло',
       joinTitle: 'Друг пригласил тебя на тест совместимости', join: 'Присоединиться',
       joined: '👫 Друг присоединился к тесту. Теперь ответь и ты!', done: '💞 Результат совместимости готов: {score}%', btnOpen: 'Открыть',
+      byCategory: "По категориям", catRhythm: "Распорядок дня", catTalk: "Общение", catHome: "Дом и отдых", catChoices: "Решения и деньги",
       same: 'совпало', close: 'близко', apart: 'разные', definitely: 'Точно', rather: 'Скорее',
       shareText: 'Совместимость: {score}% · {same}/10 совпадений. Проверь и ты!',
     },
@@ -116,6 +121,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'Досың {n}/10 сұраққа жауап берді', answer: 'Жауап беру', result: 'Нәтиже', share: 'Бөлісу', open: 'Ашу', expired: 'Шақырудың мерзімі өтті',
       joinTitle: 'Досың сені үйлесімділік тестіне шақырды', join: 'Қосылу',
       joined: '👫 Досың тестке қосылды. Енді сен де жауап бер!', done: '💞 Үйлесімділік нәтижең дайын: {score}%', btnOpen: 'Ашу',
+      byCategory: "Санаттар бойынша", catRhythm: "Күн тәртібі", catTalk: "Қарым-қатынас", catHome: "Үй және демалыс", catChoices: "Шешімдер мен ақша",
       same: 'бірдей', close: 'жақын', apart: 'басқаша', definitely: 'Анық', rather: 'Көбіне',
       shareText: 'Үйлесімділік: {score}% · {same}/10 бірдей жауап. Сен де көр!',
     },
@@ -139,6 +145,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'Дӯсти шумо ба {n}/10 савол ҷавоб дод', answer: 'Ҷавоб диҳед', result: 'Натиҷа', share: 'Мубодила', open: 'Кушодан', expired: 'Муҳлати даъват гузашт',
       joinTitle: 'Дӯстат туро ба санҷиши мутобиқат даъват кард', join: 'Ҳамроҳ шудан',
       joined: '👫 Дӯсти шумо ба санҷиш ҳамроҳ шуд. Акнун ту ҳам ҷавоб деҳ!', done: '💞 Натиҷаи мутобиқати шумо омода аст: {score}%', btnOpen: 'Кушодан',
+      byCategory: "Аз рӯи категорияҳо", catRhythm: "Тартиби рӯз", catTalk: "Муошират", catHome: "Хона ва истироҳат", catChoices: "Қарорҳо ва пул",
       same: 'якхела', close: 'наздик', apart: 'дигар', definitely: 'Албатта', rather: 'Бештар',
       shareText: 'Мутобиқат: {score}% · {same}/10 посух якхела. Ту ҳам санҷ!',
     },
@@ -162,6 +169,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'Arkadaşın {n}/10 soruyu yanıtladı', answer: 'Yanıtla', result: 'Sonuç', share: 'Paylaş', open: 'Aç', expired: 'Bu davetin süresi doldu',
       joinTitle: 'Arkadaşın seni bir uyum testine davet etti', join: 'Katıl',
       joined: '👫 Arkadaşın teste katıldı. Şimdi sen de yanıtla!', done: '💞 Uyum sonucun hazır: %{score}', btnOpen: 'Aç',
+      byCategory: "Kategorilere göre", catRhythm: "Günlük düzen", catTalk: "İletişim", catHome: "Ev ve dinlenme", catChoices: "Kararlar ve para",
       same: 'aynı', close: 'yakın', apart: 'zıt', definitely: 'Kesinlikle', rather: 'Daha çok',
       shareText: 'Uyum: %{score} · {same}/10 aynı cevap. Sen de dene!',
     },
@@ -185,6 +193,7 @@ const COPY: Record<Lang, Copy> = {
       progress: 'أجاب صديقك عن {n}/10 أسئلة', answer: 'أجب', result: 'النتيجة', share: 'مشاركة', open: 'فتح', expired: 'انتهت صلاحية هذه الدعوة',
       joinTitle: 'دعاك صديقك إلى اختبار التوافق', join: 'انضمام',
       joined: '👫 انضم صديقك إلى الاختبار. أجب أنت الآن!', done: '💞 نتيجة توافقك جاهزة: {score}%', btnOpen: 'فتح',
+      byCategory: "حسب الفئات", catRhythm: "نظام اليوم", catTalk: "التواصل", catHome: "البيت والراحة", catChoices: "القرارات والمال",
       same: 'متطابق', close: 'قريب', apart: 'مختلف', definitely: 'بالتأكيد', rather: 'غالباً',
       shareText: 'التوافق: {score}% · {same}/10 إجابات متطابقة. جرّب أنت أيضاً!',
     },
@@ -212,9 +221,13 @@ export function compatScale(lang: Lang): [string, string] {
 }
 
 export type CompatLabel = 'same' | 'close' | 'apart';
+/** Idea 48: the ten questions in four categories (positions 1..10): plans, mornings and time; listening, talking and the centre;
+ *  home or travel and cooking; money and heart or facts. */
+export type CompatCategory = 'rhythm' | 'talk' | 'home' | 'choices';
+export const COMPAT_CATEGORIES: Readonly<Record<CompatCategory, readonly number[]>> = { rhythm: [1, 4, 9], talk: [2, 5, 7], home: [3, 8], choices: [6, 10] };
 
 /** A pair of answers, one per question (position order). 3 points for the same answer, 2 for next door, 1 for two steps, 0 for opposite poles. */
-export function compatScore(a: readonly number[], b: readonly number[]): { score: number; labels: CompatLabel[] } {
+export function compatScore(a: readonly number[], b: readonly number[]): { score: number; labels: CompatLabel[]; categories: { key: CompatCategory; score: number }[] } {
   if (a.length !== COMPAT_QUESTION_COUNT || b.length !== COMPAT_QUESTION_COUNT) throw new RangeError('compat sheets need 10 answers each');
   let points = 0;
   const labels: CompatLabel[] = [];
@@ -223,7 +236,13 @@ export function compatScore(a: readonly number[], b: readonly number[]): { score
     points += 3 - d;
     labels.push(d === 0 ? 'same' : d === 1 ? 'close' : 'apart');
   }
-  return { score: Math.round((points * 100) / (COMPAT_QUESTION_COUNT * 3)), labels };
+  // the same 3/2/1/0 points, per category (a category's share of its own maximum)
+  const categories = (Object.keys(COMPAT_CATEGORIES) as CompatCategory[]).map((key) => {
+    const ps = COMPAT_CATEGORIES[key];
+    const got = ps.reduce((n, p) => n + 3 - Math.abs((a[p - 1] ?? 0) - (b[p - 1] ?? 0)), 0);
+    return { key, score: Math.round((got * 100) / (ps.length * 3)) };
+  });
+  return { score: Math.round((points * 100) / (COMPAT_QUESTION_COUNT * 3)), labels, categories };
 }
 
 /** the share text of a finished test, in the reader's language */
