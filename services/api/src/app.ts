@@ -27,7 +27,7 @@ import { registerGroupGameInternal } from './routes/group-game-internal.ts';
 import { registerInvoices } from './routes/invoices.ts';
 import { registerGifts } from './routes/gifts.ts';
 import { registerSanta } from './routes/santa.ts';
-import { registerLooks } from './routes/looks.ts';
+import { friendsOf, registerLooks } from './routes/looks.ts';
 import { registerSecrets } from './routes/secrets.ts';
 import { registerBilling } from './routes/billing.ts';
 import { registerContent } from './routes/content.ts';
@@ -300,7 +300,8 @@ export function createApp(rawDeps: Deps): Hono<AppEnv> {
     // tree workshop: the saved look resolved against what the ledger says the person owns; if the ledger is down the free looks still answer
     let owned: string[] = []; let pro = false;
     try { const e = await ledger.entitlements(uid); owned = e.items.map((i) => i.id); pro = e.pro.active; } catch { /* the profile stays available */ }
-    return c.json({ id: u.id, createdAt: u.created_ms, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, draftAnswered: u.draft_answered, invitedBy: u.invited_by ?? null, hidePhoto: u.hide_photo, look: resolveLook(u.look, owned, pro) });
+    const friends = await friendsOf(sql, uid);   // idea 50: a background opened by friends
+    return c.json({ id: u.id, createdAt: u.created_ms, firstName: u.first_name, username: u.username, region: u.region, languageCode: u.language_code, timezone: u.timezone, hasTree: u.has_tree, draftAnswered: u.draft_answered, invitedBy: u.invited_by ?? null, hidePhoto: u.hide_photo, look: resolveLook(u.look, owned, pro, friends) });
   });
 
   // the numbers of the first screen (open to a person who has not accepted the terms yet: they are not personal): players above 1 000, days to New Year inside the 45-day window

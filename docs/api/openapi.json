@@ -1532,7 +1532,7 @@
         "tags": [
           "looks"
         ],
-        "summary": "Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro) and the caller's current selection",
+        "summary": "Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro; a friends look once the caller's tree has its friends) and the caller's current selection",
         "operationId": "getV1Looks",
         "security": [
           {
@@ -1572,7 +1572,8 @@
                             "enum": [
                               "free",
                               "regular",
-                              "rare"
+                              "rare",
+                              "friends"
                             ]
                           },
                           "stars": {
@@ -1587,6 +1588,19 @@
                           },
                           "owned": {
                             "type": "boolean"
+                          },
+                          "friends": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "minimum": -9007199254740991,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ],
+                            "description": "Idea 50: tier friends only, the friends (distinct guessers of the caller's tree) that open it; null otherwise"
                           }
                         },
                         "required": [
@@ -1596,7 +1610,8 @@
                           "tier",
                           "stars",
                           "points",
-                          "owned"
+                          "owned",
+                          "friends"
                         ],
                         "additionalProperties": false
                       }
@@ -1627,12 +1642,19 @@
                     },
                     "pro": {
                       "type": "boolean"
+                    },
+                    "friends": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Idea 50: the caller's friends, as the tree level counts them (the most guessed personal tree)"
                     }
                   },
                   "required": [
                     "items",
                     "look",
-                    "pro"
+                    "pro",
+                    "friends"
                   ],
                   "additionalProperties": false
                 }
@@ -1770,7 +1792,10 @@
                       "realistic",
                       "thin",
                       "backlight",
-                      "none"
+                      "none",
+                      "silver",
+                      "gold",
+                      "diamond"
                     ]
                   },
                   "star": {

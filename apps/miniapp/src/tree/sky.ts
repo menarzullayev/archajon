@@ -10,7 +10,9 @@ import {
 export { crescentShape } from './sceneKit.ts';
 
 export type StarStyle = 'particles' | 'classic' | 'crystal' | 'beacon' | 'neon' | 'snowflake' | 'crescent';
-export type SkyStyle = 'aurora' | 'moon' | 'realistic' | 'thin' | 'backlight' | 'none';
+export type SkyStyle = 'aurora' | 'moon' | 'realistic' | 'thin' | 'backlight' | 'none' | AuroraTint;
+/** Idea 50: the aurora in the tree levels' colours, opened by friends (silver 3, gold 10, diamond 25). */
+export type AuroraTint = 'silver' | 'gold' | 'diamond';
 export interface SkyOptions { star?: StarStyle; sky?: SkyStyle }
 export interface ResolvedSky { star: StarStyle; sky: SkyStyle }
 
@@ -70,10 +72,18 @@ export function particleStarDots(R = PARTICLE_STAR_R, low = false, rand: () => n
 export const AURORA_BANDS: readonly { a: string; b: string }[] = [
   { a: '#2ee6a8', b: '#7a6cff' }, { a: '#34d9c4', b: '#9b6cff' }, { a: '#49f0a0', b: '#5f7dff' },
 ];
+/** The band colours of each aurora sky; the level skies follow the tree's own level tints (glowScene TINTS). */
+export const AURORA_PALETTES: Readonly<Record<'aurora' | AuroraTint, readonly { a: string; b: string }[]>> = {
+  aurora: AURORA_BANDS,
+  silver: [{ a: '#e4f1ff', b: '#8fb4ff' }, { a: '#cfe6ff', b: '#a9a3ff' }, { a: '#f2f8ff', b: '#7fa6e8' }],
+  gold: [{ a: '#ffd36b', b: '#ff8a3d' }, { a: '#ffe08f', b: '#ff6f61' }, { a: '#ffc94d', b: '#e8a23a' }],
+  diamond: [{ a: '#8ff6ff', b: '#c58bff' }, { a: '#b6fbff', b: '#7a8cff' }, { a: '#7ef0ff', b: '#ff9be8' }],
+};
 export interface AuroraBand { a: string; b: string; phase: number; speed: number; x: number; y: number; z: number; scaleX: number; scaleY: number; rotation: number }
 /** Aurora bands; low quality uses two cheaper bands. */
-export function auroraBandDefs(low: boolean): AuroraBand[] {
-  const pairs = low ? AURORA_BANDS.slice(0, 2) : AURORA_BANDS;
+export function auroraBandDefs(low: boolean, palette: 'aurora' | AuroraTint = 'aurora'): AuroraBand[] {
+  const all = AURORA_PALETTES[palette];
+  const pairs = low ? all.slice(0, 2) : all;
   const n = pairs.length;
   const rots = [-0.14, 0.09, -0.03];
   return pairs.map((p, i) => ({
@@ -701,9 +711,9 @@ export function buildSky(style: SkyStyle, ctx: SkyCtx): SkyCtl {
       dispose() { scene.remove(glow); disposeTree(glow); tex.dispose(); },
     };
   }
-  if (style === 'aurora') {
+  if (style === 'aurora' || style === 'silver' || style === 'gold' || style === 'diamond') {
     const geo = new THREE.PlaneGeometry(1, 1);
-    const bands = auroraBandDefs(Q.low).map((d) => {
+    const bands = auroraBandDefs(Q.low, style).map((d) => {
       const mat = new THREE.ShaderMaterial({
         uniforms: { uTime: { value: 0 }, uPhase: { value: d.phase }, uSpeed: { value: d.speed }, uOpacity: { value: 0.5 }, uColorA: { value: col(d.a) }, uColorB: { value: col(d.b) } },
         vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -716,15 +726,17 @@ export function buildSky(style: SkyStyle, ctx: SkyCtx): SkyCtl {
       scene.add(mesh);
       return { mesh, mat };
     });
+    const bandOpacity = style === 'aurora' ? 0.34 : 0.42;   // a level sky is a reward: a little brighter than the everyday aurora
     const starsMat = glowMaterial(0.1, 0.85, Q.pixelRatio); registerMat(starsMat);
-    const stars = new THREE.Points(pointsGeometry(starfieldDots(Q.low ? 55 : 95)), starsMat);
+    // the diamond sky (25 friends) is the richest: more stars in it
+    const stars = new THREE.Points(pointsGeometry(starfieldDots(style === 'diamond' ? (Q.low ? 90 : 160) : Q.low ? 55 : 95)), starsMat);
     scene.add(stars);
     return {
       resize(_w, _h) {},
       update(t, _dt, lit) {
         for (const b of bands) {
           (b.mat.uniforms.uTime as { value: number }).value = t;
-          (b.mat.uniforms.uOpacity as { value: number }).value = 0.34 * lit;
+          (b.mat.uniforms.uOpacity as { value: number }).value = bandOpacity * lit;
         }
         (starsMat.uniforms.uOpacity as { value: number }).value = 0.85 * lit;
       },

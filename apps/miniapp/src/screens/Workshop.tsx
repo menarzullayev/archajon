@@ -4,7 +4,7 @@ import {
   IconContext, type IconWeight,
 } from '@phosphor-icons/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LOOKS, LOOK_ALL_ITEM, LOOK_CATEGORIES, type LookCategory, type LookSelection, type LookTier } from '@archajon/shared/looks';
+import { LOOKS, LOOK_ALL_ITEM, LOOK_CATEGORIES, isPaidLookTier, type LookCategory, type LookSelection, type LookTier } from '@archajon/shared/looks';
 import { LOOK_PRICES } from '@archajon/shared/prices';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
@@ -23,11 +23,13 @@ import { useBackButton } from '../telegram/useBackButton.ts';
 import { Tree } from '../tree/Tree.tsx';
 import { Button } from '../ui/Button.tsx';
 import { Sheet } from '../ui/Sheet.tsx';
+import { ShareSheet } from '../ui/ShareSheetLazy.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
 import { useToast } from '../ui/Toast.tsx';
 
 type LookPutBody = paths['/v1/me/look']['put']['requestBody']['content']['application/json'];
-type LookItem = { category: LookCategory; id: string; itemId: string; tier: LookTier; stars: number; points: number; owned: boolean };
+/** `friends` (idea 50): the friends that open an earned look; null for the others */
+type LookItem = { category: LookCategory; id: string; itemId: string; tier: LookTier; stars: number; points: number; owned: boolean; friends?: number | null };
 
 const PAY_MSG: Record<PayResult, Key> = { paid: 'uiPaid', cancelled: 'uiPayCancelled', failed: 'uiPayFailed', pending: 'uiPayPending' };
 
@@ -46,6 +48,7 @@ const LOOK_NAME: Record<LookCategory, Record<string, Key>> = {
   sky: {
     aurora: 'uiLookSkyAurora', moon: 'uiLookSkyMoon', realistic: 'uiLookSkyRealistic',
     thin: 'uiLookSkyThin', backlight: 'uiLookSkyBacklight', none: 'uiLookSkyNone',
+    silver: 'uiLookSkySilver', gold: 'uiLookSkyGold', diamond: 'uiLookSkyDiamond',
   },
   star: {
     particles: 'uiLookStarParticles', classic: 'uiLookStarClassic', crystal: 'uiLookStarCrystal', beacon: 'uiLookStarBeacon',
@@ -73,6 +76,9 @@ const SKY_STYLE: Record<string, CSSProperties> = {
   moon: { background: 'radial-gradient(circle at 62% 38%, #f7c14d 0 22%, transparent 23%), linear-gradient(160deg, #0b3040, #03141c)' },
   realistic: { background: 'radial-gradient(circle at 64% 36%, #ddd5c5 0 20%, #8d877d 21%, transparent 22%), linear-gradient(160deg, #162b36, #071218)' },
   thin: { background: 'radial-gradient(circle at 58% 40%, transparent 0 16%, #dfe8ee 17% 20%, transparent 21%), linear-gradient(160deg, #0b2530, #04121a)' },
+  silver: { background: 'linear-gradient(120deg, #0a2236 0%, #cfe6ff 38%, #8fb4ff 66%, #a9a3ff 100%)' },
+  gold: { background: 'linear-gradient(120deg, #2a1806 0%, #ffd36b 38%, #ff8a3d 68%, #ff6f61 100%)' },
+  diamond: { background: 'radial-gradient(circle at 22% 28%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 74% 20%, #fff 0 1.5px, transparent 2px), linear-gradient(120deg, #071a2e 0%, #8ff6ff 38%, #7a8cff 66%, #ff9be8 100%)' },
   backlight: { background: 'radial-gradient(circle at 50% 42%, #fff2d6 0%, rgba(255,226,160,0.55) 26%, rgba(90,170,170,0.25) 55%, #03141c 85%)' },
   none: { background: 'radial-gradient(circle at 25% 30%, #fff 0 1.5px, transparent 2px), radial-gradient(circle at 68% 22%, #dfeeff 0 1.5px, transparent 2px), radial-gradient(circle at 78% 62%, #fff 0 1.2px, transparent 2px), radial-gradient(circle at 38% 74%, #ffe9c4 0 1.3px, transparent 2px), linear-gradient(160deg, #071c26, #020b10)' },
 };
@@ -136,6 +142,7 @@ export function Workshop() {
   const [tab, setTab] = useState<LookCategory>('theme');
   const [preview, setPreview] = useState<LookSelection | null>(null);
   const [needPoints, setNeedPoints] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const data = q.data;
   const serverLook = useMemo(() => (data ? normalizeLook(data.look) : applied), [data, applied]);
@@ -157,8 +164,8 @@ export function Workshop() {
     if (found) return found;
     const def = LOOKS[category].find((i) => i.id === id);
     const tier: LookTier = def?.tier ?? 'free';
-    const price = tier === 'free' ? { stars: 0, points: 0 } : LOOK_PRICES[tier];
-    return { category, id, itemId: `look_${category}_${id}`, tier, stars: price.stars, points: price.points, owned: tier === 'free' };
+    const price = isPaidLookTier(tier) ? LOOK_PRICES[tier] : { stars: 0, points: 0 };
+    return { category, id, itemId: `look_${category}_${id}`, tier, stars: price.stars, points: price.points, owned: tier === 'free', friends: def?.friends ?? null };
   };
 
   const putLook = async (sel: LookSelection, items: readonly LookItem[]) => {
@@ -236,6 +243,8 @@ export function Workshop() {
   const items = data!.items;
   const pro = data!.pro;
   const allOwned = items.length > 0 && items.every((i) => i.owned);
+  const friendsNow = data!.friends ?? mine?.guessCount ?? 0;
+  const friendsLeft = (it: LookItem): number => Math.max(1, (it.friends ?? 0) - friendsNow);
   const selected = itemOf(tab, selection[tab]);
   const tabLabel = t(TABS.find((x) => x.category === tab)!.key);
   const busy = applyMut.isPending || buyPoints.isPending || buyStars.isPending;
@@ -294,6 +303,7 @@ export function Workshop() {
               const chosen = selection[tab] === def.id;
               const badge = item.tier === 'free' ? t('uiLookFree')
                 : item.owned ? t('uiLookOwned')
+                  : item.tier === 'friends' ? t('uiLookFriendsLeft', { n: friendsLeft(item) })
                   : item.tier === 'rare' ? t('uiLookRarePrice', { stars: item.stars, points: item.points })
                     : t('uiLookPrice', { stars: item.stars, points: item.points });
               return (
@@ -312,7 +322,12 @@ export function Workshop() {
           </div>
 
           <div className="flex shrink-0 flex-col gap-2">
-            {selected.owned ? (
+            {!selected.owned && selected.tier === 'friends' ? (
+              <div data-name="workshop.friends-unlock" className="flex flex-col gap-2">
+                <p data-testid="look-friends-hint" data-name="workshop.friends-hint" className="m-0 text-center text-sm font-semibold">{t('uiLookFriendsOpen', { n: friendsLeft(selected) })}</p>
+                {mine && <Button name="workshop.invite-button" variant="accent" icon="share" data-testid="look-invite" onClick={() => setSharing(true)}>{t('uiShare')}</Button>}
+              </div>
+            ) : selected.owned ? (
               <Button name="workshop.apply-button" variant="accent" icon="check" data-testid="look-apply" busy={applyMut.isPending} onClick={() => { if (!busy) applyMut.mutate(); }}>{t('uiLookApply')}</Button>
             ) : (
               <div className="flex gap-2">
@@ -327,6 +342,7 @@ export function Workshop() {
           </div>
         </section>
 
+        {mine && <Sheet name="workshop.share-sheet" open={sharing} onOpenChange={setSharing} title={t('uiShare')}><ShareSheet treeId={mine.id} ownerName={mine.ownerName} title={mine.title} /></Sheet>}
         <Sheet name="workshop.need-points-sheet" open={needPoints} onOpenChange={setNeedPoints} title={t('errInsufficientPoints')} description={t('uiLookNeedPointsHint')}
           footer={<Button name="workshop.wallet-button" variant="accent" icon="star" onClick={() => { setNeedPoints(false); navigate('/wallet'); }}>{t('uiWalletTitle')}</Button>}>
           <div className="flex flex-col items-center gap-2 py-2 text-center">

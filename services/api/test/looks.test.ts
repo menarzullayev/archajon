@@ -96,6 +96,38 @@ describe('tree workshop looks (owner decisions 30, 31)', () => {
     expect((await call(env, 'GET', '/v1/me', { token: u })).json.look.theme).toBe('clay');
   });
 
+  it('idea 50: the friends skies open by the friends of the caller\'s most guessed personal tree (silver 3, gold 10, diamond 25)', async () => {
+    const u = await mkUser(env, 2);
+    const tree = async (real: number, kind = 'personal', deleted = false, topic = 'friends') => { await env.admin`
+      insert into core.trees(owner_id, title, topic, kind, guess_count, real_guess_count, deleted_at)
+      values (2, 'T', ${topic}, ${kind}, ${real}, ${real}, ${deleted ? new Date() : null})`; };
+    const sky = async () => {
+      const r = await call(env, 'GET', '/v1/looks', { token: u });
+      const of = (id: string) => r.json.items.find((x: { itemId: string }) => x.itemId === `look_sky_${id}`);
+      return { friends: r.json.friends, silver: of('silver'), gold: of('gold'), diamond: of('diamond') };
+    };
+    let s = await sky();
+    expect(s.friends).toBe(0);
+    expect(s.silver).toMatchObject({ tier: 'friends', friends: 3, owned: false, stars: 0, points: 0 });
+    expect((await call(env, 'PUT', '/v1/me/look', { token: u, body: { sky: 'silver' } })).status).toBe(403);
+
+    await tree(2);
+    await tree(40, 'team');              // a team tree is not the person's own friends
+    await tree(40, 'personal', true);    // nor a deleted tree
+    expect((await sky()).friends).toBe(2);
+    await tree(12, 'personal', false, 'family');   // a second personal tree: the most guessed one counts
+    s = await sky();
+    expect([s.friends, s.silver.owned, s.gold.owned, s.diamond.owned]).toEqual([12, true, true, false]);
+    expect(s.diamond).toMatchObject({ friends: 25, owned: false });
+
+    const put = await call(env, 'PUT', '/v1/me/look', { token: u, body: { sky: 'gold' } });
+    expect([put.status, put.json.look.sky]).toEqual([200, 'gold']);
+    expect((await call(env, 'GET', '/v1/me', { token: u })).json.look.sky).toBe('gold');
+    expect((await call(env, 'PUT', '/v1/me/look', { token: u, body: { sky: 'diamond' } })).status).toBe(403);
+    // never for sale alone: the ledger refuses (checked in the ledger tests); here: no price
+    expect(s.gold).toMatchObject({ stars: 0, points: 0 });
+  });
+
   it('the profile answers while the ledger is down: paid looks fall back, free ones stay; the catalog needs the ledger', async () => {
     const u = await mkUser(env, 2);
     expect((await call(env, 'PUT', '/v1/me/look', { token: u, body: { theme: 'glass' } })).status).toBe(200);

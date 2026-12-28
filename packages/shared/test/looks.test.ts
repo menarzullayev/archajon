@@ -9,7 +9,7 @@ describe('tree workshop looks: catalogue', () => {
     expect([...LOOK_CATEGORIES]).toEqual(['theme', 'sky', 'star', 'icons']);
     expect(Object.fromEntries(LOOK_CATEGORIES.map((c) => [c, LOOKS[c].map((i) => [i.id, i.tier])]))).toEqual({
       theme: [['night', 'free'], ['glass', 'free'], ['aurora', 'regular'], ['bento', 'regular'], ['clay', 'rare'], ['light', 'regular']],
-      sky: [['aurora', 'free'], ['moon', 'free'], ['realistic', 'rare'], ['thin', 'regular'], ['backlight', 'regular'], ['none', 'regular']],
+      sky: [['aurora', 'free'], ['moon', 'free'], ['realistic', 'rare'], ['thin', 'regular'], ['backlight', 'regular'], ['none', 'regular'], ['silver', 'friends'], ['gold', 'friends'], ['diamond', 'friends']],
       star: [['particles', 'free'], ['classic', 'free'], ['crystal', 'rare'], ['beacon', 'regular'], ['neon', 'rare'], ['snowflake', 'regular'], ['crescent', 'regular']],
       icons: [['duotone', 'free'], ['line', 'free'], ['material', 'regular'], ['fluent', 'regular'], ['phosphor', 'regular']],
     });
@@ -25,7 +25,7 @@ describe('tree workshop looks: catalogue', () => {
   it('the rare looks are exactly theme clay, sky realistic, star crystal and star neon; every other paid look is regular', () => {
     const rare = LOOK_CATEGORIES.flatMap((c) => LOOKS[c].filter((i) => i.tier === 'rare').map((i) => lookItemId(c, i.id))).sort();
     expect(rare).toEqual(['look_sky_realistic', 'look_star_crystal', 'look_star_neon', 'look_theme_clay'].sort());
-    for (const c of LOOK_CATEGORIES) for (const i of LOOKS[c]) expect(['free', 'regular', 'rare']).toContain(i.tier);
+    for (const c of LOOK_CATEGORIES) for (const i of LOOKS[c]) expect(['free', 'regular', 'rare', 'friends']).toContain(i.tier);
   });
 
   it('item ids are look_<category>_<id>; the same look id in two categories is two different items', () => {
@@ -42,8 +42,8 @@ describe('tree workshop looks: catalogue', () => {
     expect(findLook('nope', 'clay')).toBeUndefined();
   });
 
-  it('the paid items list is every non-free look plus look_all, and free looks are not for sale', () => {
-    const paid = LOOK_CATEGORIES.flatMap((c) => LOOKS[c].filter((i) => i.tier !== 'free').map((i) => lookItemId(c, i.id)));
+  it('the paid items list is every regular and rare look plus look_all, and free looks are not for sale', () => {
+    const paid = LOOK_CATEGORIES.flatMap((c) => LOOKS[c].filter((i) => i.tier === 'regular' || i.tier === 'rare').map((i) => lookItemId(c, i.id)));
     expect([...LOOK_PAID_ITEM_IDS].sort()).toEqual([...paid, LOOK_ALL_ITEM].sort());
     for (const c of LOOK_CATEGORIES) for (const i of LOOKS[c].filter((x) => x.tier === 'free')) {
       expect(lookProductPrice(lookItemId(c, i.id)), `${c}:${i.id}`).toBeNull();
@@ -76,6 +76,26 @@ describe('tree workshop looks: ownership and selection', () => {
     expect(ownsLook(['look_all'], false, 'icons', 'phosphor')).toBe(true);
     expect(ownsLook([], true, 'star', 'crystal')).toBe(true);
     expect(ownsLook(['look_all'], false, 'theme', 'nope')).toBe(false);
+  });
+
+  it('idea 50: friends skies open at the tree level counts (3, 10, 25), are never sold alone, and Pro or look_all open them too', () => {
+    expect(LOOKS.sky.filter((i) => i.tier === 'friends').map((i) => [i.id, i.friends])).toEqual([['silver', 3], ['gold', 10], ['diamond', 25]]);
+    expect(ownsLook([], false, 'sky', 'silver', 2)).toBe(false);
+    expect(ownsLook([], false, 'sky', 'silver', 3)).toBe(true);
+    expect(ownsLook([], false, 'sky', 'gold', 9)).toBe(false);
+    expect(ownsLook([], false, 'sky', 'gold', 10)).toBe(true);
+    expect(ownsLook([], false, 'sky', 'diamond', 24)).toBe(false);
+    expect(ownsLook([], false, 'sky', 'diamond', 25)).toBe(true);
+    expect(ownsLook([], false, 'sky', 'diamond')).toBe(false);          // no count given: nothing earned
+    expect(ownsLook([], true, 'sky', 'diamond', 0)).toBe(true);         // Pro: "everything unlocked"
+    expect(ownsLook([LOOK_ALL_ITEM], false, 'sky', 'diamond', 0)).toBe(true);
+    for (const id of ['silver', 'gold', 'diamond']) {
+      expect(LOOK_PAID_ITEM_IDS, id).not.toContain(lookItemId('sky', id));
+      expect(lookProductPrice(lookItemId('sky', id)), id).toBeNull();
+      expect(lookCatalogPrice('friends')).toEqual({ stars: 0, points: 0 });
+    }
+    expect(resolveLook({ sky: 'gold' }, [], false, 9).sky).toBe('aurora');
+    expect(resolveLook({ sky: 'gold' }, [], false, 10).sky).toBe('gold');
   });
 
   it('resolveLook keeps a saved look only while it is owned and falls back to the default otherwise (also after Pro ends)', () => {

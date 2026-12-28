@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookItemId, ownsLook, type LookSelection } from '@archajon/shared/looks';
+import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookCatalogPrice, lookItemId, ownsLook, type LookSelection } from '@archajon/shared/looks';
 import { LOOK_PRICES } from '@archajon/shared/prices';
 import { AUTH, TREE, launchHash, mockApi, onboarded } from './harness.ts';
 
@@ -7,9 +7,9 @@ import { AUTH, TREE, launchHash, mockApi, onboarded } from './harness.ts';
 // Try-on changes the preview without a request; an owned look is applied with PUT /v1/me/look; a paid one is bought with Stars
 // (Telegram invoice) or points and then applied. The screen opens from Settings and by a 600 ms long press on the home tree.
 
-const catalog = (owned: ReadonlySet<string>, pro: boolean) => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
-  const price = i.tier === 'free' ? { stars: 0, points: 0 } : LOOK_PRICES[i.tier];
-  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook([...owned], pro, category, i.id) };
+const catalog = (owned: ReadonlySet<string>, pro: boolean, friends = 0) => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
+  const price = lookCatalogPrice(i.tier);
+  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook([...owned], pro, category, i.id, friends), friends: i.friends ?? null };
 }));
 
 const ME = { id: 7, firstName: 'Anvar', username: 'anvar', region: 'samarqand', languageCode: 'uz', timezone: 'Asia/Tashkent', hasTree: true };
