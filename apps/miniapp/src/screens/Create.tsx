@@ -24,6 +24,7 @@ import { Field } from '../ui/Option.tsx';
 import { Question } from '../ui/Question.tsx';
 import { QuickPick } from '../ui/QuickPick.tsx';
 import { questionsFor } from '@archajon/shared/quiz';
+import { SOCIAL_CACHE_MS, countLabel, counterLabel, leaderId } from '@archajon/shared/social-proof';
 import { Sheet } from '../ui/Sheet.tsx';
 import { ErrorState, Skeleton } from '../ui/States.tsx';
 import { NightScene } from './home/NightHome.tsx';
@@ -77,6 +78,9 @@ export function Create() {
   const me = useMe(d.questions.length === 0);   // the join date decides who sees the "Yangi" badge (decision 101)
 
   const taken = new Set((useQuery({ ...myTreesQuery(api), enabled: d.questions.length === 0 }).data?.trees ?? []).map((x) => x.topic));   // idea 43: one tree per topic
+  // idea 6: social proof on the create steps (real people's choices, rounded; cached on the server and here)
+  const social = useQuery({ queryKey: ['social-proof'], queryFn: () => unwrap(api.GET('/v1/social-proof')), enabled: d.questions.length === 0, staleTime: SOCIAL_CACHE_MS, retry: false });
+  const socialTopicLeader = leaderId(social.data?.topics ?? {});
 
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
@@ -115,6 +119,7 @@ export function Create() {
         </div>
         <section data-name="create.topic-panel" className={PANEL} data-testid="topic-list">
           <p data-name="create.topic-pick" className="m-0 text-sm font-bold text-muted">{t('uiTopicPick')}</p>
+          {counterLabel(social.data?.created ?? 0) && <p data-name="create.social-counter" className="m-0 text-xs font-bold text-muted">{t('uiSocialCreated').replace('{n}', counterLabel(social.data?.created ?? 0)!)}</p>}
           <ul data-name="create.topic-list" className="m-0 grid grid-cols-2 gap-2 p-0">
             {TOPICS.filter((tp) => tp !== 'quick').map((tp) => {
               const example = TOPIC_EXAMPLE[lang]?.[tp]?.replace('{name}', () => name ?? t('uiTopicPlayfulYou'));   // a real question of this topic in this language (checked in CI)
@@ -127,6 +132,8 @@ export function Create() {
                       {taken.has(tp) ? <span data-name="create.topic-taken-badge" className="shrink-0 whitespace-nowrap rounded-full bg-primary px-1.5 text-[0.625rem] font-bold text-primary-ink">{t('uiTopicTaken')}</span> : isNew && <span data-name="create.topic-new-badge" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-bold text-accent-ink">{t('uiNewBadge')}</span>}
                     </span>
                     <span data-name="create.topic-name" className="font-heading text-sm leading-tight font-black">{t(TOPIC_KEYS[tp])}</span>
+                    {countLabel(social.data?.topics[tp] ?? 0) && <span data-name="create.topic-count" className="text-xs font-bold text-muted">{t('uiSocialPicked').replace('{n}', countLabel(social.data?.topics[tp] ?? 0)!)}</span>}
+                    {socialTopicLeader === tp && <span data-name="create.topic-popular" className="shrink-0 whitespace-nowrap rounded-full bg-accent px-1.5 text-[0.625rem] font-bold text-accent-ink">{t('uiSocialPopular')}</span>}
                     <span data-name="create.topic-desc" className="line-clamp-2 block text-xs leading-snug text-muted">{example ? `«${example}»` : t(TOPIC_DESC[tp])}</span>
                   </button>
                 </li>

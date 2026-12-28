@@ -1,4 +1,5 @@
 export * from './prices.js';
+export * from './social-proof.js';
 export * from './looks.js';
 export * from './events.js';
 export * from './ledger.js';
