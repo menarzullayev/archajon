@@ -144,7 +144,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro) and the caller's current selection */
+        /** Tree workshop catalog: every look with its tier, price in Stars and points, whether the caller owns it (free, bought, look_all or Pro; a friends look once the caller's tree has its friends) and the caller's current selection */
         get: operations["getV1Looks"];
         put?: never;
         post?: never;
@@ -3662,10 +3662,12 @@ export interface operations {
                             id: string;
                             itemId: string;
                             /** @enum {string} */
-                            tier: "free" | "regular" | "rare";
+                            tier: "free" | "regular" | "rare" | "friends";
                             stars: number;
                             points: number;
                             owned: boolean;
+                            /** @description Idea 50: tier friends only, the friends (distinct guessers of the caller's tree) that open it; null otherwise */
+                            friends: number | null;
                         }[];
                         look: {
                             theme: string;
@@ -3674,6 +3676,8 @@ export interface operations {
                             icons: string;
                         };
                         pro: boolean;
+                        /** @description Idea 50: the caller's friends, as the tree level counts them (the most guessed personal tree) */
+                        friends: number;
                     };
                 };
             };
@@ -3747,7 +3751,7 @@ export interface operations {
                     /** @enum {string} */
                     theme?: "night" | "glass" | "aurora" | "bento" | "clay" | "light";
                     /** @enum {string} */
-                    sky?: "aurora" | "moon" | "realistic" | "thin" | "backlight" | "none";
+                    sky?: "aurora" | "moon" | "realistic" | "thin" | "backlight" | "none" | "silver" | "gold" | "diamond";
                     /** @enum {string} */
                     star?: "particles" | "classic" | "crystal" | "beacon" | "neon" | "snowflake" | "crescent";
                     /** @enum {string} */

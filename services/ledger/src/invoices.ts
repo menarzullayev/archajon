@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
-import { CARD_ALL_ITEM, CARD_TEXT, CARD_TEXT64, DICTS, InvoicePayload, LOOK_ALL_ITEM, PRO_SUBSCRIPTION, findPack, isPremiumDesign, parseLookItemId, type CardDesign, type InvoiceRequest } from '@archajon/shared';
+import { CARD_ALL_ITEM, CARD_TEXT, CARD_TEXT64, DICTS, InvoicePayload, LOOK_ALL_ITEM, PRO_SUBSCRIPTION, findPack, isPremiumDesign, isPaidLookTier, parseLookItemId, type CardDesign, type InvoiceRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 
@@ -77,7 +77,7 @@ export async function resolveInvoice(q: Q, userId: number, invoicePayload: strin
   }
   if (inv.item_id.startsWith('look_')) {
     const parsed = parseLookItemId(inv.item_id);
-    const valid = inv.item_id === LOOK_ALL_ITEM || (parsed !== null && parsed.tier !== 'free');
+    const valid = inv.item_id === LOOK_ALL_ITEM || (parsed !== null && isPaidLookTier(parsed.tier));
     return valid ? { ok: true, invoiceId: inv.id, item: { kind: 'look', itemId: inv.item_id, stars: inv.stars } } : BAD;
   }
   if (inv.item_id === LETTER_ONE || inv.item_id === LETTER_ALL) {
@@ -174,7 +174,7 @@ async function createLocked(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<Cr
 async function createLookInvoice(d: CreateInvoiceDeps, r: InvoiceRequest): Promise<CreateResult> {
   const all = r.itemId === LOOK_ALL_ITEM;
   const parsed = all ? null : parseLookItemId(r.itemId);
-  if (!all && (!parsed || parsed.tier === 'free')) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };
+  if (!all && (!parsed || !isPaidLookTier(parsed.tier))) return { ok: false, code: 400, error: 'LOOK_NOT_FOR_SALE' };
   const ownedItems = all ? [LOOK_ALL_ITEM] : [r.itemId, LOOK_ALL_ITEM];
   const owned = await d.sql`select 1 from ledger.entitlements where user_id = ${r.userId} and item_id in ${d.sql(ownedItems)}`;
   if (owned.length > 0) return { ok: false, code: 409, error: 'ALREADY_OWNED' };

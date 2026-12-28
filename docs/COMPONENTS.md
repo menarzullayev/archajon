@@ -9,18 +9,18 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | kind | count |
 |---|---|
 | screen | 73 |
-| sheet | 20 |
-| button | 255 |
+| sheet | 21 |
+| button | 257 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 753 |
+| text | 756 |
 | image | 74 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1513** |
+| **total** | **1519** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1500,6 +1500,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `workshop.buy-points-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookBuyPoints |
 | `workshop.buy-stars-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiLookBuyStars |
 | `workshop.cards` | text | apps/miniapp/src/screens/Workshop.tsx |  |
+| `workshop.friends-hint` | text | apps/miniapp/src/screens/Workshop.tsx | uiLookFriendsOpen |
+| `workshop.friends-unlock` | text | apps/miniapp/src/screens/Workshop.tsx |  |
+| `workshop.invite-button` | button | apps/miniapp/src/screens/Workshop.tsx | uiShare |
 | `workshop.lock-icon` | image | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.need-points-icon` | image | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.need-points-sheet` | sheet | apps/miniapp/src/screens/Workshop.tsx | errInsufficientPoints |
@@ -1514,6 +1517,9 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `workshop.sample-label` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.sample-title` | text | apps/miniapp/src/screens/Workshop.tsx | uiLookSampleLabel |
 | `workshop.screen` | screen | apps/miniapp/src/screens/Workshop.tsx |  |
+| `workshop.share-sheet` | sheet | apps/miniapp/src/screens/Workshop.tsx | uiShare |
+| `workshop.share-sheet-close` | button | apps/miniapp/src/screens/Workshop.tsx | uiClose |
+| `workshop.share-sheet-title` | text | apps/miniapp/src/screens/Workshop.tsx | uiShare |
 | `workshop.stage` | text | apps/miniapp/src/screens/Workshop.tsx |  |
 | `workshop.tabs` | text | apps/miniapp/src/screens/Workshop.tsx | uiWorkshopTitle |
 | `workshop.title` | text | apps/miniapp/src/screens/Workshop.tsx | uiWorkshopTitle |

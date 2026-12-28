@@ -51,7 +51,7 @@ describe('tree workshop looks: Stars invoices', () => {
 
   it('free looks and unknown look ids are refused with 400 and open no invoice', async () => {
     const u = uid();
-    for (const item of ['look_theme_night', 'look_sky_aurora', 'look_icons_line', 'look_theme_nope', 'look_nope_x', 'look_all_x']) {
+    for (const item of ['look_theme_night', 'look_sky_aurora', 'look_icons_line', 'look_sky_silver', 'look_sky_diamond', 'look_theme_nope', 'look_nope_x', 'look_all_x']) {   // idea 50: friends skies are earned, never sold
       const r = await invoice(u, item);
       expect([r.status, r.json], item).toEqual([400, { error: 'LOOK_NOT_FOR_SALE' }]);
     }
@@ -124,7 +124,7 @@ describe('tree workshop looks: Stars invoices', () => {
 
   it('a planted invoice row for a free or unknown look is never accepted', async () => {
     const u = uid();
-    for (const item of ['look_theme_night', 'look_theme_nope']) {
+    for (const item of ['look_theme_night', 'look_sky_gold', 'look_theme_nope']) {
       const payload = `inv:${crypto.randomUUID()}`;
       await admin`insert into ledger.invoices(user_id, item_id, stars, payload, status, expires_at, meta) values (${u}, ${item}, 25, ${payload}, 'created', now() + interval '1 hour', '{}'::jsonb)`;
       expect((await pre(u, payload, 25)).json).toMatchObject({ ok: false });
@@ -165,7 +165,7 @@ describe('tree workshop looks: points spends', () => {
   it('free looks and unknown look ids are refused with 400 without a charge or a spend log row', async () => {
     const u = uid();
     await credit(u, 20);
-    for (const item of ['look_theme_night', 'look_sky_aurora', 'look_theme_nope', 'look_all_x']) {
+    for (const item of ['look_theme_night', 'look_sky_aurora', 'look_sky_silver', 'look_theme_nope', 'look_all_x']) {
       const r = await spend(u, item, `lk-${u}-${item}`);
       expect([r.status, r.json], item).toEqual([400, { error: 'LOOK_NOT_FOR_SALE' }]);
     }

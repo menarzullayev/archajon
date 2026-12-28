@@ -1,5 +1,5 @@
 import type { Sql, TransactionSql } from 'postgres';
-import { LOOK_ALL_ITEM, PRO_POINTS, parseLookItemId, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
+import { LOOK_ALL_ITEM, PRO_POINTS, isPaidLookTier, parseLookItemId, type SpendRefundRequest, type SpendRequest } from '@archajon/shared';
 
 type Q = Sql | TransactionSql;
 type Policy = { reason: string; own: 'ref' | 'self' | null; ownPrefix?: string; refRequired?: boolean; /** the entitlement that marks the first, free use of this item (one per user) */ firstFree?: string; grantsPro?: boolean };
@@ -29,7 +29,7 @@ export const SPEND_POLICY: Record<string, Policy> = {
 const lookPolicy = (itemId: string): Policy | undefined => {
   if (itemId === LOOK_ALL_ITEM) return { reason: 'spend_look', own: 'self' };
   const p = parseLookItemId(itemId);
-  return p && p.tier !== 'free' ? { reason: 'spend_look', own: 'self' } : undefined;
+  return p && isPaidLookTier(p.tier) ? { reason: 'spend_look', own: 'self' } : undefined;
 };
 
 export type SpendResult =

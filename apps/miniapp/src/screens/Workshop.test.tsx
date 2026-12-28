@@ -3,8 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookItemId, ownsLook } from '@archajon/shared/looks';
-import { LOOK_PRICES } from '@archajon/shared/prices';
+import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookCatalogPrice, lookItemId, ownsLook } from '@archajon/shared/looks';
 import { ToastProvider } from '../ui/Toast.tsx';
 
 const h = vi.hoisted(() => ({ handler: null as unknown as (req: Request) => Response | Promise<Response>, pay: vi.fn() }));
@@ -20,11 +19,11 @@ const { Workshop } = await import('./Workshop.tsx');
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 const calls: { method: string; path: string; body: unknown }[] = [];
-const state = { owned: new Set<string>(), pro: false, pointsFail: false, look: { ...LOOK_DEFAULTS } };
+const state = { owned: new Set<string>(), pro: false, pointsFail: false, friends: 0, look: { ...LOOK_DEFAULTS } };
 
 const items = () => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
-  const price = i.tier === 'free' ? { stars: 0, points: 0 } : LOOK_PRICES[i.tier];
-  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook([...state.owned], state.pro, category, i.id) };
+  const price = lookCatalogPrice(i.tier);
+  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook([...state.owned], state.pro, category, i.id, state.friends), friends: i.friends ?? null };
 }));
 
 function serve() {
@@ -32,7 +31,7 @@ function serve() {
     const path = new URL(req.url).pathname;
     const body = req.method === 'GET' ? null : await req.clone().json();
     calls.push({ method: req.method, path, body });
-    if (req.method === 'GET' && path === '/v1/looks') return json({ items: items(), look: state.look, pro: state.pro });
+    if (req.method === 'GET' && path === '/v1/looks') return json({ items: items(), look: state.look, pro: state.pro, friends: state.friends });
     if (req.method === 'PUT' && path === '/v1/me/look') {
       state.look = { ...state.look, ...(body as object) };
       return json({ look: state.look });
@@ -67,6 +66,7 @@ beforeEach(() => {
   calls.length = 0;
   state.owned = new Set();
   state.pro = false;
+  state.friends = 0;
   state.pointsFail = false;
   state.look = { ...LOOK_DEFAULTS };
   h.pay.mockReset();
@@ -89,6 +89,33 @@ describe('Archa ustaxonasi (tree workshop)', () => {
     expect(screen.getByTestId('look-badge-theme-clay').textContent).toContain('Noyob: ⭐50 yoki 12 ball');
     expect(screen.getByTestId('look-badge-theme-light').textContent).toContain('⭐25 yoki 6 ball');
     expect(screen.getByTestId('look-bundle').textContent).toContain('Hammasi: ⭐149 yoki 36 ball');
+  });
+
+  it('idea 50: the level skies are earned by friends: locked ones say how many friends are left and offer sharing, not buying', async () => {
+    state.friends = 4;
+    mount();
+    await screen.findByTestId('workshop-preview');
+    fireEvent.click(screen.getByRole('tab', { name: 'Osmon' }));
+    expect(screen.getByTestId('look-badge-sky-silver').textContent).toContain('Senda bor');
+    expect(screen.getByTestId('look-badge-sky-gold').textContent).toContain("Yana 6 do'st");
+    expect(screen.getByTestId('look-badge-sky-diamond').textContent).toContain("Yana 21 do'st");
+    expect(within(screen.getByTestId('look-sky-gold')).getByTestId('look-lock')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('look-sky-gold'));
+    expect(screen.getByTestId('look-friends-hint').textContent).toBe("Archangni yana 6 do'st topsa, bu fon bepul ochiladi.");
+    expect(screen.queryByTestId('look-buy-stars')).toBeNull();
+    expect(screen.queryByTestId('look-buy-points')).toBeNull();
+    fireEvent.click(screen.getByTestId('look-sky-silver'));
+    fireEvent.click(await screen.findByTestId('look-apply'));
+    await waitFor(() => expect(calls.find((c) => c.method === 'PUT')?.body).toMatchObject({ sky: 'silver' }));
+  });
+
+  it('idea 50: look_all ("everything") opens the friends skies too, and the bundle row goes away', async () => {
+    state.owned = new Set(['look_all']);
+    mount();
+    await screen.findByTestId('workshop-preview');
+    fireEvent.click(screen.getByRole('tab', { name: 'Osmon' }));
+    expect(screen.getByTestId('look-badge-sky-diamond').textContent).toContain('Senda bor');
+    expect(screen.queryByTestId('look-bundle')).toBeNull();
   });
 
   it('tapping a card tries it on in the live preview without sending a request', async () => {

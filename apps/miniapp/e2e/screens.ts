@@ -1,7 +1,6 @@
 import type { Page } from '@playwright/test';
 import { DICTS, type Key, type Lang } from '@archajon/shared/i18n';
-import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookItemId, ownsLook } from '@archajon/shared/looks';
-import { LOOK_PRICES } from '@archajon/shared/prices';
+import { LOOKS, LOOK_CATEGORIES, LOOK_DEFAULTS, lookCatalogPrice, lookItemId, ownsLook } from '@archajon/shared/looks';
 import { AUTH, DAILY, REFERRALS, TREE, TREE_ID, bank, e2eMode, launchHash, mockApi, onboarded } from './harness.ts';
 
 // The screen catalogue used by the visual-regression and accessibility specs: how to reach each key screen with the mocked Telegram + API.
@@ -26,12 +25,12 @@ export const FEED = { json: { events: [
   { kind: 'tree_created', name: null, region: null, at: '2026-12-20T08:00:00Z' },
   { kind: 'friends_milestone', name: 'Jasur', region: 'toshkent_sh', count: 5, at: '2026-12-20T07:00:00Z' },
 ] } };
-const lookCatalog = (owned: string[], pro = false) => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
-  const price = i.tier === 'free' ? { stars: 0, points: 0 } : LOOK_PRICES[i.tier];
-  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook(owned, pro, category, i.id) };
+const lookCatalog = (owned: string[], pro = false, friends = 4) => LOOK_CATEGORIES.flatMap((category) => LOOKS[category].map((i) => {
+  const price = lookCatalogPrice(i.tier);
+  return { category, id: i.id, itemId: lookItemId(category, i.id), tier: i.tier, stars: price.stars, points: price.points, owned: ownsLook(owned, pro, category, i.id, friends), friends: i.friends ?? null };
 }));
 /** Tree workshop (owner decisions 30, 31): the catalogue with one bought look so the snapshot shows both badges. */
-const LOOKS_API = { 'GET /v1/looks': { json: { items: lookCatalog(['look_star_beacon']), look: LOOK_DEFAULTS, pro: false } } };
+const LOOKS_API = { 'GET /v1/looks': { json: { items: lookCatalog(['look_star_beacon']), look: LOOK_DEFAULTS, pro: false, friends: 4 } } };
 /** The night globe's dots (owner decision 38): city-level counts per region, the viewer's own region in `me`. */
 const PLACES = { json: { places: [{ region: 'toshkent_sh', trees: 120, score: 400 }, { region: 'samarqand', trees: 42, score: 130 }, { region: 'buxoro', trees: 3, score: 5 }], me: { region: 'samarqand' } } };
 const OWNED = { ...AUTH, 'GET /v1/me/friends-trees': { json: { played: [{ treeId: '11111111-2222-4333-8444-555555555555', title: 'Do\'stimning archasi', myScore: 7, ownerName: 'Dilshod' }], answeredMe: [{ name: 'Gulnora', score: 9, treeId: '11111111-2222-4333-8444-555555555556' }, { name: 'Anonim', score: 4, treeId: null }] } }, 'GET /v1/jobs/availability': { json: { kinds: { poem: true, ai_image: true, ai_video: true, greeting_video: true } } }, ...LOOKS_API, 'GET /v1/me/balance': { json: { balance: 15 } }, 'GET /v1/leaderboard': { json: BOARD }, 'GET /v1/stats': { json: { players: 12480, days: 13 } }, 'GET /v1/feed/recent': FEED };
