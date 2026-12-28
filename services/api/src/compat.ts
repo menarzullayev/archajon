@@ -96,13 +96,13 @@ export async function detail(sql: Sql, uid: number, id: string) {
     id: t.id, state: t.state, isInviter: t.user_a === uid, expiresAt: new Date(t.created_at.getTime() + COMPAT_TTL_DAYS * 86_400_000),
     partnerName: who?.first_name ?? null, myAnswers: mine.map((m) => ({ position: m.position, answer: m.answer })), partnerAnsweredCount: theirs.length,
   };
-  if (t.state !== 'done') return { ...base, score: null, labels: null };
+  if (t.state !== 'done') return { ...base, score: null, labels: null, categories: null };
   // both sheets are needed for the labels; the caller is one of the two, so this reveals nothing the caller does not already hold
   const sheets = await sql<{ user_id: number; position: number; answer: number }[]>`select user_id, position, answer from core.compat_answers where test_id = ${id}`;
   const a = sheets.filter((s) => s.user_id === t.user_a).sort((x, y) => x.position - y.position).map((s) => s.answer);
   const b = sheets.filter((s) => s.user_id === t.user_b).sort((x, y) => x.position - y.position).map((s) => s.answer);
-  const { labels } = compatScore(a, b);
-  return { ...base, score: t.score, labels };
+  const { labels, categories } = compatScore(a, b);
+  return { ...base, score: t.score, labels, categories };
 }
 
 export async function list(sql: Sql, uid: number) {

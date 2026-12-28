@@ -1,5 +1,5 @@
 // Owner decision 47: grouped error summaries, one per service per 15 minutes, no personal data.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   DIGEST_FIRST_DELAY_MS, DIGEST_WINDOW_MS, cleanLabel, createErrorDigest, errorKind, flushErrorDigest, initErrorDigest, installFatalHandlers, record, recordError, resetErrorDigests,
 } from '../src/error-digest.js';
@@ -178,7 +178,10 @@ describe('no personal data in the text', () => {
 });
 
 describe('fatal handlers', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
   it('record, flush and then exit(1) like Node does by default', async () => {
+    // the fatal handler prints the class name with console.error; the test calls it on purpose, so the print is captured and asserted, not left on the output
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
     const h = harness();
     initErrorDigest('worker', h.o);
     const handlers: Record<string, (e: unknown) => void> = {};
@@ -192,6 +195,8 @@ describe('fatal handlers', () => {
     expect(h.sent[0]).toContain('RejectedError @ unhandledRejection × 1');
     expect(h.sent[0]).not.toContain('SECRET');
     expect(exits).toEqual([1]);
+    expect(logged).toHaveBeenCalledWith('unhandledRejection:', 'RejectedError');
+    expect(logged).toHaveBeenCalledWith('uncaughtException:', 'Error');
     await flushErrorDigest('worker');
   });
 });

@@ -162,6 +162,15 @@ describe('GET /v1/compat/:id and GET /v1/compat', () => {
     expect(r.json.state).toBe('done');
     expect(r.json.score).toBe(Math.round((10 * 1 * 100) / 30));
     expect(r.json.labels).toEqual(Array(10).fill('apart'));
+    // idea 48: the result by category, the same for both people
+    expect(r.json.categories).toEqual([{ key: 'rhythm', score: 33 }, { key: 'talk', score: 33 }, { key: 'home', score: 33 }, { key: 'choices', score: 33 }]);
+    expect((await call(env, 'GET', `/v1/compat/${id}`, { token: ta })).json.categories).toEqual(r.json.categories);
+  });
+  it('idea 48: before both sheets are in there is no category result', async () => {
+    const id = await invite();
+    await join(tb, id);
+    await answerAll(ta, id, 0);
+    expect((await call(env, 'GET', `/v1/compat/${id}`, { token: ta })).json.categories).toBeNull();
   });
   it('the list holds only my tests, newest first', async () => {
     const mineOnly = await invite();
