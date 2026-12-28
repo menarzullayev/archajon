@@ -108,3 +108,31 @@ describe('a series is one tree for the lists and the totals (idea 49)', () => {
     expect(totals.json).toMatchObject({ trees: 1, friends: 3 });
   });
 });
+
+// idea 49, start from the app: the question bank of a new round leaves out the built-in questions the series already used
+describe('the question bank of a new round (idea 49)', () => {
+  it('exceptSeries leaves out the built-in questions the series used; without it the bank is the same as before', async () => {
+    const used = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];   // mkTree (the origin) uses questions 1..10
+    const bank = await call(env, 'GET', '/v1/questions?topic=friends&lang=uz&limit=30', { token: owner });
+    expect(bank.json.questions.some((q: { id: number }) => used.includes(q.id))).toBe(true);
+    const fresh = await call(env, 'GET', `/v1/questions?topic=friends&lang=uz&limit=30&exceptSeries=${origin}`, { token: owner });
+    expect(fresh.status).toBe(200);
+    expect(fresh.json.questions.length).toBeGreaterThan(0);
+    expect(fresh.json.questions.some((q: { id: number }) => used.includes(q.id))).toBe(false);
+  });
+});
+
+// idea 49, the tree ranking: a series is one row, the current round's; the other rounds and an origin with another current round are left out
+describe('the tree ranking shows a series once (idea 49)', () => {
+  it('effective_tree: the origin and its earlier rounds map to the current round; the current round maps to itself', async () => {
+    await threeFriends();
+    const created = await newRound({ questions: customRound('a') });
+    const round2 = created.json.treeId as string;
+    const eff = async (id: string) => (await env.admin<{ e: string }[]>`select core.effective_tree(${id}::uuid)::text as e`)[0]!.e;
+    expect(await eff(origin)).toBe(round2);
+    expect(await eff(round2)).toBe(round2);
+    await call(env, 'PUT', `/v1/trees/${origin}/round`, { token: owner, body: { round: 1 } });
+    expect(await eff(round2)).toBe(origin);
+    expect(await eff(origin)).toBe(origin);
+  });
+});

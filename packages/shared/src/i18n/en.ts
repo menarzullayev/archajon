@@ -694,6 +694,8 @@ export const en: Record<UiKey, string> = {
   uiShareImageHint: "Save the picture and add it to your Instagram, TikTok or WhatsApp story yourself: Telegram cannot post there for you.",
   uiShareImageFail: "Could not make the picture",
   uiShareGreeting: 'Greeting',
+  uiRoundNew: 'New round',
+  uiRoundLocked: '{n}/3 answers: a new round opens after 3 answers',
   uiRoundsTitle: 'Rounds',
   uiRoundsHint: 'When enough friends answered, start a new round. You can switch rounds: the links go to the current one.',
   uiRoundNo: 'Round {n}',

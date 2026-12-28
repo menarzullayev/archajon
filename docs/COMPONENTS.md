@@ -10,17 +10,17 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 |---|---|
 | screen | 73 |
 | sheet | 20 |
-| button | 255 |
+| button | 256 |
 | link | 9 |
 | input | 60 |
 | switch | 9 |
 | tab | 1 |
-| text | 753 |
+| text | 754 |
 | image | 74 |
 | bot-command | 22 |
 | bot-response | 90 |
 | bot-button | 147 |
-| **total** | **1513** |
+| **total** | **1515** |
 
 | name | kind | where | i18n key |
 |---|---|---|---|
@@ -1149,6 +1149,8 @@ The `apps/miniapp/src/registry.test.ts` test fails when this file, the sources a
 | `rounds.error` | text | apps/miniapp/src/screens/Rounds.tsx | uiErrorTitle |
 | `rounds.hint` | text | apps/miniapp/src/screens/Rounds.tsx |  |
 | `rounds.list` | text | apps/miniapp/src/screens/Rounds.tsx |  |
+| `rounds.locked` | text | apps/miniapp/src/screens/Rounds.tsx | uiRoundLocked |
+| `rounds.new-round` | button | apps/miniapp/src/screens/Rounds.tsx | uiRoundNew |
 | `rounds.round-{round}` | text | apps/miniapp/src/screens/Rounds.tsx |  |
 | `rounds.screen` | screen | apps/miniapp/src/screens/Rounds.tsx |  |
 | `rounds.switch-{round}` | button | apps/miniapp/src/screens/Rounds.tsx | uiRoundSwitch |

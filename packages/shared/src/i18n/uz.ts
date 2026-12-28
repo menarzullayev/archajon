@@ -694,6 +694,8 @@ export const uz = {
   uiShareImageHint: "Rasmni saqlab, Instagram, TikTok yoki WhatsApp hikoyangga o'zing qo'y: Telegram uni u yerga o'zi joylay olmaydi.",
   uiShareImageFail: "Rasm yaratib bo'lmadi",
   uiShareGreeting: 'Tabriknoma',
+  uiRoundNew: 'Yangi raund',
+  uiRoundLocked: '{n}/3 javob: yangi raund 3 javobdan keyin ochiladi',
   uiRoundsTitle: 'Raundlar',
   uiRoundsHint: "Do'sting yetarli javob bergach, yangi raund boshla. Raundni almashtirish mumkin: havolalar joriy raundga olib boradi.",
   uiRoundNo: '{n}-raund',

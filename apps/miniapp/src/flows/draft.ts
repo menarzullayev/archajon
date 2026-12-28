@@ -67,6 +67,11 @@ export const ownOk = (body: string, options: string[]) => {
 export const titleOk = (s: string) => s.trim().length >= 1 && s.trim().length <= 32;
 
 /** The POST /v1/trees body, or null while something is missing. */
+/** idea 49: the questions of a new round (the series has its title and topic) */
+export function toRoundRequest(d: Draft) {
+  if (!isComplete(d)) return null;
+  return { questions: d.questions.map((q, i) => (q.own ? { body: q.body, options: q.options, correct: d.answers[i]! } : { questionId: q.id, correct: d.answers[i]! })) };
+}
 export function toRequest(d: Draft) {
   if (!d.topic || !isComplete(d) || !titleOk(d.title)) return null;
   return { title: d.title.trim(), topic: d.topic, questions: d.questions.map((q, i) => (q.own ? { body: q.body, options: q.options, correct: d.answers[i]! } : { questionId: q.id, correct: d.answers[i]! })) };

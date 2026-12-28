@@ -316,7 +316,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Random built-in questions (no answers) */
+        /** Random built-in questions (no answers); exceptSeries leaves out the questions a series already used (idea 49) */
         get: operations["getV1Questions"];
         put?: never;
         post?: never;
@@ -4873,6 +4873,7 @@ export interface operations {
                 topic?: "friends" | "sweetheart" | "family" | "colleagues" | "classmates" | "sport" | "followers" | "students" | "neighbours" | "playful" | "quick" | "mixed" | "own" | "team";
                 lang?: "uz" | "ru" | "en" | "kk" | "tg" | "tr" | "ar";
                 limit?: number;
+                exceptSeries?: string;
             };
             header?: never;
             path?: never;

@@ -126,8 +126,8 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
         rows = await sql<Row[]>`
           select rank() over (order by x.score desc)::int as rank, t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, x.score as guess_count
           from core.board_scores(${since}) x join core.trees t on t.id = x.tree_id join core.users u on u.id = x.owner_id
-          where x.category = ${category} and x.scope_value = ${region} order by x.score desc, x.tree_created, x.tree_id limit ${limit}`;
-        if (score > 0 && inBoard) rank = (await sql<{ r: number }[]>`select (1 + count(*))::int as r from core.board_scores(${since}) x where x.category = ${category} and x.scope_value = ${region} and x.score > ${score}`)[0]!.r;
+          where x.category = ${category} and x.scope_value = ${region} and x.tree_id = core.effective_tree(x.tree_id) order by x.score desc, x.tree_created, x.tree_id limit ${limit}`;
+        if (score > 0 && inBoard) rank = (await sql<{ r: number }[]>`select (1 + count(*))::int as r from core.board_scores(${since}) x where x.category = ${category} and x.scope_value = ${region} and x.tree_id = core.effective_tree(x.tree_id) and x.score > ${score}`)[0]!.r;
       }
     }
     return {
@@ -174,7 +174,7 @@ export function registerLeaderboard(app: Hono<AppEnv>, { sql }: Deps): void {
       const cached = await sql<(Row & { computed_at: Date })[]>`
         select t.id, t.title, t.level, u.first_name as owner_name, t.owner_id, lc.guess_count::int as guess_count, lc.computed_at
         from core.leaderboard_cache lc join core.trees t on t.id = lc.tree_id and t.deleted_at is null and t.visibility = 'link' join core.users u on u.id = t.owner_id
-        where lc.scope = ${q.scope} and lc.scope_value = ${region ?? ''}
+        where lc.scope = ${q.scope} and lc.scope_value = ${region ?? ''} and lc.tree_id = core.effective_tree(lc.tree_id)
         order by lc.rank limit ${q.limit}`;
       if (cached.length > 0) { rows = cached; computedAt = cached[0]!.computed_at; }
     }

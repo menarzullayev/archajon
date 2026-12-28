@@ -694,6 +694,8 @@ export const ru: Record<UiKey, string> = {
   uiShareImageHint: "Сохрани картинку и добавь её в историю Instagram, TikTok или WhatsApp сами: Telegram не может опубликовать туда сам.",
   uiShareImageFail: "Не удалось создать картинку",
   uiShareGreeting: 'Поздравление',
+  uiRoundNew: 'Новый раунд',
+  uiRoundLocked: '{n}/3 ответа: новый раунд откроется после 3 ответов',
   uiRoundsTitle: 'Раунды',
   uiRoundsHint: 'Когда друзья ответят, начни новый раунд. Раунд можно переключить: ссылки ведут на текущий.',
   uiRoundNo: 'Раунд {n}',
