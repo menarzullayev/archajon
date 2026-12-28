@@ -5,6 +5,8 @@ export const botKk: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 Досың шыршаңа жауап берді: {score}/{total}!",
   nYourTurn: '🎄 {name} өз шыршасын жасады! Енді сенің кезегің, жауап бер.',
   nResultPicture: '🎄 Шыршаң жаңарды: достарың ілінді. Ең үздігі — жоғарыда.',
+  nPortraitReady: "🔮 Достарың сені қалай көреді: аш да қара",
+  btnPortrait: "🔮 Қарау",
   btnGuestSave: '🎄 Нәтижені сақтау',
   guestIntroNamed: 'Нәтижең {name} шыршасына ілінеді. Енді атыңды сұраймыз.',
   botFindAsk: 'Шырша нөмірін жіберіңіз: /raqam 123456 (6 сан). Немесе қосымшадан іздеңіз.',

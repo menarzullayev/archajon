@@ -5,6 +5,8 @@ export const botRu: Record<BotKey, string> = {
   nGuessReceivedShort: "🎄 Друг ответил на твою ёлку: {score}/{total}!",
   nYourTurn: '🎄 У {name} теперь тоже есть ёлка! Твоя очередь ответить.',
   nResultPicture: '🎄 Твоя ёлка обновилась: друзья на ней. Лучшие — наверху.',
+  nPortraitReady: "🔮 Что о тебе думают друзья: открой и посмотри",
+  btnPortrait: "🔮 Смотреть",
   btnGuestSave: '🎄 Сохранить результат',
   guestIntroNamed: 'Твой результат повиснет на ёлке {name}. Сейчас спросим имя.',
   botFindAsk: 'Отправьте номер ёлки: /raqam 123456 (6 цифр). Или ищите в Mini App.',

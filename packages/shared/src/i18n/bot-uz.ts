@@ -3,6 +3,8 @@ export const botUz = {
   nGuessReceivedShort: "🎄 Do'sting archangga javob berdi: {score}/{total}!",
   nYourTurn: "🎄 {name} o'z archasini yasadi! Endi navbat sende, unga javob ber.",
   nResultPicture: "🎄 Archang yangilandi: do'stlaring unda. Eng yaxshi bilganlar tepada.",
+  nPortraitReady: "🔮 Do'stlaring nazarida sen: ko'rish uchun och",
+  btnPortrait: "🔮 Ko'rish",
   btnGuestSave: '🎄 Natijani saqlash',
   guestIntroNamed: "Natijang {name} archasiga osiladi. Endi ismingni so'raymiz.",
   botFindAsk: 'Archa raqamini yuboring: /raqam 123456 (6 xonali). Yoki Mini App da qidiring.',
