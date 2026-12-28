@@ -299,7 +299,7 @@ export const OPS: Op[] = [
   { method: 'get', path: '/v1/jobs/:id/file', tag: 'jobs', summary: 'Download the image or video of one of the caller\'s finished jobs (another person\'s job, a job without a file or a swept file answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200,
     errors: { ...idErr, ...E(404, 'NOT_FOUND'), ...E(503, 'NOT_CONFIGURED') } },
   { method: 'get', path: '/v1/jobs/:id', tag: 'jobs', summary: 'State of one of the caller\'s own jobs (another person\'s job answers 404)', auth: 'session', params: { id: 'uuid' }, status: 200, response: Responses.job, errors: { ...idErr, ...E(404, 'NOT_FOUND') } },
-  { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
+  { method: 'get', path: '/v1/questions', tag: 'trees', summary: 'Random built-in questions (no answers); exceptSeries leaves out the questions a series already used (idea 49)', auth: 'session', query: QuestionsQuery, status: 200, response: Responses.questions, errors: E(400, 'INVALID_QUERY') },
   { method: 'post', path: '/v1/trees', tag: 'trees', summary: 'Create the caller\'s personal tree', auth: 'session', body: CreateTree, status: 201, response: Responses.treeCreated,
     errors: { ...E(400, 'INVALID_JSON', 'INVALID_BODY', 'UNKNOWN_QUESTION'), ...E(409, 'TREE_EXISTS') } },
   { method: 'get', path: '/v1/me/trees', tag: 'trees', summary: 'The caller\'s personal trees, oldest first ("Archalarim"); empty without one', auth: 'session', status: 200, response: Responses.myTrees },

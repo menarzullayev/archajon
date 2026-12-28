@@ -694,6 +694,8 @@ export const tr: Record<UiKey, string> = {
   uiShareImageHint: "Görseli kaydedip Instagram, TikTok veya WhatsApp hikâyenize kendiniz ekleyin: Telegram oraya kendisi paylaşamaz.",
   uiShareImageFail: "Görsel oluşturulamadı",
   uiShareGreeting: 'Tebrik',
+  uiRoundNew: 'Yeni tur',
+  uiRoundLocked: '{n}/3 cevap: yeni tur 3 cevaptan sonra açılır',
   uiRoundsTitle: 'Turlar',
   uiRoundsHint: 'Yeterince arkadaş cevap verince yeni tur başlat. Tur değiştirilebilir: bağlantılar güncel tura gider.',
   uiRoundNo: '{n}. tur',

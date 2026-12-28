@@ -49,6 +49,8 @@ export const QuestionsQuery = z.object({
   topic: z.enum(TREE_TOPICS).optional(),
   lang: z.enum(LANGS).optional(),
   limit: z.coerce.number().int().min(1).max(MAX_LIST_LIMIT).default(10),
+  // idea 49: a new round of this series: built-in questions the series already used are left out
+  exceptSeries: z.string().uuid().optional(),
 });
 
 /** hideName: the guess keeps the guesser's id but every reader sees "Anonim" instead of a name; the name is then not needed and not stored. */
@@ -185,6 +187,7 @@ export function registerTrees(app: Hono<AppEnv>, { sql, config, ledger }: Deps):
       select id, body, options, emojis from core.questions
       where active and author_id is null and lang = ${lang} ${q.topic && !ANY_TOPIC.includes(q.topic) ? sql`and topic = ${q.topic}` : sql`and topic <> ${QUICK_TOPIC}`}
         and not core.is_restricted('question', id::text, ${me?.country_code ?? '*'})
+        ${q.exceptSeries ? sql`and not exists (select 1 from core.tree_questions tq join core.trees r on r.id = tq.tree_id where tq.question_id = core.questions.id and (r.id = ${q.exceptSeries} or r.series_id = ${q.exceptSeries}))` : sql``}
       order by random() limit ${q.limit}`;
     return c.json({ questions: rows.map((r) => ({ ...r, body: nameQuestion(r.body, me?.first_name ?? '', lang) })) });
   });

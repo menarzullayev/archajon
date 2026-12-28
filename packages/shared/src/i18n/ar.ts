@@ -694,6 +694,8 @@ export const ar: Record<UiKey, string> = {
   uiShareImageHint: "احفظ الصورة وأضفها بنفسك إلى قصة إنستغرام أو تيك توك أو واتساب: لا يستطيع Telegram النشر هناك نيابةً عنك.",
   uiShareImageFail: "تعذّر إنشاء الصورة",
   uiShareGreeting: 'تهنئة',
+  uiRoundNew: 'جولة جديدة',
+  uiRoundLocked: '{n}/3 إجابة: تُفتح الجولة الجديدة بعد 3 إجابات',
   uiRoundsTitle: 'الجولات',
   uiRoundsHint: 'عندما يجيب عدد كافٍ من الأصدقاء، ابدأ جولة جديدة. يمكن تبديل الجولة: الروابط تذهب إلى الحالية.',
   uiRoundNo: 'الجولة {n}',

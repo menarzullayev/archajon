@@ -5,7 +5,7 @@ import { trGenitive } from '@archajon/shared/tr-grammar';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TOPIC_EXAMPLE } from '@archajon/shared/topic-examples';
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { MagnifyingGlass, PencilSimpleLine, Shuffle } from '@phosphor-icons/react';
 import { api } from '../api/index.ts';
 import { unwrap } from '../api/client.ts';
@@ -13,7 +13,7 @@ import { ApiFailure } from '../api/errors.ts';
 import { useBoot } from '../boot.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import type { Key } from '../i18n/translate.ts';
-import { answer, back, clearDraft, countOf, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic } from '../flows/draft.ts';
+import { answer, back, clearDraft, countOf, editCurrent, fixAnswer, isNewTopic, loadDraft, next, ornamentOf, ownOk, replaceCurrent, saveDraft, shuffleCurrent, titleOk, toRequest, TOPICS, withOwn, withQuestions, type Draft, type Question as Q, type Topic, emptyDraft, toRoundRequest } from '../flows/draft.ts';
 import { myTreesQuery, useMe } from '../api/hooks.ts';
 import { useDraftProgress } from '../flows/draft-progress.ts';
 import { haptic, telegramFirstName } from '../telegram/index.ts';
@@ -56,7 +56,11 @@ export function Create() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [resumed] = useState(() => { const d = loadDraft(); return d.questions.length > 0; });
-  const [d, setD] = useState<Draft>(loadDraft);
+  // idea 49: ?round=<origin>&topic=<topic> is a new round of a series: its own draft, the series topic, no title
+  const [params] = useSearchParams();
+  const roundOf = params.get('round');
+  const roundTopic = params.get('topic') as Topic | null;
+  const [d, setD] = useState<Draft>(() => (roundOf ? emptyDraft : loadDraft()));
   const [own, setOwn] = useState(false);
   const [editing, setEditing] = useState(false);
   const [bank, setBank] = useState(false);
@@ -67,7 +71,7 @@ export function Create() {
     const title = g ? t('uiTitleSuggest', { name: g }) : lang === 'tr' ? `${n} — ağaç` : lang === 'kk' ? `${n} — шырша` : t('uiTitleSuggest', { name: n });
     return [...title].slice(0, 32).join('');
   };
-  useEffect(() => { saveDraft(d); }, [d]);
+  useEffect(() => { if (!roundOf) saveDraft(d); }, [d]);
   // the review opens with a ready name, so the tree is one tap away; a name the person cleared stays cleared
   const total = countOf(d);
   const review = d.index >= total;
@@ -84,11 +88,17 @@ export function Create() {
 
   const load = useMutation({
     mutationFn: async (topic: Topic) => {
-      const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: POOL } } }));
+      const r = await unwrap(api.GET('/v1/questions', { params: { query: { topic, lang, limit: POOL, ...(roundOf ? { exceptSeries: roundOf } : {}) } } }));
       if (r.questions.length < questionsFor(topic)) throw new ApiFailure(503, 'NOT_CONFIGURED'); // the bank has too few questions for this topic yet
       return { topic, questions: r.questions };
     },
     onSuccess: ({ topic, questions }) => update((x) => withQuestions(x, topic, questions)),
+  });
+  // a round opens straight on the series topic: its question bank, without the topic grid
+  useEffect(() => { if (roundOf && roundTopic && d.questions.length === 0 && d.topic === null) load.mutate(roundTopic); }, [roundOf, roundTopic]);
+  const createRound = useMutation({
+    mutationFn: (body: NonNullable<ReturnType<typeof toRoundRequest>>) => unwrap(api.POST('/v1/trees/{id}/rounds', { params: { path: { id: roundOf ?? '' } }, body })),
+    onSuccess: async () => { haptic.notify('success'); clearDraft(); await qc.invalidateQueries({ queryKey: ['trees'] }); navigate('/tree/rounds', { replace: true }); },
   });
   const create = useMutation({
     mutationFn: (body: NonNullable<ReturnType<typeof toRequest>>) => unwrap(api.POST('/v1/trees', { body })),
@@ -150,16 +160,17 @@ export function Create() {
   }
 
   if (review) {
-    const body = toRequest(d);
+    const body = roundOf ? null : toRequest(d);
+    const rb = roundOf ? toRoundRequest(d) : null;
     if (create.error) return <ErrorState error={create.error} onRetry={() => create.reset()} />;
     return (
       <Scene name="create.review-screen" owner={name} ribbon={d.title.trim() || undefined} ornaments={hung} top={<StepTitle ref={heading} name="create.review" text={t('uiCheckTitle')} hint={t('uiCheckHint')} />}>
-        <section data-name="create.name-panel" className={PANEL}>
+        {!roundOf && <section data-name="create.name-panel" className={PANEL}>
           <Field name="create.title-input" id="tree-title" label={t('uiTitleLabel')} hint={t('uiTitleHint')} counter={`${[...d.title].length}/32`} value={d.title} maxLength={32} aria-invalid={d.title !== '' && !titleOk(d.title)} onChange={(e) => update((x) => ({ ...x, title: e.target.value }))} />
           {name && !d.title.trim() && (
             <button type="button" data-name="create.title-suggest-button" onClick={() => update((x) => ({ ...x, title: suggested(name) }))} className="glass-chip press min-h-(--size-input) w-full rounded-(--radius-base) px-4 text-start font-bold">{t('uiTitleSuggest', { name })}</button>
           )}
-        </section>
+        </section>}
         <section data-name="create.review-panel" className={PANEL}>
           <h2 data-name="create.review-answers-title" className="m-0 font-heading text-h4 font-black">{t('uiCheckAnswers')}</h2>
           <ol data-name="create.review-list" className="m-0 flex list-none flex-col gap-2 p-0">
@@ -180,7 +191,7 @@ export function Create() {
             })}
           </ol>
           <div className={`${PINNED} pt-3`}>
-            <Button name="create.submit-button" variant="accent" disabled={!body || create.isPending} onClick={() => body && create.mutate(body)}>{t('uiCreateSubmit')}</Button>
+            <Button name="create.submit-button" variant="accent" disabled={roundOf ? !rb || createRound.isPending : !body || create.isPending} onClick={() => (roundOf ? rb && createRound.mutate(rb) : body && create.mutate(body))}>{t('uiCreateSubmit')}</Button>
           </div>
         </section>
       </Scene>

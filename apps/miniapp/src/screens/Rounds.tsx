@@ -1,5 +1,6 @@
 import '../styles/lazy.css';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router';
 import { unwrap } from '../api/client.ts';
 import { api } from '../api/index.ts';
 import { useMyTree } from '../api/hooks.ts';
@@ -13,6 +14,7 @@ import { Screen } from '../ui/Screen.tsx';
 export function Rounds() {
   const { t } = useI18n();
   const qc = useQueryClient();
+  const navigate = useNavigate();
   const tree = useMyTree(true);
   const id = tree.data?.id ?? '';
   const rounds = useQuery({
@@ -29,6 +31,15 @@ export function Rounds() {
     <Authed>
       <Back to="/tree/settings" />
       <Screen name="rounds" title={t('uiRoundsTitle')} hint={t('uiRoundsHint')}>
+        {tree.data ? (
+          <div className="flex flex-col gap-2">
+            {(list.find((r) => r.current)?.guessCount ?? 0) >= 3 ? (
+              <Button name="rounds.new-round" variant="accent" onClick={() => navigate(`/create?round=${rounds.data!.origin}&topic=${tree.data!.topic}`)}>{t('uiRoundNew')}</Button>
+            ) : (
+              <p data-name="rounds.locked" className="m-0 text-sm text-muted">{t('uiRoundLocked', { n: list.find((r) => r.current)?.guessCount ?? 0 })}</p>
+            )}
+          </div>
+        ) : null}
         <ul data-name="rounds.list" className="m-0 flex list-none flex-col gap-2 p-0">
           {list.map((r) => (
             <li key={r.treeId} data-name={`rounds.round-${r.round}`} className="glass-panel flex items-center justify-between gap-2 p-3">
