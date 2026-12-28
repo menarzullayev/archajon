@@ -49,7 +49,7 @@ async function jobFailed(q: (schema: Schema, sql: string, params: unknown[]) => 
  * that invites them to answer the new tree. An anonymous answer never triggers it, so the push cannot reveal that person.
  */
 export async function yourTurn(q: (schema: Schema, sql: string, params: unknown[]) => Promise<Record<string, unknown>[]>, creatorId: number, treeId: string): Promise<void> {
-  const [own] = await q('core', 'select count(*)::int as n from core.trees where owner_id = $1', [creatorId]);
+  const [own] = await q('core', 'select count(*)::int as n from core.trees where owner_id = $1 and series_id is null', [creatorId]);
   if (Number(own?.['n'] ?? 0) !== 1) return;
   const [g] = await q('core', `select t.owner_id::bigint as owner_id, g.display_name as name from core.guesses g
     join core.trees t on t.id = g.tree_id

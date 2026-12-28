@@ -55,6 +55,9 @@ describe('response contract', () => {
     oidc.token = signJwt(oidc.key, goodClaims(env.clock.ms, 9));
     await hit('post', '/v1/auth/oidc', { body: { code: 'code-1', codeVerifier: VERIFIER, redirectUri: REDIRECT, nonce: NONCE } });
     await hit('get', '/v1/me', { token: newbie });
+    // idea 19: the daily spin (a free spin, then the same key again: no second spin)
+    await hit('get', '/v1/spin', { token: guest });
+    await hit('post', '/v1/spin', { token: guest, body: { key: '00000000-0000-4000-8000-0000000000c1' } });
     await hit('get', '/v1/stats', { token: newbie });
     await hit('get', '/v1/feed/recent', { token: newbie });
     await hit('put', '/v1/me', { token: guest, body: { region: 'samarqand' } });
@@ -326,6 +329,11 @@ describe('response contract', () => {
     // last: the tree itself
     await hit('delete', '/v1/trees/:id', { token: owner, path: { id: treeId } });
     await hit('post', '/v1/trees/:id/restore', { token: owner, path: { id: treeId } });
+    // idea 49: three friends answer the tree; the owner's rounds, the switch, and a second round (new questions) once they did
+    for (let i = 0; i < 3; i++) await call(env, 'POST', `/v1/trees/${treeId}/guess`, { token: await mkUser(env, 300 + i, 'Round' + i), body: guessBody(CORRECT) });
+    await hit('get', '/v1/trees/:id/rounds', { token: owner, path: { id: treeId } });
+    await hit('put', '/v1/trees/:id/round', { token: owner, path: { id: treeId }, body: { round: 1 } });
+    await hit('post', '/v1/trees/:id/rounds', { token: owner, path: { id: treeId }, body: { questions: Array.from({ length: 10 }, (_, i) => ({ body: 'Savol contract ' + (i + 1) + ' qanday?', options: ['a', 'b', 'c', 'd'], correct: i % 4 })) }, status: 201 });
   });
 
   it('every documented operation was exercised by the contract scenario', () => {
