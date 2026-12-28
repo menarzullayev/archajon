@@ -178,6 +178,7 @@ export const MORE_SCREENS: ShotScreen[] = [
     const tree = (id: string, topic: string, title: string, guessCount: number, level: string, current: boolean) => ({ id, title, topic, level, visibility: 'link', guessCount, createdAt: '2026-12-20T09:00:00Z', current });
     await p.route('**/v1/me/trees', (r) => r.fulfill({ json: { trees: [tree(TREE_ID, 'friends', LONG_TREE.title, 5, 'silver', true), tree(ROOM_ID, 'family', 'Oilam archasi', 12, 'gold', false), tree(ROOM_ID.replace('5555', '6666'), 'playful', 'Hazil archam', 0, 'plain', false)] } }));
     await byName(p, 'home.trees-button').click(); await byName(p, 'my-trees.new-button').waitFor(); } },
+  { name: 'portrait', open: deepLink('portrait', '[data-name="portrait.need"]', { 'GET /v1/trees/me': { json: { id: TREE_ID, title: 'Archam' } }, [`GET /v1/trees/${TREE_ID}/portrait`]: { json: { ready: false, answers: 3, need: 5 } } }) },
   { name: 'santa-room', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.body"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: ROOM } }) },
   { name: 'santa-revealed', open: deepLink(`santa_${ROOM_ID}`, '[data-name="santa.pairs"]', { [`GET /v1/santa/rooms/${ROOM_ID}`]: { json: REVEALED } }) },
   { name: 'santa-list', open: async (p) => {
